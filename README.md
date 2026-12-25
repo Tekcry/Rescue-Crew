@@ -32,9 +32,13 @@ Lift the crew of a capsized trawler into a helicopter.
 | Pilot | Flies and watches the sea | AI |
 | Swimmer | Goes down the cable and brings people up | AI |
 | Winch | Runs the cable. Also has the light and life rings if there is no lookout | Swimmer runs the cable |
-| Lookout | Aims the searchlight, throws life rings, looks around | Light follows the swimmer |
+| Lookout | Aims the searchlight at night, or a ring on the water by day. Throws life rings, looks around | Light follows the swimmer |
 
 People in the light, or holding a life ring, last longer in the cold.
+
+Pick day or night before each rescue. The searchlight only works at night, when life vests also blink.
+
+The helicopter flies by its nose: tilt to move, turn with the pedals, and manage power for height. It keeps its speed when you let go. Hover hold keeps height and brakes gently. In Fight the wind a hard tilt also sinks unless you add power. Turning never moves the camera.
 
 ## Sound
 
@@ -52,10 +56,11 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 
 | | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
-| Lean, swim, aim light | Left stick | W A S D | Arrows |
-| Climb and descend, reel in and lower | RT / LT | R / F | I / K |
-| Turn the helicopter | LB / RB | Q / E | U / O |
-| Look around (camera only) | Right stick or D-pad. Press the stick to look ahead. Or drag the picture | Z / C | , / . |
+| Tilt, swim, aim light | Left stick | W A S D | Arrows |
+| Pilot: more or less power | RB / LB | R / F | I / K |
+| Reel in and lower | RT / LT | R / F | I / K |
+| Turn the helicopter | LT / RT | Q / E | U / O |
+| Look around (camera only) | Right stick or D-pad. Press the stick to look past the nose. Or drag the picture | Z / C | , / . |
 | Climb on or off, grab, throw ring | A | Space | L |
 | Call who is next | X | T | J |
 | Pause | Start | P | P |

@@ -4,7 +4,7 @@ globalThis.RESCUES = {
     name: 'Storm winch',
     roles: {
       pilot: { name: 'Pilot', ai: true, help: {
-        pad: 'Left stick flies. RT climbs, LT descends. LB and RB turn. Right stick looks around, press it to look ahead.', keysL: 'W A S D lean. R F climb. Q E turn. Z C look.', keysR: 'Arrows lean. I K climb. U O turn. , . look.', touch: 'Top half of the screen.' } },
+        pad: 'Left stick tilts. LT and RT turn. RB adds power, LB cuts it. Right stick moves the camera, press it to look past the nose.', keysL: 'W A S D tilt. R F power. Q E turn. Z C look.', keysR: 'Arrows tilt. I K power. U O turn. , . look.', touch: 'Top half of the screen.' } },
       swimmer: { name: 'Swimmer', ai: true, help: {
         pad: 'Left stick swims. LT lowers, RT reels in. A climbs and grabs. Right stick looks around.', keysL: 'W A S D swim. F lowers, R reels in. Space climbs and grabs.', keysR: 'Arrows swim. K lowers, I reels in. L climbs and grabs.', touch: 'Bottom half of the screen.' } },
       winch: { name: 'Winch', help: {

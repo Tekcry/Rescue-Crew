@@ -292,7 +292,7 @@ class Sim {
   call() { const l = this.people.filter(d => d.state === 'water' || d.state === 'hull'); if (!l.length) return null; const now = this.called || this.target().d; this.called = l[(l.indexOf(now) + 1) % l.length]; return this.called; }
   // Searchlight steered by hand, in metres to the side and ahead of the helicopter. Life rings go where it points.
   deck(inp) {
-    if (!inp.light) { this.aim = null; return; } const h = this.heli.pos, c = Math.cos(this.yaw), n = Math.sin(this.yaw), l = this.light; if (!this.aim) { const s = this.swimmer.f.c, dx = s.x - h.x, dz = s.z - h.z; l.set(dx * c - dz * n, 0, dx * n + dz * c - 4); }
+    if (!inp.light) { this.aim = null; return; } const h = this.heli.pos, c = Math.cos(this.camYaw), n = Math.sin(this.camYaw), l = this.light; if (!this.aim) { const s = this.swimmer.f.c, dx = s.x - h.x, dz = s.z - h.z; l.set(dx * c - dz * n, 0, dx * n + dz * c - 4); }
     l.x += inp.light.x * 15 * DT; l.z -= inp.light.y * 15 * DT; const r = Math.hypot(l.x, l.z); if (r > 40) l.multiplyScalar(40 / r);
     const a = this.aim || (this.aim = V()); a.set(h.x + l.x * c + l.z * n, 0, h.z - l.x * n + l.z * c); a.y = this.sea.at(a.x, a.z, this.t, W).h;
     if (inp.ring) { const b = this.spare.find(b => b.stowed); if (!b) this.emit('noring', h, 1); else { b.stowed = false; this.heli.point(V(1.9, -.2, -.6), b.pos); const t = Math.sqrt(Math.max(1, 2 * (b.pos.y - a.y) / G)); b.v.set((a.x - b.pos.x) / t, 0, (a.z - b.pos.z) / t); const sp = Math.hypot(b.v.x, b.v.z); if (sp > 14) b.v.multiplyScalar(14 / sp); b.w.set(0, 6, 0); this.emit('ring', b.pos, 1); } }
@@ -332,15 +332,15 @@ class Sim {
   }
   heliStep(c, t) {
     const h = this.heli, m = h.m = MASS + this.saved * 90, st = this.stick;
-    st.x += clamp((c.x || 0) - st.x, -.09, .09); st.y += clamp((c.y || 0) - st.y, -.09, .09); st.z = c.up || 0;
-    this.yawR = (this.yawR || 0) + clamp((c.yaw || 0) * 1.3 - (this.yawR || 0), -.06, .06); this.yaw -= this.yawR * DT; this.camYaw += (this.yaw - this.camYaw) * .06;
+    const soft = v => (v || 0) * (.45 + .55 * Math.abs(v || 0)); st.x += clamp(soft(c.x) - st.x, -.09, .09); st.y += clamp(soft(c.y) - st.y, -.09, .09); st.z = c.up || 0;
+    this.yawR = (this.yawR || 0) + ((c.yaw || 0) * 1.5 - (this.yawR || 0)) * .07; this.yaw -= this.yawR * DT; // the pedals only turn the nose. The camera is the players' own
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), idle = Math.abs(c.x || 0) + Math.abs(c.y || 0) < .05;
-    // stick sets a lean; the lean pushes the helicopter. Hover hold leans back against drift by itself.
-    let ax = 0, az = 0; const kv = this.hold ? 1.7 : .5;
+    // The stick tilts the nose and the tilt is what moves it. Let go and it levels but keeps its speed; Hover hold also brakes gently and keeps its height.
+    let ax = 0, az = 0; const kv = this.hold ? .9 : .14;
     if (idle) { ax = -h.v.x * kv; az = -h.v.z * kv; if (this.hold) { ax -= clamp((h.pos.x - this.holdAt.x) * .28, -1.5, 1.5); az -= clamp((h.pos.z - this.holdAt.z) * .28, -1.5, 1.5); } }
     else this.holdAt.set(h.pos.x + h.v.x * 1.1, 0, h.pos.z + h.v.z * 1.1);
-    const lim = this.hold ? .46 : .24, fx = clamp((ax * cy - az * sy) / G, -lim, lim), fz = clamp(-(ax * sy + az * cy) / G, -lim, lim);
-    const roll = -(st.x * .43 + fx), pitch = -(st.y * .43 + fz);
+    const lim = this.hold ? .32 : .1, fx = clamp((ax * cy - az * sy) / G, -lim, lim), fz = clamp(-(ax * sy + az * cy) / G, -lim, lim);
+    const roll = -(st.x * .56 + fx), pitch = -(st.y * .6 + fz);
     r1.setFromAxisAngle(UP, this.yaw).multiply(r2.setFromEuler(new THREE.Euler(pitch, 0, roll, 'XZY')));
     r2.copy(h.q).conjugate(); r1.multiply(r2); if (r1.w < 0) r1.set(-r1.x, -r1.y, -r1.z, -r1.w);
     const e = this.engine, I = 2 * 17, k = 8;
@@ -350,12 +350,15 @@ class Sim {
     // collective: climb rate, or hold height when released
     const up = a2.copy(UP).applyQuaternion(h.q), s = sea_(this, h.pos.x, h.pos.z), above = h.pos.y - s.h;
     this.above = above; if (Math.abs(st.z) > .05) this.alt = clamp(h.pos.y + h.v.y * .8, 4, 70);
-    const vz = Math.abs(st.z) > .05 ? st.z * 7.5 : clamp((this.alt - h.pos.y) * 1.2, -4, 4), wantT = clamp((G + (vz - h.v.y) * 2.2) / Math.max(.7, up.y), 0, G * 1.45) * e;
+    const pow = Math.abs(st.z) > .05, vz = pow ? st.z * 8 : clamp((this.alt - h.pos.y) * 1.2, -4, 4);
+    // Hover hold trims for height. Without it the rotor only carries the weight while level, so a hard tilt sinks unless the pilot adds power.
+    const wantT = clamp(this.hold ? (G + (vz - h.v.y) * 2.2) / Math.max(.7, up.y) : pow ? G + (vz - h.v.y) * 2 : G - h.v.y * .7, 0, G * 1.6) * e;
     this.thrust += (wantT - this.thrust) * .11; // the rotor takes a moment to bite
     const cushion = 1 + .1 * clamp(1 - (above - 2) / 6, 0, 1), T = m * this.thrust * cushion;
     h.f.addScaledVector(up, T); h.f.y -= m * G;
     // air drag against the gusts (the steady wind is already trimmed out)
-    a3.copy(h.v).sub(this.gust); const sp = a3.length(); h.f.addScaledVector(a3, -m * (.042 + .0032 * sp)); h.f.addScaledVector(this.gust, m * .05);
+    a3.copy(h.v).sub(this.gust); const sp = a3.length(); h.f.addScaledVector(a3, -m * (.042 + .0062 * sp)); h.f.addScaledVector(this.gust, m * .05);
+    { const lat = h.v.x * cy - h.v.z * sy, fast = Math.hypot(h.v.x, h.v.z), grip = -m * lat * .5 * fast / (fast + 14) * (1 - .7 * Math.abs(st.x)); h.f.x += grip * cy; h.f.z -= grip * sy; } // at speed the body bites the air and swings the flight path round to the nose
     // cable pulls on the hoist arm, so a swinging load tips the helicopter
     if (this.pull) h.push(this.pull.x, this.pull.y, this.pull.z, this.hoistNow);
     // skids, belly and tail in the water
