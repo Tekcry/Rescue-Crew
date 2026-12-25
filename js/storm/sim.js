@@ -696,5 +696,5 @@ const BELLY = [V(1.8, -2.62, -2.7), V(-1.8, -2.62, -2.7), V(1.8, -2.62, 2.7), V(
 const IDLE = { swim: { x: 0, y: 0 } };
 for (const k of ['arm', 'armLinks', 'used', 'want', 'rail', 'grip', 'lockT', 'clipped', 'clipBy', 'dir', 'dir2', 'facing', 'swimming', 'wantUp']) Object.defineProperty(Sim.prototype, k, { configurable: true, get() { return this.swimmer.own[k]; }, set(v) { this.swimmer.own[k] = v; } });
 const JPTS = [V(.4, 0, .4), V(-.4, 0, .4), V(.4, 0, -.4), V(-.4, 0, -.4)];
-globalThis.Rescue = { FLY, HELI, BOAT, _: { V, Q, G, UP, H, Rigid, stick, dist, ease_, HULL, SILL, BELLY }, Sim, WEATHER, CAST, HULL, HOIST, DT, LMIN, LMAX, clamp };
+globalThis.Rescue = { FLY, HELI, BOAT, _: { Doll, part, solve, settle, V, Q, G, UP, H, Rigid, stick, dist, ease_, HULL, SILL, BELLY }, Sim, WEATHER, CAST, HULL, HOIST, DT, LMIN, LMAX, clamp };
 })();

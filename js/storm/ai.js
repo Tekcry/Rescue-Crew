@@ -45,7 +45,7 @@ class Mate {
     const aboard = s.aboard, coming = s.people.some(d => d.state === 'boarding' || d.state === 'leaving'), out = s.outside, hanging = s.carry || s.hung || (sw.mode !== 'sill' && !loose);
     if (s.base) {
       const need = aboard > 0 && !coming && (aboard >= s.cap || !out && !loose); this.late = need && hanging && !s.hung ? this.late + 1 : 0;
-      const cold = s.wx.swim > 1.3 && loose && (sw.wet > .2 || sw.g && sw.g.T && sw.g.k > .62); // nobody lasts long in this water: the swimmer comes first
+      const cold = s.wx.swim > 1.3 && loose && !(s.hung && aboard >= s.cap) && (sw.wet > .2 || sw.g && sw.g.T && sw.g.k > .62); // nobody lasts long in this water: the swimmer comes first
       if (need && !cold && (!hanging || s.hung || this.late > 900)) this.ferry = true; if (!aboard && !coming || cold && !s.onPad && flat(h.pos, s.base.pos) > 30) this.ferry = false;
       if (this.ferry) {
         const b = s.base, p = b.world(0, 0, b.pad, V()), far = go(p.x, p.z, 0, 0, 0, .3), gap = h.pos.y - p.y; if (far < 4 || (gap < 11 && far < 7)) o.up = clamp((4.4 - gap) * .22 - h.v.y * .05, -.5, 1); else height(Math.max(want, p.y + (far < 45 ? 14 : 8))); return o;
@@ -130,14 +130,16 @@ class Mate {
   afoot(s, o, toward, sound, act) {
     const sw = s.swimmer, hook = s.hook, hp = s.hoistNow, v = sw.g, at = v && v.open ? meet(v, sw.f.c) : sw.f.c, away = flat(hp, at) > 14, gap = s.hookGap(), low = v && v.open && hook.y - at.y < 3 && !away ? hook : at, own = sw.own;
     if (away && act && s.t - own.flareT > 15 && flat(hp, sw.f.c) > 24) o.flare = true; // brings the helicopter back
-    if (sw.wet > .3 && act && (own.float ? s.grip > .85 || gap < 3 : own.ring && s.grip < .4 && gap > 6)) o.float = true; if (own.fade !== null) { o.clip = act; return o; } if (sw.wet > .3 && act && own.ring && !own.float && s.grip > .6 && s.floating()) o.float = true; // rests on the ring while there is time
+    if (sw.wet > .3 && act && (own.float ? s.grip > .85 || gap < 3 : own.ring && s.grip < .4 && gap > 6)) o.float = true; if (own.fade !== null) { o.clip = act; return o; } if (sw.wet > .3 && act && own.ring && !own.float && s.grip > .6 && s.wx.swim < 1.3 && s.floating()) o.float = true; // rests on the ring while there is time
     const list = s.people.filter(d => d.state === 'deck' && d.g && d.ves === v).sort((a, b) => a.f.c.distanceTo(sw.f.c) - b.f.c.distanceTo(sw.f.c)), next = list[0], take = (d, r) => { if (toward(d.f.c) < r + .8) o.hold = !s.spent; };
     if (v === s.base && s.base || !sound(v) || (!s.tow && !next)) { // nothing left to do here: back on the rope
+      const full = s.aboard >= s.cap; // nobody goes on the hook if there is no seat for them: it would be blocked when the swimmer needs it
+      if (s.tow && (full && !away && gap < 6 || sw.wet > .3 && s.grip < .3)) { o.hold = false; return o; }
       if (s.tow && !away && gap < 2.4 && !s.hung && act) o.clip = true; else if (s.tow) toward(low); else { if (sw.wet > .2 || gap > 1.6) toward(low); if (act && gap < 2.5 && !s.hung) o.clip = true; } return o;
     }
     const there = p => v.open && flat(p, meet(v, p)) < 3; // people already waiting where the rope will come down
     if (s.tow && away && there(sw.f.c) && list.some(d => !there(d.f.c))) { o.hold = false; return o; }
-    if (s.tow) { if (gap < 2.4 && !s.hung) { toward(hook); if (act) o.clip = true; } else toward(low); }
+    if (s.tow) { if (gap < 2.4 && !s.hung && (s.aboard < s.cap || v.k < .4)) { toward(hook); if (act) o.clip = true; } else toward(low); }
     else if (next && !(s.hung && s.L < 3 && !s.room)) take(away || s.hung ? list.find(d => !there(d.f.c)) || next : next, 1.7);
     return o;
   }
