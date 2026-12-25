@@ -1,0 +1,9 @@
+{
+  "name": "rescue-crew",
+  "private": true,
+  "description": "Couch co-op physics rescue game",
+  "scripts": {
+    "start": "npx --yes http-server . -c-1 -o",
+    "test": "node test/crew.js"
+  }
+}

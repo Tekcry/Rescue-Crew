@@ -1,0 +1,222 @@
+// Rescue Crew - game loop, shared camera, sound, HUD and screens
+{
+const { Sim, WEATHER, DT, LMIN, clamp } = Rescue, { Figure, V, PAL } = Art, $ = i => document.getElementById(i), T = THREE;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rescue-crew.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rescue-crew.' + k, JSON.stringify(v)); } catch {} } };
+let opt = { weather: 'storm', hold: true, sound: true, music: 'low', ...store.get('opt', {}) }; if (!WEATHER[opt.weather]) opt.weather = 'storm';
+let sim, mode = 'title', paused = false, figs = [], mate = new Mate(); Crew.store = store;
+
+// ---------- Scene ----------
+const canvas = $('view'), R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.setClearColor(PAL.fog); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.shadowMap.autoUpdate = false;
+const scene = new T.Scene(); scene.fog = new T.FogExp2(PAL.fog, Art.FOG);
+const hemi = new T.HemisphereLight(0xd5eef2, 0x2c6673, 1.75), sun = new T.DirectionalLight(0xfff1d8, 2.3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 90 }); sun.shadow.bias = -.004; sun.shadow.normalBias = .09; scene.add(hemi, sun, sun.target);
+sim = new Sim(opt.weather, { demo: true, hold: true });
+const sky = Art.skyDome(), sea = Art.ocean(sim.sea), rain = Art.rain(), puffs = new Art.Puffs(), H = Art.helicopter(), wreck = Art.wreck(); scene.add(sky.m, sea.m, rain.m, puffs.m, H.g, wreck.g);
+const spot = new T.SpotLight(0xfff0c4, 55, 70, .2, .25, 1.15); scene.add(spot, spot.target);
+const cone = new T.Mesh(new T.ConeGeometry(1, 1, 28, 1, true).translate(0, -.5, 0), new T.MeshBasicMaterial({ color: 0xfff3cf, transparent: true, opacity: .075, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false })); cone.renderOrder = 5; scene.add(cone);
+const flare = Art.glow('#ff4a32', 5), flareL = new T.PointLight(0xff3a22, 60, 26, 1.6), stickM = Art.mesh(Art.rod(.045, .34), 0xd8332a, { line: false }); scene.add(flare, flareL, stickM); const lampGlow = Art.glow('#fff0c0', 1.6); scene.add(lampGlow);
+const ropeM = new T.InstancedMesh(Art.rod(.036, 1, .036, 6), Art.toon(0xffe27a), 16); ropeM.frustumCulled = false; scene.add(ropeM); const hookM = Art.mesh(new T.TorusGeometry(.11, .04, 8, 14), 0xdfe6ea); scene.add(hookM);
+const bolt = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, fog: false })); bolt.frustumCulled = false; scene.add(bolt);
+let junkM = [];
+function load(s) {
+  sim = s; figs.forEach(f => scene.remove(f.g)); junkM.forEach(m => scene.remove(m)); figs = s.dolls.map(d => { const f = new Figure(d); scene.add(f.g); return f; }); junkM = s.junk.map(j => { const m = Art.junk(j.kind); scene.add(m); return m; }); sea.setSea(s.sea); cams.forEach(c => c.fresh = true); roster();
+}
+
+// ---------- Cameras: one shared view that peels apart when the swimmer goes down, and closes up again ----------
+// 0 pilot, 1 winch, 2 title, 3 shared. At apart = 0 the two halves are slices of one picture, so the join is invisible.
+const cams = [0, 1, 2, 3].map(() => ({ c: new T.PerspectiveCamera(55, 1, .1, 1500), p: V(), l: V(), fresh: true })); let views = [], side = true, wide = false, apart = 0, ease = 0, look = 0, lookTo = 0;
+const SPLIT_AT = 12, JOIN_AT = 9.5, SPLIT_TIME = 1.1;
+function layout() {
+  const w = innerWidth, h = innerHeight; side = w > h * 1.05; document.body.classList.toggle('side', side); R.setSize(w, h, false);
+  views = side ? [{ x: 0, y: 0, w: w / 2, h }, { x: w / 2, y: 0, w: w / 2, h }] : [{ x: 0, y: h / 2, w, h: h / 2 }, { x: 0, y: 0, w, h: h / 2 }];
+}
+let quality = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(quality); addEventListener('resize', layout);
+const up = V(), tmp = V(), tmp2 = V(), M = new T.Matrix4(), q4 = new T.Quaternion(), YU = V(0, 1, 0), one = V(1, 1, 1); let shake = 0;
+function cameras(dt, t) {
+  look += (lookTo * 1.9 - look) * (1 - Math.exp(-5 * dt));
+  const h = sim.heli.pos, y = sim.camYaw, s = sim.swimmer.f.c; let cy = Math.cos(y - look), sy = Math.sin(y - look); const sees = (x, z) => sim.sea.at(x, z, sim.t, {}).h;
+  const go = (cam, px, py, pz, lx, ly, lz, k) => { py = Math.max(py, sees(px, pz) + 1.3); const e = cam.fresh ? 1 : 1 - Math.exp(-k * dt); cam.fresh = false; cam.p.lerp(tmp.set(px, py, pz), e); cam.l.lerp(tmp.set(lx, ly, lz), e); const j = calm ? 0 : shake * .25; cam.c.position.copy(cam.p).add(tmp.set(Math.sin(t * 47) * j, Math.sin(t * 53) * j, 0)); cam.c.lookAt(cam.l); };
+  if (mode === 'title') { const a = 2.45 + Math.sin(t * .1) * .3, w = innerWidth > 860, r = w ? 25 : 30, wx = Math.cos(a + 1.57), wz = Math.sin(a + 1.57), o = w ? 6.5 : 0; go(cams[2], Math.cos(a) * r + h.x * .5, 11, Math.sin(a) * r + h.z * .5, h.x * .6 + wx * o, w ? 9.5 : 4, h.z * .6 + wz * o, 2); return; }
+  // how far apart are the two players? Split past one distance, rejoin at a shorter one, so it never flickers
+  const gap = Math.hypot(s.x - h.x, s.y - h.y, s.z - h.z); if (gap > SPLIT_AT) wide = true; else if (gap < JOIN_AT) wide = false;
+  apart = clamp(apart + (wide ? dt : -dt) / SPLIT_TIME, 0, 1); ease = apart * apart * apart * (apart * (apart * 6 - 15) + 10);
+  // shared camera: keeps both in frame and backs off as the cable runs out
+  const vs = sim.heli.v, ss = Math.min(1, vs.length() / 20), mx = (h.x * 1.2 + s.x * .8) / 2, my = (h.y + s.y) / 2, mz = (h.z * 1.2 + s.z * .8) / 2, bk = (side ? 13 : 18) + gap * .75 + ss * 3, sd = 5.5; go(cams[3], mx + sy * bk + cy * sd, my + 3.2 + gap * .12, mz + cy * bk - sy * sd, mx - sy * 5, my + .9, mz - cy * 5, 5);
+  // chase camera
+  const v = sim.heli.v, sp = Math.min(1, v.length() / 20); go(cams[0], h.x + sy * (15 + sp * 3), h.y + 4.6, h.z + cy * (15 + sp * 3), h.x - sy * 9, h.y + 2.7, h.z - cy * 9, 5);
+  cy = Math.cos(y); sy = Math.sin(y); // looking around turns the flying views only
+  // winch camera: looks steeply down while the swimmer is high, drops to wave level when they are in the water
+  const hi = clamp((s.y - sees(s.x, s.z)) / 14, 0, 1), n = sim.L < 3 ? 1 : 0, off = n ? 5 : 1.6, back = 9.2 - hi * 1.2, lift = 4 + hi * 3.6 - n * 5.4; go(cams[1], s.x + sy * back + cy * off, s.y + lift, s.z + cy * back - sy * off, s.x - sy * 1.2, s.y + .4 - hi * .9, s.z - cy * 1.2, 7);
+}
+
+// ---------- Draw state from physics ----------
+let flash = 0, nextBolt = 6, rot = 0, flareP = V(), lit = 1;
+function draw(dt, t) {
+  const h = sim.heli; H.g.position.copy(h.pos); H.g.quaternion.copy(h.q); rot += dt * 26 * sim.rotor; H.rotor.rotation.y = rot; H.tail.rotation.x = rot * 2.3; H.disc.material.opacity = .15 * sim.rotor; H.drum.rotation.y += sim.reel * dt * 3;
+  const cone0 = clamp(sim.thrust / 9.81 - .75, 0, .8) * .11; H.blades.forEach((b, i) => { b.rotation.x = cone0 * sim.rotor - .05 * (1 - sim.rotor) - .1 * (1 - sim.rotor) + Math.sin(rot + i * 1.57) * .02; }); // blades bend up with lift
+  H.nav.forEach((n, i) => n.visible = i === 2 ? t % 1.2 < .12 : t % 1 < .75);
+  wreck.g.position.copy(sim.boat.pos); wreck.g.quaternion.copy(sim.boat.q); wreck.prop.rotation.z = t * Math.max(.15, 3 - sim.t * .05); sim.junk.forEach((j, i) => { junkM[i].position.copy(j.pos); junkM[i].quaternion.copy(j.q); junkM[i].visible = !j.stowed; });
+  // cable
+  let p = sim.hoistNow; for (let i = 0; i < 16; i++) { const c = sim.cable[i]; tmp.set(c.x - p.x, c.y - p.y, c.z - p.z); const l = tmp.length() || .001; q4.setFromUnitVectors(YU, tmp.divideScalar(l)); M.compose(tmp2.set((c.x + p.x) / 2, (c.y + p.y) / 2, (c.z + p.z) / 2), q4, one.set(1, l * 1.03, 1)); ropeM.setMatrixAt(i, M); p = c; } ropeM.instanceMatrix.needsUpdate = true; hookM.position.set(p.x, p.y, p.z); hookM.quaternion.copy(q4);
+  // people look at whoever is helping them
+  const tg = sim.target(), sw = sim.swimmer; for (const f of figs) { const d = f.d; f.update(t, d === sw ? (sim.carry || (tg && tg.d) || {}).p?.hd : d === sim.pilot ? null : d === sim.crew ? sw.p.hd : d.state === 'aboard' ? null : sw.f.c.distanceTo(d.f.c) < 25 ? sw.p.hd : h.pos, dt); }
+  // flare
+  const sk = sim.people.find(d => d.look === 'skipper'); if (sk && sk.state === 'hull') { const a = sk.p.aR, e = sk.p.eR; tmp.set(a.x - e.x, a.y - e.y, a.z - e.z).normalize(); stickM.position.set(a.x, a.y, a.z).addScaledVector(tmp, .17); stickM.quaternion.setFromUnitVectors(YU, tmp); flareP.copy(stickM.position).addScaledVector(tmp, .2); } else { sim.boat.point(tmp.set(0, 1.75, -2.6), flareP); stickM.position.copy(flareP); }
+  const wet = sim.sea.at(flareP.x, flareP.z, sim.t, {}).h > flareP.y + .3; lit += ((wet ? 0 : 1) - lit) * .1; const fl = lit * (.85 + .15 * Math.sin(t * 31) * Math.sin(t * 17)); flare.position.copy(flareP); flare.scale.setScalar((4 + h.pos.distanceTo(flareP) * .05) * fl + .01); flareL.position.copy(flareP).y += .5; flareL.intensity = 60 * fl;
+  if (lit > .5 && Math.random() < dt * 22) puffs.add(flareP.x, flareP.y, flareP.z, Math.random() - .5, 2.6, Math.random() - .5, .35, 2.6, Math.random() < .5 ? 0xff9c86 : 0xffc4b0, { grav: -1.2, drag: .8, grow: 4.5, op: .5 });
+  // searchlight follows the swimmer, or sweeps ahead in transit
+  const lp = h.point(tmp.set(.5, -1.3, -2), V()), aim = sim.aim ? sim.aim : h.pos.distanceTo(sim.boat.pos) < 45 || mode === 'title' ? (sim.L > 3 || !tg ? sw.f.c : tg.d.f.c) : h.point(tmp.set(Math.sin(t) * 6, -22, -34), V()), dir = V().copy(aim).sub(lp).normalize(); spot.position.copy(lp); spot.target.position.copy(lp).addScaledVector(dir, 10); lampGlow.position.copy(lp); const len = Math.min(60, (lp.y + 1) / Math.max(.15, -dir.y)); cone.position.copy(lp); cone.quaternion.setFromUnitVectors(V(0, -1, 0), dir); cone.scale.set(len * .2, len, len * .2);
+  const on = sim.engine > .5; spot.visible = cone.visible = lampGlow.visible = on;
+  // sea
+  const u = sea.u, ab = sim.above ?? 20; u.t.value = sim.t; u.o.value.set(Math.round(sw.f.c.x), Math.round(sw.f.c.z)); u.heli.value.copy(h.pos); u.wash.value = clamp(1.25 - ab / 24, 0, 1) * sim.rotor; const bf = tmp.set(0, 0, -1).applyQuaternion(sim.boat.q), bl = Math.hypot(bf.x, bf.z) || 1; u.boat.value.set(sim.boat.pos.x, sim.boat.pos.z, -bf.z / bl, bf.x / bl); u.bk.value = clamp(1 + (sim.boat.pos.y + 2.5) / 2, 0, 1); u.sp.value.copy(lp); u.sd.value.copy(dir).multiplyScalar(on ? 1 : -1); u.fl.value.copy(flareP); u.fk.value = fl; u.mk.value.set(0, 0, 0);
+  // lightning
+  flash *= Math.exp(-dt * 5); if (!calm && t > nextBolt) { nextBolt = t + 7 + Math.random() * 14; flash = .75; const a = Math.random() * 6.28, r = 420; let x = h.pos.x + Math.cos(a) * r, z = h.pos.z + Math.sin(a) * r, y = 260; const pts = []; while (y > 0) { const nx = x + (Math.random() - .5) * 34, ny = y - 12 - Math.random() * 18, nz = z + (Math.random() - .5) * 34; pts.push(x, y, z, nx, ny, nz); x = nx; y = ny; z = nz; } bolt.geometry.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); setTimeout(() => sound.thunder(), 900 + Math.random() * 1500); }
+  bolt.material.opacity = clamp(flash * 2 - .3, 0, 1); u.flash.value = sky.u.flash.value = flash; hemi.intensity = 1.75 + flash * 2; sky.u.t.value = t; rain.u.t.value = t; rain.u.v.value.set(sim.wind.x * .8, -27, sim.wind.z * .8);
+  // spray off the water under the rotor and off wave crests
+  if (sim.rotor > .5 && ab < 17) { const n = (17 - ab) * dt * 9; for (let i = 0; i < 3; i++) if (Math.random() < n) { const a = Math.random() * 6.28, r = 4 + Math.random() * 5, x = h.pos.x + Math.cos(a) * r, z = h.pos.z + Math.sin(a) * r; puffs.add(x, sim.sea.at(x, z, sim.t, {}).h + .1, z, Math.cos(a) * 7, 1.6, Math.sin(a) * 7, .3, .8, 0xf0fffa, { grav: 2, grow: 2.2, op: .5 }); } }
+  for (const e of sim.events) { if (e.type === 'splash') puffs.splash(e.x, e.y, e.z, e.s); else event(e); } sim.events.length = 0; puffs.step(dt, sim.wind);
+  if (sim.over === 'crash' && sim.overT < 3 && Math.random() < .5) puffs.add(h.pos.x, h.pos.y + 1, h.pos.z, Math.random() - .5, 3, Math.random() - .5, .7, 2.2, Math.random() < .5 ? 0x39414e : 0x66707c, { grav: -1, grow: 3, op: .7 });
+  shake *= Math.exp(-dt * 4); if (sim.load > 2.6 && mode === 'play' && !paused) { shake = Math.max(shake, .25); if (t > (draw.r || 0)) { draw.r = t + .3; rumble('winch', .6, .5, 160); } }
+  if (mode === 'play' && sim.grip < .3 && sim.grip > 0 && sim.swimmer.mode === 'off' && t > (draw.g || 0)) { draw.g = t + .25 + sim.grip * 2; rumble('winch', 0, .5, 90); sound.burst(260, .1, .1); } // arms giving out
+  sun.target.position.copy(h.pos).lerp(sw.f.c, .5); sun.position.copy(sun.target.position).add(tmp.set(-22, 33, 18.5)); cameras(dt, t);
+}
+const divider = $('split'), eye = V(), aimAt = V();
+function pass(c, x, y, w, h) { R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.setScissorTest(true); R.clear(); R.render(scene, c); }
+function render() {
+  const W = innerWidth, HH = innerHeight, pr = R.getPixelRatio(), scale = f => puffs.u.k.value = HH * pr / (2 * Math.tan(f * Math.PI / 360)); R.shadowMap.needsUpdate = true;
+  if (mode === 'title') { const c = cams[2].c; c.fov = W < HH ? 72 : 55; c.aspect = W / HH; c.updateProjectionMatrix(); scale(c.fov); divider.style.opacity = 0; return pass(c, 0, 0, W, HH); }
+  const k = ease, base = side ? 55 : 66, fov = base + ((side ? (W / 2 / HH < .8 ? 70 : 55) : 92) - base) * k, sh = cams[3]; scale(fov);
+  // Each half slides from "my slice of the shared picture" to "centred on my own player"
+  for (let i = 0; i < 2; i++) {
+    const v = views[i], c = cams[i].c; eye.copy(sh.p).lerp(cams[i].p, k); aimAt.copy(sh.l).lerp(cams[i].l, k); const j = calm ? 0 : shake * .25; c.position.copy(eye).add(tmp.set(Math.sin(clock * 47) * j, Math.sin(clock * 53) * j, 0)); c.lookAt(aimAt); c.fov = fov; c.aspect = W / HH;
+    const ox = side ? (i ? W / 2 : 0) + (i ? -1 : 1) * W / 4 * k : 0, oy = side ? 0 : (i ? HH / 2 : 0) + (i ? -1 : 1) * HH / 4 * k; c.setViewOffset(W, HH, ox, oy, v.w, v.h); c.updateMatrixWorld();
+  }
+  if (k < .001) { const c = sh.c, a = cams[0].c; c.position.copy(a.position); c.quaternion.copy(a.quaternion); c.fov = fov; c.aspect = W / HH; c.updateProjectionMatrix(); pass(c, 0, 0, W, HH); }
+  else for (let i = 0; i < 2; i++) { const v = views[i]; pass(cams[i].c, v.x, v.y, v.w, v.h); }
+  divider.style.opacity = clamp(k * 5, 0, 1); divider.style.transform = side ? `scaleX(${k})` : `scaleY(${k})`;
+}
+
+// ---------- Controls: any device in any role, AI in the empty core roles ----------
+const pend = {};
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const busy = Crew.open || (mode === 'play' && !paused);
+  if (busy && (Input.owns(e.code) || (e.code === 'Enter' && !Crew.open))) e.preventDefault();
+  if (e.code === 'Escape' && Crew.open) back(); else if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'play' && !Crew.open) pause(!paused); } if (e.code === 'KeyM') setSound(!opt.sound);
+  if (busy) Input.key(e.code, true, e.repeat);
+});
+addEventListener('keyup', e => Input.key(e.code, false)); addEventListener('blur', () => { Input.clear(); if (mode === 'play' && !paused) pause(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !paused) pause(true); });
+function controls() {
+  const { gone, came } = Input.poll(); for (const id of came) Crew.came(id);
+  for (const id of gone) if (Crew.gone(id) && mode === 'play') { if (!paused) pause(true); $('pauseP').textContent = `${Input.name(id)} disconnected. Reconnect it, or carry on and AI takes over.`; }
+  for (const h of Input.hits.splice(0)) {
+    if (Crew.open) Crew.hit(h);
+    else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if ((h.k === 'act' || h.k === 'call') && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
+    else if (h.id.startsWith('pad')) menuNav(h.k.replace('stick-', ''));
+  }
+}
+function menuNav(k) {
+  if (k === 'menu' && mode === 'play') return pause(false); if (k === 'back' && mode === 'play') return pause(false);
+  const box = mode === 'play' ? $('pause') : mode === 'title' ? $('title') : $('end'), b = [...box.querySelectorAll('button')].filter(e => e.offsetParent), at = b.indexOf(document.activeElement), d = k === 'down' || k === 'right' ? 1 : k === 'up' || k === 'left' ? -1 : 0;
+  if (d) { const e = b[at < 0 ? 0 : (at + d + b.length) % b.length]; e.focus({ focusVisible: true }); e.scrollIntoView({ block: 'nearest' }); } else if (k === 'act' || k === 'menu') (k === 'act' && at >= 0 ? b[at] : box.querySelector('.main:not([hidden])'))?.click();
+}
+function rumble(role, strong, weak, ms) { const id = Crew.holder(role) || (role === 'winch' ? Crew.holder('swimmer') : null); if (!calm && id) Input.rumble(id, strong, weak, ms); }
+function input() {
+  const H = r => Crew.holder(r), rd = r => H(r) ? Input.read(H(r)) : null, took = (r, k) => { const p = pend[H(r)]; return !!(p && p[k]); };
+  const p = rd('pilot'), s = rd('swimmer'), w = rd('winch'), l = rd('lookout'), a = s ? null : mate.swimmer(sim), deck = l || w;
+  const i = { pilot: p ? { x: p.x, y: p.y, yaw: p.turn, up: p.lift } : mate.pilot(sim), swim: s ? { x: s.x, y: s.y } : { x: a.x, y: a.y }, grab: s ? took('swimmer', 'act') : a.grab, winch: w ? -w.lift : s ? -s.lift : a.winch, crewed: !!w, light: deck && { x: deck.x, y: deck.y }, ring: took(l ? 'lookout' : 'winch', 'act') };
+  lookTo = clamp((p ? p.look : 0) + (l ? l.look + l.turn : 0), -1, 1);
+  if (Object.values(pend).some(p => p.call)) { const d = sim.call(); if (d) { toast(`Next: ${d.name}`); sound.notes([620, 620]); } }
+  for (const k in pend) delete pend[k]; return i;
+}
+for (const el of document.querySelectorAll('.stick')) { const who = Input.touch[el.dataset.s], nub = el.firstElementChild; let id = null; const mv = e => { if (e.pointerId !== id) return; const r = el.getBoundingClientRect(), R2 = r.width / 2; let x = (e.clientX - r.left - R2) / R2, y = (e.clientY - r.top - R2) / R2; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } who.x = x; who.y = -y; nub.style.transform = `translate(${x * 32}px,${y * 32}px)`; }, end = e => { if (e.pointerId !== id) return; id = null; who.x = who.y = 0; nub.style.transform = ''; };
+  el.addEventListener('pointerdown', e => { id = e.pointerId; el.setPointerCapture(id); mv(e); e.preventDefault(); }); el.addEventListener('pointermove', mv); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); }
+for (const el of document.querySelectorAll('[data-b]')) { const [id, k, v] = el.dataset.b.split(' '), off = () => { if (v && Input.touch[id][k] === +v) Input.touch[id][k] = 0; el.classList.remove('on'); }; el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on'); if (v) Input.touch[id][k] = +v; else Input.hit(id, k); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, off); }
+if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch'); addEventListener('pointerdown', e => { if (e.pointerType === 'touch') document.body.classList.add('touch'); }, true);
+
+// ---------- Sound, all synthesised ----------
+const sound = {
+  start() { if (this.x) { this.x.resume(); return; } try { const x = this.x = new (window.AudioContext || webkitAudioContext)(), o = this.out = x.createGain(); o.gain.value = opt.sound ? .5 : 0; o.connect(x.destination); const nb = this.nb = x.createBuffer(1, x.sampleRate * 2, x.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const noise = (type, f, q, g) => { const s = x.createBufferSource(), fl = x.createBiquadFilter(), v = x.createGain(); s.buffer = nb; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; v.gain.value = g; s.connect(fl).connect(v).connect(o); s.start(); return { f: fl.frequency, g: v.gain, v }; };
+    this.wind = noise('bandpass', 420, .7, .1); this.rain = noise('highpass', 4200, .3, .035); this.chop = noise('lowpass', 260, 1, .0); const lfo = x.createOscillator(), lg = x.createGain(); lfo.type = 'sawtooth'; lfo.frequency.value = 13; lg.gain.value = .32; lfo.connect(lg).connect(this.chop.g); lfo.start(); this.lfo = lfo.frequency; this.lg = lg.gain;
+    const w = x.createOscillator(), wg = x.createGain(); w.type = 'sawtooth'; w.frequency.value = 120; wg.gain.value = 0; w.connect(wg).connect(o); w.start(); this.wf = w.frequency; this.wg = wg.gain; this.score = new Score(x, o); this.score.volume(opt.music); } catch { this.x = null; } },
+  update() { if (!this.x) return; this.score.follow(mode, paused, sim); const n = this.x.currentTime, s = (p, v) => p.setTargetAtTime(v, n, .08), live = mode === 'play' && !paused ? 1 : .3; s(this.wind.g, (.07 + sim.wind.length() * .006) * live); s(this.wind.f, 300 + sim.wind.length() * 16); s(this.rain.g, .035 * live); s(this.chop.g, .3 * sim.rotor * live); s(this.lg, .3 * sim.rotor * live); s(this.lfo, 8.5 + sim.thrust * .2); s(this.wg, mode === 'play' && !paused ? Math.min(.035, Math.abs(sim.reel) * .01) : 0); s(this.wf, 90 + Math.abs(sim.reel) * 32); },
+  burst(f, g, dur, type = 'lowpass') { if (!this.x || !opt.sound) return; const x = this.x, s = x.createBufferSource(), fl = x.createBiquadFilter(), v = x.createGain(); s.buffer = this.nb; s.loop = true; fl.type = type; fl.frequency.setValueAtTime(f, x.currentTime); fl.frequency.exponentialRampToValueAtTime(Math.max(40, f * .25), x.currentTime + dur); v.gain.setValueAtTime(g, x.currentTime); v.gain.exponentialRampToValueAtTime(.001, x.currentTime + dur); s.connect(fl).connect(v).connect(this.out); s.start(); s.stop(x.currentTime + dur); },
+  notes(l, type = 'triangle') { if (!this.x || !opt.sound) return; l.forEach((f, i) => { const x = this.x, o = x.createOscillator(), g = x.createGain(), t = x.currentTime + i * .11; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.2, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(this.out); o.start(t); o.stop(t + .4); }); },
+  thunder() { this.burst(240, .8, 2.6); }
+};
+function setSound(v) { opt.sound = v; store.set('opt', opt); for (const i of ['snd', 'snd2']) { $(i).textContent = v ? 'Sound on' : 'Sound off'; $(i).setAttribute('aria-pressed', v); } if (sound.out) sound.out.gain.value = v ? .5 : 0; }
+
+// ---------- HUD ----------
+const hex = n => '#' + n.toString(16).padStart(6, '0'); let toastT = 0;
+function toast(m, kind = '') { const e = $('toast'); e.textContent = m; e.className = 'show ' + kind; toastT = 2.6; }
+function event(e) {
+  const d = sim.people.reduce((a, b) => b.f.c.distanceTo(e) < a.f.c.distanceTo(e) ? b : a), n = d.name;
+  if (e.type === 'grab') { toast(`Got ${n}`, 'good'); sound.notes([520, 700]); rumble('winch', .4, .6, 180); } else if (e.type === 'aboard') { toast(`${n} is on board`, 'good'); sound.notes([520, 660, 880]); }
+  else if (e.type === 'slip') { toast(`${n} fell!`, 'bad'); sound.notes([330, 220], 'sawtooth'); shake = 1; rumble('winch', 1, .6, 500); }
+  else if (e.type === 'weak') { rumble('winch', .2, .8, 250); } else if (e.type === 'climb') sound.burst(900, .12, .12); else if (e.type === 'slam') { shake = 1.4; toast('Wave strike!', 'bad'); sound.burst(420, .9, 1.1); rumble('pilot', 1, 1, 600); rumble('winch', .7, .7, 400); for (let i = 0; i < 5; i++) puffs.splash(e.x + (Math.random() - .5) * 4, e.y - 1.5, e.z + (Math.random() - .5) * 6, 5); } else if (e.type === 'ring') sound.burst(700, .12, .2); else if (e.type === 'caught') { toast(`${n} has the ring`, 'good'); sound.notes([520, 620]); } else if (e.type === 'lost') { toast(`${n} went under`, 'bad'); sound.notes([260, 200, 150]); } else if (e.type === 'hit') { shake = Math.max(shake, .6); sound.burst(500, .25, .25); rumble('pilot', .7, .4, 150); } else if (e.type === 'crash') { shake = 1.6; sound.burst(700, 1, 1.4); puffs.splash(e.x, e.y - 1, e.z, 6); }
+}
+function roster() { $('roster').innerHTML = sim.people.map((d, i) => `<li id="p${i}"><i style="background:${hex(Art.LOOK[d.look].suit)}"></i><b>${d.name}</b><span></span><em><u></u></em></li>`).join(''); }
+// Who is doing what, in each player's colour
+function badges() {
+  const put = (id, l) => { const box = $(id); box.replaceChildren(); for (const k of l) { const m = Crew.badge(k), core = Crew.roles[k].ai; if (!m && !core) continue; const e = document.createElement('span'); e.className = 'seat'; if (m) e.append(m); else { const a = document.createElement('span'); a.className = 'chip'; a.textContent = 'AI'; e.append(a); } e.append(Crew.roles[k].name); box.append(e); } };
+  put('who1', ['pilot']); put('who2', ['swimmer', 'winch', 'lookout']); $('ringG').hidden = !(Crew.holder('winch') || Crew.holder('lookout')); $('pane1').classList.toggle('mine', Crew.holder('pilot') === 'touchP'); $('pane2').classList.toggle('mine', Crew.holder('swimmer') === 'touchS');
+}
+const set = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
+function hud(dt) {
+  if (toastT > 0 && (toastT -= dt) <= 0) $('toast').className = '';
+  sim.people.forEach((d, i) => { const e = $('p' + i), st = { water: d.warm < .16 ? 'Going under' : 'In the water', hull: 'On the hull', carried: 'On the cable', boarding: 'Coming in', aboard: 'On board', lost: 'Lost' }[d.state]; e.className = d.state + (d === sim.called ? ' called' : '') + (d.warm < .3 && d.state !== 'aboard' ? ' low' : ''); if (e.children[2].textContent !== st) e.children[2].textContent = st; e.children[3].firstChild.style.width = d.warm * 100 + '%'; });
+  const h = sim.heli, y = sim.camYaw, c = Math.cos(y), s = Math.sin(y), rel = v => [v.x * c - v.z * s, v.x * s + v.z * c], [dx, dy] = rel(h.v), [wx, wy] = rel(sim.wind), k = v => clamp(v * 7, -34, 34);
+  $('ball').setAttribute('transform', `translate(${k(dx)} ${k(dy)})`); $('windA').setAttribute('transform', `rotate(${Math.atan2(wx, -wy) * 57.3})`); set('windV', Math.round(sim.wind.length() * 1.94) + ' kt'); 
+  set('alt', Math.max(0, sim.above).toFixed(0)); const fm = Math.floor(sim.fuel / 60), fs = Math.floor(sim.fuel % 60); set('fuel', `${fm}:${String(fs).padStart(2, '0')}`); set('hp', Math.round(sim.hull * 100) + '%');
+  set('cab', sim.L.toFixed(0)); const ld = clamp(sim.load / 3.2, 0, 1); $('load').style.width = ld * 100 + '%'; $('load').className = sim.load > 2.3 ? 'hot' : ''; for (const i of ['grip', 'grip2']) { $(i).style.width = sim.grip * 100 + '%'; $(i).className = sim.grip < .3 ? 'hot' : ''; }
+  // Instruments and events only. The game never tells anyone what to do: that is the crew's job.
+  set('ringN', String(sim.rings)); marks();
+}
+// A name tag only appears over the person a player has called, and only when they are in view. The grip bar follows the swimmer.
+const tags = [0, 1, 2, 3, 4].map(() => { const e = document.createElement('div'); e.className = 'tag'; $('play').prepend(e); return e; }), gripTag = $('gripTag');
+function marks() {
+  const W = innerWidth, HH = innerHeight, one = ease < .001, v = one ? { x: 0, w: W, h: HH } : views[1], top = one || side ? 0 : HH / 2, c = one ? cams[3].c : cams[1].c, far = Math.hypot(sim.heli.pos.x, sim.heli.pos.z) > 45;
+  const put = (e, p, up2, show, m) => { tmp.set(p.x, p.y + up2, p.z).project(c); if (!show || tmp.z > 1 || Math.abs(tmp.x) > 1 || Math.abs(tmp.y) > .96) { e.style.display = 'none'; return; } e.style.display = ''; e.style.transform = `translate(${v.x + v.w * (tmp.x * .5 + .5) + m}px,${top + v.h * (.5 - tmp.y * .5)}px) translate(-50%,-100%)`; };
+  tags.forEach((e, i) => { const d = sim.people[i]; if (d) { e.textContent = d.name; } put(e, d ? d.p.hd : sim.swimmer.p.hd, .75, d && d === sim.called && !far && (d.state === 'water' || d.state === 'hull'), 0); });
+  put(gripTag, sim.swimmer.f.c, -.1, !sim.over && (sim.swimmer.mode !== 'sill' || sim.grip < 1), 58);
+}
+
+// ---------- Screens ----------
+function screen(m) { mode = m; document.body.dataset.mode = m; layout(); }
+function start(o = {}) { apart = ease = 0; wide = false; sound.start(); paused = false; $('pause').hidden = true; mate = new Mate(); load(new Sim(opt.weather, { hold: opt.hold, ...o })); lookTo = look = 0; badges(); toastT = 0; $('toast').className = ''; screen('play'); canvas.focus(); toast('Mayday. Trawler capsized.'); }
+function title() { Crew.show(false); paused = false; $('pause').hidden = true; load(new Sim(opt.weather, { demo: true, hold: true })); screen('title'); }
+function pause(v) { paused = v; $('pauseP').textContent = ''; $('pause').hidden = !v; if (v) $('resume').focus(); }
+function crew() { $('mute').hidden = !!sound.x && sound.x.state === 'running'; Crew.show(true, mode === 'play'); $('pause').hidden = true; }
+function back() { Crew.show(false); if (mode === 'play') pause(true); else if (mode === 'title') $('go').focus(); }
+Crew.onBack = back; Crew.onGo = () => { badges(); if (Crew.playing && mode === 'play') { pause(false); canvas.focus(); } else start(); };
+function finish() {
+  const n = sim.people.length, s = sim.saved, why = sim.over; screen('end'); sound.score?.finish(s && why !== 'crash');
+  $('endT').textContent = why === 'crash' ? 'You ditched' : s === n ? 'Everyone is home' : s ? `${s} of ${n} saved` : 'Nobody came home';
+  $('endP').textContent = why === 'crash' ? 'The sea took the helicopter.' : why === 'fuel' ? 'Out of fuel, so you had to turn back.'  : s === n ? `All ${n} aboard with ${Math.floor(sim.fuel / 60)}:${String(Math.floor(sim.fuel % 60)).padStart(2, '0')} of fuel left.` : 'The cold got to the others first.';
+  $('endL').innerHTML = sim.people.map(d => `<li class="${d.state === 'aboard' && why !== 'crash' ? 'ok' : 'no'}"><i style="background:${hex(Art.LOOK[d.look].suit)}"></i>${d.name}<b>${d.state === 'aboard' && why !== 'crash' ? 'Saved' : 'Not recovered'}</b></li>`).join('');
+  const order = Object.keys(WEATHER), nx = order[order.indexOf(opt.weather) + 1], won = s === n && why !== 'crash'; $('next').hidden = !(won && nx); if (nx) { $('next').textContent = 'Next: ' + WEATHER[nx].name; $('next').onclick = () => { pick(nx); title(); crew(); }; }
+  if (won) { const b = store.get('best', {}); if (!(b[opt.weather] >= sim.fuel)) { b[opt.weather] = sim.fuel; store.set('best', b); } sound.notes([520, 660, 780, 1040]); } $('again').focus();
+}
+function music() { $('mus').textContent = 'Music: ' + opt.music; sound.start(); sound.score?.volume(opt.music); }
+for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { sound.start(); $('mute').hidden = true; }, true); // browsers only allow sound after a click or key press, a controller does not count
+function pick(w) { opt.weather = w; store.set('opt', opt); document.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w)); const x = WEATHER[w]; $('wxP').textContent = `${x.people} people. ${Math.round(x.wind * 1.94)} knots of wind. ${x.waves}.`; }
+function hold(v) { opt.hold = v; store.set('opt', opt); document.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.h === '1') === v)); $('holdP').textContent = v ? 'The helicopter holds position when the pilot lets go. Best for a first go.' : 'Gusts push you around the whole time. The pilot has to fight for every metre.'; }
+document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { pick(b.dataset.w); title(); }); document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => hold(b.dataset.h === '1'));
+$('mus').onclick = () => { const l = ['low', 'medium', 'off']; opt.music = l[(l.indexOf(opt.music) + 1) % 3]; store.set('opt', opt); music(); }; $('go').onclick = crew; $('crewGo').onclick = e => Crew.go(e.pointerType === 'touch'); $('crewBack').onclick = back; $('crewHelp').onclick = () => { Crew.help = !Crew.help; Crew.draw(); }; $('swap').onclick = $('swap2').onclick = () => { if (mode === 'end') title(); crew(); }; $('again').onclick = () => start(); $('home').onclick = title; $('home2').onclick = title; $('resume').onclick = () => { pause(false); canvas.focus(); }; $('restart').onclick = () => start(); $('pz').onclick = () => pause(true); $('snd').onclick = $('snd2').onclick = () => { sound.start(); setSound(!opt.sound); };
+
+// ---------- Loop ----------
+let last = 0, acc = 0, clock = 0, slow = 0, frames = 0;
+function advance(dt) {
+  if (Math.abs(dt - DT) < .0025) dt = DT; // steady 60 Hz screens get exactly one step a frame
+  if (!paused) { acc = Math.min(acc + dt, DT * 5); while (acc >= DT) { let i; if (mode === 'play') { i = input(); } else i = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 }, winch: mode === 'title' ? clamp((sim.wx.base ? 6 : 9) - sim.L, -1, 1) : 0 }; if (globalThis.__bot && mode === 'play') i = globalThis.__bot(sim); sim.remember(); sim.step(i); acc -= DT; } clock += dt; const undo = sim.blend(clamp(acc / DT, 0, 1)); draw(dt, clock); if (mode === 'play') hud(dt); undo(); if (mode === 'play') { if (sim.over && sim.overT > (sim.over === 'crash' ? 3.5 : 1.8)) finish(); } }
+}
+function tick(now) {
+  const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; controls(); advance(dt); sound.update(); if (!paused || frames < 3) render(); frames++;
+  if (!paused && document.visibilityState === 'visible') { slow = slow * .95 + (dt > .024 ? 1 : 0) * .05; if (slow > .8 && quality > .7 && frames > 60) { quality *= .82; R.setPixelRatio(quality); layout(); slow = .3; } } // keep it smooth on slower machines
+  requestAnimationFrame(tick);
+}
+pick(opt.weather); hold(opt.hold); setSound(opt.sound); load(sim); screen('title'); const hot = window.claude?.hot;
+hot?.snapshot?.(() => mode === 'play' && !sim.over ? { run: { crew: [...Crew.members].map(([id, m]) => [id, m.role]), w: opt.weather, h: opt.hold, saved: sim.people.filter(p => p.state === 'aboard').map(p => p.name), fuel: sim.fuel } } : {});
+const boot = d => { if (d?.run && WEATHER[d.run.w]) { opt.weather = d.run.w; opt.hold = d.run.h; pick(d.run.w); hold(d.run.h); for (const [id, role] of d.run.crew || []) Crew.join(id, role); start({ saved: d.run.saved, fuel: d.run.fuel }); pause(true); } }; hot?.ready ? hot.ready(boot) : boot(hot?.data);
+$('mus').textContent = 'Music: ' + opt.music; $('loading').remove(); globalThis.__game = { controls, get sim() { return sim; }, get ease() { return ease; }, info: R.info, start, advance, render, title }; requestAnimationFrame(tick);
+}

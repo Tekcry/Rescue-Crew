@@ -1,0 +1,67 @@
+# Rescue Crew
+
+Couch co-op rescues for one to four players on one screen. Cartoon 3D, physics-driven, built around teamwork and talking to each other.
+
+## Play
+
+Open `index.html` in Chrome or Edge. Nothing to install, and it works offline. If a browser won't read controllers from a local file, run `npm start` instead.
+
+1. Pick a storm, then **Pick your crew**.
+2. Press **A** on each controller to join. Keyboard: **Space** joins on WASD, **L** joins on the arrows.
+3. Left or right changes role. Press **A** again when ready.
+
+Roles are chosen for each rescue and remembered separately. **Pause > Change roles** swaps them mid-rescue. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
+
+The game never tells players what to do. Working it out is part of it. Button lists are behind **Controls** on the crew screen.
+
+## Storm winch
+
+Lift the crew of a capsized trawler into a helicopter.
+
+| Role | Job | If nobody takes it |
+|---|---|---|
+| Pilot | Flies and watches the sea | AI |
+| Swimmer | Goes down the cable and brings people up | AI |
+| Winch | Runs the cable. Also has the light and life rings if there is no lookout | Swimmer runs the cable |
+| Lookout | Aims the searchlight, throws life rings, looks around | Light follows the swimmer |
+
+People in the light, or holding a life ring, last longer in the cold.
+
+## Sound
+
+The score is original and played live by the browser. It builds as the rescue does: flying out, swimmer on the cable, carrying someone, last person. It is mixed to sit under conversation, and it never reacts to waves or grip, so it gives nothing away. **Pause > Music** switches low, medium or off. M mutes everything.
+
+Browsers only allow sound after a click or key press, so press a key once if everyone is on controllers.
+
+## Controls
+
+| | Controller | Keyboard left | Keyboard right |
+|---|---|---|---|
+| Lean, swim, aim light | Left stick | W A S D | Arrows |
+| Climb and descend, reel in and lower | RT / LT, or right stick | R / F | I / K |
+| Turn | Right stick, or LB / RB | Q / E | U / O |
+| Look around (pilot, lookout) | D-pad. Right stick for lookout | Z / C | , / . |
+| Climb on or off, grab, throw ring | A | Space | L |
+| Call who is next | X | T | J |
+| Pause | Start | P | P |
+
+## Code
+
+| File | What it does |
+|---|---|
+| `js/rescues.js` | Roles and controls text for each rescue |
+| `js/input.js` | Controllers, keyboard halves and touch as interchangeable devices |
+| `js/crew.js` | Joining, roles and the crew screen |
+| `js/storm/sim.js` | Storm winch physics: sea, helicopter, cable, people |
+| `js/storm/ai.js` | AI pilot and AI swimmer |
+| `js/storm/art.js` | Models, sea, sky and particles |
+| `js/music.js` | The adaptive score |
+| `js/main.js` | Loop, camera, sound, HUD and screens |
+
+`npm test` plays every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat.
+
+## Next
+
+- Fire ladder: one player works the ladder, the other goes through the window.
+
+Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.
