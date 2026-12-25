@@ -14,6 +14,11 @@ const Crew = globalThis.Crew = {
     if (this.members.has(id) || this.members.size >= 4) return; const free = Object.keys(this.roles).filter(r => !this.holder(r) && this.can(id, r)); if (!free.length) return;
     const pref = want || this.prefs()[id], used = [...this.members.values()].map(m => m.n); this.members.set(id, { role: free.includes(pref) ? pref : free[0], n: [0, 1, 2, 3].find(n => !used.includes(n)), ready: false }); this.save(); this.draw();
   },
+  // A controller picked up mid-rescue takes over from a lone touch or keyboard player, or joins in the next free role
+  drop(id) {
+    const [only] = this.members.keys(); if (this.members.size === 1 && !only.startsWith('pad')) { const m = this.members.get(only); this.members.clear(); this.members.set(id, m); this.save(); return true; }
+    this.join(id); return this.members.has(id);
+  },
   leave(id) { this.members.delete(id); this.draw(); },
   card: role => document.querySelector(`[data-role=${role}]`), row: () => [...document.querySelectorAll('#crew .row button')],
   // Move to the free role in that direction. Below the roles are the buttons.
@@ -25,7 +30,7 @@ const Crew = globalThis.Crew = {
   came(id) { if (this.away[id] && !this.holder(this.away[id])) this.join(id, this.away[id]); delete this.away[id]; this.draw(); },
   hit({ id, k }) {
     const m = this.members.get(id); k = k.replace('stick-', '');
-    if (!m) { if (k === 'act' || k === 'menu') this.join(id); else if (k === 'back' && id.startsWith('pad')) this.onBack(); return; }
+    if (!m) { if (k === 'act' || k === 'menu') { if (this.members.size === 1 && [...this.members.keys()][0].startsWith('touch')) { this.drop(id); this.draw(); } else this.join(id); } else if (k === 'back' && id.startsWith('pad')) this.onBack(); return; }
     if (m.low) { // on the buttons under the roles
       const row = this.row(), at = row.includes(document.activeElement) ? document.activeElement : $('crewGo');
       if (k === 'act') at.click(); else if (k === 'menu') this.go(); else if (k === 'back') { m.low = false; document.activeElement.blur(); }
@@ -43,7 +48,7 @@ const Crew = globalThis.Crew = {
     if (touch) { const id = role === 'pilot' ? 'touchP' : role === 'swimmer' ? 'touchS' : null; if (!id) return; if (now) this.leave(now); if (now !== id) this.join(id, role); return; }
     const next = now === 'keysL' ? 'keysR' : now === 'keysR' ? null : 'keysL'; if (now) this.members.delete(now); if (next) { this.members.delete(next); this.join(next, role); } this.draw();
   },
-  go(touch) { if (!this.members.size) { this.join(touch ? 'touchP' : 'keysL', touch ? 'pilot' : undefined); } this.show(false); this.onGo(); },
+  go(touch) { const pad = Input.pads[0]?.id; if (pad && (!this.members.size || (this.members.size === 1 && [...this.members.keys()][0].startsWith('touch')))) this.drop(pad); if (!this.members.size) { this.join(touch ? 'touchP' : 'keysL', touch ? 'pilot' : undefined); } this.show(false); this.onGo(); },
   show(v, playing) { this.open = v; if (v) this.playing = !!playing; $('crew').hidden = !v; document.body.classList.toggle('crewing', v); if (v) { for (const m of this.members.values()) m.ready = m.low = false; this.draw(); if (Input.last !== 'pad') $('crewGo').focus({ preventScroll: true }); else document.activeElement.blur(); } },
   badge(role) { const m = this.player(role); if (!m) return null; const b = el('span', 'chip', 'P' + (m.n + 1)); b.style.background = COLORS[m.n]; return b; },
   draw() {
@@ -55,7 +60,7 @@ const Crew = globalThis.Crew = {
     }
     if (had) box.querySelector(`[data-role=${had}]`)?.focus();
     const touch = document.body.classList.contains('touch') && !Input.pads.length, n = this.members.size;
-    $('crewP').textContent = Input.blocked && !Input.pads.length && !touch ? 'Controllers blocked by this browser. Space or L to join' : touch || n ? '' : 'A to join. Keyboard: Space or L';
+    $('crewP').textContent = Input.blocked && !Input.pads.length && !touch ? 'Controllers blocked by this browser. Space or L to join' : touch ? 'Controller: press any button' : n ? '' : 'A to join. Keyboard: Space or L';
     $('crewHelp').setAttribute('aria-pressed', !!this.help); $('crewGo').textContent = this.playing ? 'Resume' : 'Start';
   }
 };

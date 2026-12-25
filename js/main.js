@@ -114,7 +114,7 @@ function controls() {
   if (mode === 'title') { const n = Input.pads.length, t = n ? n + (n > 1 ? ' controllers' : ' controller') : boxed() ? 'For controllers and full screen: tekcry.github.io/Rescue-Crew' : ''; if ($('padP').textContent !== t) $('padP').textContent = t; }
   for (const h of Input.hits.splice(0)) {
     if (Crew.open) Crew.hit(h);
-    else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if ((h.k === 'act' || h.k === 'call') && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
+    else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if (h.id.startsWith('pad') && !Crew.members.has(h.id)) { if (Crew.drop(h.id)) badges(); } else if ((h.k === 'act' || h.k === 'call') && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
     else if (h.id.startsWith('pad')) menuNav(h.k.replace('stick-', ''));
   }
 }
@@ -216,7 +216,7 @@ function advance(dt) {
 }
 function tick(now) {
   const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; controls(); advance(dt); sound.update(); if (!paused || frames < 3 || stale) { render(); if (stale) stale--; } frames++;
-  if (!paused && document.visibilityState === 'visible') { slow = slow * .95 + (dt > .024 ? 1 : 0) * .05; if (slow > .8 && quality > .7 && frames > 60) { quality *= .82; R.setPixelRatio(quality); layout(); slow = .3; } } // keep it smooth on slower machines
+  if (!paused && document.visibilityState === 'visible') { slow = slow * .95 + (dt > .024 ? 1 : 0) * .05; if (slow > .8 && quality > .7 && frames > 60) { quality *= .82; R.setPixelRatio(quality); layout(); render(); slow = .3; } } // keep it smooth on slower machines
   requestAnimationFrame(tick);
 }
 pick(opt.weather); hold(opt.hold); setSound(opt.sound); load(sim); screen('title'); const hot = window.claude?.hot;

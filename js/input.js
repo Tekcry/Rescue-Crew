@@ -24,9 +24,12 @@ const Input = globalThis.Input = {
   hit(id, k) { this.last = this.kind(id); this.hits.push({ id, k }); },
   key(code, on, repeat) { down[code] = on; if (on && !repeat) for (const id in MAP) if (MAP[id].hit[code]) this.hit(id, MAP[id].hit[code]); if (on && !repeat && code === 'Enter') this.enter = true; },
   clear() { for (const k in down) down[k] = false; },
+  // iPhone and iPad only listen for controllers if the page already has input focus when it first asks, and a page gets that from a tap.
+  // Asking any earlier can leave it deaf until a reload, so wait for the first finished tap.
+  wait: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
   // Read controllers once a frame. Returns ids that have just come or gone.
   poll() {
-    let l = []; try { if ((document.permissionsPolicy || document.featurePolicy)?.allowsFeature?.('gamepad') === false) this.blocked = true; l = [...(navigator.getGamepads?.() || [])].filter(p => p && p.connected !== false); } catch { this.blocked = true; }
+    let l = []; if (!this.wait) try { if ((document.permissionsPolicy || document.featurePolicy)?.allowsFeature?.('gamepad') === false) this.blocked = true; l = [...(navigator.getGamepads?.() || [])].filter(p => p && p.connected !== false); } catch { this.blocked = true; }
     const old = this.pads.map(p => p.id), pads = this.pads = l.map(wrap), ids = pads.map(p => p.id);
     for (const p of pads) { const w = was[p.id] || (was[p.id] = {}); for (const n in PADHIT) { const v = p.b(n) > .5; if (v && !w[n]) this.hit(p.id, PADHIT[n]); w[n] = v; }
       const [x, y] = p.axes, far = Math.max(Math.abs(x), Math.abs(y)), s = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up'); if (far > .6 && !w.s) { this.hit(p.id, 'stick-' + s); w.s = true; } else if (far < .35) w.s = false; } // the stick must come back before it moves again
@@ -41,4 +44,5 @@ const Input = globalThis.Input = {
   },
   rumble(id, strong, weak, ms) { try { this.pads.find(p => p.id === id)?.vib?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) })?.catch?.(() => {}); } catch {} }
 };
+if (Input.wait) addEventListener('click', () => setTimeout(() => { Input.wait = false; addEventListener('gamepadconnected', () => {}); }, 60), { once: true, capture: true });
 }

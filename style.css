@@ -62,3 +62,10 @@ p:empty,#pauseP:empty{display:none}
 .card,#roster,#dial,.crewline,#pz{zoom:var(--z,1)}.tag{font-size:calc(13px*var(--z,1))}#gripTag{width:calc(56px*var(--z,1));height:calc(9px*var(--z,1))}
 .over .card{max-width:calc(100vw/var(--z,1) - 32px)}
 #ver{font-size:13px;text-align:right;line-height:1}
+/* touch controls only for the seats held by touch */
+.touch .pane:not(.mine) .pads{display:none}
+/* keep clear of the notch and the home bar */
+#dial{left:calc(14px + env(safe-area-inset-left)/var(--z,1));bottom:calc(14px + env(safe-area-inset-bottom)/var(--z,1))}.touch #dial{left:auto;bottom:auto;right:calc(12px + env(safe-area-inset-right)/var(--z,1));top:calc(56px + env(safe-area-inset-top)/var(--z,1))}.touch.side #dial{right:12px}
+#pz{right:calc(6px + env(safe-area-inset-right)/var(--z,1));top:calc(6px + env(safe-area-inset-top)/var(--z,1))}#roster{top:calc(14px + env(safe-area-inset-top)/var(--z,1))}
+#pane1 .crewline{left:calc(14px + env(safe-area-inset-left)/var(--z,1))}#pane1 .pads{left:calc(10px + env(safe-area-inset-left))}#pane2 .pads,body:not(.side) .pads{right:calc(10px + env(safe-area-inset-right))!important}.pads{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+.menu,.over{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(16px,env(safe-area-inset-bottom))}

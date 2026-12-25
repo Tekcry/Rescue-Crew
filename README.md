@@ -48,6 +48,8 @@ Browsers only allow sound after a click or key press, so press a key once if eve
 
 Controllers and full screen need the game's own page. Previews that show it inside another page usually block both.
 
+On iPhone and iPad, tap the screen once, then press any button on the controller. For full screen, use Share > Add to Home Screen. A controller picked up mid-rescue takes over from a lone touch or keyboard player, or joins in the next free role.
+
 | | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
 | Lean, swim, aim light | Left stick | W A S D | Arrows |
@@ -70,6 +72,7 @@ Controllers and full screen need the game's own page. Previews that show it insi
 | `js/storm/art.js` | Models, sea, sky and particles |
 | `js/music.js` | Plays the score's layers |
 | `js/score-data.js` | The rendered score |
+| `manifest.webmanifest`, `icons/` | Home Screen app |
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
