@@ -13,7 +13,11 @@ const mats = {};
 const toon = (c, o) => { const k = c + JSON.stringify(o || ''); return mats[k] || (mats[k] = new T.MeshToonMaterial({ color: c, gradientMap: steps, ...o })); };
 const lineMat = new T.ShaderMaterial({
   side: T.BackSide, uniforms: { c: { value: tint('ink') }, f: { value: tint('fog') } },
-  vertexShader: `varying float d;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);d=-p.z;p.xyz+=n*clamp(d*.0026,.012,.09);gl_Position=projectionMatrix*p;}`,
+  vertexShader: `varying float d;void main(){vec4 q=vec4(position,1.);vec3 nn=normal;
+#ifdef USE_INSTANCING
+q=instanceMatrix*q;nn=mat3(instanceMatrix)*nn;
+#endif
+vec4 p=modelViewMatrix*q;vec3 n=normalize(normalMatrix*nn);d=-p.z;p.xyz+=n*clamp(d*.0026,.012,.09);gl_Position=projectionMatrix*p;}`,
   fragmentShader: `uniform vec3 c,f;varying float d;void main(){float k=d*${FOG};gl_FragColor=vec4(mix(f,c,exp(-k*k)),1.);}`
 });
 function mesh(g, c, o = {}) {
@@ -139,7 +143,7 @@ function helicopter() {
   const glass = new T.Mesh(new T.SphereGeometry(1, 26, 16, Math.PI, Math.PI, 0, Math.PI / 2 + .02), new T.MeshToonMaterial({ color: 0xa9ecff, transparent: true, opacity: .26, gradientMap: steps, depthWrite: false })); glass.scale.set(1.12, 1.24, 1.68); glass.position.set(0, -.08, -1.55); glass.renderOrder = 4; g.add(glass);
   for (const [w, x] of [[0, 0], [.62, .55], [-.62, -.55]]) { const c2 = new T.CatmullRomCurve3([0, .25, .5, .75, 1].map(k => { const an = k * 1.6; return V(Math.sin(x) * Math.sin(1.6 - an) * 1.13, Math.sin(an) * 1.25 - .08, -1.55 - Math.cos(x) * Math.sin(1.6 - an) * 1.69); })); add(new T.TubeGeometry(c2, 14, .045, 6), O, 0, 0, 0, { line: false }); }
   const shine = new T.Mesh(new T.SphereGeometry(1.01, 16, 8, 3.5, .5, .5, .55), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5 })); shine.scale.copy(glass.scale); shine.position.copy(glass.position); shine.renderOrder = 5; g.add(shine);
-  add(rbox(1.5, .3, .35, .1), D, 0, -.28, -2.55); add(rbox(.5, .75, .16, .06), D, 0, -.1, -1.72);
+  add(rbox(1.5, .3, .35, .1), D, 0, -.28, -2.55); 
   add(rbox(1.35, .62, 2.6, .25), O, 0, 1.5, .15); add(rbox(1.0, .34, .12, .05), D, 0, 1.52, -1.13, { line: false }); for (const sx of [-1, 1]) add(rod(.17, .7, .2), 0x6d7680, sx * .55, 1.62, 1.35, { rot: [1.2, 0, 0] });
   // tail
   add(rod(.52, 5.2, .17, 16), O, 0, .55, 4.1, { rot: [Math.PI / 2, 0, 0] }); add(rod(.215, .5, .2, 16), W, 0, .55, 6.15, { rot: [Math.PI / 2, 0, 0], line: false });
@@ -156,12 +160,14 @@ function helicopter() {
   // lights
   const nav = [[1.25, -.2, -1.2, 0x38ff7a], [-1.25, -.2, -1.2, 0xff3040], [0, 2.2, 7.3, 0xffffff]].map(([x, y, z, col]) => { const m = new T.Mesh(ball(.09, 8, 6), new T.MeshBasicMaterial({ color: col })); m.position.set(x, y, z); g.add(m); return m; });
   const lamp = add(rod(.2, .24, .13), W, .5, -1.18, -2.0); const cabin = new T.PointLight(0xffd9a0, 5, 4, 1.6); cabin.position.set(.1, .7, 0); g.add(cabin);
-  return { g, rotor, blades, disc, tail, drum, nav, lamp };
+  // the pilots' seats and cabin bench are made for people, not for the scale of the machine
+  const k = 1.5, big = new T.Group(); g.scale.setScalar(k); big.add(g); const seat = (x, y, z, r) => { const s = new T.Group(); s.position.set(x, y, z); s.rotation.y = r; s.add(mesh(rbox(.75, .16, .7, .06), D, { at: [0, -.14, 0] }), mesh(rbox(.75, .95, .16, .06), D, { at: [0, .4, .36] })); big.add(s); }; for (const x of [-.55, .5]) seat(x, -.78, -3.0, 0); for (const z of [-.75, .2, 1.15]) seat(-1.0, -.92, z, -Math.PI / 2);
+  return { g: big, rotor, blades, disc, tail, drum, nav, lamp };
 }
 
 // ---------- Wreck and debris ----------
 function wreck() {
-  const g = new T.Group(), hull = new T.Group(); hull.rotation.z = HULL.roll; g.add(hull);
+  const g = new T.Group(), hull = new T.Group(); hull.rotation.z = HULL.roll; hull.scale.setScalar(HULL.big); g.add(hull);
   const N = 22, M = 12, pos = [], col = [], idx = [], red = new T.Color(0xd2392f), blue = new T.Color(0x1f6fb2), white = new T.Color(0xf4f2ea);
   for (let i = 0; i <= N; i++) { const u = i / N, z = -7.2 + 14.4 * u, bow = Math.pow(Math.max(0, 1 - u * 2.1), 2.2), f = Math.sin(Math.PI * Math.pow(Math.min(1, u * .55 + .02), .62)) * (u < .02 ? .15 : 1), beam = 2.1 * Math.max(.04, Math.min(1, f * 1.02)), sheer = .85 + bow * .75, keel = -1.45 + bow * 1.0;
     for (let j = 0; j <= M; j++) { const v = j / M * 2 - 1, k = Math.abs(v), x = Math.sign(v) * beam * Math.pow(k, .5) * (1 - .0 * k), y = keel + (sheer - keel) * Math.pow(k, 2.6); pos.push(x, y, z); const cc = y < -.15 ? red : y < .02 ? white : blue; col.push(cc.r, cc.g, cc.b); if (i < N && j < M) { const p = i * (M + 1) + j; idx.push(p, p + M + 1, p + 1, p + 1, p + M + 1, p + M + 2); } } }
@@ -205,7 +211,7 @@ float ce=cell(q*.42+n0*.5);float ln=(1.-smoothstep(.03,.075,ce))*near;c=mix(c,cC
 float fo=smoothstep(.2,.42,cr+(fb(q*.9-t*.2)-.5)*.42);fo=max(fo*step(.42,fb(q*1.7+t*.3)+fo*.3),fo>.82?1.:0.);
 float gl=pow(max(dot(reflect(-sun,n),v),0.),70.);c+=step(.35,gl)*mix(.32,.2,nt)*near;
 float bn=(fb(q*1.6+t*.7)-.5)*.55;for(int i=0;i<4;i++){if(bs[i].z<=0.)continue;vec4 B=boat[i];vec2 b=q-B.xy;b=vec2(b.x*B.z-b.y*B.w,b.x*B.w+b.y*B.z);float bd=length(b/bs[i].xy);fo=max(fo,step(bd+bn*min(1.,3.1/bs[i].x),1.02)*(bs[i].x>4.?step(.8,bd+bn*.3)*.8:1.)*bs[i].z*step(.25,ce+.18*sin(t*2.+bd*9.)));}
-float r=length(q-heli.xz),wk=wash*smoothstep(15.,5.,r);float rp=sin(r*2.1-t*15.+n0*4.);c=mix(c,cC,wk*.3);fo=max(fo,step(.52,wk*smoothstep(.35,1.05,rp+.55*fb(q*2.6)))*step(1.5,r)*.75);
+float r=length(q-heli.xz),wk=wash*smoothstep(22.,7.,r);float rp=sin(r*2.1-t*15.+n0*4.);c=mix(c,cC,wk*.3);fo=max(fo,step(.52,wk*smoothstep(.35,1.05,rp+.55*fb(q*2.6)))*step(2.2,r)*.75);
 float mr=length(q-mk.xy);fo=max(fo,mk.z*(smoothstep(.13,.07,abs(mr-1.25))));
 c=mix(c,cF,clamp(fo,0.,1.)*(.55+.4*lit));
 vec3 l=normalize(w-sp);float sc=dot(l,normalize(sd));float pool=smoothstep(.962,.966,sc)*.55+smoothstep(.977,.98,sc)*.35;pool*=exp(-length(w-sp)*.014);vec3 sun1=mix(cD*3.2,cC*2.4,smoothstep(.55,1.05,k));sun1=mix(sun1,vec3(.95,.97,.9),clamp(fo+ln*.25*nt,0.,1.));c=mix(c,mix(min(c*1.1+vec3(.1,.09,.045),vec3(.97)),sun1+vec3(.09,.085,.05),nt),pool);

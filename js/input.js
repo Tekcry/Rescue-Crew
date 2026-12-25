@@ -15,7 +15,7 @@ function wrap(p) {
   return { id: 'pad' + p.index, axes: sony && p.axes.length > 5 ? [p.axes[0], p.axes[1], p.axes[2], p.axes[5]] : p.axes, b: n => n > 11 && hat !== null && Math.abs(hat) <= 1.01 ? +HAT[n].some(v => Math.abs(v - hat) < .08) : raw(sony && n in SONY ? SONY[n] : n), vib: p.vibrationActuator };
 }
 const Input = globalThis.Input = {
-  pads: [], blocked: false, hits: [], touch: { touchP: { x: 0, y: 0, turn: 0, lift: 0, look: 0 }, touchS: { x: 0, y: 0, turn: 0, lift: 0, look: 0 } },
+  pads: [], blocked: false, hits: [], touch: { touchP: { x: 0, y: 0, turn: 0, lift: 0, look: 0, act: 0 }, touchS: { x: 0, y: 0, turn: 0, lift: 0, look: 0, act: 0 } },
   kind: id => id.startsWith('pad') ? 'pad' : id.startsWith('touch') ? 'touch' : id,
   name: id => id.startsWith('pad') ? 'Controller ' + (+id.slice(3) + 1) : NAMES[id],
   short: id => ({ keysL: 'WASD', keysR: 'Arrows' })[id] || (id.startsWith('pad') ? 'Pad ' + (+id.slice(3) + 1) : 'Touch'),
@@ -38,9 +38,9 @@ const Input = globalThis.Input = {
   // x, y: main stick. lift: up, or reel in. turn: sideways. look, tilt: the camera, never the helicopter.
   read(id) {
     if (this.touch[id]) return this.touch[id];
-    const m = MAP[id]; if (m) { const o = {}; for (const k of ['x', 'y', 'turn', 'lift', 'look']) o[k] = (down[m[k][0]] ? 1 : 0) - (down[m[k][1]] ? 1 : 0); return o; }
+    const m = MAP[id]; if (m) { const o = {}; for (const k of ['x', 'y', 'turn', 'lift', 'look']) o[k] = (down[m[k][0]] ? 1 : 0) - (down[m[k][1]] ? 1 : 0); o.act = Object.keys(m.hit).some(c => m.hit[c] === 'act' && down[c]); return o; }
     const p = this.pads.find(p => p.id === id); if (!p) return { x: 0, y: 0, turn: 0, lift: 0, look: 0 }; const [x, y, u, v] = [0, 1, 2, 3].map(n => dead(p.axes[n] || 0));
-    return { x, y: -y, turn: p.b(5) - p.b(4), lift: clamp(p.b(7) - p.b(6), -1, 1), look: clamp(u + p.b(15) - p.b(14), -1, 1), tilt: clamp(v + p.b(13) - p.b(12), -1, 1) };
+    return { x, y: -y, act: p.b(0) > .5, turn: p.b(5) - p.b(4), lift: clamp(p.b(7) - p.b(6), -1, 1), look: clamp(u + p.b(15) - p.b(14), -1, 1), tilt: clamp(v + p.b(13) - p.b(12), -1, 1) };
   },
   rumble(id, strong, weak, ms) { try { this.pads.find(p => p.id === id)?.vib?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) })?.catch?.(() => {}); } catch {} }
 };

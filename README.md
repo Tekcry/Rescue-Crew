@@ -18,7 +18,7 @@ The game never tells players what to do. Working it out is part of it. Button li
 
 ## On screen
 
-- **Dots**, one per survivor. The ring is how long they have left. Yellow is in someone's hands or on the cable, green is aboard, faded green is safe on the ship.
+- **Dots**, one per survivor. The ring is how long they have left. Yellow is in someone's hands or on the cable, green is aboard, faded green is safe at the lighthouse.
 - **Dial**: the ball is drift, the arrow is wind, the outer ring is fuel.
 - **Bar beside the swimmer**: grip.
 - Damage shows as smoke.
@@ -28,13 +28,13 @@ The game never tells players what to do. Working it out is part of it. Button li
 | Rescue | What happens |
 |---|---|
 | Trawler | A capsized boat. Lift everyone straight into the helicopter |
-| Tanker | Up to eight people on a ship that is going down by the bow. She lasts under three minutes, then it is a water rescue |
+| Tanker | Up to eight people on a 132 m ship going down by the bow, with 30 containers working loose and one person up in the control room. She lasts about three and a half minutes, then it is a water rescue |
 | Fleet | Three wrecks spread out, sinking one after another, each with a life raft |
 | Collision | A sinking tanker and a capsized trawler side by side, up to ten people |
 
-**On a deck.** The swimmer can stay on the rope and grab people from it, or unhook and run around in third person. On foot they take one person at a time by the hand, bring them to the hook and clip them on for the winch to lift. The pilot has to hold the rope near them. Decks heave with the waves, tilt as they flood, and people slide off.
+**On a deck.** The swimmer can stay on the rope and grab people from it, or unhook and run around in third person. On foot they hold the grab button to take one person at a time by the hand, bring them to the hook and clip them on for the winch to lift. Let go of the button and they let go of the person. Holding on tires the arms, everywhere. The pilot has to hold the rope near them. Decks heave with the waves, tilt as they flood, and people slide off. Containers snap their lashings one by one, slide, break the rails and float for a while before they sink. One that hits you knocks you flat.
 
-**The ship.** In the last three rescues the helicopter seats four, so the pilot ferries people to a rescue ship. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
+**The lighthouse.** In the last three rescues the helicopter seats four, so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
 
 A rescue ends when everyone is safe or lost and the swimmer is back in their seat.
 
@@ -53,13 +53,15 @@ The helicopter flies by its nose: tilt to move, turn with the pedals, and manage
 
 ## Physics notes
 
-Ships ride the same waves as everything else. The tanker floods on a clock, so the bow goes under first and the stern lifts. Legs are springs that hold a jointed body off the deck, so runners lean, stumble and slide when it gets too steep. The helicopter can land on a deck or hit the bridge.
+Ships ride the same waves as everything else. The tanker floods on a clock, so the bow goes under first and the stern lifts. Feet are planted and pushed off one at a time by a jointed body with momentum, so runners lean into turns, take time to stop, stumble, fall and get back up, and slide when it gets too steep. Each container is its own sliding weight with friction. There are two kinds of boat, the 25 m trawler and the 132 m tanker, drawn to scale with the people and the helicopter.
 
 ## Sound
 
 The score is an original orchestral action piece in D minor, played by recorded strings, brass and drums. It is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. It is mixed to sit under conversation and never reacts to waves or grip. **Pause > Music** sets it to low, medium or off.
 
 `tools/score.py` holds the notes and renders them to `js/score-data.js`. The players are Versilian Studios' [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the hi-hat from [VCSL](https://github.com/sgossner/VCSL), both CC0.
+
+The helicopter is three layers of real recordings locked to one blade beat: the deep thump, the chop of the blades, and turbine and downwash. They follow power, speed, banking and distance. `tools/heli.py` cuts the loops into `js/heli-data.js` from [ESC-50](https://github.com/karolpiczak/ESC-50) clips 1-172649-D, 4-175000-A and 4-175000-B (K. J. Piczak, ESC-10 subset, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), looped, filtered and mixed.
 
 Browsers only allow sound after a click or key press, so press a key once if everyone is on controllers.
 
@@ -76,8 +78,9 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Reel in and lower | RT / LT | R / F | I / K |
 | Turn the helicopter | LB / RB | Q / E | U / O |
 | Look around (camera only) | Right stick or D-pad. Press the stick to look past the nose. Or drag the picture | Z / C | , / . |
-| Climb on or off, grab, hook someone on, throw ring | A | Space | L |
-| Hook or unhook the swimmer | Y | G | H |
+| Climb on or off, throw ring | A | Space | L |
+| Grab someone and keep hold | Hold A | Hold Space | Hold L |
+| Hook on the person you hold, or hook and unhook yourself | Y | G | H |
 | Call who is next | X | T | J |
 | Pause | Start | P | P |
 
@@ -92,9 +95,10 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/storm/ships.js` | Rescues, ships, rafts, running on deck, hooking people on, drop-offs |
 | `js/storm/ai.js` | AI pilot and AI swimmer |
 | `js/storm/art.js` | People, helicopter, sea, sky and particles |
-| `js/storm/fleet.js` | Tanker, rescue ship and raft models |
+| `js/storm/fleet.js` | Tanker, containers, lighthouse and raft models |
 | `js/music.js` | Plays the score's layers |
 | `js/score-data.js` | The rendered score |
+| `js/heli.js`, `js/heli-data.js` | Helicopter sound and its recorded loops |
 | `manifest.webmanifest`, `icons/` | Home Screen app |
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
