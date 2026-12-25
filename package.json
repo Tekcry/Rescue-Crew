@@ -4,6 +4,6 @@
   "description": "Couch co-op physics rescue game",
   "scripts": {
     "start": "npx --yes http-server . -c-1 -o",
-    "test": "node test/crew.js"
+    "test": "node test/deck.js && test/all.sh"
   }
 }

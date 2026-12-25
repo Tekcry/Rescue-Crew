@@ -36,7 +36,7 @@ p:empty,#pauseP:empty{display:none}
 #split{position:absolute;background:var(--ink);opacity:0;left:0;right:0;top:calc(50% - 3px);height:6px}.side #split{left:calc(50% - 3px);right:auto;top:0;bottom:0;width:6px;height:auto}
 #roster,.dots{display:flex;gap:9px;list-style:none;margin:0;padding:0}#roster{position:absolute;z-index:2;top:14px;left:50%;transform:translateX(-50%)}
 #roster li,.dots li{--r:var(--pale);width:28px;height:28px;border-radius:50%;padding:4px;background:conic-gradient(var(--r) calc(var(--w)*1turn),#12283a99 0)}#roster i,.dots i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--c);border:3px solid var(--ink)}
-#roster .low{--r:var(--bad)}#roster .aboard,.dots .aboard{background:var(--good)}#roster .carried,#roster .boarding{background:var(--sun)}#roster .lost,.dots .lost{opacity:.4;background:var(--ink)}#roster .called{outline:3px solid var(--sun);outline-offset:2px}
+#roster .low{--r:var(--bad)}#roster .aboard,.dots .aboard{background:var(--good)}#roster .carried,#roster .boarding,#roster .held,#roster .hung{background:var(--sun)}#roster .leaving,#roster .safe{background:var(--good)}#roster .safe{opacity:.45}#roster .lost,.dots .lost{opacity:.4;background:var(--ink)}#roster .called{outline:3px solid var(--sun);outline-offset:2px}
 .dots li{width:48px;height:48px;padding:6px}
 #pz{position:absolute;z-index:3;top:6px;right:6px;width:44px;height:44px;background:none;pointer-events:auto;display:flex;gap:5px;align-items:center;justify-content:center;opacity:.7}#pz i{width:6px;height:20px;border-radius:2px;background:var(--pale);box-shadow:0 0 0 2px #12283a88}#pz:hover,#pz:focus-visible{opacity:1}
 #dial{position:absolute;left:14px;bottom:14px;width:84px}#dial svg{display:block;width:100%}.touch #dial{left:auto;right:12px;bottom:auto;top:56px;width:60px}
@@ -74,4 +74,4 @@ button.sel{outline:3px solid #fff;outline-offset:2px}
 /* iPhone and iPad: one tap first, which is what lets Safari listen to controllers */
 #tap{display:none}.asleep #title #tap{display:block;font:400 26px "Lilita One",Impact,sans-serif;color:var(--pale);padding:6px 0}.asleep #title .card>:not(h1):not(#tap):not(#ver){display:none}
 /* short screens: phones on their side */
-@media(max-height:480px){#title .card{gap:7px;padding:12px 16px}#title h1{font-size:34px}#title .seg button{min-height:40px}#title .main{min-height:44px}#title .sub{min-height:38px}}
+@media(max-height:480px){#title .card{gap:7px;padding:12px 16px;grid-template-columns:1fr 1fr}#title .card>*{grid-column:1/-1}#title .card>.half{grid-column:auto}#title .card>.half button{font-size:13px;padding:2px}#title h1{font-size:34px}#title .seg button{min-height:40px}#title .main{min-height:44px}#title .sub{min-height:38px}}

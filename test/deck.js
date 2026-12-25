@@ -1,0 +1,33 @@
+// Checks the parts of the deck rescues that the AI crew does not use. node test/deck.js
+const fs = require('fs'), path = require('path'); console.warn = () => {}; globalThis.THREE = require('../vendor/three.min.js');
+for (const f of ['sim', 'ships', 'ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js/storm', f + '.js'), 'utf8'));
+const { Sim, clamp } = Rescue, V = (x, y, z) => new THREE.Vector3(x, y, z), idle = { x: 0, y: 0, yaw: 0, up: 0 }; let bad = 0;
+const say = (ok, name, more = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', name, more); };
+const go = (s, n, f = () => ({})) => { for (let i = 0; i < n; i++) { const o = f(i) || {}; s.step({ pilot: idle, swim: { x: 0, y: 0 }, winch: 0, ...o }); s.events.length = 0; } };
+// Put the swimmer on foot at a place, with the helicopter hovering above it
+function drop(s, p, high = 14) { const sw = s.swimmer; sw.mode = 'free'; sw.seat = null; s.hookAt = null; s.hook.w = 1 / s.hook.m; for (const q of [sw.p.hL, sw.p.hR]) q.w = 1 / q.m; sw.place(p, V(0, 0, -1)); s.heli.pos.set(p.x - 1.95, p.y + high, p.z); s.heli.v.set(0, 0, 0); s.holdAt.copy(s.heli.pos); s.alt = s.heli.pos.y; s.hoistNow.set(p.x, p.y + high + 1, p.z); s.L = high; s.cable.forEach((c, i) => { c.x = p.x; c.y = p.y + high + 1 - high * (i + 1) / 16; c.z = p.z; c.vx = c.vy = c.vz = 0; }); }
+const steer = (s, p) => { const f = s.swimmer.f.c, x = p.x - f.x, z = p.z - f.z, l = Math.hypot(x, z) || 1; return { x: x / l, y: -z / l }; };
+{ // running up and down a heaving deck: speed, stumbles and jolts
+  const s = new Sim('storm', { mission: 'tanker' }), T = s.tanker, sw = s.swimmer; go(s, 5); drop(s, T.world(2.4, 1, -10, V())); go(s, 60); let top = 0, jolt = [], off = 0, vx = null;
+  go(s, 720, i => { const to = T.world(2.4, 0, (i / 180 | 0) % 2 ? -12 : 12, V()), v = sw.f.v.clone(); if (vx) jolt.push(v.distanceTo(vx) * 60); vx = v; top = Math.max(top, sw.pace); if (!sw.g) off++; return { swim: steer(s, to) }; }); jolt.sort((a, b) => a - b);
+  const j = jolt[jolt.length * .99 | 0]; say(top > 4 && off < 40 && sw.f.up.y > .8, 'runs on deck', `top ${top.toFixed(1)} m/s, off the ground ${(off / 7.2).toFixed(0)}%, 99th percentile push ${j.toFixed(1)} m/s2`);
+  jolt = []; vx = null; go(s, 60); go(s, 240, () => { const v = sw.f.v.clone(); if (vx) jolt.push(v.distanceTo(vx) * 60); vx = v; }); jolt.sort((a, b) => a - b); say(jolt[jolt.length * .99 | 0] < 12, 'stands still on deck', `99th percentile push ${jolt[jolt.length * .99 | 0].toFixed(1)} m/s2`);
+}
+{ // people wait where they are put down
+  const s = new Sim('squall', { mission: 'tanker' }), T = s.tanker, d = s.people[2]; go(s, 5); drop(s, T.world(-2.4, 1, -3, V()), 24); go(s, 90, () => ({ winch: -1 })); go(s, 1, () => ({ grab: true })); say(s.tow === d, 'takes someone by the hand'); const to = V(2, 0, 9);
+  go(s, 420, () => ({ swim: steer(s, T.world(to.x, 0, to.z, V())) })); go(s, 1, () => ({ grab: true })); const at = T.local(d.f.hip, V()); go(s, 300, () => ({ swim: steer(s, T.world(-2, 0, 0, V())) })); const now = T.local(d.f.hip, V()); say(d.state === 'deck' && !s.tow && at.z > 5 && now.distanceTo(at) < 1.5, 'leaves them somewhere to wait', `${d.state}, moved ${now.distanceTo(at).toFixed(1)} m`);
+}
+{ // into the life raft
+  const s = new Sim('squall', { mission: 'fleet' }), r = s.rafts[0], d = s.people.find(p => p.state === 'water' && p.home === s.boats[0].home); go(s, 5); const p = d.f.c.clone(); drop(s, V(p.x + 1.4, p.y - .3, p.z), 26); go(s, 30); go(s, 1, () => ({ grab: true })); const got = s.tow === d; let n = 0; while (n++ < 60 * 25 && d.f.c.distanceTo(r.pos) > 3) go(s, 1, () => ({ swim: steer(s, r.pos) })); go(s, 40, () => ({ swim: steer(s, r.pos) })); go(s, 1, () => ({ grab: true })); go(s, 400); const w = d.warm; go(s, 300);
+  say(got && d.state === 'raft' && Math.hypot(d.f.c.x - r.pos.x, d.f.c.z - r.pos.z) < 2 && d.f.c.y > r.pos.y && d.warm === w, 'swims someone to the raft', `${d.state}, ${(n / 60).toFixed(0)} s, ${d.f.c.distanceTo(r.pos).toFixed(1)} m from its middle, raft tilt ${(r.tilt * 57).toFixed(0)}`);
+  go(s, 600, i => ({ swim: steer(s, r.pos) })); say(s.swimmer.g === r || s.swimmer.f.c.y > r.pos.y, 'swimmer can climb into the raft', s.swimmer.g === r ? 'standing' : 'beside');
+}
+{ // landing on the ship, and refuelling
+  const s = new Sim('storm', { mission: 'tanker' }), b = s.base; s.fuel = 100; let hit = 0; go(s, 900, () => { const p = b.world(0, 0, b.pad, V()), h = s.heli, gap = h.pos.y - p.y, k = v => clamp(v, -1, 1); if (s.hull < 1) hit = s.hull; return { pilot: { x: k((p.x - h.pos.x) * .15 - h.v.x * .2), y: k(-(p.z - h.pos.z) * .15 + h.v.z * .2), yaw: 0, up: gap > 1.95 ? -.3 : -.1 } }; });
+  const gap = s.heli.pos.y - b.world(0, 0, b.pad, V()).y; say(s.landed && gap > 1.4 && gap < 2.2 && s.hull > .9 && s.fuel > 200, 'lands on the pad', `gap ${gap.toFixed(2)} m, airframe ${s.hull.toFixed(2)}, fuel ${s.fuel.toFixed(0)}`);
+}
+{ // a full cabin takes nobody else, and the ship empties it. Help makes it quicker
+  const time = help => { const s = new Sim('squall', { mission: 'tanker', saved: ['Cook', 'Deckhand', 'Biscuit', 'Engineer'] }), b = s.base; if (s.room) say(false, 'four fill the cabin'); let n = 0; while (s.aboard + s.people.filter(d => d.state === 'leaving').length && n++ < 60 * 30) go(s, 1, i => { const p = b.world(0, 0, b.pad, V()), gap = s.heli.pos.y - p.y; return { pilot: { x: 0, y: 0, yaw: 0, up: clamp((3.4 - gap) * .3, -.6, .6) }, help: help && n % 20 === 0 }; }); go(s, 600); return [n / 60, s.people.filter(d => d.state === 'safe').length, s.people.filter(d => d.inside).length]; }, a = time(false), h = time(true);
+  say(a[1] === 4 && h[1] === 4 && a[2] === 4 && h[0] < a[0], 'ship takes everyone in', `${a[0].toFixed(1)} s, or ${h[0].toFixed(1)} s with help`);
+}
+process.exit(bad ? 1 : 0);

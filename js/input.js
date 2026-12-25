@@ -2,11 +2,11 @@
 {
 const dead = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MAP = {
-  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], hit: { Space: 'act', KeyT: 'call', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
-  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], hit: { KeyL: 'act', KeyJ: 'call', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
+  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], hit: { Space: 'act', KeyT: 'call', KeyG: 'clip', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
+  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], hit: { KeyL: 'act', KeyJ: 'call', KeyH: 'clip', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
 };
 const NAMES = { keysL: 'Keyboard left', keysR: 'Keyboard right', touchP: 'Touch', touchS: 'Touch' };
-const PADHIT = { 0: 'act', 1: 'back', 2: 'call', 9: 'menu', 11: 'center', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+const PADHIT = { 0: 'act', 1: 'back', 2: 'call', 3: 'clip', 9: 'menu', 11: 'center', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 const down = {}, was = {};
 // Browsers put most controllers in one standard order. PlayStation pads in Firefox keep their own, and some pads report the D-pad as one axis.
 const SONY = { 0: 1, 1: 2, 2: 0, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9 }, HAT = { 12: [-1, -.714, 1], 15: [-.714, -.429, -.143], 13: [-.143, .143, .429], 14: [.429, .714, 1] };
@@ -40,7 +40,7 @@ const Input = globalThis.Input = {
     if (this.touch[id]) return this.touch[id];
     const m = MAP[id]; if (m) { const o = {}; for (const k of ['x', 'y', 'turn', 'lift', 'look']) o[k] = (down[m[k][0]] ? 1 : 0) - (down[m[k][1]] ? 1 : 0); return o; }
     const p = this.pads.find(p => p.id === id); if (!p) return { x: 0, y: 0, turn: 0, lift: 0, look: 0 }; const [x, y, u, v] = [0, 1, 2, 3].map(n => dead(p.axes[n] || 0));
-    return { x, y: -y, turn: p.b(5) - p.b(4), lift: clamp(p.b(7) - p.b(6), -1, 1), pedals: clamp(p.b(7) - p.b(6), -1, 1), power: p.b(5) - p.b(4), look: clamp(u + p.b(15) - p.b(14), -1, 1), tilt: clamp(v + p.b(13) - p.b(12), -1, 1) };
+    return { x, y: -y, turn: p.b(5) - p.b(4), lift: clamp(p.b(7) - p.b(6), -1, 1), look: clamp(u + p.b(15) - p.b(14), -1, 1), tilt: clamp(v + p.b(13) - p.b(12), -1, 1) };
   },
   rumble(id, strong, weak, ms) { try { this.pads.find(p => p.id === id)?.vib?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) })?.catch?.(() => {}); } catch {} }
 };

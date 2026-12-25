@@ -2,7 +2,7 @@
 {
 const $ = i => document.getElementById(i), COLORS = ['#ffd21f', '#5cc8ff', '#ff9fcb', '#9be564'], el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 const Crew = globalThis.Crew = {
-  rescue: 'storm', members: new Map(), away: {}, open: false, onGo: null, onBack: null, store: null,
+  rescue: 'trawler', members: new Map(), away: {}, open: false, onGo: null, onBack: null, store: null,
   get roles() { return RESCUES[this.rescue].roles; },
   holder(role) { for (const [id, m] of this.members) if (m.role === role) return id; return null; },
   player(role) { const id = this.holder(role); return id && this.members.get(id); },
