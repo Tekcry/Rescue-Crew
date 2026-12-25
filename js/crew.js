@@ -5,7 +5,7 @@ const Crew = globalThis.Crew = {
   rescue: 'trawler', members: new Map(), away: {}, open: false, onGo: null, onBack: null, store: null,
   get roles() { return RESCUES[this.rescue].roles; },
   // Who is in which swimmer's suit. A suit stays with its player until they leave it.
-  bodies(fresh) { const l = [null, null, null], wait = []; for (const [id, m] of this.members) { if (m.role !== 'swimmer' || fresh) m.body = undefined; if (m.role !== 'swimmer') continue; if (m.body !== undefined && !l[m.body]) l[m.body] = id; else wait.push([id, m]); } for (const [id, m] of wait) { m.body = l.indexOf(null); l[m.body] = id; } return l; },
+  bodies(fresh) { const l = [null, null, null], wait = []; for (const [id, m] of this.members) { const many = !!this.roles[m.role]?.max; if (!many || fresh) m.body = undefined; if (!many) continue; if (m.body !== undefined && !l[m.body]) l[m.body] = id; else wait.push([id, m]); } for (const [id, m] of wait) { m.body = l.indexOf(null); l[m.body] = id; } return l; },
   holders(role) { return [...this.members].filter(([, m]) => m.role === role).map(([id]) => id); },
   full(role) { return this.holders(role).length >= (this.roles[role].max || 1); },
   holder(role) { for (const [id, m] of this.members) if (m.role === role) return id; return null; },
@@ -13,7 +13,9 @@ const Crew = globalThis.Crew = {
   // Roles are remembered separately for each rescue
   prefs() { return this.store.get('roles', {})[this.rescue] || {}; },
   save() { const all = this.store.get('roles', {}), p = all[this.rescue] || (all[this.rescue] = {}); for (const [id, m] of this.members) p[id] = m.role; this.store.set('roles', all); },
-  can: (id, role) => id === 'touchP' ? role === 'pilot' : id === 'touchS' ? role === 'swimmer' : true,
+  can: (id, role) => id.startsWith('touch') ? Crew.roles[role].touch === id : true,
+  // A different kind of rescue has different roles: everyone keeps the matching seat, or their last one there
+  turn(m) { if (m === this.rescue) return; const was = this.roles; this.rescue = m; if (was === this.roles) return; const l = [...this.members]; this.members.clear(); for (const [id, o] of l) { const k = this.prefs()[id], j = Object.keys(was).indexOf(o.role), f = Object.keys(this.roles).filter(r => !this.full(r) && this.can(id, r)); if (f.length) this.members.set(id, { ...o, body: undefined, role: f.includes(k) ? k : f.includes(Object.keys(this.roles)[j]) ? Object.keys(this.roles)[j] : f[0] }); } },
   join(id, want) {
     if (this.members.has(id) || this.members.size >= 4) return; const free = Object.keys(this.roles).filter(r => !this.full(r) && this.can(id, r)); if (!free.length) return;
     const pref = want || this.prefs()[id], used = [...this.members.values()].map(m => m.n); this.members.set(id, { role: free.includes(pref) ? pref : free[0], n: [0, 1, 2, 3].find(n => !used.includes(n)), ready: false }); this.save(); this.draw();
@@ -49,10 +51,10 @@ const Crew = globalThis.Crew = {
   // Clicking a role card hands it round the keyboard halves. Tapping it gives it to the touch screen.
   tap(role, touch) {
     const all = this.holders(role), now = all.find(id => !id.startsWith('pad')); if (!now && this.full(role)) return;
-    if (touch) { const id = role === 'pilot' ? 'touchP' : role === 'swimmer' ? 'touchS' : null; if (!id) return; if (now) this.leave(now); if (now !== id) this.join(id, role); return; }
+    if (touch) { const id = this.roles[role].touch; if (!id) return; if (now) this.leave(now); if (now !== id) this.join(id, role); return; }
     const next = now === 'keysL' ? 'keysR' : now === 'keysR' ? null : 'keysL'; if (now) this.members.delete(now); if (next) { this.members.delete(next); this.join(next, role); } this.draw();
   },
-  go(touch) { const pad = Input.pads[0]?.id; if (pad && (!this.members.size || (this.members.size === 1 && [...this.members.keys()][0].startsWith('touch')))) this.drop(pad); if (!this.members.size) { this.join(touch ? 'touchP' : 'keysL', touch ? 'pilot' : undefined); } this.show(false); this.onGo(); },
+  go(touch) { const pad = Input.pads[0]?.id; if (pad && (!this.members.size || (this.members.size === 1 && [...this.members.keys()][0].startsWith('touch')))) this.drop(pad); if (!this.members.size) { const fire = RESCUES[this.rescue].fire; this.join(touch ? fire ? 'touchS' : 'touchP' : 'keysL', fire && !this.prefs().keysL ? 'firefighter' : undefined); } this.show(false); this.onGo(); },
   show(v, playing) { this.open = v; if (v) this.playing = !!playing; $('crew').hidden = !v; document.body.classList.toggle('crewing', v); if (v) { for (const m of this.members.values()) m.ready = m.low = false; this.draw(); if (Input.last !== 'pad') $('crewGo').focus({ preventScroll: true }); else Menu.clear(); } },
   badge(role, id = this.holder(role)) { const m = id && this.members.get(id); if (!m) return null; const b = el('span', 'chip', 'P' + (m.n + 1)); b.style.background = COLORS[m.n]; return b; },
   draw() {

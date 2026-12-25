@@ -8,7 +8,7 @@ const LEVELS = {
   storm: { name: 'Blaze', pace: .8, people: 6, seats: 2, pre: 45, tough: 1.15, patch: 2.1 },
   monster: { name: 'Inferno', pace: 1, people: 8, seats: 3, pre: 40, tough: .95, patch: 3.1 }
 };
-const FOLK = [['Nan', 'cook'], ['Biscuit', 'dog'], ['Student', 'cadet'], ['Teacher', 'mate'], ['Plumber', 'stoker'], ['Nurse', 'medic'], ['Neighbour', 'engineer'], ['Gardener', 'bosun'], ['Baker', 'purser']];
+const FOLK = [['Nan', 'nan'], ['Biscuit', 'dog'], ['Student', 'student'], ['Teacher', 'teacher'], ['Plumber', 'plumber'], ['Nurse', 'nurse'], ['Neighbour', 'neighbour'], ['Gardener', 'gardener'], ['Baker', 'baker']];
 const TRUCK = { x: 0, z: 13.5, y: 3.3, body: box(-4.6, 5.6, 0, 2.6, 12.2, 14.8, { truck: 1 }) }, AMB = box(-18, -12.6, 0, 2.5, 11.6, 13.8, { amb: 1 }), HYDRANT = V(14, 0, 11), INLET = V(6.1, 0, 13.2), RACK = V(-3.2, 0, 11.7), SEATAT = V(0, 0, 11.7), OUTLETS = [V(2.4, .9, 12.1), V(3.6, .9, 12.1)], PIPE = k => V(-8.35, k * F + 1, 1.15);
 const TANK = 1800, FLOW = { straight: 8, fog: 6.5, pipe: 6.5, cannon: 24, mains: 45 }, REEL = { truck: 60, pipe: 34, supply: 24 };
 
@@ -50,20 +50,25 @@ class FireSim {
   constructor(level = 'storm', o = {}) {
     const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Math.random; Object.assign(this, { fire: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], hoses: [], drops: [], tank: 1, mains: false, supply: null, cannon: false, aimC: V(), pens: {} });
     const T = this.tower = new Tower(L, rnd); T.yard = [TRUCK.body, AMB, box(HYDRANT.x - .2, HYDRANT.x + .2, 0, .9, HYDRANT.z - .2, HYDRANT.z + .2, { hydrant: 1 })]; this.lift = new Lift(); this.decks = [T, this.lift]; this.alight(o);
-    this.crew = []; const looks = ['fire1', 'fire2', 'fire3', 'fire4'], roles = o.crew || ['truck', 'firefighter']; roles.forEach((r, i) => { const d = new Doll({ name: 'Crew ' + (i + 1), look: looks[i % 4], i, vest: 0 }); d.role = r; d.state = 'crew'; d.own = { mode: 'on', air: 1, heat: 0, tool: 'axe', powder: 1, yaw: 0, pitch: 0, hose: null, load: null, links: [], swing: 0, busy: 0, down: 0, nozzle: V(), aim: V(0, 0, -1), low: 0, fogT: 0, bell: 0 }; d.place(V(-1.5 + i * 1.3, d.tall, 10.6), V(0, 0, -1)); this.crew.push(d); if (r === 'truck' && !this.seat) this.sit(d, true); });
+    this.crew = []; (o.crew || ['truck', 'firefighter']).forEach(r => this.recruit(r));
     this.dolls = [...this.crew, ...this.people]; for (const d of this.dolls) d.std = d.tall; this.swimmers = this.crew; this.remember();
   }
+  // Another firefighter steps up, at the start or part way through
+  recruit(r) { const i = this.crew.length, d = new Doll({ name: 'Crew ' + (i + 1), look: 'fire' + (i % 4 + 1), i, vest: 0 }); d.role = r; d.fire = 1; d.state = 'crew'; d.own = { mode: 'on', air: 1, heat: 0, tool: 'axe', powder: 1, yaw: 0, pitch: 0, hose: null, load: null, links: [], swing: 0, busy: 0, down: 0, nozzle: V(), aim: V(0, 0, -1), low: 0, fogT: 0, bell: 0 }; d.place(V(-1.5 + i * 1.3, d.tall, 10.6), V(0, 0, -1)); this.crew.push(d); d.std = d.tall; if (r === 'truck' && !this.seat) this.sit(d, true); if (this.dolls) { this.dolls.push(d); this.pts = this.keep = null; this.remember(); } return d;
+  }
   alight(o) { // where it started, and who is home
-    const T = this.tower, L = this.level, r = this.rnd, rooms = T.zones.filter(z => z.room), pick = l => l.splice(r() * l.length | 0, 1)[0], seats = []; const cand = rooms.filter(z => z.k >= 1 && z.k <= 3 && z.n !== 1);
+    const T = this.tower, L = this.level, r = this.rnd, rooms = T.zones.filter(z => z.room), pick = l => l.splice(r() * l.length | 0, 1)[0], seats = []; const cand = rooms.filter(z => z.k >= 1 && z.k <= 3 && z.n !== 1 && (!o.front || z.n > 6));
     for (let i = 0; i < L.seats && cand.length; i++) { const c = cand.filter(z => !seats.some(s => s.k === z.k)), z = c.length ? c[r() * c.length | 0] : cand[0]; seats.push(z); cand.splice(cand.indexOf(z), 1); T.light(z, 2.2); const d = z.ports.find(p => p.kind === 'door'); if (d) { d.locked = false; d.open = 1; } T.smash(z.ports.find(p => p.kind === 'window')); }
     this.seats = seats; T.remap(); for (let i = 0; i < L.pre * 10; i++) T.step(.1); T.events.length = 0; this.people = []; // and it has got out into the corridor
     for (const z of seats) { const p = z.ports.find(p => p.kind === 'door'); for (const c of T.cellsOf(T.zones[z.k * 11 + 2])) if (Math.abs(T.centre(c)[0] - p.x) < L.patch) T.b[c] = Math.max(T.b[c], .45); }
     const lo = Math.min(...seats.map(s => s.k)), free = rooms.filter(z => z.n !== 1 && !seats.includes(z) && z.k >= lo && !z.burning), folk = FOLK.slice(), near = free.filter(z => seats.some(s => s.k === z.k)); // some are cut off on the same floor, the rest are above it
     for (let i = 0; i < L.people && free.length; i++) { const c = near.filter(z => free.includes(z)), z = (i % 2 === 0 && c.length ? c[r() * c.length | 0] : free[r() * free.length | 0]); free.splice(free.indexOf(z), 1); const [name, look] = folk.splice(i ? r() * folk.length | 0 : 0, 1)[0], ok = T.waycells(), cells = T.cellsOf(z).filter(q => ok[q]), sill = cells.filter(q => Math.abs(T.centre(q)[2]) > 5 && Math.abs(T.centre(q)[0] - z.x) < 1.6), c0 = (r() < .55 && sill.length ? sill : cells), [x, y, zz] = T.centre(c0[r() * c0.length | 0]);
-      const d = new Doll({ name, look, i, scale: i % 3 === 2 && look !== 'dog' ? 1.08 : 1.2, vest: 0 }); d.state = 'in'; d.life = 1; d.zone = z; d.faint = r() < .3; if (d.faint) d.life = .52; d.place(V(x, y + d.tall, zz), V(0, 0, z.z < 0 ? -1 : 1)); d.home = V(x, y, zz); this.people.push(d); }
+      const d = new Doll({ name, look, i, scale: i % 3 === 2 && look !== 'dog' ? 1.08 : 1.2, vest: 0 }); d.state = 'in'; d.dry = 1; d.warm = d.life = 1; d.zone = z; d.faint = r() < .3; if (d.faint) d.life = .52; d.place(V(x, y + d.tall, zz), V(0, 0, z.z < 0 ? -1 : 1)); d.home = V(x, y, zz); this.people.push(d); }
     for (const z of T.zones) if (this.people.some(d => d.zone === z)) for (const p of z.ports) if (p.kind === 'door' && r() < .75) p.open = 0; T.remap(); if (o.safe) for (const d of this.people) if (o.safe.includes(d.name)) this.free(d, true);
   }
   emit(type, p, s = 1, o) { this.events.push({ type, x: p.x, y: p.y, z: p.z, s, ...o }); }
+  // What the music listens to
+  get outside() { return this.left.length; } get swimmer() { return this.cue || (this.cue = { mode: 'sill' }); } get carry() { return this.crew.some(d => d.own.load); }
   get saved() { return this.people.filter(d => d.state === 'safe').length; }
   get left() { return this.people.filter(d => d.state !== 'safe' && d.state !== 'lost'); }
   inHouse(d) { return this.tower.inside(d.f.c.x, d.f.c.y, d.f.c.z) && d.f.c.z < Z1 - .1; }
@@ -210,7 +215,7 @@ class FireSim {
     }
     for (const d of live) { const c = d.f.c; if (Math.abs(c.x) > 27) for (const q of d.core) q.vx -= Math.sign(c.x) * .4; if (c.z > 21 || c.z < -12) for (const q of d.core) q.vz -= Math.sign(c.z) * .4; }
   }
-  rules() { const up = this.crew.filter(d => d.own.mode !== 'dead'), l = this.left; if (!l.length) this.end(this.saved ? 'done' : 'lost'); else if (!up.length || up.every(d => d.own.mode === 'down')) this.end('crew'); else if (this.crew.some(d => d.own.mode === 'dead' && d.human) && !this.crew.some(d => d.own.mode !== 'dead' && d.human)) this.end('crew'); }
+  rules() { for (const d of this.people) d.warm = d.life; this.swimmer.mode = this.crew.some(d => this.inHouse(d)) ? 'off' : 'sill'; const up = this.crew.filter(d => d.own.mode !== 'dead'), l = this.left; if (!l.length) this.end(this.saved ? 'done' : 'lost'); else if (!up.length || up.every(d => d.own.mode === 'down')) this.end('crew'); else if (this.crew.some(d => d.own.mode === 'dead' && d.human) && !this.crew.some(d => d.own.mode !== 'dead' && d.human)) this.end('crew'); }
   end(why) { this.over = why; this.overT = 0; }
   // ---------- Pictures between steps ----------
   remember() { const l = this.pts || (this.pts = this.dolls.flatMap(d => d.all)), L = this.lift; for (const q of l) { q.ox = q.x; q.oy = q.y; q.oz = q.z; } (L.op || (L.op = V())).copy(L.pos); (L.oq || (L.oq = Q())).copy(L.q); L.oy = L.yaw; L.oP = L.pitch; L.ol = L.len; this.ot = this.t; }

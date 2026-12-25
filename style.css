@@ -76,3 +76,9 @@ button.sel{outline:3px solid #fff;outline-offset:2px}
 #tap{display:none}.asleep #title #tap{display:block;font:400 26px "Lilita One",Impact,sans-serif;color:var(--pale);padding:6px 0}.asleep #title .card>:not(h1):not(#tap):not(#ver){display:none}
 /* short screens: phones on their side */
 @media(max-height:480px){#title .card{gap:7px;padding:12px 16px;grid-template-columns:4fr 3fr 4fr}#title .card>*{grid-column:1/-1}#title .card>.half{grid-column:auto}#title .card>.half button{font-size:12px;padding:2px}#title h1{font-size:34px}#title .seg button{min-height:40px}#title .main{min-height:44px}#title .sub{min-height:38px}}
+/* the fire rescue: its own buttons, and only air and heat on screen */
+.fireB,.fire .btns:not(.fireB),.fire .sea,.fire #dial,.fire .gripTag,.fire .tag{display:none!important}.fire .fireB{display:grid!important}
+.airTag{position:absolute;left:0;top:0;width:calc(60px*var(--z,1));display:grid;gap:3px;will-change:transform}.airTag u{display:block;height:calc(7px*var(--z,1));border-radius:4px;background:var(--pale);box-shadow:0 0 0 2px #12283acc;min-width:0}.airTag u:last-child{background:var(--or)}.airTag u.low{background:var(--bad);animation:low .5s steps(2) infinite}@keyframes low{50%{opacity:.35}}
+body .gripTag u.fade{animation:low .5s steps(2) infinite}
+.edge{position:absolute;box-shadow:inset 0 0 0 3px var(--ink);pointer-events:none}
+.fire.lone .pane.mine{left:0;right:0;top:0;bottom:0;width:100%;height:100%}.fire #roster .in{opacity:1}

@@ -23,11 +23,11 @@
  <div class="card">
   <h1>Rescue Crew</h1>
   <p id="tap">Tap to start</p>
-  <div class="seg" role="group" aria-label="Rescue"><button data-m="trawler" id="m1">Trawler</button><button data-m="tanker" id="m2">Tanker</button><button data-m="fleet" id="m3">Fleet</button><button data-m="collision" id="m4">Collision</button></div>
+  <div class="seg" role="group" aria-label="Rescue"><button data-m="trawler" id="m1">Trawler</button><button data-m="tanker" id="m2">Tanker</button><button data-m="fleet" id="m3">Fleet</button><button data-m="collision" id="m4">Collision</button><button data-m="fire" id="m5">Fire</button></div>
   <div class="seg" role="group" aria-label="Weather"><button data-w="squall" id="w1">Squall</button><button data-w="storm" id="w2">Storm</button><button data-w="monster" id="w3">Monster</button></div>
-  <div class="seg half" role="group" aria-label="Craft"><button data-c="heli" id="c1">Helicopter</button><button data-c="boat" id="c2">Boat</button></div>
+  <div class="seg half sea" role="group" aria-label="Craft"><button data-c="heli" id="c1">Helicopter</button><button data-c="boat" id="c2">Boat</button></div>
   <div class="seg half" role="group" aria-label="Time of day"><button data-t="day" id="t1">Day</button><button data-t="night" id="t2">Night</button></div>
-  <div class="seg half" role="group" aria-label="Flying"><button data-h="1" id="h1">Hover hold</button><button data-h="0" id="h0">Fight the wind</button></div>
+  <div class="seg half sea" role="group" aria-label="Flying"><button data-h="1" id="h1">Hover hold</button><button data-h="0" id="h0">Fight the wind</button></div>
   <button class="main" id="go">Play</button>
   <button class="sub" id="full">Full screen</button>
   <p id="padP"></p>
@@ -46,11 +46,11 @@
  <section class="pane" id="pane1" aria-label="Pilot view">
   <div class="crewline" id="who1"></div>
   <div id="dial"><svg viewBox="-60 -60 120 120" role="img" aria-label="Drift, wind and fuel"><circle r="44" fill="#12283a99"/><circle r="50" fill="none" stroke="#12283a99" stroke-width="7"/><circle id="fuel" r="50" fill="none" stroke="#f3fbf7" stroke-width="5" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90)"/><circle r="3" fill="#f3fbf788"/><g id="windA" fill="#ffd21f"><path d="M0 -42L7 -28H-7Z"/></g><g id="ball"><circle r="7" fill="#ff5a1f" stroke="#fff" stroke-width="2.5"/></g></svg></div>
-  <div class="pads"><div class="stick" data-s="touchP"><i></i></div><div class="btns"><button data-b="touchP turn -1">Turn L</button><button data-b="touchP turn 1">Turn R</button><button data-b="touchP lift -1">Down</button><button data-b="touchP lift 1">Up</button><button data-b="touchP winch -1">Lower</button><button data-b="touchP winch 1">Reel in</button></div></div>
+  <div class="pads"><div class="stick" data-s="touchP"><i></i></div><div class="btns"><button data-b="touchP turn -1">Turn L</button><button data-b="touchP turn 1">Turn R</button><button data-b="touchP lift -1">Down</button><button data-b="touchP lift 1">Up</button><button data-b="touchP winch -1">Lower</button><button data-b="touchP winch 1">Reel in</button></div><div class="btns fireB"><button data-b="touchP lift 1">Extend</button><button data-b="touchP lift -1">Retract</button><button data-b="touchP turn 1">Water</button><button data-b="touchP act">On / off</button></div></div>
  </section>
  <section class="pane" id="pane2" aria-label="Winch and swimmer view">
   <div class="crewline" id="who2"></div>
-  <div class="pads"><div class="stick" data-s="touchS"><i></i></div><div class="btns"><button data-b="touchS handL 1">Left</button><button data-b="touchS handR 1">Right</button><button data-b="touchS clip 1">Clip</button><button data-b="touchS act 1">Climb</button><button data-b="touchS flare">Flare</button><button data-b="touchS float">Float</button></div></div>
+  <div class="pads"><div class="stick" data-s="touchS"><i></i></div><div class="btns"><button data-b="touchS handL 1">Left</button><button data-b="touchS handR 1">Right</button><button data-b="touchS clip 1">Clip</button><button data-b="touchS act 1">Climb</button><button data-b="touchS flare">Flare</button><button data-b="touchS float">Float</button></div><div class="btns fireB"><button data-b="touchS handL 1">Low</button><button data-b="touchS handR 1">Use</button><button data-b="touchS act">Open</button><button data-b="touchS clip">Lift</button><button data-b="touchS flare">Tool</button><button data-b="touchS float">Fog</button></div></div>
  </section>
 </main>
 
@@ -71,6 +71,11 @@
 <script src="js/storm/art.js?v=2.0"></script>
 <script src="js/storm/fleet.js?v=2.0"></script>
 <script src="js/storm/ai.js?v=2.0"></script>
+<script src="js/fire/tower.js?v=2.0"></script>
+<script src="js/fire/sim.js?v=2.0"></script>
+<script src="js/fire/ai.js?v=2.0"></script>
+<script src="js/fire/art.js?v=2.0"></script>
+<script src="js/fire/stage.js?v=2.0"></script>
 <script src="js/main.js?v=2.0"></script>
 </body>
 </html>
