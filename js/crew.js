@@ -23,7 +23,7 @@ const Crew = globalThis.Crew = {
   card: role => document.querySelector(`[data-role=${role}]`), row: () => [...document.querySelectorAll('#crew .row button')],
   // Move to the free role in that direction. Below the roles are the buttons.
   move(id, k) {
-    const m = this.members.get(id), here = this.card(m.role), to = Menu.next(here, [...$('roles').children].filter(e => !this.holder(e.dataset.role) && this.can(id, e.dataset.role)), k), held = document.activeElement === here;
+    const m = this.members.get(id), here = this.card(m.role), to = Menu.next(here, [...$('roles').children].filter(e => !this.holder(e.dataset.role) && this.can(id, e.dataset.role)), k), held = Menu.at([here]) === here;
     if (to) { m.role = to.dataset.role; m.ready = false; this.save(); this.draw(); if (held) Menu.focus(this.card(m.role)); } else if (k === 'down') { m.low = true; m.ready = false; this.draw(); Menu.focus(Menu.next(here, this.row(), 'down')); }
   },
   gone(id) { const m = this.members.get(id); if (!m) return false; this.away[id] = m.role; this.members.delete(id); this.draw(); return true; },
@@ -32,9 +32,9 @@ const Crew = globalThis.Crew = {
     const m = this.members.get(id); k = k.replace('stick-', '');
     if (!m) { if (k === 'act' || k === 'menu') { if (this.members.size === 1 && [...this.members.keys()][0].startsWith('touch')) { this.drop(id); this.draw(); } else this.join(id); } else if (k === 'back' && id.startsWith('pad')) this.onBack(); return; }
     if (m.low) { // on the buttons under the roles
-      const row = this.row(), at = row.includes(document.activeElement) ? document.activeElement : $('crewGo');
-      if (k === 'act') at.click(); else if (k === 'menu') this.go(); else if (k === 'back') { m.low = false; document.activeElement.blur(); }
-      else if (['up', 'down', 'left', 'right'].includes(k)) { const to = Menu.next(at, row, k); if (to) Menu.focus(to); else if (k === 'up') { m.low = false; document.activeElement.blur(); } }
+      const row = this.row(), at = Menu.at(row) || $('crewGo');
+      if (k === 'act') at.click(); else if (k === 'menu') this.go(); else if (k === 'back') { m.low = false; Menu.clear(); }
+      else if (['up', 'down', 'left', 'right'].includes(k)) { const to = Menu.next(at, row, k); if (to) Menu.focus(to); else if (k === 'up') { m.low = false; Menu.clear(); } }
       return;
     }
     if (['up', 'down', 'left', 'right'].includes(k)) this.move(id, k);
@@ -49,7 +49,7 @@ const Crew = globalThis.Crew = {
     const next = now === 'keysL' ? 'keysR' : now === 'keysR' ? null : 'keysL'; if (now) this.members.delete(now); if (next) { this.members.delete(next); this.join(next, role); } this.draw();
   },
   go(touch) { const pad = Input.pads[0]?.id; if (pad && (!this.members.size || (this.members.size === 1 && [...this.members.keys()][0].startsWith('touch')))) this.drop(pad); if (!this.members.size) { this.join(touch ? 'touchP' : 'keysL', touch ? 'pilot' : undefined); } this.show(false); this.onGo(); },
-  show(v, playing) { this.open = v; if (v) this.playing = !!playing; $('crew').hidden = !v; document.body.classList.toggle('crewing', v); if (v) { for (const m of this.members.values()) m.ready = m.low = false; this.draw(); if (Input.last !== 'pad') $('crewGo').focus({ preventScroll: true }); else document.activeElement.blur(); } },
+  show(v, playing) { this.open = v; if (v) this.playing = !!playing; $('crew').hidden = !v; document.body.classList.toggle('crewing', v); if (v) { for (const m of this.members.values()) m.ready = m.low = false; this.draw(); if (Input.last !== 'pad') $('crewGo').focus({ preventScroll: true }); else Menu.clear(); } },
   badge(role) { const m = this.player(role); if (!m) return null; const b = el('span', 'chip', 'P' + (m.n + 1)); b.style.background = COLORS[m.n]; return b; },
   draw() {
     if (!this.open) return; const box = $('roles'), had = box.contains(document.activeElement) ? document.activeElement.dataset.role : null; box.replaceChildren();

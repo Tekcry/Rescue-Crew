@@ -211,7 +211,7 @@ class Doll {
 const HULL = { half: 7.2, beam: 2.1, deep: 1.3, cy: -.25, roll: THREE.MathUtils.degToRad(163) };
 const qRoll = Q().setFromAxisAngle(V(0, 0, 1), HULL.roll), qRollI = qRoll.clone().conjugate();
 
-const MASS = 5400, INERTIA = V(9800, 14500, 6400); // a loaded rescue helicopter: slow to lean, slow to stop
+const MASS = 5400, INERTIA = V(9800, 14500, 6400); // a loaded rescue helicopter: but quick on the controls
 const HOLD = V(1.54, .04, .4); // where a seated swimmer holds the hook
 const SILL = V(1.1, -.56, .42), OFF = V(1.95, -1.0, .15); // where the swimmer sits, and where they hang after climbing off
 const HOIST = V(1.95, 1.0, 0), LMIN = 1.0, LMAX = 45, ROPE = 16;
@@ -332,26 +332,26 @@ class Sim {
   }
   heliStep(c, t) {
     const h = this.heli, m = h.m = MASS + this.saved * 90, st = this.stick;
-    st.x += clamp((c.x || 0) - st.x, -.035, .035); st.y += clamp((c.y || 0) - st.y, -.035, .035); st.z = c.up || 0;
-    this.yawR = (this.yawR || 0) + clamp((c.yaw || 0) * .8 - (this.yawR || 0), -.02, .02); this.yaw -= this.yawR * DT; this.camYaw += (this.yaw - this.camYaw) * .06;
+    st.x += clamp((c.x || 0) - st.x, -.09, .09); st.y += clamp((c.y || 0) - st.y, -.09, .09); st.z = c.up || 0;
+    this.yawR = (this.yawR || 0) + clamp((c.yaw || 0) * 1.3 - (this.yawR || 0), -.06, .06); this.yaw -= this.yawR * DT; this.camYaw += (this.yaw - this.camYaw) * .06;
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), idle = Math.abs(c.x || 0) + Math.abs(c.y || 0) < .05;
     // stick sets a lean; the lean pushes the helicopter. Hover hold leans back against drift by itself.
-    let ax = 0, az = 0; const kv = this.hold ? .8 : .16;
+    let ax = 0, az = 0; const kv = this.hold ? 1.7 : .5;
     if (idle) { ax = -h.v.x * kv; az = -h.v.z * kv; if (this.hold) { ax -= clamp((h.pos.x - this.holdAt.x) * .28, -1.5, 1.5); az -= clamp((h.pos.z - this.holdAt.z) * .28, -1.5, 1.5); } }
-    else this.holdAt.set(h.pos.x + h.v.x * 1.6, 0, h.pos.z + h.v.z * 1.6);
-    const lim = this.hold ? .27 : .1, fx = clamp((ax * cy - az * sy) / G, -lim, lim), fz = clamp(-(ax * sy + az * cy) / G, -lim, lim);
-    const roll = -(st.x * .33 + fx), pitch = -(st.y * .33 + fz);
+    else this.holdAt.set(h.pos.x + h.v.x * 1.1, 0, h.pos.z + h.v.z * 1.1);
+    const lim = this.hold ? .46 : .24, fx = clamp((ax * cy - az * sy) / G, -lim, lim), fz = clamp(-(ax * sy + az * cy) / G, -lim, lim);
+    const roll = -(st.x * .43 + fx), pitch = -(st.y * .43 + fz);
     r1.setFromAxisAngle(UP, this.yaw).multiply(r2.setFromEuler(new THREE.Euler(pitch, 0, roll, 'XZY')));
     r2.copy(h.q).conjugate(); r1.multiply(r2); if (r1.w < 0) r1.set(-r1.x, -r1.y, -r1.z, -r1.w);
-    const e = this.engine, I = 2 * 8.5, k = 5.4;
+    const e = this.engine, I = 2 * 17, k = 8;
     a1.set(r1.x * I - h.w.x * k, r1.y * I - h.w.y * k, r1.z * I - h.w.z * k).multiplyScalar(e);
     h.tq.set(a1.x * h.I.x, a1.y * h.I.y, a1.z * h.I.z);
     const tb = this.wx.gust * 330 * e; h.tq.x += Math.sin(t * 2.3) * Math.sin(t * 3.7) * tb; h.tq.z += Math.sin(t * 1.9 + 2) * Math.sin(t * 4.1) * tb;
     // collective: climb rate, or hold height when released
     const up = a2.copy(UP).applyQuaternion(h.q), s = sea_(this, h.pos.x, h.pos.z), above = h.pos.y - s.h;
     this.above = above; if (Math.abs(st.z) > .05) this.alt = clamp(h.pos.y + h.v.y * .8, 4, 70);
-    const vz = Math.abs(st.z) > .05 ? st.z * 5 : clamp((this.alt - h.pos.y) * .9, -3, 3), wantT = clamp((G + (vz - h.v.y) * 1.5) / Math.max(.7, up.y), 0, G * 1.45) * e;
-    this.thrust += (wantT - this.thrust) * .06; // the rotor takes a moment to bite
+    const vz = Math.abs(st.z) > .05 ? st.z * 7.5 : clamp((this.alt - h.pos.y) * 1.2, -4, 4), wantT = clamp((G + (vz - h.v.y) * 2.2) / Math.max(.7, up.y), 0, G * 1.45) * e;
+    this.thrust += (wantT - this.thrust) * .11; // the rotor takes a moment to bite
     const cushion = 1 + .1 * clamp(1 - (above - 2) / 6, 0, 1), T = m * this.thrust * cushion;
     h.f.addScaledVector(up, T); h.f.y -= m * G;
     // air drag against the gusts (the steady wind is already trimmed out)

@@ -6,7 +6,7 @@ const MAP = {
   keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], hit: { KeyL: 'act', KeyJ: 'call', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
 };
 const NAMES = { keysL: 'Keyboard left', keysR: 'Keyboard right', touchP: 'Touch', touchS: 'Touch' };
-const PADHIT = { 0: 'act', 1: 'back', 2: 'call', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+const PADHIT = { 0: 'act', 1: 'back', 2: 'call', 9: 'menu', 11: 'center', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 const down = {}, was = {};
 // Browsers put most controllers in one standard order. PlayStation pads in Firefox keep their own, and some pads report the D-pad as one axis.
 const SONY = { 0: 1, 1: 2, 2: 0, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9 }, HAT = { 12: [-1, -.714, 1], 15: [-.714, -.429, -.143], 13: [-.143, .143, .429], 14: [.429, .714, 1] };
@@ -35,14 +35,18 @@ const Input = globalThis.Input = {
       const [x, y] = p.axes, far = Math.max(Math.abs(x), Math.abs(y)), s = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up'); if (far > .6 && !w.s) { this.hit(p.id, 'stick-' + s); w.s = true; } else if (far < .35) w.s = false; } // the stick must come back before it moves again
     return { gone: old.filter(i => !ids.includes(i)), came: ids.filter(i => !old.includes(i)) };
   },
-  // x, y: main stick. lift: up, or reel in. turn, look: sideways.
+  // x, y: main stick. lift: up, or reel in. turn: sideways. look, tilt: the camera, never the helicopter.
   read(id) {
     if (this.touch[id]) return this.touch[id];
     const m = MAP[id]; if (m) { const o = {}; for (const k of ['x', 'y', 'turn', 'lift', 'look']) o[k] = (down[m[k][0]] ? 1 : 0) - (down[m[k][1]] ? 1 : 0); return o; }
     const p = this.pads.find(p => p.id === id); if (!p) return { x: 0, y: 0, turn: 0, lift: 0, look: 0 }; const [x, y, u, v] = [0, 1, 2, 3].map(n => dead(p.axes[n] || 0));
-    return { x, y: -y, turn: clamp(u + p.b(5) - p.b(4), -1, 1), lift: clamp(p.b(7) - p.b(6) - v, -1, 1), look: p.b(15) - p.b(14) };
+    return { x, y: -y, turn: p.b(5) - p.b(4), lift: clamp(p.b(7) - p.b(6), -1, 1), look: clamp(u + p.b(15) - p.b(14), -1, 1), tilt: clamp(v + p.b(13) - p.b(12), -1, 1) };
   },
   rumble(id, strong, weak, ms) { try { this.pads.find(p => p.id === id)?.vib?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) })?.catch?.(() => {}); } catch {} }
 };
-if (Input.wait) addEventListener('click', () => setTimeout(() => { Input.wait = false; addEventListener('gamepadconnected', () => {}); }, 60), { once: true, capture: true });
+if (Input.wait) {
+  // Safari gives the page input focus once the tap is recognised. Buttons then send a click, empty space sends nothing, so also allow a moment after the finger lifts.
+  const wake = () => { if (!Input.wait) return; Input.wait = false; addEventListener('gamepadconnected', () => {}); };
+  addEventListener('click', () => setTimeout(wake, 60), { once: true, capture: true }); addEventListener('touchend', () => setTimeout(wake, 500), { once: true, capture: true, passive: true });
+}
 }

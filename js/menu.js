@@ -15,7 +15,12 @@ globalThis.Menu = {
     column = x; return on.filter(o => gap(o.r) < near + 12).sort((a, b) => off(a.r) - off(b.r))[0].e;
   },
   buttons: box => [...box.querySelectorAll('button')].filter(e => e.offsetParent),
-  focus(e) { if (e) { e.focus({ focusVisible: true }); e.scrollIntoView({ block: 'nearest' }); } },
-  move(box, k) { const b = this.buttons(box), at = b.includes(document.activeElement) ? document.activeElement : null; this.focus(at ? this.next(at, b, k) : box.querySelector('.main:not([hidden])') || b[0]); }
+  // The highlight is drawn by the game (.sel), because some browsers do not show focus unless a keyboard moved it
+  sel: null,
+  at(list) { return list.includes(this.sel) ? this.sel : list.includes(document.activeElement) ? document.activeElement : null; },
+  clear() { this.sel?.classList.remove('sel'); this.sel = null; document.activeElement?.blur?.(); },
+  focus(e) { if (!e) return; this.sel?.classList.remove('sel'); this.sel = e; e.classList.add('sel'); e.focus({ focusVisible: true, preventScroll: true }); e.scrollIntoView({ block: 'nearest' }); },
+  move(box, k) { const b = this.buttons(box), at = this.at(b); this.focus(at ? this.next(at, b, k) : box.querySelector('.main:not([hidden])') || b[0]); }
 };
+addEventListener('pointerdown', () => { Menu.sel?.classList.remove('sel'); Menu.sel = null; }, true); // touch and mouse need no highlight
 }

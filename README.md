@@ -53,9 +53,9 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
 | Lean, swim, aim light | Left stick | W A S D | Arrows |
-| Climb and descend, reel in and lower | RT / LT, or right stick | R / F | I / K |
-| Turn | Right stick, or LB / RB | Q / E | U / O |
-| Look around (pilot, lookout) | D-pad. Right stick for lookout | Z / C | , / . |
+| Climb and descend, reel in and lower | RT / LT | R / F | I / K |
+| Turn the helicopter | LB / RB | Q / E | U / O |
+| Look around (camera only) | Right stick or D-pad. Press the stick to look ahead. Or drag the picture | Z / C | , / . |
 | Climb on or off, grab, throw ring | A | Space | L |
 | Call who is next | X | T | J |
 | Pause | Start | P | P |

@@ -24,29 +24,35 @@ function load(s) {
 
 // ---------- Cameras: one shared view that peels apart when the swimmer goes down, and closes up again ----------
 // 0 pilot, 1 winch, 2 title, 3 shared. At apart = 0 the two halves are slices of one picture, so the join is invisible.
-const cams = [0, 1, 2, 3].map(() => ({ c: new T.PerspectiveCamera(55, 1, .1, 1500), p: V(), l: V(), fresh: true })); let views = [], side = true, wide = false, apart = 0, ease = 0, look = 0, lookTo = 0;
+const cams = [0, 1, 2, 3].map(() => ({ c: new T.PerspectiveCamera(55, 1, .1, 1500), p: V(), l: V(), bp: V(), bl: V(), fresh: true })); let views = [], side = true, wide = false, apart = 0, ease = 0, view = [{ a: 0, t: 0 }, { a: 0, t: 0 }], turnTo = [{ a: 0, t: 0 }, { a: 0, t: 0 }];
 const SPLIT_AT = 12, JOIN_AT = 9.5, SPLIT_TIME = 1.1;
 function layout() {
   const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--z', clamp(Math.min(w / 1280, h / 720), 1, 3).toFixed(3)); side = w > h * 1.05; document.body.classList.toggle('side', side); R.setSize(w, h, false);
   views = side ? [{ x: 0, y: 0, w: w / 2, h }, { x: w / 2, y: 0, w: w / 2, h }] : [{ x: 0, y: h / 2, w, h: h / 2 }, { x: 0, y: 0, w, h: h / 2 }];
 }
 let quality = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(quality); let stale = 2; for (const e of ['resize', 'fullscreenchange', 'orientationchange']) addEventListener(e, () => { layout(); stale = 2; });
-const up = V(), tmp = V(), tmp2 = V(), M = new T.Matrix4(), q4 = new T.Quaternion(), YU = V(0, 1, 0), one = V(1, 1, 1); let shake = 0;
+const up = V(), tmp = V(), tmp2 = V(), M = new T.Matrix4(), q4 = new T.Quaternion(), qa = new T.Quaternion(), qb = new T.Quaternion(), YU = V(0, 1, 0), one = V(1, 1, 1); let shake = 0;
 function cameras(dt, t) {
-  look += (lookTo * 1.9 - look) * (1 - Math.exp(-5 * dt));
-  const h = sim.heli.pos, y = sim.camYaw, s = sim.swimmer.f.c; let cy = Math.cos(y - look), sy = Math.sin(y - look); const sees = (x, z) => sim.sea.at(x, z, sim.t, {}).h;
-  const go = (cam, px, py, pz, lx, ly, lz, k) => { py = Math.max(py, sees(px, pz) + 1.3); const e = cam.fresh ? 1 : 1 - Math.exp(-k * dt); cam.fresh = false; cam.p.lerp(tmp.set(px, py, pz), e); cam.l.lerp(tmp.set(lx, ly, lz), e); const j = calm ? 0 : shake * .25; cam.c.position.copy(cam.p).add(tmp.set(Math.sin(t * 47) * j, Math.sin(t * 53) * j, 0)); cam.c.lookAt(cam.l); };
+  // free look: moves exactly as the stick or finger does, with no drift or drag, and stays where it is left
+  for (let i = 0; i < 2; i++) { const o = turnTo[i], f = v => v * Math.abs(v) * .6 + v * .4, m = ease < .001 && mode === 'play' ? [0, 1] : [i]; for (const j of m) { view[j].a += f(o.a) * 3.4 * dt; view[j].t = clamp(view[j].t + f(o.t) * 2.2 * dt, -.55, 1.15); } }
+  if (ease < .001) { view[1].a = view[0].a; view[1].t = view[0].t; }
+  const h = sim.heli.pos, y = sim.camYaw, s = sim.swimmer.f.c; const cy = Math.cos(y), sy = Math.sin(y), sees = (x, z) => sim.sea.at(x, z, sim.t, {}).h;
+  // The camera rig trails its subject smoothly, then the free look swings the whole rig round that subject
+  const go = (cam, px, py, pz, lx, ly, lz, k, w, X, Y, Z) => {
+    const e = cam.fresh ? 1 : 1 - Math.exp(-k * dt); cam.fresh = false; cam.bp.lerp(tmp.set(px, py, pz), e); cam.bl.lerp(tmp.set(lx, ly, lz), e); cam.p.copy(cam.bp); cam.l.copy(cam.bl);
+    if (w && (w.a || w.t)) { qa.setFromAxisAngle(tmp.set(cy, 0, -sy), -w.t); qb.setFromAxisAngle(YU, -w.a).multiply(qa); for (const p of [cam.p, cam.l]) { p.x -= X; p.y -= Y; p.z -= Z; p.applyQuaternion(qb); p.x += X; p.y += Y; p.z += Z; } }
+    cam.p.y = Math.max(cam.p.y, sees(cam.p.x, cam.p.z) + 1.3); const j = calm ? 0 : shake * .25; cam.c.position.copy(cam.p).add(tmp.set(Math.sin(t * 47) * j, Math.sin(t * 53) * j, 0)); cam.c.lookAt(cam.l);
+  };
   if (mode === 'title') { const a = 2.45 + Math.sin(t * .1) * .3, w = innerWidth > 860, r = w ? 25 : 30, wx = Math.cos(a + 1.57), wz = Math.sin(a + 1.57), o = w ? 6.5 : 0; go(cams[2], Math.cos(a) * r + h.x * .5, 11, Math.sin(a) * r + h.z * .5, h.x * .6 + wx * o, w ? 9.5 : 4, h.z * .6 + wz * o, 2); return; }
   // how far apart are the two players? Split past one distance, rejoin at a shorter one, so it never flickers
   const gap = Math.hypot(s.x - h.x, s.y - h.y, s.z - h.z); if (gap > SPLIT_AT) wide = true; else if (gap < JOIN_AT) wide = false;
   apart = clamp(apart + (wide ? dt : -dt) / SPLIT_TIME, 0, 1); ease = apart * apart * apart * (apart * (apart * 6 - 15) + 10);
   // shared camera: keeps both in frame and backs off as the cable runs out
-  const vs = sim.heli.v, ss = Math.min(1, vs.length() / 20), mx = (h.x * 1.2 + s.x * .8) / 2, my = (h.y + s.y) / 2, mz = (h.z * 1.2 + s.z * .8) / 2, bk = (side ? 13 : 18) + gap * .75 + ss * 3, sd = 5.5; go(cams[3], mx + sy * bk + cy * sd, my + 3.2 + gap * .12, mz + cy * bk - sy * sd, mx - sy * 5, my + .9, mz - cy * 5, 5);
+  const vs = sim.heli.v, ss = Math.min(1, vs.length() / 20), mx = (h.x * 1.2 + s.x * .8) / 2, my = (h.y + s.y) / 2, mz = (h.z * 1.2 + s.z * .8) / 2, bk = (side ? 13 : 18) + gap * .75 + ss * 3, sd = 5.5; go(cams[3], mx + sy * bk + cy * sd, my + 3.2 + gap * .12, mz + cy * bk - sy * sd, mx - sy * 5, my + .9, mz - cy * 5, 5, view[0], mx, my, mz);
   // chase camera
-  const v = sim.heli.v, sp = Math.min(1, v.length() / 20); go(cams[0], h.x + sy * (15 + sp * 3), h.y + 4.6, h.z + cy * (15 + sp * 3), h.x - sy * 9, h.y + 2.7, h.z - cy * 9, 5);
-  cy = Math.cos(y); sy = Math.sin(y); // looking around turns the flying views only
+  const v = sim.heli.v, sp = Math.min(1, v.length() / 20); go(cams[0], h.x + sy * (15 + sp * 3), h.y + 4.6, h.z + cy * (15 + sp * 3), h.x - sy * 9, h.y + 2.7, h.z - cy * 9, 5, view[0], h.x, h.y, h.z);
   // winch camera: looks steeply down while the swimmer is high, drops to wave level when they are in the water
-  const hi = clamp((s.y - sees(s.x, s.z)) / 14, 0, 1), n = sim.L < 3 ? 1 : 0, off = n ? 5 : 1.6, back = 9.2 - hi * 1.2, lift = 4 + hi * 3.6 - n * 5.4; go(cams[1], s.x + sy * back + cy * off, s.y + lift, s.z + cy * back - sy * off, s.x - sy * 1.2, s.y + .4 - hi * .9, s.z - cy * 1.2, 7);
+  const hi = clamp((s.y - sees(s.x, s.z)) / 14, 0, 1), n = sim.L < 3 ? 1 : 0, off = n ? 5 : 1.6, back = 9.2 - hi * 1.2, lift = 4 + hi * 3.6 - n * 5.4; go(cams[1], s.x + sy * back + cy * off, s.y + lift, s.z + cy * back - sy * off, s.x - sy * 1.2, s.y + .4 - hi * .9, s.z - cy * 1.2, 7, view[1], s.x, s.y, s.z);
 }
 
 // ---------- Draw state from physics ----------
@@ -108,13 +114,15 @@ addEventListener('keydown', e => {
   else { const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' }[e.code]; if (k) { e.preventDefault(); menuNav(k); } }
 });
 addEventListener('keyup', e => Input.key(e.code, false)); addEventListener('blur', () => { Input.clear(); if (mode === 'play' && !paused) pause(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !paused) pause(true); });
+let padSeen = false;
 function controls() {
   const { gone, came } = Input.poll(); for (const id of came) Crew.came(id);
   for (const id of gone) if (Crew.gone(id) && mode === 'play') { if (!paused) pause(true); $('pauseP').textContent = `${Input.name(id)} disconnected`; }
+  document.body.classList.toggle('asleep', Input.wait); if (mode === 'title' && !Crew.open && Input.pads.length && !padSeen) { padSeen = true; Menu.focus($('go')); } if (!Input.pads.length) padSeen = false;
   if (mode === 'title') { const n = Input.pads.length, t = n ? n + (n > 1 ? ' controllers' : ' controller') : boxed() ? 'For controllers and full screen: tekcry.github.io/Rescue-Crew' : ''; if ($('padP').textContent !== t) $('padP').textContent = t; }
   for (const h of Input.hits.splice(0)) {
     if (Crew.open) Crew.hit(h);
-    else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if (h.id.startsWith('pad') && !Crew.members.has(h.id)) { if (Crew.drop(h.id)) badges(); } else if ((h.k === 'act' || h.k === 'call') && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
+    else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if (h.id.startsWith('pad') && !Crew.members.has(h.id)) { if (Crew.drop(h.id)) badges(); } else if ((h.k === 'act' || h.k === 'call' || h.k === 'center') && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
     else if (h.id.startsWith('pad')) menuNav(h.k.replace('stick-', ''));
   }
 }
@@ -124,18 +132,25 @@ function full() { if (boxed()) return void window.open(HOME, '_blank', 'noopener
 $('full').onclick = $('full2').onclick = full; if (!document.fullscreenEnabled && !boxed()) $('full').hidden = $('full2').hidden = true;
 function menuNav(k) {
   if (k === 'menu' && mode === 'play') return pause(false); if (k === 'back' && mode === 'play') return pause(false);
-  const box = mode === 'play' ? $('pause') : mode === 'title' ? $('title') : $('end'), b = Menu.buttons(box), at = b.indexOf(document.activeElement);
+  const box = mode === 'play' ? $('pause') : mode === 'title' ? $('title') : $('end'), b = Menu.buttons(box), at = b.indexOf(Menu.at(b));
   if (['up', 'down', 'left', 'right'].includes(k)) Menu.move(box, k); else if (k === 'act' || k === 'menu') (k === 'act' && at >= 0 ? b[at] : box.querySelector('.main:not([hidden])'))?.click();
 }
 function rumble(role, strong, weak, ms) { const id = Crew.holder(role) || (role === 'winch' ? Crew.holder('swimmer') : null); if (!calm && id) Input.rumble(id, strong, weak, ms); }
 function input() {
   const H = r => Crew.holder(r), rd = r => H(r) ? Input.read(H(r)) : null, took = (r, k) => { const p = pend[H(r)]; return !!(p && p[k]); };
   const p = rd('pilot'), s = rd('swimmer'), w = rd('winch'), l = rd('lookout'), a = s ? null : mate.swimmer(sim), deck = l || w;
-  const i = { pilot: p ? { x: p.x, y: p.y, yaw: p.turn, up: p.lift } : mate.pilot(sim), swim: s ? { x: s.x, y: s.y } : { x: a.x, y: a.y }, grab: s ? took('swimmer', 'act') : a.grab, winch: w ? -w.lift : s ? -s.lift : a.winch, crewed: !!w, light: deck && { x: deck.x, y: deck.y }, ring: took(l ? 'lookout' : 'winch', 'act') };
-  lookTo = clamp((p ? p.look : 0) + (l ? l.look + l.turn : 0), -1, 1);
+  // Sticks push the way the camera faces, wherever the helicopter is pointing
+  const by = (o, a) => { const c = Math.cos(a), n = Math.sin(a); return { x: o.x * c + o.y * n, y: o.y * c - o.x * n }; }, A = view[0].a, B = view[1].a;
+  const i = { pilot: p ? { ...by(p, A), yaw: p.turn, up: p.lift } : mate.pilot(sim), swim: s ? by(s, B) : { x: a.x, y: a.y }, grab: s ? took('swimmer', 'act') : a.grab, winch: w ? -w.lift : s ? -s.lift : a.winch, crewed: !!w, light: deck && by(deck, A), ring: took(l ? 'lookout' : 'winch', 'act') };
+  const sum = (...l) => ({ a: clamp(l.reduce((v, o) => v + (o ? (o.look || 0) : 0), 0), -1, 1), t: clamp(l.reduce((v, o) => v + (o ? (o.tilt || 0) : 0), 0), -1, 1) }); turnTo = [sum(p, l, l && { look: l.turn }), sum(s, w)];
+  for (const [k, l] of [[0, ['pilot', 'lookout']], [1, ['swimmer', 'winch']]]) if (l.some(r => pend[H(r)]?.center)) { view[k].a = view[k].t = 0; if (ease < .001) for (const v of view) v.a = v.t = 0; }
   if (Object.values(pend).some(p => p.call)) { const d = sim.call(); if (d) { toast(`Next: ${d.name}`); sound.notes([620, 620]); } }
   for (const k in pend) delete pend[k]; return i;
 }
+{ const at = new Map(); // drag on the picture with a finger or the mouse to look around
+  canvas.addEventListener('pointerdown', e => { if (mode !== 'play' || paused) return; at.set(e.pointerId, [e.clientX, e.clientY, ease > .5 && (side ? e.clientX > innerWidth / 2 : e.clientY > innerHeight / 2) ? 1 : 0]); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { const p = at.get(e.pointerId); if (!p) return; const v = view[p[2]], k = 5 / Math.min(innerWidth, innerHeight); v.a += (e.clientX - p[0]) * k * -1; v.t = clamp(v.t + (e.clientY - p[1]) * k * .7, -.55, 1.15); p[0] = e.clientX; p[1] = e.clientY; });
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => at.delete(e.pointerId)); }
 for (const el of document.querySelectorAll('.stick')) { const who = Input.touch[el.dataset.s], nub = el.firstElementChild; let id = null; const mv = e => { if (e.pointerId !== id) return; const r = el.getBoundingClientRect(), R2 = r.width / 2; let x = (e.clientX - r.left - R2) / R2, y = (e.clientY - r.top - R2) / R2; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } who.x = x; who.y = -y; nub.style.transform = `translate(${x * 32}px,${y * 32}px)`; }, end = e => { if (e.pointerId !== id) return; id = null; who.x = who.y = 0; nub.style.transform = ''; };
   el.addEventListener('pointerdown', e => { id = e.pointerId; el.setPointerCapture(id); mv(e); e.preventDefault(); }); el.addEventListener('pointermove', mv); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); }
 for (const el of document.querySelectorAll('[data-b]')) { const [id, k, v] = el.dataset.b.split(' '), off = () => { if (v && Input.touch[id][k] === +v) Input.touch[id][k] = 0; el.classList.remove('on'); }; el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on'); if (v) Input.touch[id][k] = +v; else Input.hit(id, k); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, off); }
@@ -173,7 +188,7 @@ function badges() {
 const set = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
 function hud() {
   sim.people.forEach((d, i) => { const e = $('p' + i), c = d.state + (d === sim.called ? ' called' : '') + (d.warm < .3 && d.state !== 'aboard' ? ' low' : ''); if (e.className !== c) { e.className = c; e.setAttribute('aria-label', `${d.name}, ${{ water: 'in the water', hull: 'on the hull', carried: 'on the cable', boarding: 'coming in', aboard: 'on board', lost: 'lost' }[d.state]}`); } e.style.setProperty('--w', d.warm.toFixed(3)); });
-  const y = sim.camYaw, c = Math.cos(y), s = Math.sin(y), rel = v => [v.x * c - v.z * s, v.x * s + v.z * c], [dx, dy] = rel(sim.heli.v), [wx, wy] = rel(sim.wind), k = v => clamp(v * 6, -30, 30);
+  const y = sim.camYaw - view[0].a, c = Math.cos(y), s = Math.sin(y), rel = v => [v.x * c - v.z * s, v.x * s + v.z * c], [dx, dy] = rel(sim.heli.v), [wx, wy] = rel(sim.wind), k = v => clamp(v * 6, -30, 30);
   $('ball').setAttribute('transform', `translate(${k(dx)} ${k(dy)})`); $('windA').setAttribute('transform', `rotate(${Math.atan2(wx, -wy) * 57.3})`); $('fuel').setAttribute('stroke-dasharray', `${(sim.fuel / sim.fuelMax).toFixed(3)} 1`);
   $('grip2').style.width = sim.grip * 100 + '%'; $('grip2').className = sim.grip < .3 ? 'hot' : ''; marks();
 }
@@ -188,9 +203,9 @@ function marks() {
 
 // ---------- Screens ----------
 function screen(m) { mode = m; document.body.dataset.mode = m; layout(); }
-function start(o = {}) { apart = ease = 0; wide = false; sound.start(); paused = false; $('pause').hidden = true; mate = new Mate(); load(new Sim(opt.weather, { hold: opt.hold, ...o })); lookTo = look = 0; badges(); screen('play'); canvas.focus(); toast('Mayday. Trawler capsized.'); }
+function start(o = {}) { apart = ease = 0; wide = false; sound.start(); paused = false; $('pause').hidden = true; mate = new Mate(); load(new Sim(opt.weather, { hold: opt.hold, ...o })); for (const v of [...view, ...turnTo]) v.a = v.t = 0; badges(); screen('play'); canvas.focus(); toast('Mayday. Trawler capsized.'); }
 function title() { Crew.show(false); paused = false; $('pause').hidden = true; load(new Sim(opt.weather, { demo: true, hold: true })); screen('title'); }
-function pause(v) { paused = v; $('pauseP').textContent = ''; $('pause').hidden = !v; if (v) $('resume').focus(); }
+function pause(v) { paused = v; $('pauseP').textContent = ''; $('pause').hidden = !v; if (v) (Input.last === 'pad' ? Menu.focus($('resume')) : $('resume').focus()); }
 function crew() { $('mute').hidden = !!sound.x && sound.x.state === 'running'; Crew.show(true, mode === 'play'); $('pause').hidden = true; }
 function back() { Crew.show(false); if (mode === 'play') pause(true); else if (mode === 'title') $('go').focus(); }
 Crew.onBack = back; Crew.onGo = () => { badges(); if (Crew.playing && mode === 'play') { pause(false); canvas.focus(); } else start(); };
@@ -199,7 +214,7 @@ function finish() {
   $('endT').textContent = why === 'crash' ? 'You ditched' : s === n ? 'Everyone is home' : s ? `${s} of ${n} saved` : 'Nobody came home';
   $('endL').innerHTML = sim.people.map(d => dot(d)).join(''); sim.people.forEach((d, i) => { const ok = d.state === 'aboard' && why !== 'crash', e = $('endL').children[i]; e.className = ok ? 'aboard' : 'lost'; e.setAttribute('aria-label', `${d.name}, ${ok ? 'saved' : 'lost'}`); });
   const order = Object.keys(WEATHER), nx = order[order.indexOf(opt.weather) + 1], won = s === n && why !== 'crash'; $('next').hidden = !(won && nx); if (nx) { $('next').textContent = 'Next: ' + WEATHER[nx].name; $('next').onclick = () => { pick(nx); title(); crew(); }; }
-  if (won) { const b = store.get('best', {}); if (!(b[opt.weather] >= sim.fuel)) { b[opt.weather] = sim.fuel; store.set('best', b); } sound.notes([520, 660, 780, 1040]); } $('again').focus();
+  if (won) { const b = store.get('best', {}); if (!(b[opt.weather] >= sim.fuel)) { b[opt.weather] = sim.fuel; store.set('best', b); } sound.notes([520, 660, 780, 1040]); } const first = $('next').hidden ? $('again') : $('next'); if (Input.last === 'pad') Menu.focus(first); else first.focus();
 }
 function music() { $('mus').textContent = 'Music ' + opt.music; sound.start(); sound.score?.volume(opt.music); }
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { sound.start(); $('mute').hidden = true; }, true); // browsers only allow sound after a click or key press, a controller does not count
@@ -222,5 +237,5 @@ function tick(now) {
 pick(opt.weather); hold(opt.hold); setSound(opt.sound); load(sim); screen('title'); const hot = window.claude?.hot;
 hot?.snapshot?.(() => mode === 'play' && !sim.over ? { run: { crew: [...Crew.members].map(([id, m]) => [id, m.role]), w: opt.weather, h: opt.hold, saved: sim.people.filter(p => p.state === 'aboard').map(p => p.name), fuel: sim.fuel } } : {});
 const boot = d => { if (d?.run && WEATHER[d.run.w]) { opt.weather = d.run.w; opt.hold = d.run.h; pick(d.run.w); hold(d.run.h); for (const [id, role] of d.run.crew || []) Crew.join(id, role); start({ saved: d.run.saved, fuel: d.run.fuel }); pause(true); } }; hot?.ready ? hot.ready(boot) : boot(hot?.data);
-$('mus').textContent = 'Music ' + opt.music; $('loading').remove(); globalThis.__game = { controls, get sim() { return sim; }, get ease() { return ease; }, info: R.info, start, advance, render, title }; requestAnimationFrame(tick);
+$('mus').textContent = 'Music ' + opt.music; $('loading').remove(); globalThis.__game = { controls, get sim() { return sim; }, get ease() { return ease; }, info: R.info, start, advance, render, title, get view() { return view; }, cams }; requestAnimationFrame(tick);
 }
