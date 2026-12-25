@@ -45,7 +45,8 @@ class Mate {
     const aboard = s.aboard, coming = s.people.some(d => d.state === 'boarding' || d.state === 'leaving'), out = s.outside, hanging = s.carry || s.hung || (sw.mode !== 'sill' && !loose);
     if (s.base) {
       const need = aboard > 0 && !coming && (aboard >= s.cap || !out && !loose); this.late = need && hanging && !s.hung ? this.late + 1 : 0;
-      if (need && (!hanging || s.hung || this.late > 900)) this.ferry = true; if (!aboard && !coming) this.ferry = false;
+      const cold = s.wx.swim > 1.3 && loose && (sw.wet > .2 || sw.g && sw.g.T && sw.g.k > .62); // nobody lasts long in this water: the swimmer comes first
+      if (need && !cold && (!hanging || s.hung || this.late > 900)) this.ferry = true; if (!aboard && !coming || cold && !s.onPad && flat(h.pos, s.base.pos) > 30) this.ferry = false;
       if (this.ferry) {
         const b = s.base, p = b.world(0, 0, b.pad, V()), far = go(p.x, p.z, 0, 0, 0, .3), gap = h.pos.y - p.y; if (far < 4 || (gap < 11 && far < 7)) o.up = clamp((4.4 - gap) * .22 - h.v.y * .05, -.5, 1); else height(Math.max(want, p.y + (far < 45 ? 14 : 8))); return o;
       }
@@ -68,7 +69,7 @@ class Mate {
     const inside = p => { const v = sw.g; if (!v || !v.open) return p; const l = v.local(p, V()), w = Math.max(0, v.width(l.z) - 1.3); l.x = clamp(l.x, -w, w); l.z = clamp(l.z, 8 - v.half, v.half - 2); return v.world(l.x, l.y, l.z, V()); }; // never runs off the edge
     const toward = (p, k = 1) => { p = inside(p); const dx = p.x - sw.f.c.x, dz = p.z - sw.f.c.z, far = Math.hypot(dx, dz); let q = p; if (sw.g && sw.g.route && sw.g.T && far > 1.3) { if (!this.way || (this.wayT = (this.wayT || 0) - 1) < 0) { this.wayT = 15; this.way = sw.g.route(sw.g.local(sw.f.c, V()), sw.g.local(p, V()), V()); } q = sw.g.world(this.way.x, sw.g.level(this.way.x, this.way.z) + 1, this.way.z, V()); }
       const x = q.x - sw.f.c.x, z = q.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw); k = Math.min(k, far * .7); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return far; };
-    const sound = v => v && v.open && v !== s.base && v.tilt < .33 && v.k < .85; // still worth running about on
+    const sound = v => v && v.open && v !== s.base && v.tilt < .33 && v.k < (s.wx.swim > 1.3 ? .72 : .85); // still worth running about on
     if (sw.mode === 'sill') {
       if (!g || !s.room) return o;
       const v = g.d.state === 'deck' && g.d.ves, near = flat(v ? meet(v, g.d.f.hip) : g.d.f.c, h.point(V(HOIST.x, 0, 0), V())) < (v ? 3 : 6);
@@ -115,13 +116,13 @@ class Mate {
   mariner(s) {
     const sw = s.swimmer, h = s.heli, o = { x: 0, y: 0, grab: false, clip: false, hold: !!s.tow }, act = (++this.n % 24) === 0, taken = d => s.swimmers.some(m => m !== sw && m.own.goal === d && m.mode !== 'sill'), wet = s.people.filter(d => (d.state === 'water' || d.state === 'raft') && !taken(d)).sort((a, b) => flat(a.f.c, sw.f.c) - flat(b.f.c, sw.f.c)), g = wet[0], door = h.point(V(s.C.beam + .6, 0, 3), V()), left = h.point(V(-s.C.beam - .6, 0, 3), V()), side = flat(left, sw.f.c) < flat(door, sw.f.c) ? left : door, home = flat(sw.f.c, h.pos); sw.own.goal = g;
     const toward = p => { const x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1; o.x = x / l; o.y = -z / l; return l; }, own = sw.own;
-    if (sw.mode === 'sill') { const ok = g && s.room && s.grip > .95 && flat(g.f.c, h.pos) < 21 && Math.hypot(h.v.x, h.v.z) < 5 && !(s.tanker && !s.tanker.gone && s.tanker.k > .9 && flat(g.f.c, s.tanker.pos) < 20); this.wait = ok ? this.wait + 1 : 0; o.clipHold = this.wait > 20; return o; }
-    if (sw.mode === 'off') { if (act && (s.canClimb || sw.wet > .2)) o[s.canClimb ? 'grab' : 'clip'] = true; return o; } if (sw.mode !== 'free' || own.dive) return o;
+    if (sw.mode === 'sill') { const ok = g && s.room && s.grip > .95 && flat(g.f.c, h.pos) < 21 / s.wx.swim ** .5 && Math.hypot(h.v.x, h.v.z) < 5 && !(s.tanker && !s.tanker.gone && s.tanker.k > .9 && flat(g.f.c, s.tanker.pos) < 20); this.wait = ok ? this.wait + 1 : 0; o.clipHold = this.wait > 20; return o; }
+    if (sw.mode === 'off') { if (act && (s.canClimb || sw.wet > .2)) o[s.canClimb ? 'grab' : 'clip'] = true; return o; } if (sw.mode !== 'free' || own.dive) return o; if (own.fade !== null) { o.grab = o.clip = act; return o; }
     if (sw.g && sw.g.railed) { const v = sw.g, l = v.local(sw.f.hip, V()), w = v.width(l.z), to = V((l.x < 0 ? -1 : 1) * (w - 1.2), 0, clamp(l.z, 12 - v.half, v.house.z0 - 16)); o.hold = !!s.tow; if (w - Math.abs(l.x) < 2 && l.y < 3) { if (act) o.grab = true; } toward(v.world(...v.route(l, to, V()).toArray(), V())); return o; } // washed onto a ship: over the rail again
     if (home > 32 && act && s.t - own.flareT > 15) o.flare = true;
     const round = p => toward(this.course(s, { x: p.x, z: p.z }, sw.f.c, true)); // swims round their own boat, not into it
-    if (s.tow) { toward(side); if (own.float) { if (s.grip > .8 && act) o.float = true; } else if (s.grip < .22 && home > 7 && act) o.float = true; return o; }
-    const back = !g || !s.room || s.grip < .3 || flat(g.f.c, sw.f.c) > 34 || flat(g.f.c, h.pos) > 48; if (own.float) { if ((s.grip > .85 || home < 9) && act) o.float = true; } else if (s.grip < .15 && home > 10 && act) o.float = true;
+    if (s.tow) { toward(side); if (own.float) { if (s.grip > .8 && act) o.float = true; } else if (own.ring && s.grip < .22 && home > 7 && act) o.float = true; return o; }
+    const back = !g || !s.room || s.grip < Math.max(.3, home / 3.2 / s.wx.tire * s.wx.swim * .6 + .12) || flat(g.f.c, sw.f.c) > 34 || flat(g.f.c, h.pos) > 48; if (own.float) { if ((s.grip > .85 || home < 9) && act) o.float = true; } else if (own.ring && s.grip < .15 && home > 8 && act) o.float = true;
     if (back) { toward(side); if (s.byDoor(sw) && act) o.grab = true; return o; }
     if (flat(g.f.c, sw.f.c) < 2.6) { toward(g.f.c); o.hold = !s.spent; } else round(g.f.c); return o;
   }
@@ -129,7 +130,7 @@ class Mate {
   afoot(s, o, toward, sound, act) {
     const sw = s.swimmer, hook = s.hook, hp = s.hoistNow, v = sw.g, at = v && v.open ? meet(v, sw.f.c) : sw.f.c, away = flat(hp, at) > 14, gap = s.hookGap(), low = v && v.open && hook.y - at.y < 3 && !away ? hook : at, own = sw.own;
     if (away && act && s.t - own.flareT > 15 && flat(hp, sw.f.c) > 24) o.flare = true; // brings the helicopter back
-    if (sw.wet > .3 && act && (own.float ? s.grip > .85 || gap < 3 : s.grip < .4 && gap > 6)) o.float = true; // rests on the ring while there is time
+    if (sw.wet > .3 && act && (own.float ? s.grip > .85 || gap < 3 : own.ring && s.grip < .4 && gap > 6)) o.float = true; if (own.fade !== null) { o.clip = act; return o; } if (sw.wet > .3 && act && own.ring && !own.float && s.grip > .6 && s.floating()) o.float = true; // rests on the ring while there is time
     const list = s.people.filter(d => d.state === 'deck' && d.g && d.ves === v).sort((a, b) => a.f.c.distanceTo(sw.f.c) - b.f.c.distanceTo(sw.f.c)), next = list[0], take = (d, r) => { if (toward(d.f.c) < r + .8) o.hold = !s.spent; };
     if (v === s.base && s.base || !sound(v) || (!s.tow && !next)) { // nothing left to do here: back on the rope
       if (s.tow && !away && gap < 2.4 && !s.hung && act) o.clip = true; else if (s.tow) toward(low); else { if (sw.wet > .2 || gap > 1.6) toward(low); if (act && gap < 2.5 && !s.hung) o.clip = true; } return o;
