@@ -117,6 +117,7 @@ class Mate {
     const toward = p => { const x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1; o.x = x / l; o.y = -z / l; return l; }, own = sw.own;
     if (sw.mode === 'sill') { const ok = g && s.room && s.grip > .95 && flat(g.f.c, h.pos) < 21 && Math.hypot(h.v.x, h.v.z) < 5 && !(s.tanker && !s.tanker.gone && s.tanker.k > .9 && flat(g.f.c, s.tanker.pos) < 20); this.wait = ok ? this.wait + 1 : 0; o.clipHold = this.wait > 20; return o; }
     if (sw.mode === 'off') { if (act && (s.canClimb || sw.wet > .2)) o[s.canClimb ? 'grab' : 'clip'] = true; return o; } if (sw.mode !== 'free' || own.dive) return o;
+    if (sw.g && sw.g.railed) { const v = sw.g, l = v.local(sw.f.hip, V()), w = v.width(l.z), to = V((l.x < 0 ? -1 : 1) * (w - 1.2), 0, clamp(l.z, 12 - v.half, v.house.z0 - 16)); o.hold = !!s.tow; if (w - Math.abs(l.x) < 2 && l.y < 3) { if (act) o.grab = true; } toward(v.world(...v.route(l, to, V()).toArray(), V())); return o; } // washed onto a ship: over the rail again
     if (home > 32 && act && s.t - own.flareT > 15) o.flare = true;
     const round = p => toward(this.course(s, { x: p.x, z: p.z }, sw.f.c, true)); // swims round their own boat, not into it
     if (s.tow) { toward(side); if (own.float) { if (s.grip > .8 && act) o.float = true; } else if (s.grip < .22 && home > 7 && act) o.float = true; return o; }

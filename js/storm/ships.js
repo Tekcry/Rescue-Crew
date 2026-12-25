@@ -251,6 +251,7 @@ const extra = {
     for (const h of ['L', 'R']) if (!w[h]) { const d = this.open(h); if (d) this.freed(d); this.rail[h] = null; }
     if (door && this.room) for (const d of this.tows) if (this.room && !d.own) { this.loosen(d); this.seat(d); this.emit('aboard', d.f.c, 1); }
     if (s.down > 0) { this.rail.L = this.rail.R = null; s.brace = 0; return; } if (!ready) return this.braced(); if (inp.grab && door && !this.tow) { this.spent = true; return void this.climbOn(); }
+    if (inp.grab && this.overboard()) return;
     if ((inp.clip || inp.clipHold) && !this.clipped && this.attach(inp)) { this.clipped = true; return; }
     const auto = inp.hold && !inp.handL && !inp.handR, l = ['L', 'R'].filter(h => w[h] && !this.arm[h] && !this.used[h]); if (auto && this.tow) return;
     let b = null, bh = 'R', bd = s.g ? 1.75 : 2; for (const h of l) for (const d of [...this.people, ...this.swimmers]) if (d.own ? d !== s && (d.mode === 'free' || d === this.tow) && d.own.arm.L !== s && d.own.arm.R !== s : OUT[d.state] || d === this.tow || (d.state === 'held' && d.by !== s)) { const n = this.nearHand(d, h) + (d === this.tow ? .35 : 0); if (d.f.c.distanceTo(s.f.c) < (s.g ? 1.75 : 2) && n < bd) { bd = n; b = d; bh = h; } }
@@ -258,7 +259,14 @@ const extra = {
     else if (!auto) for (const h of l) if (!this.rail[h] && s.g && (this.rail[h] = this.graspable(h))) this.emit('hold', s.f.c, 1);
     this.braced();
   },
+  // Climbing at a ship's rail goes over it: a dive with empty hands, or a jump together with whoever is held
+  overboard() {
+    const s = this.swimmer, g = s.g; if (!g || !g.railed) return false; const l = g.local(s.f.hip, V()), side = l.x < 0 ? -1 : 1; if (g.width(l.z) - Math.abs(l.x) > 2.2 || l.y > 3 || l.y < -.5) return false;
+    const o = V(side, 0, 0).applyQuaternion(g.q).setY(0).normalize(), all = [s, ...this.tows]; for (const d of all) { d.leap = true; d.leapEnd = this.t + 1.5; for (const q of d.all) { q.vx = s.f.v.x * .3 + o.x * 4.6; q.vz = s.f.v.z * .3 + o.z * 4.6; q.vy = Math.max(0, s.f.v.y) + 4.4; } }
+    this.rail.L = this.rail.R = null; s.brace = 0; this.lockT = this.t + .6; if (all.length === 1) { s.own.dive = { t: 0, o, th: 0 }; s.g = null; } this.emit('climb', s.f.c, 1); return true;
+  },
   towStep() {
+    for (const d of [this.swimmer, ...this.tows]) if (d.leap && (d.wet > .2 || this.t > d.leapEnd)) d.leap = false;
     for (const s of this.towLinks) s.l += clamp((s.goal - s.l) * .08, -.03, .02);
     for (const d of this.tows) if (d.f.c.distanceTo(this.swimmer.f.c) > 3) { this.loosen(d); this.freed(d); }
   },

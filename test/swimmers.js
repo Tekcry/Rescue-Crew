@@ -24,4 +24,7 @@ const over = (s, x, z, h = 20) => { s.heli.pos.set(x, s.sea.at(x, z, s.t, {}).h 
 { // someone joins half way, and swimmers can hold each other in the water
   const s = new Sim('squall', { swimmers: 1 }), a = s.swimmer; over(s, 60, 60, 16); go(s, 30); const b = s.joinSwimmer(); go(s, 200, i => ({ crew: [{ clipHold: i < 40 }, { clipHold: i < 40 }] })); let n = 0; while (n++ < 900 && !a.own.arm.R) go(s, 1, () => ({ crew: [{ handR: true, swim: toward(s, a, b.f.c) }, {}] })); const p = b.f.c.clone(); go(s, 60 * 6, () => ({ crew: [{ handR: true, swim: { x: 1, y: 0 } }, {}] })); say(a.own.arm.R === b && a.f.c.distanceTo(b.f.c) < 2, 'one swimmer can tow another', `${b.f.c.distanceTo(p).toFixed(0)} m`);
 }
+{ // off a ship: over the rail in a dive, and with someone in hand
+  for (const hold of [false, true]) { const s = new Sim('squall', { mission: 'tanker' }), T = s.tanker, d = s.swimmer, p = s.people[2]; go(s, 5); s.letHook(); d.mode = 'free'; d.seat = null; for (const q of [d.p.hL, d.p.hR]) q.w = 1 / q.m; d.place(T.world(13.4, 1, -46, V()), V(1, 0, 0)); if (hold) { p.place(T.world(12.6, 1, -46.6, V()), V(1, 0, 0)); p.spot = V(12.6, 0, -46.6); } s.heli.pos.set(200, 40, 200); s.holdAt.set(200, 0, 200); go(s, 50, i => ({ crew: [{ handR: hold && i > 25 }] })); const had = !!s.tow; go(s, 60 * 6, i => ({ crew: [{ grab: i === 0, handR: hold }] })); say(d.wet > .3 && !d.g && !d.leap && (!hold || (had && p.f.c.y < 3)), hold ? 'jumps off a ship with someone' : 'dives off a ship', hold ? `${s.tow ? 'still holding on' : 'let go'}` : ''); }
+}
 process.exit(bad ? 1 : 0);

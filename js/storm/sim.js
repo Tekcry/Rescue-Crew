@@ -261,6 +261,7 @@ class Sim {
     this.reset();
     if (o.saved) for (const n of o.saved) { const d = this.people.find(p => p.name === n); if (d) this.seat(d, 1); }
     if (o.safe && this.base) for (const n of o.safe) { const d = this.people.find(p => p.name === n); if (d) { this.arrive(d); this.stand(d, this.base, d.spot.x, d.spot.z); d.state = 'safe'; d.inside = true; } }
+    if (this.base) this.fuel = this.fuelMax = wx.fuel * Math.max(sail ? 1.5 : 1, this.people.length / 8); // more people, more trips
     if (o.fuel) this.fuel = o.fuel;
   }
   add(o) { const d = new Doll(o); this.dolls.push(d); return d; }
@@ -280,7 +281,7 @@ class Sim {
     this.cable.forEach((c, i) => { c.x = hp.x; c.y = hp.y - LMIN * (i + 1) / ROPE; c.z = hp.z; });
     const sw = this.swimmer; sw.place(V(hp.x, hp.y - LMIN - 1.0, hp.z + .3), F); this.tie(sw);
     if (!this.demo) { for (const d of this.swimmers) this.sit(d); this.L = C.home; const c = h.point(C.hold, V()); Object.assign(this.hook, { x: c.x, y: c.y, z: c.z }); this.holdHook(C.hold.clone()); }
-    this.pin(this.pilot, C.pilot, F); this.pin(this.crew, C.crew, V(1, 0, 0)); if (this.demo && this.boatmode) { for (const d of this.swimmers) this.sit(d); }
+    this.pin(this.pilot, C.pilot, F); this.pin(this.crew, C.crew, V(1, 0, 0)); if (this.demo && this.boatmode) { for (const d of this.swimmers) this.sit(d); this.lead = null; this.harness = []; this.L = 9; }
     for (const d of this.people) {
       if (d.state === 'hull') { d.anchor = V(0, 3.08, -4.5); d.place(d.boat.point(d.anchor, V()), F); }
       else if (d.cast.deck) this.stand(d, this.tanker, ...d.cast.deck);
@@ -569,7 +570,7 @@ class Sim {
   // In the air: the body tips over to follow its own path down, arms out wide, then over the head just before the water
   diving(d, t) {
     const D = d.own.dive, v = d.f.v, w = sea_(this, d.f.c.x, d.f.c.z), high = d.f.c.y - w.h, eta = v.y < -1 ? high / -v.y : 9; D.t += DT;
-    if (d.wet > .2 || d.g || D.t > 7) { const along = d.f.up.dot(a5.copy(v).normalize()), sp = Math.max(D.sp || 0, v.length()); d.own.dive = null; if (d.g) return false; this.emit('plunge', { x: d.f.c.x, y: w.h, z: d.f.c.z }, sp); if (along < .55 && sp > 9) { this.grip = Math.max(0, this.grip - .35); this.knock(d, null, 1); } return false; }
+    if (d.wet > .2 || (d.g && D.t > .4) || D.t > 7) { const along = d.f.up.dot(a5.copy(v).normalize()), sp = Math.max(D.sp || 0, v.length()); d.own.dive = null; if (d.g) return false; this.emit('plunge', { x: d.f.c.x, y: w.h, z: d.f.c.z }, sp); if (along < .55 && sp > 9) { this.grip = Math.max(0, this.grip - .35); this.knock(d, null, 1); } return false; }
     D.sp = v.length(); const want = Math.atan2(v.x * D.o.x + v.z * D.o.z, v.y); D.th += clamp((D.t > .12 ? Math.max(0, want) : 0) - D.th, -3.6 * DT, 3.6 * DT); const c = Math.cos(D.th), s = Math.sin(D.th);
     d.orient(a5.copy(D.o).multiplyScalar(s).setY(c), a6.copy(D.o).multiplyScalar(c).setY(-s), 75, 14); d.pose(eta < .5 ? 'entry' : 'swan', t, clamp(D.t * 3, 0, 1)); return true;
   }

@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-180.png">
 <title>Rescue Crew</title>
-<meta name="claude:search" content="Rescue Crew, a cartoon 3D couch co-op rescue game for one to four players on one device. Pick roles for each rescue: pilot, swimmer, winch or lookout. AI flies or swims when you play solo. Physics-driven helicopter rescues in giant waves: a capsized trawler, a sinking tanker you run around on, a scattered fleet and a collision. Works with several game controllers, keyboard or touch.">
-<link rel="stylesheet" href="style.css?v=1.10">
+<meta name="claude:search" content="Rescue Crew, a cartoon 3D couch co-op rescue game for one to four players on one device. Take the helicopter or the lifeboat, and pick roles for each rescue: pilot, up to three swimmers, winch or lookout. AI flies or swims when you play solo. Physics-driven helicopter rescues in giant waves: a capsized trawler, a sinking tanker you run around on, a scattered fleet and a collision. Works with several game controllers, keyboard or touch.">
+<link rel="stylesheet" href="style.css?v=2.0">
 </head>
 <body data-mode="title">
 <div id="loading">Starting the rotors</div>
@@ -25,20 +25,21 @@
   <p id="tap">Tap to start</p>
   <div class="seg" role="group" aria-label="Rescue"><button data-m="trawler" id="m1">Trawler</button><button data-m="tanker" id="m2">Tanker</button><button data-m="fleet" id="m3">Fleet</button><button data-m="collision" id="m4">Collision</button></div>
   <div class="seg" role="group" aria-label="Weather"><button data-w="squall" id="w1">Squall</button><button data-w="storm" id="w2">Storm</button><button data-w="monster" id="w3">Monster</button></div>
+  <div class="seg half" role="group" aria-label="Craft"><button data-c="heli" id="c1">Helicopter</button><button data-c="boat" id="c2">Boat</button></div>
   <div class="seg half" role="group" aria-label="Time of day"><button data-t="day" id="t1">Day</button><button data-t="night" id="t2">Night</button></div>
   <div class="seg half" role="group" aria-label="Flying"><button data-h="1" id="h1">Hover hold</button><button data-h="0" id="h0">Fight the wind</button></div>
   <button class="main" id="go">Play</button>
   <button class="sub" id="full">Full screen</button>
   <p id="padP"></p>
-  <p id="ver">v1.10</p>
+  <p id="ver">v2.0</p>
  </div>
 </section>
 
 <div class="over" id="crew" hidden><div class="card wide"><div id="roles"></div><p id="crewP"></p><p id="mute" hidden>Press a key for sound</p><div class="row"><button class="sub" id="crewBack">Back</button><button class="sub" id="crewHelp">Controls</button><button class="main" id="crewGo">Start</button></div></div></div>
 
 <main id="play">
- <div id="gripTag" aria-hidden="true"><u id="grip2"></u></div>
- <div id="split" aria-hidden="true"></div>
+ <div class="gripTag" aria-hidden="true"><u></u></div><div class="gripTag" aria-hidden="true"><u></u></div><div class="gripTag" aria-hidden="true"><u></u></div>
+ <div id="split" aria-hidden="true"></div><div class="cut" aria-hidden="true"></div><div class="cut" aria-hidden="true"></div>
  <ul id="roster"></ul>
  <button id="pz" aria-label="Pause"><i></i><i></i></button>
  <div id="toast" role="status"></div>
@@ -49,27 +50,27 @@
  </section>
  <section class="pane" id="pane2" aria-label="Winch and swimmer view">
   <div class="crewline" id="who2"></div>
-  <div class="pads"><div class="stick" data-s="touchS"><i></i></div><div class="btns"><button data-b="touchS handL 1">Left</button><button data-b="touchS handR 1">Right</button><button data-b="touchS clip 1">Clip</button><button data-b="touchS act 1">Climb</button></div></div>
+  <div class="pads"><div class="stick" data-s="touchS"><i></i></div><div class="btns"><button data-b="touchS handL 1">Left</button><button data-b="touchS handR 1">Right</button><button data-b="touchS clip 1">Clip</button><button data-b="touchS act 1">Climb</button><button data-b="touchS flare">Flare</button><button data-b="touchS float">Float</button></div></div>
  </section>
 </main>
 
 <div class="over" id="pause" hidden><div class="card"><h2>Paused</h2><p id="pauseP"></p><button class="main" id="resume">Resume</button><div class="row"><button class="sub" id="swap">Roles</button><button class="sub" id="restart">Restart</button><button class="sub" id="home2">Menu</button><button class="sub" id="full2">Full screen</button><button class="sub" id="snd2">Sound on</button><button class="sub" id="mus">Music low</button></div></div></div>
 <div class="over" id="end"><div class="card"><h2 id="endT"></h2><ul id="endL" class="dots"></ul><button class="main" id="next" hidden></button><div class="row"><button class="sub" id="again">Again</button><button class="sub" id="swap2">Roles</button><button class="sub" id="home">Menu</button></div></div></div>
 
-<script src="vendor/three.min.js?v=1.10"></script>
-<script src="js/rescues.js?v=1.10"></script>
-<script src="js/input.js?v=1.10"></script>
-<script src="js/menu.js?v=1.10"></script>
-<script src="js/crew.js?v=1.10"></script>
-<script src="js/music.js?v=1.10"></script>
-<script src="js/score-data.js?v=1.10" async></script>
-<script src="js/heli-data.js?v=1.10" async></script>
-<script src="js/heli.js?v=1.10" async></script>
-<script src="js/storm/sim.js?v=1.10"></script>
-<script src="js/storm/ships.js?v=1.10"></script>
-<script src="js/storm/art.js?v=1.10"></script>
-<script src="js/storm/fleet.js?v=1.10"></script>
-<script src="js/storm/ai.js?v=1.10"></script>
-<script src="js/main.js?v=1.10"></script>
+<script src="vendor/three.min.js?v=2.0"></script>
+<script src="js/rescues.js?v=2.0"></script>
+<script src="js/input.js?v=2.0"></script>
+<script src="js/menu.js?v=2.0"></script>
+<script src="js/crew.js?v=2.0"></script>
+<script src="js/music.js?v=2.0"></script>
+<script src="js/score-data.js?v=2.0" async></script>
+<script src="js/heli-data.js?v=2.0" async></script>
+<script src="js/heli.js?v=2.0" async></script>
+<script src="js/storm/sim.js?v=2.0"></script>
+<script src="js/storm/ships.js?v=2.0"></script>
+<script src="js/storm/art.js?v=2.0"></script>
+<script src="js/storm/fleet.js?v=2.0"></script>
+<script src="js/storm/ai.js?v=2.0"></script>
+<script src="js/main.js?v=2.0"></script>
 </body>
 </html>
