@@ -202,7 +202,7 @@ class FireSim {
   // ---------- Bodies ----------
   solveAll() {
     const T = this.tower, L = this.lift, live = this.dolls.filter(d => d.state !== 'lost'), parts = live.flatMap(d => d.all), sticks = live.flatMap(d => d.links), hit = [];
-    for (const d of live) { const o = d.own; if (o && o.load) sticks.push(...o.links); if (o && (o.mode === 'seat' || o.mode === 'vault') || d.by) continue; hit.push([d, T.near(d.f.c.x, d.f.c.y, d.f.c.z), d.f.c.distanceTo(L.pos) < 3.2]); }
+    for (const d of live) { const o = d.own; if (o && o.load) sticks.push(...o.links); if (o && (o.mode === 'seat' || o.mode === 'vault') || d.by) continue; const cy = d.f.c.y, ks = T.storey(cy), near = [ks, T.storey(cy - .95), T.storey(cy + .5)].filter((k, i, l) => l.indexOf(k) === i).flatMap(k => T.near(d.f.c.x, k * F + 1, d.f.c.z)); hit.push([d, near, d.f.c.distanceTo(L.pos) < 3.2]); }
     const s = this.seat; if (s && s.own.mode === 'seat') { const p = this.seatAt(a1), y = L.yaw, w = s.D.hp[0] * s.S, rx = Math.cos(y) * w, rz = Math.sin(y) * w; for (const [q, k] of [[s.p.hL, -1], [s.p.hR, 1]]) { q.x = p.x + rx * k; q.y = p.y; q.z = p.z + rz * k; q.vx = q.vy = q.vz = 0; } }
     const pairs = []; for (let i = 0; i < hit.length; i++) for (let j = i + 1; j < hit.length; j++) if (hit[i][0].f.c.distanceTo(hit[j][0].f.c) < 1.3) pairs.push([hit[i][0], hit[j][0]]); const groups = this.crew.filter(d => d.own.load).map(d => [...d.all, ...d.own.load.all]);
     for (let n = 1; n <= SUB; n++) {
