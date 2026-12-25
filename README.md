@@ -4,7 +4,9 @@ Couch co-op rescues for one to four players on one screen. Cartoon 3D, physics-d
 
 ## Play
 
-Open `index.html` in Chrome or Edge. Nothing to install, and it works offline. If a browser won't read controllers from a local file, run `npm start` instead.
+Play at https://tekcry.github.io/Rescue-Crew/ once GitHub Pages is on (Settings > Pages > Deploy from a branch > `main`, `/ (root)`). Every push to `main` then updates it.
+
+Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline. If a browser won't read controllers from a local file, run `npm start` instead.
 
 1. Pick a storm, then **Pick your crew**.
 2. Press **A** on each controller to join. Keyboard: **Space** joins on WASD, **L** joins on the arrows.
@@ -13,6 +15,13 @@ Open `index.html` in Chrome or Edge. Nothing to install, and it works offline. I
 Roles are chosen for each rescue and remembered separately. **Pause > Change roles** swaps them mid-rescue. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
 
 The game never tells players what to do. Working it out is part of it. Button lists are behind **Controls** on the crew screen.
+
+## On screen
+
+- **Dots**, one per survivor. The ring is how long they have left. Yellow is on the cable, green is aboard.
+- **Dial**: the ball is drift, the arrow is wind, the outer ring is fuel.
+- **Bar beside the swimmer**: grip.
+- Damage shows as smoke.
 
 ## Storm winch
 
@@ -29,7 +38,7 @@ People in the light, or holding a life ring, last longer in the cold.
 
 ## Sound
 
-The score is original and played live by the browser. It builds as the rescue does: flying out, swimmer on the cable, carrying someone, last person. It is mixed to sit under conversation, and it never reacts to waves or grip, so it gives nothing away. **Pause > Music** switches low, medium or off. M mutes everything.
+The score is an original, fast encounter theme played live by the browser. It builds as the rescue does: flying out, swimmer on the cable, carrying someone, last person. It is mixed to sit under conversation, and it never reacts to waves or grip, so it gives nothing away. **Pause > Music** switches low, medium or off. M mutes everything.
 
 Browsers only allow sound after a click or key press, so press a key once if everyone is on controllers.
 

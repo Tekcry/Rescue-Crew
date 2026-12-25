@@ -76,6 +76,7 @@ function draw(dt, t) {
   if (sim.rotor > .5 && ab < 17) { const n = (17 - ab) * dt * 9; for (let i = 0; i < 3; i++) if (Math.random() < n) { const a = Math.random() * 6.28, r = 4 + Math.random() * 5, x = h.pos.x + Math.cos(a) * r, z = h.pos.z + Math.sin(a) * r; puffs.add(x, sim.sea.at(x, z, sim.t, {}).h + .1, z, Math.cos(a) * 7, 1.6, Math.sin(a) * 7, .3, .8, 0xf0fffa, { grav: 2, grow: 2.2, op: .5 }); } }
   for (const e of sim.events) { if (e.type === 'splash') puffs.splash(e.x, e.y, e.z, e.s); else event(e); } sim.events.length = 0; puffs.step(dt, sim.wind);
   if (sim.over === 'crash' && sim.overT < 3 && Math.random() < .5) puffs.add(h.pos.x, h.pos.y + 1, h.pos.z, Math.random() - .5, 3, Math.random() - .5, .7, 2.2, Math.random() < .5 ? 0x39414e : 0x66707c, { grav: -1, grow: 3, op: .7 });
+  if (sim.hull < .75 && !sim.over && Math.random() < dt * (1 - sim.hull) * 24) puffs.add(h.pos.x, h.pos.y + 1.3, h.pos.z, Math.random() - .5, 2, 1 + Math.random(), .45, 1.8, 0x4a525e, { grav: -1, grow: 3, op: .55 }); // damage shows as smoke, not a number
   shake *= Math.exp(-dt * 4); if (sim.load > 2.6 && mode === 'play' && !paused) { shake = Math.max(shake, .25); if (t > (draw.r || 0)) { draw.r = t + .3; rumble('winch', .6, .5, 160); } }
   if (mode === 'play' && sim.grip < .3 && sim.grip > 0 && sim.swimmer.mode === 'off' && t > (draw.g || 0)) { draw.g = t + .25 + sim.grip * 2; rumble('winch', 0, .5, 90); sound.burst(260, .1, .1); } // arms giving out
   sun.target.position.copy(h.pos).lerp(sw.f.c, .5); sun.position.copy(sun.target.position).add(tmp.set(-22, 33, 18.5)); cameras(dt, t);
@@ -107,7 +108,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => Input.key(e.code, false)); addEventListener('blur', () => { Input.clear(); if (mode === 'play' && !paused) pause(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !paused) pause(true); });
 function controls() {
   const { gone, came } = Input.poll(); for (const id of came) Crew.came(id);
-  for (const id of gone) if (Crew.gone(id) && mode === 'play') { if (!paused) pause(true); $('pauseP').textContent = `${Input.name(id)} disconnected. Reconnect it, or carry on and AI takes over.`; }
+  for (const id of gone) if (Crew.gone(id) && mode === 'play') { if (!paused) pause(true); $('pauseP').textContent = `${Input.name(id)} disconnected`; }
   for (const h of Input.hits.splice(0)) {
     if (Crew.open) Crew.hit(h);
     else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if ((h.k === 'act' || h.k === 'call') && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
@@ -144,33 +145,30 @@ const sound = {
   notes(l, type = 'triangle') { if (!this.x || !opt.sound) return; l.forEach((f, i) => { const x = this.x, o = x.createOscillator(), g = x.createGain(), t = x.currentTime + i * .11; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.2, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(this.out); o.start(t); o.stop(t + .4); }); },
   thunder() { this.burst(240, .8, 2.6); }
 };
-function setSound(v) { opt.sound = v; store.set('opt', opt); for (const i of ['snd', 'snd2']) { $(i).textContent = v ? 'Sound on' : 'Sound off'; $(i).setAttribute('aria-pressed', v); } if (sound.out) sound.out.gain.value = v ? .5 : 0; }
+function setSound(v) { opt.sound = v; store.set('opt', opt); $('snd2').textContent = v ? 'Sound on' : 'Sound off'; if (sound.out) sound.out.gain.value = v ? .5 : 0; }
 
 // ---------- HUD ----------
-const hex = n => '#' + n.toString(16).padStart(6, '0'); let toastT = 0;
-function toast(m, kind = '') { const e = $('toast'); e.textContent = m; e.className = 'show ' + kind; toastT = 2.6; }
+const hex = n => '#' + n.toString(16).padStart(6, '0');
+const toast = m => { $('toast').textContent = m; }; // for screen readers only, never drawn
 function event(e) {
   const d = sim.people.reduce((a, b) => b.f.c.distanceTo(e) < a.f.c.distanceTo(e) ? b : a), n = d.name;
   if (e.type === 'grab') { toast(`Got ${n}`, 'good'); sound.notes([520, 700]); rumble('winch', .4, .6, 180); } else if (e.type === 'aboard') { toast(`${n} is on board`, 'good'); sound.notes([520, 660, 880]); }
   else if (e.type === 'slip') { toast(`${n} fell!`, 'bad'); sound.notes([330, 220], 'sawtooth'); shake = 1; rumble('winch', 1, .6, 500); }
   else if (e.type === 'weak') { rumble('winch', .2, .8, 250); } else if (e.type === 'climb') sound.burst(900, .12, .12); else if (e.type === 'slam') { shake = 1.4; toast('Wave strike!', 'bad'); sound.burst(420, .9, 1.1); rumble('pilot', 1, 1, 600); rumble('winch', .7, .7, 400); for (let i = 0; i < 5; i++) puffs.splash(e.x + (Math.random() - .5) * 4, e.y - 1.5, e.z + (Math.random() - .5) * 6, 5); } else if (e.type === 'ring') sound.burst(700, .12, .2); else if (e.type === 'caught') { toast(`${n} has the ring`, 'good'); sound.notes([520, 620]); } else if (e.type === 'lost') { toast(`${n} went under`, 'bad'); sound.notes([260, 200, 150]); } else if (e.type === 'hit') { shake = Math.max(shake, .6); sound.burst(500, .25, .25); rumble('pilot', .7, .4, 150); } else if (e.type === 'crash') { shake = 1.6; sound.burst(700, 1, 1.4); puffs.splash(e.x, e.y - 1, e.z, 6); }
 }
-function roster() { $('roster').innerHTML = sim.people.map((d, i) => `<li id="p${i}"><i style="background:${hex(Art.LOOK[d.look].suit)}"></i><b>${d.name}</b><span></span><em><u></u></em></li>`).join(''); }
+const dot = (d, id) => `<li ${id ? `id="${id}"` : ''} style="--c:${hex(Art.LOOK[d.look].suit)};--w:${d.warm}"><i></i></li>`;
+function roster() { $('roster').innerHTML = sim.people.map((d, i) => dot(d, 'p' + i)).join(''); } // one dot each: the ring is how long they have left
 // Who is doing what, in each player's colour
 function badges() {
   const put = (id, l) => { const box = $(id); box.replaceChildren(); for (const k of l) { const m = Crew.badge(k), core = Crew.roles[k].ai; if (!m && !core) continue; const e = document.createElement('span'); e.className = 'seat'; if (m) e.append(m); else { const a = document.createElement('span'); a.className = 'chip'; a.textContent = 'AI'; e.append(a); } e.append(Crew.roles[k].name); box.append(e); } };
-  put('who1', ['pilot']); put('who2', ['swimmer', 'winch', 'lookout']); $('ringG').hidden = !(Crew.holder('winch') || Crew.holder('lookout')); $('pane1').classList.toggle('mine', Crew.holder('pilot') === 'touchP'); $('pane2').classList.toggle('mine', Crew.holder('swimmer') === 'touchS');
+  put('who1', ['pilot']); put('who2', ['swimmer', 'winch', 'lookout']); $('pane1').classList.toggle('mine', Crew.holder('pilot') === 'touchP'); $('pane2').classList.toggle('mine', Crew.holder('swimmer') === 'touchS');
 }
 const set = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
-function hud(dt) {
-  if (toastT > 0 && (toastT -= dt) <= 0) $('toast').className = '';
-  sim.people.forEach((d, i) => { const e = $('p' + i), st = { water: d.warm < .16 ? 'Going under' : 'In the water', hull: 'On the hull', carried: 'On the cable', boarding: 'Coming in', aboard: 'On board', lost: 'Lost' }[d.state]; e.className = d.state + (d === sim.called ? ' called' : '') + (d.warm < .3 && d.state !== 'aboard' ? ' low' : ''); if (e.children[2].textContent !== st) e.children[2].textContent = st; e.children[3].firstChild.style.width = d.warm * 100 + '%'; });
-  const h = sim.heli, y = sim.camYaw, c = Math.cos(y), s = Math.sin(y), rel = v => [v.x * c - v.z * s, v.x * s + v.z * c], [dx, dy] = rel(h.v), [wx, wy] = rel(sim.wind), k = v => clamp(v * 7, -34, 34);
-  $('ball').setAttribute('transform', `translate(${k(dx)} ${k(dy)})`); $('windA').setAttribute('transform', `rotate(${Math.atan2(wx, -wy) * 57.3})`); set('windV', Math.round(sim.wind.length() * 1.94) + ' kt'); 
-  set('alt', Math.max(0, sim.above).toFixed(0)); const fm = Math.floor(sim.fuel / 60), fs = Math.floor(sim.fuel % 60); set('fuel', `${fm}:${String(fs).padStart(2, '0')}`); set('hp', Math.round(sim.hull * 100) + '%');
-  set('cab', sim.L.toFixed(0)); const ld = clamp(sim.load / 3.2, 0, 1); $('load').style.width = ld * 100 + '%'; $('load').className = sim.load > 2.3 ? 'hot' : ''; for (const i of ['grip', 'grip2']) { $(i).style.width = sim.grip * 100 + '%'; $(i).className = sim.grip < .3 ? 'hot' : ''; }
-  // Instruments and events only. The game never tells anyone what to do: that is the crew's job.
-  set('ringN', String(sim.rings)); marks();
+function hud() {
+  sim.people.forEach((d, i) => { const e = $('p' + i), c = d.state + (d === sim.called ? ' called' : '') + (d.warm < .3 && d.state !== 'aboard' ? ' low' : ''); if (e.className !== c) { e.className = c; e.setAttribute('aria-label', `${d.name}, ${{ water: 'in the water', hull: 'on the hull', carried: 'on the cable', boarding: 'coming in', aboard: 'on board', lost: 'lost' }[d.state]}`); } e.style.setProperty('--w', d.warm.toFixed(3)); });
+  const y = sim.camYaw, c = Math.cos(y), s = Math.sin(y), rel = v => [v.x * c - v.z * s, v.x * s + v.z * c], [dx, dy] = rel(sim.heli.v), [wx, wy] = rel(sim.wind), k = v => clamp(v * 6, -30, 30);
+  $('ball').setAttribute('transform', `translate(${k(dx)} ${k(dy)})`); $('windA').setAttribute('transform', `rotate(${Math.atan2(wx, -wy) * 57.3})`); $('fuel').setAttribute('stroke-dasharray', `${(sim.fuel / sim.fuelMax).toFixed(3)} 1`);
+  $('grip2').style.width = sim.grip * 100 + '%'; $('grip2').className = sim.grip < .3 ? 'hot' : ''; marks();
 }
 // A name tag only appears over the person a player has called, and only when they are in view. The grip bar follows the swimmer.
 const tags = [0, 1, 2, 3, 4].map(() => { const e = document.createElement('div'); e.className = 'tag'; $('play').prepend(e); return e; }), gripTag = $('gripTag');
@@ -178,12 +176,12 @@ function marks() {
   const W = innerWidth, HH = innerHeight, one = ease < .001, v = one ? { x: 0, w: W, h: HH } : views[1], top = one || side ? 0 : HH / 2, c = one ? cams[3].c : cams[1].c, far = Math.hypot(sim.heli.pos.x, sim.heli.pos.z) > 45;
   const put = (e, p, up2, show, m) => { tmp.set(p.x, p.y + up2, p.z).project(c); if (!show || tmp.z > 1 || Math.abs(tmp.x) > 1 || Math.abs(tmp.y) > .96) { e.style.display = 'none'; return; } e.style.display = ''; e.style.transform = `translate(${v.x + v.w * (tmp.x * .5 + .5) + m}px,${top + v.h * (.5 - tmp.y * .5)}px) translate(-50%,-100%)`; };
   tags.forEach((e, i) => { const d = sim.people[i]; if (d) { e.textContent = d.name; } put(e, d ? d.p.hd : sim.swimmer.p.hd, .75, d && d === sim.called && !far && (d.state === 'water' || d.state === 'hull'), 0); });
-  put(gripTag, sim.swimmer.f.c, -.1, !sim.over && (sim.swimmer.mode !== 'sill' || sim.grip < 1), 58);
+  put(gripTag, sim.swimmer.f.c, -.1, !sim.over && (sim.swimmer.mode !== 'sill' || sim.grip < 1), 46);
 }
 
 // ---------- Screens ----------
 function screen(m) { mode = m; document.body.dataset.mode = m; layout(); }
-function start(o = {}) { apart = ease = 0; wide = false; sound.start(); paused = false; $('pause').hidden = true; mate = new Mate(); load(new Sim(opt.weather, { hold: opt.hold, ...o })); lookTo = look = 0; badges(); toastT = 0; $('toast').className = ''; screen('play'); canvas.focus(); toast('Mayday. Trawler capsized.'); }
+function start(o = {}) { apart = ease = 0; wide = false; sound.start(); paused = false; $('pause').hidden = true; mate = new Mate(); load(new Sim(opt.weather, { hold: opt.hold, ...o })); lookTo = look = 0; badges(); screen('play'); canvas.focus(); toast('Mayday. Trawler capsized.'); }
 function title() { Crew.show(false); paused = false; $('pause').hidden = true; load(new Sim(opt.weather, { demo: true, hold: true })); screen('title'); }
 function pause(v) { paused = v; $('pauseP').textContent = ''; $('pause').hidden = !v; if (v) $('resume').focus(); }
 function crew() { $('mute').hidden = !!sound.x && sound.x.state === 'running'; Crew.show(true, mode === 'play'); $('pause').hidden = true; }
@@ -192,23 +190,22 @@ Crew.onBack = back; Crew.onGo = () => { badges(); if (Crew.playing && mode === '
 function finish() {
   const n = sim.people.length, s = sim.saved, why = sim.over; screen('end'); sound.score?.finish(s && why !== 'crash');
   $('endT').textContent = why === 'crash' ? 'You ditched' : s === n ? 'Everyone is home' : s ? `${s} of ${n} saved` : 'Nobody came home';
-  $('endP').textContent = why === 'crash' ? 'The sea took the helicopter.' : why === 'fuel' ? 'Out of fuel, so you had to turn back.'  : s === n ? `All ${n} aboard with ${Math.floor(sim.fuel / 60)}:${String(Math.floor(sim.fuel % 60)).padStart(2, '0')} of fuel left.` : 'The cold got to the others first.';
-  $('endL').innerHTML = sim.people.map(d => `<li class="${d.state === 'aboard' && why !== 'crash' ? 'ok' : 'no'}"><i style="background:${hex(Art.LOOK[d.look].suit)}"></i>${d.name}<b>${d.state === 'aboard' && why !== 'crash' ? 'Saved' : 'Not recovered'}</b></li>`).join('');
+  $('endL').innerHTML = sim.people.map(d => dot(d)).join(''); sim.people.forEach((d, i) => { const ok = d.state === 'aboard' && why !== 'crash', e = $('endL').children[i]; e.className = ok ? 'aboard' : 'lost'; e.setAttribute('aria-label', `${d.name}, ${ok ? 'saved' : 'lost'}`); });
   const order = Object.keys(WEATHER), nx = order[order.indexOf(opt.weather) + 1], won = s === n && why !== 'crash'; $('next').hidden = !(won && nx); if (nx) { $('next').textContent = 'Next: ' + WEATHER[nx].name; $('next').onclick = () => { pick(nx); title(); crew(); }; }
   if (won) { const b = store.get('best', {}); if (!(b[opt.weather] >= sim.fuel)) { b[opt.weather] = sim.fuel; store.set('best', b); } sound.notes([520, 660, 780, 1040]); } $('again').focus();
 }
-function music() { $('mus').textContent = 'Music: ' + opt.music; sound.start(); sound.score?.volume(opt.music); }
+function music() { $('mus').textContent = 'Music ' + opt.music; sound.start(); sound.score?.volume(opt.music); }
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { sound.start(); $('mute').hidden = true; }, true); // browsers only allow sound after a click or key press, a controller does not count
-function pick(w) { opt.weather = w; store.set('opt', opt); document.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w)); const x = WEATHER[w]; $('wxP').textContent = `${x.people} people. ${Math.round(x.wind * 1.94)} knots of wind. ${x.waves}.`; }
-function hold(v) { opt.hold = v; store.set('opt', opt); document.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.h === '1') === v)); $('holdP').textContent = v ? 'The helicopter holds position when the pilot lets go. Best for a first go.' : 'Gusts push you around the whole time. The pilot has to fight for every metre.'; }
+function pick(w) { opt.weather = w; store.set('opt', opt); document.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w)); }
+function hold(v) { opt.hold = v; store.set('opt', opt); document.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.h === '1') === v)); }
 document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { pick(b.dataset.w); title(); }); document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => hold(b.dataset.h === '1'));
-$('mus').onclick = () => { const l = ['low', 'medium', 'off']; opt.music = l[(l.indexOf(opt.music) + 1) % 3]; store.set('opt', opt); music(); }; $('go').onclick = crew; $('crewGo').onclick = e => Crew.go(e.pointerType === 'touch'); $('crewBack').onclick = back; $('crewHelp').onclick = () => { Crew.help = !Crew.help; Crew.draw(); }; $('swap').onclick = $('swap2').onclick = () => { if (mode === 'end') title(); crew(); }; $('again').onclick = () => start(); $('home').onclick = title; $('home2').onclick = title; $('resume').onclick = () => { pause(false); canvas.focus(); }; $('restart').onclick = () => start(); $('pz').onclick = () => pause(true); $('snd').onclick = $('snd2').onclick = () => { sound.start(); setSound(!opt.sound); };
+$('mus').onclick = () => { const l = ['low', 'medium', 'off']; opt.music = l[(l.indexOf(opt.music) + 1) % 3]; store.set('opt', opt); music(); }; $('go').onclick = crew; $('crewGo').onclick = e => Crew.go(e.pointerType === 'touch'); $('crewBack').onclick = back; $('crewHelp').onclick = () => { Crew.help = !Crew.help; Crew.draw(); }; $('swap').onclick = $('swap2').onclick = () => { if (mode === 'end') title(); crew(); }; $('again').onclick = () => start(); $('home').onclick = title; $('home2').onclick = title; $('resume').onclick = () => { pause(false); canvas.focus(); }; $('restart').onclick = () => start(); $('pz').onclick = () => pause(true); $('snd2').onclick = () => { sound.start(); setSound(!opt.sound); };
 
 // ---------- Loop ----------
 let last = 0, acc = 0, clock = 0, slow = 0, frames = 0;
 function advance(dt) {
   if (Math.abs(dt - DT) < .0025) dt = DT; // steady 60 Hz screens get exactly one step a frame
-  if (!paused) { acc = Math.min(acc + dt, DT * 5); while (acc >= DT) { let i; if (mode === 'play') { i = input(); } else i = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 }, winch: mode === 'title' ? clamp((sim.wx.base ? 6 : 9) - sim.L, -1, 1) : 0 }; if (globalThis.__bot && mode === 'play') i = globalThis.__bot(sim); sim.remember(); sim.step(i); acc -= DT; } clock += dt; const undo = sim.blend(clamp(acc / DT, 0, 1)); draw(dt, clock); if (mode === 'play') hud(dt); undo(); if (mode === 'play') { if (sim.over && sim.overT > (sim.over === 'crash' ? 3.5 : 1.8)) finish(); } }
+  if (!paused) { acc = Math.min(acc + dt, DT * 5); while (acc >= DT) { let i; if (mode === 'play') { i = input(); } else i = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 }, winch: mode === 'title' ? clamp((sim.wx.base ? 6 : 9) - sim.L, -1, 1) : 0 }; if (globalThis.__bot && mode === 'play') i = globalThis.__bot(sim); sim.remember(); sim.step(i); acc -= DT; } clock += dt; const undo = sim.blend(clamp(acc / DT, 0, 1)); draw(dt, clock); if (mode === 'play') hud(); undo(); if (mode === 'play') { if (sim.over && sim.overT > (sim.over === 'crash' ? 3.5 : 1.8)) finish(); } }
 }
 function tick(now) {
   const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; controls(); advance(dt); sound.update(); if (!paused || frames < 3) render(); frames++;
@@ -218,5 +215,5 @@ function tick(now) {
 pick(opt.weather); hold(opt.hold); setSound(opt.sound); load(sim); screen('title'); const hot = window.claude?.hot;
 hot?.snapshot?.(() => mode === 'play' && !sim.over ? { run: { crew: [...Crew.members].map(([id, m]) => [id, m.role]), w: opt.weather, h: opt.hold, saved: sim.people.filter(p => p.state === 'aboard').map(p => p.name), fuel: sim.fuel } } : {});
 const boot = d => { if (d?.run && WEATHER[d.run.w]) { opt.weather = d.run.w; opt.hold = d.run.h; pick(d.run.w); hold(d.run.h); for (const [id, role] of d.run.crew || []) Crew.join(id, role); start({ saved: d.run.saved, fuel: d.run.fuel }); pause(true); } }; hot?.ready ? hot.ready(boot) : boot(hot?.data);
-$('mus').textContent = 'Music: ' + opt.music; $('loading').remove(); globalThis.__game = { controls, get sim() { return sim; }, get ease() { return ease; }, info: R.info, start, advance, render, title }; requestAnimationFrame(tick);
+$('mus').textContent = 'Music ' + opt.music; $('loading').remove(); globalThis.__game = { controls, get sim() { return sim; }, get ease() { return ease; }, info: R.info, start, advance, render, title }; requestAnimationFrame(tick);
 }

@@ -39,15 +39,13 @@ const Crew = globalThis.Crew = {
     if (!this.open) return; const box = $('roles'), had = box.contains(document.activeElement) ? document.activeElement.dataset.role : null; box.replaceChildren();
     for (const [k, r] of Object.entries(this.roles)) {
       const id = this.holder(k), m = id && this.members.get(id), b = el('button', 'role' + (m ? ' held' : '') + (m?.ready ? ' ready' : '')); b.dataset.role = k; if (m) b.style.setProperty('--p', COLORS[m.n]);
-      const who = el('span', 'who'); if (m) who.append(this.badge(k), el('span', '', m.ready ? 'Ready' : Input.name(id))); else who.textContent = r.empty;
+      const who = el('span', 'who'); if (m) who.append(this.badge(k), el('span', '', m.ready ? 'Ready' : Input.short(id))); else if (r.ai) { who.append(el('span', 'chip', 'AI')); }
       b.append(el('b', '', r.name), who, ...(this.help ? [el('span', 'job', r.help[id ? Input.kind(id) : 'pad'])] : [])); b.onclick = e => { this.tap(k, e.pointerType === 'touch'); document.querySelector(`[data-role=${k}]`)?.focus(); }; box.append(b);
     }
     if (had) box.querySelector(`[data-role=${had}]`)?.focus();
     const touch = document.body.classList.contains('touch') && !Input.pads.length, n = this.members.size;
-    $('crewP').textContent = touch ? 'Tap Pilot or Swimmer to take it. Tap both for two players. AI fills the other.' : n ? 'Left or right changes role. Press A again when ready.' : 'Press A on each controller to join.';
-    $('crewK').textContent = touch ? '' : 'Keyboard: Space joins on W A S D, L joins on the arrows. AI covers an empty pilot or swimmer.';
-    $('crewB').textContent = Input.blocked && !Input.pads.length ? 'This browser blocks controllers on this page. Try Chrome or Edge.' : '';
-    $('crewHelp').setAttribute('aria-pressed', !!this.help); $('crewGo').textContent = this.playing ? 'Back to it' : 'Start rescue';
+    $('crewP').textContent = Input.blocked && !Input.pads.length && !touch ? 'Controllers blocked by this browser. Space or L to join' : touch || n ? '' : 'A to join. Keyboard: Space or L';
+    $('crewHelp').setAttribute('aria-pressed', !!this.help); $('crewGo').textContent = this.playing ? 'Resume' : 'Start';
   }
 };
 }

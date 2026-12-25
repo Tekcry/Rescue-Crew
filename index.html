@@ -14,35 +14,33 @@
 <section class="menu" id="title">
  <div class="card">
   <h1>Rescue Crew</h1>
-  <p>Couch co-op rescues for one to four.</p>
-  <h2>Storm winch</h2>
-  <div class="lab"><div class="seg" role="group" aria-label="Weather"><button data-w="squall" id="w1">Squall</button><button data-w="storm" id="w2">Storm</button><button data-w="monster" id="w3">Monster</button></div><p id="wxP"></p></div>
-  <div class="lab"><div class="seg" role="group" aria-label="Flying"><button data-h="1" id="h1">Hover hold</button><button data-h="0" id="h0">Fight the wind</button></div><p id="holdP"></p></div>
-  <button class="main" id="go">Pick your crew</button>
+  <div class="seg" role="group" aria-label="Storm winch weather"><button data-w="squall" id="w1">Squall</button><button data-w="storm" id="w2">Storm</button><button data-w="monster" id="w3">Monster</button></div>
+  <div class="seg" role="group" aria-label="Flying"><button data-h="1" id="h1">Hover hold</button><button data-h="0" id="h0">Fight the wind</button></div>
+  <button class="main" id="go">Play</button>
  </div>
 </section>
 
-<div class="over" id="crew" hidden><div class="card wide"><h2>Pick your crew</h2><p id="crewP"></p><div id="roles"></div><p id="crewK"></p><p id="crewB"></p><p id="mute" hidden>Press any key or click once to turn sound on.</p><div class="row"><button class="sub" id="crewBack">Back</button><button class="sub" id="crewHelp">Controls</button><button class="main" id="crewGo">Start rescue</button></div></div></div>
+<div class="over" id="crew" hidden><div class="card wide"><div id="roles"></div><p id="crewP"></p><p id="mute" hidden>Press a key for sound</p><div class="row"><button class="sub" id="crewBack">Back</button><button class="sub" id="crewHelp">Controls</button><button class="main" id="crewGo">Start</button></div></div></div>
 
 <main id="play">
- <div id="gripTag" aria-hidden="true"><span>Grip</span><div class="bar"><u id="grip2"></u></div></div>
+ <div id="gripTag" aria-hidden="true"><u id="grip2"></u></div>
  <div id="split" aria-hidden="true"></div>
  <ul id="roster"></ul>
- <div class="top"><button id="snd" aria-pressed="true">Sound on</button><button id="pz">Pause</button></div>
+ <button id="pz" aria-label="Pause"><i></i><i></i></button>
  <div id="toast" role="status"></div>
  <section class="pane" id="pane1" aria-label="Pilot view">
-  <div class="gauge"><div class="g">Height, m<b id="alt">0</b></div><div class="g">Fuel<b id="fuel">0:00</b></div><div class="g">Airframe<b id="hp">100%</b></div><div class="crewline" id="who1"></div></div>
-  <div id="dial"><svg viewBox="-60 -60 120 120" role="img" aria-label="Drift and wind"><circle r="46" fill="#12283aee" stroke="#f3fbf7" stroke-width="3"/><path d="M-46 0H46M0-46V46" stroke="#f3fbf744"/><circle r="12" fill="none" stroke="#5fe0a8" stroke-width="2"/><g id="windA" fill="#ffd21f"><path d="M0 -59L8 -42H-8Z"/></g><g id="ball"><circle r="7" fill="#ff5a1f" stroke="#fff" stroke-width="2.5"/></g></svg><span>Wind <b id="windV"></b></span></div>
+  <div class="crewline" id="who1"></div>
+  <div id="dial"><svg viewBox="-60 -60 120 120" role="img" aria-label="Drift, wind and fuel"><circle r="44" fill="#12283a99"/><circle r="50" fill="none" stroke="#12283a99" stroke-width="7"/><circle id="fuel" r="50" fill="none" stroke="#f3fbf7" stroke-width="5" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90)"/><circle r="3" fill="#f3fbf788"/><g id="windA" fill="#ffd21f"><path d="M0 -42L7 -28H-7Z"/></g><g id="ball"><circle r="7" fill="#ff5a1f" stroke="#fff" stroke-width="2.5"/></g></svg></div>
   <div class="pads"><div class="stick" data-s="touchP"><i></i></div><div class="btns"><button data-b="touchP turn -1">Turn L</button><button data-b="touchP turn 1">Turn R</button><button data-b="touchP lift -1">Down</button><button data-b="touchP lift 1">Up</button></div></div>
  </section>
  <section class="pane" id="pane2" aria-label="Winch and swimmer view">
-  <div class="gauge"><div class="g">Cable out, m<b id="cab">0</b></div><div class="g">Cable load<div class="bar"><u id="load"></u></div></div><div class="g" id="gripW">Grip<div class="bar"><u id="grip"></u></div></div><div class="g" id="ringG" hidden>Rings<b id="ringN">3</b></div><div class="crewline" id="who2"></div></div>
+  <div class="crewline" id="who2"></div>
   <div class="pads"><div class="stick" data-s="touchS"><i></i></div><div class="btns"><button data-b="touchS act" class="big">Grab</button><button data-b="touchS lift -1">Lower</button><button data-b="touchS lift 1">Reel in</button></div></div>
  </section>
 </main>
 
-<div class="over" id="pause" hidden><div class="card"><h2>Paused</h2><p id="pauseP"></p><button class="main" id="resume">Keep flying</button><div class="row"><button class="sub" id="swap">Change roles</button><button class="sub" id="restart">Restart</button><button class="sub" id="snd2">Sound on</button><button class="sub" id="mus">Music: low</button><button class="sub" id="home2">Menu</button></div></div></div>
-<div class="over" id="end"><div class="card"><h2 id="endT"></h2><p id="endP"></p><ul id="endL"></ul><button class="main" id="next" hidden></button><div class="row"><button class="sub" id="swap2">Change roles</button><button class="sub" id="again">Go again</button><button class="sub" id="home">Menu</button></div></div></div>
+<div class="over" id="pause" hidden><div class="card"><h2>Paused</h2><p id="pauseP"></p><button class="main" id="resume">Resume</button><div class="row"><button class="sub" id="swap">Roles</button><button class="sub" id="restart">Restart</button><button class="sub" id="home2">Menu</button><button class="sub" id="snd2">Sound on</button><button class="sub" id="mus">Music low</button></div></div></div>
+<div class="over" id="end"><div class="card"><h2 id="endT"></h2><ul id="endL" class="dots"></ul><button class="main" id="next" hidden></button><div class="row"><button class="sub" id="again">Again</button><button class="sub" id="swap2">Roles</button><button class="sub" id="home">Menu</button></div></div></div>
 
 <script src="vendor/three.min.js"></script>
 <script src="js/rescues.js"></script>

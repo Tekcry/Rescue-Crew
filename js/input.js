@@ -12,6 +12,7 @@ const Input = globalThis.Input = {
   pads: [], blocked: false, hits: [], touch: { touchP: { x: 0, y: 0, turn: 0, lift: 0, look: 0 }, touchS: { x: 0, y: 0, turn: 0, lift: 0, look: 0 } },
   kind: id => id.startsWith('pad') ? 'pad' : id.startsWith('touch') ? 'touch' : id,
   name: id => id.startsWith('pad') ? 'Controller ' + (+id.slice(3) + 1) : NAMES[id],
+  short: id => ({ keysL: 'WASD', keysR: 'Arrows' })[id] || (id.startsWith('pad') ? 'Pad ' + (+id.slice(3) + 1) : 'Touch'),
   owns: code => Object.values(MAP).some(m => code in m.hit || ['x', 'y', 'turn', 'lift', 'look'].some(k => m[k].includes(code))),
   hit(id, k) { this.hits.push({ id, k }); },
   key(code, on, repeat) { down[code] = on; if (on && !repeat) for (const id in MAP) if (MAP[id].hit[code]) this.hit(id, MAP[id].hit[code]); if (on && !repeat && code === 'Enter') this.enter = true; },
