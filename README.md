@@ -4,7 +4,7 @@ Couch co-op rescues for one to four players on one screen. Cartoon 3D, physics-d
 
 ## Play
 
-Play at https://tekcry.github.io/Rescue-Crew/ once GitHub Pages is on (Settings > Pages > Deploy from a branch > `main`, `/ (root)`). Every push to `main` then updates it.
+Play at https://tekcry.github.io/Rescue-Crew/ once GitHub Pages is on (Settings > Pages > Deploy from a branch > `main`, `/ (root)`). Every push to `main` then updates it. Run `tools/version.sh 1.5` (the next number) before each push. It sets the number on the main menu and makes browsers load the new files.
 
 Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline. If a browser won't read controllers from a local file, run `npm start` instead.
 

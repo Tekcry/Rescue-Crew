@@ -61,3 +61,4 @@ p:empty,#pauseP:empty{display:none}
 /* grow with the screen, for playing from the couch */
 .card,#roster,#dial,.crewline,#pz{zoom:var(--z,1)}.tag{font-size:calc(13px*var(--z,1))}#gripTag{width:calc(56px*var(--z,1));height:calc(9px*var(--z,1))}
 .over .card{max-width:calc(100vw/var(--z,1) - 32px)}
+#ver{font-size:13px;text-align:right;line-height:1}
