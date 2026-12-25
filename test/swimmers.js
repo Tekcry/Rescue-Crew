@@ -1,0 +1,27 @@
+// Several swimmers on one winch, the dive, the float and the flare. node test/swimmers.js
+const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
+const warn = console.warn; console.warn = () => {}; globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'ships', 'ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+const { Sim } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), idle = { x: 0, y: 0, yaw: 0, up: 0 }; let bad = 0; const say = (ok, what, more = '') => { console.log(ok ? 'ok  ' : 'FAIL', what, more); if (!ok) bad++; };
+const still = { swim: { x: 0, y: 0 } }, go = (s, n, f = () => ({})) => { for (let i = 0; i < n; i++) { const o = f(i) || {}; s.step({ pilot: idle, winch: 0, ...o, crew: [0, 1, 2].map(k => ({ ...still, ...(o.crew?.[k] || {}) })) }); s.log = (s.log || []).concat(s.events.map(e => ({ ...e, t: s.t }))); s.events.length = 0; s.fuel = 400; } };
+const over = (s, x, z, h = 20) => { s.heli.pos.set(x, s.sea.at(x, z, s.t, {}).h + h, z); s.heli.v.set(0, 0, 0); s.alt = s.heli.pos.y; s.holdAt.set(x, 0, z); }, toward = (s, d, p) => { const x = p.x - d.f.c.x, z = p.z - d.f.c.z, l = Math.hypot(x, z) || 1; return { x: x / l, y: -z / l }; };
+{ // the dive: clean from any sensible height, and the hook is left behind
+  for (const h of [12, 20, 32]) { const s = new Sim('squall', { swimmers: 1 }), d = s.swimmer; over(s, 60, 60, h); go(s, 30); let up = 9, entry = null, top = 0; go(s, 60 * 6, i => { if (d.own.dive) { up = d.f.up.y; } const e = s.log.find(e => e.type === 'plunge'); if (e && !entry) entry = { up, sp: e.s }; if (entry) top = Math.max(top, s.sea.at(d.f.c.x, d.f.c.z, s.t, {}).h - d.f.c.y); return { crew: [{ clipHold: i < 50 }] }; });
+    say(entry && entry.up < -.75 && !(d.down > 0) && d.mode === 'free' && d.wet > .3 && !s.lead, `dives in head first from ${h} m`, entry ? `pointing down ${entry.up.toFixed(2)}, ${entry.sp.toFixed(0)} m/s, ${top.toFixed(1)} m deep, back up` : 'never reached the water'); }
+}
+{ // the float: rests tired arms in the water
+  const s = new Sim('squall'), d = s.swimmer; over(s, 60, 60, 18); go(s, 30); go(s, 60 * 5, i => ({ crew: [{ clipHold: i < 40 }] })); d.own.grip = .1; go(s, 2, () => ({ crew: [{ float: false }] })); go(s, 1, () => ({ crew: [{ float: true }] })); const on = d.own.float; go(s, 60 * 5); say(on && d.own.grip > .8 && d.f.up.y > .5, 'rests on the float', `grip 0.10 to ${d.own.grip.toFixed(2)} in 5 s`); go(s, 1, () => ({ crew: [{ float: true }] })); const g = d.own.grip; go(s, 60 * 20, () => ({ crew: [{ swim: { x: 1, y: 0 } }] })); say(!d.own.float && d.own.grip < g - .1, 'swimming tires the swimmer', `${g.toFixed(2)} to ${d.own.grip.toFixed(2)} in 20 s`);
+}
+{ // the flare: one every ten seconds
+  const s = new Sim('squall'), d = s.swimmer; over(s, 60, 60, 18); go(s, 30); go(s, 200, i => ({ crew: [{ clipHold: i < 40 }] })); let top = 0; s.log = []; go(s, 60 * 21, () => { for (const f of s.shells) top = Math.max(top, f.p.y); return { crew: [{ flare: true }] }; }); const n = s.log.filter(e => e.type === 'shot').length; say(n === 3 && top > 30, 'flare every ten seconds', `${n} in 21 s, up to ${top.toFixed(0)} m`); say(s.focus === d, 'the pilot knows who sent it');
+}
+{ // two swimmers: one on the hook, the other holding on, both lifted. Then the third takes the hook
+  const s = new Sim('squall', { swimmers: 3 }), [a, b, c] = s.swimmers; over(s, 60, 60, 16); go(s, 30); say(s.swimmers.every(d => d.mode === 'sill') && s.lead === a, 'three sit in the doorway');
+  go(s, 60 * 4, i => ({ crew: [{}, { clipHold: i < 40 }] })); say(b.mode === 'free' && s.lead === a, 'the second dives, the first keeps the hook'); go(s, 90, i => ({ crew: [{ grab: i === 0 }] })); say(a.mode === 'off', 'the first goes out on the hook'); go(s, 30, i => ({ crew: [null, null, { grab: i === 0 }] })); say(c.mode === 'sill', 'nobody else can take the hook meanwhile');
+  let n = 0; while (n++ < 60 * 40 && s.carry !== b) go(s, 1, () => { const p = a.f.c; s.holdAt.set(b.f.c.x - 2.92, 0, b.f.c.z); return { winch: a.wet > .3 ? 0 : 1, crew: [{ swim: toward(s, a, b.f.c), handL: true, handR: true }, { swim: toward(s, b, p) }] }; }); say(s.carry === b && b.mode === 'held', 'the one on the hook catches the other', `${(n / 60).toFixed(0)} s`);
+  n = 0; while (n++ < 60 * 30 && b.mode !== 'sill') go(s, 1, () => ({ winch: -1, crew: [{ handL: true, handR: true }, { handR: true }] })); say(b.mode === 'sill' && a.mode === 'off', 'both come up on one winch', `${(n / 60).toFixed(0)} s, grip left ${a.own.grip.toFixed(2)}`);
+  go(s, 100, i => ({ crew: [{ grab: i === 5 }] })); say(a.mode === 'sill' && s.lead === a, 'and both are back in the doorway'); go(s, 100, i => ({ crew: [null, null, { grab: i === 0 }] })); say(c.mode === 'off' && s.lead === c, 'then the third takes the hook');
+}
+{ // someone joins half way, and swimmers can hold each other in the water
+  const s = new Sim('squall', { swimmers: 1 }), a = s.swimmer; over(s, 60, 60, 16); go(s, 30); const b = s.joinSwimmer(); go(s, 200, i => ({ crew: [{ clipHold: i < 40 }, { clipHold: i < 40 }] })); let n = 0; while (n++ < 900 && !a.own.arm.R) go(s, 1, () => ({ crew: [{ handR: true, swim: toward(s, a, b.f.c) }, {}] })); const p = b.f.c.clone(); go(s, 60 * 6, () => ({ crew: [{ handR: true, swim: { x: 1, y: 0 } }, {}] })); say(a.own.arm.R === b && a.f.c.distanceTo(b.f.c) < 2, 'one swimmer can tow another', `${b.f.c.distanceTo(p).toFixed(0)} m`);
+}
+process.exit(bad ? 1 : 0);

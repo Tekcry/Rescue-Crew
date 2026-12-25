@@ -6,7 +6,8 @@ function meet(v, p) { const l = v.local(p, V()); if (!v.open) return p; const o 
 class Mate {
   constructor(quick = 8) { this.n = 0; this.wait = 0; this.late = 0; this.quick = quick; }
   // The pilot has the stick, the pedals, the power and the winch. fly() decides the tilt it wants and where the nose should point; this turns that into the controls.
-  pilot(s) {
+  pilot(s) { return s.as(s.focus, () => this.drive(s)); }
+  drive(s) {
     this.nose = null; const o = this.fly(s), h = s.heli, T = s.tip || { x: 0, y: 0 }, back = s.hold ? FLY.level : FLY.loose, soft = v => v * (.45 + .55 * Math.abs(v)), K = this.quick, still = s.hold && Math.abs(o.x) + Math.abs(o.y) < .02;
     const stick = (want, now) => clamp(FLY.stick((want * back + (want - now) * K) / FLY.rate), -1, 1); if (!still) { o.x = stick(soft(o.x) * .56, T.x); o.y = stick(soft(o.y) * .6, T.y); }
     const sp = Math.hypot(h.v.x, h.v.z), out = s.swimmer.mode === 'off' || s.hung; let to = null; if (this.nose && this.nose.d > 13) to = Math.atan2(-this.nose.x, -this.nose.z); else if (this.keep === undefined) this.keep = s.yaw; if (to !== null) this.keep = to; // nose towards where it is going, and held there once it arrives
@@ -81,7 +82,9 @@ class Mate {
     if (g.dist < g.reach + .8) o.hold = !s.spent; return o;
   }
   afoot(s, o, toward, sound, act) {
-    const sw = s.swimmer, hook = s.hook, hp = s.hoistNow, v = sw.g, at = v && v.open ? meet(v, sw.f.c) : sw.f.c, away = flat(hp, at) > 14, gap = s.hookGap(), low = v && v.open && hook.y - at.y < 3 && !away ? hook : at;
+    const sw = s.swimmer, hook = s.hook, hp = s.hoistNow, v = sw.g, at = v && v.open ? meet(v, sw.f.c) : sw.f.c, away = flat(hp, at) > 14, gap = s.hookGap(), low = v && v.open && hook.y - at.y < 3 && !away ? hook : at, own = sw.own;
+    if (away && act && s.t - own.flareT > 15 && flat(hp, sw.f.c) > 24) o.flare = true; // brings the helicopter back
+    if (sw.wet > .3 && act && (own.float ? s.grip > .85 || gap < 3 : s.grip < .4 && gap > 6)) o.float = true; // rests on the ring while there is time
     const list = s.people.filter(d => d.state === 'deck' && d.g && d.ves === v).sort((a, b) => a.f.c.distanceTo(sw.f.c) - b.f.c.distanceTo(sw.f.c)), next = list[0], take = (d, r) => { if (toward(d.f.c) < r + .8) o.hold = !s.spent; };
     if (v === s.base && s.base || !sound(v) || (!s.tow && !next)) { // nothing left to do here: back on the rope
       if (s.tow && !away && gap < 2.4 && !s.hung && act) o.clip = true; else if (s.tow) toward(low); else { if (sw.wet > .2 || gap > 1.6) toward(low); if (act && gap < 2.5 && !s.hung) o.clip = true; } return o;

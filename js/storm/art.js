@@ -38,6 +38,8 @@ const ball = (r, a = 18, b = 14) => new T.SphereGeometry(r, a, b), rod = (r, l, 
 // ---------- People ----------
 const LOOK = {
   swimmer:  { suit: 0xffcf1f, leg: 0xffcf1f, skin: 0xf0b48a, glove: 0x20242c, boot: 0xff5a1f },
+  swimmer2: { suit: 0xff7a3c, leg: 0xff7a3c, skin: 0x8d5a3a, glove: 0x20242c, boot: 0xffcf1f },
+  swimmer3: { suit: 0x35c3b0, leg: 0x35c3b0, skin: 0xf6c6a2, glove: 0x20242c, boot: 0xff5a1f },
   pilot:    { suit: 0x33507d, leg: 0x33507d, skin: 0xc98a5e, glove: 0x20242c, boot: 0x20242c },
   crew:     { suit: 0x33507d, leg: 0x33507d, skin: 0xf0b48a, glove: 0x20242c, boot: 0x20242c },
   skipper:  { suit: 0xd8332a, leg: 0x2b3a55, skin: 0xf2b08c, glove: 0xf2b08c, boot: 0x222831, vest: 1 },
@@ -49,6 +51,10 @@ const LOOK = {
   stoker:   { suit: 0x9a6a3c, leg: 0x4a3b34, skin: 0xe0a37c, glove: 0x3b2a20, boot: 0x222831, vest: 1 },
   mate:     { suit: 0xe25fa0, leg: 0x3a4660, skin: 0xb97a50, glove: 0xb97a50, boot: 0x222831, vest: 1 },
   medic:    { suit: 0xbfe8ea, leg: 0xbfe8ea, skin: 0xf0b48a, glove: 0xf4f6f4, boot: 0x222831, vest: 1 },
+  purser:   { suit: 0x23304f, leg: 0x23304f, skin: 0xe0a37c, glove: 0xe0a37c, boot: 0x222831, vest: 1 },
+  oiler:    { suit: 0x5b6470, leg: 0x3b424c, skin: 0x8d5a3a, glove: 0x20242c, boot: 0x222831, vest: 1 },
+  painter:  { suit: 0xf2e6c8, leg: 0xb8d8e8, skin: 0xf0b48a, glove: 0xf0b48a, boot: 0x222831, vest: 1 },
+  welder:   { suit: 0xc97b2a, leg: 0x5a4632, skin: 0x7a4a2e, glove: 0xd9c08a, boot: 0x222831, vest: 1 },
   dog:      { suit: 0xb9733a, leg: 0xb9733a, skin: 0xb9733a, glove: 0xfff0dc, boot: 0xfff0dc, vest: 1 }
 };
 const eyeW = toon(0xffffff), black = new T.MeshBasicMaterial({ color: 0x14161c }), M4 = new T.Matrix4(), a = V(), b = V(), c = V(), YU = V(0, 1, 0);
@@ -61,11 +67,11 @@ class Figure {
     const [ua, fa] = d.D.arm, [th, sh] = d.D.leg;
     for (const s of ['L', 'R']) {
       if (dog) { bone('s' + s, 'e' + s, .062, L.suit, ua * S); bone('e' + s, 'a' + s, .05, L.suit, fa * S); bone('h' + s, 'k' + s, .075, L.suit, th * S); bone('k' + s, 'f' + s, .052, L.suit, sh * S); }
-      else { bone('s' + s, 'e' + s, .078, L.suit, ua * S); bone('e' + s, 'a' + s, .068, d.look === 'cook' || d.look === 'swimmer' || L.suit === 0x33507d ? L.suit : L.suit, fa * S); bone('h' + s, 'k' + s, .1, L.leg, th * S); bone('k' + s, 'f' + s, .085, L.leg, sh * S); }
+      else { bone('s' + s, 'e' + s, .078, L.suit, ua * S); bone('e' + s, 'a' + s, .068, d.look === 'cook' || d.own || L.suit === 0x33507d ? L.suit : L.suit, fa * S); bone('h' + s, 'k' + s, .1, L.leg, th * S); bone('k' + s, 'f' + s, .085, L.leg, sh * S); }
     }
     this.ends = ['aL', 'aR', 'fL', 'fR'].map((k, i) => { const foot = i > 1, m = new T.Group(); m.matrixAutoUpdate = false; g.add(m);
       if (dog) add(m, ball(.07 * S), L.glove); else if (!foot) add(m, ball(.092 * S), L.glove);
-      else if (d.look === 'swimmer') { add(m, rbox(.15 * S, .1 * S, .2 * S, .045 * S), 0x20242c, { at: [0, 0, -.03 * S] }); add(m, rbox(.23 * S, .035 * S, .34 * S, .016 * S), L.boot, { at: [0, -.03 * S, -.26 * S] }); }
+      else if (d.own) { add(m, rbox(.15 * S, .1 * S, .2 * S, .045 * S), 0x20242c, { at: [0, 0, -.03 * S] }); add(m, rbox(.23 * S, .035 * S, .34 * S, .016 * S), L.boot, { at: [0, -.03 * S, -.26 * S] }); }
       else add(m, rbox(.15 * S, .13 * S, .28 * S, .055 * S), L.boot, { at: [0, 0, -.07 * S] });
       return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot]; });
     const B = (w, h, dd, r, col, x, y, z, o) => add(torso, rbox(w * S, h * S, dd * S, r * S), col, { at: [x * S, y * S, z * S], ...o });
@@ -75,7 +81,7 @@ class Figure {
     } else {
       B(.42, .36, .27, .12, L.suit, 0, .37, 0); B(.35, .3, .25, .11, L.leg, 0, .07, 0); B(.36, .06, .27, .025, 0x20242c, 0, .2, 0, { line: false }); add(torso, rod(.075 * S, .16 * S), L.skin, { at: [0, .57 * S, 0], line: false });
       if (L.vest) { B(.47, .38, .36, .11, 0xff6a1f, 0, .37, -.01); B(.035, .3, .02, .008, 0x20242c, 0, .37, -.195, { line: false }); B(.48, .055, .37, .02, 0xffffff, 0, .29, -.01, { line: false }); add(torso, new T.TorusGeometry(.15 * S, .055 * S, 8, 18), 0xff6a1f, { at: [0, .58 * S, -.01], rot: [Math.PI / 2, 0, 0] }); }
-      else { for (const s of [-1, 1]) B(.055, .42, .3, .02, d.look === 'swimmer' ? 0xe0312b : 0xff6a1f, s * .12, .36, 0, { line: false }); B(.44, .06, .3, .025, d.look === 'swimmer' ? 0xe0312b : 0xff6a1f, 0, .27, 0, { line: false }); add(torso, new T.TorusGeometry(.035 * S, .012 * S, 6, 12), 0xdfe6ea, { at: [0, .42 * S, -.16 * S], line: false }); }
+      else { for (const s of [-1, 1]) B(.055, .42, .3, .02, d.own ? 0xe0312b : 0xff6a1f, s * .12, .36, 0, { line: false }); B(.44, .06, .3, .025, d.own ? 0xe0312b : 0xff6a1f, 0, .27, 0, { line: false }); add(torso, new T.TorusGeometry(.035 * S, .012 * S, 6, 12), 0xdfe6ea, { at: [0, .42 * S, -.16 * S], line: false }); }
     }
     this.face(head, L, S, add); g.traverse(m => { m.frustumCulled = false; });
   }
@@ -114,7 +120,7 @@ class Figure {
     const d = this.d, f = d.f, S = d.S; this.g.visible = d.state !== 'lost' && !d.inside; if (!this.g.visible) return;
     for (const [m, p, q] of this.bones) { a.set(p.x, p.y, p.z); b.set(q.x, q.y, q.z); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(YU, b.sub(a).normalize()); }
     M4.makeBasis(f.right, f.up, c.copy(f.fwd).negate()); this.torso.matrix.copy(M4).setPosition(f.hip);
-    for (const [m, p, q, foot] of this.ends) { a.set(p.x - q.x, p.y - q.y, p.z - q.z).normalize().negate(); c.copy(f.fwd); if (foot && d.look === 'swimmer' && d.effort > .4 && d.wet > .3) c.copy(a).negate(); else c.addScaledVector(a, -c.dot(a)); if (c.lengthSq() < .01) c.copy(f.up); c.normalize(); b.crossVectors(c, a); if (b.lengthSq() < .01) b.copy(f.right); b.normalize(); a.crossVectors(b, c); m.matrix.makeBasis(b, a, c.clone().negate()).setPosition(p.x, p.y, p.z); }
+    for (const [m, p, q, foot] of this.ends) { a.set(p.x - q.x, p.y - q.y, p.z - q.z).normalize().negate(); c.copy(f.fwd); if (foot && d.own && d.effort > .4 && d.wet > .3) c.copy(a).negate(); else c.addScaledVector(a, -c.dot(a)); if (c.lengthSq() < .01) c.copy(f.up); c.normalize(); b.crossVectors(c, a); if (b.lengthSq() < .01) b.copy(f.right); b.normalize(); a.crossVectors(b, c); m.matrix.makeBasis(b, a, c.clone().negate()).setPosition(p.x, p.y, p.z); }
     // head: neck physics gives the tilt, eyes and gaze turn towards what matters
     const h = d.p.hd, n = d.p.nk; a.set(h.x - n.x, h.y - n.y, h.z - n.z).normalize(); const fw = c.copy(f.fwd); if (d.dog || (d.wet > .3 && f.up.y < .5)) { fw.copy(f.up); a.copy(f.fwd).negate(); }
     if (look) { b.set(look.x - h.x, look.y - h.y, look.z - h.z).normalize(); const k = b.dot(fw); if (k > -.3) { this.gz = this.gz || fw.clone(); this.gz.lerp(b, Math.min(1, dt * 5)); fw.lerp(this.gz, .6); } }
