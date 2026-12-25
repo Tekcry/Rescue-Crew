@@ -17,6 +17,8 @@
   <div class="seg" role="group" aria-label="Storm winch weather"><button data-w="squall" id="w1">Squall</button><button data-w="storm" id="w2">Storm</button><button data-w="monster" id="w3">Monster</button></div>
   <div class="seg" role="group" aria-label="Flying"><button data-h="1" id="h1">Hover hold</button><button data-h="0" id="h0">Fight the wind</button></div>
   <button class="main" id="go">Play</button>
+  <button class="sub" id="full">Full screen</button>
+  <p id="padP"></p>
  </div>
 </section>
 
@@ -39,14 +41,16 @@
  </section>
 </main>
 
-<div class="over" id="pause" hidden><div class="card"><h2>Paused</h2><p id="pauseP"></p><button class="main" id="resume">Resume</button><div class="row"><button class="sub" id="swap">Roles</button><button class="sub" id="restart">Restart</button><button class="sub" id="home2">Menu</button><button class="sub" id="snd2">Sound on</button><button class="sub" id="mus">Music low</button></div></div></div>
+<div class="over" id="pause" hidden><div class="card"><h2>Paused</h2><p id="pauseP"></p><button class="main" id="resume">Resume</button><div class="row"><button class="sub" id="swap">Roles</button><button class="sub" id="restart">Restart</button><button class="sub" id="home2">Menu</button><button class="sub" id="full2">Full screen</button><button class="sub" id="snd2">Sound on</button><button class="sub" id="mus">Music low</button></div></div></div>
 <div class="over" id="end"><div class="card"><h2 id="endT"></h2><ul id="endL" class="dots"></ul><button class="main" id="next" hidden></button><div class="row"><button class="sub" id="again">Again</button><button class="sub" id="swap2">Roles</button><button class="sub" id="home">Menu</button></div></div></div>
 
 <script src="vendor/three.min.js"></script>
 <script src="js/rescues.js"></script>
 <script src="js/input.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/crew.js"></script>
 <script src="js/music.js"></script>
+<script src="js/score-data.js" async></script>
 <script src="js/storm/sim.js"></script>
 <script src="js/storm/art.js"></script>
 <script src="js/storm/ai.js"></script>

@@ -3,7 +3,7 @@
 @font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(vendor/fonts/nunito-latin-800-normal.woff2)}
 :root{color-scheme:dark;--ink:#10202e;--panel:#12283aee;--pale:#f3fbf7;--soft:#b9d3d4;--sun:#ffd21f;--or:#ff5a1f;--good:#5fe0a8;--bad:#ff6b5c}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:#4d7c86;color:var(--pale);font:600 16px/1.4 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#4d7c86;color:var(--pale);font:600 16px/1.4 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
 h1,h2{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}
 p{margin:0}button{font:800 16px/1.2 Nunito,system-ui,sans-serif;color:inherit;cursor:pointer;border:0}
@@ -57,3 +57,7 @@ p:empty,#pauseP:empty{display:none}
 .over{position:fixed;inset:0;display:grid;place-items:center;background:#0b182499;padding:16px;overflow-y:auto;z-index:5}#end{display:none}[data-mode=end] #end{display:grid}
 .over .card{width:min(420px,100%)}.over h2{font-size:42px;color:var(--sun)}.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* grow with the screen, for playing from the couch */
+.card,#roster,#dial,.crewline,#pz{zoom:var(--z,1)}.tag{font-size:calc(13px*var(--z,1))}#gripTag{width:calc(56px*var(--z,1));height:calc(9px*var(--z,1))}
+.over .card{max-width:calc(100vw/var(--z,1) - 32px)}

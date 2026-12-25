@@ -12,7 +12,7 @@ Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline
 2. Press **A** on each controller to join. Keyboard: **Space** joins on WASD, **L** joins on the arrows.
 3. Left or right changes role. Press **A** again when ready.
 
-Roles are chosen for each rescue and remembered separately. **Pause > Change roles** swaps them mid-rescue. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
+Roles are chosen for each rescue and remembered separately. **Pause > Roles** swaps them mid-rescue. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
 
 The game never tells players what to do. Working it out is part of it. Button lists are behind **Controls** on the crew screen.
 
@@ -38,11 +38,15 @@ People in the light, or holding a life ring, last longer in the cold.
 
 ## Sound
 
-The score is an original, fast encounter theme played live by the browser. It builds as the rescue does: flying out, swimmer on the cable, carrying someone, last person. It is mixed to sit under conversation, and it never reacts to waves or grip, so it gives nothing away. **Pause > Music** switches low, medium or off. M mutes everything.
+The score is an original orchestral action piece in D minor, played by recorded strings, brass and drums. It is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. It is mixed to sit under conversation and never reacts to waves or grip. **Pause > Music** sets it to low, medium or off.
+
+`tools/score.py` holds the notes and renders them to `js/score-data.js`. The players are Versilian Studios' [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the hi-hat from [VCSL](https://github.com/sgossner/VCSL), both CC0.
 
 Browsers only allow sound after a click or key press, so press a key once if everyone is on controllers.
 
 ## Controls
+
+Controllers and full screen need the game's own page. Previews that show it inside another page usually block both.
 
 | | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
@@ -64,7 +68,9 @@ Browsers only allow sound after a click or key press, so press a key once if eve
 | `js/storm/sim.js` | Storm winch physics: sea, helicopter, cable, people |
 | `js/storm/ai.js` | AI pilot and AI swimmer |
 | `js/storm/art.js` | Models, sea, sky and particles |
-| `js/music.js` | The adaptive score |
+| `js/music.js` | Plays the score's layers |
+| `js/score-data.js` | The rendered score |
+| `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
 `npm test` plays every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat.

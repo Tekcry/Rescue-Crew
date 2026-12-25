@@ -27,10 +27,10 @@ function load(s) {
 const cams = [0, 1, 2, 3].map(() => ({ c: new T.PerspectiveCamera(55, 1, .1, 1500), p: V(), l: V(), fresh: true })); let views = [], side = true, wide = false, apart = 0, ease = 0, look = 0, lookTo = 0;
 const SPLIT_AT = 12, JOIN_AT = 9.5, SPLIT_TIME = 1.1;
 function layout() {
-  const w = innerWidth, h = innerHeight; side = w > h * 1.05; document.body.classList.toggle('side', side); R.setSize(w, h, false);
+  const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--z', clamp(Math.min(w / 1280, h / 720), 1, 3).toFixed(3)); side = w > h * 1.05; document.body.classList.toggle('side', side); R.setSize(w, h, false);
   views = side ? [{ x: 0, y: 0, w: w / 2, h }, { x: w / 2, y: 0, w: w / 2, h }] : [{ x: 0, y: h / 2, w, h: h / 2 }, { x: 0, y: 0, w, h: h / 2 }];
 }
-let quality = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(quality); addEventListener('resize', layout);
+let quality = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(quality); let stale = 2; for (const e of ['resize', 'fullscreenchange', 'orientationchange']) addEventListener(e, () => { layout(); stale = 2; });
 const up = V(), tmp = V(), tmp2 = V(), M = new T.Matrix4(), q4 = new T.Quaternion(), YU = V(0, 1, 0), one = V(1, 1, 1); let shake = 0;
 function cameras(dt, t) {
   look += (lookTo * 1.9 - look) * (1 - Math.exp(-5 * dt));
@@ -102,23 +102,30 @@ const pend = {};
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const busy = Crew.open || (mode === 'play' && !paused);
   if (busy && (Input.owns(e.code) || (e.code === 'Enter' && !Crew.open))) e.preventDefault();
-  if (e.code === 'Escape' && Crew.open) back(); else if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'play' && !Crew.open) pause(!paused); } if (e.code === 'KeyM') setSound(!opt.sound);
+  if (e.code === 'Escape' && Crew.open) back(); else if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'play' && !Crew.open) pause(!paused); } if (e.code === 'KeyM') setSound(!opt.sound); if (e.code === 'F11') { e.preventDefault(); full(); }
+  if (e.code !== 'Enter') Input.last = 'keys'; else if (Crew.open && document.activeElement === document.body) Crew.go();
   if (busy) Input.key(e.code, true, e.repeat);
+  else { const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' }[e.code]; if (k) { e.preventDefault(); menuNav(k); } }
 });
 addEventListener('keyup', e => Input.key(e.code, false)); addEventListener('blur', () => { Input.clear(); if (mode === 'play' && !paused) pause(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !paused) pause(true); });
 function controls() {
   const { gone, came } = Input.poll(); for (const id of came) Crew.came(id);
   for (const id of gone) if (Crew.gone(id) && mode === 'play') { if (!paused) pause(true); $('pauseP').textContent = `${Input.name(id)} disconnected`; }
+  if (mode === 'title') { const n = Input.pads.length, t = n ? n + (n > 1 ? ' controllers' : ' controller') : boxed() ? 'For controllers and full screen: tekcry.github.io/Rescue-Crew' : ''; if ($('padP').textContent !== t) $('padP').textContent = t; }
   for (const h of Input.hits.splice(0)) {
     if (Crew.open) Crew.hit(h);
     else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if ((h.k === 'act' || h.k === 'call') && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
     else if (h.id.startsWith('pad')) menuNav(h.k.replace('stick-', ''));
   }
 }
+// Some previews show the game in a frame that blocks controllers or full screen. The game's own page has neither limit.
+const HOME = 'https://tekcry.github.io/Rescue-Crew/', boxed = () => Input.blocked || !document.fullscreenEnabled && window.top !== window;
+function full() { if (boxed()) return void window.open(HOME, '_blank', 'noopener'); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch?.(() => { if (window.top !== window) window.open(HOME, '_blank', 'noopener'); }); }
+$('full').onclick = $('full2').onclick = full; if (!document.fullscreenEnabled && !boxed()) $('full').hidden = $('full2').hidden = true;
 function menuNav(k) {
   if (k === 'menu' && mode === 'play') return pause(false); if (k === 'back' && mode === 'play') return pause(false);
-  const box = mode === 'play' ? $('pause') : mode === 'title' ? $('title') : $('end'), b = [...box.querySelectorAll('button')].filter(e => e.offsetParent), at = b.indexOf(document.activeElement), d = k === 'down' || k === 'right' ? 1 : k === 'up' || k === 'left' ? -1 : 0;
-  if (d) { const e = b[at < 0 ? 0 : (at + d + b.length) % b.length]; e.focus({ focusVisible: true }); e.scrollIntoView({ block: 'nearest' }); } else if (k === 'act' || k === 'menu') (k === 'act' && at >= 0 ? b[at] : box.querySelector('.main:not([hidden])'))?.click();
+  const box = mode === 'play' ? $('pause') : mode === 'title' ? $('title') : $('end'), b = Menu.buttons(box), at = b.indexOf(document.activeElement);
+  if (['up', 'down', 'left', 'right'].includes(k)) Menu.move(box, k); else if (k === 'act' || k === 'menu') (k === 'act' && at >= 0 ? b[at] : box.querySelector('.main:not([hidden])'))?.click();
 }
 function rumble(role, strong, weak, ms) { const id = Crew.holder(role) || (role === 'winch' ? Crew.holder('swimmer') : null); if (!calm && id) Input.rumble(id, strong, weak, ms); }
 function input() {
@@ -208,7 +215,7 @@ function advance(dt) {
   if (!paused) { acc = Math.min(acc + dt, DT * 5); while (acc >= DT) { let i; if (mode === 'play') { i = input(); } else i = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 }, winch: mode === 'title' ? clamp((sim.wx.base ? 6 : 9) - sim.L, -1, 1) : 0 }; if (globalThis.__bot && mode === 'play') i = globalThis.__bot(sim); sim.remember(); sim.step(i); acc -= DT; } clock += dt; const undo = sim.blend(clamp(acc / DT, 0, 1)); draw(dt, clock); if (mode === 'play') hud(); undo(); if (mode === 'play') { if (sim.over && sim.overT > (sim.over === 'crash' ? 3.5 : 1.8)) finish(); } }
 }
 function tick(now) {
-  const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; controls(); advance(dt); sound.update(); if (!paused || frames < 3) render(); frames++;
+  const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; controls(); advance(dt); sound.update(); if (!paused || frames < 3 || stale) { render(); if (stale) stale--; } frames++;
   if (!paused && document.visibilityState === 'visible') { slow = slow * .95 + (dt > .024 ? 1 : 0) * .05; if (slow > .8 && quality > .7 && frames > 60) { quality *= .82; R.setPixelRatio(quality); layout(); slow = .3; } } // keep it smooth on slower machines
   requestAnimationFrame(tick);
 }

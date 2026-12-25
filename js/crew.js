@@ -15,13 +15,24 @@ const Crew = globalThis.Crew = {
     const pref = want || this.prefs()[id], used = [...this.members.values()].map(m => m.n); this.members.set(id, { role: free.includes(pref) ? pref : free[0], n: [0, 1, 2, 3].find(n => !used.includes(n)), ready: false }); this.save(); this.draw();
   },
   leave(id) { this.members.delete(id); this.draw(); },
-  move(id, d) { const m = this.members.get(id), l = Object.keys(this.roles); let i = l.indexOf(m.role); for (let n = 0; n < l.length; n++) { i = (i + d + l.length) % l.length; if (!this.holder(l[i]) && this.can(id, l[i])) { m.role = l[i]; break; } } m.ready = false; this.save(); this.draw(); },
+  card: role => document.querySelector(`[data-role=${role}]`), row: () => [...document.querySelectorAll('#crew .row button')],
+  // Move to the free role in that direction. Below the roles are the buttons.
+  move(id, k) {
+    const m = this.members.get(id), here = this.card(m.role), to = Menu.next(here, [...$('roles').children].filter(e => !this.holder(e.dataset.role) && this.can(id, e.dataset.role)), k), held = document.activeElement === here;
+    if (to) { m.role = to.dataset.role; m.ready = false; this.save(); this.draw(); if (held) Menu.focus(this.card(m.role)); } else if (k === 'down') { m.low = true; m.ready = false; this.draw(); Menu.focus(Menu.next(here, this.row(), 'down')); }
+  },
   gone(id) { const m = this.members.get(id); if (!m) return false; this.away[id] = m.role; this.members.delete(id); this.draw(); return true; },
   came(id) { if (this.away[id] && !this.holder(this.away[id])) this.join(id, this.away[id]); delete this.away[id]; this.draw(); },
   hit({ id, k }) {
     const m = this.members.get(id); k = k.replace('stick-', '');
     if (!m) { if (k === 'act' || k === 'menu') this.join(id); else if (k === 'back' && id.startsWith('pad')) this.onBack(); return; }
-    if (k === 'left' || k === 'right') this.move(id, k === 'right' ? 1 : -1);
+    if (m.low) { // on the buttons under the roles
+      const row = this.row(), at = row.includes(document.activeElement) ? document.activeElement : $('crewGo');
+      if (k === 'act') at.click(); else if (k === 'menu') this.go(); else if (k === 'back') { m.low = false; document.activeElement.blur(); }
+      else if (['up', 'down', 'left', 'right'].includes(k)) { const to = Menu.next(at, row, k); if (to) Menu.focus(to); else if (k === 'up') { m.low = false; document.activeElement.blur(); } }
+      return;
+    }
+    if (['up', 'down', 'left', 'right'].includes(k)) this.move(id, k);
     else if (k === 'act') { m.ready = true; this.draw(); if ([...this.members.values()].every(m => m.ready)) this.go(); }
     else if (k === 'back') { if (m.ready) { m.ready = false; this.draw(); } else this.leave(id); }
     else if (k === 'menu') this.go();
@@ -33,7 +44,7 @@ const Crew = globalThis.Crew = {
     const next = now === 'keysL' ? 'keysR' : now === 'keysR' ? null : 'keysL'; if (now) this.members.delete(now); if (next) { this.members.delete(next); this.join(next, role); } this.draw();
   },
   go(touch) { if (!this.members.size) { this.join(touch ? 'touchP' : 'keysL', touch ? 'pilot' : undefined); } this.show(false); this.onGo(); },
-  show(v, playing) { this.open = v; if (v) this.playing = !!playing; $('crew').hidden = !v; document.body.classList.toggle('crewing', v); if (v) { for (const m of this.members.values()) m.ready = false; this.draw(); $('crewGo').focus({ preventScroll: true }); } },
+  show(v, playing) { this.open = v; if (v) this.playing = !!playing; $('crew').hidden = !v; document.body.classList.toggle('crewing', v); if (v) { for (const m of this.members.values()) m.ready = m.low = false; this.draw(); if (Input.last !== 'pad') $('crewGo').focus({ preventScroll: true }); else document.activeElement.blur(); } },
   badge(role) { const m = this.player(role); if (!m) return null; const b = el('span', 'chip', 'P' + (m.n + 1)); b.style.background = COLORS[m.n]; return b; },
   draw() {
     if (!this.open) return; const box = $('roles'), had = box.contains(document.activeElement) ? document.activeElement.dataset.role : null; box.replaceChildren();
