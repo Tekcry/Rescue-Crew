@@ -3,4 +3,5 @@
 cd "$(dirname "$0")/.."; T=$(mktemp -d); N=${1:-$(getconf _NPROCESSORS_ONLN)}
 for m in trawler tanker fleet collision; do for w in squall storm monster; do for p in null pilot swimmer; do echo "$w $p $m"; done; done; done |
   xargs -P "$N" -I{} sh -c 'set -- {}; node test/crew.js $1 $2 $3 > '"$T"'/$3-$1-$2.log 2>&1' ; E=$?
+seq 1 3 | sed 's/.*/squall &\nstorm &\nmonster &/' | xargs -P "$N" -I{} sh -c 'set -- {}; node test/fire.js $1 $2 > '"$T"'/fire-$1-$2.log 2>&1' || E=1
 cat "$T"/*.log; rm -r "$T"; exit $E

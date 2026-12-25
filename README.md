@@ -1,6 +1,6 @@
 # Rescue Crew
 
-Couch co-op rescues for one to four players on one screen. Cartoon 3D, physics-driven, built around teamwork and talking to each other.
+Couch co-op rescues at sea and in a burning building, for one to four players on one screen. Cartoon 3D, physics-driven, built around teamwork and talking to each other.
 
 ## Play
 
@@ -8,7 +8,7 @@ Play at https://tekcry.github.io/Rescue-Crew/ once GitHub Pages is on (Settings 
 
 Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline. If a browser won't read controllers from a local file, run `npm start` instead.
 
-1. Pick a rescue, a storm, helicopter or boat, and day or night. Then **Play**.
+1. Pick a rescue, how hard, day or night, and at sea helicopter or boat. Then **Play**.
 2. Press **A** on each controller to join. Keyboard: **Space** joins on WASD, **L** joins on the arrows.
 3. Left or right changes role. Press **A** again when ready.
 
@@ -31,6 +31,9 @@ The game never tells players what to do. Working it out is part of it. Button li
 | Tanker | Up to 14 people on a 190 m ship going down by the bow, with about 60 containers working loose and one person up in the control room. She lasts about three and a half minutes, then it is a water rescue |
 | Fleet | Three wrecks spread out, sinking one after another, each with a life raft |
 | Collision | A sinking tanker and a capsized trawler side by side, up to 14 people |
+| Fire | A burning five-storey building with up to 8 people inside. See **Fire** below |
+
+The tanker is helicopter only.
 
 **On a deck.** The swimmer can stay on the rope and grab people from it, or unhook and run around in third person. Each hand has its own button and holds on only while it is down: one person in each hand, both hands on one person, or a rail to steady yourself. Bring them to the hook and clip them on for the winch to lift. Holding on tires the arms, everywhere. The pilot has to hold the rope near them. Decks heave with the waves, tilt as they flood, and people slide off. Containers snap their lashings one by one, slide, break the rails and float for a while before they sink. One that hits you knocks you flat. The more the ship tilts, floods and shudders, the harder it is to keep your balance.
 
@@ -50,6 +53,10 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Flare.** One every ten seconds. It climbs, then drifts down on a parachute. The AI pilot flies to it.
 
+**Worn out.** A swimmer who runs out of grip in the water has 15 seconds to be pulled out, or they are lost. In Monster the cold and tiredness both bite harder. Being on the winch is safe: go up and rest.
+
+**Life ring.** The same float can be given to someone in the water, which keeps them going longer. Sitting in the helicopter or boat gets you a new one.
+
 **Float.** Every swimmer carries one. In the water it holds them up while their grip comes back, but they swim slowly. Swimming and holding people is tiring without it.
 
 The screen starts as one picture, gives swimmers their own view as they leave, and splits that again if they swim apart. It closes up when they come back together.
@@ -63,9 +70,34 @@ The screen starts as one picture, gives swimmers their own view as they leave, a
 
 People in the light, or holding a life ring, last longer in the cold.
 
-Pick day or night before each rescue. The searchlight only works at night, when life vests also blink.
+Pick day or night before each rescue. The searchlight only works at night. Some people, not all, have a light on the back of their shoulder.
 
 The helicopter flies by its nose: tilt to move, turn with the pedals, and manage power for height. It keeps its speed when you let go, and a bank at speed pulls the nose round into the turn. Hover hold keeps height and brakes gently. In Fight the wind a hard tilt also sinks unless you add power. Turning never moves the camera.
+
+## Fire
+
+One player runs the truck, up to three go in as firefighters. AI fills either job. Bring people to the ambulance.
+
+**The fire.** Every square metre of floor burns, runs out of fuel, gets wet and dries again. Each room tracks its heat, smoke, oxygen and unburnt gas. Smoke fills from the ceiling down. Fire spreads along ceilings, through open doors, up the stairs and through burnt floors, and comes back in rooms that were put out but left hot.
+
+**What works, as it does for real crews**
+
+| Technique | In the game |
+|---|---|
+| Door control | A shut door holds fire back for minutes. Forcing one lets air in |
+| Read the smoke | Smoke pulsing round a shut door means a room starved of air. Open it and it can blow |
+| Cool the gas first | Short sprays at a hot ceiling stop a room flashing over |
+| Jet or fog | The jet reaches further. Fog shields you and cools gas close by |
+| Stay low | Air near the floor is cooler and clearer |
+| Standpipe | Connect on the floor below the fire and take the hose up |
+| Vent, enter, isolate, search | Up the ladder, break the window, get in, shut the door, search |
+| Air | The last third of the bottle is for getting out. The bell rings then |
+
+**Tools.** Axe for locked doors and windows. Extinguisher for small fires. Hoses from the truck, or from the red pipe on each landing. The truck's ladder has a platform to ride and a water cannon. Its tank runs dry unless someone runs the supply hose to the hydrant.
+
+**Carrying.** People go over your shoulder. You are slower, use more air and have no hands free for tools. A firefighter who goes down can be carried out too.
+
+**On screen.** Players on the street share a picture and get their own as they go in. The bars beside a firefighter are air and heat.
 
 ## Physics notes
 
@@ -106,6 +138,25 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Flare | Y | R | I |
 | Float, in the water | B | F | K |
 
+| Firefighter | Controller | Keyboard left | Keyboard right |
+|---|---|---|---|
+| Move | Left stick | W A S D | Arrows |
+| Look and aim | Right stick | Z / C, T / G | , / ., Y / H |
+| Use axe, extinguisher or hose (hold) | RT | E | O |
+| Stay low (hold) | LT | Q | U |
+| Doors, hoses, windows, ladder, air bottles | A | Space | L |
+| Lift someone, put them down | X | X | J |
+| Change tool, drop the hose | Y | R | I |
+| Jet or fog | B | F | K |
+
+| Truck | Controller | Keyboard left | Keyboard right |
+|---|---|---|---|
+| Turn and raise the ladder | Left stick | W A S D | Arrows |
+| Extend, retract | RT / LT | R / F | I / K |
+| Aim the water | Right stick | Z / C, T / G | , / ., Y / H |
+| Spray (hold) | RB | E | O |
+| Get off or on | A | Space | L |
+
 | Everyone | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
 | Look around (camera only) | Right stick. Press it to look past the nose. Or drag the picture | Z / C | , / . |
@@ -126,6 +177,11 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/ai.js` | AI pilot and AI swimmer, for both craft |
 | `js/storm/art.js` | People, helicopter, sea, sky and particles |
 | `js/storm/fleet.js` | Tanker, containers, lighthouse, raft and lifeboat models |
+| `js/fire/tower.js` | The building, and how fire, smoke and water behave in it |
+| `js/fire/sim.js` | Firefighters, hoses, ladder, truck, carrying |
+| `js/fire/ai.js` | AI firefighter and truck |
+| `js/fire/art.js` | Building, flames, smoke, truck and street |
+| `js/fire/stage.js` | Cameras, controls and sound for the fire |
 | `js/music.js` | Plays the score's layers |
 | `js/score-data.js` | The rendered score |
 | `js/heli.js`, `js/heli-data.js` | Helicopter sound and its recorded loops, and the boat's engine |
@@ -133,10 +189,6 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `CRAFT=boat npm test` does the same in the lifeboat. `node test/deck.js` and `node test/swimmers.js` check the finer points.
-
-## Next
-
-- Fire ladder: one player works the ladder, the other goes through the window.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `CRAFT=boat npm test` does the same in the lifeboat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/fire.js all 1 3` plays three fires at each difficulty.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.

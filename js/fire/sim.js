@@ -215,7 +215,7 @@ class FireSim {
     }
     for (const d of live) { const c = d.f.c; if (Math.abs(c.x) > 27) for (const q of d.core) q.vx -= Math.sign(c.x) * .4; if (c.z > 21 || c.z < -12) for (const q of d.core) q.vz -= Math.sign(c.z) * .4; }
   }
-  rules() { for (const d of this.people) d.warm = d.life; this.swimmer.mode = this.crew.some(d => this.inHouse(d)) ? 'off' : 'sill'; const up = this.crew.filter(d => d.own.mode !== 'dead'), l = this.left; if (!l.length) this.end(this.saved ? 'done' : 'lost'); else if (!up.length || up.every(d => d.own.mode === 'down')) this.end('crew'); else if (this.crew.some(d => d.own.mode === 'dead' && d.human) && !this.crew.some(d => d.own.mode !== 'dead' && d.human)) this.end('crew'); }
+  rules() { for (const d of this.people) d.warm = d.life; this.swimmer.mode = this.crew.some(d => this.inHouse(d)) ? 'off' : 'sill'; const up = this.crew.filter(d => d.own.mode !== 'dead'), l = this.left; if (!l.length) this.end(this.saved ? 'done' : 'lost'); else if (!up.length || up.every(d => d.own.mode === 'down' || d.role === 'truck' && !d.human)) this.end('crew'); else if (this.crew.some(d => d.own.mode === 'dead' && d.human) && !this.crew.some(d => d.own.mode !== 'dead' && d.human)) this.end('crew'); }
   end(why) { this.over = why; this.overT = 0; }
   // ---------- Pictures between steps ----------
   remember() { const l = this.pts || (this.pts = this.dolls.flatMap(d => d.all)), L = this.lift; for (const q of l) { q.ox = q.x; q.oy = q.y; q.oz = q.z; } (L.op || (L.op = V())).copy(L.pos); (L.oq || (L.oq = Q())).copy(L.q); L.oy = L.yaw; L.oP = L.pitch; L.ol = L.len; this.ot = this.t; }

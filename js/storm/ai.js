@@ -121,8 +121,8 @@ class Mate {
     if (sw.g && sw.g.railed) { const v = sw.g, l = v.local(sw.f.hip, V()), w = v.width(l.z), to = V((l.x < 0 ? -1 : 1) * (w - 1.2), 0, clamp(l.z, 12 - v.half, v.house.z0 - 16)); o.hold = !!s.tow; if (w - Math.abs(l.x) < 2 && l.y < 3) { if (act) o.grab = true; } toward(v.world(...v.route(l, to, V()).toArray(), V())); return o; } // washed onto a ship: over the rail again
     if (home > 32 && act && s.t - own.flareT > 15) o.flare = true;
     const round = p => toward(this.course(s, { x: p.x, z: p.z }, sw.f.c, true)); // swims round their own boat, not into it
-    if (s.tow) { toward(side); if (own.float) { if (s.grip > .8 && act) o.float = true; } else if (own.ring && s.grip < .22 && home > 7 && act) o.float = true; return o; }
-    const back = !g || !s.room || s.grip < Math.max(.3, home / 3.2 / s.wx.tire * s.wx.swim * .6 + .12) || flat(g.f.c, sw.f.c) > 34 || flat(g.f.c, h.pos) > 48; if (own.float) { if ((s.grip > .85 || home < 9) && act) o.float = true; } else if (own.ring && s.grip < .15 && home > 8 && act) o.float = true;
+    if (s.tow) { toward(side); if (own.float) { if (s.grip > .8 && act) o.float = true; } else if (own.ring && s.grip < .22 * s.wx.swim ** .5 + .06 && home > 7 && act) o.float = true; return o; }
+    const back = !g || !s.room || s.grip < Math.max(.3, home / 3.2 / s.wx.tire * s.wx.swim * .6 + .12) || flat(g.f.c, sw.f.c) > 34 || flat(g.f.c, h.pos) > 48; if (own.float) { if ((s.grip > .85 || home < 9) && act) o.float = true; } else if (own.ring && s.grip < .2 * s.wx.swim ** .5 + .06 && home > 8 && act) o.float = true;
     if (back) { toward(side); if (s.byDoor(sw) && act) o.grab = true; return o; }
     if (flat(g.f.c, sw.f.c) < 2.6) { toward(g.f.c); o.hold = !s.spent; } else round(g.f.c); return o;
   }

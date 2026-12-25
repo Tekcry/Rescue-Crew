@@ -81,4 +81,6 @@ button.sel{outline:3px solid #fff;outline-offset:2px}
 .airTag{position:absolute;left:0;top:0;width:calc(60px*var(--z,1));display:grid;gap:3px;will-change:transform}.airTag u{display:block;height:calc(7px*var(--z,1));border-radius:4px;background:var(--pale);box-shadow:0 0 0 2px #12283acc;min-width:0}.airTag u:last-child{background:var(--or)}.airTag u.low{background:var(--bad);animation:low .5s steps(2) infinite}@keyframes low{50%{opacity:.35}}
 body .gripTag u.fade{animation:low .5s steps(2) infinite}
 .edge{position:absolute;box-shadow:inset 0 0 0 3px var(--ink);pointer-events:none}
-.fire.lone .pane.mine{left:0;right:0;top:0;bottom:0;width:100%;height:100%}.fire #roster .in{opacity:1}
+.fire.lone .pane.mine{inset:0!important;width:100%;height:100%}
+@media(max-width:430px){[data-m]{font-size:12.5px;padding:2px!important}}
+.fire #roster .in{opacity:1}
