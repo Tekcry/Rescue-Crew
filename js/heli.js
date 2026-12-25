@@ -6,7 +6,7 @@ globalThis.Rotor = class {
     const bus = G(1), voice = F('peaking', 1900, .6, -9), mid = G(.8), comp = x.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .16;
     // the sides carry a slightly late copy, which puts the machine all around you while the deep beat stays in the middle
     const merge = x.createChannelMerger(2), late = [.009, .017].map((d, i) => { const n = x.createDelay(.05); n.delayTime.value = d; const h = F('highpass', 140), g = G(.5); bus.connect(h).connect(n).connect(g).connect(merge, 0, i); return n; }); void late; bus.connect(mid); mid.connect(merge, 0, 0); mid.connect(merge, 0, 1);
-    this.vol = G(0); merge.connect(voice).connect(comp).connect(this.vol).connect(out);
+    const deep = F('lowshelf', 95, .7, 4), body = F('peaking', 210, .8, 2.5); this.vol = G(0); merge.connect(voice).connect(deep).connect(body).connect(comp).connect(this.vol).connect(out);
     this.g = { thump: G(0), chop: G(0), air: G(0) }; this.tone = F('lowpass', 5000); this.g.thump.connect(bus); this.g.chop.connect(bus); this.g.air.connect(this.tone).connect(bus);
     // blade slap: the chop driven hard, heard when banking, braking or dropping into its own wash
     const drive = x.createWaveShaper(), c = new Float32Array(257); for (let i = 0; i < 257; i++) { const v = i / 128 - 1; c[i] = Math.sign(v) * Math.max(0, Math.tanh(Math.abs(v) * 5) - .55) * 1.6; } drive.curve = c; this.slapIn = G(1.5); this.slap = G(0); this.slapIn.connect(drive).connect(F('bandpass', 620, .8)).connect(this.slap).connect(bus);
@@ -22,7 +22,7 @@ globalThis.Rotor = class {
   set(rotor, load, bank, drop, speed, far, live, at = this.x.currentTime) {
     const s = (p, v, T = .12) => p.setTargetAtTime(v, at, T), r = Math.max(0, rotor), w = Math.min(1, bank + drop);
     for (const q of this.src) s(q.playbackRate, (.3 + .7 * r) * (.965 + .035 * load), .25);
-    s(this.vol.gain, .36 * live * Math.min(1, r * 1.4) * (1 - far * .35), .15); s(this.g.thump.gain, .75 + .5 * load + .4 * speed); s(this.g.chop.gain, .5 + .35 * load + .25 * w); s(this.g.air.gain, (.28 + .3 * load + .35 * speed) * (1 - far * .5)); s(this.tone.frequency, 3200 + 3800 * speed + 1500 * load - 2400 * far); s(this.slap.gain, w * w * .85 + speed * .08);
+    s(this.vol.gain, .47 * live * Math.min(1, r * 1.4) * (1 - far * .28), .15); s(this.g.thump.gain, .95 + .6 * load + .5 * speed + .4 * w); s(this.g.chop.gain, .5 + .35 * load + .25 * w); s(this.g.air.gain, (.28 + .3 * load + .35 * speed) * (1 - far * .5)); s(this.tone.frequency, 3200 + 3800 * speed + 1500 * load - 2400 * far); s(this.slap.gain, w * w * 1.1 + speed * .16);
     for (const n of this.whine) { s(n.o.frequency, (900 + 620 * r + 170 * load) * n.k, .5); s(n.g.gain, .006 * n.v * r * (1 - far * .7)); }
   }
   fly(sim, live) {

@@ -32,7 +32,7 @@ The game never tells players what to do. Working it out is part of it. Button li
 | Fleet | Three wrecks spread out, sinking one after another, each with a life raft |
 | Collision | A sinking tanker and a capsized trawler side by side, up to ten people |
 
-**On a deck.** The swimmer can stay on the rope and grab people from it, or unhook and run around in third person. On foot they hold the grab button to take one person at a time by the hand, bring them to the hook and clip them on for the winch to lift. Let go of the button and they let go of the person. Holding on tires the arms, everywhere. The pilot has to hold the rope near them. Decks heave with the waves, tilt as they flood, and people slide off. Containers snap their lashings one by one, slide, break the rails and float for a while before they sink. One that hits you knocks you flat.
+**On a deck.** The swimmer can stay on the rope and grab people from it, or unhook and run around in third person. Each hand has its own button and holds on only while it is down: one person in each hand, both hands on one person, or a rail to steady yourself. Bring them to the hook and clip them on for the winch to lift. Holding on tires the arms, everywhere. The pilot has to hold the rope near them. Decks heave with the waves, tilt as they flood, and people slide off. Containers snap their lashings one by one, slide, break the rails and float for a while before they sink. One that hits you knocks you flat. The more the ship tilts, floods and shudders, the harder it is to keep your balance.
 
 **The lighthouse.** In the last three rescues the helicopter seats four, so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
 
@@ -42,14 +42,14 @@ A rescue ends when everyone is safe or lost and the swimmer is back in their sea
 |---|---|---|
 | Pilot | Flies and watches the sea | AI |
 | Swimmer | Goes down the cable and brings people up | AI |
-| Winch | Runs the cable. Also has the light and life rings if there is no lookout | Swimmer runs the cable |
+| Winch | Runs the cable. Also has the light and life rings if there is no lookout | Pilot runs the cable |
 | Lookout | Aims the searchlight at night, or a ring on the water by day. Throws life rings, looks around | Light follows the swimmer |
 
 People in the light, or holding a life ring, last longer in the cold.
 
 Pick day or night before each rescue. The searchlight only works at night, when life vests also blink.
 
-The helicopter flies by its nose: tilt to move, turn with the pedals, and manage power for height. It keeps its speed when you let go. Hover hold keeps height and brakes gently. In Fight the wind a hard tilt also sinks unless you add power. Turning never moves the camera.
+The helicopter flies by its nose: tilt to move, turn with the pedals, and manage power for height. It keeps its speed when you let go, and a bank at speed pulls the nose round into the turn. Hover hold keeps height and brakes gently. In Fight the wind a hard tilt also sinks unless you add power. Turning never moves the camera.
 
 ## Physics notes
 
@@ -71,18 +71,27 @@ Controllers and full screen need the game's own page. Previews that show it insi
 
 On iPhone and iPad, tap the screen once, then press any button on the controller. For full screen, use Share > Add to Home Screen. A controller picked up mid-rescue takes over from a lone touch or keyboard player, or joins in the next free role.
 
-| | Controller | Keyboard left | Keyboard right |
+| Pilot | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
-| Tilt, swim, run, aim light | Left stick | W A S D | Arrows |
-| Pilot: more or less power | RT / LT | R / F | I / K |
-| Reel in and lower | RT / LT | R / F | I / K |
-| Turn the helicopter | LB / RB | Q / E | U / O |
-| Look around (camera only) | Right stick or D-pad. Press the stick to look past the nose. Or drag the picture | Z / C | , / . |
-| Climb on or off, throw ring | A | Space | L |
-| Grab someone and keep hold | Hold A | Hold Space | Hold L |
-| Hook on the person you hold, or hook and unhook yourself | Y | G | H |
-| Call who is next | X | T | J |
+| Tilt | Left stick | W A S D | Arrows |
+| Turn | LB / RB | Q / E | U / O |
+| More or less power | RT / LT | R / F | I / K |
+| Winch up or down | Y / A, or D-pad | T / G | Y / H |
+
+| Swimmer | Controller | Keyboard left | Keyboard right |
+|---|---|---|---|
+| Swim, swing, run | Left stick | W A S D | Arrows |
+| Left hand, right hand (hold) | LT, RT | Q, E | U, O |
+| Clip whoever you hold to the winch, or yourself with empty hands. Hold it to clip on as soon as the hook is in reach | X | X | J |
+| Climb out or in | A | Space | L |
+
+| Everyone | Controller | Keyboard left | Keyboard right |
+|---|---|---|---|
+| Look around (camera only) | Right stick. Press it to look past the nose. Or drag the picture | Z / C | , / . |
+| Call who is next | B | V | M |
 | Pause | Start | P | P |
+
+Winch and lookout aim the light with the left stick and throw life rings with A (B for the winch).
 
 ## Code
 
