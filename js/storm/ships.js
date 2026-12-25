@@ -247,7 +247,7 @@ const extra = {
     return this.clip();
   },
   freeStep(inp) {
-    const s = this.swimmer, w = this.want, ready = this.t > (this.lockT || 0), door = this.doorGap(s) < 3 && this.L < 5;
+    const s = this.swimmer, w = this.want, ready = this.t > (this.lockT || 0), door = this.boatmode ? this.byDoor(s) : this.doorGap(s) < 3 && this.L < 5;
     for (const h of ['L', 'R']) if (!w[h]) { const d = this.open(h); if (d) this.freed(d); this.rail[h] = null; }
     if (door && this.room) for (const d of this.tows) if (this.room && !d.own) { this.loosen(d); this.seat(d); this.emit('aboard', d.f.c, 1); }
     if (s.down > 0) { this.rail.L = this.rail.R = null; s.brace = 0; return; } if (!ready) return this.braced(); if (inp.grab && door && !this.tow) { this.spent = true; return void this.climbOn(); }
@@ -269,11 +269,11 @@ const extra = {
 
   // ---- The lighthouse rock: hover low over the pad and people get out one at a time ----
   unload(inp) {
-    const b = this.base; if (!b) return; const h = this.heli, l = b.local(h.pos, l1); this.onPad = Math.abs(l.x) < 5.5 && Math.abs(l.z - b.pad) < 7 && l.y < (this.wx.base ? 7.6 : 6.6) && Math.hypot(h.v.x, h.v.z) < 4;
+    const b = this.base; if (!b) return; const h = this.heli, l = b.local(h.pos, l1); this.onPad = this.boatmode ? Math.hypot(Math.max(0, Math.abs(l.x) - b.hw), Math.max(0, Math.abs(l.z) - b.half)) < 11 && Math.hypot(h.v.x, h.v.z) < 3.5 : Math.abs(l.x) < 5.5 && Math.abs(l.z - b.pad) < 7 && l.y < (this.wx.base ? 7.6 : 6.6) && Math.hypot(h.v.x, h.v.z) < 4;
     if (this.onPad) { this.fuel = Math.min(this.fuelMax, this.fuel + 14 * DT); this.padT += DT; const d = this.people.find(d => d.state === 'aboard'); if (d && (this.padT > 1 || (inp.help && this.padT > .25))) { this.padT = 0; this.getOut(d); } } else this.padT = .6;
     for (const d of [this.carry, this.hung]) if (d && d.g === b && d.wet < .1) { if (d === this.carry) { this.carry = null; this.straps = null; } else this.hung = null; this.links = []; this.arrive(d); } // or lower them straight onto the deck
   },
-  getOut(d) { d.state = 'leaving'; this.emit('climb', d.f.c, 1); this.glide(d, V(3.1, -1.5, .5), V(1, 0, 0), .65, () => { d.seat = null; d.p.hL.w = 1 / d.p.hL.m; d.p.hR.w = 1 / d.p.hR.m; this.arrive(d); }); },
+  getOut(d) { d.state = 'leaving'; this.emit('climb', d.f.c, 1); const b = this.base, l = b.local(this.heli.pos, l1), ashore = this.boatmode && b.world(clamp(l.x, 1.5 - b.hw, b.hw - 1.5), 1, clamp(l.z, -9, b.half - 2), V()).sub(this.heli.pos).applyQuaternion(qa.copy(this.heli.q).conjugate()); this.glide(d, ashore || V(3.1, -1.5, .5), V(1, 0, 0), ashore ? 1.3 : .65, () => { d.seat = null; d.p.hL.w = 1 / d.p.hL.m; d.p.hR.w = 1 / d.p.hR.m; this.arrive(d); }); },
   arrive(d) { d.state = 'safe'; d.ves = this.base; d.spot = V(0, 0, this.base.house.z1 + .5); d.safeT = 0; this.emit('safe', d.f.c, 1); },
 
   // ---- Containers in the sea: they float for a while, then go down ----
@@ -303,7 +303,11 @@ const extra = {
     }
     // 'deck' or 'safe'
     if (d.state === 'safe') { d.safeT += DT; if (d.inside || (d.g === this.base && this.base.local(f.hip, l1).z < d.spot.z + 1) || d.safeT > 9) { d.inside = true; return; } } // through the door and out of the weather
-    else if (wet > .35) { d.state = 'water'; return; } const g = d.g; if (!g) { if (d.airT > .15) d.pose(d.dog ? 'paddle' : 'tread', t); return; }
+    else if (wet > .35) { d.state = 'water'; d.leap = false; return; } const g = d.g; if (!g || d.leap) { if (d.airT > .15) d.pose(d.dog ? 'paddle' : 'tread', t); return; }
+    if (this.boatmode && g.T && d.state === 'deck') { // a lifeboat alongside: make for the rail and jump
+      const b = this.heli.pos, l = g.local(f.hip, V()), bl = g.local(b, V()), side = bl.x < 0 ? -1 : 1, near = Math.abs(bl.z - l.z) < 30 && Math.abs(bl.x) < g.hw + 24 && Math.abs(bl.x) > g.hw, drop = f.hip.y - this.sea.at(f.hip.x, f.hip.z, t, W).h, w = g.width(l.z);
+      if (near && drop < 14 && !d.dog && l.y < 3 || d.dog && near && drop < 8) { d.leapT = (d.leapT || 0) + DT; if (d.leapT > 1.5 + d.seed % 3) { if (Math.abs(l.x) > w - 1.7 && l.x * side > 0) { d.leap = true; const o = l5.set(side, 0, 0).applyQuaternion(g.q); for (const q of d.all) { q.vx += o.x * 4.6; q.vz += o.z * 4.6; q.vy += 4.2; } this.emit('climb', f.c, 1); return; } d.spot = V(side * (w - 1.1), 0, clamp(l.z, -g.half + 8, g.house.z0 - 16)); d.ves = g; } } else d.leapT = 0;
+    }
     if (g !== d.ves || !d.spot) { d.ves = g; d.spot = g.local(f.hip, V()); } const l = g.local(f.hip, l1).clone();
     if (g.T && l.z < g.house.z0 + 1 && f.hip.y - d.tall - this.sea.at(f.hip.x, f.hip.z, t, W).h < 1.6) d.flee = true; if (d.flee) d.spot.set((l.x < 0 ? -1 : 1) * (g.house.x - 1.4), 0, g.house.z0 + 2.5); // makes for the stairs and the deckhouse as the water comes
     const goal = l5.copy(d.spot); if (g.T && Math.hypot(goal.x - l.x, goal.z - l.z) > 1.6) { if (!d.way || (d.wayT = (d.wayT || 0) - DT) < 0) { d.way = g.route(l, d.spot, d.way || V()); d.wayT = .35; } goal.copy(d.way); }
@@ -313,7 +317,7 @@ const extra = {
 
   // ---- Solid ships ----
   hitShip(v, q, rub, near) {
-    l1.set(q.x, q.y, q.z).sub(v.sp).applyQuaternion(v.sqi); const deep = v.out(l1, q.r, l2, q.doll, near); if (deep <= 0) return; const c = v.hitBy, d = Math.min(.025, deep), nl = c && l2.x * c.vx + l2.y * c.vy + l2.z * c.vz; l2.applyQuaternion(v.sq); q.x += l2.x * d; q.y += l2.y * d; q.z += l2.z * d; ease_(q, l2, d); if (v.raft && q.doll) q.doll.hullT = this.t;
+    l1.set(q.x, q.y, q.z).sub(v.sp).applyQuaternion(v.sqi); const deep = v.out(l1, q.r, l2, q.doll && !q.doll.leap, near); if (deep <= 0) return; const c = v.hitBy, d = Math.min(.025, deep), nl = c && l2.x * c.vx + l2.y * c.vy + l2.z * c.vz; l2.applyQuaternion(v.sq); q.x += l2.x * d; q.y += l2.y * d; q.z += l2.z * d; ease_(q, l2, d); if (v.raft && q.doll) q.doll.hullT = this.t;
     if (nl > .9 && q.doll && q.m > 5) this.shove = [q.doll, l2.x * nl, l2.z * nl]; // hit by a sliding container
     if (!rub) return; const H = _.H, u = v.velAt(l3.set(q.x, q.y, q.z), l4), x = q.x - q.px - u.x * H, y = q.y - q.py - u.y * H, z = q.z - q.pz - u.z * H, n = x * l2.x + y * l2.y + z * l2.z; q.x -= (x - l2.x * n) * rub; q.y -= (y - l2.y * n) * rub; q.z -= (z - l2.z * n) * rub;
   },
