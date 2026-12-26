@@ -158,11 +158,11 @@ function helicopter() {
   add(rbox(.12, 1.7, 2.3, .05), W, -1.05, .1, -.05); add(rbox(.05, .55, .7, .02), 0x9fdcf0, -1.13, .35, -.55); add(rbox(.05, .55, .7, .02), 0x9fdcf0, -1.13, .35, .45);
   for (const sx of [-1, 1]) { add(rbox(.04, .2, 3.4, .018), W, sx * 1.2, -.86, .25, { line: false }); const tp = textPlane('RESCUE', 1.9, .42, '#fff'); tp.position.set(sx * .425, .57, 3.25); tp.rotation.y = sx * (Math.PI / 2 - .067); g.add(tp); }
   // nose
-  const lower = new T.SphereGeometry(1, 26, 14, Math.PI - .04, Math.PI + .08, Math.PI / 2 - .08, Math.PI / 2 + .08); add(lower, toon(O, { side: T.DoubleSide }), 0, -.12, -1.55, { size: [1.18, .93, 1.75] });
+  const lower = new T.SphereGeometry(1, 26, 14, Math.PI - .04, Math.PI + .08, Math.PI / 2 - .08, Math.PI / 2 + .08); const chin = [add(lower, toon(O, { side: T.DoubleSide }), 0, -.12, -1.55, { size: [1.18, .93, 1.75] })];
   const glass = new T.Mesh(new T.SphereGeometry(1, 26, 16, Math.PI, Math.PI, 0, Math.PI / 2 + .02), new T.MeshToonMaterial({ color: 0xa9ecff, transparent: true, opacity: .26, gradientMap: steps, depthWrite: false })); glass.scale.set(1.12, 1.24, 1.68); glass.position.set(0, -.08, -1.55); glass.renderOrder = 4; g.add(glass);
   for (const [w, x] of [[0, 0], [.62, .55], [-.62, -.55]]) { const c2 = new T.CatmullRomCurve3([0, .25, .5, .75, 1].map(k => { const an = k * 1.6; return V(Math.sin(x) * Math.sin(1.6 - an) * 1.13, Math.sin(an) * 1.25 - .08, -1.55 - Math.cos(x) * Math.sin(1.6 - an) * 1.69); })); add(new T.TubeGeometry(c2, 14, .045, 6), O, 0, 0, 0, { line: false }); }
   const shine = new T.Mesh(new T.SphereGeometry(1.01, 16, 8, 3.5, .5, .5, .55), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5 })); shine.scale.copy(glass.scale); shine.position.copy(glass.position); shine.renderOrder = 5; g.add(shine);
-  add(rbox(1.5, .3, .35, .1), D, 0, -.28, -2.55); 
+  chin.push(add(rbox(1.5, .3, .35, .1), D, 0, -.28, -2.55));
   add(rbox(1.35, .62, 2.6, .25), O, 0, 1.5, .15); add(rbox(1.0, .34, .12, .05), D, 0, 1.52, -1.13, { line: false }); for (const sx of [-1, 1]) add(rod(.17, .7, .2), 0x6d7680, sx * .55, 1.62, 1.35, { rot: [1.2, 0, 0] });
   // tail
   add(rod(.52, 5.2, .17, 16), O, 0, .55, 4.1, { rot: [Math.PI / 2, 0, 0] }); add(rod(.215, .5, .2, 16), W, 0, .55, 6.15, { rot: [Math.PI / 2, 0, 0], line: false });
@@ -181,7 +181,7 @@ function helicopter() {
   const lamp = add(rod(.2, .24, .13), W, .5, -1.18, -2.0); const cabin = new T.PointLight(0xffd9a0, 5, 4, 1.6); cabin.position.set(.1, .7, 0); g.add(cabin);
   // the pilots' seats and cabin bench are made for people, not for the scale of the machine
   const k = 1.5, big = new T.Group(); g.scale.setScalar(k); big.add(g); const seat = (x, y, z, r) => { const s = new T.Group(); s.position.set(x, y, z); s.rotation.y = r; s.add(mesh(rbox(.75, .16, .7, .06), D, { at: [0, -.14, 0] }), mesh(rbox(.75, .95, .16, .06), D, { at: [0, .4, .36] })); big.add(s); }; for (const x of [-.55, .5]) seat(x, -.78, -3.0, 0); for (const z of [-.75, .2, 1.15]) seat(-1.0, -.92, z, -Math.PI / 2);
-  return { g: big, rotor, blades, disc, tail, drum, nav, lamp };
+  return { g: big, rotor, blades, disc, tail, drum, nav, lamp, chin };
 }
 
 // ---------- Wreck and debris ----------

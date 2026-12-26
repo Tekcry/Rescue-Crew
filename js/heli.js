@@ -26,7 +26,7 @@ globalThis.Rotor = class {
     for (const n of this.whine) { s(n.o.frequency, (900 + 620 * r + 170 * load) * n.k, .5); s(n.g.gain, .006 * n.v * r * (1 - far * .7)); }
   }
   fly(sim, live) {
-    const h = sim.heli, up = 1 - 2 * (h.q.x * h.q.x + h.q.z * h.q.z), c = (v, a, b) => Math.min(b, Math.max(a, v)), sp = c(h.v.length() / 24, 0, 1), f = sim.swimmer.f.c, gap = sim.swimmer.mode === 'sill' ? 0 : f.distanceTo(h.pos);
+    const h = sim.heli, up = 1 - 2 * (h.q.x * h.q.x + h.q.z * h.q.z), c = (v, a, b) => Math.min(b, Math.max(a, v)), sp = c(h.v.length() / 24, 0, 1), f = sim.swimmer.f.c, gap = sim.seated(sim.swimmer) ? 0 : f.distanceTo(h.pos);
     this.set(sim.rotor, c(sim.thrust / 9.81, 0, 1.6), c((1 - up) * 4.5, 0, 1), c(-h.v.y / 6 - sp * .4, 0, 1), sp, c((gap - 15) / 60, 0, 1), live);
   }
 };
