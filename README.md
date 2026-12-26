@@ -117,14 +117,14 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 | Read the smoke | Smoke puffing round a shut door, stained windows and heat with little flame mean a room starved of air. Open it and it blows |
 | Vent it first | Break its window from the ladder and wait, and the gas clears before anyone opens the door |
 | Crack the door | Stay low and open it a hand wide, put fog through the gap, shut it, then go in |
-| Heat camera | Sees through smoke. People, fire and doors with heat behind them stand out |
+| Heat camera | Sees through smoke. Cool things are grey, people white, heat red to yellow. Fire and people behind doors and walls show as fainter shapes |
 | Sound the floor | Look down and swing the axe. Solid boards thud, burnt ones crack |
 | Cool the gas first | Short sprays at a hot ceiling stop a room flashing over |
 | Jet or fog | The jet reaches further. Fog shields you and cools gas close by |
 | Stay low | Air near the floor is cooler and clearer |
 | Standpipe | Connect a reel to the red pipe on the floor below the fire and take the hose up |
 | Vent, enter, isolate, search | Up the ladder, break the window, get in, shut the door, search |
-| Air | The last third of the bottle is for getting out. The bell rings then |
+| Air | The last third of the bottle is for getting out. A low heartbeat starts then, and quickens |
 
 **Tools.** Two-handed axe for locked doors, windows and sounding floors, and a heat camera. Three hose reels wait beside the truck. Carry one in both hands to the red pipe on any landing (or to the truck) and connect it. The reel stays there and you walk off with the nozzle, up to 28 m. Disconnect it and the hose winds back to the reel, which can then be carried to another floor. The truck's ladder has a platform to ride and a water cannon. Its tank runs dry unless someone runs the supply hose to the hydrant.
 

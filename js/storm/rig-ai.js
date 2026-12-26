@@ -73,7 +73,7 @@ Object.assign(Mate.prototype, {
   },
   rigReel(s) {
     const sw = s.swimmer, h = s.heli, hp = s.hoistNow, R = s.rig; if (['sill', 'gun', 'in', 'out'].includes(sw.mode)) return 0;
-    if (s.loose) { if (s.hung) return -1; const at = sw.g && sw.g.rig ? R.spot(sw.f.hip, sw.g) || sw.f.c : sw.f.c; if (this.ferry || flat(hp, at) > 9) return s.L > 5 ? -1 : 0; if (s.t < (this.freeT || 0)) return -1; this.snag = s.hook.y > at.y + 2.5 && s.L > hp.y - s.hook.y + 3 ? (this.snag || 0) + 1 : 0; if (this.snag > 150) { this.freeT = s.t + 3; this.snag = 0; } const slack = s.L - Math.hypot(hp.x - at.x, hp.y - at.y - .9, hp.z - at.z); return slack > 2.2 ? -1 : slack < .5 ? 1 : 0; }
+    if (s.loose) { if (s.hung) return -1; const at = sw.g && sw.g.rig ? R.spot(sw.f.hip, sw.g) || sw.f.c : sw.f.c; if (this.ferry || flat(hp, at) > 9) return s.L > 5 ? -1 : 0; if (s.t < (this.freeT || 0)) return -1; if (sw.g && sw.g.rig && s.hook.y < sw.f.hip.y - 1.1 && s.L > 4) return -1; this.snag = s.hook.y > at.y + 2.5 && s.L > hp.y - s.hook.y + 3 ? (this.snag || 0) + 1 : 0; if (this.snag > 150) { this.freeT = s.t + 3; this.snag = 0; } const slack = s.L - Math.hypot(hp.x - at.x, hp.y - at.y - .9, hp.z - at.z); return slack > 2.2 ? -1 : slack < .5 ? 1 : 0; }
     const g = s.rigGoal(); if (s.wantUp || s.carry || sw.own.rise || !g || !s.room) return -1; const v = g.d.g && g.d.g.rig ? g.d.g : null, spot = v ? R.spot(g.d.f.hip, v) || g.d.f.c : g.d.f.c; if (sw.g) return s.L > h.pos.y - sw.f.hip.y + 4 ? 0 : 1; if (flat(spot, hp) > 7) return s.L > 5 ? -1 : 0; if (v && spot.y > sw.f.hip.y + .5) return -1;
     const floor = v ? spot.y - 1.6 : s.sea.at(sw.f.c.x, sw.f.c.z, s.t, {}).h; return s.L > h.pos.y - floor + 6 ? 0 : 1;
   },
