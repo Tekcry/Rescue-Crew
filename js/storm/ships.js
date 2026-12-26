@@ -268,8 +268,20 @@ const extra = {
     this.braced();
   },
   // Climbing at a ship's rail goes over it: a dive with empty hands, or a jump together with whoever is held
+  atRail() { const s = this.swimmer, g = s.g; if (!g || !g.railed) return null; const l = g.local(s.f.hip, V()); return g.width(l.z) - Math.abs(l.x) > 2.2 || l.y > 3 || l.y < -.5 ? null : l; },
+  // What each button does right here for one swimmer: { key, label, at }, and dots for things a little further off
+  asks(d) {
+    return this.as(d, () => {
+      const l = [], dots = [], s = d, o = s.own, add = (key, label, p, up = 0) => l.push({ key, label, at: { x: p.x, y: p.y + up, z: p.z } }), out = { l, dots }; if (this.over || s.down > 0 || o.fade !== null || s.mode === 'dead' || s.mode === 'held' || o.dive || this.t < (this.lockT || 0)) return out; const k = this.hook;
+      if (s.mode === 'sill') { add('act', 'Climb out', s.f.c, .9); add('lift', 'Hold to dive', s.f.c, .9); return out; }
+      if (s.mode === 'off') { const c = this.carry; if (!c && this.canClimb) add('act', 'Climb in', s.f.c, 1); if (c) add('lift', this.latched ? 'Unclip' : 'Clip on', c.f.c, .5); else { const g = this.reachable(); if (g) add('use', 'Grab', g.f.c, .5); else if (s.g || s.wet > .1) add('lift', 'Unhook', s.f.c, .9); } return out; }
+      if (s.mode !== 'free') return out; const door = this.boatmode ? this.byDoor(s) : this.doorGap(s) < 3 && this.L < 5, tow = this.tow, gap = this.hookGap(); if (door && !tow) add('act', 'Climb in', s.f.c, 1); else if (this.atRail()) add('act', tow ? 'Jump in' : 'Dive in', s.f.c, 1);
+      if (tow) { if (gap <= 2.8 && !this.hung && !(this.lead && this.lead.mode === 'off')) add('lift', 'Hook on', k, .3); } else { let b = null, bd = s.g ? 1.75 : 2; for (const m of [...this.people, ...this.swimmers]) { if (m === s || !(m.own ? m.mode === 'free' : ['water', 'hull', 'deck'].includes(m.state))) continue; const n = m.f.c.distanceTo(s.f.c); if (n < bd) { bd = n; b = m; } } if (b) add('use', 'Hold', b.f.c, .5); if (!this.lead && gap <= 2.7 && !this.hung) add('lift', 'Clip on', k, .3); }
+      if (gap > 2.8 && gap < 16) dots.push({ x: k.x, y: k.y, z: k.z }); return out;
+    });
+  },
   overboard() {
-    const s = this.swimmer, g = s.g; if (!g || !g.railed) return false; const l = g.local(s.f.hip, V()), side = l.x < 0 ? -1 : 1; if (g.width(l.z) - Math.abs(l.x) > 2.2 || l.y > 3 || l.y < -.5) return false;
+    const s = this.swimmer, g = s.g, l = this.atRail(); if (!l) return false; const side = l.x < 0 ? -1 : 1;
     const o = V(side, 0, 0).applyQuaternion(g.q).setY(0).normalize(), all = [s, ...this.tows]; for (const d of all) { d.leap = true; d.leapEnd = this.t + 1.5; for (const q of d.all) { q.vx = s.f.v.x * .3 + o.x * 4.6; q.vz = s.f.v.z * .3 + o.z * 4.6; q.vy = Math.max(0, s.f.v.y) + 4.4; } }
     this.rail.L = this.rail.R = null; s.brace = 0; this.lockT = this.t + .6; if (all.length === 1) { s.own.dive = { t: 0, o, th: 0 }; s.g = null; } this.emit('climb', s.f.c, 1); return true;
   },

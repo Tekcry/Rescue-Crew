@@ -1,6 +1,6 @@
 // The fire rescue's models: the building and its street, flames, smoke, the ladder truck, hoses and tools.
 (function () {
-const T = THREE, { mesh, rod, rbox, toon, steps, textPlane, glow, lineMat, LOOK, V } = Art, { F, FLOORS, X0, X1, Z0, Z1, NX, NZ, PER, TOP, SILL, HEAD, EDGE, FLIGHT, WT, TRUCK, AMB, HYDRANT, INLET, RACK, OUTLETS, PIPE } = Fire;
+const T = THREE, { mesh, rod, rbox, toon, steps, textPlane, glow, lineMat, LOOK, V } = Art, { F, FLOORS, X0, X1, Z0, Z1, NX, NZ, PER, TOP, SILL, HEAD, EDGE, FLIGHT, WT, SEG, TRUCK, AMB, HYDRANT, INLET, RACK, OUTLETS, PIPE } = Fire;
 const M4 = new T.Matrix4(), Q1 = new T.Quaternion(), P1 = V(), P2 = V(), S1 = V(), YU = V(0, 1, 0), C1 = new T.Color(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const suit = (coat, hat) => ({ suit: coat, leg: coat, skin: 0xf0b48a, glove: 0x20242c, boot: 0x20242c, fire: 1, hat });
 Object.assign(LOOK, {
@@ -25,20 +25,24 @@ class Shape {
   geo() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setAttribute('kd', new T.Float32BufferAttribute(this.k, 2)); g.setIndex(this.i); return g; }
 }
 const stateTex = () => { const t = new T.DataTexture(new Uint8Array(NX * NZ * FLOORS * 4), NX, NZ * FLOORS, T.RGBAFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; };
-const U = { cells: { value: stateTex() }, rooms: { value: stateTex() }, burns: { value: stateTex() }, tm: { value: 0 }, nt: { value: 0 } };
+const U = { cells: { value: stateTex() }, rooms: { value: stateTex() }, burns: { value: stateTex() }, tm: { value: 0 }, nt: { value: 0 }, ce: { value: V() }, cd: { value: V(0, 0, 1) }, cc: { value: new T.Vector2(0, 0) } };
+// Cutaway. When a wall gets between the camera and the player, the building nearer than the player is left out, all but the floor, so the view never has to jump.
+const CUTV = 'uniform vec3 ce,cd;uniform vec2 cc;', CUT = p => `if(cc.x>.01&&dot(${p}-ce,cd)<cc.x&&${p}.y>cc.y)discard;`;
+const cutaway = (m, extra) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, { ce: U.ce, cd: U.cd, cc: U.cc }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvCut=(modelMatrix*q).xyz;}'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;' + CUTV).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + CUT('vCut')); if (extra) extra(s); }; return m; };
 const LOOKUP = `vec4 look(sampler2D t,vec3 p){float k=clamp(floor((p.y+.25)/${F.toFixed(1)}),0.,${FLOORS - 1}.);vec2 g=vec2(clamp(p.x-(${X0.toFixed(1)}),.5,${NX}.-.5),clamp(p.z-(${Z0.toFixed(1)}),.5,${NZ}.-.5));return texture2D(t,vec2(g.x/${NX}.,(k*${NZ}.+g.y)/${NZ * FLOORS}.));}`;
 const wall = new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps });
 wall.onBeforeCompile = s => {
   Object.assign(s.uniforms, U);
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 kd;varying vec2 vK;varying vec3 vW;varying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=kd;vW=(modelMatrix*vec4(position,1.)).xyz;vO=normalize(mat3(modelMatrix)*normal);');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D cells,rooms,burns;uniform float tm,nt;varying vec2 vK;varying vec3 vW;varying vec3 vO;
+uniform sampler2D cells,rooms,burns;uniform float tm,nt;${CUTV}varying vec2 vK;varying vec3 vW;varying vec3 vO;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n21(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 vec3 blocks(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,k=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float q=h21(i+g);vec2 o=g+.5+(vec2(q,h21(i+g+19.7))-.5)*.8-f;float d=dot(o,o);if(d<a){b=a;a=d;k=q;}else if(d<b)b=d;}return vec3(sqrt(b)-sqrt(a),k,0.);}
 ${LOOKUP}
 vec3 ember=vec3(0.);`)
     .replace('#include <color_fragment>', `#include <color_fragment>
+${CUT('vW')}
 { float kd=floor(vK.x+.5);vec3 o=normalize(vO);bool side=abs(o.y)<.5;float u=abs(o.x)>.5?vW.z:vW.x;float y=vW.y;vec3 c=diffuseColor.rgb;
  if(kd==1.){vec2 b=vec2(u/.62,y/.27);b.x+=.5*mod(floor(b.y),2.);vec2 f=fract(b);float m=step(.06,f.x)*step(.12,f.y);float r=h21(floor(b));c*=mix(.82,1.,m)*(r>.86?.88:r<.1?1.1:1.);}
  else if(kd==2.){vec2 b=vec2(vW.x*.55+floor(vW.z/.32)*.37,vW.z/.32);c*=mix(.8,1.,step(.07,fract(b.y))*step(.02,fract(b.x)))*(.93+.14*h21(floor(b)));}
@@ -56,6 +60,8 @@ vec3 ember=vec3(0.);`)
    float ch=o.y>.5?bn.r:o.y<-.5?max(bn.b*1.15,bn.g):mix(mix(bn.r,bn.g,smoothstep(.0,.45,hi)),bn.b*1.1,smoothstep(.45,1.,hi));ch+=(ns-.5)*.2*smoothstep(.02,.2,ch)+(ns2-.5)*.09*step(.05,ch);
    c=mix(c,c*vec3(.36,.31,.29),soot*.88);c=mix(c,c*vec3(.66,.43,.24),smoothstep(.04,.2,ch));c=mix(c,vec3(.06,.045,.04),smoothstep(.24,.5,ch));
    float crack=0.,hotc=0.;if(ch>.4){vec2 a=(side?vec2(u,y):vW.xz)*vec2(7.,5.);vec3 vb=blocks(a*1.45);crack=smoothstep(.1,.015,vb.x)*smoothstep(.45,.75,ch);hotc=smoothstep(.62,.86,n21(a*.42+vec2(0.,tm*.1)))*.8;c*=1.-.55*crack;c+=vec3(.05,.048,.05)*vb.y*smoothstep(.5,.8,ch)*smoothstep(.02,.2,vb.x);} // charred boards crack into blocks
+   if(o.y>.5){float w=1.-s.b;if(w>.3){vec3 vb=blocks(vW.xz*2.3+3.);float g=smoothstep(.09,.0,vb.x)*smoothstep(.35,.75,w),br=smoothstep(.55,.95,w);c=mix(c,vec3(.02,.015,.015),g*.95);c*=1.-.28*br*vb.y;ember+=vec3(1.,.36,.06)*g*br*(.55+.25*sin(tm*4.+vW.x*3.));}} // boards about to go: black gaps with the fire below showing through
+   if(o.y<-.5){float w=1.-look(cells,vec3(vW.x,vW.y+1.,vW.z)).b,n=n21(vW.xz*1.9+7.);float g=smoothstep(.02,.07,w*1.25-n-.12);vec2 l=vec2(vW.x,vW.z/.4);float jo=step(.24,fract(l.y));c=mix(c,mix(vec3(.13,.085,.055),vec3(.03,.025,.025),jo),g);ember+=vec3(1.,.3,.05)*g*jo*smoothstep(.5,.9,w)*n21(vW.xz*4.+tm*.3)*.5;} // the ceiling board drops off in patches and leaves the joists bare
    float ash=smoothstep(.86,1.,ch)*(o.y>.5?smoothstep(.5,.75,ns2)*.55:side?smoothstep(.62,.3,hi)*smoothstep(.42,.62,ns):0.);c=mix(c,vec3(.44,.42,.4),ash); // burnt clean where it was hottest
    c*=mix(1.,.55,smoothstep(.25,.6,s.g+(ns-.5)*.25)*(o.y>.5?1.:.3));c*=mix(.8,1.,1.-nt*.45);ember+=vec3(1.,.27,.03)*crack*crack*hotc*.55*smoothstep(.12,.7,s.r+bn.a*.7-.12)*(.8+.3*sin(tm*3.+vW.x*4.+vW.z*3.))*(1.-smoothstep(.1,.4,s.g));
    float fl=.86+.14*sin(tm*9.+vW.x*1.7)*sin(tm*13.+vW.z);ember+=mix(vec3(1.,.34,.07),vec3(1.,.62,.22),s.a)*(s.a*s.a*.16+bn.a*bn.a*(o.y>.5?.55:.45))*fl*(.12+c*1.2);if(o.y>.5)ember+=vec3(1.,.28,.04)*smoothstep(.64,.8,n21(vW.xz*5.+tm*.2))*ch*smoothstep(.02,.3,s.r)*1.1;}
@@ -72,12 +78,13 @@ function bake(g) {
 }
 // A door burns from the top down on the side facing the fire. Scorch comes first, then black, then glowing cracks. Firelight shows through the gap underneath.
 function doorSkin(c) {
-  const u = { ca: { value: 0 }, cb: { value: 0 }, hot: { value: 0 }, gap: { value: 0 }, dh: { value: 2.4 }, tm: U.tm }, m = new T.MeshToonMaterial({ color: c, gradientMap: steps }); m.u = u;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;varying vec3 vN2;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;vN2=normal;');
+  const u = { ce: U.ce, cd: U.cd, cc: U.cc, ca: { value: 0 }, cb: { value: 0 }, hot: { value: 0 }, gap: { value: 0 }, dh: { value: 2.4 }, tm: U.tm }, m = new T.MeshToonMaterial({ color: c, gradientMap: steps }); m.u = u;
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;varying vec3 vN2;varying vec3 vCut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;vN2=normal;vCut=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform float ca,cb,hot,gap,dh,tm;varying vec3 vL;varying vec3 vN2;vec3 em2=vec3(0.);float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+uniform float ca,cb,hot,gap,dh,tm;${CUTV}varying vec3 vCut;varying vec3 vL;varying vec3 vN2;vec3 em2=vec3(0.);float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 vec3 blocks(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,k=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float q=hh(i+g);vec2 o=g+.5+(vec2(q,hh(i+g+19.7))-.5)*.8-f;float d=dot(o,o);if(d<a){b=a;a=d;k=q;}else if(d<b)b=d;}return vec3(sqrt(b)-sqrt(a),k,0.);}`)
     .replace('#include <color_fragment>', `#include <color_fragment>
+${CUT('vCut')}
 {float k=vN2.z>.3?cb:vN2.z<-.3?ca:max(ca,cb);float hi=vL.y/dh,n=nn(vL.xy*2.6)*.6+nn(vL.xy*7.)*.4;float v=k*1.75-(1.-hi)*.85+(n-.5)*.35*smoothstep(0.,.1,k);vec3 c=diffuseColor.rgb;c=mix(c,c*vec3(.62,.42,.26),smoothstep(-.05,.2,v)*step(.01,k));c=mix(c,vec3(.055,.043,.04),smoothstep(.22,.5,v));
 float cr=0.,hc=0.;if(v>.4){vec3 vb=blocks(vL.xy*vec2(11.,7.5));cr=smoothstep(.1,.015,vb.x)*smoothstep(.5,.85,v);hc=smoothstep(.5,.75,nn(vL.xy*2.2+vec2(0.,tm*.12)));c*=1.-.55*cr;c+=vec3(.045)*vb.y*smoothstep(.5,.8,v);}diffuseColor.rgb=c;em2+=vec3(1.,.28,.04)*(cr*hot*hc*(.8+.3*sin(tm*4.+vL.y*5.))+smoothstep(.05,.0,vL.y)*gap*1.4);}`)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=em2;'); }; return m;
@@ -90,8 +97,11 @@ const paper = z => z.n === 0 ? 0xc4cbc8 : z.n === 1 ? 0xbfb8a8 : z.n === 2 ? 0xd
 function floorShape(t, k) {
   const s = new Shape(), y = k * F, at = (x, z) => t.zoneAt(clamp(x, X0 + .2, X1 - .2), y + 1, clamp(z, Z0 + .2, Z1 - .2));
   for (const z of t.zones.slice(k * 11, k * 11 + 11)) { // floors and ceilings
-    const [col, kind] = z.n === 0 || z.n === 1 ? [0x9aa3a3, 3] : z.n === 2 ? [k ? 0x7a3f46 : 0x8a8f94, k ? 4 : 3] : k === 0 && z.n === 8 ? [0x8a8f94, 3] : [z.n % 2 ? 0xb98452 : 0xa8743f, 2], hole = z.n === 0, z0 = hole && k ? FLIGHT.z0 : z.z0; s.quad([z.x0, y, z.z1], [z.x1, y, z.z1], [z.x1, y, z0], [z.x0, y, z0], [0, 1, 0], col, kind, 1);
-    const c0 = hole && k < FLOORS - 1 ? FLIGHT.z0 : z.z0, c = y + F - .18; s.quad([z.x0, c, c0], [z.x1, c, c0], [z.x1, c, z.z1], [z.x0, c, z.z1], [0, -1, 0], 0xe9e4d6, 5, 1); if (hole && k < FLOORS - 1) s.quad([z.x1, c, c0], [z.x0, c, c0], [z.x0, y + F, c0], [z.x1, y + F, c0], [0, 0, -1], 0xc4cbc8, 5, 1);
+    const [col, kind] = z.n === 0 || z.n === 1 ? [0x9aa3a3, 3] : z.n === 2 ? [k ? 0x7a3f46 : 0x8a8f94, k ? 4 : 3] : k === 0 && z.n === 8 ? [0x8a8f94, 3] : [z.n % 2 ? 0xb98452 : 0xa8743f, 2], hole = z.n === 0, z0 = hole && k ? FLIGHT.z0 : z.z0; const l = t.cellsOf(z), torn = k && l.some(c => t.holes[c]); if (!torn) s.quad([z.x0, y, z.z1], [z.x1, y, z.z1], [z.x1, y, z0], [z.x0, y, z0], [0, 1, 0], col, kind, 1); else for (const c of l) { const [cx, , cz] = t.centre(c), a = cx - .5, b = cx + .5, d = cz - .5, e = cz + .5; if (!t.holes[c]) { s.quad([a, y, e], [b, y, e], [b, y, d], [a, y, d], [0, 1, 0], col, kind, 1); continue; }
+      const r = i => { const v = Math.sin(c * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); }, D = 0x241a15, h = y - .2; // broken edges, with splintered boards and joist ends sticking out over the hole
+      if (!t.holes[c - 1]) { s.quad([a, h, e], [a, h, d], [a, y, d], [a, y, e], [1, 0, 0], D, 0, 0); for (let i = 0; i < 4; i++) s.box(a, a + .08 + r(i) * .3, y - .05, y - .005, d + i * .25 + .02, d + i * .25 + .22, [0x3a2a20, 0, 1]); s.box(a, a + .15 + r(9) * .35, y - .19, y - .05, cz - .05, cz + .05, [D, 0, 1]); } if (!t.holes[c + 1]) { s.quad([b, h, d], [b, h, e], [b, y, e], [b, y, d], [-1, 0, 0], D, 0, 0); for (let i = 0; i < 4; i++) s.box(b - .08 - r(i + 4) * .3, b, y - .05, y - .005, d + i * .25 + .02, d + i * .25 + .22, [0x3a2a20, 0, 1]); s.box(b - .15 - r(8) * .35, b, y - .19, y - .05, cz - .05, cz + .05, [D, 0, 1]); }
+      if (!t.holes[c - NX]) s.quad([a, h, d], [b, h, d], [b, y, d], [a, y, d], [0, 0, 1], D, 0, 0); if (!t.holes[c + NX]) s.quad([b, h, e], [a, h, e], [a, y, e], [b, y, e], [0, 0, -1], D, 0, 0); }
+    const c0 = hole && k < FLOORS - 1 ? FLIGHT.z0 : z.z0, c = y + F - .18; if (k < FLOORS - 1 && t.cellsOf(z).some(q => t.holes[q + PER])) { for (const q of t.cellsOf(z)) if (!t.holes[q + PER]) { const [cx, , cz] = t.centre(q); s.quad([cx - .5, c, cz - .5], [cx + .5, c, cz - .5], [cx + .5, c, cz + .5], [cx - .5, c, cz + .5], [0, -1, 0], 0xe9e4d6, 5, 1); } } else s.quad([z.x0, c, c0], [z.x1, c, c0], [z.x1, c, z.z1], [z.x0, c, z.z1], [0, -1, 0], 0xe9e4d6, 5, 1); if (hole && k < FLOORS - 1) s.quad([z.x1, c, c0], [z.x0, c, c0], [z.x0, y + F, c0], [z.x1, y + F, c0], [0, 0, -1], 0xc4cbc8, 5, 1);
   }
   for (const b of t.byFloor[k]) {
     if (b.port) continue;
@@ -122,10 +132,12 @@ class House {
     const sign = textPlane('MAPLE COURT', 2.7, .42, '#fff3cf'); sign.position.set(-.5, 3.03, 8.12); sign.scale.setScalar(.92); this.g.add(sign);
     this.glass = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ transparent: true, opacity: .42, depthWrite: false }), 60); this.glass.renderOrder = 3; this.glass.frustumCulled = false; this.glass.setColorAt(0, new T.Color(1, 1, 1)); this.g.add(this.glass);
     // standpipe outlets, one a floor
-    const red = toon(0xd8332a); for (let k = 0; k < FLOORS; k++) { const q = PIPE(k), m = mesh(rod(.07, F, .07, 10), red, { at: [q.x + .15, k * F + F / 2, q.z + .2], line: false }), v = mesh(rod(.09, .22, .09, 10), red, { at: [q.x + .06, q.y, q.z + .12], rot: [0, 0, 1.57] }), w = mesh(new T.TorusGeometry(.12, .025, 6, 14), 0xffd21f, { at: [q.x + .15, q.y + .22, q.z + .1], line: false }); this.g.add(m, v, w); }
+    const see = c => cutaway(new T.MeshToonMaterial({ color: c, gradientMap: steps })), red = see(0xd8332a), gold = see(0xffd21f); for (let k = 0; k < FLOORS; k++) { const q = PIPE(k), m = mesh(rod(.07, F, .07, 10), red, { at: [q.x + .15, k * F + F / 2, q.z + .2], line: false }), v = mesh(rod(.09, .22, .09, 10), red, { at: [q.x + .06, q.y, q.z + .12], rot: [0, 0, 1.57], line: false }), w = mesh(new T.TorusGeometry(.12, .025, 6, 14), gold, { at: [q.x + .15, q.y + .22, q.z + .1], line: false }); this.g.add(m, v, w); }
   }
   // Only the doors a camera could see: the floors around it, or the lowest ones from the street
   near(k) { for (const l of this.leaves) l.g.visible = !l.p.burnt && Math.abs(l.p.k - k) < 2; }
+  // An open door swung across the view is left out for that player's picture
+  part(a, b) { for (const l of this.leaves) { if (!l.g.visible || Math.abs(l.p.k * F + 1.2 - b.y) > 2) continue; const h = l.g.position, r = l.g.rotation.y + l.v.rotation.y, ex = h.x + Math.cos(r) * l.p.w, ez = h.z - Math.sin(r) * l.p.w, dx = b.x - a.x, dz = b.z - a.z, side = (x, z) => dx * (z - a.z) - dz * (x - a.x), ux = ex - h.x, uz = ez - h.z, of = q => ux * (q.z - h.z) - uz * (q.x - h.x); const s0 = side(h.x - ux * .3, h.z - uz * .3), s1 = side(ex + ux * .35, ez + uz * .35); if (s0 * s1 < 0 && of(a) * of(b) < 0) l.g.visible = false; } }
   load(t) { this.t = t; for (const l of this.leaves) this.g.remove(l.g); this.seen = []; this.leaves = t.ports.filter(p => p.kind === 'door' && !p.front).map(p => { const g = new T.Group(), h = p.y1 - p.y0 - .03, c = p.stair ? 0xb8483c : [0x3f7d6a, 0x4a6b9a, 0x9a4f3a, 0x7a5a8a][(p.id * 7) % 4], m = doorSkin(c), leaf = mesh(rbox(p.w - .06, h, .07, .02), m, { at: [p.w / 2, h / 2, 0] }), pan = [.3, .7].map(u => mesh(rbox(p.w * .62, h * .3, .085, .02), m, { at: [p.w / 2, h * u, 0], line: false })), knob = [-1, 1].map(z => mesh(new T.SphereGeometry(.045, 10, 8), 0xffd98a, { at: [p.w - .14, 1.02, z * .08], line: false })); m.u.dh.value = h; const v = new T.Group(); v.add(leaf, ...pan, ...knob); bake(v); g.add(v); const a = p.wall.along === 'x'; g.position.set(a ? p.c - p.w / 2 + .03 : p.wall.at, p.k * F + .015, a ? p.wall.at : p.c + p.w / 2 - .03); g.rotation.y = a ? 0 : Math.PI / 2; this.g.add(g); return { p, g, v, m, c: new T.Color(c), s: a ? (p.wall.at < 0 ? 1 : -1) * (p.wall.a1 < 0 ? -1 : 1) : 1 }; }); this.panes = t.ports.filter(p => p.kind === 'window'); }
   update(night, time) {
     const t = this.t; for (let k = 0; k < FLOORS; k++) if (this.seen[k] !== t.byFloor[k]) { this.seen[k] = t.byFloor[k]; const m = this.floors[k]; if (m) { this.g.remove(m); m.geometry.dispose(); } this.g.add(this.floors[k] = put(floorShape(t, k))); }
@@ -145,25 +157,47 @@ class Map1 {
   update(dt) {
     const t = this.t, a = U.cells.value.image.data, b = U.rooms.value.image.data, d = U.burns.value.image.data, k = 1 - Math.exp(-dt * 7); if ((this.wait -= dt) <= 0) { this.wait = .15; this.spread(); }
     t.zones.forEach((z, i) => { this.soot[i] = Math.min(1, this.soot[i] + dt * (clamp((z.T - 120) / 500, 0, 1) * .03 + z.S * .008)); });
-    for (let c = 0; c < t.b.length; c++) { const i = c * 4, n = t.zi[c], z = t.zones[n]; this.shine[c] += (this.lit[c] - this.shine[c]) * k; a[i] = t.b[c] * 255; a[i + 1] = t.wet[c] * 255; a[i + 2] = t.char[c] * 255; a[i + 3] = clamp(z.T / 800, 0, 1) * 255; b[i] = this.soot[n] * 255; b[i + 1] = z.S * 255; b[i + 2] = clamp(z.T / 800, 0, 1) * 255; b[i + 3] = Math.min(1, this.shine[c]) * 255; d[i] = t.char[c] * 255; d[i + 1] = this.near[c] * 255; d[i + 2] = Math.min(1, this.wide[c]) * 255; d[i + 3] = Math.min(1, this.shine[c]) * 255; }
+    for (let c = 0; c < t.b.length; c++) { const i = c * 4, n = t.zi[c], z = t.zones[n]; this.shine[c] += (this.lit[c] - this.shine[c]) * k; a[i] = t.b[c] * 255; a[i + 1] = t.wet[c] * 255; a[i + 2] = (t.timber(c) ? t.slab[c] : 1) * 255; a[i + 3] = clamp(z.T / 800, 0, 1) * 255; b[i] = this.soot[n] * 255; b[i + 1] = z.S * 255; b[i + 2] = clamp(z.T / 800, 0, 1) * 255; b[i + 3] = Math.min(1, this.shine[c]) * 255; d[i] = t.char[c] * 255; d[i + 1] = this.near[c] * 255; d[i + 2] = Math.min(1, this.wide[c]) * 255; d[i + 3] = Math.min(1, this.shine[c]) * 255; }
     U.cells.value.needsUpdate = U.rooms.value.needsUpdate = U.burns.value.needsUpdate = true;
   }
 }
 
 // ---------- Flames ----------
+// Soft sheets of flame that overlap and run into each other, so a burning floor reads as one body of fire. The shape comes from rising, twisting noise:
+// tongues tear off at the top, no two are alike, and nothing has an outline. Hot rooms also get fire rolling along under the ceiling.
 class Flames {
-  constructor(n = 620) {
-    const g = new T.PlaneGeometry(1, 1, 1, 1).translate(0, .5, 0); this.a = new T.InstancedBufferAttribute(new Float32Array(n * 2), 2); g.setAttribute('fa', this.a); this.n = n;
-    this.m = new T.InstancedMesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { t: U.tm }, vertexShader: `attribute vec2 fa;uniform float t;varying vec2 v;varying float ph,hot;void main(){v=uv;ph=fa.x;hot=fa.y;vec4 o=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);vec2 s=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));vec3 r=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]));float w=sin(t*5.+ph*9.+position.y*3.)*.16*position.y;gl_Position=projectionMatrix*viewMatrix*vec4(o.xyz+r*(position.x+w)*s.x+vec3(0.,position.y*s.y*(.85+.15*sin(t*11.+ph*20.)),0.),1.);}`,
-      fragmentShader: `uniform float t;varying vec2 v;varying float ph,hot;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){vec2 p=v;float x=(p.x-.5)*2.;float a=n(vec2(p.x*3.2+ph*17.,p.y*2.6-t*2.3-ph*5.))*.65+n(vec2(p.x*7.+ph*9.,p.y*5.-t*4.2))*.35;float w=(1.-p.y)*.92*sqrt(p.y+.06)*1.55;float d=w*(.42+a*.95)-abs(x)-p.y*.12;if(d<0.)discard;vec3 c=d<.1?vec3(.86,.17,.05):d<.27?vec3(1.,.42,.06):d<.5?vec3(1.,.72,.16):vec3(1.,.94,.6);gl_FragColor=vec4(c*mix(.82,1.,hot),1.);}` }), n); this.m.frustumCulled = false; this.m.renderOrder = 2;
+  constructor(smoke, n = 1100) {
+    const g = new T.PlaneGeometry(1, 1, 1, 4).translate(0, .5, 0); this.a = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.a.setUsage(T.DynamicDrawUsage); g.setAttribute('fa', this.a); this.n = n; const u = smoke.u;
+    this.m = new T.InstancedMesh(g, new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { t: U.tm, ce: U.ce, cd: U.cd, cc: U.cc, noise: u.noise, deep: u.deep, inv: u.inv, eye: u.eye, rooms: U.rooms, box: smoke.pic.box, near: u.near },
+      vertexShader: `attribute vec4 fa;uniform float t,near;uniform vec3 eye;uniform sampler2D rooms;${CUTV}varying vec2 v,sz;varying vec3 vP;varying float ph,hot,kind,see;
+void main(){v=uv;ph=fa.x;hot=fa.y;kind=fa.z;vec4 o=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);sz=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));float D=distance(o.xyz,eye);
+if((cc.x>.01&&dot(o.xyz-ce,cd)<cc.x-.2)||(fa.w>.5&&D>11.)){gl_Position=vec4(9.);see=0.;vP=vec3(0.);return;}
+if(kind>.5)vP=o.xyz+vec3(position.x*sz.x,0.,(position.y-.5)*sz.y);
+else{vec3 r=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])),up=normalize(mix(vec3(0.,1.,0.),vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]),.3));float y=position.y,w=(sin(t*2.3+ph*40.)+.5*sin(t*5.1+ph*70.))*.13*y*y;vP=o.xyz+r*(position.x*sz.x+w*sz.y*.6)+up*(y*sz.y*(.9+.1*sin(t*6.7+ph*50.)));}
+float k=clamp(floor((o.y+.02)/${F.toFixed(1)}),0.,${FLOORS - 1}.);vec2 c=vec2(clamp(o.x-(${X0.toFixed(1)}),.5,${NX}.-.5),clamp(o.z-(${Z0.toFixed(1)}),.5,${NZ}.-.5));vec4 q=texture2D(rooms,vec2(c.x/${NX}.,(k*${NZ}.+c.y)/${NZ * FLOORS}.));float S=q.g,my=mix(eye.y,vP.y,.65)-k*${F.toFixed(1)},lay=max(1.05,${(F - .2).toFixed(1)}-${(F - 1).toFixed(1)}*S);
+see=exp(-(S*(.12+.5*S)*smoothstep(lay-.35,lay+.5,my)+S*S*.045)*max(0.,D-near)*.62);if(abs(o.x)>12.05||abs(o.z)>6.55)see=1.;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+      fragmentShader: `precision highp float;uniform sampler2D noise,deep;uniform mat4 inv;uniform vec3 eye;uniform vec4 box;uniform float t;varying vec2 v,sz;varying vec3 vP;varying float ph,hot,kind,see;
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(noise,(i+f+.5)/128.).r;}
+void main(){float x=(v.x-.5)*2.,y=v.y,f;
+if(kind>.5){vec2 p=vP.xz,q=vec2(n(p*.9+vec2(t*.5,3.)),n(p*.9+vec2(9.,-t*.45)))-.5;p+=q*1.5;float a=n(p*1.5+vec2(-t*.7,t*.35))*.55+n(p*3.4+vec2(t*1.1,-t*.9))*.3+n(p*7.5+vec2(-t*1.9,t*1.4))*.15;vec2 e=1.-abs(vec2(x,y*2.-1.));f=(a-.9+hot*.72)*1.7*smoothstep(0.,.55,e.x)*smoothstep(0.,.55,e.y);}
+else{vec2 m=vec2(x*sz.x*.5,y*sz.y);float w=n(vec2(m.x*1.2+ph*91.,m.y*.9-t*1.25+ph*37.))-.5,w2=n(vec2(m.x*2.7+ph*17.,m.y*2.1-t*2.4))-.5;m.x+=(w*.75+w2*.3)*(.15+y);
+float a=n(vec2(m.x*3.+ph*53.,m.y*1.5-t*2.7+ph*11.))*.52+n(vec2(m.x*6.4-ph*23.,m.y*3.1-t*4.3))*.31+n(vec2(m.x*13.+ph*7.,m.y*6.3-t*6.6))*.17,xx=x+(w*.9+w2*.3)*y,b=1.-xx*xx;f=a*1.5+b*.42-y*(1.02+.35*sin(ph*60.))-.62;float foot=y*sz.y-(.05+xx*xx*.34+a*.16)*min(1.,sz.y*.8);f*=smoothstep(0.,.5,b)*smoothstep(0.,.25,1.-abs(x))*smoothstep(0.,.12,1.-y);f=min(f,foot*3.2);}
+float glow=kind>.5?0.:max(0.,1.-x*x)*(1.-x*x)*(1.-y)*(1.-y)*smoothstep(0.,.1,y)*.1*hot;if(f<=0.&&glow<.004)discard;
+float k=smoothstep(0.,.62,f)*mix(.72,1.,hot),al=smoothstep(0.,.2,k);vec3 c=mix(vec3(.5,.055,.008),vec3(.96,.27,.03),smoothstep(.02,.32,k));c=mix(c,vec3(1.,.58,.12),smoothstep(.3,.62,k));c=mix(c,vec3(1.,.87,.5),smoothstep(.62,1.,k));
+vec4 q=inv*vec4((gl_FragCoord.xy-box.xy)/box.zw*2.-1.,texture2D(deep,(gl_FragCoord.xy-box.xy)/box.zw).r*2.-1.,1.);float D=distance(vP,eye),gap=distance(q.xyz/q.w,eye)-D;
+float s=see*smoothstep(-.12,.22,gap)*smoothstep(.5,1.5,D);gl_FragColor=vec4((c*al+vec3(1.,.36,.06)*glow)*s,al*.8*s);}` }), n); this.m.frustumCulled = false; this.m.renderOrder = 6;
   }
-  load(t) { this.t = t; this.list = []; for (let c = 0; c < t.b.length; c++) { const r = (c * 9301 + 49297) % 233280 / 233280, q = (c * 4253 + 1187) % 9973 / 9973; this.list.push([r, q]); } this.high = new Float32Array(t.b.length); }
+  load(t) { this.t = t; this.list = []; for (let c = 0; c < t.b.length; c++) { const f = k => { const v = Math.sin((c + 1) * k) * 43758.5453; return v - Math.floor(v); }; this.list.push([f(12.9898), f(78.233), f(39.425), f(93.989)]); } this.high = new Float32Array(t.b.length); this.roof = new Float32Array(t.b.length); }
   update(dt) {
-    const t = this.t; let i = 0; const add = (x, y, z, w, h, ph, hot) => { if (i >= this.n) return; M4.makeScale(w, h, 1).setPosition(x, y, z); this.m.setMatrixAt(i, M4); this.a.setXY(i, ph, hot); i++; };
-    for (let c = 0; c < t.b.length; c++) { const v = this.high[c] += (t.b[c] - this.high[c]) * Math.min(1, dt * 4); if (v < .05) continue; const [x, y, z] = t.centre(c), [r, q] = this.list[c], zo = t.zones[t.zi[c]], air = clamp((zo.o - .2) / .4, .3, 1), furn = t.items.find(b => b.zone === zo && x > b.x0 - .3 && x < b.x1 + .3 && z > b.z0 - .3 && z < b.z1 + .3), up = furn ? (furn.y1 - y) * .7 : 0, h = (.4 + v * 1.5 + (zo.T > 480 ? .7 : 0)) * (.75 + r * .5) * air; add(x + (r - .5) * .6, y + up, z + (q - .5) * .6, .55 + v * .75, h, r, .5 + air * .5); if (v > .45) add(x + (q - .5) * .8, y, z + (r - .5) * .7, .4 + v * .4, h * .6, q, 1); }
-    for (const p of t.ports) if (p.kind === 'window' && p.open) { const z = p.za || p.zb; if (z.T < 330 || !z.burning) continue; const k = clamp((z.T - 330) / 300, 0, 1), a = p.wall.along === 'x', s = p.wall.at > 0 ? 1 : -1; for (let j = 0; j < 3; j++) add(a ? p.c + (j - 1) * .45 : p.wall.at + s * .2, p.k * F + 1.6 + (j % 2) * .2, a ? p.wall.at + s * (.15 + j * .06) : p.c + (j - 1) * .45, .75, (1 + k * 1.7) * (j === 1 ? 1.15 : .8), p.id * .37 + j * .3, 1); }
-    for (const p of t.ports) if (p.kind === 'door' && t.shut(p) && !p.burnt) continue; this.m.count = i; this.m.instanceMatrix.needsUpdate = this.a.needsUpdate = true;
+    const t = this.t; let i = 0; const add = (x, y, z, w, h, ph, hot, kind = 0, far = 0) => { if (i >= this.n) return; M4.makeScale(w, h, 1).setPosition(x, y, z); this.m.setMatrixAt(i, M4); this.a.setXYZW(i, ph, hot, kind, far); i++; }, e = Math.min(1, dt * 4), slow = Math.min(1, dt * 1.5);
+    for (let c = 0; c < t.b.length; c++) {
+      const v = this.high[c] += (t.b[c] - this.high[c]) * e, zo = t.zones[t.zi[c]], up0 = c + PER, roll = zo.o > .22 && !(up0 < t.b.length && t.holes[up0]) ? clamp((zo.T - 400) / 260, 0, 1) * clamp(.35 + t.b[c] * .9, 0, 1) : 0, ro = this.roof[c] += (roll - this.roof[c]) * slow; if (v < .05 && ro < .1) continue;
+      const [x, y, z] = t.centre(c), [r, q, r2, q2] = this.list[c], fy = Math.floor((y + .05) / F) * F; if (ro > .1) add(x, fy + F - .42 - r * .1, z, 1.9, 1.9, r, ro, 1); if (v < .05) continue;
+      const air = clamp((zo.o - .2) / .4, .3, 1), furn = t.items.find(b => b.zone === zo && x > b.x0 - .3 && x < b.x1 + .3 && z > b.z0 - .3 && z < b.z1 + .3), up = furn ? (furn.y1 - y) * .7 : 0, h = Math.min(3.1 - up, (.55 + v * (1.1 + r2 * 1.5) + (zo.T > 480 ? .75 : 0)) * (.7 + r * .7) * air * (t.ledge[c] ? 1.2 : 1)), hot = .5 + air * .5;
+      add(x + (r - .5) * .8, y + up - .16, z + (q - .5) * .8, .85 + v * (.8 + q2 * .5), h, r, hot); if (v > .35) add(x + (q2 - .5) * 1.1, y - .14, z + (r2 - .5) * 1.1, .6 + v * (.5 + r * .5), h * (.4 + q * .35), q, hot, 0, 1);
+    }
+    for (const p of t.ports) if (p.kind === 'window' && p.open) { const z = p.za || p.zb; if (z.T < 330 || !z.burning) continue; const k = clamp((z.T - 330) / 300, 0, 1), a = p.wall.along === 'x', s = p.wall.at > 0 ? 1 : -1; for (let j = 0; j < 4; j++) { const o = (j - 1.5) * .34, d = s * (.12 + (j % 2) * .22), f = (p.id * .37 + j * .29) % 1; add(a ? p.c + o : p.wall.at + d, p.k * F + .95 + (j % 2) * .5, a ? p.wall.at + d : p.c + o, 1.15 + k * .4, (1.2 + k * 2) * (j % 2 ? 1.15 : .85), f, 1); } }
+    this.m.count = i; this.m.instanceMatrix.needsUpdate = this.a.needsUpdate = true;
   }
 }
 // ---------- Smoke ----------
@@ -172,7 +206,7 @@ void main(){vec2 p=v;float x=(p.x-.5)*2.;float a=n(vec2(p.x*3.2+ph*17.,p.y*2.6-t
 class Smoke {
   constructor() {
     const N = 128, px = new Uint8Array(N * N * 4), rnd = new Uint8Array(N * N).map(() => Math.random() * 256); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4; px[i] = rnd[y * N + x]; px[i + 1] = rnd[(y + 17) % N * N + (x + 37) % N]; px[i + 3] = 255; } const tx = new T.DataTexture(px, N, N, T.RGBAFormat); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.minFilter = tx.magFilter = T.LinearFilter; tx.needsUpdate = true;
-    this.flat = new T.MeshBasicMaterial({ colorWrite: false }); this.sets = new Map();
+    this.flat = cutaway(new T.MeshBasicMaterial({ colorWrite: false })); this.sets = new Map();
     this.u = { rooms: U.rooms, noise: { value: tx }, deep: { value: null }, inv: { value: new T.Matrix4() }, eye: { value: V() }, box: { value: new T.Vector4() }, tm: U.tm, nt: U.nt, near: { value: 0 }, lp: { value: V() }, ld: { value: V() }, lk: { value: 0 } };
     const plane = new T.PlaneGeometry(2, 2), flat = 'void main(){gl_Position=vec4(position.xy,0.,1.);}'; this.pic = { t: { value: null }, box: { value: new T.Vector4() } }; this.sc = new T.Scene(); this.oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     // worked out at half size, then laid over the picture
@@ -239,9 +273,30 @@ class Truck {
 }
 
 // ---------- Hoses, water and tools ----------
-class Lines { // hoses drawn as short rods end to end
-  constructor(n = 460) { this.n = n; this.m = new T.InstancedMesh(new T.CapsuleGeometry(1, 1, 3, 8), toon(0xffffff), n); this.m.frustumCulled = false; this.m.castShadow = true; this.m.setColorAt(0, new T.Color(1, 1, 1)); }
-  update(s) { let i = 0; for (const h of s.hoses) { const r = h.kind === 'supply' ? .075 : .05, c = C1.setHex(h.kind === 'supply' ? 0xffb13d : h.kind === 'pipe' ? 0xf1e0b8 : 0x4a8fc7), l = [...h.n, h.tip]; for (let j = 1; j < l.length && i < this.n; j++) { const a = l[j - 1], b = l[j]; P1.set(b.x - a.x, b.y - a.y, b.z - a.z); const n = P1.length(); if (n < .01) continue; Q1.setFromUnitVectors(YU, P1.divideScalar(n)); M4.compose(P2.set((a.x + b.x) / 2, (a.y + b.y) / 2 + r * .4, (a.z + b.z) / 2), Q1, S1.set(r, n * .5, r)); this.m.setMatrixAt(i, M4); this.m.setColorAt(i, c); i++; } } this.m.count = i; this.m.instanceMatrix.needsUpdate = true; this.m.instanceColor.needsUpdate = true; }
+class Lines { // hoses drawn as short rods end to end, along a smooth curve through the chain
+  constructor(n = 900) { this.n = n; this.m = new T.InstancedMesh(new T.CapsuleGeometry(1, 1, 3, 7), toon(0xffffff), n); this.m.frustumCulled = false; this.m.castShadow = true; this.m.setColorAt(0, new T.Color(1, 1, 1)); }
+  update(s) {
+    let i = 0; const rod = (a, b, r, c) => { P1.set(b.x - a.x, b.y - a.y, b.z - a.z); const n = P1.length(); if (n < .01 || i >= this.n) return; Q1.setFromUnitVectors(YU, P1.divideScalar(n)); M4.compose(P2.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), Q1, S1.set(r, n * .5, r)); this.m.setMatrixAt(i, M4); this.m.setColorAt(i, c); i++; }, mix = (a, b, c, d, u) => .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
+    for (const h of s.hoses) {
+      const big = h.reel === 'supply', r = big ? .075 : h.on ? .05 : .04, c = C1.setHex(big ? 0xffb13d : [0xf1e0b8, 0x5fb0e8, 0x9fdc7a][h.id] || 0xf1e0b8), n = h.n; if (n.length) { const l = [...n, { x: h.p.x, y: h.p.y - h.r * .8, z: h.p.z }]; for (let j = 0; j < l.length - 1; j++) { const a = l[Math.max(0, j - 1)], b = l[j], d = l[j + 1], e = l[Math.min(l.length - 1, j + 2)], m = j === l.length - 2 ? 3 : 2; let was = b; for (let u = 1; u <= m; u++) { const k = u / m, q = { x: mix(a.x, b.x, d.x, e.x, k), y: mix(a.y, b.y, d.y, e.y, k), z: mix(a.z, b.z, d.z, e.z, k) }; rod(was, q, r, c); was = q; } } }
+      const d = h.by; if (d && h.wet && d.own.mode === 'on') { const a = h.p, e = d.own.nozzle, f = d.f; let was = a; for (let u = 1; u <= 7; u++) { const k = u / 7, w = Math.sin(k * 3.14), q = { x: a.x + (e.x - a.x) * k - f.fwd.x * w * .3, y: a.y + (e.y - a.y) * k - w * .16, z: a.z + (e.z - a.z) * k - f.fwd.z * w * .3 }; rod(was, q, r * .9, c); was = q; } } // from the spool round behind the back to the nozzle
+    } this.m.count = i; this.m.instanceMatrix.needsUpdate = true; this.m.instanceColor.needsUpdate = true;
+  }
+}
+// The spools. What is still wound on gets thinner as the hose runs out, and they turn as it goes.
+class Spools {
+  constructor() {
+    this.g = new T.Group(); this.l = [0, 1, 2, 3].map(i => { const g = new T.Group(), big = i === 3, R = big ? .36 : .29, w = big ? .3 : .2, t = new T.Group(), col = big ? 0xe08a1e : 0xd8332a, hue = big ? 0xffb13d : [0xf1e0b8, 0x5fb0e8, 0x9fdc7a][i];
+      for (const s of [-1, 1]) { t.add(mesh(rod(R, .025, R, 22), col, { at: [s * w / 2, 0, 0], rot: [0, 0, 1.57] })); for (let j = 0; j < 4; j++) t.add(mesh(rbox(.02, R * .5, .05, .008), 0xf4f6f4, { at: [s * (w / 2 + .02), Math.cos(j * 1.571) * R * .55, Math.sin(j * 1.571) * R * .55], rot: [j * 1.571, 0, 0], line: false })); } t.add(mesh(rod(.05, w + .1, .05, 10), 0x20242c, { rot: [0, 0, 1.57], line: false })); bake(t);
+      const c = new T.Group(), full = mesh(rod(1, w - .03, 1, 20), hue, { rot: [0, 0, 1.57], line: false }), grooves = [-.3, -.1, .1, .3].map(u => mesh(new T.TorusGeometry(1, .025, 5, 20), 0x6b5a3a, { at: [u * w, 0, 0], rot: [0, 1.57, 0], line: false })); c.add(full, ...grooves); t.add(c);
+      const f = new T.Group(); f.add(mesh(rbox(w + .12, .035, .05, .012), 0x20242c, { at: [0, R + .1, 0] })); for (const s of [-1, 1]) f.add(mesh(rbox(.025, R + .12, .05, .01), 0x20242c, { at: [s * (w / 2 + .05), (R + .1) / 2, 0], line: false })); bake(f); g.add(t, f); this.g.add(g); return { g, t, c, R, w }; });
+  }
+  update(s) { s.hoses.forEach((h, i) => { const o = this.l[h.reel === 'supply' ? 3 : i]; if (!o) return; o.g.position.copy(h.p); o.g.rotation.y = h.yaw; o.t.rotation.x = h.spin; const left = 1 - Math.min(1, h.len / h.max), r = .07 + (o.R - .1) * Math.sqrt(Math.max(.02, left)); o.c.scale.set(1, r, r); }); }
+}
+// Fallen boards, joists and ceiling
+class Bits {
+  constructor(n = 180) { this.n = n; this.m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), toon(0xffffff), n); this.m.frustumCulled = false; this.m.castShadow = true; this.m.setColorAt(0, new T.Color(1, 1, 1)); this.e = new T.Euler(); }
+  update(s, t) { const l = s.rubble.l; let i = 0; for (const c of l) { if (i >= this.n) break; Q1.setFromEuler(this.e.set(...c.a)); M4.compose(P1.set(c.x, c.y, c.z), Q1, S1.set(...c.s)); this.m.setMatrixAt(i, M4); const thin = c.s[1] < .045, k = clamp(c.hot * (.75 + .25 * Math.sin(t * 6 + c.c * 20)), 0, 1); C1.setHex(thin ? 0x8f887a : c.c < .5 ? 0x2a211c : 0x3b2c22).lerp(C2.setHex(0xff6a1a), k * .7); this.m.setColorAt(i, C1); i++; } this.m.count = i; this.m.instanceMatrix.needsUpdate = this.m.instanceColor.needsUpdate = true; }
 }
 class Drops {
   constructor(n = 430) { this.n = n; this.m = new T.InstancedMesh(new T.SphereGeometry(1, 7, 5), new T.MeshBasicMaterial({ color: 0xffffff }), n); this.m.frustumCulled = false; this.m.setColorAt(0, new T.Color(1, 1, 1)); }
@@ -258,9 +313,9 @@ class Kit {
   }
   update() {
     const d = this.d, o = d.own, on = o.mode !== 'dead', a = d.p.aR, b = d.p.aL, at = (m, dir, up = YU) => { m.position.set(a.x, a.y, a.z); P1.copy(dir).normalize(); P2.crossVectors(P1, up); if (P2.lengthSq() < .01) P2.set(1, 0, 0); P2.normalize(); S1.crossVectors(P2, P1); M4.makeBasis(P2, S1, P1.clone().negate()); m.quaternion.setFromRotationMatrix(M4); };
-    const free = o.mode === 'on' && !o.load, h = o.hose; this.axe.visible = free && !h && o.tool === 'axe'; this.ext.visible = free && !h && o.tool === 'ext'; this.gun.visible = free && !!h && h.kind !== 'supply'; if (this.axe.visible) at(this.axe, o.head || S1.copy(d.f.fwd).addScaledVector(YU, -.28).clone(), o.head ? P2.copy(d.f.fwd).multiplyScalar(-1).addScaledVector(YU, .4).clone() : YU); if (this.ext.visible) at(this.ext, o.puff ? o.aim : d.f.fwd); if (this.gun.visible) { at(this.gun, h.on ? o.aim : d.f.fwd); this.gun.position.copy(o.nozzle); }
+    const free = o.mode === 'on' && !o.load, h = o.hose; const bare = !h || h.kind === 'dry'; this.axe.visible = free && bare && o.tool === 'axe'; this.ext.visible = free && bare && o.tool === 'ext'; this.gun.visible = free && !!h && h.wet; if (this.axe.visible) at(this.axe, o.head || S1.copy(d.f.fwd).addScaledVector(YU, -.28).clone(), o.head ? P2.copy(d.f.fwd).multiplyScalar(-1).addScaledVector(YU, .4).clone() : YU); if (this.ext.visible) at(this.ext, o.puff ? o.aim : d.f.fwd); if (this.gun.visible) { at(this.gun, h.on ? o.aim : d.f.fwd); this.gun.position.copy(o.nozzle); }
     this.lamp.visible = on; this.lamp.position.set(d.p.hd.x, d.p.hd.y + .06, d.p.hd.z).addScaledVector(d.f.fwd, .33); if (d.own.mode === 'down') this.lamp.visible = Math.sin(performance.now() * .012) > 0; // a downed firefighter's lamp blinks
   }
 }
-globalThis.FireArt = { House, Map1, Flames, Smoke, Truck, Lines, Drops, Kit, street, U, wall };
+globalThis.FireArt = { House, Map1, Flames, Smoke, Truck, Lines, Spools, Bits, Drops, Kit, street, U, wall };
 })();

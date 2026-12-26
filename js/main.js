@@ -272,10 +272,14 @@ function badges() {
 const set = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
 function hud() {
   sim.people.forEach((d, i) => { const e = $('p' + i); if (!e) return; const c = d.state + (d.warm < .3 && d.state !== 'aboard' && d.state !== 'safe' ? ' low' : ''); if (e.className !== c) { e.className = c; e.setAttribute('aria-label', `${d.name}, ${{ water: 'in the water', hull: 'on the hull', carried: 'on the cable', boarding: 'coming in', aboard: 'on board', deck: 'on deck', raft: 'in the raft', held: 'with the swimmer', hung: 'on the cable', leaving: 'getting out', safe: 'safe', lost: 'lost', in: 'inside' }[d.state]}`); } e.style.setProperty('--w', d.warm.toFixed(3)); });
-  if (sim.fire) return stage.hud();
+  if (sim.fire) { stage.asks(); return stage.hud(); } seaAsks();
   const y = sim.camYaw - view[0].a, c = Math.cos(y), s = Math.sin(y), rel = v => [v.x * c - v.z * s, v.x * s + v.z * c], [dx, dy] = rel(sim.heli.v), [wx, wy] = rel(sim.wind), k = v => clamp(v * 6, -30, 30);
   $('ball').setAttribute('transform', `translate(${k(dx)} ${k(dy)})`); $('windA').setAttribute('transform', `rotate(${Math.atan2(wx, -wy) * 57.3})`); $('fuel').setAttribute('stroke-dasharray', `${(sim.fuel / sim.fuelMax).toFixed(3)} 1`);
   marks();
+}
+// Buttons on whatever a swimmer can use
+function seaAsks() {
+  Ask.begin(); if (!sim.over) Crew.bodies().forEach((id, k) => { const d = sim.swimmers[k]; if (!id || !d) return; const n = shown(k), c = cams[n].c, r = n === 5 ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : pane(n); if (r.w < 60 || r.h < 60) return; Ask.show(id, sim.asks(d), r, a => { tmp.set(a.x, a.y, a.z).project(c); return tmp.z > 1 ? null : [tmp.x * .5 + .5, .5 - tmp.y * .5]; }); Ask.hands(id, d.mode === 'free' && !d.g && d.wet > .3 && d.own.fade === null ? [['mode', 'Rest on float'], ['swap', 'Flare']] : [], r, performance.now() / 1000); }); Ask.end();
 }
 // The grip bar follows the swimmer.
 const gripTags = [...document.querySelectorAll('.gripTag')];
@@ -285,7 +289,7 @@ function marks() { stage?.tags.forEach(e => e.style.display = 'none'); stage?.cu
 }
 
 // ---------- Screens ----------
-function screen(m) { mode = m; document.body.dataset.mode = m; layout(); }
+function screen(m) { mode = m; Ask.clear(); document.body.dataset.mode = m; layout(); }
 function start(o = {}) { apart = ease = 0; wide = false; sound.start(); paused = false; $('pause').hidden = true; mate = new Mate(); mates = [0, 1, 2].map(() => new Mate()); const n = Crew.bodies(true).filter(Boolean).length; if (onFire()) { load(new Fire.FireSim(opt.weather, { crew: ['truck', ...Array(Math.max(1, n)).fill('firefighter')], ...o })); badges(); screen('play'); canvas.focus(); toast('Fire'); return; } load(new Sim(opt.weather, { hold: opt.hold, mission: opt.mission, craft: craft(), swimmers: Math.max(1, n), ...o })); view = fresh4(); turnTo = fresh4(); badges(); screen('play'); canvas.focus(); toast('Mayday. ' + RESCUES[opt.mission].name); }
 function title() { Crew.show(false); paused = false; $('pause').hidden = true; load(onFire() ? Object.assign(new Fire.FireSim(opt.weather, { front: true }), { demo: true }) : new Sim(opt.weather, { demo: true, hold: true, mission: opt.mission, craft: craft() })); screen('title'); }
 function pause(v) { paused = v; $('pauseP').textContent = ''; $('pause').hidden = !v; if (v) (Input.last === 'pad' ? Menu.focus($('resume')) : $('resume').focus()); }

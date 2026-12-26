@@ -12,7 +12,7 @@ const down = {}, was = {};
 const SONY = { 0: 1, 1: 2, 2: 0, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9 }, HAT = { 12: [-1, -.714, 1], 15: [-.714, -.429, -.143], 13: [-.143, .143, .429], 14: [.429, .714, 1] };
 function wrap(p) {
   const odd = p.mapping !== 'standard', sony = odd && /054c|sony|dualshock|dualsense|wireless controller/i.test(p.id), hat = odd && p.axes.length > 9 ? p.axes[9] : null, raw = n => p.buttons[n] ? Math.max(p.buttons[n].value || 0, +p.buttons[n].pressed) : 0;
-  return { id: 'pad' + p.index, axes: sony && p.axes.length > 5 ? [p.axes[0], p.axes[1], p.axes[2], p.axes[5]] : p.axes, b: n => n > 11 && hat !== null && Math.abs(hat) <= 1.01 ? +HAT[n].some(v => Math.abs(v - hat) < .08) : raw(sony && n in SONY ? SONY[n] : n), vib: p.vibrationActuator };
+  return { id: 'pad' + p.index, axes: sony && p.axes.length > 5 ? [p.axes[0], p.axes[1], p.axes[2], p.axes[5]] : p.axes, b: n => n > 11 && hat !== null && Math.abs(hat) <= 1.01 ? +HAT[n].some(v => Math.abs(v - hat) < .08) : raw(sony && n in SONY ? SONY[n] : n), vib: p.vibrationActuator, sony: /054c|sony|dualshock|dualsense|playstation|wireless controller/i.test(p.id) };
 }
 const Input = globalThis.Input = {
   pads: [], blocked: false, hits: [], touch: { touchP: { x: 0, y: 0, turn: 0, lift: 0, look: 0, winch: 0 }, touchS: { x: 0, y: 0, turn: 0, lift: 0, look: 0, act: 0, clip: 0, handL: 0, handR: 0 } },

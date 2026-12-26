@@ -1,16 +1,16 @@
 // The fire rescue: a crew on foot, the ladder truck, hoses, water, air and the people inside. Uses the same jointed bodies as the sea rescues.
 // No drawing in here. The building and how fire moves through it are in tower.js.
 (function () {
-const { Sim, DT, clamp, _ } = Rescue, { V, Q, G, UP, H, Doll, stick, solve, settle } = _, { Tower, F, FLOORS, X0, X1, Z0, Z1, TOP } = Fire;
+const { Sim, DT, clamp, _ } = Rescue, { V, Q, G, UP, H, Doll, stick, solve, settle } = _, { Tower, Reel, Rubble, F, FLOORS, PER, X0, X1, Z0, Z1, TOP } = Fire;
 const SUB = Math.round(DT / H), a1 = V(), a2 = V(), a3 = V(), a4 = V(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), box = (x0, x1, y0, y1, z0, z1, o) => ({ x0, x1, y0, y1, z0, z1, ...o });
 const LEVELS = {
-  squall: { name: 'Smoky', pace: .6, people: 4, seats: 1, pre: 45, tough: 1.35, patch: 1.1 },
-  storm: { name: 'Blaze', pace: .8, people: 6, seats: 2, pre: 45, tough: 1.15, patch: 2.1 },
-  monster: { name: 'Inferno', pace: 1, people: 8, seats: 3, pre: 40, tough: .95, patch: 3.1 }
+  squall: { name: 'Smoky', pace: .65, people: 4, seats: 1, pre: 45, tough: .85, patch: 1.1, stand: 230, weak: .2 },
+  storm: { name: 'Blaze', pace: .9, people: 6, seats: 2, pre: 45, tough: .52, patch: 2.1, stand: 150, weak: .35 },
+  monster: { name: 'Inferno', pace: 1.08, people: 8, seats: 3, pre: 40, tough: .54, patch: 2.9, stand: 115, weak: .45 }
 };
 const FOLK = [['Nan', 'nan'], ['Biscuit', 'dog'], ['Student', 'student'], ['Teacher', 'teacher'], ['Plumber', 'plumber'], ['Nurse', 'nurse'], ['Neighbour', 'neighbour'], ['Gardener', 'gardener'], ['Baker', 'baker']];
 const TRUCK = { x: 0, z: 13.5, y: 3.3, body: box(-4.6, 5.6, 0, 2.6, 12.2, 14.8, { truck: 1 }) }, AMB = box(-18, -12.6, 0, 2.5, 11.6, 13.8, { amb: 1 }), HYDRANT = V(14, 0, 11), INLET = V(6.1, 0, 13.2), RACK = V(-3.2, 0, 11.7), SEATAT = V(0, 0, 11.7), OUTLETS = [V(2.4, .9, 12.1), V(3.6, .9, 12.1)], PIPE = k => V(-8.35, k * F + 1, 1.15);
-const TANK = 1800, FLOW = { straight: 8, fog: 6.5, pipe: 6.5, cannon: 24, mains: 45 }, REEL = { truck: 60, pipe: 34, supply: 24 };
+const TANK = 1800, FLOW = { straight: 8, fog: 6.5, pipe: 6.5, cannon: 24, mains: 45 }, REELS = [V(-4.5, 0, 11.3), V(-5.4, 0, 11.3), V(-6.3, 0, 11.3)], SUPPLY = V(6.7, 0, 13.2);
 
 // The platform at the end of the ladder. Something you can stand on, so it answers the same questions as a deck.
 class Lift {
@@ -32,24 +32,10 @@ class Lift {
   out(p, r, n, body, near) { for (const b of near || this.boxes) { if (p.x <= b.x0 - r || p.x >= b.x1 + r || p.y <= b.y0 - r || p.y >= b.y1 + r || p.z <= b.z0 - r || p.z >= b.z1 + r) continue; const s = [b.y1 + r - p.y, p.x - b.x0 + r, b.x1 + r - p.x, p.z - b.z0 + r, b.z1 + r - p.z, p.y - b.y0 + r], m = Math.min(...s), i = s.indexOf(m); n.set(i === 1 ? -1 : i === 2 ? 1 : 0, i === 0 ? 1 : i === 5 ? -1 : 0, i === 3 ? -1 : i === 4 ? 1 : 0); return m; } return 0; }
 }
 
-// A charged hose. It lies where it was dragged, pulls tight round corners, and only reaches as far as it is long.
-class Hose {
-  constructor(sim, src, kind, at) { Object.assign(this, { sim, src, kind, max: REEL[kind], on: false, fog: false, by: null, len: 0, i: 0, drop: 0 }); this.n = [{ x: at.x, y: at.y, z: at.z }]; this.tip = V().copy(at); }
-  step() {
-    const T = this.sim.tower, n = this.n, d = this.by, tip = this.tip; if (d) { const f = d.f; if (this.kind === 'supply') tip.copy(f.hip).addScaledVector(f.right, .3); else tip.copy(d.own.nozzle); }
-    else if (!this.fixed) { const y = T.floor(tip.x, tip.y, tip.z); this.drop -= G * DT; tip.y = Math.max(y + .08, tip.y + this.drop * DT); if (tip.y <= y + .09) this.drop = 0; }
-    if (d) { let l = n[n.length - 1]; const foot = { x: d.f.hip.x, y: d.f.hip.y - .5, z: d.f.hip.z }; if (Math.hypot(foot.x - l.x, foot.z - l.z) > .75 || Math.abs(foot.y - l.y) > 1.2) n.push(foot); for (let j = Math.max(1, n.length - 40); j < n.length - 3; j++) if (Math.hypot(n[j].x - foot.x, n[j].z - foot.z) < .8 && Math.abs(n[j].y - foot.y) < .7) { n.length = j + 1; break; } }
-    let L = 0; for (let i = 1; i < n.length; i++) { const q = n[i], a = n[i - 1]; L += Math.hypot(q.x - a.x, q.y - a.y, q.z - a.z); const y = T.floor(q.x, q.y + .1, q.z) + .05; q.y = q.y > y + .02 ? Math.max(y, q.y - 3.2 * DT) : Math.max(q.y, y); }
-    for (let c = 0; c < 14 && n.length > 3; c++) { const i = this.i = 1 + (this.i % (n.length - 2)), a = n[i - 1], q = n[i], b = n[i + 1]; if (Math.abs(a.y - b.y) > .5) continue; const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, w = Math.hypot(a.x - b.x, a.z - b.z); if (T.blocked(x, q.y + .15, z)) continue; if (w < .7 && i < n.length - 2) { n.splice(i, 1); continue; } q.x += (x - q.x) * .07; q.z += (z - q.z) * .07; }
-    const e = n[n.length - 1]; L += Math.hypot(tip.x - e.x, tip.y - e.y, tip.z - e.z); this.len = L;
-    if (d && L > this.max) { const p = n[Math.max(0, n.length - 2)], x = p.x - d.f.c.x, z = p.z - d.f.c.z, l = Math.hypot(x, z) || 1, k = Math.min(30, (L - this.max) * 60); for (const q of d.core) { q.ax += x / l * k; q.az += z / l * k; } this.taut = true; } else this.taut = false; // at the end of its length it holds you back
-  }
-}
-
 class FireSim {
   constructor(level = 'storm', o = {}) {
-    const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Math.random; Object.assign(this, { fire: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], hoses: [], drops: [], tank: 1, mains: false, supply: null, cannon: false, aimC: V(), pens: {} });
-    const T = this.tower = new Tower(L, rnd); T.yard = [TRUCK.body, AMB, box(HYDRANT.x - .2, HYDRANT.x + .2, 0, .9, HYDRANT.z - .2, HYDRANT.z + .2, { hydrant: 1 })]; this.lift = new Lift(); this.decks = [T, this.lift]; this.alight(o);
+    const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Math.random; Object.assign(this, { fire: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], drops: [], tank: 1, mains: false, cannon: false, aimC: V(), pens: {} });
+    const T = this.tower = new Tower(L, rnd); T.yard = [TRUCK.body, AMB, box(HYDRANT.x - .2, HYDRANT.x + .2, 0, .9, HYDRANT.z - .2, HYDRANT.z + .2, { hydrant: 1 })]; this.lift = new Lift(); this.rubble = new Rubble(this); this.hoses = REELS.map((p, i) => new Reel(this, i, 'hose', p)); this.supply = new Reel(this, 9, 'supply', SUPPLY); this.supply.couple('inlet', V(5.7, .8, 13.2)); this.hoses.push(this.supply); this.decks = [T, this.lift]; this.alight(o);
     this.crew = []; (o.crew || ['truck', 'firefighter']).forEach(r => this.recruit(r));
     this.dolls = [...this.crew, ...this.people]; for (const d of this.dolls) d.std = d.tall; this.swimmers = this.crew; this.remember();
   }
@@ -63,7 +49,7 @@ class FireSim {
     for (const z of seats) { const p = z.ports.find(p => p.kind === 'door'); for (const c of T.cellsOf(T.zones[z.k * 11 + 2])) if (Math.abs(T.centre(c)[0] - p.x) < L.patch) T.b[c] = Math.max(T.b[c], .45); }
     const lo = Math.min(...seats.map(s => s.k)), free = rooms.filter(z => z.n !== 1 && !seats.includes(z) && z.k >= lo && !z.burning), folk = FOLK.slice(), near = free.filter(z => seats.some(s => s.k === z.k)); // some are cut off on the same floor, the rest are above it
     for (let i = 0; i < L.people && free.length; i++) { const c = near.filter(z => free.includes(z)), z = (i % 2 === 0 && c.length ? c[r() * c.length | 0] : free[r() * free.length | 0]); free.splice(free.indexOf(z), 1); const [name, look] = folk.splice(i ? r() * folk.length | 0 : 0, 1)[0], ok = T.waycells(), cells = T.cellsOf(z).filter(q => ok[q]), sill = cells.filter(q => Math.abs(T.centre(q)[2]) > 5 && Math.abs(T.centre(q)[0] - z.x) < 1.6), c0 = (r() < .55 && sill.length ? sill : cells), [x, y, zz] = T.centre(c0[r() * c0.length | 0]);
-      const d = new Doll({ name, look, i, scale: i % 3 === 2 && look !== 'dog' ? .92 : 1, vest: 0 }); d.state = 'in'; d.dry = 1; d.warm = d.life = 1; d.zone = z; d.faint = r() < .3; if (d.faint) d.life = .52; d.place(V(x, y + d.tall, zz), V(0, 0, z.z < 0 ? -1 : 1)); d.home = V(x, y, zz); this.people.push(d); }
+      const d = new Doll({ name, look, i, scale: i % 3 === 2 && look !== 'dog' ? .92 : 1, vest: 0 }); d.state = 'in'; d.dry = 1; d.warm = d.life = 1; d.zone = z; d.faint = r() < L.weak; if (d.faint) d.life = .52; d.place(V(x, y + d.tall, zz), V(0, 0, z.z < 0 ? -1 : 1)); d.home = V(x, y, zz); this.people.push(d); }
     for (const z of T.zones) if (this.people.some(d => d.zone === z)) for (const p of z.ports) if (p.kind === 'door' && r() < .75) p.open = 0; T.remap(); if (o.safe) for (const d of this.people) if (o.safe.includes(d.name)) this.free(d, true);
   }
   emit(type, p, s = 1, o) { this.events.push({ type, x: p.x, y: p.y, z: p.z, s, ...o }); }
@@ -76,42 +62,53 @@ class FireSim {
   // ---------- Buttons ----------
   // Everything a person could do from where they stand, nearest first and favouring what they face
   options(d) {
-    const T = this.tower, o = d.own, p = d.f.hip, l = [], look = a1.set(-Math.sin(o.yaw), 0, -Math.cos(o.yaw)).clone(), add = (kind, q, r, go, bias = 0) => { const x = q.x - p.x, z = q.z - p.z, n = Math.hypot(x, z), y = Math.abs((q.y ?? 0) - (p.y - d.std)); if (n > r || y > 2.1) return; l.push({ kind, n: n + bias - (n > .3 ? (x * look.x + z * look.z) / n * .55 : 0), go }); }, L = this.lift, inLift = d.g === L, foot = p.y - d.tall;
+    const T = this.tower, o = d.own, p = d.f.hip, l = [], look = a1.set(-Math.sin(o.yaw), 0, -Math.cos(o.yaw)).clone(), add = (kind, q, r, go, bias = 0, label, at) => { const x = q.x - p.x, z = q.z - p.z, n = Math.hypot(x, z), y = Math.abs((q.y ?? 0) - (p.y - d.std)); if (n > r || y > 2.1) return; l.push({ kind, n: n + bias - (n > .3 ? (x * look.x + z * look.z) / n * .55 : 0), go, label: label || kind, at: at || { x: q.x, y: foot + 1.15, z: q.z }, ref: q }); }, L = this.lift, inLift = d.g === L, foot = p.y - d.tall;
     if (inLift) { // out of the platform: through a window, or down to the ground
-      for (const q of T.ports) if (q.kind === 'window' && q.open && Math.hypot(q.x - L.pos.x, q.z - L.pos.z) < 2.9 && Math.abs(q.k * F + .9 - L.pos.y - .3) < 1.5) { const s = this.inward(q); add('window', { x: q.x, y: foot, z: q.z }, 3.6, () => this.vault(d, () => a3.set(q.x + s.x * .85, q.k * F + d.std, q.z + s.z * .85), 1.1, q.k * F + 1.75), -1); }
-      if (L.pos.y < 2.2) add('down', { x: p.x, y: foot, z: p.z }, 2, () => { const w = this.clear(L.pos, 1.7); this.vault(d, () => a3.set(w.x, d.std, w.z), .9, L.pos.y + 1.9); }); return l.sort((a, b) => a.n - b.n);
+      for (const q of T.ports) if (q.kind === 'window' && q.open && Math.hypot(q.x - L.pos.x, q.z - L.pos.z) < 2.9 && Math.abs(q.k * F + .9 - L.pos.y - .3) < 1.5) { const s = this.inward(q); add('window', { x: q.x, y: foot, z: q.z }, 3.6, () => this.vault(d, () => a3.set(q.x + s.x * .85, q.k * F + d.std, q.z + s.z * .85), 1.1, q.k * F + 1.75), -1, 'Climb in'); }
+      if (L.pos.y < 2.2) add('down', { x: p.x, y: foot, z: p.z }, 2, () => { const w = this.clear(L.pos, 1.7); this.vault(d, () => a3.set(w.x, d.std, w.z), .9, L.pos.y + 1.9); }, 0, 'Step off'); return l.sort((a, b) => a.n - b.n);
     }
-    const lx = L.pos.x - p.x, lz = L.pos.z - p.z; if (Math.hypot(lx, lz) < 2.3 && Math.abs(L.pos.y - foot) < 1.4 && !this.inHouse(d)) add('platform', { x: L.pos.x, y: foot, z: L.pos.z }, 2.3, () => this.vault(d, () => L.world(0, d.std, 0, a3), .9, L.pos.y + 1.9));
+    const lx = L.pos.x - p.x, lz = L.pos.z - p.z; if (Math.hypot(lx, lz) < 2.3 && Math.abs(L.pos.y - foot) < 1.4 && !this.inHouse(d)) add('platform', { x: L.pos.x, y: foot, z: L.pos.z }, 2.3, () => this.vault(d, () => L.world(0, d.std, 0, a3), .9, L.pos.y + 1.9), 0, 'Ride ladder');
     for (const q of T.ports) { if (q.k !== T.storey(p.y - .5) || flat(q, p) > 2.4) continue;
-      if (q.kind === 'door' && !q.burnt && !q.front) add('door', { x: q.x, y: foot, z: q.z }, 1.75, () => this.door(q, d), T.shut(q) ? 0 : .35);
-      if (q.kind === 'window' && q.open) { const s = this.inward(q), inside = this.inHouse(d), out = V(q.x - s.x * 1.9, 0, q.z - s.z * 1.9); const lift = flat(L.pos, out) < 2.4 && Math.abs(L.pos.y - q.k * F - .6) < 1.5; if (inside && lift) add('window', { x: q.x, y: foot, z: q.z }, 1.7, () => this.vault(d, () => L.world(0, d.std, 0, a3), 1.1, q.k * F + 1.8), -.5); else if (q.k === 0) add('window', { x: q.x, y: foot, z: q.z }, 1.6, () => this.vault(d, () => a3.set(q.x + s.x * (inside ? -.9 : .9), d.std, q.z + s.z * (inside ? -.9 : .9)), 1, 1.75)); } }
-    for (const h of this.hoses) if (!h.by && !h.fixed && !o.load) add(h.kind, { x: h.tip.x, y: h.tip.y - .1, z: h.tip.z }, 1.5, () => this.takeHose(d, h), -.2);
-    if (o.hose && o.hose.kind === 'supply') { if (flat(HYDRANT, p) < 1.7) add('hydrant', HYDRANT, 1.7, () => { const h = o.hose; o.hose = null; h.by = null; h.fixed = true; h.tip.set(HYDRANT.x, .6, HYDRANT.z - .1); this.mains = true; this.emit('couple', HYDRANT); }, -1); return l.sort((a, b) => a.n - b.n); }
+      if (q.kind === 'door' && !q.burnt && !q.front) add('door', { x: q.x, y: foot, z: q.z }, 1.75, () => this.door(q, d), T.shut(q) ? 0 : .35, q.tried && q.locked ? 'Locked' : T.shut(q) ? 'Open' : 'Shut');
+      if (q.kind === 'window' && q.open) { const s = this.inward(q), inside = this.inHouse(d), out = V(q.x - s.x * 1.9, 0, q.z - s.z * 1.9); const lift = flat(L.pos, out) < 2.4 && Math.abs(L.pos.y - q.k * F - .6) < 1.5; if (inside && lift) add('window', { x: q.x, y: foot, z: q.z }, 1.7, () => this.vault(d, () => L.world(0, d.std, 0, a3), 1.1, q.k * F + 1.8), -.5, 'Onto ladder'); else if (q.k === 0) add('window', { x: q.x, y: foot, z: q.z }, 1.6, () => this.vault(d, () => a3.set(q.x + s.x * (inside ? -.9 : .9), d.std, q.z + s.z * (inside ? -.9 : .9)), 1, 1.75), 0, inside ? 'Climb out' : 'Climb in'); } }
+    for (const h of this.hoses) if (!h.by && !h.fixed && !o.load && !o.hose) add(h.kind, { x: h.p.x, y: h.p.y - h.r, z: h.p.z }, 1.5, () => this.takeHose(d, h), -.2, h.kind === 'supply' ? 'Take supply hose' : h.wet ? 'Take hose' : 'Take reel', { x: h.p.x, y: h.p.y + .55, z: h.p.z });
+    if (o.hose && o.hose.kind === 'supply') { if (flat(HYDRANT, p) < 1.7) add('hydrant', HYDRANT, 1.7, () => { const h = o.hose; o.hose = null; h.by = null; h.fixed = true; h.p.set(HYDRANT.x - .55, h.r, HYDRANT.z - .35); this.mains = true; this.emit('couple', HYDRANT); }, -1, 'Connect'); return l.sort((a, b) => a.n - b.n); }
     if (!o.load) {
-      if (!this.supply) add('supply', INLET, 1.6, () => { this.letGo(d); const h = this.supply = new Hose(this, 'supply', 'supply', V(5.7, .8, 13.2)); this.hoses.push(h); this.takeHose(d, h); });
-      if (!this.seat) add('seat', SEATAT, 1.4, () => this.sit(d));
-      OUTLETS.forEach((q, i) => { const h = this.hoses.find(h => h.src === 'out' + i); if (!h) add('hose', q, 1.3, () => { const h = new Hose(this, 'out' + i, 'truck', q); this.hoses.push(h); this.takeHose(d, h); }); else if (h === o.hose && h.len < 6) add('stow', q, 1.3, () => this.stow(d)); });
-      const k = T.storey(p.y - .5), q = PIPE(k), h = this.hoses.find(h => h.src === 'pipe' + k); if (this.inHouse(d)) { if (!h) add('hose', { x: q.x, y: k * F, z: q.z }, 1.3, () => { this.stow(d); const h = new Hose(this, 'pipe' + k, 'pipe', q); this.hoses.push(h); this.takeHose(d, h); }); else if (h === o.hose && h.len < 5) add('stow', { x: q.x, y: k * F, z: q.z }, 1.1, () => this.stow(d)); }
+      if (!this.seat) add('seat', SEATAT, 1.4, () => this.sit(d), 0, 'Get on');
+      const k = T.storey(p.y - .5), pq = PIPE(k), at = [...(this.inHouse(d) ? [['pipe' + k, pq, { x: pq.x, y: k * F, z: pq.z }]] : []), ...OUTLETS.map((q, i) => ['out' + i, q, q])]; // where a reel can be coupled up, or let go again
+      for (const [src, q, w] of at) { const h = this.hoses.find(h => h.src === src), up = { x: q.x, y: q.y + .45, z: q.z }; if (h) add('uncouple', w, 1.3, () => { h.uncouple(); this.emit('couple', q); }, h === o.hose ? .1 : .5, 'Disconnect', up); else if (o.hose && o.hose.kind === 'dry' && o.hose.full) add('couple', w, 1.4, () => { o.hose.couple(src, q); this.emit('couple', q); }, -1, 'Connect', up); }
     }
-    add('rack', RACK, 1.5, () => { o.busy = 1.8; o.fresh = true; this.emit('bottle', RACK); }, o.air > .97 && o.powder > .97 ? 2 : 0); return l.sort((a, b) => a.n - b.n);
+    add('rack', RACK, 1.5, () => { o.busy = 1.8; o.fresh = true; this.emit('bottle', RACK); }, o.air > .97 && o.powder > .97 ? 2 : 0, 'Fresh air'); return l.sort((a, b) => a.n - b.n);
   }
+  // Someone close enough to pick up
+  near1(d) { let b = null, bd = 1.75; for (const m of this.dolls) { if (m === d || !(m.state === 'in' || m.state === 'out' || (m.own && m.own.mode === 'down')) || m.by) continue; const n = m.f.c.distanceTo(d.f.c); if (n < bd) { bd = n; b = m; } } return b; }
+  // Something the axe would go through, straight ahead
+  hackable(d) { const T = this.tower, c = d.f.c, k = T.storey(d.f.hip.y - .5), o = d.own; for (let r = .35; r < 1.6; r += .15) { const x = c.x - Math.sin(o.yaw) * r, z = c.z - Math.cos(o.yaw) * r, b = T.blocked(x, k * F + 1.3, z); if (b) return b.port && (b.port.kind === 'window' || b.port.locked && b.port.tried) ? { x: b.port.x, y: k * F + 1.3, z: b.port.z } : null; } return null; }
+  // What each button does right here, for the badges on screen: { key, label, at }. Whatever else is in reach comes back as plain dots.
+  asks(d) {
+    const o = d.own, l = [], dots = []; if (this.over || d.down > 0 || o.busy) return { l, dots }; if (o.mode === 'seat') return { l, dots }; if (o.mode !== 'on') return { l, dots }; const q = this.options(d); q.forEach((e, i) => { if (e.kind === 'rack' && o.air > .97 && o.powder > .97) return; if (!i) { if (e.label !== 'Locked') l.push({ key: 'act', label: e.label, at: e.at }); } else dots.push(e.at); });
+    if (!o.load) { const m = this.near1(d); if (m) l.push({ key: 'lift', label: 'Carry', at: { x: m.f.c.x, y: m.f.c.y + .45, z: m.f.c.z } }); if (o.tool === 'axe' && !(o.hose && o.hose.kind !== 'dry')) { const b = this.hackable(d); if (b) l.push({ key: 'use', label: 'Break', at: b }); } } else if (!this.inHouse(d) && d.f.hip.z > Z1 + 1.2) l.push({ key: 'lift', label: 'Put down', at: { x: d.f.c.x, y: d.f.c.y + .9, z: d.f.c.z } });
+    const T = this.tower, p = d.f.hip, k = T.storey(p.y - .5), inn = this.inHouse(d), far = (a, r) => { const n = Math.hypot(a.x - p.x, a.z - p.z); if (n > 1.5 && n < r && Math.abs(a.y - p.y) < 1.9 && !q.some(e => e.at.x === a.x && e.at.z === a.z)) dots.push(a); }; if (!o.load) { for (const h of this.hoses) if (!h.by && !h.fixed && !o.hose) far({ x: h.p.x, y: h.p.y + .5, z: h.p.z }, 7); if (o.hose && o.hose.kind === 'dry') { if (inn) far({ x: PIPE(k).x, y: PIPE(k).y + .45, z: PIPE(k).z }, 7); } if (o.hose && o.hose.kind === 'supply') far({ x: HYDRANT.x, y: 1.3, z: HYDRANT.z }, 14); } if (!inn && o.air < .6) far({ x: RACK.x, y: 1.3, z: RACK.z }, 12); return { l, dots };
+  }
+  // What the hands can do with whatever they hold
+  hands(d) { const o = d.own, h = o.hose; if (o.mode === 'seat') return [['spray', 'Water'], ['out', 'Extend'], ['in', 'Retract'], ['act', 'Get off']]; if (o.load) return [['lift', 'Put down']]; if (h && h.kind === 'supply') return [['swap', 'Put down']]; if (h && h.wet) return [['use', 'Spray'], ['mode', h.fog ? 'Jet' : 'Fog'], ['swap', 'Put down']]; const t = o.tool === 'axe' ? [['use', 'Swing']] : [['use', 'Spray']]; return h ? [...t, ['swap', 'Put down reel']] : [...t, ['swap', o.tool === 'axe' ? 'Extinguisher' : 'Axe']]; }
   inward(q) { return q.wall.along === 'x' ? { x: 0, z: q.wall.at > 0 ? -1 : 1 } : { x: q.wall.at > 0 ? -1 : 1, z: 0 }; }
   clear(p, r) { let b = null, bd = 99; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r; if (this.tower.inside(x, .5, z) || this.tower.yard.some(q => x > q.x0 - .4 && x < q.x1 + .4 && z > q.z0 - .4 && z < q.z1 + .4) || z < Z1 + .5 && Math.abs(x) < 12.6 && z > Z0 - .5) continue; const n = Math.abs(x) * .1 + Math.abs(z - 9.5); if (n < bd) { bd = n; b = { x, z }; } } return b || { x: p.x, z: p.z }; }
   door(q, d) {
-    const T = this.tower; if (T.shut(q)) { if (q.locked) { this.emit('locked', { x: q.x, y: q.k * F + 1, z: q.z }); d.own.push = .4; return; } T.breath(q); T.set(q, 1); this.emit('door', { x: q.x, y: q.k * F + 1, z: q.z }); }
+    const T = this.tower; if (T.shut(q)) { if (q.locked) { q.tried = true; this.emit('locked', { x: q.x, y: q.k * F + 1, z: q.z }); d.own.push = .4; return; } T.breath(q); T.set(q, 1); this.emit('door', { x: q.x, y: q.k * F + 1, z: q.z }); }
     else { for (const m of this.dolls) if (m.state !== 'safe' && Math.abs(m.f.c.y - q.k * F - 1) < 1.6 && Math.abs((q.wall.along === 'x' ? m.f.c.x : m.f.c.z) - q.c) < q.w / 2 + .1 && Math.abs((q.wall.along === 'x' ? m.f.c.z : m.f.c.x) - q.wall.at) < .4) return; T.set(q, 0); this.emit('shut', { x: q.x, y: q.k * F + 1, z: q.z }); }
   }
   // Over a sill, into the platform or onto the seat: the body follows an arc, with whoever is on the shoulders
-  vault(d, to, dur, top, done) { const o = d.own; if (o.hose) this.letGo(d); o.vault = { t: 0, dur, from: d.f.hip.clone(), to, top, done }; o.mode = 'vault'; d.down = 0; this.emit('climb', d.f.c, .6); }
+  vault(d, to, dur, top, done) { const o = d.own; o.vault = { t: 0, dur, from: d.f.hip.clone(), to, top, done }; o.mode = 'vault'; d.down = 0; this.emit('climb', d.f.c, .6); }
   sit(d, now) { const o = d.own; this.seat = d; this.letGo(d); const at = () => this.seatAt(a3), fix = () => { o.mode = 'seat'; for (const k of ['hL', 'hR']) { d.p[k].w = 0; } }; if (now) { d.place(at(), V(0, 0, -1)); fix(); } else this.vault(d, at, 1.1, 3.6, fix); }
   seatAt(o) { const y = this.lift.yaw; return o.set(TRUCK.x - Math.cos(y) * .95 - Math.sin(y) * .1, TRUCK.y + .45, TRUCK.z - Math.sin(y) * .95 + Math.cos(y) * .1); }
   leave(d) { this.seat = null; for (const k of ['hL', 'hR']) d.p[k].w = 1 / d.p[k].m; this.vault(d, () => a3.set(SEATAT.x, d.std, SEATAT.z - .2), 1.1, 3.9); }
-  takeHose(d, h) { const o = d.own; if (o.hose) this.letGo(d); o.hose = h; h.by = d; h.on = false; o.back = o.tool; this.emit('take', d.f.c); }
-  letGo(d) { const o = d.own, h = o.hose; if (h) { h.by = null; h.on = false; h.drop = 0; h.tip.copy(h.kind === 'supply' ? d.f.hip : o.nozzle); if (this.tower.blocked(h.tip.x, h.tip.y, h.tip.z)) h.tip.copy(d.f.c); o.hose = null; if (h.kind === 'supply' && h.len < 3) { this.hoses.splice(this.hoses.indexOf(h), 1); this.supply = null; } } }
-  stow(d) { const h = d.own.hose; if (!h) return; d.own.hose = null; if (h.len < 6 && h.kind !== 'supply') this.hoses.splice(this.hoses.indexOf(h), 1); else { h.by = null; h.on = false; } }
+  takeHose(d, h) { const o = d.own; if (o.hose) this.letGo(d); o.hose = h; h.by = d; h.on = false; h.still = 0; this.emit('take', d.f.c); }
+  // Set the reel down beside you. If it is coupled up it stays that way, and anyone can pick it up again.
+  letGo(d) { const o = d.own, h = o.hose; if (!h) return; h.by = null; h.on = false; h.drop = 0; h.still = 0; h.loop = undefined; if (this.tower.blocked(h.p.x, h.p.y, h.p.z)) h.p.set(d.f.hip.x, d.f.hip.y, d.f.hip.z); o.hose = null; }
   // Up onto the shoulders, behind the neck
   lift1(d) {
-    const o = d.own; if (o.load) return this.putDown(d); let b = null, bd = 1.75; for (const m of this.dolls) { if (m === d || !(m.state === 'in' || m.state === 'out' || (m.own && m.own.mode === 'down'))) continue; const n = m.f.c.distanceTo(d.f.c); if (n < bd) { bd = n; b = m; } } if (!b) return;
+    const o = d.own; if (o.load) return this.putDown(d); const b = this.near1(d); if (!b) return;
     this.letGo(d); o.load = b; b.by = d; if (b.own) { b.own.was = 1; this.letGo(b); } else b.state = 'carried'; const S = d.S, B = b.S, C = { sL: [-.21 * S, .48 * S, 0], sR: [.21 * S, .48 * S, 0], hL: [-.12 * S, 0, 0], hR: [.12 * S, 0, 0], nk: [0, .56 * S, 0] }, D = b.D, at = (x, y, z) => [-.31 + y * B, .5 * S + .16 - z * B, -.09 - x * B], P = { sL: at(-D.sh[0], D.sh[1], 0), sR: at(D.sh[0], D.sh[1], 0), hL: at(-D.hp[0], 0, 0), hR: at(D.hp[0], 0, 0) };
     o.links = []; for (const k in P) for (const c in C) { const s = stick(b.p[k], d.p[c], b.f.c.distanceTo(d.f.c), 0, 2e-6), q = b.p[k], r = d.p[c]; s.l = Math.hypot(q.x - r.x, q.y - r.y, q.z - r.z); s.goal = Math.hypot(P[k][0] - C[c][0], P[k][1] - C[c][1], P[k][2] - C[c][2]); o.links.push(s); } o.busy = .75; this.emit('lift', d.f.c);
   }
@@ -126,11 +123,13 @@ class FireSim {
     if (seat && si.yaw !== undefined) { this.lift.aim.yaw = si.yaw; this.lift.aim.pitch = si.pitch || 0; } this.cannon = !!(seat && seat.own.mode === 'seat' && si.use) && this.tank > 0; if (this.cannon) { this.tank = Math.max(0, this.tank - FLOW.cannon / TANK * dt); const l = this.lift, y = l.aim.yaw, p = l.aim.pitch; this.spray(l.world(0, .55, -1.05, a1), a2.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)), 27, .018, FLOW.cannon, 'straight', l.v, 40); l.sagV += .12 * dt * Math.sin(this.t * 30); }
     if (this.mains) this.tank = Math.min(1, this.tank + FLOW.mains / TANK * dt);
     T.step(dt); T.blasts(); for (const e of T.events) this.heard(e); T.events.length = 0;
-    for (const d of this.dolls) { for (const q of d.all) { q.ax = q.az = 0; q.ay = -G; q.ax -= q.vx * .05; q.az -= q.vz * .05; } d.frame(); d.g = null; if (d.p.hL.w && d.state !== 'lost' && !(d.own && d.own.mode === 'vault')) { const vy = d.f.v.y; this.footing(d); if (d.g) { if (d.fast < -10.5 && d.own && d.own.mode === 'on') this.collapse(d); d.fast = 0; } else d.fast = Math.min(d.fast || 0, vy); } }
-    this.crew.forEach((d, i) => this.act(d, this.over ? {} : ins[i] || {})); for (const d of this.people) this.folk(d); for (const h of this.hoses) h.step(); this.flow(); this.solveAll(); for (const d of this.dolls) d.frame(); if (!this.over) this.rules();
+    for (const d of this.dolls) { for (const q of d.all) { q.ax = q.az = 0; q.ay = -G; q.ax -= q.vx * .05; q.az -= q.vz * .05; } d.frame(); d.g = null; if (d.p.hL.w && d.state !== 'lost' && !(d.own && d.own.mode === 'vault')) { const vy = d.f.v.y; this.footing(d); if (d.g) { if (d.fast < -10.5 && d.own && d.own.mode === 'on') this.collapse(d); else if (d.fast < -6) this.fell(d); d.fast = 0; if (d.g === T && d.state !== 'safe' && T.tread(d.f.hip.x, d.f.hip.y - d.tall, d.f.hip.z, dt, d.own && d.own.load ? 1.8 : 1) && (d.creak = (d.creak || 0) - dt) <= 0) { d.creak = .55; this.emit('creak', d.f.c, 1); } } else d.fast = Math.min(d.fast || 0, vy); } }
+    this.crew.forEach((d, i) => this.act(d, this.over ? {} : ins[i] || {})); for (const d of this.people) this.folk(d); for (const h of this.hoses) h.step(); this.rubble.step(); this.flow(); this.solveAll(); for (const d of this.dolls) d.frame(); if (!this.over) this.rules();
   }
+  // Straight through the floor: winded, not finished
+  fell(d) { if (d.own) { if (d.own.mode !== 'on') return; this.knock(d, null, 1.7); d.own.heat = Math.min(.95, d.own.heat + .12); } else { d.life -= .12; const z = this.tower.zoneAt(d.f.c.x, d.f.c.y, d.f.c.z); if (z) d.zone = z; } this.emit('fell', d.f.c, 1); }
   heard(e) {
-    this.events.push(e); if (e.type !== 'backdraft' && e.type !== 'flashover') return; const z = e.zone, p = e.port; for (const d of this.dolls) { if (d.state === 'safe' || d.state === 'lost') continue; const c = d.f.c, inZ = this.tower.zoneAt(c.x, c.y, c.z) === z, by = p && Math.hypot(c.x - p.x, c.z - p.z) < 3.6 && Math.abs(c.y - p.k * F - 1) < 2; if (!inZ && !by) continue; if (e.type === 'backdraft') { const x = c.x - z.x, zz = c.z - z.z, l = Math.hypot(x, zz) || 1; this.knock(d, { x: x / l * 5, y: 2, z: zz / l * 5 }, 1.2); } if (d.own) d.own.heat = Math.min(1, d.own.heat + (e.type === 'backdraft' ? .35 : .2)); else d.life -= .15; }
+    this.events.push(e); if (e.type === 'plaster') this.rubble.plaster(e); if (e.type === 'cave') this.rubble.cave(e); if (e.type !== 'backdraft' && e.type !== 'flashover') return; const z = e.zone, p = e.port; for (const d of this.dolls) { if (d.state === 'safe' || d.state === 'lost') continue; const c = d.f.c, inZ = this.tower.zoneAt(c.x, c.y, c.z) === z, by = p && Math.hypot(c.x - p.x, c.z - p.z) < 3.6 && Math.abs(c.y - p.k * F - 1) < 2; if (!inZ && !by) continue; if (e.type === 'backdraft') { const x = c.x - z.x, zz = c.z - z.z, l = Math.hypot(x, zz) || 1; this.knock(d, { x: x / l * 5, y: 2, z: zz / l * 5 }, 1.2); } if (d.own) d.own.heat = Math.min(1, d.own.heat + (e.type === 'backdraft' ? .35 : .2)); else d.life -= .15; }
   }
   // One firefighter: what the buttons do, then the muscles
   act(d, inp) {
@@ -143,14 +142,14 @@ class FireSim {
     // buttons
     if (inp.act && !o.busy) { const l = this.options(d); if (l.length) l[0].go(); if (o.mode === 'vault') return; } if (inp.lift && !o.busy) this.lift1(d); if (inp.swap) { if (o.hose) this.letGo(d); else if (!o.load) { o.tool = o.tool === 'axe' ? 'ext' : 'axe'; this.emit('take', f.c, .5); } } if (inp.mode && o.hose) { o.hose.fog = !o.hose.fog; this.emit('twist', f.c); }
     if (o.fresh && !o.busy) { o.fresh = false; o.air = 1; o.powder = 1; }
-    const h = o.hose, use = !!inp.use && !o.busy && !o.load, water = h && h.kind !== 'supply', head = V(-Math.sin(o.yaw), 0, -Math.cos(o.yaw)); let push = 0;
+    const h = o.hose, use = !!inp.use && !o.busy && !o.load, water = h && h.wet, head = V(-Math.sin(o.yaw), 0, -Math.cos(o.yaw)); let push = 0;
     // moving: stooped under the smoke, slowed by a hose or a person
-    o.low += ((inp.low && !o.load ? 1 : 0) - o.low) * .12; d.tall = d.std * (1 - .3 * o.low); const mag = Math.min(1, Math.hypot(inp.x || 0, inp.y || 0)), c = Math.cos(o.yaw), n = Math.sin(o.yaw), dx = (inp.x || 0) * c - (inp.y || 0) * n, dz = -(inp.x || 0) * n - (inp.y || 0) * c, vmax = (o.load ? o.load.dog ? 3.6 : 2.7 : water ? h.on ? 2 : 3.3 : h ? 3.4 : 4.7) * (1 - .45 * o.low) * (o.heat > .7 ? .75 : 1) * (o.busy ? .25 : 1), face = d.face2 || (d.face2 = head.clone());
+    o.low += ((inp.low && !o.load ? 1 : 0) - o.low) * .12; d.tall = d.std * (1 - .3 * o.low); const mag = Math.min(1, Math.hypot(inp.x || 0, inp.y || 0)), c = Math.cos(o.yaw), n = Math.sin(o.yaw), dx = (inp.x || 0) * c - (inp.y || 0) * n, dz = -(inp.x || 0) * n - (inp.y || 0) * c, vmax = (o.load ? o.load.dog ? 3.6 : 2.7 : water ? h.on ? 2.2 : 3.7 : h ? 4 : 4.7) * (1 - .45 * o.low) * (o.heat > .7 ? .75 : 1) * (o.busy ? .25 : 1), face = d.face2 || (d.face2 = head.clone());
     if (use || water && inp.use) face.lerp(head, .2); else if (mag > .15) face.lerp(a1.set(dx, 0, dz).normalize(), .16); if (face.lengthSq() < .02) face.copy(head); face.y = 0; face.normalize();
     // the tool in hand
     const hold = {}, chest = a1.copy(f.c).addScaledVector(f.up, .12).clone();
     if (water) { const at = o.nozzle.copy(chest).addScaledVector(aim, use ? .55 : .42).addScaledVector(f.right, .12); if (!use) at.addScaledVector(UP, -.22); hold[1] = at.clone().addScaledVector(use ? aim : face, -.05); hold[-1] = at.clone().addScaledVector(use ? aim : face, -.3).addScaledVector(UP, -.05); h.on = use && (h.kind === 'pipe' || this.tank > 0); if (h.on) { push = h.fog ? 2.4 : 4.2; if (this.crew.some(m => m !== d && m.own.mode === 'on' && !m.own.hose && flat(m.f.c, f.c) < 1.5 && Math.abs(m.f.c.y - f.c.y) < .6 && (m.f.c.x - f.c.x) * head.x + (m.f.c.z - f.c.z) * head.z < .2)) push *= .35; } } // someone behind on the line takes the kick
-    else if (h) { hold[1] = h.tip.clone(); }
+    else if (h && h.kind === 'supply') { hold[-1] = h.p.clone().addScaledVector(UP, .2); hold[1] = 'light'; }
     else if (o.load) { const b = o.load.p; hold[1] = V(b.eR.x, b.eR.y, b.eR.z).lerp(a2.set(b.sR.x, b.sR.y, b.sR.z), .5); hold[-1] = V(b.kL.x, b.kL.y, b.kL.z); }
     else if (o.tool === 'axe') { if (use && o.swing <= 0) { o.swing = .52; o.struck = false; } if (o.swing > 0) { o.swing -= dt; const u = 1 - o.swing / .52, w = u < .5 ? u * 2 : 1 - (u - .5) * 2, ang = u < .5 ? 1.5 * w : 1.5 - (u - .5) * 6; const g = chest.clone().addScaledVector(head, .22 + .32 * Math.cos(ang)).addScaledVector(UP, .1 + .5 * Math.sin(ang)); hold[1] = g; hold[-1] = g.clone().addScaledVector(head, -.12).addScaledVector(UP, -.22); o.head = V(0, Math.sin(ang), 0).addScaledVector(head, Math.cos(ang)).normalize(); if (u > .72 && !o.struck) { o.struck = true; this.strike(d, head); } } else { o.head = null; hold[1] = 'light'; } }
     else if (!use) { hold[1] = 'light'; o.puff = false; }
@@ -158,7 +157,8 @@ class FireSim {
     if (o.push) hold[1] = d.local(.1, .4, .5, V()); if (!(o.tool === 'ext' && use && !h && !o.load)) o.puff = false;
     if (h && h.on) { if (h.kind !== 'pipe') this.tank = Math.max(0, this.tank - (h.fog ? FLOW.fog : FLOW.straight) / TANK * dt); const e = a3.copy(o.nozzle).addScaledVector(aim, .22); h.fog ? this.spray(e, aim, 12, .2, FLOW.fog, 'fog', f.v, 50) : this.spray(e, aim, 23, .012, h.kind === 'pipe' ? FLOW.pipe : FLOW.straight, 'straight', f.v, 32); if (h.fog) o.fogT = .3; } o.fogT = Math.max(0, o.fogT - dt);
     if (push) for (const q of d.core) { q.ax -= aim.x * push * 1.6; q.az -= aim.z * push * 1.6; }
-    if (d.g) { this.walk(d, dx * vmax, dz * vmax, face); this.legs(d, this.t, 0, hold); } else { d.orient(UP, face, 20, 7); d.pose('tread', this.t); }
+    let sx = 0, sz = 0; if (d.human && mag > .3 && d.g === T) { const z = T.zoneAt(f.hip.x, f.hip.y, f.hip.z); if (z) for (const q of z.ports) { if (q.kind === 'window' || q.kind === 'shaft' || T.shut(q)) continue; const X = q.wall.along === 'x', a = X ? f.hip.z - q.wall.at : f.hip.x - q.wall.at, w = X ? f.hip.x - q.c : f.hip.z - q.c, v = X ? dz : dx; if (Math.abs(a) > 1.2 || Math.abs(w) > q.w / 2 + .3 || Math.abs(w) < .12 || v * -Math.sign(a) < .45 * mag) continue; const k = clamp(-w * 2.6, -1.3, 1.3) * mag; if (X) sx = k; else sz = k; break; } } // shoulders line up with a doorway you are walking into
+    if (d.g) { this.walk(d, dx * vmax + sx, dz * vmax + sz, face); this.legs(d, this.t, 0, hold); } else { d.orient(UP, face, 20, 7); d.pose('tread', this.t); }
     if (o.load) { for (const s of o.links) if (s.goal) s.l += clamp((s.goal - s.l) * .12, -.05, .05); const b = o.load; for (const q of b.all) q.ay += G * .72; b.orient(f.right, a2.copy(f.up).negate(), 26, 8); if (b.life > .55 || b.own) { b.hands(-1, -.3, .7, .15, .15); } }
   }
   strike(d, head) {
@@ -194,12 +194,13 @@ class FireSim {
     const T = this.tower, l = this.drops, dt = DT; let w = 0;
     for (const p of l) {
       p.t += dt; const n = p.kind === 'straight' ? 3 : 2, h = dt / n; let end = p.t > p.max; if (p.kind !== 'straight') { const k = 1 - dt * 2.2; p.vx *= k; p.vy *= k; p.vz *= k; } p.vy -= (p.kind === 'powder' ? 2 : G) * dt;
-      for (let i = 0; i < n && !end; i++) { const y0 = p.y; p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h; if (T.inside(p.x, p.y, p.z)) { const y = p.y - T.storey(Math.max(0, Math.min(y0, p.y))) * F; if (y > F - .2 && !(p.x < -8 && p.z < -1.4)) { end = true; p.y -= .35; p.roof = true; break; } } const b = p.y < TOP + .4 && T.blocked(p.x, p.y, p.z); if (b) { if (b.port && b.port.kind === 'window' && p.kind === 'straight' && (b.port.wash = (b.port.wash || 0) + p.L) > 5) T.smash(b.port); p.x -= p.vx * h * 1.6; p.z -= p.vz * h * 1.6; end = true; break; } if (p.y <= T.floor(p.x, p.y + .15, p.z) + .03) end = true; }
+      for (let i = 0; i < n && !end; i++) { const y0 = p.y; p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h; if (T.inside(p.x, p.y, p.z)) { const y = p.y - T.storey(Math.max(0, Math.min(y0, p.y))) * F; if (y > F - .2 && !(p.x < -8 && p.z < -1.4) && !this.pit(p)) { end = true; p.y -= .35; p.roof = true; break; } } const b = p.y < TOP + .4 && T.blocked(p.x, p.y, p.z); if (b) { if (b.port && b.port.kind === 'window' && p.kind === 'straight' && (b.port.wash = (b.port.wash || 0) + p.L) > 5) T.smash(b.port); p.x -= p.vx * h * 1.6; p.z -= p.vz * h * 1.6; end = true; break; } if (p.y <= T.floor(p.x, p.y + .15, p.z) + .03) end = true; }
       for (const d of this.dolls) if (d.state !== 'safe' && p.t > .08 && Math.abs(p.x - d.f.c.x) < .42 && Math.abs(p.z - d.f.c.z) < .42 && Math.abs(p.y - d.f.c.y) < .95 && p.kind !== 'powder') { if (d.own) d.own.heat = Math.max(0, d.own.heat - p.L * .09); if (p.kind === 'straight') for (const q of d.core) { q.vx += p.vx * p.L * .012; q.vz += p.vz * p.L * .012; } if (p.t > .12) end = true; break; } // cools a partner, and shoves them
       if (end) { p.dead = true; const got = T.water(p.x, p.y, p.z, p.L * (p.kind === 'powder' ? 1.5 : 1), p.kind); w += got; if (Math.random() < .3) this.emit(got > .3 ? 'steam' : p.kind === 'powder' ? 'dust' : 'splat', p, p.L); }
     }
     if (l.some(p => p.dead)) this.drops = l.filter(p => !p.dead); for (const e of T.events) this.heard(e); T.events.length = 0; this.wetting = w;
   }
+  pit(p) { const T = this.tower, c = T.cell(p.x, p.y, p.z); return c >= 0 && (T.holes[c] || c + PER < T.holes.length && T.holes[c + PER]); } // through a hole in the floor above
   // ---------- Bodies ----------
   solveAll() {
     const T = this.tower, L = this.lift, live = this.dolls.filter(d => d.state !== 'lost'), parts = live.flatMap(d => d.all), sticks = live.flatMap(d => d.links), hit = [];
@@ -227,5 +228,5 @@ class FireSim {
   }
 }
 for (const k of ['walk', 'legs', 'footing', 'fallen', 'hitShip']) FireSim.prototype[k] = Sim.prototype[k];
-Object.assign(Fire, { FireSim, LEVELS, TRUCK, AMB, HYDRANT, INLET, RACK, SEATAT, OUTLETS, PIPE, Lift, Hose, FLOW });
+Object.assign(Fire, { FireSim, LEVELS, TRUCK, AMB, HYDRANT, INLET, RACK, SEATAT, OUTLETS, PIPE, REELS, SUPPLY, Lift, FLOW });
 })();

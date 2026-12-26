@@ -3,6 +3,8 @@
 //
 // How the fire works. The floor is a grid of one metre cells that burn, get wet and run out of fuel. Each room is a box of hot gas
 // with a temperature, a smoke layer that comes down from the ceiling, and oxygen. Openings let gas, smoke and air through.
+// Fire also eats what holds the place up. A floor over a fire loses strength until it drops into the room below, plaster walls burn through,
+// and water stops both. Floors stay up along the walls, where they are held, so there is a ledge left to walk on.
 // That is enough for the things firefighters plan around: a closed door holds a fire back, a starved room flashes when you open it,
 // a hot smoke layer lights the whole room, water on the ceiling cools it, broken windows feed the fire, and a wet room can burn again.
 (function () {
@@ -22,8 +24,35 @@ class Tower {
     const N = PER * FLOORS; this.b = new Float32Array(N); this.f = new Float32Array(N); this.h = new Float32Array(N); this.wet = new Float32Array(N); this.f0 = new Float32Array(N); this.zi = new Int16Array(N); this.acc = 0;
     for (let c = 0; c < N; c++) { const [x, , z, k] = this.centre(c), n = this.zoneAt(x, k * F + 1, z); this.zi[c] = n.id; this.f[c] = n.n === 0 ? 0 : n.n === 2 ? .35 : .75 + rnd() * .25; }
     this.f0.set(this.f); this.ports = []; this.walls = []; this.solid = []; this.items = []; this.build(); this.furnish(); this.remap(); this.char = new Float32Array(N); // how badly each patch is burnt: it only ever grows
-    this.load = new Float32Array(N); for (let c = 0; c < N; c++) { const [x, y, z] = this.centre(c), it = this.items.find(b => b.zone.id === this.zi[c] && x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35); this.load[c] = it ? it.kind === 'table' ? 1.2 : 1.6 : this.zones[this.zi[c]].n === 2 ? .9 : .78; } // beds, sofas and shelves burn far harder than bare boards
+    this.load = new Float32Array(N); for (let c = 0; c < N; c++) { const [x, y, z] = this.centre(c), it = this.items.find(b => b.zone.id === this.zi[c] && x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35); this.load[c] = it ? it.kind === 'table' ? 1.2 : 1.6 : this.zones[this.zi[c]].n === 2 ? .9 : .78; } this.brace(); // beds, sofas and shelves burn far harder than bare boards
   }
+  // ---------- Coming apart ----------
+  // Strength of the floor under each cell, 1 down to 0. The stairs and the ground are concrete and stay put.
+  brace() {
+    const N = PER * FLOORS; this.slab = new Float32Array(N).fill(1); this.holes = new Uint8Array(N); this.ledge = new Uint8Array(N); this.pits = {}; this.caves = 0;
+    for (let c = 0; c < N; c++) { const r = c % PER, i = r % NX, j = r / NX | 0, z = this.zi[c]; this.ledge[c] = +(!i || !j || i === NX - 1 || j === NZ - 1 || this.zi[c - 1] !== z || this.zi[c + 1] !== z || this.zi[c - NX] !== z || this.zi[c + NX] !== z); }
+    for (const w of this.walls) if (w.soft) w.scorch = new Float32Array(Math.round(w.a1 - w.a0));
+  }
+  timber(c) { return c >= PER && this.zones[this.zi[c]].n !== 0 && !this.holes[c]; }
+  weaken(dt) {
+    const { slab, b, wet, zi, zones: Z } = this, rate = dt / (this.level.stand || 170);
+    for (let c = PER; c < slab.length; c++) {
+      if (!this.timber(c)) continue; const d = c - PER, v = b[d] * clamp((Z[zi[d]].T - 160) / 340, 0, 1) + b[c] * .45; if (v < .05) continue; const was = slab[c], dry = 1 - Math.min(1, (wet[c] + wet[d]) * 1.6); this.wear(c, rate * v * dry);
+      const now = slab[c], [x, y, z] = this.centre(c); if (was >= .6 && now < .6 || was >= .4 && now < .4 && this.ledge[c]) this.emit('plaster', x, y - .2, z, 1, { cell: c }); if (was >= .3 && now < .3 && !this.ledge[c]) this.emit('groan', x, y, z, 1);
+    }
+    for (const w of this.walls) if (w.soft && w.scorch) for (let i = 0; i < w.scorch.length; i++) { const a = w.a0 + i + .5, x = w.along === 'x', y = w.k * F + .5, c = this.cell(x ? a : w.at - .5, y, x ? w.at - .5 : a), d = this.cell(x ? a : w.at + .5, y, x ? w.at + .5 : a), v = Math.max(b[c] * this.char[c] * (1 - wet[c]), b[d] * this.char[d] * (1 - wet[d])); if (v < .3) continue; if ((w.scorch[i] += rate * v * .8) >= 1) { w.scorch[i] = -1e9; this.breach(w, clamp(a, w.a0 + .75, w.a1 - .75), .7); } }
+  }
+  wear(c, n) { if (!n || !this.timber(c)) return; this.slab[c] = Math.max(this.ledge[c] ? .15 : 0, this.slab[c] - n); if (this.slab[c] <= 0) this.cave(c); }
+  // A person standing on a floor that is nearly through finishes it off
+  tread(x, y, z, dt, weight = 1) { const c = this.cell(x, y + .1, z); if (c < 0 || !this.timber(c) || this.ledge[c] || this.slab[c] > .3) return false; this.wear(c, dt * .11 * weight); return true; }
+  cave(c) {
+    if (!this.timber(c)) return; const d = c - PER, k = c / PER | 0, [x, y, z] = this.centre(c), hot = this.b[c] > .1 || this.b[d] > .1 || this.char[c] > .5; this.holes[c] = 1; this.slab[c] = 0; this.b[c] = this.h[c] = this.f[c] = 0; this.caves++;
+    if (hot && this.wet[d] < .3) { this.f[d] = Math.max(this.f[d], .5); this.b[d] = Math.max(this.b[d], .35); } const drop = this.items.filter(b => b.zone.k === k && x + .5 > b.x0 && x - .5 < b.x1 && z + .5 > b.z0 && z - .5 < b.z1); if (drop.length) this.items = this.items.filter(b => !drop.includes(b));
+    const id = this.zi[c], p = this.pits[id] || (this.pits[id] = (() => { const a = this.zones[this.zi[d]], b = this.zones[id], p = { kind: 'shaft', pit: true, za: a, zb: b, open: 1, area: 0, up: true, id: this.ports.length, k: k - 1 }; this.ports.push(p); a.ports.push(p); b.ports.push(p); return p; })()); p.area += .8;
+    this.remap(k); this.remap(k - 1); this.wm = null; this.emit('cave', x, y, z, 1, { cell: c, items: drop.length });
+    const r = c % PER, i = r % NX, j = r / NX | 0; for (const [n, ok] of [[c - 1, i > 0], [c + 1, i < NX - 1], [c - NX, j > 0], [c + NX, j < NZ - 1]]) if (ok && this.zi[n] === id && this.slab[n] < .8) this.slab[n] = Math.max(.02, this.slab[n] - .12); // it pulls at whatever is next to it
+  }
+  breach(w, c, s = 1) { if (w.ports.some(q => Math.abs(q.c - c) < (q.w + 1.4) / 2 + .1)) return null; const q = this.port(w, 'breach', c, 1.4, 0, 2.2, { open: 1 }); w.dent = null; this.pairs = null; this.remap(w.k); this.emit('burst', q.x, w.k * F + 1, q.z, s); return q; }
   // ---------- Geometry ----------
   cell(x, y, z) { const i = Math.floor(x - X0), j = Math.floor(z - Z0), k = clamp(Math.floor((y + .25) / F), 0, FLOORS - 1); return i < 0 || j < 0 || i >= NX || j >= NZ || y < -1 || y > TOP + .3 ? -1 : k * PER + j * NX + i; }
   centre(c) { const k = c / PER | 0, r = c % PER; return [X0 + r % NX + .5, k * F, Z0 + (r / NX | 0) + .5, k]; }
@@ -74,7 +103,7 @@ class Tower {
   railed() { return false; }
   // Height of the ground, a floor or the stairs under a point
   floor(x, y, z) {
-    if (y < -3) return -99; const lim = y + .35; let f = 0; if (this.inside(x, y, z)) { if (x < -8 && z < -1.5) f = this.stairs(x, lim, z); else f = clamp(Math.floor(lim / F), 0, FLOORS - 1) * F; }
+    if (y < -3) return -99; const lim = y + .35; let f = 0; if (this.inside(x, y, z)) { if (x < -8 && z < -1.5) f = this.stairs(x, lim, z); else { let k = clamp(Math.floor(lim / F), 0, FLOORS - 1); if (k && this.holes) { const r = Math.floor(z - Z0) * NX + Math.floor(x - X0); while (k > 0 && this.holes[k * PER + r]) k--; } f = k * F; } }
     for (const b of this.near(x, y, z)) if (b.y1 > f && b.y1 < 9 + f && y > b.y1 - .55 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && !b.wall) f = b.y1; return f;
   }
   stairs(x, lim, z) { const u = clamp((FLIGHT.z0 - z) / (FLIGHT.z0 - FLIGHT.z1), 0, 1), h = x < -10 ? u * FLIGHT.rise : u >= 1 ? FLIGHT.rise : F - u * FLIGHT.rise, k = clamp(Math.floor((lim - h) / F), x < -10 || u >= 1 ? 0 : -1, FLOORS - 2); return Math.max(0, k * F + h); }
@@ -87,7 +116,7 @@ class Tower {
   // Is there something solid here? Used by water, which also stops at ceilings
   blocked(x, y, z) { for (const b of this.near(x, y, z)) if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1 && z > b.z0 && z < b.z1) return b; return null; }
   // Clear line between two points, for heat, aim and the camera
-  sees(a, b, glass = true) { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, n = Math.max(1, Math.ceil(Math.hypot(dx, dy, dz) / .16)); for (let i = 1; i < n; i++) { const u = i / n, h = this.blocked(a.x + dx * u, a.y + dy * u, a.z + dz * u); if (h && !(glass && h.port && h.port.kind === 'window')) return false; } return this.storey(a.y) === this.storey(b.y) || !this.inside(a.x, a.y, a.z) || !this.inside(b.x, b.y, b.z); }
+  sees(a, b, glass = true, step = .16) { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, n = Math.max(1, Math.ceil(Math.hypot(dx, dy, dz) / step)); for (let i = 1; i < n; i++) { const u = i / n, h = this.blocked(a.x + dx * u, a.y + dy * u, a.z + dz * u); if (h && !(glass && h.port && h.port.kind === 'window')) return false; } return this.storey(a.y) === this.storey(b.y) || !this.inside(a.x, a.y, a.z) || !this.inside(b.x, b.y, b.z); }
   emit(type, x, y, z, s, o) { this.events.push({ type, x, y, z, s, ...o }); }
 
   // ---------- Openings ----------
@@ -97,7 +126,7 @@ class Tower {
   chop(b, x, z) {
     const p = b.port, w = b.wall; if (p) { if (p.kind === 'window') { this.smash(p); return 'glass'; } p.hp -= .34; this.emit('chop', p.x, p.k * F + 1.2, p.z, 1); if (p.hp <= 0) { p.locked = false; p.burnt = true; p.open = 1; this.remap(p.k); this.emit('burst', p.x, p.k * F + 1, p.z, 1); return 'door'; } return true; }
     if (!w) { return null; } this.emit('chop', x, w.k * F + 1.2, z, 1); if (!w.soft) return true; const c = clamp(w.along === 'x' ? x : z, w.a0 + .75, w.a1 - .75); if (w.ports.some(q => Math.abs(q.c - c) < (q.w + 1.4) / 2 + .1)) return true;
-    if (!w.dent || Math.abs(w.dent.c - c) > .8) w.dent = { c, n: 0 }; if (++w.dent.n < 5) return true; const q = this.port(w, 'breach', w.dent.c, 1.4, 0, 2.2, { open: 1 }); w.dent = null; this.pairs = null; this.remap(w.k); this.emit('burst', q.x, w.k * F + 1, q.z, 1); return 'wall';
+    if (!w.dent || Math.abs(w.dent.c - c) > .8) w.dent = { c, n: 0 }; if (++w.dent.n < 5) return true; this.breach(w, w.dent.c); return 'wall';
   }
   area(p) { return p.kind === 'shaft' ? p.area : p.w * (p.y1 - p.y0) * (this.shut(p) ? p.kind === 'door' ? .025 : 0 : p.burnt ? 1 : Math.max(.03, p.open)); }
 
@@ -106,7 +135,7 @@ class Tower {
   cellsOf(z) { if (z.cells) return z.cells; z.cells = []; for (let c = z.k * PER; c < (z.k + 1) * PER; c++) if (this.zi[c] === z.id) z.cells.push(c); return z.cells; }
   // Cells that face each other through each opening
   links() { if (this.pairs) return this.pairs; const l = this.pairs = []; for (const p of this.ports) { if (p.kind === 'shaft' || p.kind === 'window') continue; for (let a = Math.floor(p.c - p.w / 2 + .3); a <= p.c + p.w / 2 - .3; a++) { const x = p.wall.along === 'x', y = p.k * F + .5, c = clamp(a + .5, p.c - p.w / 2 + .1, p.c + p.w / 2 - .1), i = this.cell(x ? c : p.wall.at - .5, y, x ? p.wall.at - .5 : c), j = this.cell(x ? c : p.wall.at + .5, y, x ? p.wall.at + .5 : c); if (i >= 0 && j >= 0) l.push([i, j, p]); } } return l; }
-  step(dt) { this.t += dt; this.acc += dt; while (this.acc >= .1) { this.acc -= .1; this.burn(.1); } for (const p of this.ports) if (p.kind === 'door') p.ajar += ((this.shut(p) ? 0 : 1) - p.ajar) * Math.min(1, dt * 7); }
+  step(dt) { this.t += dt; this.acc += dt; while (this.acc >= .1) { this.acc -= .1; this.burn(.1); this.weaken(.1); } for (const p of this.ports) if (p.kind === 'door') p.ajar += ((this.shut(p) ? 0 : 1) - p.ajar) * Math.min(1, dt * 7); }
   burn(dt) {
     const { b, f, h, wet, zi, zones: Z, pace } = this, N = b.length; for (const z of Z) { z.q = 0; z.burning = 0; }
     for (let c = 0; c < N; c++) { // the cells
@@ -162,7 +191,7 @@ class Tower {
     for (const c of l) { if (c === OUT) { o.push({ x: -.5, y: 0, z: 8, c }); prev = c; continue; } const [x, y, z, k] = this.centre(c); if (prev >= 0 && prev < N && (prev / PER | 0) !== k) { const lo = Math.min(k, prev / PER | 0) * F, s = [[-11, lo, -1.4], [-11, lo + F / 2, -5.6], [-9, lo + F / 2, -5.6], [-9, lo + F, -1.4]]; for (const [sx, sy, sz] of k > (prev / PER | 0) ? s : s.reverse()) o.push({ x: sx, y: sy, z: sz, c, stair: true }); } const e = prev >= 0 && W[prev].find(e => e[0] === c); o.push({ x, y, z, c, port: e && e[2] || null }); prev = c; } o.cost = D[goal]; return o;
   }
   freeCell(c) { const ok = this.waycells(); if (ok[c]) return c; const [x, y, z, k] = this.centre(c); let b = c, bd = 99; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const q = this.cell(x + i, y + .3, z + j); if (q >= 0 && ok[q] && (q / PER | 0) === k && this.zi[q] === this.zi[c] && Math.hypot(i, j) < bd) { bd = Math.hypot(i, j); b = q; } } return b; }
-  waycells() { if (this.wayOk) return this.wayOk; const o = this.wayOk = new Uint8Array(PER * FLOORS); for (let c = 0; c < o.length; c++) { const [x, y, z] = this.centre(c); o[c] = !(x < -8 && z < -1.5) && !this.items.some(b => b.zone.k * F === y && x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32); } this.wm = null; return o; }
+  waycells() { if (this.wayOk) return this.wayOk; const o = this.wayOk = new Uint8Array(PER * FLOORS); for (let c = 0; c < o.length; c++) { const [x, y, z] = this.centre(c); o[c] = !(x < -8 && z < -1.5) && !this.holes[c] && !this.items.some(b => b.zone.k * F === y && x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32); } this.wm = null; return o; }
   waymap() {
     const ok = this.waycells(); if (this.wm) return this.wm; const N = PER * FLOORS, W = this.wm = Array.from({ length: N + 1 }, () => []); // cells next to each other with no wall between
     for (let c = 0; c < N; c++) { if (!ok[c]) continue; const r = c % PER, i = r % NX, j = r / NX | 0; for (const [d, can] of [[1, i < NX - 1], [NX, j < NZ - 1]]) { const n = c + d; if (can && ok[n] && this.zi[n] === this.zi[c]) { W[c].push([n, 1]); W[n].push([c, 1]); } } for (const [d, can] of [[NX + 1, i < NX - 1 && j < NZ - 1], [NX - 1, i > 0 && j < NZ - 1]]) { const n = c + d; if (can && ok[n] && this.zi[n] === this.zi[c] && ok[c + NX] && ok[c + d - NX]) { W[c].push([n, 1.41]); W[n].push([c, 1.41]); } } }

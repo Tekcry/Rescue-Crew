@@ -91,15 +91,17 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 | Cool the gas first | Short sprays at a hot ceiling stop a room flashing over |
 | Jet or fog | The jet reaches further. Fog shields you and cools gas close by |
 | Stay low | Air near the floor is cooler and clearer |
-| Standpipe | Connect on the floor below the fire and take the hose up |
+| Standpipe | Connect a reel to the red pipe on the floor below the fire and take the hose up |
 | Vent, enter, isolate, search | Up the ladder, break the window, get in, shut the door, search |
 | Air | The last third of the bottle is for getting out. The bell rings then |
 
-**Tools.** Axe for locked doors and windows. Extinguisher for small fires. Hoses from the truck, or from the red pipe on each landing. The truck's ladder has a platform to ride and a water cannon. Its tank runs dry unless someone runs the supply hose to the hydrant.
+**Tools.** Axe for locked doors and windows. Extinguisher for small fires. Three hose reels wait beside the truck. Carry one in, connect it to the red pipe on any landing (or to the truck), and it unwinds behind you to 28 m. Disconnect it to wind it in and use it on another floor. The truck's ladder has a platform to ride and a water cannon. Its tank runs dry unless someone runs the supply hose to the hydrant.
+
+**Falling apart.** Fire eats the floor above it. Plaster drops, boards sag and crack, then sections fall through and spread the fire below. Weak spots give way sooner under your weight. The edges of a room hold, and water stops it. Inner walls burn through too.
 
 **Carrying.** People go over your shoulder. You are slower, use more air and have no hands free for tools. A firefighter who goes down can be carried out too.
 
-**On screen.** Players on the street share a picture and get their own as they go in. The bars beside a firefighter are air and heat.
+**On screen.** Doors, people, reels and anything else in reach show the button to press, for whichever controller, keyboard or screen you are on. Dots mark things a step further off. Players on the street share a picture and get their own as they go in. The bars beside a firefighter are air and heat.
 
 ## Weather and air
 
@@ -160,9 +162,9 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Look and aim | Right stick | Z / C, T / G | , / ., Y / H |
 | Use axe, extinguisher or hose (hold) | RT | E | O |
 | Stay low (hold) | LT | Q | U |
-| Doors, hoses, windows, ladder, air bottles | A | Space | L |
+| Doors, hose reels, connections, windows, ladder, air bottles | A | Space | L |
 | Lift someone, put them down | X | X | J |
-| Change tool, drop the hose | Y | R | I |
+| Change tool, put the reel down | Y | R | I |
 | Jet or fog | B | F | K |
 
 | Truck | Controller | Keyboard left | Keyboard right |
@@ -193,7 +195,9 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/art.js` | People, helicopter, sea, sky and particles |
 | `js/storm/fleet.js` | Tanker, containers, lighthouse, raft and lifeboat models |
 | `js/fire/tower.js` | The building, and how fire, smoke and water behave in it |
-| `js/fire/sim.js` | Firefighters, hoses, ladder, truck, carrying |
+| `js/fire/sim.js` | Firefighters, ladder, truck, carrying |
+| `js/fire/reel.js` | Hose reels and falling rubble |
+| `js/prompt.js` | Button badges on things you can use |
 | `js/fire/ai.js` | AI firefighter and truck |
 | `js/fire/art.js` | Building, flames, smoke, truck and street |
 | `js/fire/stage.js` | Cameras, controls and sound for the fire |
@@ -204,6 +208,6 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `CRAFT=boat npm test` does the same in the lifeboat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/fire.js all 1 3` plays three fires at each difficulty.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `CRAFT=boat npm test` does the same in the lifeboat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way. `node test/fire.js all 1 3` plays three fires at each difficulty.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.
