@@ -5,12 +5,12 @@ const { Sim, DT, clamp, _ } = Rescue, { V, Q, G, UP, H, Doll, stick, solve, sett
 const SUB = Math.round(DT / H), a1 = V(), a2 = V(), a3 = V(), a4 = V(), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), box = (x0, x1, y0, y1, z0, z1, o) => ({ x0, x1, y0, y1, z0, z1, ...o });
 const LEVELS = {
   squall: { name: 'Smoky', pace: .65, people: 4, seats: 1, pre: 45, tough: .85, patch: 1.1, stand: 230, weak: .2 },
-  storm: { name: 'Blaze', pace: .9, people: 6, seats: 2, pre: 45, sealed: 1, tough: .52, patch: 2.1, stand: 165, weak: .35 },
-  monster: { name: 'Inferno', pace: 1.08, people: 8, seats: 3, pre: 40, sealed: 2, tough: .54, patch: 2.9, stand: 130, weak: .45 }
+  storm: { name: 'Blaze', pace: .85, people: 6, seats: 2, pre: 45, sealed: 1, tough: .52, patch: 2.1, stand: 175, weak: .35 },
+  monster: { name: 'Inferno', pace: .98, people: 8, seats: 3, pre: 40, sealed: 2, tough: .54, patch: 2.9, stand: 145, weak: .45 }
 };
 const FOLK = [['Nan', 'nan'], ['Biscuit', 'dog'], ['Student', 'student'], ['Teacher', 'teacher'], ['Plumber', 'plumber'], ['Nurse', 'nurse'], ['Neighbour', 'neighbour'], ['Gardener', 'gardener'], ['Baker', 'baker']];
 const TRUCK = { x: 0, z: 13.5, y: 3.3, body: box(-4.6, 5.6, 0, 2.6, 12.2, 14.8, { truck: 1 }) }, AMB = box(-18, -12.6, 0, 2.5, 11.6, 13.8, { amb: 1 }), HYDRANT = V(14, 0, 11), INLET = V(6.1, 0, 13.2), RACK = V(-3.2, 0, 11.7), SEATAT = V(0, 0, 11.7), OUTLETS = [V(2.4, .9, 12.1), V(3.6, .9, 12.1)], PIPE = k => V(-8.35, k * F + 1, 1.15);
-const TANK = 1800, FLOW = { straight: 8, fog: 6.5, pipe: 6.5, cannon: 24, mains: 45 }, REELS = [V(-4.5, 0, 11.3), V(-5.4, 0, 11.3), V(-6.3, 0, 11.3)], SUPPLY = V(6.6, 0, 13.2), HEAVE = 1.45, SWING = .64;
+const TANK = 1800, FLOW = { straight: 8, fog: 6.5, pipe: 6.5, cannon: 24, mains: 45 }, REELS = [V(-4.5, 0, 11.3), V(-5.4, 0, 11.3), V(-6.3, 0, 11.3)], SUPPLY = V(6.6, 0, 13.2), HEAVE = 1.25, SWING = .64;
 const OUTSEAT = i => V(OUTLETS[i].x, .92, 12), PIPESEAT = k => V(-8.66, k * F + 1, 1.24);
 
 // The platform at the end of the ladder. Something you can stand on, so it answers the same questions as a deck.
