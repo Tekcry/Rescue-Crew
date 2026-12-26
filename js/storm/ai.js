@@ -9,8 +9,8 @@ class Mate {
   pilot(s) { return s.as(s.focus, () => this.drive(s)); }
   drive(s) {
     if (s.boatmode) return this.helm(s);
-    this.nose = null; const o = this.fly(s), h = s.heli, T = s.tip || { x: 0, y: 0 }, back = s.hold ? FLY.level : FLY.loose, soft = v => v * (.45 + .55 * Math.abs(v)), K = this.quick, still = s.hold && Math.abs(o.x) + Math.abs(o.y) < .02;
-    const stick = (want, now) => clamp(FLY.stick((want * back + (want - now) * K) / FLY.rate), -1, 1); if (!still) { o.x = stick(soft(o.x) * .56, T.x); o.y = stick(soft(o.y) * .6, T.y); }
+    this.nose = null; const o = this.fly(s), h = s.heli, T = s.tip || { x: 0, y: 0 }, soft = v => v * (.45 + .55 * Math.abs(v)), K = this.quick, still = s.hold && Math.abs(o.x) + Math.abs(o.y) < .02;
+    const stick = (want, now, most) => clamp(FLY.stick((now + (want - now) * Math.max(1, K / FLY.ease)) / most), -1, 1); if (!still) { o.x = stick(soft(o.x) * .34, T.x, FLY.roll); o.y = stick(soft(o.y) * .36, T.y, FLY.pitch); }
     const sp = Math.hypot(h.v.x, h.v.z), out = s.swimmer.mode === 'off' || s.hung; let to = null; if (this.nose && this.nose.d > 13) to = Math.atan2(-this.nose.x, -this.nose.z); else if (this.keep === undefined) this.keep = s.yaw; if (to !== null) this.keep = to; // nose towards where it is going, and held there once it arrives
     const e = wrap(this.keep - s.yaw); o.yaw = clamp(-e * 1.5 - (s.yawR || 0) * .35, -1, 1) * (out ? .45 : sp > 6 ? 1 : .8); if (Math.abs(e) < .05) o.yaw = clamp(-(s.yawR || 0) * .5, -.3, .3); o.winch = this.reel(s); return o;
   }

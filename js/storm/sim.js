@@ -232,7 +232,7 @@ const BIG = 1.75, HULL = { half: 7.2 * BIG, beam: 2.1 * BIG, deep: 1.3 * BIG, cy
 const qRoll = Q().setFromAxisAngle(V(0, 0, 1), HULL.roll), qRollI = qRoll.clone().conjugate();
 
 const MASS = 8000, INERTIA = V(32000, 47000, 21000); // a rescue helicopter about 15 m across the rotor, but quick on the controls
-const FLY = { rate: 2.7, pitch: .82, roll: .95, level: 2.7, loose: .4, curve: v => v * (.7 + .3 * Math.abs(v)), stick: v => Math.sign(v) * (Math.sqrt(.49 + 1.2 * Math.abs(v)) - .7) / .6 }; // how fast the stick tilts it, and how far it will go, in radians
+const FLY = { pitch: .36, roll: .36, ease: 3.8, loose: 2.4, push: .8, curve: v => v * (.45 + .55 * Math.abs(v)), stick: a => Math.sign(a) * (Math.sqrt(.2025 + 2.2 * Math.abs(a)) - .45) / 1.1 }; // furthest lean in radians, how quickly it gets there, how much harder than life a lean pulls it along, and how the stick maps onto it
 const HOLD = V(2.1, -.28, .6); // where a seated swimmer holds the hook
 const SILL = V(1.66, -.88, .62), SILLS = [SILL, V(1.66, -.88, -.42), V(1.66, -.88, 1.6)], OFF = V(2.92, -.5, .15); // where the swimmer sits, and where they hang after climbing off
 const HOIST = V(2.92, 1.5, 0), LMIN = 1.0, LMAX = 58, ROPE = 16;
@@ -387,14 +387,14 @@ class Sim {
     const h = this.heli, m = h.m = MASS + this.aboard * 90, st = this.stick;
     st.x += clamp((c.x || 0) - st.x, -.22, .22); st.y += clamp((c.y || 0) - st.y, -.22, .22); st.z = c.up || 0;
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), idle = Math.abs(c.x || 0) + Math.abs(c.y || 0) < .05, lat = h.v.x * cy - h.v.z * sy, ahead = -(h.v.x * sy + h.v.z * cy), fast = Math.hypot(h.v.x, h.v.z);
-    // The stick rolls and pitches the machine rather than setting an angle: hold it to keep tilting, let go and it stays there until you bring it back. Assisted flying levels it for you.
-    const back = this.hold ? FLY.level : FLY.loose, T = this.tip || (this.tip = V()), rate = FLY.rate; T.x = clamp(T.x + (FLY.curve(st.x) * rate - T.x * back) * DT, -FLY.roll, FLY.roll); T.y = clamp(T.y + (FLY.curve(st.y) * rate - T.y * back) * DT, -FLY.pitch * .85, FLY.pitch);
+    // The stick sets how far it leans: a little for a little, never past a steady flying angle, and level again when let go. Without assistance it comes level more slowly.
+    const T = this.tip || (this.tip = V()), lean = (now, v, most) => { const to = FLY.curve(v) * most; return now + (to - now) * (this.hold || Math.abs(to) > Math.abs(now) ? FLY.ease : FLY.loose) * DT; }; T.x = lean(T.x, st.x, FLY.roll); T.y = lean(T.y, st.y, FLY.pitch);
     // The pedals swing the tail. With speed the nose follows the flight path, so a bank pulls it round into the turn. The camera is the players' own.
     const bank = clamp((ahead - 4) / 9, 0, 1), turn = (c.yaw || 0) * 1.6 * (1 - .4 * bank) + bank * G * Math.tan(T.x) / Math.max(ahead, 13) + bank * clamp(lat / 12, -1, 1) * .7; this.yawR = (this.yawR || 0) + (turn - (this.yawR || 0)) * .11; this.yaw -= this.yawR * DT;
     let ax = 0, az = 0; const kv = this.hold ? .9 : .06; // Hover hold also brakes and keeps its place once the stick is let go
     if (idle) { ax = -h.v.x * kv; az = -h.v.z * kv; if (this.hold) { ax -= clamp((h.pos.x - this.holdAt.x) * .28, -1.5, 1.5); az -= clamp((h.pos.z - this.holdAt.z) * .28, -1.5, 1.5); } }
     else this.holdAt.set(h.pos.x + h.v.x * 1.1, 0, h.pos.z + h.v.z * 1.1);
-    const lim = this.hold ? .32 : .06, fx = clamp((ax * cy - az * sy) / G, -lim, lim), fz = clamp(-(ax * sy + az * cy) / G, -lim, lim);
+    const lim = this.hold ? .2 : .06, gk = G * (1 + FLY.push), fx = clamp((ax * cy - az * sy) / gk, -lim, lim), fz = clamp(-(ax * sy + az * cy) / gk, -lim, lim);
     const roll = -(T.x + fx), pitch = -(T.y + fz);
     r1.setFromAxisAngle(UP, this.yaw).multiply(r2.setFromEuler(new THREE.Euler(pitch, 0, roll, 'XZY')));
     r2.copy(h.q).conjugate(); r1.multiply(r2); if (r1.w < 0) r1.set(-r1.x, -r1.y, -r1.z, -r1.w);
@@ -410,7 +410,7 @@ class Sim {
     const wantT = clamp(this.hold ? (G + (vz - h.v.y) * 2.2) / Math.max(.62, up.y) : (pow ? G + (vz - h.v.y) * 1.8 : G * .97 - h.v.y * .45) / Math.max(.86, up.y), 0, G * 1.75) * e;
     this.thrust += (wantT - this.thrust) * .13; // the rotor takes a moment to bite
     const cushion = 1 + .1 * clamp(1 - (above - 2) / 6, 0, 1), power = m * this.thrust * cushion;
-    h.f.addScaledVector(up, power); h.f.y -= m * G;
+    h.f.addScaledVector(up, power); h.f.y -= m * G; h.f.x += up.x * power * FLY.push; h.f.z += up.z * power * FLY.push; // so a gentle lean is enough to get about
     // air drag against the gusts (the steady wind is already trimmed out)
     a3.copy(h.v).sub(this.gust); const sp = a3.length(); h.f.addScaledVector(a3, -m * (.042 + .0062 * sp)); h.f.addScaledVector(this.gust, m * .05);
     h.f.addScaledVector(up, -m * h.v.dot(up) * .34 * fast / (fast + 9)); // the spinning disc bites the air: pull the nose up at speed and it flares, trades speed for height and stops
