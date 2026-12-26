@@ -257,7 +257,7 @@ class Sim {
       const m = kind === 'ring' ? 12 : 55, b = new Rigid(m, V(1, 1, 1).multiplyScalar(m * .16), V(x, 0, z)); b.kind = kind; b.r = .52; b.home = this.boat ? V() : V(-12, 0, 40); b.roam = this.boat ? 28 : 9; if (!this.boat) b.pos.multiplyScalar(.6).add(b.home); return b; });
     this.spare = [0, 1, 2].map(() => { const b = new Rigid(12, V(2, 2, 2), V(0, -900, 0)); b.kind = 'ring'; b.r = .52; b.stowed = true; b.home = this.site; b.roam = 60; this.junk.push(b); return b; }); // life rings the crew can throw
     this.buoys = [0, 1, 2, 3, 4, 5].map(() => { const b = new Rigid(12, V(2, 2, 2), V(0, -900, 0)); b.kind = 'ring'; b.r = .52; b.stowed = true; b.home = this.site; b.roam = 90; this.junk.push(b); return b; }); // the rings swimmers carry, once given away
-    this.aim = null; this.light = V(6, 0, -10);
+    this.aim = null; this.light = V(6, 0, -10); this.easy = weather === 'squall';
     // cable and people
     this.L = LMIN; this.reel = 0; this.dolls = []; this.cable = []; this.links = [];
     for (let i = 1; i <= ROPE; i++) this.cable.push(part(i === ROPE ? 14 : .7, .05, i === ROPE ? .4 : .5));
@@ -349,7 +349,7 @@ class Sim {
   // Searchlight steered by hand, in metres to the side and ahead of the helicopter. Life rings go where it points.
   deck(inp) {
     if (!inp.light) { this.aim = null; return; } const h = this.heli.pos, c = Math.cos(this.camYaw), n = Math.sin(this.camYaw), l = this.light; if (!this.aim) { const s = this.swimmer.f.c, dx = s.x - h.x, dz = s.z - h.z; l.set(dx * c - dz * n, 0, dx * n + dz * c - 4); }
-    l.x += inp.light.x * 15 * DT; l.z -= inp.light.y * 15 * DT; if (this.aim && Math.abs(inp.light.x) + Math.abs(inp.light.y) < .05) { let b = null, bn = 9; for (const d of this.people) if (Rescue.OUT[d.state]) { const n = Math.hypot(d.f.c.x - this.aim.x, d.f.c.z - this.aim.z); if (n < bn) { bn = n; b = d.f.c; } } if (b) { const dx = b.x - h.x, dz = b.z - h.z, k = Math.min(1, 6 * DT / Math.max(.1, bn), 2.5 * DT); l.x += (dx * c - dz * n - l.x) * k; l.z += (dx * n + dz * c - l.z) * k; } } // hand off the stick near someone: it settles onto them
+    l.x += inp.light.x * 15 * DT; l.z -= inp.light.y * 15 * DT; if (this.easy && this.aim && Math.abs(inp.light.x) + Math.abs(inp.light.y) < .05) { let b = null, bn = 9; for (const d of this.people) if (Rescue.OUT[d.state]) { const n = Math.hypot(d.f.c.x - this.aim.x, d.f.c.z - this.aim.z); if (n < bn) { bn = n; b = d.f.c; } } if (b) { const dx = b.x - h.x, dz = b.z - h.z, k = Math.min(1, 6 * DT / Math.max(.1, bn), 2.5 * DT); l.x += (dx * c - dz * n - l.x) * k; l.z += (dx * n + dz * c - l.z) * k; } } // Squall only: hand off the stick near someone and it settles onto them. In anything worse the light stays where it is put
     const r = Math.hypot(l.x, l.z); if (r > 40) l.multiplyScalar(40 / r);
     const a = this.aim || (this.aim = V()); a.set(h.x + l.x * c + l.z * n, 0, h.z - l.x * n + l.z * c); a.y = this.sea.at(a.x, a.z, this.t, W).h;
     if (inp.ring) { const b = this.spare.find(b => b.stowed); if (!b) this.emit('noring', h, 1); else { b.stowed = false; this.heli.point(V(1.9, -.2, -.6), b.pos); const t = Math.sqrt(Math.max(1, 2 * (b.pos.y - a.y) / G)); b.v.set((a.x - b.pos.x) / t, 0, (a.z - b.pos.z) / t); const sp = Math.hypot(b.v.x, b.v.z); if (sp > 14) b.v.multiplyScalar(14 / sp); b.w.set(0, 6, 0); this.emit('ring', b.pos, 1); } }

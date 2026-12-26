@@ -24,7 +24,7 @@ class Score {
   shot(k, t) { const s = this.x.createBufferSource(); s.buffer = this.buf[k]; s.connect(this.shots); s.start(t, this.D.lead + .15); } // one-shots carry .15 s of run-up
   follow(mode, paused, s) {
     if (this.x.state !== 'running') return; if (!this.buf) return void this.load(); if (mode === 'end') return; if (!this.playing) this.begin();
-    const left = s.outside, out = !s.seated(s.swimmer);
+    const left = s.outside, out = !!s.fire || !s.seated(s.swimmer);
     const held = s.carry || s.hung || s.tow; this.to(mode === 'title' ? 0 : s.over ? 1 : left === 1 && (held || out) ? 4 : held ? 3 : out ? 2 : 1); this.fade.gain.setTargetAtTime(paused ? .35 : 1, this.x.currentTime, .3);
   }
   finish(won) { if (!this.playing) return; const t = this.x.currentTime; this.playing = false; this.fade.gain.setTargetAtTime(0, t, .12); for (const s of this.src) s.stop(t + 1); this.shot(won ? 'win' : 'lose', t + .05); }

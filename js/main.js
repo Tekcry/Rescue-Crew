@@ -12,7 +12,9 @@ const scene = new T.Scene(); scene.fog = new T.FogExp2(PAL.fog, Art.FOG);
 const hemi = new T.HemisphereLight(0xd5eef2, 0x2c6673, 1.75), sun = new T.DirectionalLight(0xfff1d8, 2.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 1, far: 150 }); sun.shadow.bias = -.004; sun.shadow.normalBias = .09; scene.add(hemi, sun, sun.target);
 sim = new Sim(opt.weather, { demo: true, hold: true, mission: RESCUES[opt.mission].fire ? 'trawler' : opt.mission });
 const sky = Art.skyDome(), sea = Art.ocean(sim.sea), rain = Art.rain(), puffs = new Art.Puffs(1300), H = Art.helicopter(), wrecks = [0, 1, 2].map(() => Art.wreck()); scene.add(sky.m, sea.m, rain.m, puffs.m, H.g, ...wrecks.map(w => w.g)); let decks = [], boxes = Art.cargo(90), mix = 1, rigM = null; const gun = Art.cannon(), aimer = $('aim'); gun.visible = false; H.g.add(gun); scene.add(boxes.g);
-const spot = new T.SpotLight(0xfff0c4, 55, 70, .2, .25, 1.15); scene.add(spot, spot.target);
+const spot = new T.SpotLight(0xfff0c4, 55, 170, .2, .35, 1.15); scene.add(spot, spot.target);
+// What a crew takes out at night: a head torch each, a light on the hoist that looks straight down, a glow stick on the hook, and tape on every vest that throws a beam back
+const torches = [0, 1, 2].map(() => { const l = new T.SpotLight(0xeef4ff, 0, 38, .5, .6, .5); l.visible = false; l.dir = V(0, 0, -1); l.dot = Art.glow('#eef4ff', .5); l.dot.visible = false; scene.add(l, l.target, l.dot); return l; }), down = new T.SpotLight(0xfff4d8, 0, 60, .5, .7, .7), stick = Art.glow('#6dff9a', .7), glints = Array.from({ length: 23 }, () => { const g = Art.glow('#f4f8ff', 1); g.visible = false; scene.add(g); return g; }); down.visible = stick.visible = false; scene.add(down, down.target, stick);
 const cone = new T.Mesh(new T.ConeGeometry(1, 1, 28, 1, true).translate(0, -.5, 0), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { o: { value: .1 } }, vertexShader: 'varying vec3 n,v;varying float l;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;l=-position.y;gl_Position=projectionMatrix*p;}', fragmentShader: 'uniform float o;varying vec3 n,v;varying float l;void main(){float f=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(1.,.95,.81,o*smoothstep(.0,.55,f)*(1.25-l)*smoothstep(1.5,6.,length(v)));}' })); cone.renderOrder = 5; cone.onBeforeRender = () => { cone.material.uniforms.o.value = cone.material.opacity; cone.material.uniformsNeedUpdate = true; }; // no hard outline, so rain and haze seem to carry the light
  scene.add(cone);
 const flares = [0, 1, 2].map(() => ({ g: Art.glow('#ff4a32', 5), m: Art.mesh(Art.rod(.045, .34), 0xd8332a, { line: false }), p: V(), lit: 1 })), flareL = new T.PointLight(0xff3a22, 60, 26, 1.6); scene.add(flareL, ...flares.flatMap(f => [f.g, f.m])); const lampGlow = Art.glow('#fff0c0', 1.6); scene.add(lampGlow);
@@ -25,7 +27,7 @@ let junkM = [], night = false;
 const beacons = Array.from({ length: 20 }, () => { const g = Art.glow('#eaffb0', 1.3); g.visible = false; scene.add(g); return g; }); // the little lights on life vests
 const lineMatBack = () => { const u = Art.lineMat.uniforms; u.q.value = Art.FOG; u.f.value.setHex(Art.time(night, onFire() ? 0 : bad() / 2), T.LinearSRGBColorSpace); };
 const BAD = { squall: 0, storm: 1, monster: 2 }, bad = () => BAD[opt.weather] || 0; // how rough the weather is
-function setTime(t) { night = t === 'night'; const w = onFire() ? 0 : bad(); rain.level(w); stage?.setTime(night); const f = Art.time(night, w / 2); R.setClearColor(new T.Color().setHex(f, T.LinearSRGBColorSpace)); scene.fog.color.setHex(f); if (sim.fire) stage?.setTime(night); hemi.color.setHex(night ? 0x7f9fc9 : 0xd5eef2); hemi.groundColor.setHex(night ? 0x0c1c2c : 0x2c6673); sun.color.setHex(night ? 0xa9c6ff : 0xfff1d8); sun.intensity = night ? .75 - w * .12 : 2.3 - w * .55; spot.intensity = night ? 150 : 55; cone.material.opacity = night ? .11 : .075; }
+function setTime(t) { night = t === 'night'; const w = onFire() ? 0 : bad(); rain.level(w); stage?.setTime(night); const f = Art.time(night, w / 2); R.setClearColor(new T.Color().setHex(f, T.LinearSRGBColorSpace)); scene.fog.color.setHex(f); if (sim.fire) stage?.setTime(night); hemi.color.setHex(night ? 0x7f9fc9 : 0xd5eef2); hemi.groundColor.setHex(night ? 0x0c1c2c : 0x2c6673); H.cabin.color.setHex(night ? 0xff4a34 : 0xffd9a0); H.cabin.intensity = night ? 3 : 5; /* red inside, to save the crew's night eyes */ sun.color.setHex(night ? 0xa9c6ff : 0xfff1d8); sun.intensity = night ? [.34, .17, .07][w] : 2.3 - w * .55; spot.intensity = night ? 270 : 55; cone.material.opacity = night ? .11 : .075; }
 
 let stage = null; const onFire = () => !!RESCUES[opt.mission].fire; // the fire rescue has its own scene, built the first time it is picked
 function load(s) {
@@ -119,11 +121,26 @@ function storm(dt, t, h, sw) {
 // The searchlight sweeps ahead of the nose. Come near someone and it slides across to them, never faster than a hand could swing it.
 let lamp = null, lampOn = null;
 function beam(dt, t, h, sw) {
-  let want = sim.rig && aiming ? sim.jetAt : sim.aim || (mode === 'title' ? sw.f.c : null); if (!want) { let bn = 30, b = null; const see = (d, k) => { const n = Math.hypot(d.f.c.x - h.pos.x, d.f.c.z - h.pos.z) + k - (d === lampOn ? 6 : 0); if (n < bn) { bn = n; b = d; } }; for (const d of sim.people) if (Rescue.OUT[d.state]) see(d, 0); for (const d of sim.swimmers) if (d.mode === 'free' || d.mode === 'off') see(d, 5); lampOn = b; want = b ? b.f.c : h.point(tmp.set(Math.sin(t * .55) * 11, -22, -34), V()); }
+  let want = sim.rig && aiming && (bad() || sim.jetOn || sim.gunner) ? sim.jetAt : sim.aim || (mode === 'title' ? sw.f.c : null);
+  if (!want && mode === 'play' && Crew.holder('pilot')) { // it shines where the pilot looks. Only in a Squall does it settle on anyone the beam gets close to: any worse, and finding them is up to the crew
+    const o = cams[0].c.position, d = cams[0].c.getWorldDirection(V()), k = d.y < -.03 ? Math.min(400, o.y / -d.y) : 400, p = d.multiplyScalar(k).add(o), x = p.x - h.pos.x, z = p.z - h.pos.z, l = Math.hypot(x, z), m = l > 62 ? 62 / l : 1; p.set(h.pos.x + x * m, 0, h.pos.z + z * m); if (sim.rig && sim.jetAt) p.copy(sim.jetAt); let b = null, bn = 1; if (sim.easy) for (const q of [...sim.people, ...sim.swimmers]) { if (q.own ? q.mode !== 'free' && q.mode !== 'off' : !Rescue.OUT[q.state]) continue; const n = Math.hypot(q.f.c.x - p.x, q.f.c.z - p.z) / ((q.own ? 15 : 8) + (q === lampOn ? 3 : 0)); if (n < bn) { bn = n; b = q; } } lampOn = b; want = b ? b.f.c : p;
+  }
+  if (!want) { let bn = 30, b = null; const see = (d, k) => { const n = Math.hypot(d.f.c.x - h.pos.x, d.f.c.z - h.pos.z) + k - (d === lampOn ? 6 : 0); if (n < bn) { bn = n; b = d; } }; for (const d of sim.people) if (Rescue.OUT[d.state]) see(d, 0); for (const d of sim.swimmers) if (d.mode === 'free' || d.mode === 'off') see(d, 5); lampOn = b; want = b ? b.f.c : h.point(tmp.set(Math.sin(t * .55) * 11, -22, -34), V()); }
   if (!lamp || lamp.distanceTo(want) > 160) lamp = want.clone(); lamp.addScaledVector(h.v, dt); const d = tmp2.copy(want).sub(lamp), n = d.length(), k = Math.min(1 - Math.exp(-2.6 * dt), 17 * dt / Math.max(n, .01)); lamp.addScaledVector(d, k); return lamp;
 }
+function lamps(dt, h, lp, dir, on) {
+  const { bp, bd } = Art.beams, set = (i, p, d, reach, edge) => { bp.value[i].set(p.x, p.y, p.z, reach); bd.value[i].set(d.x, d.y, d.z, edge); }; set(0, lp, dir, on ? 75 : 0, .978); const who = Crew.bodies();
+  torches.forEach((l, i) => {
+    const d = sim.swimmers[i]; l.visible = night && !!d; if (!d || !night) { l.intensity = 0; l.dot.visible = false; bp.value[i + 1].w = 0; return; } const lit = d.mode !== 'dead' && d.mode !== 'gun', out = lit && !sim.seated(d), f = d.f, flat = Math.hypot(f.fwd.x, f.fwd.z) > .35 ? f.fwd : f.up, body = Math.atan2(-flat.x, -flat.z);
+    let y = body, dip = .24; if (mode === 'play' && who[i]) { const v = view[paneOf[i]]; y = sim.camYaw - v.a; if (d.g) y = body + clamp(wrapA(y - body), -1.7, 1.7); dip = clamp(.22 + v.t * .9, -.5, 1.2); } if (d.mode === 'off' && !d.g) dip += .45; const c = Math.cos(dip); l.dir.lerp(tmp.set(-Math.sin(y) * c, -Math.sin(dip), -Math.cos(y) * c), 1 - Math.exp(-9 * dt)).normalize();
+    l.position.set(d.p.hd.x, d.p.hd.y + .14, d.p.hd.z).addScaledVector(l.dir, .3); l.target.position.copy(l.position).add(l.dir); l.intensity = out ? 9 : 0; l.dot.visible = lit; l.dot.position.copy(l.position); l.dot.scale.setScalar(.22 + h.pos.distanceTo(l.position) * .016); set(i + 1, l.position, l.dir, out ? 17 : 0, .9);
+  });
+  const out = night && on && sim.swimmers.some(d => !sim.seated(d) && d.mode !== 'dead') || night && on && !!sim.hung, k = sim.hoistNow; down.visible = night; down.position.set(k.x, k.y, k.z); down.target.position.set(k.x, k.y - 5, k.z); down.intensity = out ? 15 : 0; set(4, down.position, tmp.set(0, -1, 0), out ? 24 : 0, .9);
+  stick.visible = night; stick.position.set(sim.hook.x, sim.hook.y, sim.hook.z); stick.scale.setScalar(.35 + h.pos.distanceTo(stick.position) * .02);
+  glints.forEach((g, i) => { const d = i < 20 ? sim.people[i] : sim.swimmers[i - 20]; g.visible = false; if (!night || !d || (d.own ? sim.seated(d) || d.mode === 'dead' : !Rescue.OUT[d.state])) return; const s = Art.shone(d.f.c); if (s < .04) return; g.visible = true; g.position.copy(d.f.c).addScaledVector(d.f.fwd, d.wet > .3 ? .1 : .2); g.scale.setScalar(Math.min(1, s * 2.2) * (.35 + h.pos.distanceTo(d.f.c) * .022)); });
+}
 function draw(dt, t) {
-  const h = sim.heli; H.g.position.copy(h.pos); H.g.quaternion.copy(h.q); rot += dt * 26 * sim.rotor; H.rotor.rotation.y = rot; H.tail.rotation.x = rot * 2.3; H.disc.material.opacity = .15 * sim.rotor; H.drum.rotation.y += sim.reel * dt * 3;
+  const h = sim.heli; H.g.position.copy(h.pos); H.g.quaternion.copy(h.q); rot += dt * 26 * sim.rotor; H.rotor.rotation.y = rot; H.tail.rotation.x = rot * 2.3; H.disc.material.opacity = (night ? .035 : .15) * sim.rotor; H.drum.rotation.y += sim.reel * dt * 3;
   const cone0 = clamp(sim.thrust / 9.81 - .75, 0, .8) * .11; H.blades.forEach((b, i) => { b.rotation.x = cone0 * sim.rotor - .05 * (1 - sim.rotor) - .1 * (1 - sim.rotor) + Math.sin(rot + i * 1.57) * .02; }); // blades bend up with lift
   H.nav.forEach((n, i) => n.visible = i === 2 ? t % 1.2 < .12 : t % 1 < .75);
   wrecks.forEach((w, i) => { const b = sim.boats[i]; w.g.visible = !!b; if (b) { w.g.position.copy(b.pos); w.g.quaternion.copy(b.q); w.prop.rotation.z = t * Math.max(.15, 3 - sim.t * .05); } });
@@ -150,13 +167,13 @@ function draw(dt, t) {
   const fl = main ? main.fl : 0; if (main) flareP.copy(main.p); flareL.position.copy(flareP).y += .5; flareL.intensity = 60 * fl;
   // searchlight follows the swimmer, or sweeps ahead in transit
   const lp = h.point(tmp.set(.75, -1.95, -3), V()), aim = beam(dt, t, h, sw), dir = V().copy(aim).sub(lp).normalize(); spot.position.copy(lp); spot.target.position.copy(lp).addScaledVector(dir, 10); lampGlow.position.copy(lp); const len = Math.min(60, (lp.y + 1) / Math.max(.15, -dir.y)); cone.position.copy(lp); cone.quaternion.setFromUnitVectors(V(0, -1, 0), dir); cone.scale.set(len * .2, len, len * .2);
-  const on = night && sim.engine > .5; spot.visible = cone.visible = lampGlow.visible = on;
+  const on = night && sim.engine > .5; spot.visible = cone.visible = lampGlow.visible = on; lamps(dt, h, lp, dir, on);
   // sea
   const u = sea.u, ab = sim.above ?? 20; u.t.value = sim.t; u.o.value.set(Math.round(sw.f.c.x), Math.round(sw.f.c.z)); u.heli.value.copy(h.pos); u.wash.value = clamp(1.25 - ab / 24, 0, 1) * sim.rotor; foam.length = 0; for (const b of sim.boats) foam.push([b, 5.4, 14.4, clamp(1 + (b.pos.y + 4.4) / 3.5, 0, 1)]); for (const d of sim.decks) if (!d.raft && !d.gone && d.kind !== 'mod') foam.push([d, d.hw + (d.T ? 1.4 : 9), d.half + (d.T ? 2 : 8), d.T ? clamp(1 + (d.pos.y + 10) / 10, 0, 1) : 1]); if (foam.length > 4) foam.sort((a, b) => a[0].pos.distanceToSquared(h.pos) - b[0].pos.distanceToSquared(h.pos)); for (let i = 0; i < 4; i++) { const f = foam[i]; if (!f) { u.bs.value[i].z = 0; continue; } const bf = tmp.set(0, 0, -1).applyQuaternion(f[0].q), bl = Math.hypot(bf.x, bf.z) || 1; u.boat.value[i].set(f[0].pos.x, f[0].pos.z, -bf.z / bl, bf.x / bl); u.bs.value[i].set(f[1], f[2], f[3]); } u.sp.value.copy(lp); u.sd.value.copy(dir).multiplyScalar(on ? 1 : -1); u.fl.value.copy(flareP); u.fk.value = fl; u.mk.value.set(sim.aim ? sim.aim.x : 0, sim.aim ? sim.aim.z : 0, sim.aim && !night ? 1 : 0); // by day the lookout's aim is a ring on the water
-  beacons.forEach((b, i) => { const d = sim.people[i]; b.visible = night && !!d && d.sos && (d.state === 'water' || d.state === 'hull') && (t + i * .37) % 1.4 < .9; if (b.visible) b.scale.setScalar(1 + h.pos.distanceTo(d.f.c) * .05); if (b.visible) b.position.set(d.p.sR.x, d.p.sR.y, d.p.sR.z).addScaledVector(d.f.fwd, -.24).addScaledVector(d.f.up, .08); });
+  beacons.forEach((b, i) => { const d = sim.people[i]; b.visible = night && !!d && d.sos && Rescue.OUT[d.state] && (t + i * .37) % 1.4 < .9; if (b.visible) b.scale.setScalar(1 + h.pos.distanceTo(d.f.c) * .05); if (b.visible) b.position.set(d.p.sR.x, d.p.sR.y, d.p.sR.z).addScaledVector(d.f.fwd, -.24).addScaledVector(d.f.up, .08); });
   // lightning
   flash *= Math.exp(-dt * 5); if (again && t > again) { again = 0; flash = Math.max(flash, .5); } if (!calm && bad() && t > nextBolt) { nextBolt = t + (bad() > 1 ? 6 + Math.random() * 10 : 14 + Math.random() * 18); const a = Math.random() * 6.28, r = 260 + Math.random() * 420, close = clamp(1.25 - r / 700, .3, 1); flash = .45 + close * .4; if (Math.random() < .5) again = t + .34; let x = h.pos.x + Math.cos(a) * r, z = h.pos.z + Math.sin(a) * r, y = 260; const pts = []; while (y > 0) { const nx = x + (Math.random() - .5) * 34, ny = y - 12 - Math.random() * 18, nz = z + (Math.random() - .5) * 34; pts.push(x, y, z, nx, ny, nz); x = nx; y = ny; z = nz; } bolt.geometry.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); setTimeout(() => sound.thunder(close), r * 2.9); }
-  bolt.material.opacity = clamp(flash * 2 - .3, 0, 1); u.flash.value = sky.u.flash.value = flash; hemi.intensity = (night ? .62 : 1.75 - bad() * .22) + flash * 2; sky.u.t.value = t; rain.u.t.value = t; rain.u.v.value.set(sim.wind.x * .8, -27, sim.wind.z * .8);
+  bolt.material.opacity = clamp(flash * 2 - .3, 0, 1); u.flash.value = sky.u.flash.value = flash; hemi.intensity = (night ? [.2, .15, .11][bad()] : 1.75 - bad() * .22) + flash * 2; sky.u.t.value = t; rain.u.t.value = t; rain.u.v.value.set(sim.wind.x * .8, -27, sim.wind.z * .8);
   storm(dt, t, h, sw);
   // spray off the water under the rotor and off wave crests
   if (sim.rotor > .5 && ab < 22) { const n = (22 - ab) * dt * 9; for (let i = 0; i < 3; i++) if (Math.random() < n) { const a = Math.random() * 6.28, r = 6 + Math.random() * 7, x = h.pos.x + Math.cos(a) * r, z = h.pos.z + Math.sin(a) * r; puffs.add(x, sim.sea.at(x, z, sim.t, {}).h + .1, z, Math.cos(a) * 7, 1.6, Math.sin(a) * 7, .3, .8, 0xf0fffa, { grav: 2, grow: 2.2, op: .5 }); } }
@@ -292,8 +309,8 @@ function rigEvent(e) {
   if (e.type === 'scorch') { sound.burst(2600, .16 * clamp(e.s * 1.5, .4, 1), .35, 'bandpass'); buzz(e, .5, .8, 200); return true; }
   if (e.type === 'dry') { sound.burst(1500, .14, .08, 'bandpass'); return true; } return e.type === 'follow';
 }
-const dot = (d, id) => `<li ${id ? `id="${id}"` : ''} style="--c:${hex(Art.LOOK[d.look].suit)};--w:${d.warm}"><i></i></li>`;
-function roster() { $('roster').innerHTML = sim.people.map((d, i) => dot(d, 'p' + i)).join(''); } // one dot each: the ring is how long they have left
+const tally = () => `${sim.over === 'crash' ? sim.people.filter(d => d.state === 'safe' || d.state === 'leaving').length : sim.saved}/${sim.people.length}`; // the count at the top and at the end
+function roster() { const t = tally(), e = $('roster'); if (e.textContent !== t) e.textContent = t; }
 // Who is doing what, in each player's colour
 function badges() {
   const sea = !RESCUES[Crew.rescue].fire;
@@ -302,7 +319,7 @@ function badges() {
 }
 const set = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
 function hud() {
-  sim.people.forEach((d, i) => { const e = $('p' + i); if (!e) return; const c = d.state + (d.warm < .3 && d.state !== 'aboard' && d.state !== 'safe' ? ' low' : ''); if (e.className !== c) { e.className = c; e.setAttribute('aria-label', `${d.name}, ${{ water: 'in the water', hull: 'on the hull', carried: 'on the cable', boarding: 'coming in', aboard: 'on board', deck: 'on deck', raft: 'in the raft', held: 'with the swimmer', hung: 'on the cable', leaving: 'getting out', safe: 'safe', lost: 'lost', in: 'inside' }[d.state]}`); } e.style.setProperty('--w', d.warm.toFixed(3)); });
+  roster();
   if (sim.fire) { stage.asks(); return stage.hud(); } seaAsks();
   const y = sim.camYaw - view[0].a, c = Math.cos(y), s = Math.sin(y), rel = v => [v.x * c - v.z * s, v.x * s + v.z * c], [dx, dy] = rel(sim.heli.v), [wx, wy] = rel(sim.wind), k = v => clamp(v * 6, -30, 30);
   $('ball').setAttribute('transform', `translate(${k(dx)} ${k(dy)})`); $('windA').setAttribute('transform', `rotate(${Math.atan2(wx, -wy) * 57.3})`); $('fuel').setAttribute('stroke-dasharray', `${(sim.fuel / sim.fuelMax).toFixed(3)} 1`);
@@ -330,8 +347,7 @@ function back() { Crew.show(false); if (mode === 'play') pause(true); else if (m
 Crew.onBack = back; Crew.onGo = () => { badges(); if (Crew.playing && mode === 'play') { pause(false); canvas.focus(); } else start(); };
 function finish() {
   const n = sim.people.length, s = sim.saved, why = sim.over; screen('end'); sound.score?.finish(s && why !== 'crash');
-  $('endT').textContent = why === 'crash' ? 'You ditched' : why === 'drowned' ? 'Swimmer lost' : why === 'crew' ? 'Crew lost' : s === n ? 'Everyone is home' : s ? `${s} of ${n} saved` : 'Nobody came home';
-  $('endL').innerHTML = sim.people.map(d => dot(d)).join(''); sim.people.forEach((d, i) => { const ok = (d.state === 'aboard' && why !== 'crash') || d.state === 'safe' || d.state === 'leaving', e = $('endL').children[i]; e.className = ok ? 'aboard' : 'lost'; e.setAttribute('aria-label', `${d.name}, ${ok ? 'saved' : 'lost'}`); });
+  $('endT').textContent = tally();
   const order = Object.keys(WEATHER), nx = order[order.indexOf(opt.weather) + 1], won = s === n && why !== 'crash'; $('next').hidden = !(won && nx); if (nx) { $('next').textContent = 'Next: ' + (onFire() ? Fire.LEVELS : WEATHER)[nx].name; $('next').onclick = () => { pick(nx); title(); crew(); }; }
   if (won) { const b = store.get('best', {}); const bk = opt.mission + ' ' + opt.weather; const mark = sim.fire ? -sim.t : sim.fuel; if (!(b[bk] >= mark)) { b[bk] = mark; store.set('best', b); } sound.notes([520, 660, 780, 1040]); } const first = $('next').hidden ? $('again') : $('next'); if (Input.last === 'pad') Menu.focus(first); else first.focus();
 }

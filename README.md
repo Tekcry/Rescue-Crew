@@ -18,7 +18,7 @@ The game never tells players what to do. Working it out is part of it. Button li
 
 ## On screen
 
-- **Dots**, one per survivor. The ring is how long they have left. Yellow is in someone's hands or on the cable, green is aboard, faded green is safe at the lighthouse.
+- **Count** at the top and at the end: people rescued out of the total.
 - **Dial**: the ball is drift, the arrow is wind, the outer ring is fuel.
 - **Bar beside the swimmer**: grip.
 - Damage shows as smoke.
@@ -52,7 +52,7 @@ A rescue ends when everyone is safe or lost and every swimmer is back in their s
 
 **Getting people out.** The helipad goes first, in about a minute and a half. After that swimmers go down on the winch, unhook and climb through the rig. Anyone who can walk follows the swimmer they meet. Anyone hurt has to be led by the hand. Bring them to a ledge, clip them on, and the pilot lifts them. The helicopter seats eight.
 
-**Water.** Nobody on foot has any. The pilot's cannon is the only way to clear a path: it wets steel for half a minute or so and drains the tank in 30 seconds. It cannot see through a deck, so the pilot has to find an angle. Leaks light again once they dry.
+**Water.** Nobody on foot has any. The pilot's cannon is the only way to clear a path: it wets steel for half a minute or so and drains the tank in 30 seconds. It cannot see through a deck, so the pilot has to find an angle. Any one swimmer can press flare (Y, R or I) while sitting in the doorway to take the seat beside the pilot and work the cannon in first person: either stick aims, a hand button sprays, flare goes back. The pilot's right stick then stays on the winch. Leaks light again once they dry.
 
 **The supply ship.** Lies off to the south. Hover low over its deck to set people down, refuel and fill the tank.
 
@@ -85,11 +85,17 @@ The screen starts as one picture, gives swimmers their own view as they leave, a
 | Pilot | Flies and watches the sea | AI |
 | Swimmer (up to three) | Goes down the cable or dives in, and brings people up | AI |
 | Winch | Runs the cable. Also has the light and life rings if there is no lookout | Pilot runs the cable |
-| Lookout | Aims the searchlight at night, or a ring on the water by day. Throws life rings, looks around | Light sweeps ahead and settles on whoever it comes near |
+| Lookout | Aims the searchlight at night, or a ring on the water by day. Throws life rings, looks around | The pilot's view aims the light |
 
 People in the light, or holding a life ring, last longer in the cold.
 
-Pick day or night before each rescue. The searchlight only works at night. Some people, not all, have a light on the back of their shoulder.
+Pick day or night before each rescue. Out at sea, night is close to black. What there is to see by is what real crews carry:
+
+- **Searchlight** under the nose. It shines where the pilot looks, unless a winch operator or lookout aims it. In a Squall it settles on anyone the beam gets close to. In a Storm or Monster someone has to find them. An AI pilot works its own light.
+- **Hoist light**, straight down, while someone is out.
+- **Head torch** on every swimmer. It points where they look.
+- **Glow stick** on the hook, and lights on some life vests, not all. Reflective tape on the vests flashes back when a beam crosses it.
+- On the rig, the deck lamps fail after about two minutes.
 
 The helicopter flies by its nose, in the style of Battlefield 2: tilt to move, and more tilt with more power goes faster. The stick sets the lean itself: a small push is a small lean, full stick is about 20 degrees, and it levels when you let go. Pull the nose up to slow down. The bumpers swing the tail, and a bank at speed pulls the nose round into the turn. **Assisted** also holds height and brakes when you let go. **Full control** levels more slowly, keeps drifting until you stop it, and sinks slowly without power. Turning the helicopter never turns the camera: only the right stick does, and pressing it looks past the nose. **Pause > Camera** has a setting that follows behind the tail instead.
 
