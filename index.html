@@ -41,13 +41,14 @@
 <main id="play">
  <div class="gripTag" aria-hidden="true"><u></u></div><div class="gripTag" aria-hidden="true"><u></u></div><div class="gripTag" aria-hidden="true"><u></u></div>
  <div id="split" aria-hidden="true"></div><div class="cut" aria-hidden="true"></div><div class="cut" aria-hidden="true"></div>
+ <div id="aim" aria-hidden="true"></div>
  <ul id="roster"></ul>
  <button id="pz" aria-label="Pause"><i></i><i></i></button>
  <div id="toast" role="status"></div>
  <section class="pane" id="pane1" aria-label="Pilot view">
   <div class="crewline" id="who1"></div>
-  <div id="dial"><svg viewBox="-60 -60 120 120" role="img" aria-label="Drift, wind and fuel"><circle r="44" fill="#12283a99"/><circle r="50" fill="none" stroke="#12283a99" stroke-width="7"/><circle id="fuel" r="50" fill="none" stroke="#f3fbf7" stroke-width="5" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90)"/><circle r="3" fill="#f3fbf788"/><g id="windA" fill="#ffd21f"><path d="M0 -42L7 -28H-7Z"/></g><g id="ball"><circle r="7" fill="#ff5a1f" stroke="#fff" stroke-width="2.5"/></g></svg></div>
-  <div class="pads"><div class="stick" data-s="touchP"><i></i></div><div class="btns"><button data-b="touchP turn -1">Turn L</button><button data-b="touchP turn 1">Turn R</button><button data-b="touchP lift -1">Down</button><button data-b="touchP lift 1">Up</button><button data-b="touchP winch -1">Lower</button><button data-b="touchP winch 1">Reel in</button><button data-b="touchP clip">Line</button></div><div class="btns fireB"><button data-b="touchP lift 1">Extend</button><button data-b="touchP lift -1">Retract</button><button data-b="touchP turn 1">Water</button><button data-b="touchP act">On / off</button></div></div>
+  <div id="dial"><svg viewBox="-60 -60 120 120" role="img" aria-label="Drift, wind, fuel and water"><circle r="44" fill="#12283a99"/><circle r="50" fill="none" stroke="#12283a99" stroke-width="7"/><circle id="fuel" r="50" fill="none" stroke="#f3fbf7" stroke-width="5" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90)"/><circle id="water" r="57" fill="none" stroke="#4cc3f5" stroke-width="4.5" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90)"/><circle r="3" fill="#f3fbf788"/><g id="windA" fill="#ffd21f"><path d="M0 -42L7 -28H-7Z"/></g><g id="ball"><circle r="7" fill="#ff5a1f" stroke="#fff" stroke-width="2.5"/></g></svg></div>
+  <div class="pads"><div class="stick" data-s="touchP"><i></i></div><div class="btns"><button data-b="touchP turn -1">Turn L</button><button data-b="touchP turn 1">Turn R</button><button data-b="touchP lift -1">Down</button><button data-b="touchP lift 1">Up</button><button data-b="touchP winch -1">Lower</button><button data-b="touchP winch 1">Reel in</button><button data-b="touchP clip">Line</button><button class="onRig" data-b="touchP back">Water</button></div><div class="btns fireB"><button data-b="touchP lift 1">Extend</button><button data-b="touchP lift -1">Retract</button><button data-b="touchP turn 1">Water</button><button data-b="touchP act">On / off</button></div></div>
  </section>
  <section class="pane" id="pane2" aria-label="Winch and swimmer view">
   <div class="crewline" id="who2"></div>
@@ -69,9 +70,12 @@
 <script src="js/heli.js?v=3.5" async></script>
 <script src="js/storm/sim.js?v=3.5"></script>
 <script src="js/storm/ships.js?v=3.5"></script>
+<script src="js/storm/rig.js?v=3.5"></script>
 <script src="js/storm/art.js?v=3.5"></script>
 <script src="js/storm/fleet.js?v=3.5"></script>
+<script src="js/storm/rigart.js?v=3.5"></script>
 <script src="js/storm/ai.js?v=3.5"></script>
+<script src="js/storm/rig-ai.js?v=3.5"></script>
 <script src="js/fire/tower.js?v=3.5"></script>
 <script src="js/fire/reel.js?v=3.5"></script>
 <script src="js/fire/sim.js?v=3.5"></script>

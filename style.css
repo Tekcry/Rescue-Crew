@@ -97,3 +97,9 @@ body .gripTag u.fade{animation:low .5s steps(2) infinite}
 .strip{display:flex;gap:calc(14px*var(--z,1));padding:calc(6px*var(--z,1)) calc(12px*var(--z,1));border-radius:calc(20px*var(--z,1));background:#0c161fb0;transition:opacity .35s}.strip i{display:flex;align-items:center;gap:calc(6px*var(--z,1));font-style:normal}
 @media(max-width:900px),(max-height:460px){#asks{font-size:13px}.strip{gap:9px}}
 .btns button.long{font-size:10px;padding:0;letter-spacing:-.2px}
+/* oil rig: the water cannon */
+#water,#aim,.onRig{display:none}.rig #water{display:inline}.rig .onRig{display:block}
+.rig #aim.on{display:block;position:absolute;left:0;top:0;z-index:1;width:calc(26px*var(--z,1));height:calc(26px*var(--z,1));border:calc(2.5px*var(--z,1)) solid #f3fbf7c0;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1.5px #12283a66}.rig #aim.on::after{content:"";position:absolute;inset:calc(50% - 2px*var(--z,1));border-radius:50%;background:#f3fbf7}.rig #aim.wet{border-color:#4cc3f5}.rig #aim.dry{opacity:.35}
+#roster:has(li:nth-child(16)){gap:5px}#roster:has(li:nth-child(16)) li{width:22px;height:22px;padding:3px}#roster:has(li:nth-child(16)) i{border-width:2px}
+@media(max-width:760px){#roster:has(li:nth-child(16)){flex-wrap:wrap;width:266px}}
+@media(max-width:760px){.rig #who1{margin-top:calc(26px*var(--z,1))}}

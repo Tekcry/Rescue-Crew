@@ -10,6 +10,14 @@ const roles = {
   lookout: { name: 'Lookout', help: {
     pad: 'Left stick aims the light. Right stick looks around. A throws a life ring, or helps people out.', keysL: 'W A S D aim the light. Z C look around. Space throws a life ring, or helps people out.', keysR: 'Arrows aim the light. , . look around. L throws a life ring, or helps people out.' } }
 };
+// On the oil rig the helicopter carries the only water
+const extra = (k, o) => ({ ...roles[k], help: Object.fromEntries(Object.entries(roles[k].help).map(([d, t]) => [d, t + (o[d] ? ' ' + o[d] : '')])) });
+const rig = {
+  pilot: extra('pilot', { pad: 'B turns the water cannon on and off. It hits the ring in the middle of your view. While it is on, the right stick aims it instead of running the winch.', keysL: 'Space turns the water cannon on and off. It hits the ring in the middle of your view. While it is on, T and G aim it up and down.', keysR: 'L turns the water cannon on and off. It hits the ring in the middle of your view. While it is on, Y and H aim it up and down.', touch: 'Water turns the cannon on and off. Drag to aim it.' }),
+  swimmer: extra('swimmer', { pad: 'People who can walk follow you. Hold LT or RT to lead someone who is hurt.', keysL: 'People who can walk follow you. Hold Q or E to lead someone who is hurt.', keysR: 'People who can walk follow you. Hold U or O to lead someone who is hurt.', touch: 'People who can walk follow you. Hold Left or Right to lead someone who is hurt.' }),
+  winch: roles.winch,
+  lookout: { name: 'Lookout', help: { pad: 'Right stick aims the water cannon and looks around. Hold RT to fire it. A throws a life ring, or helps people out.', keysL: 'Z C and T G look around and aim the water cannon. Hold E to fire it. Space throws a life ring, or helps people out.', keysR: ', . and Y H look around and aim the water cannon. Hold O to fire it. L throws a life ring, or helps people out.' } }
+};
 // The fire crew. The AI runs the truck or goes in, whichever is left empty.
 const fire = {
   truck: { name: 'Truck', ai: true, touch: 'touchP', help: {
@@ -17,5 +25,5 @@ const fire = {
   firefighter: { name: 'Firefighter', ai: true, max: 3, touch: 'touchS', help: {
     pad: 'Left stick moves, right stick looks and aims. Hold RT to use what you are holding: axe, heat camera or hose. Hold LT to stay low, and doors open just a crack. A opens and shuts doors, takes a hose reel and connects or disconnects it, climbs through windows and onto the ladder, and swaps your air bottle at the truck. X lifts someone over your shoulder, or puts them down. Y changes tool, or puts the reel down. A hose only works once its reel is connected to the red pipe on a landing or to the truck. The reel stays there, and the hose is 28 metres long. B switches the hose between jet and fog.', keysL: 'W A S D move. Z C turn, T G look up and down, or drag the mouse. Hold E to use your tool, Q to stay low. Space does doors, hose reels, connections, windows, the ladder and air bottles. X lifts someone or puts them down. R changes tool or puts the reel down. F switches jet and fog.', keysR: 'Arrows move. , . turn, Y H look up and down. Hold O to use your tool, U to stay low. L does doors, hose reels, connections, windows, the ladder and air bottles. J lifts someone or puts them down. I changes tool or puts the reel down. K switches jet and fog.', touch: 'Stick moves. Drag to look and aim.' } }
 };
-globalThis.RESCUES = { trawler: { name: 'Trawler', roles }, tanker: { name: 'Tanker', roles }, fleet: { name: 'Fleet', roles }, collision: { name: 'Collision', roles }, fire: { name: 'Fire', roles: fire, fire: true } };
+globalThis.RESCUES = { trawler: { name: 'Trawler', roles }, tanker: { name: 'Tanker', roles }, fleet: { name: 'Fleet', roles }, collision: { name: 'Collision', roles }, rig: { name: 'Oil rig', roles: rig }, fire: { name: 'Fire', roles: fire, fire: true } };
 }

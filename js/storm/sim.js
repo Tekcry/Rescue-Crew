@@ -247,7 +247,7 @@ class Sim {
     this.swimmers = []; this.shells = []; this.signal = null; this.wind = V(); this.meanWind = V(Math.cos(M.blow ?? 2.4), 0, Math.sin(M.blow ?? 2.4)).multiplyScalar(wx.wind); this.air = V(); this.rough = 0; this.squall = { t: 5 + Math.random() * 5, a: 0, k: 0, x: 0, z: 0 }; this.gust = V();
     this.setup(o);
     // helicopter
-    const h = this.heli = new Rigid(MASS, INERTIA.clone(), this.base && !o.demo ? this.base.world(0, 10, this.base.pad, V()) : V(o.demo ? -3 : 0, wx.base ? 27 : o.demo ? this.tanker ? 31 : 17 : 24, o.demo ? 7 : 112)); this.yaw = 0; this.camYaw = 0; this.cap = this.cap || 99; this.thrust = G; this.stick = V(); this.alt = h.pos.y; this.holdAt = h.pos.clone(); this.engine = 1; this.wetT = 0; this.rotor = 1;
+    const h = this.heli = new Rigid(MASS, INERTIA.clone(), this.base && !o.demo ? this.base.world(0, 10, this.base.pad, V()) : o.demo && this.rig ? V(-22, 47, 58) : V(o.demo ? -3 : 0, wx.base ? 27 : o.demo ? this.tanker ? 31 : 17 : 24, o.demo ? 7 : 112)); this.yaw = 0; this.camYaw = 0; this.cap = this.cap || 99; this.thrust = G; this.stick = V(); this.alt = h.pos.y; this.holdAt = h.pos.clone(); this.engine = 1; this.wetT = 0; this.rotor = 1;
     // wreck
     this.boats = (M.wrecks || []).map(w => { const b = new Rigid(40000, V(2.1e6, 2.1e6, 217000), V(w.x, 0, w.z)); b.q.setFromAxisAngle(UP, w.yaw); b.home = V(w.x, 0, w.z); b.life = w.life || 1; b.k = 0; return b; }); this.boat = this.boats[0] || null; this.site = V();
     this.boatPts = []; for (const z of [-6, -3, 0, 3, 6]) for (const x of [-1.5, 1.5]) this.boatPts.push(V(x, -.35, z).multiplyScalar(BIG));
@@ -360,7 +360,7 @@ class Sim {
     const t = this.t += DT, h = this.heli, wx = this.wx, sea = this.sea, live = !this.over;
     for (const m of this.swimmers) this.as(m, () => { const i = this.inputOf(inp, m), w = this.want, d = this.tow; w.L = !!i.handL; w.R = !!i.handR; if (i.hold && !w.L && !w.R) { const k = d ? this.arm.L ? 'L' : 'R' : (d => d && this.nearHand(d.d, 'L') < this.nearHand(d.d, 'R'))(this.target()) ? 'L' : 'R'; w[k] = true; } this.wantUp = !!i.up; });
     this.weatherStep(t);
-    this['heliStep'](live ? inp.pilot : { x: 0, y: 0, yaw: 0, up: this.over === 'crash' ? 0 : .5 }, t);
+    this.heliStep(live ? inp.pilot : { x: 0, y: 0, yaw: 0, up: this.over === 'crash' ? 0 : .5 }, t);
     this.boatStep(t); if (live) this.unload(inp); if (this.rig) this.rigStep(live ? inp : {});
     // winch motor ramps up and down
     if (live && this.lead && this.lead.mode === 'sill' && inp.winch > .3 && this.swimmers.some(d => d.mode === 'free')) this.letHook(); const lead = this.lead, seated = !!lead && lead.mode !== 'off';
