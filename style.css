@@ -96,3 +96,4 @@ body .gripTag u.fade{animation:low .5s steps(2) infinite}
 #asks .dot{width:calc(9px*var(--z,1));height:calc(9px*var(--z,1));border-radius:50%;background:#fff;box-shadow:0 0 0 3px #0c161f99}.dot *{display:none}
 .strip{display:flex;gap:calc(14px*var(--z,1));padding:calc(6px*var(--z,1)) calc(12px*var(--z,1));border-radius:calc(20px*var(--z,1));background:#0c161fb0;transition:opacity .35s}.strip i{display:flex;align-items:center;gap:calc(6px*var(--z,1));font-style:normal}
 @media(max-width:900px),(max-height:460px){#asks{font-size:13px}.strip{gap:9px}}
+.btns button.long{font-size:10px;padding:0;letter-spacing:-.2px}

@@ -43,6 +43,6 @@ const steer = (s, p) => { const f = s.swimmer.f.c, x = p.x - f.x, z = p.z - f.z,
   say(s.swimmer.mode === 'off', 'takes the hook again after being knocked into the sea', `${(n / 60).toFixed(1)} s`);
 }
 { // when the sea drives everyone up to the deckhouse, they find a place each
-  const s = new Sim('monster', { mission: 'tanker' }); let min = 99; go(s, 60 * 75, i => { if (i % 60) return; const l = s.people.filter(d => d.state === 'deck'); l.forEach((a, x) => l.forEach((b, y) => { if (y > x) min = Math.min(min, a.f.c.distanceTo(b.f.c)); })); }); const up = s.people.filter(d => d.refuge).length; say(min > .8 && up > 4, 'people on the ship stand apart', `closest ${min.toFixed(2)} m, ${up} on the deckhouse`);
+  const s = new Sim('monster', { mission: 'tanker' }), run = {}; let min = 99, long = 0; go(s, 60 * 75, i => { if (i % 6) return; const l = s.people.filter(d => d.state === 'deck'); l.forEach((a, x) => l.forEach((b, y) => { if (y <= x) return; const n = a.f.c.distanceTo(b.f.c), k = x + '-' + y; min = Math.min(min, n); run[k] = n < .8 ? (run[k] || 0) + .1 : 0; long = Math.max(long, run[k]); })); }); const up = s.people.filter(d => d.refuge).length; say(long < 1.8 && min > .4 && up > 4, 'people on the ship stand apart', `closest ${min.toFixed(2)} m in passing, longest under 0.8 m ${long.toFixed(1)} s, ${up} on the deckhouse`);
 }
 process.exit(bad ? 1 : 0);

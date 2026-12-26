@@ -22,8 +22,9 @@ const Ask = globalThis.Ask = {
     if (on) { const h = id + key; if (s.made !== h) { s.made = h; e.replaceChildren(...list.map(([k, l]) => { const d = document.createElement('i'), b = document.createElement('b'), [c, g] = cap(id, k); b.textContent = c; b.className = g; d.append(b, l); return d; })); } e.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h - 16}px) translate(-50%,-100%)`; } s.seen = true;
   },
   // Touch buttons change their own names
-  tap(k, label) { const e = document.querySelector(`.fire .fireB [data-b="${TOUCH[k]}"]`); if (!e) return; if (!base.has(e)) base.set(e, e.textContent); if (e.textContent !== label) e.textContent = label; e.told = true; },
-  end() { for (let i = n; i < pool.length; i++) pool[i].style.display = 'none'; for (const k in strips) { const s = strips[k]; if (!s.seen && s.e) { s.e.style.opacity = 0; s.on = false; s.key = ''; } s.seen = false; } for (const [e, t] of base) { if (!e.told && e.textContent !== t) e.textContent = t; e.told = false; } },
+  tap(k, label) { const e = document.querySelector(`.fire .fireB [data-b="${TOUCH[k]}"]`); if (!e) return; if (!base.has(e)) base.set(e, e.textContent); if (e.textContent !== label) this.name(e, label); e.told = true; },
+  name(e, text) { e.textContent = text; e.classList.toggle('long', text.length > 8); },
+  end() { for (let i = n; i < pool.length; i++) pool[i].style.display = 'none'; for (const k in strips) { const s = strips[k]; if (!s.seen && s.e) { s.e.style.opacity = 0; s.on = false; s.key = ''; } s.seen = false; } for (const [e, t] of base) { if (!e.told && e.textContent !== t) Ask.name(e, t); e.told = false; } },
   clear() { this.begin(); this.end(); }
 };
 })();

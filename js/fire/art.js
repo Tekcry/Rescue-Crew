@@ -1,7 +1,7 @@
 // The fire rescue's models: the building and its street, flames, smoke, the ladder truck, hoses and tools.
 (function () {
 const T = THREE, { mesh, rod, rbox, toon, steps, textPlane, glow, lineMat, LOOK, V } = Art, { F, FLOORS, X0, X1, Z0, Z1, NX, NZ, PER, TOP, SILL, HEAD, EDGE, FLIGHT, WT, SEG, TRUCK, AMB, HYDRANT, INLET, RACK, OUTLETS, PIPE } = Fire;
-const M4 = new T.Matrix4(), Q1 = new T.Quaternion(), P1 = V(), P2 = V(), S1 = V(), YU = V(0, 1, 0), C1 = new T.Color(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const M4 = new T.Matrix4(), Q1 = new T.Quaternion(), P1 = V(), P2 = V(), S1 = V(), YU = V(0, 1, 0), ZU = V(0, 0, 1), C1 = new T.Color(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const suit = (coat, hat) => ({ suit: coat, leg: coat, skin: 0xf0b48a, glove: 0x20242c, boot: 0x20242c, fire: 1, hat });
 Object.assign(LOOK, {
   fire1: suit(0xd9a441, 0xffd21f), fire2: { ...suit(0xc98a35, 0xe0312b), skin: 0x8d5a3a }, fire3: { ...suit(0xb99a66, 0xf4f6f4), skin: 0xf6c6a2 }, fire4: { ...suit(0x8a7a5c, 0x3f7fe0), skin: 0xb97a50 },
@@ -136,8 +136,6 @@ class House {
   }
   // Only the doors a camera could see: the floors around it, or the lowest ones from the street
   near(k) { for (const l of this.leaves) l.g.visible = !l.p.burnt && Math.abs(l.p.k - k) < 2; }
-  // An open door swung across the view is left out for that player's picture
-  part(a, b) { for (const l of this.leaves) { if (!l.g.visible || Math.abs(l.p.k * F + 1.2 - b.y) > 2) continue; const h = l.g.position, r = l.g.rotation.y + l.v.rotation.y, ex = h.x + Math.cos(r) * l.p.w, ez = h.z - Math.sin(r) * l.p.w, dx = b.x - a.x, dz = b.z - a.z, side = (x, z) => dx * (z - a.z) - dz * (x - a.x), ux = ex - h.x, uz = ez - h.z, of = q => ux * (q.z - h.z) - uz * (q.x - h.x); const s0 = side(h.x - ux * .3, h.z - uz * .3), s1 = side(ex + ux * .35, ez + uz * .35); if (s0 * s1 < 0 && of(a) * of(b) < 0) l.g.visible = false; } }
   load(t) { this.t = t; for (const l of this.leaves) this.g.remove(l.g); this.seen = []; this.leaves = t.ports.filter(p => p.kind === 'door' && !p.front).map(p => { const g = new T.Group(), h = p.y1 - p.y0 - .03, c = p.stair ? 0xb8483c : [0x3f7d6a, 0x4a6b9a, 0x9a4f3a, 0x7a5a8a][(p.id * 7) % 4], m = doorSkin(c), leaf = mesh(rbox(p.w - .06, h, .07, .02), m, { at: [p.w / 2, h / 2, 0] }), pan = [.3, .7].map(u => mesh(rbox(p.w * .62, h * .3, .085, .02), m, { at: [p.w / 2, h * u, 0], line: false })), knob = [-1, 1].map(z => mesh(new T.SphereGeometry(.045, 10, 8), 0xffd98a, { at: [p.w - .14, 1.02, z * .08], line: false })); m.u.dh.value = h; const v = new T.Group(); v.add(leaf, ...pan, ...knob); bake(v); g.add(v); const a = p.wall.along === 'x'; g.position.set(a ? p.c - p.w / 2 + .03 : p.wall.at, p.k * F + .015, a ? p.wall.at : p.c + p.w / 2 - .03); g.rotation.y = a ? 0 : Math.PI / 2; this.g.add(g); return { p, g, v, m, c: new T.Color(c), s: a ? (p.wall.at < 0 ? 1 : -1) * (p.wall.a1 < 0 ? -1 : 1) : 1 }; }); this.panes = t.ports.filter(p => p.kind === 'window'); }
   update(night, time) {
     const t = this.t; for (let k = 0; k < FLOORS; k++) if (this.seen[k] !== t.byFloor[k]) { this.seen[k] = t.byFloor[k]; const m = this.floors[k]; if (m) { this.g.remove(m); m.geometry.dispose(); } this.g.add(this.floors[k] = put(floorShape(t, k))); }
@@ -303,6 +301,25 @@ class Drops {
   update(s, night, k) { let i = 0; for (const d of s.drops) { if (i >= this.n) break; const v = Math.hypot(d.vx, d.vy, d.vz) || 1, jet = d.kind === 'straight'; Q1.setFromUnitVectors(YU, P1.set(d.vx / v, d.vy / v, d.vz / v)); const r = jet ? .055 + d.L * .03 : d.kind === 'fog' ? .035 + d.t * .14 : .08 + d.t * .9; S1.set(r, jet ? Math.max(r, v * .021) : r, r); const u = (k - 1) / 60; M4.compose(P2.set(d.x + d.vx * u, d.y + d.vy * u, d.z + d.vz * u), Q1, S1); this.m.setMatrixAt(i, M4); this.m.setColorAt(i, d.kind === 'powder' ? C1.setRGB(.95, .93, .86) : C1.setRGB(jet ? .62 : .78, jet ? .9 : .95, 1)); if (night) this.m.setColorAt(i, C1.multiplyScalar(.75)); i++; } this.m.count = i; this.m.instanceMatrix.needsUpdate = true; this.m.instanceColor.needsUpdate = true; }
 }
 // What each firefighter carries, moved with their hands
+// What a firefighter sees of themselves: gloves, sleeves and whatever they are holding. Built small and close to the eye so walls never cut through it.
+class Hands {
+  constructor(d) {
+    this.d = d; const g = this.g = new T.Group(), L = Art.LOOK[d.look], kit = new Kit(d), K = this.k = .5; g.scale.setScalar(K); this.tools = { axe: kit.axe, ext: kit.ext, gun: kit.gun }; for (const n in this.tools) g.add(this.tools[n]); kit.gun.add(mesh(rod(.043, .7, .043, 10), 0xf1e0b8, { at: [.03, -.17, .38], rot: [1.15, 0, 0] })); this.reel = [0xf1e0b8, 0x5fb0e8, 0x9fdc7a];
+    this.arms = [1, -1].map(s => { const a = new T.Group(); a.add(mesh(new T.SphereGeometry(.068, 14, 10), L.glove), mesh(rbox(.11, .075, .12, .03), L.glove, { at: [0, 0, -.045] }), mesh(rbox(.045, .05, .1, .02), L.glove, { at: [-s * .06, .035, -.02], rot: [0, s * .5, 0] }), mesh(rod(.075, .09, .07, 14), L.glove, { at: [0, 0, .09], rot: [1.57, 0, 0] }), mesh(rod(.1, .62, .078, 14), L.suit, { at: [0, 0, .43], rot: [1.57, 0, 0] }), mesh(rod(.087, .05, .085, 14), 0xe8ff7a, { at: [0, 0, .2], rot: [1.57, 0, 0], line: false })); g.add(a); return a; });
+    this.legs = [0, .17].map(x => { const a = new T.Group(); a.add(mesh(rod(.095, .62, .075, 14), 0xffffff, { at: [0, -.3, 0] }), mesh(rbox(.13, .12, .26, .05), 0x3a2c22, { at: [0, -.66, -.05] })); a.position.set(.5 + x, .3 - x * .3, -.5 + x * .3); a.rotation.set(-.3, 0, .16); g.add(a); return a; });
+    for (const a of this.arms) a.scale.setScalar(.74); const ink = []; g.traverse(m => { m.castShadow = false; m.frustumCulled = false; if (m.material && m.material.side === T.BackSide) ink.push(m); }); for (const m of ink) m.parent.remove(m); /* outlines are far too thick this close */ g.visible = false; this.at = V(.3, -.36, -.6); this.r = V(.95, .25, -.15); this.step = 0;
+  }
+  update(s, t, dt) {
+    const d = this.d, o = d.own, h = o.hose, wet = h && h.wet, load = o.load, n = load ? '' : wet ? 'gun' : o.tool, e = Math.min(1, dt * 14), v = d.g ? Math.hypot(d.f.v.x, d.f.v.z) : 0; this.step += v * dt * 3.1; for (const k in this.tools) this.tools[k].visible = k === n; if (n !== this.was) { this.was = n; this.at.y -= .35; } this.legs.forEach(a => a.visible = !!load); if (load && this.who !== load) { this.who = load; for (const a of this.legs) a.children[0].material = toon(Art.LOOK[load.look].leg); }
+    const at = P1, r = P2; let fast = e; if (n === 'axe') { at.set(.3, -.36, -.74); r.set(.95, .3, -.12); if (o.swing > 0) { const u = 1 - o.swing / .52; fast = Math.min(1, dt * 30); if (u < .5) { at.set(.24, -.12, -.5); r.set(1.75, .15, -.1); } else { at.set(.08, -.2, -.82); r.set(-.25, .1, .05); } } }
+    else if (n === 'ext') { at.set(.25, -.17, o.puff ? -.78 : -.72); r.set(o.puff ? .02 : -.12, .08, 0); } else if (n === 'gun') { at.set(.21, -.3, -.7); r.set(.12, .06, 0); this.on = h.on; if (h.on) { at.set(.13, -.24, -.66); r.set(.02 + Math.sin(t * 41) * .006, .03 + Math.sin(t * 37) * .006, 0); at.z += Math.sin(t * 55) * .004; } } else at.set(.2, -.3, -.5);
+    this.at.lerp(at, fast); this.r.lerp(r, fast); const b = Math.min(1, v / 2.5) * .016; this.bx = Math.sin(this.step) * b; this.by = -Math.abs(Math.cos(this.step)) * b; this.n = n;
+  }
+  pose(c) {
+    const o = this.d.own, g = this.g; g.visible = o.mode === 'on'; if (!g.visible) return; g.position.copy(c.position); g.quaternion.copy(c.quaternion); const x = this.at.x + this.bx, y = this.at.y + this.by, z = this.at.z, m = this.tools[this.n], arm = (a, hx, hy, hz, ex, ey, ez) => { a.visible = true; a.position.set(hx, hy, hz); S1.set(ex - hx, ey - hy, ez - hz).normalize(); a.quaternion.setFromUnitVectors(ZU, S1); }, on = (px, py, pz) => S1.set(px, py, pz).applyEuler(m.rotation).add(m.position), [R, L] = this.arms;
+    if (!m) { arm(R, .3 + this.bx, -.3 + this.by, -.5, .62, -.75, .1); L.visible = false; return; } m.position.set(x, y, z); m.rotation.set(this.r.x, this.r.y, this.r.z); const grip = this.n === 'axe' ? [[0, 0, -.18], [0, 0, .22]] : this.n === 'ext' ? [[0, .05, .02], [-.09, -.32, .0]] : [[0, -.09, .03], [-.02, -.05, -.17]]; let q = on(...grip[0]); arm(R, q.x, q.y, q.z, .55, -.8, .05); q = on(...grip[1]); arm(L, q.x, q.y, q.z, -.5, -.85, .0); if (this.d.own.hose && this.n === 'axe') L.visible = false; // the left hand has the reel
+  }
+}
 class Kit {
   constructor(d) {
     this.d = d; const g = this.g = new T.Group(), one = f => { const o = new T.Group(); f((geo, c, x, y, z, o2 = {}) => o.add(mesh(geo, c, { at: [x, y, z], ...o2 }))); bake(o); g.add(o); return o; }; // each points along -Z with the grip at the middle
@@ -317,5 +334,5 @@ class Kit {
     this.lamp.visible = on; this.lamp.position.set(d.p.hd.x, d.p.hd.y + .06, d.p.hd.z).addScaledVector(d.f.fwd, .33); if (d.own.mode === 'down') this.lamp.visible = Math.sin(performance.now() * .012) > 0; // a downed firefighter's lamp blinks
   }
 }
-globalThis.FireArt = { House, Map1, Flames, Smoke, Truck, Lines, Spools, Bits, Drops, Kit, street, U, wall };
+globalThis.FireArt = { House, Map1, Flames, Smoke, Truck, Lines, Spools, Bits, Drops, Kit, Hands, street, U, wall };
 })();

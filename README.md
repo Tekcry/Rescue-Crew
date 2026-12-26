@@ -101,7 +101,7 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 
 **Carrying.** People go over your shoulder. You are slower, use more air and have no hands free for tools. A firefighter who goes down can be carried out too.
 
-**On screen.** Doors, people, reels and anything else in reach show the button to press, for whichever controller, keyboard or screen you are on. Dots mark things a step further off. Players on the street share a picture and get their own as they go in. The bars beside a firefighter are air and heat.
+**On screen.** Firefighters see through their own eyes and always have their own picture. The truck seat stands back so you can see the ladder. Doors, people, reels and anything else in reach show the button to press, for whichever controller, keyboard or screen you are on. Dots mark things a step further off. The bars at the lower left are air and heat.
 
 ## Weather and air
 
