@@ -58,9 +58,19 @@ function spectate() {
   let d = null; if (mode === 'play' && !sim.over && (!seen || seen.p || !sim.swimmers.some(m => seen.s[m.n] && m.mode !== 'dead')) && sim.downT !== null && sim.downT < 27) { const l = sim.swimmers.filter(m => m.mode !== 'dead'); d = l.includes(watching) ? watching : l[0] || null; }
   if (d !== watching) { if (d) Object.assign(view[0], view[paneOf[d.n]]); else Object.assign(view[0], fresh4()[0]); watching = d; cams[0].fresh = cams[5].fresh = true; cams[0].pull = cams[5].pull = 1; } return d;
 }
+// Does this swimmer look through their own camera? Always while they are loose. Taking a seat joins them to the helicopter's view, and so does clipping on out there.
+// On the hook they get their own again once they are let further down, or reach out for someone. On the way out they keep the helicopter's until they are clear of it.
+const riding = [null, null, null], loose3 = [false, false, false];
+function ownView(d, h, out, back) {
+  const k = d.n, on = d.mode === 'off' || d.mode === 'held'; if (d.mode === 'gun') return true; if (d.mode === 'dead' || d.mode === 'sill') { riding[k] = null; loose3[k] = false; return false; }
+  if (!on) { riding[k] = null; loose3[k] = true; return true; }
+  if (loose3[k]) { loose3[k] = false; riding[k] = sim.L; } const w = d.own.want, busy = (w.L || w.R) && !sim.carry && d.mode === 'off';
+  if (riding[k] !== null) { riding[k] = Math.min(riding[k], sim.L); if (sim.L > riding[k] + 2 || busy) riding[k] = null; else return false; }
+  const n = d.f.c.distanceTo(h); return n > out ? true : n < back ? false : far[k];
+}
 function parting(dt) {
   const here = seats(); seen = Net.up || !here.p ? here : null; const B = document.body.classList; B.toggle('nopilot', !!seen && !seen.p); B.toggle('single', !!seen); B.toggle('online', Net.up);
-  const on = spectate(), h = on ? on.f.c : sim.heli.pos, sw = sim.swimmers, [out, back] = near2(), was = [...paneOf]; for (const d of sw) { if (seen && !seen.s[d.n]) { far[d.n] = false; continue; } const n = d.mode === 'dead' ? 0 : d.f.c.distanceTo(h); if (n > out) far[d.n] = true; else if (n < back) far[d.n] = false; if (d.mode === 'gun') far[d.n] = true; }
+  const on = spectate(), h = on ? on.f.c : sim.heli.pos, sw = sim.swimmers, [out, back] = near2(), was = [...paneOf]; for (const d of sw) { if (seen && !seen.s[d.n]) { far[d.n] = false; continue; } if (!on) { far[d.n] = ownView(d, h, out, back); continue; } const n = d.mode === 'dead' ? 0 : d.f.c.distanceTo(h); if (n > out) far[d.n] = true; else if (n < back) far[d.n] = false; }
   wide = sw.some(d => far[d.n]); const gap = (a, b) => sw[a].mode === 'gun' || sw[b].mode === 'gun' ? 99 : sw[a].f.c.distanceTo(sw[b].f.c); // the cannon has a view of its own
   if (wide) { // who leads a pane, and who is close enough to share it
     const old = heads; heads = []; for (const k of old) if (far[k] && !heads.some(j => gap(j, k) < 6)) heads.push(k);

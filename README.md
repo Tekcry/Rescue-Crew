@@ -80,7 +80,7 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Float.** Every swimmer carries one. In the water it holds them up while their grip comes back, but they swim slowly. Swimming and holding people is tiring without it.
 
-The screen starts as one picture, gives swimmers their own view as they leave, and splits that again if they swim apart. It closes up when they come back together.
+The screen starts as one picture, gives swimmers their own view as they leave, and splits that again if they swim apart. It closes up when they clip on to the hook or sit back in the helicopter.
 
 | Role | Job | If nobody takes it |
 |---|---|---|
@@ -165,7 +165,7 @@ Ships ride the same waves as everything else. The tanker floods on a clock, so t
 
 ## Views
 
-On or near the helicopter, everyone sees the helicopter. Further out, a swimmer's camera glides down to third person. With no pilot at that screen, the helicopter stays in the top left corner, seen from the way the swimmer is facing. Landscape only.
+In the helicopter, everyone sees the helicopter. A swimmer's camera glides down to third person as they are lowered away from it, and stays theirs until they clip on to the hook or sit back in the helicopter, however close it is. Lowering them again, or reaching for someone from the hook, gives it back. With no pilot at that screen, the helicopter stays in the top left corner, seen from the way the swimmer is facing. Landscape only.
 
 ## Losing someone
 
