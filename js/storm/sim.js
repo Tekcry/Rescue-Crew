@@ -291,6 +291,7 @@ class Sim {
     for (const d of this.people) {
       if (d.state === 'hull') { d.anchor = V(0, 3.08, -4.5); d.place(d.boat.point(d.anchor, V()), F); }
       else if (d.cast.deck) this.stand(d, this.tanker, ...d.cast.deck);
+      else if (d.cast.rig) this.stand(d, this.rig.by[d.cast.rig[0]], d.cast.rig[1], d.cast.rig[2]);
       else { const m = d.cast.by === undefined ? 1.4 : 1, x = d.cast.at[0] * m + d.home.x, z = d.cast.at[1] * m + d.home.z, y = this.sea.at(x, z, 0, W).h; if (d.dog) d.place(V(x, y, z), V(0, -1, 0), V(0, 0, -1)); else d.place(V(x, y - .5, z), F); }
     }
     this.hoistPrev = hp.clone(); this.hoistNow = hp.clone();
@@ -313,10 +314,10 @@ class Sim {
   // The hook can be taken from the doorway when it is wound in and nobody is on it
   claim(d) { const l = this.lead; if (l === d) return true; if ((l && l.mode !== 'sill') || this.hung || this.L > this.C.home + (2.2)) return false; this.lead = d; this.tie(d); return true; }
   letHook() { this.lead = null; this.freeHook(); } // leaves the hook hanging for whoever needs it
-  climbOff() { const s = this.swimmer; if (s.mode !== 'sill' || !this.claim(s)) return; s.mode = 'out'; this.lockT = this.t + 1.3; this.emit('climb', s.f.c, 1); const C = this.C; this.holdHook(V(C.hoist.x, C.hoist.y - C.reeled - .12, C.hoist.z + .02), .9); this.glide(s, C.off, V(-1, 0, 0), .9, () => { s.mode = 'off'; this.freeHook(); s.seat = null; for (const q of [s.p.hL, s.p.hR]) q.w = 1 / q.m; }); }
+  climbOff() { this.swimmer.own.rise = false; const s = this.swimmer; if (s.mode !== 'sill' || !this.claim(s)) return; s.mode = 'out'; this.lockT = this.t + 1.3; this.emit('climb', s.f.c, 1); const C = this.C; this.holdHook(V(C.hoist.x, C.hoist.y - C.reeled - .12, C.hoist.z + .02), .9); this.glide(s, C.off, V(-1, 0, 0), .9, () => { s.mode = 'off'; this.freeHook(); s.seat = null; for (const q of [s.p.hL, s.p.hR]) q.w = 1 / q.m; }); }
   climbOn(got) { const s = this.swimmer; s.own.float = false; this.rail.L = this.rail.R = null; s.brace = 0; s.mode = 'in'; this.lockT = this.t + 1.5; this.emit('climb', s.f.c, 1); if (this.lead === s || (!got && this.claim(s))) this.holdHook(this.C.hold.clone(), .95); this.glide(s, this.C.sills[s.n], V(1, 0, 0), .95, () => { s.mode = 'sill'; }); }
   // Off the sill, close in under the door, arms wide, over in the air and in head first. The hook goes with whoever holds it, and the drum runs free behind them.
-  dive() {
+  dive() { this.swimmer.own.rise = false;
     const s = this.swimmer, h = this.heli, o = V(1, 0, 0).applyQuaternion(h.q).setY(0).normalize(), out = 1.7, up = 2; if (this.lead === s || (!this.lead && this.claim(s))) { s.mode = 'off'; this.freeHook(); this.spool = true; const k = this.hook, hp = this.hoistNow; this.L = Math.max(this.L, Math.hypot(k.x - hp.x, k.y - hp.y, k.z - hp.z) + .6); this.cable.forEach((q, i) => { const f = (i + 1) / ROPE; if (q !== k) { q.x = hp.x + (k.x - hp.x) * f; q.y = hp.y + (k.y - hp.y) * f; q.z = hp.z + (k.z - hp.z) * f; } q.vx = h.v.x + o.x * out * f; q.vy = h.v.y + up * f; q.vz = h.v.z + o.z * out * f; }); } else s.mode = 'free'; s.seat = null; s.done = null; s.own.wind = 0; s.own.dive = { t: 0, o, th: 0 }; this.lockT = this.t + .6; this.clipped = true; s.down = 0; s.rise = 1;
     for (const q of [s.p.hL, s.p.hR]) q.w = 1 / q.m; for (const q of s.all) { q.vx = h.v.x + o.x * out; q.vy = h.v.y + up; q.vz = h.v.z + o.z * out; } this.emit('climb', s.f.c, 1);
   }
@@ -360,7 +361,7 @@ class Sim {
     for (const m of this.swimmers) this.as(m, () => { const i = this.inputOf(inp, m), w = this.want, d = this.tow; w.L = !!i.handL; w.R = !!i.handR; if (i.hold && !w.L && !w.R) { const k = d ? this.arm.L ? 'L' : 'R' : (d => d && this.nearHand(d.d, 'L') < this.nearHand(d.d, 'R'))(this.target()) ? 'L' : 'R'; w[k] = true; } this.wantUp = !!i.up; });
     this.weatherStep(t);
     this['heliStep'](live ? inp.pilot : { x: 0, y: 0, yaw: 0, up: this.over === 'crash' ? 0 : .5 }, t);
-    this.boatStep(t); if (live) this.unload(inp);
+    this.boatStep(t); if (live) this.unload(inp); if (this.rig) this.rigStep(live ? inp : {});
     // winch motor ramps up and down
     if (live && this.lead && this.lead.mode === 'sill' && inp.winch > .3 && this.swimmers.some(d => d.mode === 'free')) this.letHook(); const lead = this.lead, seated = !!lead && lead.mode !== 'off';
     const want = live && !seated ? clamp(inp.winch || 0, -1, 1) * (!lead && !this.hung ? 6 : 4.2) * (inp.winch < 0 ? clamp((this.L - (LMIN)) / 2.6, .3, 1) : 1) : 0; this.reel += clamp(want - this.reel, -.14, .09);
@@ -383,7 +384,7 @@ class Sim {
   // The tail is a weather vane: left alone, the nose swings round into the wind, and gusts twitch it
   vane() { const w = this.wind, s = Math.hypot(w.x, w.z), e = Math.atan2(w.x, w.z) - this.yaw, t = this.t; return -Math.sin(e) * (this.hold ? .06 : .2) * (s / 20) ** 2 + Math.sin(t * 1.7) * Math.sin(t * .83 + 1) * this.wx.gust / 9 * (this.hold ? .05 : .13); }
   // Broken, sinking air on the sheltered side of a ship, worst behind the deckhouse: 0 to 1
-  shadow() { const v = this.tanker, h = this.heli.pos; this.rough = 0; if (!v || v.gone) return 0; const l = v.local(h, a2), w = a3.copy(this.meanWind).applyQuaternion(v.qi), s = w.x < 0 ? -1 : 1, x = l.x * s - v.hw * .3, tall = Math.abs(l.z - 74) < 22 ? 1 : .45, top = tall === 1 ? 34 : 22; if (Math.abs(l.z) > v.half + 10 || x < 0 || x > 45 || l.y > top || l.y < -14) return 0; return this.rough = tall * Math.min(1, x / 5) * (1 - x / 45) * Math.min(1, (top - l.y) / 10); }
+  shadow() { const v = this.tanker, h = this.heli.pos; this.rough = 0; if (this.rig) return this.rough = this.rig.stir(h); if (!v || v.gone) return 0; const l = v.local(h, a2), w = a3.copy(this.meanWind).applyQuaternion(v.qi), s = w.x < 0 ? -1 : 1, x = l.x * s - v.hw * .3, tall = Math.abs(l.z - 74) < 22 ? 1 : .45, top = tall === 1 ? 34 : 22; if (Math.abs(l.z) > v.half + 10 || x < 0 || x > 45 || l.y > top || l.y < -14) return 0; return this.rough = tall * Math.min(1, x / 5) * (1 - x / 45) * Math.min(1, (top - l.y) / 10); }
   heliStep(c, t) {
     const h = this.heli, m = h.m = MASS + this.aboard * 90, st = this.stick;
     st.x += clamp((c.x || 0) - st.x, -.22, .22); st.y += clamp((c.y || 0) - st.y, -.22, .22); st.z = c.up || 0;
@@ -577,7 +578,7 @@ class Sim {
       h.point(a5, a4); a3.copy(d.seatDir).applyQuaternion(h.q); a2.copy(UP).applyQuaternion(h.q); a1.crossVectors(a3, a2); if (gliding) { a6.crossVectors(d.seatDir, UP); const A = d.fromAx, from = Math.atan2(A.z, A.x), turn = Math.atan2(a6.z, a6.x) - from, w = from + Math.atan2(Math.sin(turn), Math.cos(turn)) * e, tilt = A.y / (A.length() || 1) * (1 - e); a1.set(Math.cos(w), tilt, Math.sin(w)).normalize().applyQuaternion(h.q); } a1.multiplyScalar(d.D.hp[0] * d.S);
       d.to = [a4.x - a1.x, a4.y - a1.y, a4.z - a1.z, a4.x + a1.x, a4.y + a1.y, a4.z + a1.z]; d.fr = [d.p.hL.x, d.p.hL.y, d.p.hL.z, d.p.hR.x, d.p.hR.y, d.p.hR.z];
     }
-    const ships = this.decks.filter(v => !v.gone).map(v => [v, solid.filter(d => d.raft !== v && !(d.under && v.railed) && d.f.c.distanceTo(v.pos) < v.half + 12).map(d => [d, v.close(v.local(d.f.c, a1))]), this.cable.map(q => v.close(v.local(q, a1), 1.5))]); this.shove = null;
+    const ships = this.decks.filter(v => !v.gone).map(v => v.rig ? [v, solid.filter(d => v.holds(d.f.c)).map(d => [d, v.close(v.local(d.f.c, a1))]), this.cable.map(q => v.holds(q) ? v.close(v.local(q, a1), 1.5) : null)] : [v, solid.filter(d => d.raft !== v && !(d.under && v.railed) && d.f.c.distanceTo(v.pos) < v.half + 12).map(d => [d, v.close(v.local(d.f.c, a1))]), this.cable.map(q => v.close(v.local(q, a1), 1.5))]).filter(([v, l, n]) => !v.rig || l.length || n.some(Boolean)); this.shove = null;
     const boatNear = this.boats.map(b => [b, solid.filter(d => (d.state !== 'hull' || this.t > 1.2) && d.f.c.distanceTo(b.pos) < 17)]), heliNear = solid.filter(d => d.f.c.distanceTo(h.pos) < this.C.near), crates = this.adrift.filter(b => !b.gone).map(b => [b, solid.filter(d => d.f.c.distanceTo(b.pos) < 6)]).filter(c => c[1].length), hq = r2.copy(h.q).conjugate();
     for (let s = 1; s <= SUB; s++) {
       const u = s / SUB; top.x = this.hoistPrev.x + (this.hoistNow.x - this.hoistPrev.x) * u; top.y = this.hoistPrev.y + (this.hoistNow.y - this.hoistPrev.y) * u; top.z = this.hoistPrev.z + (this.hoistNow.z - this.hoistPrev.z) * u;
@@ -596,7 +597,7 @@ class Sim {
         if (tied) for (const st of this.harness) solve(st); for (const st of this.links) solve(st);
       }
       for (const [b, l] of boatNear) for (const d of l) for (const q of d.all) this.hitHull(q, b);
-      for (const [v, l, near] of ships) { v.sub(u); for (const [d, b] of l) { const rub = d.down > 0 ? .06 : d.g ? 0 : .02; for (const q of d.all) this.hitShip(v, q, rub, b); } for (let i = 0; i < n; i++) if (this.cable[i].w) this.hitShip(v, this.cable[i], .05, near[i]); }
+      for (const [v, l, near] of ships) { v.sub(u); for (const [d, b] of l) { const rub = d.down > 0 ? .06 : d.g ? 0 : .02; for (const q of d.all) this.hitShip(v, q, rub, b); } for (let i = 0; i < n; i++) if (this.cable[i].w && near[i]) this.hitShip(v, this.cable[i], .05, near[i]); }
       for (const [b, l] of crates) for (const d of l) for (const q of d.all) this.hitCrate(q, b);
       for (const d of heliNear) for (const q of d.all) this.hitHeli(q, hq, d.own && d.own.dive);
       for (const d of solid) for (const q of d.core) for (const j of this.junk) { if (j.on || j.stowed) continue; const dx = q.x - j.pos.x, dy = q.y - j.pos.y, dz = q.z - j.pos.z, l = Math.hypot(dx, dy, dz), r = j.r + q.r; if (l < r && l > .01) { const c = Math.min(r - l, .012) / l, sh = j.m / (j.m + q.m); q.x += dx * c * sh; q.y += dy * c * sh; q.z += dz * c * sh; const g = c * (1 - sh); j.pos.x -= dx * g; j.pos.y -= dy * g; j.pos.z -= dz * g; } }

@@ -56,6 +56,12 @@ const LOOK = {
   oiler:    { suit: 0x5b6470, leg: 0x3b424c, skin: 0x8d5a3a, glove: 0x20242c, boot: 0x222831, vest: 1 },
   painter:  { suit: 0xf2e6c8, leg: 0xb8d8e8, skin: 0xf0b48a, glove: 0xf0b48a, boot: 0x222831, vest: 1 },
   welder:   { suit: 0xc97b2a, leg: 0x5a4632, skin: 0x7a4a2e, glove: 0xd9c08a, boot: 0x222831, vest: 1 },
+  sparky:   { suit: 0xf0a020, leg: 0x2f4a6b, skin: 0xf0b48a, glove: 0xd9c08a, boot: 0x222831, vest: 1 },
+  driller:  { suit: 0xb8352c, leg: 0xb8352c, skin: 0xc98a5e, glove: 0xd9c08a, boot: 0x222831, vest: 1 },
+  roughneck:{ suit: 0x2c6fb0, leg: 0x2c6fb0, skin: 0x7a4a2e, glove: 0xd9c08a, boot: 0x222831, vest: 1 },
+  derrick:  { suit: 0x3f8f7a, leg: 0x33413e, skin: 0xf6c6a2, glove: 0x20242c, boot: 0x222831, vest: 1 },
+  tester:   { suit: 0xd0d6dc, leg: 0x55657a, skin: 0x8d5a3a, glove: 0x20242c, boot: 0x222831, vest: 1 },
+  diver:    { suit: 0x20242c, leg: 0x20242c, skin: 0xe0a37c, glove: 0xff5a1f, boot: 0xffcf1f, vest: 1 },
   dog:      { suit: 0xb9733a, leg: 0xb9733a, skin: 0xb9733a, glove: 0xfff0dc, boot: 0xfff0dc, vest: 1 }
 };
 const eyeW = toon(0xffffff), black = new T.MeshBasicMaterial({ color: 0x14161c }), M4 = new T.Matrix4(), a = V(), b = V(), c = V(), YU = V(0, 1, 0);

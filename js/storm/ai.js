@@ -8,14 +8,13 @@ class Mate {
   // The pilot has the stick, the pedals, the power and the winch. fly() decides the tilt it wants and where the nose should point; this turns that into the controls.
   pilot(s) { return s.as(s.focus, () => this.drive(s)); }
   drive(s) {
-    
     this.nose = null; const o = this.fly(s), h = s.heli, T = s.tip || { x: 0, y: 0 }, soft = v => v * (.45 + .55 * Math.abs(v)), K = this.quick, still = s.hold && Math.abs(o.x) + Math.abs(o.y) < .02;
     const stick = (want, now, most) => clamp(FLY.stick((now + (want - now) * Math.max(1, K / FLY.ease)) / most), -1, 1); const c = Math.cos(s.yaw), n = Math.sin(s.yaw), gk = 9.81 * (1 + FLY.push), wr = -(s.air.x * c - s.air.z * n) / gk, wp = (s.air.x * n + s.air.z * c) / gk; if (!still) { o.x = stick(soft(o.x) * .34 + wr, T.x, FLY.roll); o.y = stick(soft(o.y) * .36 + wp, T.y, FLY.pitch); } // and leans into whatever the wind is doing
     const sp = Math.hypot(h.v.x, h.v.z), out = s.swimmer.mode === 'off' || s.hung; let to = null; if (this.nose && this.nose.d > 13) to = Math.atan2(-this.nose.x, -this.nose.z); else if (this.keep === undefined) this.keep = s.yaw; if (to !== null) this.keep = to; // nose towards where it is going, and held there once it arrives
     const e = wrap(this.keep - s.yaw); o.yaw = clamp(-e * 1.5 - (s.yawR || 0) * .35, -1, 1) * (out ? .45 : sp > 6 ? 1 : .8); if (Math.abs(e) < .05) o.yaw = clamp(-(s.yawR || 0) * .5, -.3, .3); o.winch = this.reel(s); o.line = this.guide(s); return o;
   }
   // The guide line goes down when the hook will not stay near a swimmer on a deck
-  guide(s) { const v = s.swimmer.g; if (s.line || !s.lines || !s.loose || !v || !v.T || s.hung || s.lead) { this.far = 0; return false; } const gap = s.hookGap(), y = s.hook.y - s.swimmer.f.c.y; this.far = gap > 3.2 && gap < 14 && y > -2 ? (this.far || 0) + 1 : 0; if (this.far < 420) return false; this.far = 0; return true; }
+  guide(s) { if (s.rig) return false; const v = s.swimmer.g; if (s.line || !s.lines || !s.loose || !v || !v.T || s.hung || s.lead) { this.far = 0; return false; } const gap = s.hookGap(), y = s.hook.y - s.swimmer.f.c.y; this.far = gap > 3.2 && gap < 14 && y > -2 ? (this.far || 0) + 1 : 0; if (this.far < 420) return false; this.far = 0; return true; }
   // Is it time to come up? Out of strength for another go, or nobody left to get
   spentUp(s) {
     const g = s.target(), need = d => ((d + 3) / 4.2 + 1.5) * 2 / s.wx.tire + .06; // grip it takes to bring someone up from here
@@ -24,6 +23,7 @@ class Mate {
   }
   // The winch: down to whoever is next, up with whoever is on it, and otherwise the hook waits at hand height
   reel(s) {
+    if (s.rig) return this.rigReel(s);
     const sw = s.swimmer, h = s.heli, hp = s.hoistNow, g = s.target(); if (sw.mode === 'sill' || sw.mode === 'in' || sw.mode === 'out') return 0;
     if (s.loose) {
       const v = sw.g, at = v && v.open ? meet(v, sw.f.c) : sw.f.c; if (s.hung) return -1; if (flat(hp, at) > 14) return s.L > 6 ? -1 : 0;
@@ -35,6 +35,7 @@ class Mate {
   }
   // Flies to whoever is next, hangs still while the swimmer works, climbs over big waves, and ferries people to the lighthouse when the cabin is full
   fly(s) {
+    if (s.rig) return this.rigFly(s);
     const h = s.heli, sw = s.swimmer, o = { x: 0, y: 0, yaw: 0, up: 0 }, g = s.target(), c = Math.cos(s.yaw), n = Math.sin(s.yaw), base = s.wx.base ? 25 : 18, loose = s.loose;
     // Fly so that a point beside the door sits over (x, z), matching the speed of whatever is down there
     const go = (x, z, vx = 0, vz = 0, off = HOIST.x, stiff = .22) => {
@@ -66,7 +67,7 @@ class Mate {
   }
   // Waits on the sill for a decent hover and goes down. In the water it stays on the rope. On a deck it unhooks, runs, and sends people up one at a time.
   swimmer(s) {
-    
+    if (s.rig) return this.rigSwim(s);
     const sw = s.swimmer, h = s.heli, g = s.target(), o = { x: 0, y: 0, grab: false, clip: false, hold: !!(s.carry || s.tow) }, speed = Math.hypot(h.v.x, h.v.z), act = (++this.n % 24) === 0;
     const inside = p => { const v = sw.g; if (!v || !v.open) return p; const l = v.local(p, V()), w = Math.max(0, v.width(l.z) - 1.3); l.x = clamp(l.x, -w, w); l.z = clamp(l.z, 8 - v.half, v.half - 2); return v.world(l.x, l.y, l.z, V()); }; // never runs off the edge
     const toward = (p, k = 1) => { p = inside(p); const dx = p.x - sw.f.c.x, dz = p.z - sw.f.c.z, far = Math.hypot(dx, dz); let q = p; if (sw.g && sw.g.route && sw.g.T && far > 1.3) { if (!this.way || (this.wayT = (this.wayT || 0) - 1) < 0) { this.wayT = 15; this.way = sw.g.route(sw.g.local(sw.f.c, V()), sw.g.local(p, V()), V()); } q = sw.g.world(this.way.x, sw.g.level(this.way.x, this.way.z) + 1, this.way.z, V()); }

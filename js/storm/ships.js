@@ -46,7 +46,7 @@ class Ship {
   move(t, sea, still, s) {
     this.pp.copy(this.pos); this.pq.copy(this.q); let hm = 0, sz = 0, sx = 0, zz = 0, xx = 0; const c = Math.cos(this.yaw), n = Math.sin(this.yaw), L = this.half * .75, B = this.hw * .6;
     for (let i = -2; i <= 2; i++) for (const j of [-1, 1]) { const z = i / 2 * L, x = j * B, h = sea.at(this.home.x + x * c + z * n, this.home.z - x * n + z * c, t, W).h; hm += h / 10; sz += z * h; zz += z * z; sx += x * h; xx += x * x; }
-    const first = this.h === null; if (this.T && !still && s && s.sea) this.shudder(s, t); const e = first ? 1 : .05, k = this.k = this.T ? still ? .3 : t / this.T : 0; if (first) this.h = 0; this.h += (hm * .8 - this.h) * e; this.a += (sz / zz * .7 - this.a) * e; this.b += (sx / xx * .3 - this.b) * e;
+    const first = this.h === null; if (this.T && !still && s && s.sea) this.shudder(s, t); const e = first ? 1 : .05, k = this.k = this.T ? still ? .3 : t / this.T : 0; if (first) this.h = 0; this.h += (hm * (this.calm || .8) - this.h) * e; this.a += (sz / zz * .7 - this.a) * e; this.b += (sx / xx * .3 - this.b) * e;
     // Down by the bow and leaning to one side: slowly at first, then the stern lifts and she goes
     const u = clamp((k - .6) / .4, 0, 1), past = Math.max(0, k - 1) * this.T, dip = .012 + clamp(k / .6, 0, 1) * .085 + u * u * .3 + Math.min(.25, past * .012), drop = clamp(k / .6, 0, 1) * 2.4 + u * u * 20 + past * 1.1 + past * past * .06, list = this.side * (.03 + ease(k, .1, .75) * .16 + ease(k, .75, 1.1) * .12);
     this.pos.set(this.home.x + this.jx * c, this.h + this.free - drop, this.home.z - this.jx * n); this.gone = drop > this.half * 1.42; if (this.gone) this.pos.y = -120;
@@ -169,7 +169,8 @@ const extra = {
   setup(o) {
     const M = this.M, w = this.weather; this.decks = []; this.adrift = []; this.latched = false; this.hung = null; this.padT = 0; this.onPad = false; this.cap = M.cap;
     if (M.tanker) this.decks.push(this.tanker = new Ship({ kind: 'tanker', ...M.tanker, T: M.time[w] }));
-    if (M.base) this.decks.push(this.base = new Rock({ ...M.base, yaw: Math.PI, free: this.wx.base ? 11 : 6.5 }));
+    if (M.base) this.decks.push(this.base = M.base.tender ? new Rescue.Tender({ ...M.base, free: this.wx.base ? 8 : 5.5 }) : new Rock({ ...M.base, yaw: Math.PI, free: this.wx.base ? 11 : 6.5 }));
+    if (M.rig) { this.tank = 1; this.jet = []; this.scrap = []; this.scorch = { squall: .8, storm: 1, monster: 1.2 }[w]; this.rig = new Rescue.Rig(this); this.decks.push(...this.rig.mods); }
     this.rafts = (M.rafts || []).map(([x, z]) => new Raft(x, z)); this.decks.push(...this.rafts);
     for (const d of this.decks) { d.pos.y = d.raft ? this.sea.at(d.pos.x, d.pos.z, 0, W).h + .2 : 0; d.move(0, this.sea, o.demo, { people: [] }); }
   },
@@ -181,7 +182,7 @@ const extra = {
 
   // ---- Feet: what is under a body, and the legs that hold it up ----
   footing(d) {
-    const h = d.f.hip, was = d.g0; d.g = null; d.planted = false; for (const v of this.decks) { if (v.gone || Math.abs(h.x - v.pos.x) + Math.abs(h.z - v.pos.z) > v.half * 1.5 + 2) continue; const l = v.local(h, l1), f = v.floor(l.x, l.y, l.z); if (f < -50) continue; const gap = l.y - f; if (gap > -.4 && gap < d.tall + .4) { d.g = v; d.gap = gap; d.airT = 0; } }
+    const h = d.f.hip, was = d.g0; d.g = null; d.planted = false; for (const v of this.decks) { if (v.gone || Math.abs(h.x - v.pos.x) + Math.abs(h.z - v.pos.z) > (v.span ? v.span * 1.1 : v.half * 1.5) + 2 || v.rig && Math.abs(h.y - v.pos.y) > v.tall + 3) continue; const l = v.local(h, l1), f = v.floor(l.x, l.y, l.z); if (f < -50) continue; const gap = l.y - f; if (gap > -.4 && gap < d.tall + .4 && !(d.g && d.g.rig && gap > d.gap)) { d.g = v; d.gap = gap; d.airT = 0; } }
     if (!d.g) d.airT = (d.airT || 0) + DT; else if (!was) { const v = d.g.velAt(h, l2), hit = v.y - d.f.v.y; if (hit > 7.5 && d.state !== 'safe') this.knock(d, null, .7); if (d.wv) d.wv.set(d.f.v.x - v.x, 0, d.f.v.z - v.z).clampLength(0, 5); d.step = null; } d.g0 = d.g; return d.g;
   },
   // Caught by a sea on deck: it takes the legs away and carries them along. Holding a rail with both hands, or standing behind something solid, is what saves you.
@@ -259,7 +260,7 @@ const extra = {
     const s = this.swimmer; let n = 0; for (const k of ['L', 'R']) { const b = this.rail[k]; if (!b) continue; if (s.g !== b.v || b.v.gone || s.down > 0) { this.rail[k] = null; continue; } n++; const p = b.w = b.v.world(b.p.x, b.p.y, b.p.z, b.w || V()), x = p.x - s.f.c.x, z = p.z - s.f.c.z, l = Math.hypot(x, z), e = l - .72; if (e > .5) { this.rail[k] = null; continue; } if (e > 0) { const u = b.v.velAt(p, l5), r = ((s.f.v.x - u.x) * x + (s.f.v.z - u.z) * z) / l, a = clamp(e * 90 - r * 9, 0, 26); for (const q of s.all) { q.ax += x / l * a; q.az += z / l * a; } } } s.brace = n;
   },
   unclip() { const s = this.swimmer; if (s.mode !== 'off' || !(s.g || s.wet > .1)) return false; s.mode = 'free'; const d = this.carry; if (d) { this.carry = null; this.straps = null; this.latched = false; this.links = []; if (d.own) d.mode = 'free'; else this.hookOn(d); } this.lead = null; this.lockT = this.t + .5; this.emit('clip', s.f.c, 1); return true; },
-  clip() { const s = this.swimmer, d = this.hung; if (!this.loose || this.lead || this.tow || this.hookGap() > 2.7 || (d && d.f.c.distanceTo(s.f.c) > 2.7)) return false; s.mode = 'off'; s.own.float = false; s.own.dive = null; this.rail.L = this.rail.R = null; s.brace = 0; this.lead = s; this.tie(s); this.freeHook(); if (d) { this.hung = null; this.hookUp(d); this.latched = true; } this.lockT = this.t + .5; this.emit('clip', s.f.c, 1); return true; },
+  clip() { const s = this.swimmer, d = this.hung; if (!this.loose || this.lead || this.tow || this.hookGap() > 2.7 || (d && d.f.c.distanceTo(s.f.c) > 2.7)) return false; s.mode = 'off'; s.own.float = false; s.own.dive = null; this.rail.L = this.rail.R = null; s.brace = 0; s.own.rise = true; this.lead = s; this.tie(s); this.freeHook(); if (d) { this.hung = null; this.hookUp(d); this.latched = true; } this.lockT = this.t + .5; this.emit('clip', s.f.c, 1); return true; },
   doorGap(d) { return d.f.hip.distanceTo(this.heli.point(_.SILL, l5)); },
   take(d, h) {
     const s = this.swimmer, p = d.p, q = s.p, both = this.tow === d, k = h === 'L' ? -1 : 1, a = q['a' + h], arm = d.dog ? p.nk : both ? p.nk : k < 0 ? p.aR : p.aL; this.arm[h] = d; this.rail[h] = null; if (!both) d.side = k; if (d === this.hung) { this.hung = null; this.links = []; } d.by = s; if (!d.own) { d.state = 'held'; d.raft = null; } this.lockT = this.t + .2;
@@ -339,7 +340,7 @@ const extra = {
   },
   guidePull() { const l = this.line; if (!l || !l.by || !l.F) return; const k = this.hook, u = l.u, m = l.by; if (k.w) { k.ax += u[0] * l.F / k.m; k.ay += u[1] * l.F / k.m; k.az += u[2] * l.F / k.m; } const f = l.F * .6 / m.mass; for (const q of m.all) { q.ax -= u[0] * f; q.ay -= u[1] * f * .5; q.az -= u[2] * f; } },
   // Climbing at a ship's rail goes over it: a dive with empty hands, or a jump together with whoever is held
-  atRail() { const s = this.swimmer, g = s.g; if (!g || !g.railed) return null; const l = g.local(s.f.hip, V()); return g.width(l.z) - Math.abs(l.x) > 2.2 || l.y > 3 || l.y < -.5 ? null : l; },
+  atRail() { const s = this.swimmer, g = s.g; if (!g || !g.railed) return null; const l = g.local(s.f.hip, V()); if (g.edge) return g.edge(l); return g.width(l.z) - Math.abs(l.x) > 2.2 || l.y > 3 || l.y < -.5 ? null : l; },
   // What each button does right here for one swimmer: { key, label, at }, and dots for things a little further off
   asks(d) {
     return this.as(d, () => {
@@ -354,7 +355,7 @@ const extra = {
   },
   overboard() {
     const s = this.swimmer, g = s.g, l = this.atRail(); if (!l) return false; const side = l.x < 0 ? -1 : 1;
-    const o = V(side, 0, 0).applyQuaternion(g.q).setY(0).normalize(), all = [s, ...this.tows]; for (const d of all) { d.leap = true; d.leapEnd = this.t + 1.5; for (const q of d.all) { q.vx = s.f.v.x * .3 + o.x * 4.6; q.vz = s.f.v.z * .3 + o.z * 4.6; q.vy = Math.max(0, s.f.v.y) + 4.4; } }
+    const o = (g.edge ? V(l.nx, 0, l.nz) : V(side, 0, 0)).applyQuaternion(g.q).setY(0).normalize(), all = [s, ...this.tows]; for (const d of all) { d.leap = true; d.leapEnd = this.t + 1.5; for (const q of d.all) { q.vx = s.f.v.x * .3 + o.x * 4.6; q.vz = s.f.v.z * .3 + o.z * 4.6; q.vy = Math.max(0, s.f.v.y) + 4.4; } }
     this.rail.L = this.rail.R = null; s.brace = 0; this.lockT = this.t + .6; if (all.length === 1) { s.own.dive = { t: 0, o, th: 0 }; s.g = null; } this.emit('climb', s.f.c, 1); return true;
   },
   towStep() {
@@ -404,6 +405,7 @@ const extra = {
     // 'deck' or 'safe'
     if (d.state === 'safe') { d.safeT += DT; if (d.inside || (d.g === this.base && this.base.local(f.hip, l1).z < d.spot.z + 1) || d.safeT > 9) { d.inside = true; return; } } // through the door and out of the weather
     else if (wet > .35) { d.state = 'water'; d.leap = false; return; } const g = d.g; if (!g || d.leap) { if (d.airT > .15) d.pose(d.dog ? 'paddle' : 'tread', t); return; }
+    if (g.rig) { d.ves = g; return this.crowd(d, t, to, g); }
     if (g !== d.ves || !d.spot) { d.ves = g; d.spot = g.local(f.hip, V()); d.refuge = null; } const l = g.local(f.hip, l1).clone();
     // Each time the sea reaches them they go a little further up the ship, each their own way. Some freeze and hang on where they are.
     if (g.T && l.y < g.house.h - .5 && f.hip.y - d.tall - this.sea.at(f.hip.x, f.hip.z, t, W).h < 1.6 && (!d.refuge || t - d.fledT > 6) && !(d.stuck ??= !d.dog && Math.sin(d.seed * 57.3) > { squall: 1, storm: .75, monster: .45 }[this.weather])) { d.flee = true; d.fledT = t; d.refuge = this.refuge(d, g, l); } if (d.refuge) d.spot.copy(d.refuge);
@@ -437,7 +439,7 @@ const extra = {
   touchdown() {
     const h = this.heli, m = h.m; this.landed = false;
     for (const v of this.decks) {
-      if (v.raft || v.gone || Math.abs(h.pos.x - v.pos.x) + Math.abs(h.pos.z - v.pos.z) > v.half * 1.5 + 14) continue;
+      if (v.raft || v.gone || Math.abs(h.pos.x - v.pos.x) + Math.abs(h.pos.z - v.pos.z) > (v.span ? v.span * 1.1 : v.half * 1.5) + 14 || v.rig && (h.pos.y > v.pos.y + v.tall + 8 || h.pos.y < v.pos.y - 8)) continue;
       for (let i = 0; i < 4; i++) { const p = h.point(_.BELLY[i], l1), l = v.local(p, l2), f = v.floor(l.x, l.y + .9, l.z), d = f - l.y; if (f < -50 || d <= 0 || d > 1.8) continue; const r = h.velAt(p, l3).sub(v.velAt(p, l4)), n = v.n, rn = r.dot(n), F = Math.max(0, m / 4 * (d * 90 - rn * 13)); this.landed = true; if (rn < -3.4 && !this.over) this.damage((-rn - 3.4) * .012, 'hit'); r.addScaledVector(n, -rn).multiplyScalar(-m / 4 * 3); h.push(n.x * F + r.x, n.y * F + r.y, n.z * F + r.z, p); }
       const c = v.local(h.pos, l6), near = v.close(c, 12); for (const [x, y, z, R] of [[0, 0, -1.8, 2.3], [0, .6, 1.5, 2.2], [0, .9, 9, 1], [0, 3.6, 0, 4.6]]) { const l = v.local(h.point(l1.set(x, y, z), l1), l2); for (const b of near) { if (l.y - (y > 3 ? .4 : R * .8) > b.y1 || l.y < b.y0) continue; const dx = l.x - clamp(l.x, b.x0, b.x1), dz = l.z - clamp(l.z, b.z0, b.z1), e = Math.hypot(dx, dz); if (e >= R) continue; const n = (e > .01 ? l3.set(dx / e, 0, dz / e) : l3.set(0, 1, 0)).applyQuaternion(v.q), s = h.v.dot(n), d = Math.min(1, R - e); h.v.addScaledVector(n, Math.max(0, .6 + d - s) * .5); if (!this.over && this.t - (this.bumpT ?? -9) > .5) { this.damage(clamp(-s * .028 - .01, .015, .3), 'hit'); this.bumpT = this.t; } } }
     }
