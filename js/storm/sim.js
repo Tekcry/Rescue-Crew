@@ -8,9 +8,9 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const UP = V(0, 1, 0);
 
 const WEATHER = {
-  squall:  { name: 'Squall',        sea: 0.55, wind: 7,  gust: 3,   fuel: 480, people: 3, sink: 380, cold: 460, tire: 60, swim: 1, waves: 'Up to 4 m waves' },
-  storm:   { name: 'Storm',         sea: 0.95, wind: 13, gust: 6,   fuel: 480, people: 4, sink: 330, cold: 400, tire: 45, swim: 1.15, waves: 'Up to 7 m waves' },
-  monster: { name: 'Monster storm', sea: 1, wind: 20, gust: 9, fuel: 540, people: 5, sink: 300, cold: 240, tire: 38, swim: 1.7, waves: 'Waves up to 20 m high',
+  squall:  { name: 'Squall',        sea: 0.55, wind: 7,  gust: 3, run: .8, thick: .45, fuel: 480, people: 3, sink: 380, cold: 460, tire: 60, swim: 1, waves: 'Up to 4 m waves' },
+  storm:   { name: 'Storm',         sea: 0.95, wind: 13, gust: 6, run: 2.6, thick: .7, fuel: 480, people: 4, sink: 330, cold: 400, tire: 45, swim: 1.15, waves: 'Up to 7 m waves' },
+  monster: { name: 'Monster storm', sea: 1, wind: 20, gust: 9, run: 5.2, thick: 1, fuel: 540, people: 5, sink: 300, cold: 240, tire: 38, swim: 1.7, waves: 'Waves up to 20 m high',
     // [height above still water, length, heading]: a long ocean swell with rough water on top
     base: [[6.0, 150, 0], [2.9, 92, 24], [1.2, 44, -22], [0.45, 19, 50], [0.18, 9, -70]] }
 };
@@ -24,11 +24,11 @@ const CAST = [
 
 // ---------- Sea: a sum of Gerstner waves, evaluated identically here and in the water shader ----------
 class Sea {
-  constructor(scale, own) {
+  constructor(scale, own, turn = 0) {
     const base = own || [[1.0, 46, 0], [0.55, 29, 28], [0.32, 17, -35], [0.18, 10, 62], [0.09, 6.3, -80]];
     this.Q = 0.72;
     this.waves = base.map(([a, l, d], i) => {
-      const k = 2 * Math.PI / l, r = (d + 200) * Math.PI / 180;
+      const k = 2 * Math.PI / l, r = (d + 200 + turn) * Math.PI / 180;
       return { a: a * scale, k, w: Math.sqrt(G * k), dx: Math.cos(r), dz: Math.sin(r), ph: i * 1.7 };
     });
     this.amp = this.waves.reduce((s, w) => s + w.a, 0);
@@ -248,9 +248,9 @@ const HULLPTS = [[0, -8.6], [1.7, -6.8], [-1.7, -6.8], [2.7, -3.5], [-2.7, -3.5]
 class Sim {
   constructor(weather = 'storm', o = {}) {
     const wx = this.wx = WEATHER[weather], M = this.M = Rescue.MISSIONS[o.mission] || Rescue.MISSIONS.trawler; this.weather = weather; this.C = o.craft === 'boat' ? BOAT : HELI; this.hold = o.hold ?? true; this.demo = !!o.demo;
-    this.t = 0; this.sea = new Sea(wx.sea, wx.base); this.events = []; this.over = null; this.overT = 0;
+    this.t = 0; this.sea = new Sea(wx.sea, wx.base, M.swell || 0); this.events = []; this.over = null; this.overT = 0;
     this.fuel = this.fuelMax = wx.fuel; this.hull = 1; this.tension = 0; this.load = 0; this.boardT = 0; this.warn = false; this.slamT = -9; this.n = 0;
-    this.swimmers = []; this.shells = []; this.signal = null; this.wind = V(); this.meanWind = V(Math.cos(2.4), 0, Math.sin(2.4)).multiplyScalar(wx.wind); this.gust = V();
+    this.swimmers = []; this.shells = []; this.signal = null; this.wind = V(); this.meanWind = V(Math.cos(M.blow ?? 2.4), 0, Math.sin(M.blow ?? 2.4)).multiplyScalar(wx.wind); this.air = V(); this.rough = 0; this.squall = { t: 5 + Math.random() * 5, a: 0, k: 0, x: 0, z: 0 }; this.gust = V();
     this.setup(o);
     // helicopter
     const sail = this.boatmode; if (sail) this.fuel = this.fuelMax = wx.fuel * 1.5; const h = this.heli = new Rigid(sail ? BOAT.mass : MASS, sail ? V(6.6e5, 7.2e5, 9.5e4) : INERTIA.clone(), sail ? o.demo ? V(this.tanker ? -34 : -15, 0, this.tanker ? 24 : 10) : this.base ? this.base.world(this.base.hw + 13, 0, 0, V()).setY(0) : V(0, 0, 70) : this.base && !o.demo ? this.base.world(0, 10, this.base.pad, V()) : V(o.demo ? -3 : 0, wx.base ? 27 : o.demo ? this.tanker ? 31 : 17 : 24, o.demo ? 7 : 112)); this.yaw = 0; this.camYaw = 0; if (sail) { h.pos.y = this.sea.at(h.pos.x, h.pos.z, 0, W).h; h.q.setFromAxisAngle(UP, o.demo ? .6 : 0); } this.cap = this.boatmode ? 8 : this.cap || 99; this.thrust = G; this.stick = V(); this.alt = h.pos.y; this.holdAt = h.pos.clone(); this.engine = 1; this.wetT = 0; this.rotor = 1;
@@ -381,8 +381,15 @@ class Sim {
     const g = this.wx.gust, n = (a, b) => Math.sin(t * a + b) * .5 + Math.sin(t * a * 1.93 + b * 2.3) * .3 + Math.sin(t * a * 3.7 + b * 5) * .2;
     const surge = Math.pow(Math.max(0, Math.sin(t * .31 + 1)), 6); this.surge = surge;
     this.gust.set(n(.41, 0) * g, n(.9, 3) * g * .25, n(.37, 7) * g).addScaledVector(this.meanWind, surge * g / this.wx.wind * .9);
+    // and hard-edged gusts that arrive in half a second, never quite from the same quarter
+    const q = this.squall; if (t > q.t) { const every = { squall: 20, storm: 13, monster: 9 }[this.weather], a = Math.atan2(this.meanWind.z, this.meanWind.x) + (Math.random() - .5) * 1.3; q.t = t + every * (.65 + Math.random() * .7); q.end = t + 1.6 + Math.random() * 2; q.a = g * (.6 + Math.random() * .5); q.x = Math.cos(a); q.z = Math.sin(a); }
+    q.k += ((t < (q.end || 0) ? 1 : 0) - q.k) * (t < (q.end || 0) ? .07 : .025); this.gust.x += q.x * q.a * q.k; this.gust.z += q.z * q.a * q.k; this.surge = Math.max(surge, q.k * q.a / g * .8);
     this.wind.copy(this.meanWind).add(this.gust);
   }
+  // The tail is a weather vane: left alone, the nose swings round into the wind, and gusts twitch it
+  vane() { const w = this.wind, s = Math.hypot(w.x, w.z), e = Math.atan2(w.x, w.z) - this.yaw, t = this.t; return -Math.sin(e) * (this.hold ? .06 : .2) * (s / 20) ** 2 + Math.sin(t * 1.7) * Math.sin(t * .83 + 1) * this.wx.gust / 9 * (this.hold ? .05 : .13); }
+  // Broken, sinking air on the sheltered side of a ship, worst behind the deckhouse: 0 to 1
+  shadow() { const v = this.tanker, h = this.heli.pos; this.rough = 0; if (!v || v.gone) return 0; const l = v.local(h, a2), w = a3.copy(this.meanWind).applyQuaternion(v.qi), s = w.x < 0 ? -1 : 1, x = l.x * s - v.hw * .3, tall = Math.abs(l.z - 74) < 22 ? 1 : .45, top = tall === 1 ? 34 : 22; if (Math.abs(l.z) > v.half + 10 || x < 0 || x > 45 || l.y > top || l.y < -14) return 0; return this.rough = tall * Math.min(1, x / 5) * (1 - x / 45) * Math.min(1, (top - l.y) / 10); }
   heliStep(c, t) {
     const h = this.heli, m = h.m = MASS + this.aboard * 90, st = this.stick;
     st.x += clamp((c.x || 0) - st.x, -.22, .22); st.y += clamp((c.y || 0) - st.y, -.22, .22); st.z = c.up || 0;
@@ -390,7 +397,7 @@ class Sim {
     // The stick sets how far it leans: a little for a little, never past a steady flying angle, and level again when let go. Without assistance it comes level more slowly.
     const T = this.tip || (this.tip = V()), lean = (now, v, most) => { const to = FLY.curve(v) * most; return now + (to - now) * (this.hold || Math.abs(to) > Math.abs(now) ? FLY.ease : FLY.loose) * DT; }; T.x = lean(T.x, st.x, FLY.roll); T.y = lean(T.y, st.y, FLY.pitch);
     // The pedals swing the tail. With speed the nose follows the flight path, so a bank pulls it round into the turn. The camera is the players' own.
-    const bank = clamp((ahead - 4) / 9, 0, 1), turn = (c.yaw || 0) * 1.6 * (1 - .4 * bank) + bank * G * Math.tan(T.x) / Math.max(ahead, 13) + bank * clamp(lat / 12, -1, 1) * .7; this.yawR = (this.yawR || 0) + (turn - (this.yawR || 0)) * .11; this.yaw -= this.yawR * DT;
+    const bank = clamp((ahead - 4) / 9, 0, 1), turn = (c.yaw || 0) * 1.6 * (1 - .4 * bank) + bank * G * Math.tan(T.x) / Math.max(ahead, 13) + bank * clamp(lat / 12, -1, 1) * .7 + this.vane(); this.yawR = (this.yawR || 0) + (turn - (this.yawR || 0)) * .11; this.yaw -= this.yawR * DT;
     let ax = 0, az = 0; const kv = this.hold ? .9 : .06; // Hover hold also brakes and keeps its place once the stick is let go
     if (idle) { ax = -h.v.x * kv; az = -h.v.z * kv; if (this.hold) { ax -= clamp((h.pos.x - this.holdAt.x) * .28, -1.5, 1.5); az -= clamp((h.pos.z - this.holdAt.z) * .28, -1.5, 1.5); } }
     else this.holdAt.set(h.pos.x + h.v.x * 1.1, 0, h.pos.z + h.v.z * 1.1);
@@ -401,7 +408,7 @@ class Sim {
     const e = this.engine, I = 2 * 17, k = 8;
     a1.set(r1.x * I - h.w.x * k, r1.y * I - h.w.y * k, r1.z * I - h.w.z * k).multiplyScalar(e);
     h.tq.set(a1.x * h.I.x, a1.y * h.I.y, a1.z * h.I.z);
-    const tb = this.wx.gust * 330 * e; h.tq.x += Math.sin(t * 2.3) * Math.sin(t * 3.7) * tb; h.tq.z += Math.sin(t * 1.9 + 2) * Math.sin(t * 4.1) * tb;
+    const lee = this.shadow(), tb = this.wx.gust * 330 * e * (1 + 1.8 * lee); h.tq.x += Math.sin(t * 2.3) * Math.sin(t * 3.7) * tb; h.tq.z += Math.sin(t * 1.9 + 2) * Math.sin(t * 4.1) * tb;
     // collective: climb rate, or hold height when released
     const up = a2.copy(UP).applyQuaternion(h.q), s = sea_(this, h.pos.x, h.pos.z), above = h.pos.y - s.h;
     this.above = above; if (Math.abs(st.z) > .05) this.alt = clamp(h.pos.y + h.v.y * .8, 4, 70);
@@ -411,8 +418,9 @@ class Sim {
     this.thrust += (wantT - this.thrust) * .13; // the rotor takes a moment to bite
     const cushion = 1 + .1 * clamp(1 - (above - 2) / 6, 0, 1), power = m * this.thrust * cushion;
     h.f.addScaledVector(up, power); h.f.y -= m * G; h.f.x += up.x * power * FLY.push; h.f.z += up.z * power * FLY.push; // so a gentle lean is enough to get about
-    // air drag against the gusts (the steady wind is already trimmed out)
-    a3.copy(h.v).sub(this.gust); const sp = a3.length(); h.f.addScaledVector(a3, -m * (.042 + .0062 * sp)); h.f.addScaledVector(this.gust, m * .05);
+    // The wind carries it along, harder on the flank than on the nose, so holding still means leaning into it. Assistance trims out part of the steady wind but none of the gusts.
+    { const w = a3.copy(this.gust).addScaledVector(this.meanWind, this.hold ? .3 : 1).multiplyScalar(.72), x = h.v.x - w.x, z = h.v.z - w.z, y = h.v.y - w.y, sp = Math.hypot(x, y, z), k = -(.042 + .0062 * sp), side = (x * cy - z * sy) * k * 1.25, nose = -(x * sy + z * cy) * k * .85, own = -(.042 + .0062 * Math.hypot(h.v.x, h.v.z)), ax = side * cy - nose * sy, az = -side * sy - nose * cy;
+      h.f.x += m * ax; h.f.y += m * (y * k - 1.7 * lee * this.wx.wind / 20); h.f.z += m * az; this.air.x += (ax - own * h.v.x - this.air.x) * .06; this.air.z += (az - own * h.v.z - this.air.z) * .06; }
     h.f.addScaledVector(up, -m * h.v.dot(up) * .34 * fast / (fast + 9)); // the spinning disc bites the air: pull the nose up at speed and it flares, trades speed for height and stops
     { const grip = -m * lat * .28 * fast / (fast + 14); h.f.x += grip * cy; h.f.z -= grip * sy; }
     // cable pulls on the hoist arm, so a swinging load tips the helicopter
@@ -517,7 +525,7 @@ class Sim {
     for (const d of this.dolls) {
       const inHeli = d.p.hL.w === 0;
       for (const q of d.all) { q.ax = q.az = 0; q.ay = -G; if (!inHeli) { float(q); if (!q.sub) air(q, d.own || d === this.carry ? .045 : .03); } }
-      d.frame(); if (!inHeli) { this.wash(d.f.c, a1); const wx = a1.x, wz = a1.z, k = d.wet > .1 ? 1 : .25; for (const q of d.all) { q.ax += wx * k; q.az += wz * k; } }
+      d.frame(); if (!inHeli) { this.wash(d.f.c, a1); if (this.tanker) this.deluge(d); const wx = a1.x, wz = a1.z, k = d.wet > .1 ? 1 : .25; for (const q of d.all) { q.ax += wx * k; q.az += wz * k; } }
     }
     // nobody stays trapped under the hull: anyone below it is squeezed out sideways and up
     for (const b of this.boats) { const bp = b.pos, ba = a5.set(0, 0, -1).applyQuaternion(b.q), al = Math.hypot(ba.x, ba.z) || 1, bx = ba.x / al, bz = ba.z / al;

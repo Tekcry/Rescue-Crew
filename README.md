@@ -28,12 +28,18 @@ The game never tells players what to do. Working it out is part of it. Button li
 | Rescue | What happens |
 |---|---|
 | Trawler | A capsized boat. Lift everyone straight into the helicopter |
-| Tanker | Up to 14 people on a 190 m ship going down by the bow, with about 60 containers working loose and one person up in the control room. She lasts about three and a half minutes, then it is a water rescue |
+| Tanker | Up to 14 people on a 190 m ship going down by the bow, with about 60 containers working loose and one person up in the control room. She lies side-on to the seas and lasts about three and a half minutes, then it is a water rescue |
 | Fleet | Three wrecks spread out, sinking one after another, each with a life raft |
 | Collision | A sinking tanker and a capsized trawler side by side, up to 14 people |
 | Fire | A burning five-storey building with up to 8 people inside. See **Fire** below |
 
 The tanker is helicopter only.
+
+**Seas on deck.** Where a real crest stands up against the tanker's weather side it runs over the edge and across the deck. Ankle deep only pushes. Knee deep and up takes your feet away, makes you drop whoever you hold, and carries you towards the far rail, or through it once the rail has gone. Holding a rail with both hands, or standing behind a container or the deckhouse, saves you, and hanging on costs grip. Big seas break containers loose and climb over the top of the deckhouse. The deeper she sits, the more come aboard. In a Squall they are only splashes.
+
+**The crew.** People start all along the ship, two of them right aft behind the deckhouse. As the water reaches them they move up the ship a stretch at a time, each to their own spot, and some freeze and hang on. Few make it to the top of the deckhouse. Whoever is swept off is one more person in the water, a long way from the last.
+
+**Wind.** The steady wind carries the helicopter along, harder on its flank than on its nose, so holding still means leaning into it. The nose tends to swing into the wind, gusts arrive in half a second from slightly different quarters, and the air is rough and sinking on the sheltered side of a ship, worst behind the deckhouse. Assisted trims out most of the steady wind and none of the gusts. Full control trims out nothing.
 
 **On a deck.** The swimmer can stay on the rope and grab people from it, or unhook and run around in third person. Each hand has its own button and holds on only while it is down: one person in each hand, both hands on one person, or a rail to steady yourself. Bring them to the hook and clip them on for the winch to lift. Holding on tires the arms, everywhere. The pilot has to hold the rope near them. Decks heave with the waves, tilt as they flood, and people slide off. Containers snap their lashings one by one, slide, break the rails and float for a while before they sink. One that hits you knocks you flat. The more the ship tilts, floods and shudders, the harder it is to keep your balance.
 
@@ -117,7 +123,7 @@ Effects follow the conditions, so they only show when they would in real life.
 |---|---|
 | Squall | A light shower, rings on the water |
 | Storm | Heavy rain, darker cloud, spray torn off crests, foam in streaks along the wind, some lightning |
-| Monster | Driving rain and a howling wind that close the view in with each gust, buffeted cameras, more lightning, seas breaking over the tanker's side |
+| Monster | Driving rain and a howling wind that close the view in with each gust, buffeted cameras, more lightning, seas breaking right across the tanker's deck |
 | Burning rooms | Embers, falling ash, bits of ceiling coming down alight, creaks |
 | Street | Black smoke from windows whose rooms are burning, smoke through the roof once the top floor is full, and ash and haze that build with the fire |
 

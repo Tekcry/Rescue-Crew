@@ -8,11 +8,11 @@ const l1 = V(), l2 = V(), l3 = V(), l4 = V(), l5 = V(), l6 = V(), W = {}, X = V(
 const P = (name, look, o = {}) => ({ name, look, warm: 1, ...o });
 const MISSIONS = {
   trawler: { name: 'Trawler', wrecks: [{ x: 0, z: 0, yaw: .7 }], cap: 5 },
-  tanker: { name: 'Tanker', tanker: { x: 0, z: 0, yaw: 1.25 }, base: { x: 0, z: 135 }, cap: 6, time: { squall: 215, storm: 200, monster: 190 }, people: { squall: 10, storm: 12, monster: 14 },
-    cast: [P('Captain', 'skipper', { deck: [1.5, 73] }), P('Cook', 'cook', { deck: [4, 18], flare: 1 }), P('Deckhand', 'deckhand', { deck: [-5, -45] }), P('Biscuit', 'dog', { deck: [3, 24] }), P('Engineer', 'engineer', { deck: [-12.8, 35] }), P('Bosun', 'bosun', { deck: [12.8, -30] }), P('Cadet', 'cadet', { deck: [4, -49] }), P('Stoker', 'stoker', { deck: [-4, 51] }), P('Mate', 'mate', { deck: [5, -14] }), P('Medic', 'medic', { deck: [-6, 21] }), P('Purser', 'purser', { deck: [9, 72] }), P('Oiler', 'oiler', { deck: [5, 52] }), P('Painter', 'painter', { deck: [-4, -76] }), P('Welder', 'welder', { deck: [-5, -12] })] },
+  tanker: { name: 'Tanker', swell: 120, blow: 5.2, tanker: { x: 0, z: 0, yaw: 1.25 }, base: { x: 0, z: 135 }, cap: 6, time: { squall: 215, storm: 200, monster: 190 }, people: { squall: 10, storm: 12, monster: 14 },
+    cast: [P('Captain', 'skipper', { deck: [1.5, 73] }), P('Cook', 'cook', { deck: [4, 18], flare: 1 }), P('Deckhand', 'deckhand', { deck: [-5, -45] }), P('Biscuit', 'dog', { deck: [3, 24] }), P('Engineer', 'engineer', { deck: [-12.8, 35] }), P('Bosun', 'bosun', { deck: [12.8, -30] }), P('Cadet', 'cadet', { deck: [4, -49] }), P('Stoker', 'stoker', { deck: [-4, 51] }), P('Mate', 'mate', { deck: [5, -14] }), P('Medic', 'medic', { deck: [-6, 21] }), P('Purser', 'purser', { deck: [7, 90.5] }), P('Oiler', 'oiler', { deck: [-6, 90] }), P('Painter', 'painter', { deck: [-4, -76] }), P('Welder', 'welder', { deck: [-5, -12] })] },
   fleet: { name: 'Fleet', wrecks: [{ x: 0, z: 0, yaw: .7, life: .6 }, { x: -56, z: -30, yaw: 2.1, life: .85 }, { x: 54, z: -42, yaw: -.4, life: 1.1 }], rafts: [[13, 12], [-44, -16], [41, -30]], base: { x: 0, z: 105 }, cap: 5, people: { squall: 7, storm: 8, monster: 9 },
     cast: [P('Skipper', 'skipper', { hull: 0, flare: 1 }), P('Cook', 'cook', { hull: 1, flare: 1 }), P('Engineer', 'engineer', { hull: 2, flare: 1 }), P('Biscuit', 'dog', { at: [9, -6], by: 0 }), P('Deckhand', 'deckhand', { at: [-10, 8], by: 1 }), P('Bosun', 'bosun', { at: [10, 9], by: 2 }), P('Cadet', 'cadet', { at: [-12, 7], by: 0 }), P('Stoker', 'stoker', { at: [9, 10], by: 1 }), P('Mate', 'mate', { at: [-9, -10], by: 2 })] },
-  collision: { name: 'Collision', tanker: { x: 0, z: 0, yaw: 1.25 }, wrecks: [{ x: 38, z: 50, yaw: -.5, life: .55 }], rafts: [[20, 50]], base: { x: -24, z: 135 }, cap: 6, time: { squall: 235, storm: 220, monster: 205 }, people: { squall: 10, storm: 12, monster: 14 },
+  collision: { name: 'Collision', swell: 120, blow: 5.2, tanker: { x: 0, z: 0, yaw: 1.25 }, wrecks: [{ x: 38, z: 50, yaw: -.5, life: .55 }], rafts: [[20, 50]], base: { x: -24, z: 135 }, cap: 6, time: { squall: 235, storm: 220, monster: 205 }, people: { squall: 10, storm: 12, monster: 14 },
     cast: [P('Skipper', 'skipper', { hull: 0, flare: 1 }), P('Captain', 'mate', { deck: [-1.5, 73] }), P('Cook', 'cook', { deck: [4, 18], flare: 1 }), P('Biscuit', 'dog', { at: [9, 8], by: 0 }), P('Deckhand', 'deckhand', { deck: [-5, -45] }), P('Engineer', 'engineer', { deck: [-12.8, 35] }), P('Bosun', 'bosun', { at: [-10, 6], by: 0 }), P('Cadet', 'cadet', { deck: [4, -49] }), P('Stoker', 'stoker', { deck: [-4, 51] }), P('Medic', 'medic', { deck: [3, 24] }), P('Purser', 'purser', { at: [-7, -11], by: 0 }), P('Oiler', 'oiler', { deck: [5, -14] }), P('Painter', 'painter', { deck: [9, 72] }), P('Welder', 'welder', { deck: [-5, -12] })] }
 };
 const OUT = { water: 1, hull: 1, deck: 1, raft: 1 };
@@ -23,11 +23,11 @@ const HOUSE = { x: 13, z0: 62, z1: 86, h: 8, top: 16 }, ROOM = { x: 6.5, z0: 68,
 const WALLS = (h => [box(-13, 13, -1, h, 62, 86, { house: 1 }), box(-6.5, 6.5, h, h + 3.6, 68, 68.3), box(-6.5, 6.5, h, h + 3.6, 77.7, 78), box(-6.5, 6.5, h + 3.4, h + 3.6, 68, 78, { roof: 1 }),
   ...[-6.5, 6.2].flatMap(x => [box(x, x + .3, h, h + 3.6, 68, 69.6), box(x, x + .3, h, h + 3.6, 72.4, 78)]), box(-3.6, 3.6, h, h + 1.1, 68.5, 69.4), box(-5.6, -3, h, h + 1, 75, 77), box(3.6, 5.8, h, h + 1.8, 75.8, 77.2), box(1.2, 4.6, h, h + 6.5, 79.4, 82.6)])(8);
 const BOX = { x: 1.45, y: 3, z: 3.6 }; // half width, height and half length of a container
-const OPEN = [[-78, 0], [-46, 0], [-14, 0], [20, 0], [51, 0], [65, 8]]; // clear places to lower a rope to, along the ship, and how high they are
+const OPEN = [[-78, 0], [-46, 0], [-14, 0], [20, 0], [51, 0], [65, 8], [90.4, 0]]; // clear places to lower a rope to, along the ship, and how high they are
 
 class Ship {
   constructor(o) {
-    Object.assign(this, { half: 95, hw: 15, deep: 19, free: 10, taper: 34, house: HOUSE, ramp: RAMP, solid: WALLS, pipes: [1.1, -70, 38, .3], rails: true, T: 0, yaw: 0, cargo: [], jx: 0, jv: 0, quake: 0 }, o);
+    Object.assign(this, { half: 95, hw: 15, deep: 19, free: 10, taper: 34, house: HOUSE, ramp: RAMP, solid: WALLS, pipes: [1.1, -70, 38, .3], rails: true, T: 0, yaw: 0, cargo: [], fronts: [], seen: [], jx: 0, jv: 0, quake: 0 }, o);
     this.pos = V(o.x, 0, o.z); this.home = V(o.x, 0, o.z); this.q = Q(); this.v = V(); this.w = V(); this.n = V(0, 1, 0); this.pp = V(); this.pq = Q(); this.sp = V(); this.sq = Q(); this.sqi = Q(); this.qi = Q(); this.k = 0; this.tilt = 0; this.h = null; this.a = this.b = 0; this.side = o.side || (Math.random() < .5 ? -1 : 1); this.broken = {};
     if (o.kind === 'tanker') { let i = 0; for (const [bay, z] of [-66, -58.2, -34, -26.2, -2, 5.8, 35].entries()) for (const x of [-9.3, -6.2, -3.1, 3.1, 6.2, 9.3]) for (let y = 0, n = bay === 6 || (i * 7 + bay) % 3 === 0 ? 1 : 2; y < n; y++) this.cargo.push(this.crate(i++, x, y * BOX.y, z, y)); }
   }
@@ -53,8 +53,29 @@ class Ship {
     this.q.setFromAxisAngle(UP, this.yaw).multiply(qa.setFromAxisAngle(X, -Math.atan(this.a) - dip)).multiply(qb.setFromAxisAngle(Z, Math.atan(this.b) - list + this.jx * .035));
     if (first) { this.pp.copy(this.pos); this.pq.copy(this.q); }
     this.v.copy(this.pos).sub(this.pp).divideScalar(DT); qa.copy(this.pq).conjugate().premultiply(this.q); if (qa.w < 0) qa.set(-qa.x, -qa.y, -qa.z, -qa.w); this.w.set(qa.x, qa.y, qa.z).multiplyScalar(2 / DT);
-    this.done(); if (s && s.sea && !still) this.slide(s);
+    this.done(); if (s && s.sea && !still) { this.boarding(s, t); this.slide(s); }
   }
+  // Seas coming aboard. Where a real crest stands up against her weather side and runs over the edge, it goes across the deck as a wall of water,
+  // takes what is loose with it and pours off the other side. The deeper she sits, the more of them get over. Nothing here is on a timer: they can be seen coming.
+  boarding(s, t) {
+    const c = Math.cos(this.yaw), n = Math.sin(this.yaw), m = s.sea.waves[0], sd = m.dx * c - m.dz * n > 0 ? -1 : 1, along = m.dx * n + m.dz * c, wx = s.wx; this.weather = sd;
+    if ((this.bt = (this.bt || 0) + 1) % 6 === 0 && this.k < 1.05) for (let i = 0; i < 12; i++) {
+      const z = -86 + i * 14, q = this.seen[i] || (this.seen[i] = { r: -99, t: -9 }), p = this.world(sd * this.width(z), 0, z, l3), h = s.sea.at(p.x, p.z, t, W).h, r = h - p.y + wx.run * clamp(h / s.sea.amp / .6, 0, 1); if (h - p.y > 3.5) { q.r = r; continue; } // that stretch is already under
+      if (q.r > 0 && r < q.r && t - q.t > 4) { q.t = t; const a = clamp((.7 + q.r * .5) * wx.thick, .2, 3.4); this.ship(s, { sd, z, w: 9.5, d: -.5, v: 7 + a * .9, vz: along * 3, h: a, lvl: 0, born: t }); } q.r = r;
+    }
+    for (const f of this.fronts) {
+      f.d += f.v * DT; f.z += f.vz * DT; f.v *= 1 - .12 * DT; f.h *= 1 - .2 * DT; const O = this.house, w = this.width(f.z), in_ = f.z > O.z0 - 3 && f.z < O.z1 + 3;
+      if (!f.lvl && in_ && f.d > w - O.x && !f.up) { f.up = true; f.stop = true; s.emit('slap', this.world(f.sd * O.x, 3, f.z, l3), f.h); if (f.h * wx.thick > 1.5) this.ship(s, { sd: f.sd, z: f.z, w: 8, d: w - O.x, v: f.v * .75, vz: f.vz, h: f.h * .5, lvl: O.h, born: t }); } // climbs the wall, and the big ones go over the top of the deckhouse as well
+      if (f.stop) f.h *= 1 - 1.6 * DT; if (!f.off && f.d > w * 2 - 1) { f.off = true; if (f.h > 1.1) { const i = Math.floor((f.z - RAIL.z) / 8), k = -f.sd * (i + 1); if (i >= 0 && i < RAIL.n && !this.broken[k] && Math.random() < f.h * .22) { this.broken[k] = 1; this.bang(s, { x: -f.sd * w, y: 0, z: f.z }, 2); } } }
+      if (f.h > .8) for (const b of this.cargo) if (b.y < 2 && Math.abs(b.z - f.z) < f.w && !f.lvl) { const e = f.d - (w - f.sd * b.x); if (e > 0 && e < 6) { if (b.loose) b.vx -= f.sd * f.h * 1.5 * DT; else if (this.k > .12) b.brk -= f.h * .035 * DT; } }
+    }
+    if (this.fronts.length) this.fronts = this.fronts.filter(f => f.h > .18 && f.d < this.width(f.z) * 2 + 9);
+  }
+  ship(s, f) { if (this.fronts.length < 14) { this.fronts.push(f); s.emit('board', this.world(f.sd * this.width(f.z), f.lvl, f.z, l3), f.h); } }
+  // How deep one of them is at a spot, by how far its leading edge has gone past
+  deep_(f, x, z) { const b = f.d - (this.width(z) - f.sd * x), e = Math.abs(z - f.z) / f.w; return b <= 0 || b > 11 || e >= 1 ? 0 : f.h * Math.min(1, b / .9) * (1 - b / 11) ** .8 * Math.min(1, (1 - e) * 3); }
+  // Something solid close by on the weather side breaks the force of it
+  lee(x, y, z) { const s = this.weather; for (const l of [this.cargo, this.solid]) for (const b of l) if (!b.roof && b.y1 > y + 1 && b.y0 < y + 1 && z > b.z0 - .1 && z < b.z1 + .1) { const g = s < 0 ? x - b.x1 : b.x0 - x; if (g > -.4 && g < 4.5) return true; } return false; }
   // Bulkheads give way as she floods: the whole hull jolts sideways and rings for a moment, harder and more often the deeper she is
   shudder(s, t) { const k = this.k; if (this.jt === undefined) this.jt = 14 + Math.random() * 8; if (t > this.jt && k > .08 && k < 1.05) { const g = .35 + .65 * clamp(k * 1.15, 0, 1); this.jt = t + (15 - 9 * clamp(k, 0, 1)) * (.6 + Math.random() * .8); this.jv += (Math.random() < .5 ? -1 : 1) * g * .75; this.quake = Math.max(this.quake, g); s.emit('lurch', this.world(0, 0, (Math.random() - .5) * 60, l3), g); }
     this.jv += (-this.jx * 52 - this.jv * 2) * DT; this.jx += this.jv * DT; this.quake *= 1 - DT * .8; }
@@ -106,7 +127,7 @@ class Ship {
     if (p.y > -1.1) { n.set(0, 1, 0); return up; } const sd = w + r - ax, end = this.half + r - Math.abs(p.z); if (end < sd) { n.set(0, 0, p.z < 0 ? -1 : 1); return end; } n.set(sx, 0, 0); return sd;
   }
   // Nearest clear spot for the rope to a local point, as another local point
-  open(l, o) { let b = OPEN[0], bd = 1e9; for (const s of OPEN) { const d = Math.abs(l.z - s[0]) + (Math.abs((l.z > HOUSE.z0 - 2 ? HOUSE.h : 0) - s[1]) > 2 ? 9 : 0); if (d < bd) { bd = d; b = s; } } const half = b[1] ? 2 : 5; return o.set(clamp(l.x, -7, 7), b[1], clamp(l.z, b[0] - half, b[0] + half)); }
+  open(l, o) { let b = OPEN[0], bd = 1e9; for (const s of OPEN) { const d = Math.abs(l.z - s[0]) + (Math.abs((l.z > HOUSE.z0 - 2 && l.z < HOUSE.z1 ? HOUSE.h : 0) - s[1]) > 2 ? 9 : 0); if (d < bd) { bd = d; b = s; } } const half = b[1] ? 2 : 5; return o.set(clamp(l.x, -7, 7), b[1], clamp(l.z, b[0] - (b[0] > 88 ? 1 : half), b[0] + (b[0] > 88 ? 1 : half))); }
   covered(l) { return Math.abs(l.x) < ROOM.x + .8 && l.z > ROOM.z0 - .8 && l.z < ROOM.z1 + 4; }
   // Way round the containers: a flood fill over a grid of the deck. Gives the next local point to head for.
   route(a, b, o) {
@@ -162,6 +183,16 @@ const extra = {
   footing(d) {
     const h = d.f.hip, was = d.g0; d.g = null; d.planted = false; for (const v of this.decks) { if (v.gone || Math.abs(h.x - v.pos.x) + Math.abs(h.z - v.pos.z) > v.half * 1.5 + 2) continue; const l = v.local(h, l1), f = v.floor(l.x, l.y, l.z); if (f < -50) continue; const gap = l.y - f; if (gap > -.4 && gap < d.tall + .4) { d.g = v; d.gap = gap; d.airT = 0; } }
     if (!d.g) d.airT = (d.airT || 0) + DT; else if (!was) { const v = d.g.velAt(h, l2), hit = v.y - d.f.v.y; if (hit > 7.5 && d.state !== 'safe') this.knock(d, null, .7); if (d.wv) d.wv.set(d.f.v.x - v.x, 0, d.f.v.z - v.z).clampLength(0, 5); d.step = null; } d.g0 = d.g; return d.g;
+  },
+  // Caught by a sea on deck: it takes the legs away and carries them along. Holding a rail with both hands, or standing behind something solid, is what saves you.
+  deluge(d) {
+    const v = this.tanker; if (!v.fronts.length || v.gone || d.under || d.p.hL.w === 0) return; const f = d.f.hip; if (Math.abs(f.x - v.pos.x) + Math.abs(f.z - v.pos.z) > v.half * 1.5) return; const l = v.local(f, l1), x = l.x, y = l.y, z = l.z; if (y < -1 || Math.abs(x) > v.width(z) + 2 || v.covered(l) && Math.abs(x) < ROOM.x && y > ROOM.y && z < ROOM.z1) return;
+    let g = null, dep = 0; for (const q of v.fronts) { if (y < q.lvl - .3 || !q.lvl && y > 9) continue; const e = v.deep_(q, x, z); if (e > dep) { dep = e; g = q; } } if (!g) return; const safe = v.lee(x, g.lvl, z); if (safe) dep *= .3; const top = g.lvl + dep, feet = y - d.tall, over = top - feet; if (over < .12) return;
+    const own = d.own, held = d.state === 'held' ? d.by : null, n = own ? d.brace || 0 : held ? held.brace || 0 : 0; let firm = false;
+    if (own && n) { own.grip = Math.max(0, own.grip - DT * over * (n > 1 ? .2 : .36)); firm = own.grip > 0 && over < (n > 1 ? 2.6 : 1.15); } else if (held) firm = n > 0 && over < 1.2; else if (!own && d.state === 'deck') { if (d.hitBy !== g) { d.hitBy = g; d.hangs = Math.random() < (over < .9 ? .55 : over < 1.6 ? .25 : .06); } firm = d.hangs; } // some of them have hold of something, and it does not always do
+    const u = l2.set(-g.sd * g.v * .85, 0, g.vz).applyQuaternion(v.q), dv = v.velAt(f, l3), k = 1 - Math.exp(-(firm ? .9 : 4.2) * DT);
+    for (const q of d.all) { const p = v.local(l4.set(q.x, q.y, q.z), l4); if (p.y > top || p.y < g.lvl - .6) continue; q.vx += (u.x + dv.x - q.vx) * k; q.vz += (u.z + dv.z - q.vz) * k; q.vy += (u.y + dv.y - q.vy) * k * .4; if (!firm) q.ay += q.b * G * .85; }
+    if (firm || d.state === 'safe') return; if (over > .42) { if (d.down > 0) d.down = Math.max(d.down, .45); else this.knock(d, null, .9 + Math.min(1, over * .4)); if (d.down > 0) d.rolled = this.t; } else if (d.sw) { d.sw.vx += u.x * DT * .5; d.sw.vz += u.z * DT * .5; }
   },
   // Knocked off their feet: the muscles let go, and it takes a moment to get up again
   knock(d, v, T = 1.1) { if ((d.down || 0) > 0 || (d.rise ?? 1) < .5 || d.p.hL.w === 0) return; d.down = T; d.rise = 0; d.step = null; if (v) for (const q of d.all) { q.vx += v.x; q.vy += v.y; q.vz += v.z; } if (d.own) this.as(d, () => this.letGo()); for (const m of this.swimmers) this.as(m, () => { if (this.tows.includes(d)) { this.loosen(d); this.freed(d); } }); this.emit('knock', d.f.c, 1); },
@@ -337,7 +368,8 @@ const extra = {
       if (near && drop < 14 && !d.dog && l.y < 3 || d.dog && near && drop < 8) { d.leapT = (d.leapT || 0) + DT; if (d.leapT > 1.5 + d.seed % 3) { if (Math.abs(l.x) > w - 1.7 && l.x * side > 0) { d.leap = true; const o = l5.set(side, 0, 0).applyQuaternion(g.q); for (const q of d.all) { q.vx += o.x * 4.6; q.vz += o.z * 4.6; q.vy += 4.2; } this.emit('climb', f.c, 1); return; } d.spot = V(side * (w - 1.1), 0, clamp(l.z, -g.half + 8, g.house.z0 - 16)); d.ves = g; } } else d.leapT = 0;
     }
     if (g !== d.ves || !d.spot) { d.ves = g; d.spot = g.local(f.hip, V()); d.refuge = null; } const l = g.local(f.hip, l1).clone();
-    if (g.T && l.z < g.house.z0 + 1 && f.hip.y - d.tall - this.sea.at(f.hip.x, f.hip.z, t, W).h < 1.6) d.flee = true; if (d.flee) d.spot.copy(d.refuge = d.refuge || this.refuge(d, g, l)); // makes for the stairs and the deckhouse as the water comes
+    // Each time the sea reaches them they go a little further up the ship, each their own way. Some freeze and hang on where they are.
+    if (g.T && l.y < g.house.h - .5 && f.hip.y - d.tall - this.sea.at(f.hip.x, f.hip.z, t, W).h < 1.6 && (!d.refuge || t - d.fledT > 6) && !(d.stuck ??= !d.dog && Math.sin(d.seed * 57.3) > { squall: 1, storm: .75, monster: .45 }[this.weather])) { d.flee = true; d.fledT = t; d.refuge = this.refuge(d, g, l); } if (d.refuge) d.spot.copy(d.refuge);
     const by = this.elbow(d, g, l); // and leaves room for the next person
     const goal = l5.copy(d.spot); if (g.T && Math.hypot(goal.x - l.x, goal.z - l.z) > 1.6) { if (!d.way || (d.wayT = (d.wayT || 0) - DT) < 0) { d.way = g.route(l, d.spot, d.way || V()); d.wayT = .35; } goal.copy(d.way); }
     const x = goal.x - l.x, z = goal.z - l.z, n = Math.hypot(x, z), top = d.state === 'safe' ? 2.6 : d.flee ? 3 : 2.2, v = n < .4 && goal.z === d.spot.z ? 0 : Math.min(top, n * 2), w = l3.set((n ? x / n * v : 0) + by.x, 0, (n ? z / n * v : 0) + by.z).applyQuaternion(g.q).clone(); this.walk(d, w.x, w.z, v > .4 ? w.clone().setY(0).normalize() : to); this.legs(d, t, d.state === 'deck' && v < .4 ? 1 : 0);
@@ -346,6 +378,9 @@ const extra = {
   refuge(d, g, l) {
     const h = g.house, taken = this.people.filter(q => q !== d && q.state === 'deck' && q.ves === g && q.spot).map(q => q.refuge || q.spot), free = (x, z) => Math.min(9, ...taken.map(p => Math.hypot(p.x - x, p.z - z)));
     if (l.z > h.z0 + 2 && l.y > h.h - .5 && free(l.x, l.z) > 1.6) return V(l.x, 0, l.z); const side = l.x < 0 ? -1 : 1; let best = null, bs = 1e9;
+    if (l.y < h.h - .5) { // along the open deck first: the top of the deckhouse only takes a few, and only once there is nowhere else
+      const up = this.people.filter(q => q !== d && q.state === 'deck' && q.ves === g && q.spot && (q.refuge || q.spot).z > h.z0 && (q.refuge || q.spot).z < h.z1).length, z0 = Math.min(58, l.z + 14); let b = null, bs = -1e9; if (up >= { squall: 9, storm: 5, monster: 3 }[this.weather] || l.z < 34) {
+        for (let i = 0; i < 40; i++) { const r = k => (Math.sin(d.seed * 91.7 + i * k + l.z) * 437.5) % 1, z = z0 + Math.abs(r(12.9)) * Math.min(26, 60 - z0), x = r(78.2) * (Math.min(g.width(z), z > 45 ? 9.6 : 14) - 1); if (g.close(V(x, 1, z), .9).length) continue; const e = free(x, z), v = Math.min(e, 7) * 2 + (g.lee(x, 0, z) ? 2 : 0) - Math.abs(z - l.z) * .06; if (v > bs) { bs = v; b = V(x, 0, z); } } if (b) return b; } }
     for (let i = 0; i < 9; i++) for (const c of [0, 1]) { const z = h.z0 + 3.4 + i * 2.2 + c * 1.1, r = Math.sin(d.seed * 91.7 + i * 12.9 + c * 78.2) * .5 + .5, x = side * ([8.5, 11.3][c] + (r - .5) * .5); if (!c && Math.abs(z - 71) < 2) continue; /* keep the control room door clear */ const n = free(x, z), s = i * .55 + r * 5 + (n < 1.7 ? 50 - n * 10 : 0); if (s < bs) { bs = s; best = V(x, 0, z); } } return best;
   },
   // People on their feet keep an arm's length apart

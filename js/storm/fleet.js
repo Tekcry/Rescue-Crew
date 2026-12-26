@@ -1,4 +1,4 @@
-// The tanker, her containers, the lighthouse rock and the life rafts. Deck level is y = 0 and the bow points to -Z, as in ships.js.
+// The tanker, her containers, the seas that come aboard her, the lighthouse rock and the life rafts. Deck level is y = 0 and the bow points to -Z, as in ships.js.
 (function () {
 const T = THREE, { mesh, rod, rbox, toon, textPlane, V, lineMat, steps } = Art, { ROOM, RAMP, RAIL, BOX } = Rescue;
 // A hull from its outline: bands of colour from the deck down, closed underneath, with a filled deck on top
@@ -24,6 +24,20 @@ function cargo(n) {
   // k: how far between two physics steps this picture is
   const update = (s, k) => { ms.setScalar(0); mm.compose(mp.set(0, -900, 0), mq.identity(), ms); for (let i = 0; i < n; i++) { m.setMatrixAt(i, mm); } ms.setScalar(1); const v = s.tanker, f = (a, b) => a === undefined ? b : a + (b - a) * k; if (v && !v.gone) for (const c of v.cargo) { mp.set(f(c.ox, c.x), f(c.oy, c.y) + BOX.y / 2, f(c.oz, c.z)).applyQuaternion(v.q).add(v.pos); mq.setFromAxisAngle(up, c.yaw).premultiply(v.q); m.setMatrixAt(c.i, mm.compose(mp, mq, ms)); } for (const b of s.adrift) if (!b.gone) m.setMatrixAt(b.i, mm.compose(b.pos, b.q, ms)); m.instanceMatrix.needsUpdate = true; e.instanceMatrix.copy(m.instanceMatrix); e.instanceMatrix.needsUpdate = true; };
   return { g, update };
+}
+// Green water on deck: a sheet for each sea coming across, steep and white at the front and thinning out behind it, that falls away over the far side
+function washes(g, s) {
+  const NX = 26, NZ = 24, N = (NX + 1) * (NZ + 1), pool = [], tones = [0x1d6f80, 0x3fa3a8, 0xa9dcd6, 0xf4fffc].map(k => new T.Color(k)), mat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .93, side: T.DoubleSide });
+  const make = () => { const b = new T.BufferGeometry(), ix = []; for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { const a = i * (NZ + 1) + j, d = a + NZ + 1; ix.push(a, a + 1, d, d, a + 1, d + 1); } b.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3)); b.setAttribute('color', new T.BufferAttribute(new Float32Array(N * 3), 3)); b.setIndex(ix); const m = new T.Mesh(b, mat); m.frustumCulled = false; m.visible = false; g.add(m); pool.push(m); return m; };
+  return t => {
+    const l = s.fronts || []; mat.color.setScalar(1 - .68 * (Art.dark ? Art.dark.value : 0)); while (pool.length < l.length) make();
+    pool.forEach((m, k) => { const f = l[k]; m.visible = !!f; if (!f) return; const p = m.geometry.attributes.position.array, q = m.geometry.attributes.color.array; let n = 0;
+      for (let i = 0; i <= NX; i++) { const u = i / NX, b = 11 * u * u - .35; for (let j = 0; j <= NZ; j++, n += 3) {
+        const v = j / NZ * 2 - 1, z = f.z + v * f.w * (1 + .1 * Math.sin(u * 9 + f.born)), w = f.lvl ? 13 : s.width(z), rag = (Math.sin(z * 1.7 + f.born * 5) + Math.sin(z * .63 + f.born * 3 + t * 2)) * .32, d = Math.max(-.4, f.d + rag) - b, x = f.sd * (s.width(z) - d), e = Math.min(1, (1 - Math.abs(v)) * 3), a = f.h * Math.min(1, Math.max(0, b + .35) / .8 + .1) * (1 - u * u) ** .8 * e, over = Math.max(0, -f.sd * x - w);
+        p[n] = x + -f.sd * (i < 3 ? a * .35 : 0); p[n + 1] = f.lvl + .04 + a * (1 + .12 * Math.sin(x * 1.3 + z * .9 + t * 7)) - over * .7 - over * over * .16 - (d < 0 ? -d * 2 : 0); p[n + 2] = z;
+        const foam = 1.25 - u * 2.3 + (Math.sin(x * 1.1 + z * .8 + t * 2 + Math.sin(z * .7) * 2) + Math.sin(z * 1.9 - x * .8 + t)) * .26 + (e < .5 ? .4 : 0) + over * .8, c = tones[foam > .8 ? 3 : foam > .45 ? 2 : foam > .1 ? 1 : 0]; q[n] = c.r; q[n + 1] = c.g; q[n + 2] = c.b; } }
+      m.geometry.attributes.position.needsUpdate = m.geometry.attributes.color.needsUpdate = true; });
+  };
 }
 function tanker(s) {
   const g = hull(s, [[0, -.8, 1, 1, 0xf4f2ea], [-.8, -9, 1, .985, navy], [-9, -9.8, .985, .98, 0xf4f2ea], [-9.8, -19, .98, .74, 0xc23a2c]], 0xb9583f), add = adder(g), [, p0, p1] = s.pipes, H = s.house, R = RAMP;
@@ -55,8 +69,8 @@ function tanker(s) {
   // under the stern, for when she lifts it out of the sea
   const prop = new T.Group(); prop.position.set(0, -14.8, 96.4); g.add(prop); prop.add(mesh(new T.SphereGeometry(.9, 14, 10), 0xe2a93b)); for (let i = 0; i < 5; i++) { const p = new T.Group(); p.rotation.z = i * 1.2566; p.add(mesh(rbox(1.5, 3.4, .3, .1), 0xe2a93b, { at: [0, 2.2, 0], rot: [0, .5, 0] })); prop.add(p); } add(rbox(.6, 7, 3, .2), 0x8f231c, 0, -13.6, 99); add(rod(.5, 2), grey, 0, -14.8, 95.4, { rot: [Math.PI / 2, 0, 0] });
   for (const x of [-1, 1]) { const t = textPlane('BIG BERTHA', 37, 6, '#f4f2ea'); t.position.set(x * (s.hw + .05), -4.9, -14); t.rotation.y = x * Math.PI / 2; g.add(t); } const back = textPlane('BIG BERTHA', 15, 2.4, '#f4f2ea'); back.position.set(0, -3.4, s.half + .05); g.add(back);
-  const funnel = V(2.9, h + 6.6, 81), lamps = [[-12.6, h + 1.4, H.z0], [12.6, h + 1.4, H.z0], [0, 9.2, -89], [-9, 5, 61.6], [9, 5, 61.6]].map(([x, y, z]) => { const l = Art.glow('#fff0c0', 3.4); l.position.set(x, y, z); g.add(l); return l; });
-  return { g, funnel, lamps, rails, lid, prop, update(t) { const on = Math.sin(t * 5) > 0; alarm.intensity = on ? 26 : 5; bulb.visible = on; screens.forEach((q, i) => q.visible = Math.sin(t * (3 + i) + i * 2) > -.8); } };
+  const wash = washes(g, s), funnel = V(2.9, h + 6.6, 81), lamps = [[-12.6, h + 1.4, H.z0], [12.6, h + 1.4, H.z0], [0, 9.2, -89], [-9, 5, 61.6], [9, 5, 61.6]].map(([x, y, z]) => { const l = Art.glow('#fff0c0', 3.4); l.position.set(x, y, z); g.add(l); return l; });
+  return { g, funnel, lamps, rails, lid, prop, update(t) { wash(t); const on = Math.sin(t * 5) > 0; alarm.intensity = on ? 26 : 5; bulb.visible = on; screens.forEach((q, i) => q.visible = Math.sin(t * (3 + i) + i * 2) > -.8); } };
 }
 // The lighthouse rock: a platform on boulders, the keeper's house, the tower and the helipad
 function rock(s) {
