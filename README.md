@@ -27,10 +27,8 @@ The game never tells players what to do. Working it out is part of it. Button li
 
 | Rescue | What happens |
 |---|---|
-| Trawler | A capsized boat. Lift everyone straight into the helicopter |
+| Trawler | A capsized boat in a squall: lift everyone straight into the helicopter. In a storm there are two wrecks, and in a monster storm three, spread out and sinking one after another, each with a life raft |
 | Tanker | Up to 14 people on a 190 m ship going down by the bow, with about 60 containers working loose and one person up in the control room. She lies side-on to the seas and lasts about three and a half minutes, then it is a water rescue |
-| Fleet | Three wrecks spread out, sinking one after another, each with a life raft |
-| Collision | A sinking tanker and a capsized trawler side by side, up to 14 people |
 | Oil rig | 20 workers scattered over a burning rig that is coming down. See **Oil rig** below |
 | Fire | A burning five-storey building with up to 8 people inside. See **Fire** below |
 
@@ -42,7 +40,7 @@ The game never tells players what to do. Working it out is part of it. Button li
 
 **On a deck.** The swimmer can stay on the rope and grab people from it, or unhook and run around in third person. Each hand has its own button and holds on only while it is down: one person in each hand, both hands on one person, or a rail to steady yourself. Bring them to the hook and clip them on for the winch to lift. Holding on tires the arms, everywhere. The pilot has to hold the rope near them. Decks heave with the waves, tilt as they flood, and people slide off. Containers snap their lashings one by one, slide, break the rails and float for a while before they sink. One that hits you knocks you flat. The more the ship tilts, floods and shudders, the harder it is to keep your balance.
 
-**The lighthouse.** In Tanker, Fleet and Collision the helicopter seats six (five in Fleet), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
+**The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter seats six (five in Trawler), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
 
 A rescue ends when everyone is safe or lost and every swimmer is back in their seat.
 
@@ -274,6 +272,7 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/rig-ai.js` | How the AI crew works the oil rig |
 | `js/storm/rigart.js` | Oil rig models, flames, smoke and water |
 | `js/storm/art.js` | People, helicopter, sea, sky and particles |
+| `js/scenery.js` | Cars, bystanders, trees and street furniture, shared by the town maps |
 | `js/storm/fleet.js` | Tanker, containers, lighthouse and raft models |
 | `js/fire/tower.js` | The building, and how fire, smoke and water behave in it |
 | `js/fire/wood.js`, `ruin.js` | Doors breaking under the axe, floors, walls and stairs coming down |

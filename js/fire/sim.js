@@ -9,6 +9,17 @@ const LEVELS = {
   monster: { name: 'Inferno', pace: .98, people: 8, seats: 3, pre: 40, sealed: 2, tough: .54, patch: 2.9, stand: 145, weak: .45 }
 };
 const FOLK = [['Nan', 'nan'], ['Biscuit', 'dog'], ['Student', 'student'], ['Teacher', 'teacher'], ['Plumber', 'plumber'], ['Nurse', 'nurse'], ['Neighbour', 'neighbour'], ['Gardener', 'gardener'], ['Baker', 'baker']];
+// The neighbourhood: [x0, x1, height, z0, z1, colour, shops face (1 towards +z, -1 towards -z, 0 none)]. The first rows stand round the street the crews work in.
+const BLOCKS = [[-49.5, -33.5, 19, -9, 6, 0xa9785a, 1], [-32.5, -19.5, 13, -8, 6, 0x7c7f8c, 1], [17.5, 31, 17, -8, 6, 0x8c8a74, 1], [32, 49.5, 11, -8, 6, 0x9c5f58, 1],
+  [-49.5, -24.5, 15, 24.4, 38, 0x8a6f62, -1], [-23.5, -5, 10, 24.4, 38, 0x75838c, -1], [-4, 14, 18, 24.4, 38, 0xa0705c, -1], [15, 34, 12.5, 24.4, 38, 0x878a70, -1], [35, 49.5, 16, 24.4, 38, 0x7a6a7c, -1],
+  [-49.5, -32, 16, -36, -20, 0x8c7466, 0], [-30, -10, 24, -34, -20, 0x66707c, 0], [-6, 18, 30, -40, -26, 0x74687a, 0], [22, 40, 21, -32, -18, 0x6b7a78, 0], [41, 49.5, 26, -36, -20, 0x80705c, 0],
+  [-84, -62.5, 16, -10, 6, 0x8a7f6c, 1], [-108, -85, 22, -12, 6, 0x6f7884, 1], [-140, -109, 14, -9, 6, 0xa06a58, 1], [62.5, 82, 20, -10, 6, 0x7c6f64, 1], [83, 104, 13, -8, 6, 0x86907a, 1], [105, 138, 18, -11, 6, 0x9a7a66, 1],
+  [-90, -62.5, 17, 24.4, 39, 0x77808c, -1], [-120, -91, 12, 24.4, 37, 0x9c6a5a, -1], [-150, -121, 19, 24.4, 40, 0x857a6a, -1], [62.5, 88, 14, 24.4, 38, 0xa27862, -1], [89, 118, 21, 24.4, 40, 0x6c7682, -1], [119, 150, 15, 24.4, 38, 0x8c8468, -1],
+  [-45, -12, 28, 44, 62, 0x5c6470, 0], [-8, 22, 23, 44, 58, 0x6a6072, 0], [26, 52, 36, 44, 64, 0x556068, 0], [-100, -64, 30, -44, -20, 0x5e6672, 0], [64, 100, 26, -44, -18, 0x66606c, 0], [-70, -30, 38, -70, -46, 0x505866, 0], [0, 40, 44, -76, -50, 0x4c5462, 0], [60, 96, 32, 70, 96, 0x545c68, 0], [-110, -70, 34, 48, 74, 0x58606c, 0]];
+// The police line across the street each side, the fences that close the back yards, and the cars left at the kerb: [x, z, heading, kind, colour]
+const CORDON = 41, FENCES = [[-50, -49.5, -20, -8], [49.5, 50, -20, -8], [-32, -30, -20.4, -20], [-10, -6, -20.4, -20], [18, 22, -20.4, -20], [40, 41, -20.4, -20], [-24.5, -23.5, 37.6, 38], [-5, -4, 37.6, 38], [14, 15, 37.6, 38], [34, 35, 37.6, 38]];
+const PARKED = [[-36.5, 10.5, 0, 'hatch', 0x4a8fc7], [-30.5, 10.5, 0, 'suv', 0x8a8f96], [-24.5, 10.6, 0, 'sedan', 0xb0533f], [22.5, 10.5, 0, 'taxi', 0xe0b23b], [28.5, 10.6, 0, 'pickup', 0x2f6a4a], [35, 10.5, 0, 'sedan', 0xf4f6f4],
+  [-34, 19.4, 3.1416, 'van', 0xf2e6c8], [-27, 19.4, 3.1416, 'sedan', 0x5a9a6a], [-20.5, 19.3, 3.1416, 'hatch', 0xd8563a], [20, 19.4, 3.1416, 'suv', 0x23304f], [26.5, 19.3, 3.1416, 'sedan', 0xb0533f], [33.5, 19.4, 3.1416, 'hatch', 0xe0b23b]];
 const TRUCK = { x: 0, z: 13.5, y: 3.3, body: box(-4.6, 5.6, 0, 2.6, 12.2, 14.8, { truck: 1 }) }, AMB = box(-18, -12.6, 0, 2.5, 11.6, 13.8, { amb: 1 }), HYDRANT = V(14, 0, 11), INLET = V(6.1, 0, 13.2), RACK = V(-3.2, 0, 11.7), SEATAT = V(0, 0, 11.7), OUTLETS = [V(2.4, .9, 12.1), V(3.6, .9, 12.1)], PIPE = k => V(-8.35, k * F + 1, 1.15);
 const TANK = 1800, FLOW = { straight: 8, fog: 6.5, pipe: 6.5, cannon: 24, mains: 45 }, REELS = [V(-4.5, 0, 11.3), V(-5.4, 0, 11.3), V(-6.3, 0, 11.3)], SUPPLY = V(6.6, 0, 13.2), HEAVE = 1.25, SWING = 1, BEAT = { lift: .42, hit: .58, stuck: .72 }, GRIP = .2; // an axe goes up over the shoulder, drops, bites, and has to be pulled free
 const OUTSEAT = i => V(OUTLETS[i].x, .92, 12), PIPESEAT = k => V(-8.66, k * F + 1, 1.24);
@@ -36,7 +47,7 @@ class Lift {
 class FireSim {
   constructor(level = 'storm', o = {}) {
     const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Dice.roll; Object.assign(this, { fire: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], drops: [], tank: 1, mains: false, cannon: false, aimC: V(), pens: {} });
-    const T = this.tower = new Tower(L, rnd); T.yard = [TRUCK.body, AMB, box(HYDRANT.x - .2, HYDRANT.x + .2, 0, .9, HYDRANT.z - .2, HYDRANT.z + .2, { hydrant: 1 })]; this.pool = new Fire.Pool(T); this.lift = new Lift(); this.rubble = new Rubble(this); this.hoses = REELS.map((p, i) => new Reel(this, i, 'hose', p)); this.supply = new Reel(this, 9, 'supply', SUPPLY); this.supply.couple('inlet', V(5.84, .78, 13.2), 0); this.supply.n[0].x = 5.84; this.hoses.push(this.supply); this.decks = [T, this.lift]; this.alight(o);
+    const T = this.tower = new Tower(L, rnd); T.yard = [TRUCK.body, AMB, box(HYDRANT.x - .2, HYDRANT.x + .2, 0, .9, HYDRANT.z - .2, HYDRANT.z + .2, { hydrant: 1 }), ...BLOCKS.slice(0, 14).map(b => box(b[0], b[1], 0, b[2], b[3], b[4], { block: 1 })), ...[-1, 1].map(s => box(s * CORDON - .3, s * CORDON + .3, 0, 1.2, 6, 24.4, { line: 1 })), ...FENCES.map(f => box(f[0], f[1], 0, 2.1, f[2], f[3], { fence: 1 })), ...PARKED.map(c => box(c[0] - 2.2, c[0] + 2.2, 0, 1.5, c[1] - .9, c[1] + .9, { car: 1 }))]; this.pool = new Fire.Pool(T); this.lift = new Lift(); this.rubble = new Rubble(this); this.hoses = REELS.map((p, i) => new Reel(this, i, 'hose', p)); this.supply = new Reel(this, 9, 'supply', SUPPLY); this.supply.couple('inlet', V(5.84, .78, 13.2), 0); this.supply.n[0].x = 5.84; this.hoses.push(this.supply); this.decks = [T, this.lift]; this.alight(o);
     this.crew = []; (o.crew || ['truck', 'firefighter']).forEach(r => this.recruit(r));
     this.dolls = [...this.crew, ...this.people]; for (const d of this.dolls) d.std = d.tall; this.swimmers = this.crew; this.remember();
   }
@@ -286,5 +297,5 @@ class FireSim {
   }
 }
 for (const k of ['walk', 'legs', 'footing', 'fallen', 'hitShip']) FireSim.prototype[k] = Sim.prototype[k];
-Object.assign(Fire, { FireSim, HEAVE, SWING, BEAT, GRIP, OUTSEAT, PIPESEAT, LEVELS, TRUCK, AMB, HYDRANT, INLET, RACK, SEATAT, OUTLETS, PIPE, REELS, SUPPLY, Lift, FLOW });
+Object.assign(Fire, { BLOCKS, CORDON, FENCES, PARKED, FireSim, HEAVE, SWING, BEAT, GRIP, OUTSEAT, PIPESEAT, LEVELS, TRUCK, AMB, HYDRANT, INLET, RACK, SEATAT, OUTLETS, PIPE, REELS, SUPPLY, Lift, FLOW });
 })();

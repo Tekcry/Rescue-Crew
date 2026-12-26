@@ -1,5 +1,5 @@
 // Plays every mission in every storm without a screen, using the same AI crew that fills empty roles.
-// node test/crew.js [squall|storm|monster|all] [null|pilot|swimmer|any] [trawler|tanker|fleet|collision|rig]   Set V=1 for a running trace.
+// node test/crew.js [squall|storm|monster|all] [null|pilot|swimmer|any] [trawler|tanker|rig]   Set V=1 for a running trace.
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
 const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'pour', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim, WEATHER, MISSIONS, clamp } = Rescue; let bad = 0;

@@ -32,13 +32,15 @@ function mesh(g, c, o = {}) {
 }
 // Box with rounded corners
 function rbox(w, h, d, r = .08, n = 3) {
-  const g = new T.BoxGeometry(w, h, d, n * 2, n * 2, n * 2), p = g.attributes.position, nn = g.attributes.normal, a = V(), b = V(), H = [w / 2 - r, h / 2 - r, d / 2 - r];
+  if (LITE && n === 3) n = 1; const g = new T.BoxGeometry(w, h, d, n * 2, n * 2, n * 2), p = g.attributes.position, nn = g.attributes.normal, a = V(), b = V(), H = [w / 2 - r, h / 2 - r, d / 2 - r];
   for (let i = 0; i < p.count; i++) {
     a.fromBufferAttribute(p, i); const s = [w / 2, h / 2, d / 2], v = a.toArray().map((x, k) => { const u = x / s[k]; return Math.sign(u) * (Math.abs(u) > .34 ? H[k] + (Math.abs(u) - 1 / 3) * 1.5 * r : Math.abs(u) * 3 * H[k]); });
     a.set(...v); b.set(...v.map((x, k) => Math.max(-H[k], Math.min(H[k], x)))); a.sub(b); if (a.lengthSq() < 1e-9) a.fromBufferAttribute(nn, i); a.normalize(); nn.setXYZ(i, a.x, a.y, a.z); b.addScaledVector(a, r); p.setXYZ(i, b.x, b.y, b.z);
   } return g;
 }
-const ball = (r, a = 18, b = 14) => new T.SphereGeometry(r, a, b), rod = (r, l, r2 = r, n = 14) => new T.CylinderGeometry(r2, r, l, n), pill = (r, l) => new T.CapsuleGeometry(r, l, 5, 12);
+// Scenery that only stands in the background is built with fewer faces: lite(() => ...) makes everything inside it that way
+let LITE = 0; const lite = f => { LITE++; try { return f(); } finally { LITE--; } };
+const ball = (r, a = 18, b = 14) => new T.SphereGeometry(r, LITE ? Math.min(a, 12) : a, LITE ? Math.min(b, 8) : b), rod = (r, l, r2 = r, n = 14) => new T.CylinderGeometry(r2, r, l, LITE ? Math.min(n, 9) : n), pill = (r, l) => new T.CapsuleGeometry(r, l, LITE ? 2 : 5, LITE ? 8 : 12);
 
 // ---------- People ----------
 const LOOK = {
@@ -131,6 +133,10 @@ class Figure {
     else if (k === 'mate') { A(ball(.245 * S), 0x3a2418, 0, .07, .05, { size: [1.04, .92, 1] }); A(ball(.12 * S), 0x3a2418, 0, .3, .1); }
     else if (k === 'medic') { A(ball(.245 * S), 0xd9d3c4, 0, .07, .05, { size: [1.03, .9, 1] }); for (const s of [-1, 1]) A(new T.TorusGeometry(.065 * S, .012 * S, 6, 16), 0x20242c, s * .085, .03, -.235, { line: false }); }
     else if (k === 'cook') { A(rod(.2 * S, .14 * S, .22 * S, 18), 0xffffff, 0, .25, .03); A(ball(.25 * S), 0xffffff, 0, .36, .03, { size: [1, .5, 1] }); for (const s of [-1, 1]) A(ball(.07 * S), 0x3b2a20, s * .22, -.02, .06, { line: false }); }
+    else if (k === 'short') A(new T.SphereGeometry(.25 * S, 18, 10, 0, 6.3, 0, 1.35), L.hair, 0, .05, .03, { rot: [.25, 0, 0] });
+    else if (k === 'long') { A(ball(.25 * S), L.hair, 0, .06, .06, { size: [1.04, .95, 1] }); A(rbox(.4 * S, .34 * S, .14 * S, .06 * S), L.hair, 0, -.14, .17); }
+    else if (k === 'cap') { A(new T.SphereGeometry(.255 * S, 18, 10, 0, 6.3, 0, 1.3), L.hat, 0, .07, .02, { rot: [.15, 0, 0] }); A(rbox(.3 * S, .03 * S, .2 * S, .013 * S), L.hat, 0, .13, -.27, { rot: [.15, 0, 0] }); }
+    else if (k === 'police') { A(rod(.27 * S, .1 * S, .25 * S, 18), 0x1b2238, 0, .22, .02); A(rod(.252 * S, .05 * S, .252 * S, 18), 0xf4f6f4, 0, .16, .02, { line: false }); A(rbox(.3 * S, .03 * S, .16 * S, .013 * S), 0x10131c, 0, .14, -.24, { rot: [.25, 0, 0] }); A(rbox(.07 * S, .06 * S, .02 * S, .008 * S), 0xffd21f, 0, .23, -.25, { line: false }); }
     else if (k === 'engineer') { A(new T.SphereGeometry(.27 * S, 18, 10, 0, 6.3, 0, 1.45), 0xffd21f, 0, .07, .02); A(rod(.3 * S, .035 * S, .3 * S, 20), 0xffd21f, 0, .1, -.03); A(rbox(.2 * S, .06 * S, .06 * S, .025 * S), 0x3b2a20, 0, -.075, -.23, { line: false }); }
   }
   update(t, look, dt) {
@@ -285,5 +291,5 @@ class Puffs {
   }
 }
 function glow(col, size) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.16, col); g.addColorStop(.17, col + '88'); g.addColorStop(.45, col + '33'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const m = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); m.scale.setScalar(size); m.renderOrder = 7; return m; }
-globalThis.Art = { BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, LOOK, PAL, FOG, V };
+globalThis.Art = { lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, LOOK, PAL, FOG, V };
 })();
