@@ -271,6 +271,7 @@ function controls() {
 // Some previews show the game in a frame that blocks controllers or full screen. The game's own page has neither limit.
 const HOME = 'https://tekcry.github.io/Rescue-Crew/', boxed = () => Input.blocked || !document.fullscreenEnabled && window.top !== window;
 function full() { if (boxed()) return void window.open(HOME, '_blank', 'noopener'); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.then?.(() => screen.orientation?.lock?.('landscape')?.catch?.(() => {}))?.catch?.(() => { if (window.top !== window) window.open(HOME, '_blank', 'noopener'); }); }
+{ const v = $('ver'), name = v.textContent; v.onclick = () => { v.textContent = v.textContent === name ? `${name}. ${View.facts}` : name; }; } // tap the version for what the screen reports
 $('full').onclick = $('full2').onclick = full; if (!document.fullscreenEnabled && !boxed()) $('full').hidden = $('full2').hidden = true;
 function menuNav(k) {
   if (k === 'menu' && mode === 'play') return pause(false); if (k === 'back' && mode === 'play') return pause(false);
