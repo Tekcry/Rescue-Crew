@@ -390,7 +390,7 @@ class Sim {
     // The stick rolls and pitches the machine rather than setting an angle: hold it to keep tilting, let go and it stays there until you bring it back. Assisted flying levels it for you.
     const back = this.hold ? FLY.level : FLY.loose, T = this.tip || (this.tip = V()), rate = FLY.rate; T.x = clamp(T.x + (FLY.curve(st.x) * rate - T.x * back) * DT, -FLY.roll, FLY.roll); T.y = clamp(T.y + (FLY.curve(st.y) * rate - T.y * back) * DT, -FLY.pitch * .85, FLY.pitch);
     // The pedals swing the tail. With speed the nose follows the flight path, so a bank pulls it round into the turn. The camera is the players' own.
-    const bank = clamp((ahead - 4) / 9, 0, 1), turn = (c.yaw || 0) * 1.95 * (1 - .4 * bank) + bank * G * Math.tan(T.x) / Math.max(ahead, 13) + bank * clamp(lat / 12, -1, 1) * .7; this.yawR = (this.yawR || 0) + (turn - (this.yawR || 0)) * .11; this.yaw -= this.yawR * DT;
+    const bank = clamp((ahead - 4) / 9, 0, 1), turn = (c.yaw || 0) * 1.6 * (1 - .4 * bank) + bank * G * Math.tan(T.x) / Math.max(ahead, 13) + bank * clamp(lat / 12, -1, 1) * .7; this.yawR = (this.yawR || 0) + (turn - (this.yawR || 0)) * .11; this.yaw -= this.yawR * DT;
     let ax = 0, az = 0; const kv = this.hold ? .9 : .06; // Hover hold also brakes and keeps its place once the stick is let go
     if (idle) { ax = -h.v.x * kv; az = -h.v.z * kv; if (this.hold) { ax -= clamp((h.pos.x - this.holdAt.x) * .28, -1.5, 1.5); az -= clamp((h.pos.z - this.holdAt.z) * .28, -1.5, 1.5); } }
     else this.holdAt.set(h.pos.x + h.v.x * 1.1, 0, h.pos.z + h.v.z * 1.1);

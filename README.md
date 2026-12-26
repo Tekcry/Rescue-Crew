@@ -8,11 +8,11 @@ Play at https://tekcry.github.io/Rescue-Crew/ once GitHub Pages is on (Settings 
 
 Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline. If a browser won't read controllers from a local file, run `npm start` instead.
 
-1. Pick a rescue, how hard, day or night, and at sea helicopter or boat. Then **Play**.
+1. Set the mission, difficulty, vehicle, time and flying, then **Play**. Left and right change a row. Rows that don't apply are hidden.
 2. Press **A** on each controller to join. Keyboard: **Space** joins on WASD, **L** joins on the arrows.
 3. Left or right changes role. Press **A** again when ready.
 
-Roles are chosen for each rescue and remembered separately. **Pause > Roles** swaps them mid-rescue. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
+Roles are chosen for each rescue and remembered separately. **Pause > Change roles** swaps them mid-rescue. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
 
 The game never tells players what to do. Working it out is part of it. Button lists are behind **Controls** on the crew screen.
 
@@ -43,7 +43,7 @@ A rescue ends when everyone is safe or lost and every swimmer is back in their s
 
 ## Helicopter or boat
 
-The lifeboat is 17 m long, rides the waves on its own hull and always rights itself. RT goes ahead, LT astern. Swimmers dive in from the side deck and climb back aboard anywhere along the hull, bringing whoever they hold with them. People on a deck or an upturned hull jump in when the boat comes near. Its crane carries the winch and reaches a tanker's deck. Hitting things fast damages it. With Hover hold on, it keeps its place when you let go.
+The lifeboat is 17 m long, rides the waves on its own hull and always rights itself. RT goes ahead, LT astern. Swimmers dive in from the side deck and climb back aboard anywhere along the hull, bringing whoever they hold with them. People on a deck or an upturned hull jump in when the boat comes near. Its crane carries the winch and reaches a tanker's deck. Hitting things fast damages it. With Assisted on, it keeps its place when you let go.
 
 ## Several swimmers, one winch
 
@@ -66,19 +66,21 @@ The screen starts as one picture, gives swimmers their own view as they leave, a
 | Pilot | Flies and watches the sea | AI |
 | Swimmer (up to three) | Goes down the cable or dives in, and brings people up | AI |
 | Winch | Runs the cable. Also has the light and life rings if there is no lookout | Pilot runs the cable |
-| Lookout | Aims the searchlight at night, or a ring on the water by day. Throws life rings, looks around | Light follows the swimmer |
+| Lookout | Aims the searchlight at night, or a ring on the water by day. Throws life rings, looks around | Light sweeps ahead and settles on whoever it comes near |
 
 People in the light, or holding a life ring, last longer in the cold.
 
 Pick day or night before each rescue. The searchlight only works at night. Some people, not all, have a light on the back of their shoulder.
 
-The helicopter flies by its nose: tilt to move, turn with the pedals, and manage power for height. It keeps its speed when you let go, and a bank at speed pulls the nose round into the turn. Hover hold keeps height and brakes gently. In Fight the wind a hard tilt also sinks unless you add power. Turning never moves the camera.
+The helicopter flies by its nose, in the style of Battlefield 2: tilt to move, and more tilt with more power goes faster. Pull the nose up to slow down. The bumpers swing the tail, and a bank at speed pulls the nose round into the turn. **Assisted** levels out, holds height and brakes when you let go. **Full control** stays tilted until you level it and sinks slowly without power. The pilot's camera follows behind the tail; the right stick looks around and eases back. **Pause > Camera** switches that to free.
 
 ## Fire
 
 One player runs the truck, up to three go in as firefighters. AI fills either job. Bring people to the ambulance.
 
-**The fire.** Every square metre of floor burns, runs out of fuel, gets wet and dries again. Each room tracks its heat, smoke, oxygen and unburnt gas. Smoke fills from the ceiling down. Fire spreads along ceilings, through open doors, up the stairs and through burnt floors, and comes back in rooms that were put out but left hot.
+**The fire.** Always at night. Every square metre of floor burns, runs out of fuel, gets wet and dries again. Each room tracks its heat, smoke, oxygen and unburnt gas. Smoke fills from the ceiling down. Fire spreads along ceilings, through open doors, up the stairs and through burnt floors, and comes back in rooms that were put out but left hot.
+
+**Reading it.** Walls, floors and ceilings brown, blacken and crack where it has burned, in a V that spreads out as it climbs, and the marks never fade. Doors char from the top down on the side facing the fire. Smoke hangs in a layer that thickens and drops, and pushes out under and around shut doors when there is fire behind them.
 
 **What works, as it does for real crews**
 
@@ -98,6 +100,20 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 **Carrying.** People go over your shoulder. You are slower, use more air and have no hands free for tools. A firefighter who goes down can be carried out too.
 
 **On screen.** Players on the street share a picture and get their own as they go in. The bars beside a firefighter are air and heat.
+
+## Weather and air
+
+Effects follow the conditions, so they only show when they would in real life.
+
+| Where | What you see and hear |
+|---|---|
+| Squall | A light shower, rings on the water |
+| Storm | Heavy rain, darker cloud, spray torn off crests, foam in streaks along the wind, some lightning |
+| Monster | Driving rain and a howling wind that close the view in with each gust, buffeted cameras, more lightning, seas breaking over the tanker's side |
+| Burning rooms | Embers, falling ash, bits of ceiling coming down alight, creaks |
+| Street | Black smoke from windows whose rooms are burning, smoke through the roof once the top floor is full, and ash and haze that build with the fire |
+
+Thunder arrives after the flash by the distance to the strike.
 
 ## Physics notes
 
@@ -159,8 +175,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 
 | Everyone | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
-| Look around (camera only) | Right stick. Press it to look past the nose. Or drag the picture | Z / C | , / . |
-| Call who is next | B (swimmers: LB or RB) | V | M |
+| Look around (camera only) | Right stick. Press it to look straight ahead. Or drag the picture | Z / C | , / . |
 | Pause | Start | P | P |
 
 Winch and lookout aim the light with the left stick and throw life rings with A (B for the winch).
