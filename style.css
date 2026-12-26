@@ -110,3 +110,11 @@ body .gripTag u.fade{animation:low .5s steps(2) infinite}
 @media(max-width:760px){.single #roster{left:auto;right:calc(58px + env(safe-area-inset-right));transform:none}}
 /* landscape only */
 #turn{position:fixed;inset:0;width:100%;height:100%;z-index:50;background:var(--ink);display:grid;place-items:center}#turn[hidden]{display:none}#turn i{width:64px;height:112px;border:7px solid var(--pale);border-radius:16px;animation:turn 2.4s ease-in-out infinite}@keyframes turn{0%,20%{transform:none}60%,100%{transform:rotate(90deg)}}@media(prefers-reduced-motion:reduce){#turn i{animation:none;transform:rotate(90deg)}}
+
+/* orders to an AI partner */
+#orders{position:absolute;inset:0;pointer-events:none;z-index:3;font:800 calc(17px*var(--z,1))/1 Nunito,system-ui,sans-serif;color:#fff}#orders>div{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.wheel u{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#0c161f22 28%,#0c161fb8 46%,#0c161f99 62%,#0c161f00 71%)}.wheel b{position:absolute;left:0;top:0;padding:calc(9px*var(--z,1)) calc(14px*var(--z,1));border-radius:calc(18px*var(--z,1));background:#0c161fd9}.wheel b.on{background:#ffd21f;color:#0c161f}.wheel b.no{opacity:.45}
+.chip{padding:calc(8px*var(--z,1)) calc(15px*var(--z,1));border-radius:calc(18px*var(--z,1));background:#0c161fd9}.chip.back{color:#ffd21f}
+.mark{width:calc(34px*var(--z,1));height:calc(34px*var(--z,1));border:calc(3px*var(--z,1)) solid #ffd21f;border-radius:50%}
+#asks b.cLB,#asks b.cD-pad{border-radius:calc(7px*var(--z,1))}.led{display:none}.lead .led{display:block}
+@media(max-width:900px),(max-height:460px){#orders{font-size:14px}}

@@ -32,7 +32,7 @@ const Net = globalThis.Net = {
   // ---- Host ----
   welcome(c) { // anyone who arrives mid-rescue waits for the next one (live marks those already in it)
     c.on('data', m => { c.seen = performance.now(); if (m.t === 'hi') { if (m.v !== VERSION) { c.send({ t: 'no', why: `Host has v${VERSION}. Refresh the page` }); return setTimeout(() => c.close(), 500); } const k = ['a', 'b', 'c'].find(k => !this.peers.has(k)); if (!k) { c.send({ t: 'no', why: 'Game is full' }); return setTimeout(() => c.close(), 500); } c.key = k; this.peers.set(k, c); this.watch(c); this.onRoom?.(); this.lobby(); }
-      else if (!c.key) return; else if (m.t === 'mine') { c.ack = m.n; if (!this.busy || c.live) this.onMine?.(c.key, m.l); this.lobby(); } else if (m.t === 'i') { const p = this.parts[c.key] || (this.parts[c.key] = { now: {}, hits: {} }); p.now = m.i; for (const k in m.h) p.hits[k] = { ...p.hits[k], ...m.h[k] }; if (m.i.spot) this.spot = m.i.spot; } });
+      else if (!c.key) return; else if (m.t === 'mine') { c.ack = m.n; if (!this.busy || c.live) this.onMine?.(c.key, m.l); this.lobby(); } else if (m.t === 'i') { const p = this.parts[c.key] || (this.parts[c.key] = { now: {}, hits: {} }); p.now = m.i; for (const k in m.h) p.hits[k] = { ...p.hits[k], ...m.h[k] }; if (m.i.spot) this.spot = m.i.spot; } else if (m.t === 'order' && this.busy && c.live) this.onOrder?.(m.to, m.o); });
     c.on('close', () => this.gone(c));
   },
   gone(c) { if (!c.key || this.peers.get(c.key) !== c) return; clearInterval(c.beat); this.peers.delete(c.key); delete this.parts[c.key]; this.onMine?.(c.key, []); this.onRoom?.(); },
@@ -46,10 +46,11 @@ const Net = globalThis.Net = {
     for (const p of Object.values(this.parts)) { const n = p.now, h = p.hits; p.hits = {}; for (const k of ['pilot', 'winch', 'light', 'jet']) if (n[k] !== undefined && n[k] !== null && !(k === 'jet' && i.jet?.on && !n.jet.on)) i[k] = n[k]; for (const k of ['line', 'help', 'ring']) if (h.x?.[k]) i[k] = true; if (n.crew) for (const k in n.crew) i.crew[k] = { ...n.crew[k], ...h[k] }; } return plain(i);
   },
   // ---- Guest ----
+  order(to, o) { if (this.link && this.link.open) this.link.send({ t: 'order', to, o }); },
   heard(m) {
     this.link.seen = performance.now();
     if (m.t === 'no') return this.fail(m.why); if (m.t === 'lobby') { const first = !this.me; this.me = m.you; this.busy = m.busy; if (first) this.say(''); this.onLobby?.(m, first); }
-    else if (m.t === 'go') { this.queue = []; this.frozen = this.slipped = false; this.onGo?.(m); } else if (m.t === 'f') { this.queue.push(...m.l); if (m.s) this.spot = m.s; } else if (m.t === 'p') { this.frozen = m.v; this.onFreeze?.(m.v); } else if (m.t === 'back') { this.queue = []; this.onBack?.(); }
+    else if (m.t === 'go') { this.queue = []; this.frozen = this.slipped = false; this.onGo?.(m); } else if (m.t === 'f') { this.queue.push(...m.l); if (m.s) this.spot = m.s; } else if (m.t === 'p') { this.frozen = m.v; this.onFreeze?.(m.v); } else if (m.t === 'say') this.onSay?.(m.to, m.text); else if (m.t === 'back') { this.queue = []; this.onBack?.(); }
   },
   seq: 0, claim() { if (this.guest && this.me && this.link?.open) this.link.send({ t: 'mine', n: ++this.seq, l: [...Crew.members].filter(([id]) => this.mine(id)).map(([id, m]) => [id, m.role, m.ready]) }); },
   give(i, h) { if (this.link?.open) this.link.send({ t: 'i', i, h }); },

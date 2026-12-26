@@ -1,0 +1,93 @@
+// Orders for an AI partner. Tap the button and they see to whatever you are looking at. Hold it for a wheel of six.
+// Works out what the order is and who gets it, and draws the wheel. js/fire/led.js and js/storm/led.js carry orders out.
+(function () {
+const HOLD = .22, KINDS = { follow: 1, wait: 1, fire: 1, person: 1, out: 1, door: 1, hose: 1, pipe: 1, mains: 1, search: 1, ride: 1, ladder: 1, spray: 1, over: 1, there: 1, hold: 1, base: 1, jet: 1, winch: 1, line: 1, back: 1, get: 1, gather: 1, down: 1, stay: 1, flare: 1 };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), plain = p => ({ x: p.x, y: p.y, z: p.z }), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), now = () => performance.now() / 1000;
+const box = document.createElement('div'); box.id = 'orders'; box.setAttribute('aria-hidden', 'true'); document.getElementById('play').append(box); const el = c => { const e = document.createElement('div'); e.className = c; e.style.display = 'none'; box.append(e); return e; };
+const seats = {}, seat = id => seats[id] || (seats[id] = { on: false, t: 0, pick: -1, gone: 0 });
+// ---------- What is in the middle of the picture ----------
+// l: [{ p, r (size), far, bias, label, o, sees }]. The nearest to the middle that can be seen, or nothing
+function middle(c, l) {
+  const o = c.position, d = c.getWorldDirection(V()), v = V(); const a = []; for (const e of l) { v.set(e.p.x - o.x, e.p.y - o.y, e.p.z - o.z); const n = v.length(); if (n < .05 || n > e.far) continue; const off = Math.acos(clamp(v.dot(d) / n, -1, 1)) - Math.min(.22, e.r / n); if (off < .07) a.push([off + (e.bias || 0) + n * .0004, e]); }
+  a.sort((p, q) => p[0] - q[0]); for (const [, e] of a.slice(0, 12)) if (!e.sees || e.sees(o)) return e; return null;
+}
+const windows = T => T.ports.filter(q => q.kind === 'window' && q.wall.along === 'x' && q.wall.at === Fire.Z1), roomOf = q => q.za || q.zb, best = (l, f) => { let b = null, n = 1e9; for (const e of l) { const m = f(e); if (m < n) { n = m; b = e; } } return b; };
+function fireLook(g, me, to, c) {
+  const { F, PIPE, HYDRANT } = Fire, s = g.s, T = s.tower, d = s.crew[me], a = s.crew[to], l = [], aloft = a.own.mode === 'seat', up = d.own.mode === 'seat', inn = s.inHouse(d), clear = p => o => T.sees(o, p);
+  s.people.forEach((m, i) => { if (m.state === 'in' && !m.by) l.push({ p: m.f.c, r: .8, far: 18, bias: -.05, label: 'Carry them out', o: { kind: 'person', who: i, then: 'out' }, sees: clear(m.f.c) }); }); s.crew.forEach((m, i) => { if (i !== to && i !== me && m.own.mode === 'down') l.push({ p: m.f.c, r: .8, far: 18, bias: -.05, label: 'Carry them out', o: { kind: 'person', crew: i, then: 'out' }, sees: clear(m.f.c) }); });
+  if (!up) T.ports.forEach((q, i) => { if (q.kind !== 'door' || q.burnt) return; const x = q.wall.along === 'x', side = Math.sign(x ? c.position.z - q.wall.at : c.position.x - q.wall.at) || 1, p = V(q.x + (x ? 0 : side * .4), q.k * F + 1.1, q.z + (x ? side * .4 : 0)), shut = T.shut(q); l.push({ p, r: .8, far: 15, label: !shut ? 'Shut that door' : q.locked && q.tried ? 'Break it open' : 'Open that door', o: { kind: 'door', port: i, want: shut ? 'open' : 'shut' }, sees: clear(p) }); });
+  for (const z of T.zones) if (z.burning) for (const n of T.cellsOf(z)) if (T.b[n] > .12) { const [x, y, w] = T.centre(n), p = V(x, y + .5, w); if (p.distanceTo(c.position) < 26) l.push({ p, r: .9, far: 26, bias: -.01, label: 'Fight that fire', o: { kind: 'fire', zone: z.id }, sees: clear(p) }); }
+  if (!inn) for (const q of windows(T)) { const z = roomOf(q), i = T.ports.indexOf(q), p = V(q.x, q.k * F + 1.5, q.z + .4), lit = z && z.burning; l.push({ p, r: 1.1, far: 60, bias: .01, label: up ? 'Search that room' : aloft && lit ? 'Spray that fire' : 'Ladder to that window', o: up ? { kind: 'search', zones: [z.id], one: z.id } : { kind: aloft && lit ? 'spray' : 'ladder', port: i } }); }
+  s.hoses.forEach((h, i) => { if (h.ready && !h.by && h.grab) l.push({ p: V(h.grab.x, h.grab.y + .3, h.grab.z), r: .6, far: 14, label: 'Take that hose', o: { kind: 'hose', hose: i }, sees: clear({ x: h.grab.x, y: h.grab.y + .4, z: h.grab.z }) }); });
+  if (inn) { const k = T.storey(d.f.hip.y - .5), q = PIPE(k), p = V(q.x, k * F + 1.1, q.z); l.push({ p, r: .5, far: 12, label: 'Connect a hose here', o: { kind: 'pipe', k }, sees: o => T.sees(o, V(q.x - .5, k * F + 1.1, q.z - .5)) }); } else if (!s.mains) l.push({ p: V(HYDRANT.x, .8, HYDRANT.z), r: .8, far: 40, label: 'Connect the hydrant', o: { kind: 'mains' } });
+  if (up && !aloft) l.push({ p: s.lift.pos, r: 1.4, far: 40, bias: .03, label: 'Ride the ladder', o: { kind: 'ride' } });
+  const e = middle(c, l); if (e) return e; const o = c.position, v = c.getWorldDirection(V()), floor = inn ? T.storey(d.f.hip.y - .5) * F : 0; // a patch of floor: go and stand there
+  if (!up && v.y < -.12) { const n = (floor + .15 - o.y) / v.y, p = V(o.x + v.x * n, floor + .15, o.z + v.z * n); if (n > 2.6 && n < 16 && T.sees(o, p) && (inn || !T.inside(p.x, 1, p.z))) return { label: 'Go there', p, o: { kind: 'wait', at: plain(p.setY(floor)) } }; }
+  return { label: up ? 'Come to me' : 'Follow me', o: { kind: 'follow' } };
+}
+function fireWheel(g, me, to, c) {
+  const { F } = Fire, s = g.s, T = s.tower, d = s.crew[me], a = s.crew[to], up = d.own.mode === 'seat', aloft = a.own.mode === 'seat', inn = s.inHouse(d), p = d.f.hip, at = a.f.hip, W = windows(T), seen = W.length && best(W, q => { const v = V(q.x, q.k * F + 1.5, q.z).project(c); return v.z > 1 ? 99 : Math.hypot(v.x, v.y); }), k = inn ? T.storey(p.y - .5) : up && seen ? seen.k : 0;
+  const z = best(T.zones.filter(z => z.burning), z => Math.abs(z.k - k) * 14 + Math.hypot(z.x - p.x, z.z - (inn ? p.z : z.z))), hot = aloft && best(W.filter(q => roomOf(q)?.burning), q => Math.abs(q.k - k) * 9 + Math.abs(q.x - p.x)), near = inn ? best(W.filter(q => q.k === k), q => Math.hypot(q.x - p.x, q.z - p.z) - (roomOf(q) === T.zoneAt(p.x, p.y, p.z) ? 50 : 0)) : seen;
+  return [{ label: up ? 'Come to me' : 'Follow me', o: { kind: 'follow' } }, { label: 'Fight fire', none: 'No fire', o: hot ? { kind: 'spray', port: T.ports.indexOf(hot) } : z && { kind: 'fire', zone: z.id } }, { label: 'Search floor ' + (k + 1), o: { kind: 'search', zones: T.zones.filter(z => z.k === k && z.n > 2).map(z => z.id) } }, { label: 'Wait', o: { kind: 'wait', at: { x: at.x, y: s.inHouse(a) ? T.storey(at.y - .5) * F : 0, z: at.z } } }, { label: 'Take a hose', o: { kind: 'hose' } }, up ? { label: 'Ride ladder', o: { kind: 'ride' } } : { label: 'Ladder here', o: near && { kind: 'ladder', port: T.ports.indexOf(near) } }];
+}
+// People out there who could be pointed at: at night, only those close by or with a light on
+const spotted = (g, c, far, f) => g.s.people.map((d, i) => ({ d, i })).filter(({ d }) => Rescue.OUT[d.state] && (!g.night || d.sos || d.f.c.distanceTo(c.position) < 25)).map(({ d, i }) => ({ p: d.f.c, r: 1.6, far, bias: -.04, ...f(d, i), sees: o => !g.s.rig || g.s.rig.sees(o, d.f.c) }));
+function pilotLook(g, me, c) {
+  const s = g.s, d = s.swimmers[me], R = s.rig, l = spotted(g, c, 150, (m, i) => ({ label: 'Over to them', o: { kind: 'there', who: i } })); if (s.base) l.push({ p: s.base.pos, r: 9, far: 500, label: 'Drop them off', o: { kind: 'base' } });
+  if (R) for (const a of R.fire) if (!a.m.gone && a.m.f[a.c] > .2) l.push({ p: a.w, r: 1.5, far: 90, label: 'Put that fire out', o: { kind: 'jet', at: plain(a.w) }, sees: o => R.sees(o, a.w) }); if (!R) for (const v of s.decks) if (!v.gone && !v.raft && v !== s.base && v.pos && v.pos.distanceTo(d.f.c) > (v.half || 10) + 12) l.push({ p: v.pos, r: (v.half || 10) * .6, far: 260, bias: .05, label: 'Over to that ship', o: { kind: 'there', at: plain(v.pos) } });
+  const e = middle(c, l); if (e) return e; const o = c.position, v = c.getWorldDirection(V()); let p = null; if (R) { p = s.sightFrom(o, v); if (p.y < 2.5) p = null; } if (!p && v.y < -.03) { const n = -o.y / v.y; if (n < 130) p = V(o.x + v.x * n, 0, o.z + v.z * n); }
+  if (p && flat(p, d.f.c) > 18) return { label: 'Over there', p, o: { kind: 'there', at: plain(p) } }; return { label: 'Over me', o: { kind: 'over' } };
+}
+function pilotWheel(g, me) {
+  const s = g.s, d = s.swimmers[me], R = s.rig, w = Crew.holder('winch'), hot = R && best(R.fire.filter(a => !a.m.gone && a.m.f[a.c] > .2), a => a.w.distanceTo(d.f.c));
+  return [w ? null : { label: 'Winch up', o: { kind: 'winch', way: -1 } }, { label: 'Over me', o: { kind: 'over' } }, { label: 'Drop them off', o: { kind: 'base' } }, w ? null : { label: 'Winch down', o: { kind: 'winch', way: 1 } }, { label: 'Hold here', o: { kind: 'hold' } }, R ? { label: 'Clear the fire', none: 'No fire', o: hot && { kind: 'jet', at: plain(hot.w) } } : w ? null : { label: 'Guide line', o: { kind: 'line' } }];
+}
+function swimLook(g, to, c) { const s = g.s, d = s.swimmers[to], e = middle(c, spotted(g, c, 150, (m, i) => ({ label: 'Get that one', o: { kind: 'get', who: i } }))); return e || (s.seated(d) ? { label: 'Go down', o: { kind: 'down' } } : { label: 'Come back', o: { kind: 'back' } }); }
+function swimWheel(g, to) { const s = g.s, d = s.swimmers[to], n = best(s.people.filter(m => Rescue.OUT[m.state] && m.f.c.distanceTo(d.f.c) < 70), m => m.f.c.distanceTo(d.f.c)); return [{ label: 'Come back', o: { kind: 'back' } }, { label: 'Get nearest', none: 'Nobody close', o: n && { kind: 'get', who: s.people.indexOf(n) } }, { label: 'Bring everyone', o: { kind: 'gather' } }, { label: 'Go down', o: { kind: 'down' } }, { label: 'Stay there', o: { kind: 'stay' } }, { label: 'Flare', o: { kind: 'flare' } }]; }
+
+const Orders = globalThis.Orders = {
+  game: null, // main.js: { s, stage, night, live, eye(id) -> { c: camera, r: rectangle }, hand(to) -> the AI }
+  // Which AI this player gives orders to, if there is one
+  partner(id) {
+    const m = Crew.members.get(id), g = this.game, s = g.s; if (!m) return null; if (s.fire) { const l = g.stage.ids(), me = l.indexOf(id), to = s.crew.findIndex((d, i) => !l[i]); return me < 0 || to < 0 || !s.crew[me] ? null : { fire: true, me, to }; }
+    const l = Crew.bodies(); if (m.role === 'swimmer') return Crew.holder('pilot') || !s.swimmers[l.indexOf(id)] ? null : { to: 'pilot', me: l.indexOf(id) }; const to = s.swimmers.findIndex((d, k) => !l[k]); return to < 0 ? null : { to, me: 0 };
+  },
+  open: id => !!(seats[id] && seats[id].open),
+  // Pilots, winch and lookout have their fingers full, so theirs is on the D-pad
+  key(id) { const m = Crew.members.get(id); return m && ['pilot', 'winch', 'lookout'].includes(m.role) ? 'order2' : 'order'; },
+  look(id, w, c) { const g = this.game; return w.fire ? fireLook(g, w.me, w.to, c) : w.to === 'pilot' ? pilotLook(g, w.me, c) : swimLook(g, w.to, c); },
+  wheel(id, w, c) { const g = this.game; return w.fire ? fireWheel(g, w.me, w.to, c) : w.to === 'pilot' ? pilotWheel(g, w.me) : swimWheel(g, w.to); },
+  // Once a frame, before the controls are read
+  update() {
+    const g = this.game, t = now(), live = g && g.live; let any = false; for (const [id] of Crew.members) {
+      if (!Net.mine(id)) continue; const q = seat(id), w = live && this.partner(id); if (!w) { q.on = q.open = false; q.held = true; q.mute = false; delete Input.quiet[id]; continue; } any = true; const on = Input.order(id, this.key(id) === 'order'); if (!on) q.held = false; if (q.held) continue;
+      if (q.mute && !q.open) { const [x, y] = Input.point(id); if (Math.hypot(x, y) < .2) { q.mute = false; delete Input.quiet[id]; } } // the stick that picked an order turns nothing until it is back in the middle
+      if (on && !q.on) { q.on = true; q.t = t; q.open = false; q.pick = -1; q.gone = 0; const e = g.eye(id); q.smart = e && this.look(id, w, e.c); }
+      if (on && !q.open && t - q.t > HOLD) { const e = g.eye(id); if (e) { q.open = true; q.l = this.wheel(id, w, e.c); Input.quiet[id] = q.mute = true; q.from = Input.point(id).join(); } }
+      if (on && q.open) { const v = Input.point(id), [x, y] = v, n = q.from === v.join() ? 0 : Math.hypot(x, y); if (n) q.from = ''; if (n > .45) { const i = (Math.round(Math.atan2(x, y) / (Math.PI / 3)) + 6) % 6; q.pick = q.l[i] ? i : -1; q.gone = t; } else if (t - q.gone > .35) q.pick = -1; }
+      if (!on && q.on) { q.on = false; const e = q.open ? q.l[q.pick] : q.smart; q.open = false; if (e) this.give(id, w, e); }
+    }
+    document.body.classList.toggle('lead', any);
+  },
+  give(id, w, e) { const q = seat(id); if (!e.o) { this.say(id, e.none || 'Not from here', true); return; } this.say(id, e.label); q.mark = e.p ? { p: V(e.p.x, e.p.y, e.p.z), t: now() } : null; const m = { ...e.o, by: w.me }; if (Net.guest) Net.order(w.to, m); else this.obey(w.to, m); },
+  // On the computer that runs the AI
+  obey(to, o) { if (!o || !KINDS[o.kind]) return; const a = this.game.hand(to); if (a && a.led) a.tell(o); },
+  say(id, text, back) { const q = seat(id); q.chip = { text, t: now(), back: !!back }; },
+  // What an AI has to report goes to whoever it works for
+  notes() {
+    const g = this.game; if (Net.guest) return; const hear = (a, to) => { if (!a || !a.led || !a.note || a.note === a.heard) return; a.heard = a.note; if (!a.note.text) return; this.reply(to, a.note.text); if (Net.host) Net.all({ t: 'say', to, text: a.note.text }); }; if (g.s.fire) g.s.crew.forEach((d, i) => hear(g.hand(i), i)); else { hear(g.hand('pilot'), 'pilot'); g.s.swimmers.forEach((d, k) => hear(g.hand(k), k)); }
+  },
+  reply(to, text) { for (const [id] of Crew.members) if (Net.mine(id) && this.partner(id)?.to === to) this.say(id, text, true); },
+  draw() {
+    const g = this.game, t = now(); this.notes(); for (const id in seats) {
+      const q = seats[id], e = g.live && Crew.members.has(id) && Net.mine(id) ? g.eye(id) : null, r = e && e.r, z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; const show = (k, on, make) => { let n = q[k]; if (!on) { if (n && n.on) { n.style.display = 'none'; n.on = false; } return null; } if (!n) n = q[k] = make(); if (!n.on) { n.style.display = ''; n.on = true; } return n; };
+      const wh = show('wh', r && q.open, () => { const n = el('wheel'); n.m = document.createElement('u'); n.append(n.m); n.l = [0, 1, 2, 3, 4, 5].map(() => { const b = document.createElement('b'); n.append(b); return b; }); return n; }); if (wh) { const R = Math.min(118 * z, r.w * .27, r.h * .33); wh.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h / 2}px)`; wh.m.style.width = wh.m.style.height = R * 2.9 + 'px'; wh.l.forEach((b, i) => { const o = q.l[i], a = i * Math.PI / 3; b.style.display = o ? '' : 'none'; if (!o) return; if (b.textContent !== o.label) b.textContent = o.label; const c = (i === q.pick ? 'on' : '') + (o.o ? '' : ' no'); if (b.className !== c) b.className = c; b.style.transform = `translate(${Math.sin(a) * R * 1.12}px,${-Math.cos(a) * R * .92}px) translate(-50%,-50%)`; }); }
+      const ch = show('ch', r && !q.open && q.chip && t - q.chip.t < 2.6, () => el('chip')); if (ch) { if (ch.textContent !== q.chip.text) ch.textContent = q.chip.text; const c = 'chip' + (q.chip.back ? ' back' : ''); if (ch.className !== c) ch.className = c; ch.style.opacity = clamp((2.6 - (t - q.chip.t)) * 3, 0, 1); ch.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h * .7}px) translate(-50%,-50%)`; }
+      let m = null; if (r && q.mark && t - q.mark.t < 1.1) { m = q.mark.p.clone().project(e.c); if (m.z > 1 || Math.abs(m.x) > 1 || Math.abs(m.y) > 1) m = null; } const mk = show('mk', m, () => el('mark')); if (mk) { const k = t - q.mark.t; mk.style.opacity = clamp((1.1 - k) * 2, 0, 1); mk.style.transform = `translate(${r.x + r.w * (m.x * .5 + .5)}px,${r.y + r.h * (.5 - m.y * .5)}px) translate(-50%,-50%) scale(${1.6 - Math.min(.6, k * 3)})`; }
+    }
+  },
+  clear() { for (const id in seats) { const q = seats[id]; q.on = q.open = false; q.held = true; q.mute = false; q.chip = q.mark = null; delete Input.quiet[id]; } if (this.game) this.draw(); }
+};
+// On a touch screen the finger slides from the button towards the order
+for (const e of document.querySelectorAll('[data-b$=" order 1"]')) { const t = Input.touch[e.dataset.b.split(' ')[0]]; let a = null; e.addEventListener('pointerdown', p => { a = [p.clientX, p.clientY]; t.ox = t.oy = 0; }); e.addEventListener('pointermove', p => { if (!a) return; t.ox = clamp((p.clientX - a[0]) / 55, -1, 1); t.oy = clamp((a[1] - p.clientY) / 55, -1, 1); }); for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => { a = null; }); }
+})();

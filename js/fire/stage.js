@@ -28,7 +28,7 @@ class FireStage {
   input(pend) {
     const s = this.s, all = this.title ? [] : this.ids(), ids = this.who = all.map(id => Net.mine(id) ? id : null); if (!Net.on) for (let i = s.crew.length; i < ids.length; i++) this.dress(s.recruit('firefighter')); const f = v => v * Math.abs(v) * .65 + v * .35;
     const crew = s.crew.map((d, i) => {
-      const id = ids[i], a = this.aim[i], o = d.own; if (!Net.guest) d.human = !!all[i]; if (!id) { const r = all[i] || Net.guest ? { x: 0, y: 0, yaw: o.mode === 'seat' ? s.lift.aim.yaw : o.yaw, pitch: o.mode === 'seat' ? s.lift.aim.pitch : o.pitch } : this.ai[i].think(s); a.yaw = o.yaw; a.pitch = o.pitch; if (o.mode === 'seat') { a.yaw = s.lift.aim.yaw; a.pitch = s.lift.aim.pitch; } return r; }
+      const id = ids[i], a = this.aim[i], o = d.own; if (!Net.guest) d.human = !!all[i]; if (!id) { const r = all[i] || Net.guest ? { x: 0, y: 0, yaw: o.mode === 'seat' ? s.lift.aim.yaw : o.yaw, pitch: o.mode === 'seat' ? s.lift.aim.pitch : o.pitch } : (this.ai[i].led = all.some(Boolean), this.ai[i].think(s)); a.yaw = o.yaw; a.pitch = o.pitch; if (o.mode === 'seat') { a.yaw = s.lift.aim.yaw; a.pitch = s.lift.aim.pitch; } return r; }
       const r = Input.read(id), q = pend[id] || {}, pad = id.startsWith('pad'), keys = id.startsWith('keys'), seat = o.mode === 'seat'; if (o.load && o.heave < 1) o.free = 0; const sp = this.turn * (Math.abs(r.look || 0) > .96 && !seat ? (this.full = Math.min(1, (this.full || 0) + DT * 3)) * .35 + 1 : (this.full = 0) + 1); a.yaw -= f(r.look || 0) * (seat ? 1.6 : 4.3) * sp * DT; a.pitch = clamp(a.pitch + (pad ? -f(r.tilt || 0) * 2.9 * this.turn : keys ? (r.winch || 0) * 1.5 * this.turn : 0) * DT, seat ? -.9 : -1.3, seat ? .9 : 1.3); if (q.center) a.pitch = 0;
       if (seat) return { x: r.x, y: r.y, len: r.lift || 0, yaw: a.yaw, pitch: a.pitch, use: r.turn > 0, act: !!q.act };
       if (Math.abs(r.look || 0) > .05 || Math.abs(r.tilt || 0) > .05) o.free = 0; else o.free = (o.free || 0) + DT; if (keys && o.free > 1.5 && !r.handR) a.yaw -= r.x * .9 * DT; // with no mouse in use, stepping sideways also turns a little
@@ -113,7 +113,7 @@ class FireStage {
 
   // Buttons on doors, people, reels and the rest, for each player's own device
   asks() {
-    const s = this.s; Ask.begin(); if (!this.title && !s.over) s.crew.forEach((d, i) => { const id = this.who && this.who[i], p = id && this.paneOf(i); if (!p || p.t < 1) return; const c = this.cams[p.lead].c, r = { x: p.r.x * View.w, y: p.r.y * View.h, w: p.r.w * View.w, h: p.r.h * View.h }; Ask.show(id, s.asks(d), r, a => { p1.set(a.x, a.y, a.z).project(c); return p1.z > 1 ? null : [p1.x * .5 + .5, .5 - p1.y * .5]; }); if (d.own.mode === 'on' || d.own.mode === 'seat') Ask.hands(id, s.hands(d), r, this.now); }); Ask.end();
+    const s = this.s; Ask.begin(); if (!this.title && !s.over) s.crew.forEach((d, i) => { const id = this.who && this.who[i], p = id && this.paneOf(i); if (!p || p.t < 1) return; const c = this.cams[p.lead].c, r = { x: p.r.x * View.w, y: p.r.y * View.h, w: p.r.w * View.w, h: p.r.h * View.h }; Ask.show(id, s.asks(d), r, a => { p1.set(a.x, a.y, a.z).project(c); return p1.z > 1 ? null : [p1.x * .5 + .5, .5 - p1.y * .5]; }); if (d.own.mode === 'on' || d.own.mode === 'seat') Ask.hands(id, Orders.partner(id) ? [...s.hands(d), [Orders.key(id), 'Orders']] : s.hands(d), r, this.now); }); Ask.end();
   }
 
   // ---------- Sound and what happens ----------

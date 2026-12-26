@@ -2,8 +2,8 @@
 {
 const dead = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MAP = {
-  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], winch: ['KeyT', 'KeyG'], hit: { Space: 'act', KeyX: 'clip', KeyR: 'flare', KeyF: 'float', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
-  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], winch: ['KeyY', 'KeyH'], hit: { KeyL: 'act', KeyJ: 'clip', KeyI: 'flare', KeyK: 'float', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
+  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], winch: ['KeyT', 'KeyG'], order: 'KeyV', hit: { Space: 'act', KeyX: 'clip', KeyR: 'flare', KeyF: 'float', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
+  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], winch: ['KeyY', 'KeyH'], order: 'Slash', hit: { KeyL: 'act', KeyJ: 'clip', KeyI: 'flare', KeyK: 'float', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
 };
 const NAMES = { keysL: 'Keyboard left', keysR: 'Keyboard right', touchP: 'Touch', touchS: 'Touch' };
 const PADHIT = { 0: 'act', 1: 'back', 2: 'clip', 3: 'top', 9: 'menu', 11: 'center', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
@@ -19,7 +19,7 @@ const Input = globalThis.Input = {
   kind: id => id.startsWith('pad') ? 'pad' : id.startsWith('touch') ? 'touch' : id,
   name: id => id.startsWith('pad') ? 'Controller ' + (+id.slice(3) + 1) : NAMES[id],
   short: id => id.includes('/') ? 'Online' : ({ keysL: 'WASD', keysR: 'Arrows' })[id] || (id.startsWith('pad') ? 'Pad ' + (+id.slice(3) + 1) : 'Touch'),
-  owns: code => Object.values(MAP).some(m => code in m.hit || ['x', 'y', 'turn', 'lift', 'look', 'winch'].some(k => m[k].includes(code))),
+  owns: code => Object.values(MAP).some(m => code in m.hit || code === m.order || ['x', 'y', 'turn', 'lift', 'look', 'winch'].some(k => m[k].includes(code))),
   last: '', // the kind of device used most recently
   hit(id, k) { this.last = this.kind(id); this.hits.push({ id, k }); },
   key(code, on, repeat) { down[code] = on; if (on && !repeat) for (const id in MAP) if (MAP[id].hit[code]) this.hit(id, MAP[id].hit[code]); if (on && !repeat && code === 'Enter') this.enter = true; },
@@ -36,7 +36,12 @@ const Input = globalThis.Input = {
     return { gone: old.filter(i => !ids.includes(i)), came: ids.filter(i => !old.includes(i)) };
   },
   // x, y: main stick. lift: power. turn: pedals. winch: up or down. handL, handR, act, clip: held buttons. look, tilt: the camera, never the helicopter.
-  read(id) {
+  // Orders for an AI partner: is the button down, and which way is the player pointing? While the wheel is open the pointing hand moves nothing else.
+  quiet: {},
+  order(id, shoulder) { if (this.touch[id]) return !!this.touch[id].order; if (MAP[id]) return !!down[MAP[id].order]; const p = this.pads.find(p => p.id === id); return !!p && (p.b(15) > .5 || shoulder && p.b(4) > .5); },
+  point(id) { const t = this.touch[id]; if (t) return [t.ox || 0, t.oy || 0]; const m = MAP[id]; if (m) return [(down[m.x[0]] ? 1 : 0) - (down[m.x[1]] ? 1 : 0), (down[m.y[0]] ? 1 : 0) - (down[m.y[1]] ? 1 : 0)]; const p = this.pads.find(p => p.id === id); return p ? [dead(p.axes[2] || 0), -dead(p.axes[3] || 0)] : [0, 0]; },
+  read(id) { const o = this.sense(id); return !this.quiet[id] || this.touch[id] ? o : MAP[id] ? { ...o, x: 0, y: 0 } : { ...o, look: 0, tilt: 0, stick: 0, winch: o.face || 0 }; },
+  sense(id) {
     if (this.touch[id]) return this.touch[id];
     const m = MAP[id]; if (m) { const o = {}; for (const k of ['x', 'y', 'turn', 'lift', 'look', 'winch']) o[k] = (down[m[k][0]] ? 1 : 0) - (down[m[k][1]] ? 1 : 0); for (const k of ['act', 'clip']) o[k] = Object.keys(m.hit).some(c => m.hit[c] === k && down[c]); o.handL = !!down[m.turn[1]]; o.handR = !!down[m.turn[0]]; return o; }
     const p = this.pads.find(p => p.id === id); if (!p) return { x: 0, y: 0, turn: 0, lift: 0, look: 0 }; const [x, y, u, v] = [0, 1, 2, 3].map(n => dead(p.axes[n] || 0));

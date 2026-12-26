@@ -54,11 +54,11 @@
  <section class="pane" id="pane1" aria-label="Pilot view">
   <div class="crewline" id="who1"></div>
   <div id="dial"><svg viewBox="-60 -60 120 120" role="img" aria-label="Drift, wind, fuel and water"><circle r="44" fill="#12283a99"/><circle r="50" fill="none" stroke="#12283a99" stroke-width="7"/><circle id="fuel" r="50" fill="none" stroke="#f3fbf7" stroke-width="5" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90)"/><circle id="water" r="57" fill="none" stroke="#4cc3f5" stroke-width="4.5" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90)"/><circle r="3" fill="#f3fbf788"/><g id="windA" fill="#ffd21f"><path d="M0 -42L7 -28H-7Z"/></g><g id="ball"><circle r="7" fill="#ff5a1f" stroke="#fff" stroke-width="2.5"/></g></svg></div>
-  <div class="pads"><div class="stick" data-s="touchP"><i></i></div><div class="btns"><button data-b="touchP turn -1">Turn L</button><button data-b="touchP turn 1">Turn R</button><button data-b="touchP lift -1">Down</button><button data-b="touchP lift 1">Up</button><button data-b="touchP winch -1">Lower</button><button data-b="touchP winch 1">Reel in</button><button data-b="touchP clip">Line</button><button class="onRig" data-b="touchP back">Water</button></div><div class="btns fireB"><button data-b="touchP lift 1">Extend</button><button data-b="touchP lift -1">Retract</button><button data-b="touchP turn 1">Water</button><button data-b="touchP act">On / off</button></div></div>
+  <div class="pads"><div class="stick" data-s="touchP"><i></i></div><div class="btns"><button data-b="touchP turn -1">Turn L</button><button data-b="touchP turn 1">Turn R</button><button data-b="touchP lift -1">Down</button><button data-b="touchP lift 1">Up</button><button data-b="touchP winch -1">Lower</button><button data-b="touchP winch 1">Reel in</button><button data-b="touchP clip">Line</button><button class="led" data-b="touchP order 1">Orders</button><button class="onRig" data-b="touchP back">Water</button></div><div class="btns fireB"><button data-b="touchP lift 1">Extend</button><button data-b="touchP lift -1">Retract</button><button data-b="touchP turn 1">Water</button><button data-b="touchP act">On / off</button><button class="led" data-b="touchP order 1">Orders</button></div></div>
  </section>
  <section class="pane" id="pane2" aria-label="Winch and swimmer view">
   <div class="crewline" id="who2"></div>
-  <div class="pads"><div class="stick" data-s="touchS"><i></i></div><div class="btns"><button data-b="touchS handL 1">Left</button><button data-b="touchS handR 1">Right</button><button data-b="touchS clip 1">Clip</button><button data-b="touchS act 1">Climb</button><button data-b="touchS flare">Flare</button><button data-b="touchS float">Float</button></div><div class="btns fireB"><button data-b="touchS handL 1">Low</button><button data-b="touchS handR 1">Use</button><button data-b="touchS act">Open</button><button data-b="touchS clip">Lift</button><button data-b="touchS flare">Tool</button><button data-b="touchS float">Fog</button></div></div>
+  <div class="pads"><div class="stick" data-s="touchS"><i></i></div><div class="btns"><button data-b="touchS handL 1">Left</button><button data-b="touchS handR 1">Right</button><button data-b="touchS clip 1">Clip</button><button data-b="touchS act 1">Climb</button><button data-b="touchS flare">Flare</button><button data-b="touchS float">Float</button><button class="led" data-b="touchS order 1">Orders</button></div><div class="btns fireB"><button data-b="touchS handL 1">Low</button><button data-b="touchS handR 1">Use</button><button data-b="touchS act">Open</button><button data-b="touchS clip">Lift</button><button data-b="touchS flare">Tool</button><button data-b="touchS float">Fog</button><button class="led" data-b="touchS order 1">Orders</button></div></div>
  </section>
 </main>
 
@@ -91,6 +91,7 @@
 <script src="js/storm/rigart.js?v=4.3.3"></script>
 <script src="js/storm/ai.js?v=4.3.3"></script>
 <script src="js/storm/rig-ai.js?v=4.3.3"></script>
+<script src="js/storm/led.js?v=4.3.3"></script>
 <script src="js/fire/tower.js?v=4.3.3"></script>
 <script src="js/fire/wood.js?v=4.3.3"></script>
 <script src="js/fire/ruin.js?v=4.3.3"></script>
@@ -98,10 +99,12 @@
 <script src="js/fire/reel.js?v=4.3.3"></script>
 <script src="js/fire/sim.js?v=4.3.3"></script>
 <script src="js/fire/ai.js?v=4.3.3"></script>
+<script src="js/fire/led.js?v=4.3.3"></script>
 <script src="js/fire/art.js?v=4.3.3"></script>
 <script src="js/fire/wetart.js?v=4.3.3"></script>
 <script src="js/fire/stage.js?v=4.3.3"></script>
 <script src="js/prompt.js?v=4.3.3"></script>
+<script src="js/orders.js?v=4.3.3"></script>
 <script src="js/main.js?v=4.3.3"></script>
 </body>
 </html>

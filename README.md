@@ -194,6 +194,15 @@ The helicopter is three layers of real recordings locked to one blade beat: the 
 
 Browsers only allow sound after a click or key press, so press a key once if everyone is on controllers.
 
+## Orders for an AI partner
+
+With a person in the crew, the AI does what it is told. Otherwise it stays close, and it still backs out of heat and changes its own air bottle.
+
+- **Tap** LB (pilot, winch and lookout: D-pad right), V, / or **Orders**: your partner sees to whatever you are looking at. That can be a person, a door, a fire, a hose, a window, a ship or a patch of floor.
+- **Hold** it for a wheel of six, and point with the right stick, the movement keys or a finger. Letting go in the middle gives no order.
+
+`js/orders.js` works out the order and draws the wheel. `js/fire/led.js` and `js/storm/led.js` carry orders out.
+
 ## Controls
 
 Controllers and full screen need the game's own page. Previews that show it inside another page usually block both.
