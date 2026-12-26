@@ -40,7 +40,7 @@ const Input = globalThis.Input = {
     if (this.touch[id]) return this.touch[id];
     const m = MAP[id]; if (m) { const o = {}; for (const k of ['x', 'y', 'turn', 'lift', 'look', 'winch']) o[k] = (down[m[k][0]] ? 1 : 0) - (down[m[k][1]] ? 1 : 0); for (const k of ['act', 'clip']) o[k] = Object.keys(m.hit).some(c => m.hit[c] === k && down[c]); o.handL = !!down[m.turn[1]]; o.handR = !!down[m.turn[0]]; return o; }
     const p = this.pads.find(p => p.id === id); if (!p) return { x: 0, y: 0, turn: 0, lift: 0, look: 0 }; const [x, y, u, v] = [0, 1, 2, 3].map(n => dead(p.axes[n] || 0));
-    return { x, y: -y, act: p.b(0) > .5, clip: p.b(2) > .5, handL: p.b(6) > .3, handR: p.b(7) > .3, winch: clamp(p.b(3) + p.b(12) - p.b(0) - p.b(13), -1, 1), turn: p.b(5) - p.b(4), lift: clamp(p.b(7) - p.b(6), -1, 1), look: u, tilt: v };
+    return { x, y: -y, act: p.b(0) > .5, clip: p.b(2) > .5, handL: p.b(6) > .3, handR: p.b(7) > .3, winch: clamp(p.b(3) + p.b(12) - p.b(0) - p.b(13), -1, 1), stick: Math.abs(v) > Math.abs(u) * 1.2 ? -v : 0, dpad: p.b(13) - p.b(12), face: p.b(3) - p.b(0), turn: p.b(5) - p.b(4), lift: clamp(p.b(7) - p.b(6), -1, 1), look: u, tilt: v };
   },
   rumble(id, strong, weak, ms) { try { this.pads.find(p => p.id === id)?.vib?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) })?.catch?.(() => {}); } catch {} }
 };

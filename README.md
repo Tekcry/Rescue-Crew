@@ -55,7 +55,11 @@ The lifeboat is 17 m long, rides the waves on its own hull and always rights its
 
 Up to three players can be swimmers. One goes down on the hook. The others can dive in and swim, and the one on the hook can catch another swimmer and bring them up. That swimmer can be holding a survivor too. Swimmers can also hold each other in the water. Once the hook is wound in, anyone in the doorway can take it.
 
-**Dive.** Hold clip while sitting down. Any height works, but a bad entry leaves you winded.
+**Dive.** Hold clip while sitting down. It drops you close in under the door. Whoever holds the hook keeps it on, and the drum runs free behind them until the pilot touches the winch. Clip again in the water to let go of it.
+
+**Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Hold it in the right hand and it pulls the hook to you, or steadies whoever is on it. It costs grip, it takes a hand off the rail, and it runs through your glove if the pull is too hard. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more. Helicopter only.
+
+**What tires a swimmer.** Holding someone who is not clipped on, swimming, steep seas, hauling the guide line, bracing against water on deck, and being knocked down. Hanging on the hook costs nothing. Grip comes back quickly in the seat, in seconds on the float, and slowly standing still on a deck.
 
 **Flare.** One every ten seconds. It climbs, then drifts down on a parachute. The AI pilot flies to it.
 
@@ -156,12 +160,14 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Tilt | Left stick | W A S D | Arrows |
 | Turn | LB / RB | Q / E | U / O |
 | More or less power (boat: ahead or astern) | RT / LT | R / F | I / K |
-| Winch up or down | Y / A, or D-pad | T / G | Y / H |
+| Winch up or down | Right stick up / down (or Y / A) | T / G | Y / H |
+| Look up or down | D-pad | - | - |
+| Guide line: let it down, or wind it in | X | X | J |
 
 | Swimmer | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
 | Swim, swing, run | Left stick | W A S D | Arrows |
-| Left hand, right hand (hold) | LT, RT | Q, E | U, O |
+| Left hand, right hand (hold). The right hand also takes the guide line | LT, RT | Q, E | U, O |
 | Clip whoever you hold to the winch, or yourself with empty hands. Hold it to clip on as soon as the hook is in reach | X | X | J |
 | Climb out or in, or over a ship's rail | A | Space | L |
 | Dive, sitting down | Hold X | Hold X | Hold J |
@@ -189,7 +195,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 
 | Everyone | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
-| Look around (camera only) | Right stick. Press it to look straight ahead. Or drag the picture | Z / C | , / . |
+| Look around (camera only) | Right stick (sideways only for a pilot running the winch). Press it to look straight ahead. Or drag the picture | Z / C | , / . |
 | Pause | Start | P | P |
 
 Winch and lookout aim the light with the left stick and throw life rings with A (B for the winch).

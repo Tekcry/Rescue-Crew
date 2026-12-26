@@ -17,6 +17,7 @@ const cone = new T.Mesh(new T.ConeGeometry(1, 1, 28, 1, true).translate(0, -.5, 
  scene.add(cone);
 const flares = [0, 1, 2].map(() => ({ g: Art.glow('#ff4a32', 5), m: Art.mesh(Art.rod(.045, .34), 0xd8332a, { line: false }), p: V(), lit: 1 })), flareL = new T.PointLight(0xff3a22, 60, 26, 1.6); scene.add(flareL, ...flares.flatMap(f => [f.g, f.m])); const lampGlow = Art.glow('#fff0c0', 1.6); scene.add(lampGlow);
 const ropeM = new T.InstancedMesh(Art.rod(.036, 1, .036, 6), Art.toon(0xffe27a), 16); ropeM.frustumCulled = false; scene.add(ropeM); const hookM = Art.mesh(new T.TorusGeometry(.11, .04, 8, 14), 0xdfe6ea); scene.add(hookM);
+const lineM = new T.InstancedMesh(Art.rod(.018, 1, .018, 5), Art.toon(0xff5a1f), 12), bagM = Art.mesh(new T.CylinderGeometry(.1, .13, .34, 10), 0xff5a1f); lineM.frustumCulled = false; scene.add(lineM, bagM); // the guide line and its weighted bag
 const bolt = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, fog: false })); bolt.frustumCulled = false; scene.add(bolt);
 // Each swimmer's own float, and the flares they send up
 const floats = [0, 1, 2].map(() => { const m = Art.junk('ring'); m.visible = false; scene.add(m); return { m, k: 0 }; }), shells = [0, 1, 2, 3].map(() => { const c = Art.chute(), g = Art.glow('#ff5a3a', 6), l = Art.glow('#fff1d0', 2.4); c.g.visible = g.visible = l.visible = false; scene.add(c.g, g, l); return { c, g, l }; }), shellL = new T.PointLight(0xff6a48, 0, 160, 1.1); scene.add(shellL);
@@ -84,7 +85,7 @@ function cameras(dt, t) {
   // shared camera: keeps everyone in frame and backs off as the cable runs out
   const gap = Math.min(40, Math.hypot(s.x - h.x, s.y - h.y, s.z - h.z)), vs = sim.heli.v, ss = Math.min(1, vs.length() / 20), mx = (h.x * 1.2 + s.x * .8) / 2, my = (h.y + s.y) / 2, mz = (h.z * 1.2 + s.z * .8) / 2, bk = (side ? 18 : 25) + gap * .75 + ss * 4 + (boat ? 5 : 0), sd = 7; go(cams[5], mx + sy * bk + cy * sd, my + 3.2 + gap * .12 + (boat ? 4.5 : 0), mz + cy * bk - sy * sd, mx - sy * 5, my + .9 + (boat ? 1.5 : 0), mz - cy * 5, 5, view[0], mx, my, mz);
   // chase camera. Over a deck it lifts and looks down, so the pilot can see the rope and who is at the end of it
-  over += ((!boat && sim.decks.length && sw.some(d => d.mode !== 'sill' && d.f.c.distanceTo(sim.heli.pos) < 60) ? 1 : 0) - over) * (1 - Math.exp(-1.2 * dt));
+  over += ((boat ? 0 : sim.decks.length ? 1 : .6) * +(sw.some(d => d.mode !== 'sill' && d.f.c.distanceTo(sim.heli.pos) < 60)) - over) * (1 - Math.exp(-1.2 * dt));
   const v = sim.heli.v, sp = Math.min(1, v.length() / 20), rb = 22 + sp * 4 - over * 3 + (boat ? 3 : 0), hi0 = boat ? 9.5 : 6.8; go(cams[0], h.x + sy * rb, h.y + hi0 + over * 8, h.z + cy * rb, h.x - sy * 12 * (1 - over * .5), h.y + 3.6 - over * 11 - (boat ? 1.6 : 0), h.z - cy * 12 * (1 - over * .5), 5, view[0], h.x, h.y, h.z);
   // swimmers: looks steeply down while they are high, drops to wave level in the water, and backs off when two of them share the pane
   for (const d of sw) {
@@ -126,6 +127,7 @@ function draw(dt, t) {
   sim.junk.forEach((j, i) => { junkM[i].position.copy(j.pos); junkM[i].quaternion.copy(j.q); junkM[i].visible = !j.stowed; });
   // cable
   let p = sim.hoistNow; for (let i = 0; i < 16; i++) { const c = sim.cable[i]; tmp.set(c.x - p.x, c.y - p.y, c.z - p.z); const l = tmp.length() || .001; q4.setFromUnitVectors(YU, tmp.divideScalar(l)); M.compose(tmp2.set((c.x + p.x) / 2, (c.y + p.y) / 2, (c.z + p.z) / 2), q4, one.set(1, l * 1.03, 1)); ropeM.setMatrixAt(i, M); p = c; } ropeM.instanceMatrix.needsUpdate = true; hookM.position.set(p.x, p.y, p.z); hookM.quaternion.copy(q4);
+  { const l = sim.line; lineM.visible = bagM.visible = !!l; if (l) { let a = sim.hook; sim.lineP.forEach((c, i) => { if (i === 11 && l.by) c = l.by.p.aR; tmp.set(c.x - a.x, c.y - a.y, c.z - a.z); const n = tmp.length() || .001; q4.setFromUnitVectors(YU, tmp.divideScalar(n)); M.compose(tmp2.set((c.x + a.x) / 2, (c.y + a.y) / 2, (c.z + a.z) / 2), q4, one.set(1, n * 1.04, 1)); lineM.setMatrixAt(i, M); a = c; }); lineM.instanceMatrix.needsUpdate = true; bagM.position.set(a.x, a.y - (l.by ? .28 : 0), a.z); } }
   // people look at whoever is helping them
   const sw = sim.focus, tg = sim.as(sw, () => sim.target()); for (const f of figs) { const d = f.d, n = d.own ? null : sim.nearest(d.f.c); f.update(t, d.own ? sim.as(d, () => { const g = sim.target(); return ((d === sim.lead && sim.carry) || (d.mode === 'held' && sim.lead) || sim.tow || (g && g.dist < 14 && g.d) || {}).p?.hd; }) : d === sim.pilot ? null : d === sim.crew ? sw.p.hd : d.state === 'aboard' || d.state === 'safe' ? null : n.f.c.distanceTo(d.f.c) < 25 ? n.p.hd : h.pos, dt); }
   // the float rides on their back until it is wanted, then goes under their arms
@@ -216,12 +218,13 @@ const buzz = (at, strong, weak, ms) => { if (sim.fire) return; const d = at.own 
 function rumble(role, strong, weak, ms) { const id = Crew.holder(role) || (role === 'winch' ? Crew.holder('pilot') : null); if (!calm && id) Input.rumble(id, strong, weak, ms); }
 function input() {
   const H = r => Crew.holder(r), rd = r => H(r) ? Input.read(H(r)) : null, took = (r, k) => { const p = pend[H(r)]; return !!(p && p[k]); };
-  const p = rd('pilot'), w = rd('winch'), l = rd('lookout'), deck = l || w, toss = r => took(r, H(r) && H(r).startsWith('pad') ? 'back' : 'act'), who = Crew.bodies(); who.forEach((id, k) => { if (id && k >= sim.swimmers.length) suitUp(); });
+  let p = rd('pilot'); const w = rd('winch'), l = rd('lookout'), deck = l || w, toss = r => took(r, H(r) && H(r).startsWith('pad') ? 'back' : 'act'), who = Crew.bodies(); who.forEach((id, k) => { if (id && k >= sim.swimmers.length) suitUp(); });
+  if (p && !w && p.stick !== undefined) p = { ...p, winch: clamp(p.face + p.stick * (.35 + .65 * Math.abs(p.stick)), -1, 1), tilt: p.dpad, look: p.stick ? p.look * .4 : p.look }; // flying alone, the pilot's right thumb runs the winch: up and down reels, sideways looks round, and the D-pad looks up and down
   // The pilot flies by the nose. Swimmers and the light move the way their own camera faces.
   const by = (o, a) => { const c = Math.cos(a), n = Math.sin(a); return { x: o.x * c + o.y * n, y: o.y * c - o.x * n }; }, looks = [0, 1, 2, 3].map(() => []), front = paneOf[sim.focus.n];
   const crew = sim.swimmers.map((d, k) => { const id = who[k]; if (!id) { const a = sim.as(d, () => mates[k].swimmer(sim)); return { ...a, swim: { x: a.x, y: a.y } }; } const s = Input.read(id), q = pend[id] || {}, pad = id.startsWith('pad'); looks[paneOf[k]].push(s); return { swim: by(s, view[paneOf[k]].a), grab: !!q.act, clip: !!q.clip, clipHold: !!s.clip, handL: !!s.handL, handR: !!s.handR, up: !!s.act, flare: !!(q.flare || (pad && q.top)), float: !!(q.float || (pad && q.back)) }; });
-  const i = { pilot: p ? { x: p.x, y: p.y, yaw: p.turn, up: p.lift } : mate.pilot(sim), crew, help: toss('winch') || took('lookout', 'act'), light: deck && by(deck, view[0].a), ring: !sim.onPad && (l ? took('lookout', 'act') : toss('winch')) };
-  i.winch = w ? -clamp((w.winch || 0) + w.lift, -1, 1) : p ? -(p.winch || 0) : i.pilot.winch; // the pilot runs the winch, unless someone took that seat
+  const i = { pilot: p ? { x: p.x, y: p.y, yaw: p.turn, up: p.lift } : mate.pilot(sim), crew, help: toss('winch') || took('lookout', 'act'), light: deck && by(deck, view[0].a), line: took('winch', 'clip') || (H('pilot') ? took('pilot', 'clip') : false), ring: !sim.onPad && (l ? took('lookout', 'act') : toss('winch')) };
+  i.winch = w ? -clamp((w.winch || 0) + w.lift, -1, 1) : p ? -(p.winch || 0) : i.pilot.winch; if (!p && i.pilot.line) i.line = true; // the pilot runs the winch, unless someone took that seat
   if (p) looks[0].push(p); if (l) looks[0].push(l, { look: l.turn }); if (w) looks[front].push(w); const sum = k => l => clamp(l.reduce((v, o) => v + (o[k] || 0), 0), -1, 1); turnTo = looks.map(l => ({ a: sum('look')(l), t: sum('tilt')(l) }));
   for (const id in pend) if (pend[id].center) { const m = Crew.members.get(id); if (!m) continue; const n = m.role === 'swimmer' ? paneOf[m.body] : m.role === 'winch' ? front : 0, v = view[n], to = sim.camYaw - sim.yaw; v.A = v.a + Math.atan2(Math.sin(to - v.a), Math.cos(to - v.a)); v.T = 0; if (v.B !== undefined) { v.was = v.A; v.B = 0; } }
   for (const k in pend) delete pend[k]; return i;
@@ -256,6 +259,7 @@ const hex = n => '#' + n.toString(16).padStart(6, '0');
 const toast = m => { $('toast').textContent = m; }; // for screen readers only, never drawn
 function event(e) {
   const d = sim.people.reduce((a, b) => b.f.c.distanceTo(e) < a.f.c.distanceTo(e) ? b : a), n = d.name;
+  if (e.type === 'noring') return sound.burst(1100, .16, .05, 'bandpass'); if (e.type === 'line') { sound.burst(1600, .2, .35, 'bandpass'); rumble('pilot', 0, .3, 90); return; } if (e.type === 'snap') { sound.burst(3200, .4, .09, 'bandpass'); sound.burst(700, .3, .2); buzz(e, .5, .8, 180); return; }
   if (e.type === 'shot') { sound.burst(1800, .35, .5, 'bandpass'); sound.burst(500, .3, .15); } else if (e.type === 'pop') sound.burst(1200, .22, .35, 'bandpass'); else if (e.type === 'caught2') sound.burst(3000, .12, .5, 'bandpass'); else if (e.type === 'plunge') { const g = clamp(e.s / 18, .3, 1); sound.burst(700, .55 * g, .7); sound.burst(180, .5 * g, .5); for (let i = 0; i < 4; i++) puffs.splash(e.x + (Math.random() - .5) * .8, e.y, e.z + (Math.random() - .5) * .8, 2 + e.s * .22); buzz(e, .5 * g, .4, 200); }
   else if (e.type === 'grab') { toast(`Got ${n}`, 'good'); sound.notes([520, 700]); buzz(e, .4, .6, 180); } else if (e.type === 'aboard') { toast(`${n} is on board`, 'good'); sound.notes([520, 660, 880]); }
   else if (e.type === 'slip') { toast(`${n} fell!`, 'bad'); sound.notes([330, 220], 'sawtooth'); shake = 1; buzz(e, 1, .6, 500); }
