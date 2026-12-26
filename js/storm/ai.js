@@ -105,7 +105,7 @@ class Mate {
       if (s.tow && (full && !away && gap < 6 || sw.wet > .3 && s.grip < .3)) { o.hold = false; return o; }
       if (s.tow && !away && gap < 2.4 && !s.hung) { toward(hook); o.clipHold = true; if (act) o.clip = true; } else if (s.tow) toward(low); else { if (sw.wet > .2 || gap > 1.6) toward(low); if (act && gap < 2.5 && !s.hung) o.clip = true; } return o;
     }
-    if (v.fronts && v.fronts.some(f => { const l = v.local(sw.f.hip, V()), far = v.width(l.z) - f.sd * l.x - f.d; return far > -4 && far < 9 && Math.abs(f.z - l.z) < f.w + 2 && !v.lee(l.x, f.lvl, l.z); }) && s.graspable('L')) { o.x = o.y = 0; if (!s.tow) o.handL = o.handR = true; else o[s.arm.L ? 'handR' : 'handL'] = o[s.arm.L ? 'handL' : 'handR'] = true; o.hold = false; return o; } // hangs on while a sea goes by
+    const lp = v.water && v.local(sw.f.hip, V()); if (lp && !v.lee(lp.x, lp.y > 7 ? 8 : 0, lp.z) && v.water.coming(lp) && s.graspable('L')) { o.x = o.y = 0; if (!s.tow) o.handL = o.handR = true; else o[s.arm.L ? 'handR' : 'handL'] = o[s.arm.L ? 'handL' : 'handR'] = true; o.hold = false; return o; } // hangs on while a sea goes by
     if (s.line && (s.hauling || s.lineNear() >= 0) && !s.arm.R && !s.hung && !s.lead && gap > 2.2 && s.grip > .3 && (s.tow || !next)) { o.handR = true; if (s.tow) { o.handL = true; o.hold = false; } }
     const there = p => v.open && flat(p, meet(v, p)) < 3; // people already waiting where the rope will come down
     if (s.tow && away && there(sw.f.c) && list.some(d => !there(d.f.c))) { o.hold = false; return o; }

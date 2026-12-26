@@ -285,5 +285,5 @@ class Puffs {
   }
 }
 function glow(col, size) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.16, col); g.addColorStop(.17, col + '88'); g.addColorStop(.45, col + '33'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const m = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); m.scale.setScalar(size); m.renderOrder = 7; return m; }
-globalThis.Art = { beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, LOOK, PAL, FOG, V };
+globalThis.Art = { BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, LOOK, PAL, FOG, V };
 })();

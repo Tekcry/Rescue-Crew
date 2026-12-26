@@ -25,19 +25,30 @@ function cargo(n) {
   const update = (s, k) => { ms.setScalar(0); mm.compose(mp.set(0, -900, 0), mq.identity(), ms); for (let i = 0; i < n; i++) { m.setMatrixAt(i, mm); } ms.setScalar(1); const v = s.tanker, f = (a, b) => a === undefined ? b : a + (b - a) * k; if (v && !v.gone) for (const c of v.cargo) { mp.set(f(c.ox, c.x), f(c.oy, c.y) + BOX.y / 2, f(c.oz, c.z)).applyQuaternion(v.q).add(v.pos); mq.setFromAxisAngle(up, c.yaw).premultiply(v.q); m.setMatrixAt(c.i, mm.compose(mp, mq, ms)); } for (const b of s.adrift) if (!b.gone) m.setMatrixAt(b.i, mm.compose(b.pos, b.q, ms)); m.instanceMatrix.needsUpdate = true; e.instanceMatrix.copy(m.instanceMatrix); e.instanceMatrix.needsUpdate = true; };
   return { g, update };
 }
-// Green water on deck: a sheet for each sea coming across, steep and white at the front and thinning out behind it, that falls away over the far side
+// The sea on her deck: one skin over the whole deck that shows the water where it really is, how deep it stands and how fast it runs,
+// white where it breaks, and falling away over the edge where it leaves
+const SKIN = { get: (nx, nz, s, x0, z0) => `uniform sampler2D pool;vec4 cl(ivec2 c){return texelFetch(pool,c,0);}
+vec3 water(vec2 p,float bed){vec2 q=(p-vec2(${x0.toFixed(1)},${z0.toFixed(1)}))/${s.toFixed(1)}-.5,b=floor(q),f=q-b;vec3 s=vec3(0.);float w=.0001;for(int j=0;j<2;j++)for(int i=0;i<2;i++){ivec2 c=ivec2(b)+ivec2(i,j);if(c.x<0||c.y<0||c.x>=${nx}||c.y>=${nz})continue;vec4 v=cl(c);if(v.a<-50.||abs(v.a-bed)>1.3)continue;float m=(i==0?1.-f.x:f.x)*(j==0?1.-f.y:f.y);s+=v.rgb*m;w+=m;}return s/w;}`,
+  frag: `float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float nz2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}float fb2(vec2 p){return nz2(p)*.55+nz2(p*2.3+7.)*.3+nz2(p*5.1+3.)*.15;}` };
 function washes(g, s) {
-  const NX = 26, NZ = 24, N = (NX + 1) * (NZ + 1), pool = [], tones = [0x1d6f80, 0x3fa3a8, 0xa9dcd6, 0xf4fffc].map(k => new T.Color(k)), mat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .93, side: T.DoubleSide });
-  const make = () => { const b = new T.BufferGeometry(), ix = []; for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { const a = i * (NZ + 1) + j, d = a + NZ + 1; ix.push(a, a + 1, d, d, a + 1, d + 1); } b.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3)); b.setAttribute('color', new T.BufferAttribute(new Float32Array(N * 3), 3)); b.setIndex(ix); const m = new T.Mesh(b, mat); m.frustumCulled = false; m.visible = false; g.add(m); pool.push(m); return m; };
-  return t => {
-    const l = s.fronts || []; mat.color.setScalar(1 - .68 * (Art.dark ? Art.dark.value : 0)); while (pool.length < l.length) make();
-    pool.forEach((m, k) => { const f = l[k]; m.visible = !!f; if (!f) return; const p = m.geometry.attributes.position.array, q = m.geometry.attributes.color.array; let n = 0;
-      for (let i = 0; i <= NX; i++) { const u = i / NX, b = 11 * u * u - .35; for (let j = 0; j <= NZ; j++, n += 3) {
-        const v = j / NZ * 2 - 1, z = f.z + v * f.w * (1 + .1 * Math.sin(u * 9 + f.born)), w = f.lvl ? 13 : s.width(z), rag = (Math.sin(z * 1.7 + f.born * 5) + Math.sin(z * .63 + f.born * 3 + t * 2)) * .32, d = Math.max(-.25, f.d + rag - b), x = f.sd * (s.width(z) - d), e = Math.min(1, (1 - Math.abs(v)) * 3), a = f.h * Math.min(1, Math.max(0, b + .35) / .8 + .1) * (1 - u * u) ** .8 * e, over = Math.max(0, -f.sd * x - w);
-        p[n] = x + -f.sd * (i < 3 ? a * .35 : 0); p[n + 1] = f.lvl + .04 + a * (1 + .12 * Math.sin(x * 1.3 + z * .9 + t * 7)) - over * .7 - over * over * .16 - (d < 0 ? -d * 5 : 0); p[n + 2] = z;
-        const foam = 1.3 - u * 1.9 + .3 * Math.max(0, Math.sin(z * 2.7 + Math.sin(x * .6) * 1.5)) + (Math.sin(x * 1.1 + z * .8 + t * 2 + Math.sin(z * .7) * 2) + Math.sin(z * 1.9 - x * .8 + t)) * .26 + (e < .5 ? .4 : 0) + over * .8, c = tones[foam > .8 ? 3 : foam > .45 ? 2 : foam > .1 ? 1 : 0]; q[n] = c.r; q[n + 1] = c.g; q[n + 2] = c.b; } }
-      m.geometry.attributes.position.needsUpdate = m.geometry.attributes.color.needsUpdate = true; });
-  };
+  const { S, NX, NZ } = Rescue.WASH, a = new Float32Array(NX * NZ * 4), tex = new T.DataTexture(a, NX, NZ, T.RGBAFormat, T.FloatType); tex.minFilter = tex.magFilter = T.NearestFilter; const p = [], b = [], ix = [], H = s.house, dx = 30 / 40, dz = 190 / 250;
+  const vert = (x, y, z, bed, u, v, w) => { p.push(x, y, z); b.push(bed, u, v, w); return p.length / 3 - 1; }, quad = (a, b, c, d) => ix.push(a, b, c, b, d, c);
+  const bedOf = (x, z) => { const a = Math.abs(x); return a < H.x && z > H.z0 && z < H.z1 ? H.h : s.slope(x, z); };
+  for (let j = 0; j < 250; j++) for (let i = 0; i < 40; i++) { const x = -15 + i * dx, z = -95 + j * dz, cx = x + dx / 2, cz = z + dz / 2; if (Math.abs(cx) > s.width(cz)) continue; const k = bedOf(cx, cz), up = q => k === H.h ? k : k > 0 ? s.slope(cx, q) : 0; const v = [[x, z], [x, z + dz], [x + dx, z], [x + dx, z + dz]].map(([X, Z]) => { const w = s.width(Z); return vert(Math.max(-w, Math.min(w, X)), up(Z), Z, k, 0, 0, 0); }); quad(...v); }
+  for (const sd of [-1, 1]) for (let j = 0; j < 190; j++) { const z = -95 + j; for (let k = 0; k < 7; k++) { const v = [[z, k], [z, k + 1], [z + 1, k], [z + 1, k + 1]].map(([Z, q]) => vert(sd * s.width(Z), 0, Z, 0, sd, q / 7 * 1.5, 1)); quad(...(sd > 0 ? v : [v[2], v[3], v[0], v[1]])); } } // what goes over the side, falling
+  const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(p, 3)); geo.setAttribute('b', new T.Float32BufferAttribute(b, 4)); geo.setIndex(ix);
+  const u = { ...T.UniformsUtils.clone(T.UniformsLib.fog), pool: { value: tex }, t: { value: 0 }, nt: Art.dark, ...Art.beams };
+  const mat = new T.ShaderMaterial({ uniforms: u, fog: true, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    vertexShader: `attribute vec4 b;uniform float t;varying vec2 vL;varying vec4 vB;varying vec3 vW;varying float vH;\n#include <fog_pars_vertex>\n${SKIN.get(NX, NZ, S, -15, -95)}
+void main(){vec3 q=position;vB=b;vec2 at=q.xz;if(b.w>.5)at.x-=b.y*1.1;vec3 w=water(at,b.x);vH=w.x;if(b.w>.5){float o=max(0.,w.y*b.y),k=b.z;q.x+=b.y*(.05+o*k*.8);q.y+=w.x*(1.-k*.4)-4.9*k*k;q.z+=w.z*k*.5;}else q.y+=w.x+.02+min(w.x,.5)*.12*sin(q.x*1.7+q.z*1.1+t*6.)*step(.05,w.x);vL=q.xz;vec4 W=modelMatrix*vec4(q,1.);vW=W.xyz;vec4 mvPosition=viewMatrix*W;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
+    fragmentShader: `uniform float t,nt;varying vec2 vL;varying vec4 vB;varying vec3 vW;varying float vH;\n#include <fog_pars_fragment>\n${Art.BEAM}\n${SKIN.frag}\n${SKIN.get(NX, NZ, S, -15, -95)}
+void main(){bool fall=vB.w>.5;vec3 w=fall?water(vL-vec2(vB.y*1.1,0.),0.):water(vL,vB.x);if(fall)w.x=vH;float d=w.x,sp=length(w.yz);float ed=fb2(vL*1.3);if(d<.004)discard;float al=smoothstep(.5,1.2,d/.03*(.4+ed*1.2));if(fall){float o=w.y*vB.y*d;if(o<.02)discard;al*=smoothstep(.02,.3,o)*(1.-vB.z*.45)*smoothstep(vB.z*.62,vB.z*.62+.25,fb2(vec2(vL.y*2.2,vB.z*1.6-t*2.3)));}if(al<.02)discard;
+vec2 f=sp>.05?w.yz/sp:vec2(0.);float s1=fract(t*.6),s2=fract(t*.6+.5);vec2 o=f*min(sp,7.)*.9;float n=mix(fb2((vL-o*s1)*1.1),fb2((vL-o*s2)*1.1+5.),abs(s1-.5)*2.);
+vec2 e=vec2(.8,0.);float gx=water(vL+e.xy,vB.x).x-water(vL-e.xy,vB.x).x,gz=water(vL+e.yx,vB.x).x-water(vL-e.yx,vB.x).x,steep=fall?1.:length(vec2(gx,gz))*.62;
+vec3 c=mix(vec3(.18,.46,.5),vec3(.07,.33,.4),smoothstep(.05,1.2,d));c=mix(c,vec3(.32,.66,.66),smoothstep(.5,.62,n+steep*.35)*.7);float fo=steep*.75+smoothstep(2.,8.,sp)*.42+(n-.5)*1.1;fo=smoothstep(.42,.5,fo)*.8+smoothstep(.72,.78,fo)*.2;if(fall)fo=max(fo,.55+.45*step(.45,n));c=mix(c,vec3(.93,.99,.97),fo);
+float lt=beam(vW,0);c*=mix(1.,.14+1.5*min(lt,1.),nt);gl_FragColor=vec4(c,al*clamp(.4+smoothstep(.0,.35,d)*.45+fo*.4,0.,.95));\n#include <colorspace_fragment>\n#include <fog_fragment>\n}` });
+  const m = new T.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = 1; g.add(m);
+  return t => { const D = s.water; m.visible = !!(D && D.f.live); if (!m.visible) return; u.t.value = t % 500; const f = D.f; for (let c = 0, i = 0; c < f.n; c++, i += 4) { const h = f.h[c], k = h > .004 ? 1 / h : 0; a[i] = h; a[i + 1] = f.qx[c] * k; a[i + 2] = f.qz[c] * k; a[i + 3] = D.on[c] ? f.z[c] : -99; } tex.needsUpdate = true; };
 }
 function tanker(s) {
   const g = hull(s, [[0, -.8, 1, 1, 0xf4f2ea], [-.8, -9, 1, .985, navy], [-9, -9.8, .985, .98, 0xf4f2ea], [-9.8, -19, .98, .74, 0xc23a2c]], 0xb9583f), add = adder(g), [, p0, p1] = s.pipes, H = s.house, R = RAMP;
@@ -92,5 +103,5 @@ function raft() {
 }
 // A flare under its little parachute
 function chute() { const g = new T.Group(); const c = mesh(new T.SphereGeometry(.55, 14, 7, 0, 6.3, 0, 1.25), toon(0xf4f2ea, { side: T.DoubleSide })); c.position.y = 1.5; g.add(c); for (const a of [0, 1.57, 3.14, 4.71]) { const m = mesh(rod(.012, 1.62), 0xdfe6ea, { line: false, at: [Math.cos(a) * .26, .95, Math.sin(a) * .26] }); m.rotation.set(-Math.sin(a) * -.33, 0, Math.cos(a) * -.33); g.add(m); } g.add(mesh(rod(.06, .3), 0xd8332a, { line: false })); return { g, c }; }
-Object.assign(Art, { tanker, rock, raft, cargo, chute });
+Object.assign(Art, { SKIN, tanker, rock, raft, cargo, chute });
 })();

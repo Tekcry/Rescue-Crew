@@ -1,0 +1,63 @@
+// The sea on the tanker's deck. Where a real crest stands above her side it runs in over the edge, and from then on it is water:
+// it falls down the slope of the deck, builds up against the deckhouse and the containers, squeezes past them, takes loose cargo and people along,
+// and pours off again wherever it finds an edge. Nothing fades away. Same sums on every computer, and no drawing in here.
+(function () {
+const { Sim, Ship, ROOM, RAIL, BOX, DT, clamp, _ } = Rescue, { V, UP, G } = _, { Flood, shove } = Water, S = 2, NX = 15, NZ = 95, N = NX * NZ, X = i => (i - 7) * S, Z = j => (j - 47) * S, l1 = V(), l2 = V(), l3 = V(), W = {};
+class Deck {
+  constructor(v) {
+    this.v = v; const f = this.f = new Flood(N, S, .003, .012); this.on = new Uint8Array(N); this.pack = new Float32Array(N); this.rim = []; this.n = 0; this.at0 = {}; const H = v.house;
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const c = j * NX + i, x = X(i), z = Z(j), a = Math.abs(x); if (a > v.width(z) - .4) continue; this.on[c] = 1; f.z[c] = a < H.x && z > H.z0 + .5 && z < H.z1 - .5 ? H.h : a > 11 && a < 13 && v.ramp ? v.slope(12, z) : 0; }
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const c = j * NX + i; if (!this.on[c]) continue; for (const [di, dj] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const p = i + di, q = j + dj, o = p >= 0 && p < NX && q >= 0 && q < NZ && this.on[q * NX + p]; if (o) { if (di + dj > 0) f.edge(c, q * NX + p, di, dj); } else { const e = f.edge(c, -2, di, dj); this.rim.push({ e, c, x: X(i) + di, z: Z(j) + dj, nx: di, nz: dj, sea: -99 }); } } }
+    this.told = new Float64Array(16).fill(-9); this.slapT = -9;
+  }
+  // Containers in the way leave only the gaps between and under them
+  crowd() { const p = this.pack; p.fill(0); for (const b of this.v.cargo) if (b.y < 1.5) for (let j = Math.max(0, Math.floor((b.z0 + 95) / S)); j <= Math.min(NZ - 1, Math.floor((b.z1 + 95) / S)); j++) for (let i = Math.max(0, Math.floor((b.x0 + 15) / S)); i <= Math.min(NX - 1, Math.floor((b.x1 + 15) / S)); i++) { const w = Math.min(b.x1, X(i) + 1) - Math.max(b.x0, X(i) - 1), l = Math.min(b.z1, Z(j) + 1) - Math.max(b.z0, Z(j) - 1); if (w > 0 && l > 0) p[j * NX + i] = Math.min(1, p[j * NX + i] + w * l / 4); }
+    for (const e of this.f.edges) if (e.b >= 0) e.w = 1 - .9 * Math.max(p[e.a], p[e.b]); }
+  step(s, t) {
+    const v = this.v, f = this.f, n = this.n++, wx = s.wx, sea = s.sea; if (n % 15 === 0) this.crowd();
+    if (n % 6 === 0) {
+      const c = Math.cos(v.yaw), a = Math.sin(v.yaw), m = sea.waves[0], sd = v.weather = m.dx * c - m.dz * a > 0 ? -1 : 1; let any = false;
+      for (const r of this.rim) {
+        const p = v.world(r.x, 0, r.z, l3), h = sea.at(p.x, p.z, t, W).h, over = h - p.y, up = h - r.sea, first = r.sea === -99; r.sea = h; const e = r.e; let H = Math.max(0, over), U = 0;
+        // A crest hitting her weather side rides up it and comes over at speed for as long as it is still rising
+        if (r.nx === sd && !first && over < 3.5) { const run = over + wx.run * clamp(h / sea.amp / .6, 0, 1); if (run > 0 && up > -.05) { const q = clamp((.3 + run * .42) * wx.thick, 0, 2.7); if (q > H) { H = q; U = -(5.5 + q * 1.3); } } }
+        e.H = Math.min(H, 4); e.U = U; if (H > .02) any = true;
+        if (U && H > .25) { const k = clamp(Math.floor((r.z + 96) / 12), 0, 15); if (t - this.told[k] > 4) { this.told[k] = t; s.emit('board', this.v.world(r.x, 0, r.z, l3), Math.min(3.4, H * 1.35)); } }
+      }
+      if (any) f.live = true;
+    }
+    if (!f.live) { if (n % 6 === 0) for (const c of v.cargo) c.px = c.pz = c.lift = 0; return; }
+    const g = l1.set(0, -G, 0).applyQuaternion(v.qi); f.ax = g.x; f.az = g.z; if (n & 1) f.step(DT * 2);
+    if (n % 6 === 3) this.push(s, t);
+  }
+  // Water piled up on one side of a container pushes it to the other, and lifts some of its weight off the deck
+  push(s, t) {
+    const v = this.v, f = this.f, side = (x, z) => { const c = this.cell(x, z); return c < 0 || f.z[c] > 1 ? 0 : Math.min(f.h[c], BOX.y); };
+    for (const b of v.cargo) { if (b.y > 1.5) { b.px = b.pz = b.lift = 0; continue; } const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2, w = (side(b.x0 - .8, z - 2) + side(b.x0 - .8, z + 2)) / 2, e = (side(b.x1 + .8, z - 2) + side(b.x1 + .8, z + 2)) / 2, a = side(x, b.z0 - .8), o = side(x, b.z1 + .8); b.px = clamp((w * w - e * e) * 1.7, -7, 7); b.pz = clamp((a * a - o * o) * .7, -4, 4); b.lift = clamp((w + e + a + o) / 4 * .55, 0, .85); }
+    for (const r of this.rim) { const c = r.c, h = f.h[c]; if (!r.nx || h < .9) continue; const u = (f.qx[c] * r.nx) / h; if (u < 3) continue; const i = Math.floor((r.z - RAIL.z) / 8), k = r.nx * (i + 1); if (i >= 0 && i < RAIL.n && !v.broken[k] && Dice.roll() < h * u * .006) { v.broken[k] = 1; v.bang(s, { x: r.nx * v.width(r.z), y: 0, z: r.z }, 2); } }
+    if (t - this.slapT > 2.5) { const H = v.house; let best = 0, at = null; for (let j = 0; j < NZ; j++) { const z = Z(j); if (z < H.z0 - 3 || z > H.z1) continue; for (const x of z < H.z0 ? [-8, -4, 0, 4, 8] : [-14, 14]) { const c = this.cell(x, z), q = f.h[c]; if (q > 1.1 && q > best) { best = q; at = [x, z]; } } } if (at) { this.slapT = t; s.emit('slap', v.world(at[0], 2, at[1], l3), best); } }
+  }
+  cell(x, z) { const i = Math.floor((x + 15) / S), j = Math.floor((z + 95) / S); if (i < 0 || j < 0 || i >= NX || j >= NZ) return -1; const c = j * NX + i; return this.on[c] ? c : -1; }
+  // Depth and flow at a spot, blended from the patches around it that lie on the same level
+  at(x, z, o = this.at0) {
+    const f = this.f, m = this.cell(x, z); o.h = o.u = o.w = 0; o.z = m < 0 ? 0 : f.z[m]; if (m < 0) return o; const gx = (x + 15) / S - .5, gz = (z + 95) / S - .5, i0 = Math.floor(gx), j0 = Math.floor(gz), fx = gx - i0, fz = gz - j0; let k = 0, bed = 0;
+    for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const i = i0 + a, j = j0 + b; if (i < 0 || j < 0 || i >= NX || j >= NZ) continue; const c = j * NX + i; if (!this.on[c] || Math.abs(f.z[c] - f.z[m]) > 1.3) continue; const w = (a ? fx : 1 - fx) * (b ? fz : 1 - fz); k += w; o.h += f.h[c] * w; o.u += f.qx[c] * w; o.w += f.qz[c] * w; bed += f.z[c] * w; }
+    if (k > 0) { o.h /= k; o.u /= k; o.w /= k; o.z = bed / k; } if (o.h > .003) { o.u /= o.h; o.w /= o.h; } else o.u = o.w = 0; return o;
+  }
+  // Is a big one on its way to this spot?
+  coming(l) { const f = this.f, sd = this.v.weather || 1; if (!f.live) return false; for (let r = 0; r <= 11; r += 1) { const x = l.x + sd * r, c = this.cell(x, l.z); if (c < 0) { for (const q of this.rim) if (q.nx === sd && Math.abs(q.z - l.z) < 2.5 && q.e.H > .35) return true; return false; } if (f.z[c] > 4 && l.y < 5) return false; if (f.h[c] > .35 && (r < 2 || f.qx[c] * -sd / f.h[c] > 2)) return true; } return false; }
+}
+Ship.prototype.boarding = function (s, t) { if (!this.water) this.water = new Deck(this); if (this.k < 1.05) this.water.step(s, t); else this.water.f.live = false; };
+const o1 = {};
+// What it does to someone standing there: the depth and the speed of it decide. Below the knee and slow they wade; more takes their legs away and carries them along
+Sim.prototype.deluge = function (d) {
+  const v = this.tanker, w = v.water; if (!w || !w.f.live || v.gone || d.under || d.p.hL.w === 0) return; const f = d.f.hip; if (Math.abs(f.x - v.pos.x) + Math.abs(f.z - v.pos.z) > v.half * 1.5) return; const l = v.local(f, l1), y = l.y; if (v.covered(l) && Math.abs(l.x) < ROOM.x && y > ROOM.y && l.z < ROOM.z1) return;
+  const q = w.at(l.x, l.z, o1); if (q.h < .02 || y < q.z - 1) return; const top = q.z + q.h, feet = d.g === v ? y - d.gap : y - (d.down > 0 ? .25 : d.tall), deep = Math.min(q.h, top - feet); d.wade = Math.max(0, deep); if (deep < .03) return;
+  const own = d.own, held = d.state === 'held' ? d.by : null, n = own ? d.brace || 0 : held ? held.brace || 0 : 0, pull = deep * Math.sqrt(q.u * q.u + q.w * q.w); let limit = d.dog ? .5 : 1; if (own && n) { if (pull > .5) own.grip = Math.max(0, own.grip - DT * Math.min(2, pull * .16) * (n > 1 ? .2 : .36)); if (own.grip > 0) limit = n > 1 ? 21 : 7; } else if (held && n) limit = 5;
+  else if (!own && d.state === 'deck') { if (pull > .8 && this.t - (d.swept ?? -9) > 6) d.hangs = Dice.roll() < (pull < 5 ? .5 : pull < 10 ? .25 : .06); if (pull > .8) d.swept = this.t; if (d.hangs) limit = 9; } // some of them have hold of something, and it does not always do
+  const firm = pull < limit && limit > 1, u = l2.set(q.u, 0, q.w).applyQuaternion(v.q), dv = v.velAt(f, l3), y1 = v.world(l.x, top, l.z, l1).y; shove(d, deep, y1, u.x + dv.x, u.y + dv.y, u.z + dv.z, DT, firm ? .9 : 0);
+  if (!firm && deep > .3) for (const p of d.all) if (p.y < y1) p.ay += p.b * G * .85;
+  if (d.state === 'safe') return; if (pull > limit && deep > .16) { if (d.down > 0) d.down = Math.max(d.down, .45); else this.knock(d, null, .8 + Math.min(1.1, pull * .09)); if (d.down > 0) d.rolled = this.t; } else if (d.sw) { d.sw.vx += u.x * DT * .5 * Math.min(1, deep * 2); d.sw.vz += u.z * DT * .5 * Math.min(1, deep * 2); }
+};
+Object.assign(Rescue, { Deck, WASH: { S, NX, NZ } });
+})();
