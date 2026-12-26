@@ -10,11 +10,11 @@ const BEAM = `uniform vec4 bp[5];uniform vec4 bd[5];float beam(vec3 q,int a){flo
 function shone(p, from = 0) { let s = 0; for (let i = from; i < 5; i++) { const a = beams.bp.value[i], d = beams.bd.value[i]; if (a.w <= 0) continue; const x = p.x - a.x, y = p.y - a.y, z = p.z - a.z, l = Math.hypot(x, y, z) || .01, c = (x * d.x + y * d.y + z * d.z) / l; if (c > d.w) s += Math.exp(-l / a.w) * Math.min(1, (c - d.w) / .02); } return s; }
 const FOG = 0.0062, live = [], dark = { value: 0 }; // every colour that changes with the time of day
 const tint = k => { const c = raw(PAL[k]); live.push([k, c]); return c; };
-const MUD = { deep: 0x4a3c28, mid: 0x7d6645, crest: 0xa89068, foam: 0xe6dcc6 }, MUDN = { deep: 0x070604, mid: 0x15110b, crest: 0x2a2318, foam: 0x4a453a }, lit0 = { value: V(.02, .12, .18) }, lit1 = { value: V(.16, .44, .47) }; let mud = false;
+const MUD = { deep: 0x4a3c28, mid: 0x7d6645, crest: 0xa89068, foam: 0xe6dcc6 }, MUDN = { deep: 0x070604, mid: 0x15110b, crest: 0x2a2318, foam: 0x4a453a }, lit0 = { value: V(.02, .12, .18) }, lit1 = { value: V(.16, .44, .47) }; let mud = false, last = [false, 0];
 // Flood water is brown, by day, by night and under the searchlight
-function muddy(on) { mud = !!on; mud ? (lit0.value.set(.12, .09, .05), lit1.value.set(.46, .38, .25)) : (lit0.value.set(.02, .12, .18), lit1.value.set(.16, .44, .47)); }
+function muddy(on) { mud = !!on; mud ? (lit0.value.set(.12, .09, .05), lit1.value.set(.46, .38, .25)) : (lit0.value.set(.02, .12, .18), lit1.value.set(.16, .44, .47)); time(...last); }
 const murk = { value: 0 }, air = { value: FOG }; // how black the weather is, and how far you can see through it
-function time(night, bad = 0) { dark.value = +night; murk.value = bad; const P = night ? mud ? { ...NIGHT, ...MUDN } : NIGHT : mud ? { ...PAL, ...MUD } : PAL, f = (k, c) => c.setHex(P[k], T.LinearSRGBColorSpace).multiplyScalar(1 - bad * (night ? .12 : .34)); for (const [k, c] of live) f(k, c); return f('fog', new T.Color()).getHex(T.LinearSRGBColorSpace); }
+function time(night, bad = 0) { last = [night, bad]; dark.value = +night; murk.value = bad; const P = night ? mud ? { ...NIGHT, ...MUDN } : NIGHT : mud ? { ...PAL, ...MUD } : PAL, f = (k, c) => c.setHex(P[k], T.LinearSRGBColorSpace).multiplyScalar(1 - bad * (night ? .12 : .34)); for (const [k, c] of live) f(k, c); return f('fog', new T.Color()).getHex(T.LinearSRGBColorSpace); }
 
 const steps = new T.DataTexture(new Uint8Array([95, 165, 225, 255]), 4, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.NearestFilter; steps.needsUpdate = true;
 const mats = {};

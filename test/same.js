@@ -1,6 +1,6 @@
 // Online play has every computer run the rescue itself from the same button presses. This proves they stay in step:
 // one copy is played by the AI, a second replays only its inputs, drawn at a different rate and on a "browser" whose own maths is slightly off.
-// node test/same.js [mission|fire] [squall|storm|monster] [seconds]
+// node test/same.js [mission|fire] [squall|storm|monster] [seconds]   Set NOCRASH=1 to leave out the crash and compare a whole rescue.
 const fs = require('fs'), path = require('path'), { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), js = path.join(__dirname, '../js');
 if (isMainThread) {
   const [, , m = 'trawler', w = 'storm', sec = 90] = process.argv; const a = new Worker(__filename, { workerData: { m, w, sec: +sec, seed: 4242 } });
@@ -14,7 +14,7 @@ if (isMainThread) {
   const n = replay ? frames.length : sec * 60; for (let i = 0; i < n && !s.over; i++) {
     let I; if (replay) I = frames[i]; else { if (fire) I = { crew: s.crew.map((d, k) => ai[k].think(s)) }; else { const p = ai[3].pilot(s); I = { pilot: { x: p.x, y: p.y, yaw: p.yaw, up: p.up }, winch: p.winch, line: p.line, jet: p.jet, crew: s.swimmers.map((d, k) => { const o = s.as(d, () => ai[k].swimmer(s)); return { ...o, swim: { x: o.x, y: o.y } }; }) }; } I = JSON.parse(JSON.stringify(I)); frames.push(I); } if (I.jet && I.jet.at) I = { ...I, jet: { on: I.jet.on, at: new THREE.Vector3(I.jet.at.x, I.jet.at.y, I.jet.at.z) } }; if (fire) I = { crew: I.crew.map(c => c.aim ? { ...c, aim: new THREE.Vector3(c.aim.x, c.aim.y, c.aim.z) } : c) };
     if (replay && i % 3 === 0) { s.remember(); s.step(I); const undo = s.blend(.4); for (const d of fire ? s.crew : s.swimmers) s.asks(d); undo(); } else if (replay) { s.remember(); s.step(I); } else s.step(I);
-    if (!fire && !s.wrecked && i > 60 * 20 && s.swimmers.some(d => !s.seated(d))) { s.wrecked = true; s.hull = 0; } // and a crash on the way, with a new helicopter to follow
+    if (!process.env.NOCRASH && !fire && !s.wrecked && i > 60 * 20 && s.swimmers.some(d => !s.seated(d))) { s.wrecked = true; s.hull = 0; } // and a crash on the way, with a new helicopter to follow
     s.events.length = 0; if (i % 60 === 59) sums.push(sum());
   }
   parentPort.postMessage({ sums, log: replay ? '' : JSON.stringify(frames), saved: s.saved });

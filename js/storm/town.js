@@ -138,7 +138,7 @@ class Town {
       const r = m.d, to = r.world(m.x, r.level(m.x) + d.tall * .85, m.z, t1), c = d.f.hip, x = to.x - c.x, y = to.y - c.y, z = to.z - c.z; if (Math.hypot(x, z) < .3 && y < .25) { d.haul = null; continue; }
       const over = y < d.tall * .6; for (const q of d.core) q.ay += clamp(y * 34 - q.vy * 9, -10, 46); for (const q of over ? d.all : d.core) { const k = over ? 1 : .3; q.ax += clamp(x * 30 * k - q.vx * 8, -40, 40); q.az += clamp(z * 30 * k - q.vz * 8, -40, 40); } } // up first, then the whole of them in over the edge
     for (const d of s.people) { if (d.state !== 'water') { d.pier = null; continue; } const c = d.f.c;
-      if (!d.pier && c.z > CATCH && c.z < BRIDGE + 6 && Math.abs(c.x) < 76) { d.pier = V(Math.round(c.x / PIERS) * PIERS, 0, CATCH + .9); s.emit('hold', c, 1); } // fetched up against a pier, and hanging on
+      if (!d.pier && c.z > CATCH - 1.5 && c.z < BRIDGE + 6 && Math.abs(c.x) < 76) { d.pier = V(Math.round(c.x / PIERS) * PIERS, 0, CATCH + .9); s.emit('hold', c, 1); } // fetched up against a pier, and hanging on
       if (d.pier) { if (d.warm > .05) { const x = d.pier.x - c.x, z = d.pier.z - c.z; for (const q of d.core) { q.ax += clamp(x * 3 - q.vx * 2, -6, 6); q.az += clamp(z * 14 - q.vz * 6, -30, 30); } const e = c.z - d.pier.z - .6; if (e > 0) for (const q of d.all) { q.z -= e; if (q.vz > 0) q.vz = 0; } } else d.pier = null; } // an arm round the pier: the water cannot take them further while they have the strength
       else if (c.z > EDGE || Math.abs(c.x) > 150) d.warm = 0; // past the bridge there is nothing to hold on to
     }

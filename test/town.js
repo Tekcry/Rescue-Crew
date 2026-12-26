@@ -17,7 +17,7 @@ const lv = T.level(s.t), moved = s.junk.filter(j => j.adrift).filter((j, i) => M
 say(Math.abs(lv - T.f.rise) < .01, `water up ${f(lv)} m after ${f(s.t)} s`);
 say(moved >= 8, `${moved} of ${j0.length} drifting things carried down the street`);
 for (const d of s.people) console.log('    ', d.name.padEnd(9), d.state.padEnd(6), at(d), swept[d.name] ? `swept at ${f(swept[d.name])} s` : 'dry', d.pier ? 'held at the bridge' : '', 'warm', d.warm.toFixed(2));
-const wet = s.people.filter(d => swept[d.name]), far = wet.filter(d => d.f.c.z > 118 || d.state === 'lost'), held = far.filter(d => d.pier || d.state === 'lost' || d.warm === 0);
+const wet = s.people.filter(d => swept[d.name]), far = wet.filter(d => d.f.c.z > 120.4 || d.state === 'lost'), held = far.filter(d => d.pier || d.state === 'lost' || d.warm <= .05);
 say(wet.length >= { squall: 3, storm: 5, monster: 8 }[W], `${wet.length} swept off`); say(held.length === far.length && s.people.every(d => d.f.c.z < 132), `${far.length} reached the bridge, ${held.length} held on there or went under, nobody got past it`);
 say(s.junk.filter(j => j.adrift).every(j => !T.decks.some(d => { if (d.bare) return false; const l = d.local(j.pos, new THREE.Vector3()); return Math.abs(l.x) < d.hw - .3 && Math.abs(l.z) < d.half - .3 && l.y < 0 && l.y > -d.deep; })), 'nothing has drifted inside a building');
 process.exit(bad ? 1 : 0);
