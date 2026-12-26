@@ -13,6 +13,7 @@ class Mate {
     const sp = Math.hypot(h.v.x, h.v.z), out = s.swimmer.mode === 'off' || s.hung; let to = null; if (this.nose && this.nose.d > 13) to = Math.atan2(-this.nose.x, -this.nose.z); else if (this.keep === undefined) this.keep = s.yaw; if (to !== null) this.keep = to; // nose towards where it is going, and held there once it arrives
     const e = wrap(this.keep - s.yaw); o.yaw = clamp(-e * 1.5 - (s.yawR || 0) * .35, -1, 1) * (out ? .45 : sp > 6 ? 1 : .8); if (Math.abs(e) < .05) o.yaw = clamp(-(s.yawR || 0) * .5, -.3, .3); o.winch = this.reel(s); o.line = this.guide(s); return o;
   }
+  ashore(s) { return !!s.base && s.loose && s.swimmer.g === s.base && !s.tow; } // a new swimmer waiting on the pad
   // The guide line goes down when the hook will not stay near a swimmer on a deck
   guide(s) { if (s.rig) return false; const v = s.swimmer.g; if (s.line || !s.lines || !s.loose || !v || !v.T || s.hung || s.lead) { this.far = 0; return false; } const gap = s.hookGap(), y = s.hook.y - s.swimmer.f.c.y; this.far = gap > 3.2 && gap < 14 && y > -2 ? (this.far || 0) + 1 : 0; if (this.far < 420) return false; this.far = 0; return true; }
   // Is it time to come up? Out of strength for another go, or nobody left to get
@@ -23,6 +24,7 @@ class Mate {
   }
   // The winch: down to whoever is next, up with whoever is on it, and otherwise the hook waits at hand height
   reel(s) {
+    if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d)))) return -1; // nobody on it: wind it in, ready for the next to go out
     if (s.rig) return this.rigReel(s);
     const sw = s.swimmer, h = s.heli, hp = s.hoistNow, g = s.target(); if (sw.mode === 'sill' || sw.mode === 'in' || sw.mode === 'out') return 0;
     if (s.loose) {
@@ -35,7 +37,7 @@ class Mate {
   }
   // Flies to whoever is next, hangs still while the swimmer works, climbs over big waves, and ferries people to the lighthouse when the cabin is full
   fly(s) {
-    if (s.rig) return this.rigFly(s);
+    if (s.downT !== null) return { x: 0, y: 0, yaw: 0, up: 0 }; if (s.rig) return this.rigFly(s);
     const h = s.heli, sw = s.swimmer, o = { x: 0, y: 0, yaw: 0, up: 0 }, g = s.target(), c = Math.cos(s.yaw), n = Math.sin(s.yaw), base = s.wx.base ? 25 : 18, loose = s.loose;
     // Fly so that a point beside the door sits over (x, z), matching the speed of whatever is down there
     const go = (x, z, vx = 0, vz = 0, off = HOIST.x, stiff = .22) => {
@@ -44,6 +46,7 @@ class Mate {
     const height = w => { o.up = Math.abs(w - h.pos.y) < 1.2 ? 0 : clamp((w - h.pos.y) * .24 - h.v.y * .1, -1, 1); };
     let want = base; const ship = s.tanker; if (ship && !ship.gone && flat(h.pos, ship.pos) < ship.half + 18) want = Math.max(want, ship.top(h.pos) + 8);
     if (s.warn) want = Math.max(want, h.pos.y + 6);
+    const home = s.base && (sw.mode === 'dead' || this.ashore(s)); if (home) { const b = s.base, p = b.world(0, 0, b.pad, V()), far = go(p.x, p.z, 0, 0, 0, .3), gap = h.pos.y - p.y; if (far < 4 || gap < 11 && far < 7) o.up = clamp((4.4 - gap) * .22 - h.v.y * .05, -.5, 1); else height(Math.max(want, p.y + (far < 45 ? 14 : 8))); return o; } if (sw.mode === 'dead') { height(want); return o; }
     // Time to drop people off?
     const aboard = s.aboard, coming = s.people.some(d => d.state === 'boarding' || d.state === 'leaving'), out = s.outside, hanging = s.carry || s.hung || (sw.mode !== 'sill' && !loose);
     if (s.base) {
@@ -67,6 +70,10 @@ class Mate {
   }
   // Waits on the sill for a decent hover and goes down. In the water it stays on the rope. On a deck it unhooks, runs, and sends people up one at a time.
   swimmer(s) {
+    if (this.ashore(s)) { // on the pad with a fresh suit on: out to the doorway when the helicopter comes down
+      const sw = s.swimmer, o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (++this.n % 24) === 0, gap = s.doorGap(sw), p = s.heli.point(V(2.6, -1, .3), V()), x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = Math.min(1, l * .7);
+      if (s.downT !== null || l > 16 || s.heli.pos.y - sw.f.c.y > 8) return o; if (gap < 2.9) { o.grab = act; if (gap < 1.6) return o; } o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return o;
+    }
     if (s.rig) return this.rigSwim(s);
     const sw = s.swimmer, h = s.heli, g = s.target(), o = { x: 0, y: 0, grab: false, clip: false, hold: !!(s.carry || s.tow) }, speed = Math.hypot(h.v.x, h.v.z), act = (++this.n % 24) === 0;
     const inside = p => { const v = sw.g; if (!v || !v.open) return p; const l = v.local(p, V()), w = Math.max(0, v.width(l.z) - 1.3); l.x = clamp(l.x, -w, w); l.z = clamp(l.z, 8 - v.half, v.half - 2); return v.world(l.x, l.y, l.z, V()); }; // never runs off the edge

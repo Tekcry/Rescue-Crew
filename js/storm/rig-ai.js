@@ -54,7 +54,7 @@ Object.assign(Mate.prototype, {
     const aboard = s.aboard, coming = s.people.some(d => d.state === 'boarding' || d.state === 'leaving'), out = s.outside, hanging = s.carry || s.hung || !s.seated(sw) && !loose, fire = s.rigFire();
     // Back to the ship: full, finished, or out of water with a fire to fight
     const full = aboard > 0 && (aboard >= s.cap || !out && !loose), plan0 = loose && sw.g && sw.g.rig ? s.rigPlan(sw) : null, walk0 = plan0 && plan0.mode === 'fetch' && plan0.way && plan0.way.clear && plan0.way.far > 38, man = !loose && !hanging && s.gunner && fire && s.tank > .02, dry = s.tank < .04 && fire && (loose || s.gunner) || walk0 && (aboard >= 4 || s.tank < .3); // tops up and drops people off while the swimmer has a walk ahead
-    if (!coming && (!hanging || s.hung && aboard >= s.cap) && (full || dry)) this.ferry = true; if (this.ferry && !aboard && !coming && (s.tank > .97 || !s.onPad && s.tank > .5)) this.ferry = false;
+    const wait = sw.mode === 'dead' || this.ashore(s); if (wait && !s.hung) this.ferry = true; else if (!coming && (!hanging || s.hung && aboard >= s.cap) && (full || dry)) this.ferry = true; if (this.ferry && !wait && !aboard && !coming && (s.tank > .97 || !s.onPad && s.tank > .5)) this.ferry = false;
     if (this.ferry) { const b = s.base, p = b.world(0, 0, b.pad, V()), d = flat(h.pos, p), gap = h.pos.y - p.y; if (d < 4 || gap < 11 && d < 7) { go(p.x, p.z, 0, .3); o.up = clamp((4.4 - gap) * .24 + (b.v.y - h.v.y) * .06, -.5, 1); } else travel(p, p.y + (d < 45 ? 13 : 18)); return o; }
     if (h.pos.y - s.base.pos.y < 11 && flat(h.pos, s.base.pos) < 30) { o.up = 1; return o; }
     if (man) { // someone is at the cannon and nobody is out: put them where they can see the flames

@@ -49,8 +49,14 @@ function rects() {
   g.forEach((v, k) => { const f = v / sum; if (f < .004) return; l.push(side ? { i: k + 1, x: W / 2, y: at * HH, w: W / 2, h: f * HH, f } : { i: k + 1, x: at * W, y: HH / 2, w: f * W, h: HH / 2, f }); at += f; }); return l;
 }
 const pane = i => rects().find(v => v.i === i) || rects()[0], shown = k => ease < .001 ? 5 : paneOf[k]; // which camera a swimmer's player is looking through
+// With the helicopter down, the pilot's picture goes to whoever is still out there, a few seconds after the crash
+let watching = null;
+function spectate() {
+  let d = null; if (mode === 'play' && !sim.over && sim.downT !== null && sim.downT < 27) { const l = sim.swimmers.filter(m => m.mode !== 'dead'); d = l.includes(watching) ? watching : l[0] || null; }
+  if (d !== watching) { if (d) Object.assign(view[0], view[paneOf[d.n]]); else Object.assign(view[0], fresh4()[0]); watching = d; cams[0].fresh = cams[5].fresh = true; cams[0].pull = cams[5].pull = 1; } return d;
+}
 function parting(dt) {
-  const h = sim.heli.pos, sw = sim.swimmers, [out, back] = near2(), was = [...paneOf]; for (const d of sw) { const n = d.mode === 'dead' ? 0 : d.f.c.distanceTo(h); if (n > out) far[d.n] = true; else if (n < back) far[d.n] = false; if (d.mode === 'gun') far[d.n] = true; }
+  const on = spectate(), h = on ? on.f.c : sim.heli.pos, sw = sim.swimmers, [out, back] = near2(), was = [...paneOf]; for (const d of sw) { const n = d.mode === 'dead' ? 0 : d.f.c.distanceTo(h); if (n > out) far[d.n] = true; else if (n < back) far[d.n] = false; if (d.mode === 'gun') far[d.n] = true; }
   wide = sw.some(d => far[d.n]); const gap = (a, b) => sw[a].mode === 'gun' || sw[b].mode === 'gun' ? 99 : sw[a].f.c.distanceTo(sw[b].f.c); // the cannon has a view of its own
   if (wide) { // who leads a pane, and who is close enough to share it
     const old = heads; heads = []; for (const k of old) if (far[k] && !heads.some(j => gap(j, k) < 6)) heads.push(k);
@@ -78,7 +84,7 @@ function cameras(dt, t) {
     // Only if the pilot asks for it (Pause > Camera: follows) does it stay behind the tail. Looking away with the stick is free, and it eases back a moment after you let go.
     if (i || mode !== 'play' || opt.view === 'free' || sim.fire) { v.B = undefined; return; } const to = sim.camYaw - sim.yaw; if (v.B === undefined) v.B = v.A - to; const turned = Math.abs(o.a) > .05 || Math.abs(o.t) > .05 || v.A !== v.was; v.B += v.A - (v.was ?? v.A); v.idle = turned ? 0 : (v.idle || 0) + dt; if (v.idle > .7) { const e = Math.exp(-2.4 * dt); v.B = Math.atan2(Math.sin(v.B), Math.cos(v.B)) * e; v.T *= e; } v.A += Math.atan2(Math.sin(to + v.B - v.A), Math.cos(to + v.B - v.A)); v.was = v.A; });
   for (const v of view) { const e = 1 - Math.exp(-(v.B === undefined ? 6 : 4.2) * dt), l = 2.6 * dt; v.a += clamp((v.A - v.a) * e, -l, l); v.t += clamp((v.T - v.t) * e, -l, l); }
-  if (ease < .001) for (const k of [1, 2, 3]) if (!cams[k].gun) Object.assign(view[k], view[0]);
+  const see0 = watching; if (ease < .001) for (const k of [1, 2, 3]) if (!cams[k].gun) Object.assign(view[k], view[0]);
   const h = tmp3.copy(sim.heli.pos), y = sim.camYaw, sw = sim.swimmers, first = heads.length ? sw[heads[0]] : sw.reduce((a, b) => b.f.c.distanceTo(sim.heli.pos) > a.f.c.distanceTo(sim.heli.pos) ? b : a), s = first.f.c; const cy = Math.cos(y), sy = Math.sin(y), sees = (x, z) => sim.sea.at(x, z, sim.t, {}).h;
   // The camera rig trails its subject smoothly, then the free look swings the whole rig round that subject
   const go = (cam, px, py, pz, lx, ly, lz, k, w, X, Y, Z) => {
@@ -90,12 +96,13 @@ function cameras(dt, t) {
   };
   if (mode === 'title' && sim.rig) { const a = 2.4 + Math.sin(t * .07) * .2, w = innerWidth > innerHeight, r = w ? 132 : 185, o = !w ? 0 : innerWidth > 1000 ? 36 : 50; go(cams[4], Math.cos(a) * r, 34, Math.sin(a) * r - 8, Math.cos(a + 1.57) * o, w ? 36 : 20, Math.sin(a + 1.57) * o - 8, 2); return; } if (mode === 'title') { const a = 2.45 + Math.sin(t * .1) * .3, w = innerWidth > 860, r = (w ? 25 : 30) * (sim.tanker ? 2.3 : 1.5), wx = Math.cos(a + 1.57), wz = Math.sin(a + 1.57), o = w ? 6.5 : 0; go(cams[4], Math.cos(a) * r + h.x * .5, sim.tanker ? 24 : 15, Math.sin(a) * r + h.z * .5, h.x * .6 + wx * o * 1.6, w ? sim.tanker ? 19 : 11 : 6, h.z * .6 + wz * o * 1.6, 2); return; }
   // shared camera: keeps everyone in frame and backs off as the cable runs out
-  const gap = Math.min(40, Math.hypot(s.x - h.x, s.y - h.y, s.z - h.z)), vs = sim.heli.v, ss = Math.min(1, vs.length() / 20), mx = (h.x * 1.2 + s.x * .8) / 2, my = (h.y + s.y) / 2, mz = (h.z * 1.2 + s.z * .8) / 2, bk = (side ? 18 : 25) + gap * .75 + ss * 4, sd = 7; if (!sim.rig) go(cams[5], mx + sy * bk + cy * sd, my + 3.2 + gap * .12, mz + cy * bk - sy * sd, mx - sy * 5, my + .9, mz - cy * 5, 5, view[0], mx, my, mz);
+  const gap = Math.min(40, Math.hypot(s.x - h.x, s.y - h.y, s.z - h.z)), vs = sim.heli.v, ss = Math.min(1, vs.length() / 20), mx = (h.x * 1.2 + s.x * .8) / 2, my = (h.y + s.y) / 2, mz = (h.z * 1.2 + s.z * .8) / 2, bk = (side ? 18 : 25) + gap * .75 + ss * 4, sd = 7; if (!sim.rig && !see0) go(cams[5], mx + sy * bk + cy * sd, my + 3.2 + gap * .12, mz + cy * bk - sy * sd, mx - sy * 5, my + .9, mz - cy * 5, 5, view[0], mx, my, mz);
   // chase camera. Over a deck it lifts and looks down, so the pilot can see the rope and who is at the end of it
   over += ((sim.decks.length ? 1 : .6) * +(sw.some(d => !sim.seated(d) && d.f.c.distanceTo(sim.heli.pos) < 60)) - over) * (1 - Math.exp(-1.2 * dt));
-  if (sim.rig) { const sp = Math.min(1, sim.heli.v.length() / 20), rb = 21 + sp * 3, o = (side ? 6.5 : 4.5) * Math.min(1, cams[0].c.aspect / 1.4); for (const c of [cams[0], cams[5]]) go(c, h.x + sy * rb + cy * o, h.y + 8.6 + over * 2.5, h.z + cy * rb - sy * o, h.x - sy * 14 + cy * o, h.y - 1.5 - over * 3.5, h.z - cy * 14 - sy * o, 5, view[0], h.x, h.y, h.z); }
-  const v = sim.heli.v, sp = Math.min(1, v.length() / 20), rb = 22 + sp * 4 - over * 3, hi0 = 6.8; if (!sim.rig) go(cams[0], h.x + sy * rb, h.y + hi0 + over * 8, h.z + cy * rb, h.x - sy * 12 * (1 - over * .5), h.y + 3.6 - over * 11, h.z - cy * 12 * (1 - over * .5), 5, view[0], h.x, h.y, h.z);
+  if (sim.rig && !see0) { const sp = Math.min(1, sim.heli.v.length() / 20), rb = 21 + sp * 3, o = (side ? 6.5 : 4.5) * Math.min(1, cams[0].c.aspect / 1.4); for (const c of [cams[0], cams[5]]) go(c, h.x + sy * rb + cy * o, h.y + 8.6 + over * 2.5, h.z + cy * rb - sy * o, h.x - sy * 14 + cy * o, h.y - 1.5 - over * 3.5, h.z - cy * 14 - sy * o, 5, view[0], h.x, h.y, h.z); }
+  const v = sim.heli.v, sp = Math.min(1, v.length() / 20), rb = 22 + sp * 4 - over * 3, hi0 = 6.8; if (!sim.rig && !see0) go(cams[0], h.x + sy * rb, h.y + hi0 + over * 8, h.z + cy * rb, h.x - sy * 12 * (1 - over * .5), h.y + 3.6 - over * 11, h.z - cy * 12 * (1 - over * .5), 5, view[0], h.x, h.y, h.z);
   // swimmers: looks steeply down while they are high, drops to wave level in the water, and backs off when two of them share the pane
+  if (see0) { const c = see0.f.c, foot = see0.mode === 'free' && !see0.own.dive || !!see0.g, room = indoors(see0), hi = foot ? 0 : clamp((c.y - sees(c.x, c.z)) / 14, 0, 1), b = room ? 4.4 : foot ? 6.2 : 9.2 - hi * 1.2, u = room ? 6.2 : foot ? 2.3 : 4 + hi * 3.6, o = foot ? (room ? .7 : 1.05) : 1.6, sho = foot ? o : 0; for (const cam of [cams[0], cams[5]]) { cam.foot = foot; go(cam, c.x + sy * b + cy * o, c.y + u, c.z + cy * b - sy * o, c.x - sy * (foot ? 3 : 1.2) + cy * sho, c.y + (foot ? .9 : .4) - hi * .9, c.z - cy * (foot ? 3 : 1.2) - sy * sho, 7, view[0], c.x, c.y, c.z); } } else cams[0].foot = cams[5].foot = undefined;
   for (const d of sw) {
     const cam = cams[d.n + 1]; if (d.mode === 'gun') { gunView(cam, view[d.n + 1]); continue; } if (cam.gun) { cam.gun = false; cam.fresh = true; }
     if (share[d.n] <= 0 && !heads.includes(d.n) && ease > 0 && paneOf[d.n] !== d.n + 1) continue; const mates = sw.filter(m => m === d || (paneOf[m.n] === d.n + 1)), c = mates.reduce((a, m) => a.add(m.f.c), V()).divideScalar(mates.length); cam.wide += (Math.max(...mates.map(m => m.f.c.distanceTo(c))) - cam.wide) * (1 - Math.exp(-2 * dt)); const w = cam.wide * 1.5 + (1 - Math.min(1, pane(d.n + 1).f * 1.4)) * 1.2;
@@ -178,7 +185,7 @@ function draw(dt, t) {
   // spray off the water under the rotor and off wave crests
   if (sim.rotor > .5 && ab < 22) { const n = (22 - ab) * dt * 9; for (let i = 0; i < 3; i++) if (Math.random() < n) { const a = Math.random() * 6.28, r = 6 + Math.random() * 7, x = h.pos.x + Math.cos(a) * r, z = h.pos.z + Math.sin(a) * r; puffs.add(x, sim.sea.at(x, z, sim.t, {}).h + .1, z, Math.cos(a) * 7, 1.6, Math.sin(a) * 7, .3, .8, 0xf0fffa, { grav: 2, grow: 2.2, op: .5 }); } }
   for (const e of sim.events) { if (e.type === 'splash') puffs.splash(e.x, e.y, e.z, e.s); else event(e); } sim.events.length = 0; puffs.step(dt, sim.wind);
-  if (sim.over === 'crash' && sim.overT < 3 && Math.random() < .5) puffs.add(h.pos.x, h.pos.y + 1, h.pos.z, Math.random() - .5, 3, Math.random() - .5, .7, 2.2, Math.random() < .5 ? 0x39414e : 0x66707c, { grav: -1, grow: 3, op: .7 });
+  if (sim.downT !== null && Math.random() < .35) puffs.add(h.pos.x, h.pos.y + 1, h.pos.z, Math.random() - .5, 3, Math.random() - .5, .7, 2.2, Math.random() < .5 ? 0x39414e : 0x66707c, { grav: -1, grow: 3, op: .7 });
   if (sim.hull < .75 && !sim.over && Math.random() < dt * (1 - sim.hull) * 24) puffs.add(h.pos.x, h.pos.y + 2.2, h.pos.z, Math.random() - .5, 2, 1 + Math.random(), .8, 2.2, 0x4a525e, { grav: -1, grow: 3, op: .55 }); // damage shows as smoke, not a number
   shake *= Math.exp(-dt * 4); if (sim.load > 2.6 && mode === 'play' && !paused) { shake = Math.max(shake, .25); if (t > (draw.r || 0)) { draw.r = t + .3; rumble('winch', .6, .5, 160); } }
   if (mode === 'play') for (const d of sim.swimmers) { const g = d.own.grip; if (g < .3 && g > 0 && d.mode === 'off' && t > (d.buzz || 0)) { d.buzz = t + .25 + g * 2; buzz(d, 0, .5, 90); sound.burst(260, .1, .1); } } // arms giving out
@@ -295,7 +302,7 @@ function event(e) {
   else if (e.type === 'weak') { buzz(e, .2, .8, 250); } else if (e.type === 'hold') { sound.burst(1500, .1, .05, 'bandpass'); buzz(e, 0, .3, 60); } else if (e.type === 'lurch') { const far = Math.hypot(e.x - sim.nearest(e).f.c.x, e.z - sim.nearest(e).f.c.z), on = !!sim.nearest(e).g && (sim.nearest(e).g.T || sim.nearest(e).g.rig && far < 45), g = e.s * (on ? 1 : clamp(1 - far / 110, .15, .5)); sound.clang(.34 * g, .42); sound.burst(150, .5 * g, 1.3); if (on) { shake = Math.max(shake, .9 * e.s); buzz(e, .7 * e.s, .4, 450); } } else if (e.type === 'climb') sound.burst(900, .12, .12); else if (e.type === 'clip') { sound.burst(2600, .22, .07, 'bandpass'); buzz(e, 0, .4, 70); } else if (e.type === 'safe') { toast(`${n} is safe`, 'good'); sound.notes([660, 880]); } else if (e.type === 'slam') { shake = 1.4; toast('Wave strike!', 'bad'); sound.burst(420, .9, 1.1); rumble('pilot', 1, 1, 600); rumble('winch', .7, .7, 400); for (let i = 0; i < 5; i++) puffs.splash(e.x + (Math.random() - .5) * 4, e.y - 1.5, e.z + (Math.random() - .5) * 6, 5); } else if (e.type === 'ring') sound.burst(700, .12, .2); else if (e.type === 'caught') { toast(`${n} has the ring`, 'good'); sound.notes([520, 620]); } else if (e.type === 'bang' || e.type === 'snap') { const far = Math.min(e.distanceTo ? e.distanceTo(sim.nearest(e).f.c) : tmp.set(e.x, e.y, e.z).distanceTo(sim.nearest(e).f.c), 90), g = clamp(1 - far / 75, .06, 1); if (e.type === 'snap') { sound.burst(3200, .3 * g, .09, 'bandpass'); sound.clang(.16 * g, 2.2); } else { sound.clang(.42 * g * Math.min(1, .5 + (e.s || 1) * .2), .8); for (let i = 0; i < 4; i++) puffs.add(e.x + (Math.random() - .5) * 3, e.y - 1.2, e.z + (Math.random() - .5) * 3, (Math.random() - .5) * 3, 1.5, (Math.random() - .5) * 3, .5, .7, 0xb9b0a2, { op: .5, grow: 2.5, drag: 2, grav: 1 }); if (far < 16) { shake = Math.max(shake, .5 * g); buzz(e, .5 * g, .3, 160); } } } else if (e.type === 'knock') { sound.burst(320, .3, .22); if (tmp.set(e.x, e.y, e.z).distanceTo(sim.nearest(e).f.c) < 1.5) { shake = Math.max(shake, .7); buzz(e, .8, .5, 260); } }
   else if (e.type === 'board' || e.type === 'slap') { const c = sim.nearest(e).f.c, far = Math.hypot(e.x - c.x, e.y - c.y, e.z - c.z), k = clamp(1 - far / 75, 0, 1) * clamp(e.s / 2.6, .2, 1), up = e.type === 'slap' ? 1.35 : 1; if (k) { sound.burst(380, .5 * k, 1.5); sound.burst(110, .55 * k, 1); if (far < 22) { shake = Math.max(shake, .7 * k); buzz(c.x === undefined ? e : sim.nearest(e), .7 * k, .4, 320); } }
     if (far < 150) for (let j = 0; j < 9 + e.s * 5; j++) puffs.add(e.x + (Math.random() - .5) * 13, e.y + Math.random(), e.z + (Math.random() - .5) * 13, sim.wind.x * .3, (3 + Math.random() * 3.4 * Math.sqrt(e.s)) * up, sim.wind.z * .3, .5 + e.s * .1, 1.3 + Math.random() * .7, 0xf0fffa, { grav: 9, grow: 2.8, op: night ? .4 : .62, drag: .35 }); }
-  else if (e.type === 'fade') { sound.notes([300, 240], 'sawtooth'); buzz(e, 1, 1, 700); } else if (e.type === 'drown') { sound.notes([240, 180, 120]); shake = Math.max(shake, .5); }
+  else if (e.type === 'back') sound.notes([440, 560]); else if (e.type === 'fade') { sound.notes([300, 240], 'sawtooth'); buzz(e, 1, 1, 700); } else if (e.type === 'drown') { sound.notes([240, 180, 120]); shake = Math.max(shake, .5); }
   else if (e.type === 'lost') { toast(`${n} was lost`, 'bad'); sound.notes([260, 200, 150]); } else if (e.type === 'hit') { shake = Math.max(shake, .6); sound.burst(500, .25, .25); rumble('pilot', .7, .4, 150); } else if (e.type === 'crash') { shake = 1.6; sound.burst(700, 1, 1.4); puffs.splash(e.x, e.y - 1, e.z, 6); }
 }
 // The rig coming apart
@@ -309,7 +316,7 @@ function rigEvent(e) {
   if (e.type === 'scorch') { sound.burst(2600, .16 * clamp(e.s * 1.5, .4, 1), .35, 'bandpass'); buzz(e, .5, .8, 200); return true; }
   if (e.type === 'dry') { sound.burst(1500, .14, .08, 'bandpass'); return true; } return e.type === 'follow';
 }
-const tally = () => `${sim.over === 'crash' ? sim.people.filter(d => d.state === 'safe' || d.state === 'leaving').length : sim.saved}/${sim.people.length}`; // the count at the top and at the end
+const tally = () => `${sim.saved}/${sim.people.length}`; // the count at the top and at the end
 function roster() { const t = tally(), e = $('roster'); if (e.textContent !== t) e.textContent = t; }
 // Who is doing what, in each player's colour
 function badges() {
@@ -319,11 +326,11 @@ function badges() {
 }
 const set = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
 function hud() {
-  roster();
+  roster(); waits();
   if (sim.fire) { stage.asks(); return stage.hud(); } seaAsks();
   const y = sim.camYaw - view[0].a, c = Math.cos(y), s = Math.sin(y), rel = v => [v.x * c - v.z * s, v.x * s + v.z * c], [dx, dy] = rel(sim.heli.v), [wx, wy] = rel(sim.wind), k = v => clamp(v * 6, -30, 30);
   $('ball').setAttribute('transform', `translate(${k(dx)} ${k(dy)})`); $('windA').setAttribute('transform', `rotate(${Math.atan2(wx, -wy) * 57.3})`); $('fuel').setAttribute('stroke-dasharray', `${(sim.fuel / sim.fuelMax).toFixed(3)} 1`);
-  if (sim.rig) { $('water').setAttribute('stroke-dasharray', `${sim.tank.toFixed(3)} 1`); const gm = sim.gunner, n = ease < .001 ? 5 : gm ? gm.n + 1 : 0, v = n === 5 ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : pane(n), on = aiming && sim.jetAt && !sim.over; if (on) { tmp.copy(sim.jetAt).project(cams[n].c); aimer.style.transform = `translate(${v.x + v.w * (tmp.x * .5 + .5)}px,${v.y + v.h * (.5 - tmp.y * .5)}px) translate(-50%,-50%)`; } aimer.className = on && tmp.z < 1 ? 'on' + (sim.jetOn ? ' wet' : sim.tank ? '' : ' dry') : ''; }
+  if (sim.rig) { $('water').setAttribute('stroke-dasharray', `${sim.tank.toFixed(3)} 1`); const gm = sim.gunner, n = ease < .001 ? 5 : gm ? gm.n + 1 : 0, v = n === 5 ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : pane(n), on = aiming && sim.jetAt && !sim.over && sim.downT === null; if (on) { tmp.copy(sim.jetAt).project(cams[n].c); aimer.style.transform = `translate(${v.x + v.w * (tmp.x * .5 + .5)}px,${v.y + v.h * (.5 - tmp.y * .5)}px) translate(-50%,-50%)`; } aimer.className = on && tmp.z < 1 ? 'on' + (sim.jetOn ? ' wet' : sim.tank ? '' : ' dry') : ''; }
   marks();
 }
 // Buttons on whatever a swimmer can use
@@ -332,6 +339,11 @@ function seaAsks() {
 }
 // The grip bar follows the swimmer.
 const gripTags = [...document.querySelectorAll('.gripTag')];
+// Seconds until a lost player is back, one number each
+function waits() {
+  const l = []; if (mode === 'play' && !sim.over) { if (sim.fire) Crew.bodies().forEach((id, i) => { const d = sim.crew[i]; if (id && d && d.own.mode === 'dead') l.push(['firefighter', id, d.own.back]); }); else { const p = Crew.holder('pilot'); if (p && sim.downT !== null) l.push(['pilot', p, sim.downT]); Crew.bodies().forEach((id, k) => { const d = sim.swimmers[k]; if (id && d && d.mode === 'dead') l.push(['swimmer', id, d.own.back]); }); } }
+  const box = $('waits'), key = l.map(v => v[1]).join(); if (box.dataset.k !== key) { box.dataset.k = key; box.replaceChildren(...l.map(([r, id]) => { const e = document.createElement('span'), b = Crew.badge(r, id), n = document.createElement('b'); if (b) e.append(b); e.append(n); return e; })); } l.forEach((v, i) => { const n = box.children[i].lastChild, t = '' + Math.ceil(v[2]); if (n.textContent !== t) n.textContent = t; });
+}
 function marks() { stage?.tags.forEach(e => e.style.display = 'none'); stage?.cuts.forEach(e => e.style.display = 'none');
   const put = (e, k, p, up2, show, m) => { const n = shown(k), c = cams[n].c, v = n === 5 ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : pane(n); tmp.set(p.x, p.y + up2, p.z).project(c); if (!show || tmp.z > 1 || Math.abs(tmp.x) > 1 || Math.abs(tmp.y) > .96) { e.style.display = 'none'; return; } e.style.display = ''; e.style.transform = `translate(${v.x + v.w * (tmp.x * .5 + .5) + m}px,${v.y + v.h * (.5 - tmp.y * .5)}px) translate(-50%,-100%)`; };
   gripTags.forEach((e, k) => { const d = sim.swimmers[k]; if (!d) { e.style.display = 'none'; return; } const g = d.own.grip, u = e.firstElementChild; u.style.width = g * 100 + '%'; u.className = g < .3 ? 'hot' : ''; if (d.own.fade !== null) { u.style.width = d.own.fade / 15 * 100 + '%'; u.className = 'hot fade'; } put(e, k, d.f.c, -.1, !sim.over && d.mode !== 'dead' && (d.mode === 'off' || d.mode === 'held' || g < 1), 46); });
@@ -346,9 +358,9 @@ function crew() { $('mute').hidden = !!sound.x && sound.x.state === 'running'; C
 function back() { Crew.show(false); if (mode === 'play') pause(true); else if (mode === 'title') $('go').focus(); }
 Crew.onBack = back; Crew.onGo = () => { badges(); if (Crew.playing && mode === 'play') { pause(false); canvas.focus(); } else start(); };
 function finish() {
-  const n = sim.people.length, s = sim.saved, why = sim.over; screen('end'); sound.score?.finish(s && why !== 'crash');
-  $('endT').textContent = tally();
-  const order = Object.keys(WEATHER), nx = order[order.indexOf(opt.weather) + 1], won = s === n && why !== 'crash'; $('next').hidden = !(won && nx); if (nx) { $('next').textContent = 'Next: ' + (onFire() ? Fire.LEVELS : WEATHER)[nx].name; $('next').onclick = () => { pick(nx); title(); crew(); }; }
+  const n = sim.people.length, s = sim.saved, why = sim.over; screen('end'); sound.score?.finish(s && why !== 'crew');
+  $('endT').textContent = tally() + ' rescued';
+  const order = Object.keys(WEATHER), nx = order[order.indexOf(opt.weather) + 1], won = s === n; $('next').hidden = !(won && nx); if (nx) { $('next').textContent = 'Next: ' + (onFire() ? Fire.LEVELS : WEATHER)[nx].name; $('next').onclick = () => { pick(nx); title(); crew(); }; }
   if (won) { const b = store.get('best', {}); const bk = opt.mission + ' ' + opt.weather; const mark = sim.fire ? -sim.t : sim.fuel; if (!(b[bk] >= mark)) { b[bk] = mark; store.set('best', b); } sound.notes([520, 660, 780, 1040]); } const first = $('next').hidden ? $('again') : $('next'); if (Input.last === 'pad') Menu.focus(first); else first.focus();
 }
 function music() { $('mus').textContent = 'Music: ' + opt.music; sound.start(); sound.score?.volume(opt.music); }

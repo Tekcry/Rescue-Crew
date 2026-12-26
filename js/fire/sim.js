@@ -198,7 +198,7 @@ class FireSim {
   // Air in the bottle, heat through the coat, and what happens when either runs out
   breathe(d) {
     const o = d.own, T = this.tower, dt = DT, p = a1.set(d.p.hd.x, d.p.hd.y, d.p.hd.z), inside = this.inHouse(d), smoke = inside ? T.smokeAt(p) : 0; let hot = inside ? T.heatAt(p) : 0; if (!inside && d.g === this.lift) for (const q of T.ports) if (q.kind === 'window' && q.open && Math.hypot(q.x - p.x, q.z - p.z) < 2.2 && Math.abs(q.k * F + 1.8 - p.y) < 1.6) hot = Math.max(hot, (q.za || q.zb).T * .45); if (o.fogT) hot *= .45; o.smoke = smoke; o.hot = hot;
-    if (o.mode === 'dead') return; if (o.mode === 'down') { const safe = !inside && d.g; if (safe && !d.by) { o.rest = (o.rest || 0) + dt; if (o.rest > 3) { o.mode = 'on'; o.air = Math.max(o.air, .5); o.heat = .2; o.rest = 0; d.rise = 0; d.step = null; this.emit('up', d.f.c); } } else if (!safe) { o.rest = 0; o.down -= dt; if (o.down <= 0) { o.mode = 'dead'; this.emit('gone', d.f.c); } } return; }
+    if (o.mode === 'dead') { if ((o.back = Math.max(0, o.back - dt)) <= 0) this.revive(d); return; } if (o.mode === 'down') { const safe = !inside && d.g; if (safe && !d.by) { o.rest = (o.rest || 0) + dt; if (o.rest > 3) { o.mode = 'on'; o.air = Math.max(o.air, .5); o.heat = .2; o.rest = 0; d.rise = 0; d.step = null; this.emit('up', d.f.c); } } else if (!safe) { o.rest = 0; o.down -= dt; if (o.down <= 0) { o.mode = 'dead'; o.back = 30; this.emit('gone', d.f.c); } } return; }
     if (inside && smoke > .06) { const work = .75 + Math.min(1, (d.pace || 0) / 4) * .55 + (o.load ? .35 : 0) + (o.heat > .5 ? .25 : 0); o.air = Math.max(0, o.air - dt * work / 230); } o.bell -= dt; if (o.air < .33 && o.air > 0 && inside && o.bell <= 0) { o.bell = 1.1; this.emit('bell', d.f.c, 1 - o.air); }
     if (o.air <= 0 && smoke > .15) o.choke = (o.choke || 0) + dt * (.4 + smoke); else o.choke = Math.max(0, (o.choke || 0) - dt);
     o.heat = clamp(o.heat + dt * (hot > 170 ? (hot - 170) / 830 * .24 : -.07), 0, 1); if (o.heat >= 1 || o.choke > 9) this.collapse(d);
@@ -247,7 +247,10 @@ class FireSim {
     }
     for (const d of live) { const c = d.f.c; if (Math.abs(c.x) > 27) for (const q of d.core) q.vx -= Math.sign(c.x) * .4; if (c.z > 21 || c.z < -12) for (const q of d.core) q.vz -= Math.sign(c.z) * .4; }
   }
-  rules() { for (const d of this.people) d.warm = d.life; this.swimmer.mode = this.crew.some(d => this.inHouse(d)) ? 'off' : 'sill'; const up = this.crew.filter(d => d.own.mode !== 'dead'), l = this.left; if (!l.length) this.end(this.saved ? 'done' : 'lost'); else if (!up.length || up.every(d => d.own.mode === 'down' || d.role === 'truck' && !d.human)) this.end('crew'); else if (this.crew.some(d => d.own.mode === 'dead' && d.human) && !this.crew.some(d => d.own.mode !== 'dead' && d.human)) this.end('crew'); }
+  rules() { for (const d of this.people) d.warm = d.life; this.swimmer.mode = this.crew.some(d => this.inHouse(d)) ? 'off' : 'sill'; const up = this.crew.filter(d => d.own.mode !== 'dead'), l = this.left; if (!l.length) this.end(this.saved ? 'done' : 'lost'); else if (!up.length) this.end('crew'); } // one of them down is replaced from the truck half a minute later; all of them at once is the end
+  revive(d) {
+    const o = d.own, i = this.crew.indexOf(d); if (d.by) { const c = d.by; c.own.load = null; c.own.links = []; c.own.lower = false; d.by = null; } this.letGo(d); this.putDown(d); Object.assign(o, { mode: 'on', air: 1, heat: 0, tool: 'axe', down: 0, rest: 0, choke: 0, swing: 0, busy: 0, low: 0, fogT: 0, bell: 0, was: 0 }); Object.assign(d, { down: 0, rise: 1, step: null, tall: d.std, g: null, fast: 0 }); for (const q of [d.p.hL, d.p.hR]) q.w = 1 / q.m; d.place(V(-1.5 + i * 1.3, d.tall, 10.6), V(0, 0, -1)); d.frame(); this.emit('up', d.f.c);
+  }
   end(why) { this.over = why; this.overT = 0; }
   // ---------- Pictures between steps ----------
   remember() { const l = this.pts || (this.pts = this.dolls.flatMap(d => d.all)), L = this.lift; for (const q of l) { q.ox = q.x; q.oy = q.y; q.oz = q.z; } (L.op || (L.op = V())).copy(L.pos); (L.oq || (L.oq = Q())).copy(L.q); L.oy = L.yaw; L.oP = L.pitch; L.ol = L.len; this.ot = this.t; }

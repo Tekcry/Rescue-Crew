@@ -152,6 +152,10 @@ Thunder arrives after the flash by the distance to the strike.
 
 Ships ride the same waves as everything else. The tanker floods on a clock, so the bow goes under first and the stern lifts. Feet are planted and pushed off one at a time by a jointed body with momentum, so runners lean into turns, take time to stop, stumble, fall and get back up, and slide when it gets too steep. Each container is its own sliding weight with friction. There are two kinds of boat, the 25 m trawler and the 190 m tanker, drawn to scale with the people and the helicopter.
 
+## Losing someone
+
+Nobody is out for good. Thirty seconds after a crash a new helicopter is over the pad with its pilot, and anyone who was aboard with it. A lost swimmer comes back at the lighthouse or supply ship, or in the helicopter where there is neither, and a lost firefighter comes back beside the truck. Until then their picture follows whoever is still out there. Survivors aboard a helicopter that goes down are back in the sea. If the whole crew is lost at the same time, the rescue is over.
+
 ## Sound
 
 The score is an original orchestral action piece in D minor, played by recorded strings, brass and drums. It is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. It is mixed to sit under conversation and never reacts to waves or grip. **Pause > Music** sets it to low, medium or off.
