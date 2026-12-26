@@ -1,16 +1,18 @@
 #!/bin/sh
 # Every rescue in every storm, a few at a time. Prints one line per run and fails if any run fails.
 cd "$(dirname "$0")/.."; T=$(mktemp -d); N=${1:-$(getconf _NPROCESSORS_ONLN)}
-for m in rig trawler tanker; do for w in squall storm monster; do for p in null pilot swimmer; do echo "$w $p $m"; done; done; done |
+for m in rig trawler tanker flood; do for w in squall storm monster; do for p in null pilot swimmer; do echo "$w $p $m"; done; done; done |
   xargs -P "$N" -I{} sh -c 'set -- {}; node test/crew.js $1 $2 $3 > '"$T"'/$3-$1-$2.log 2>&1' ; E=$?
 seq 1 3 | sed 's/.*/squall &\nstorm &\nmonster &/' | xargs -P "$N" -I{} sh -c 'set -- {}; node test/fire.js $1 $2 > '"$T"'/fire-$1-$2.log 2>&1' || E=1
-for m in rig trawler tanker; do node test/respawn.js $m || E=1; done > "$T/respawn.log" 2>&1
+for m in rig trawler tanker flood; do node test/respawn.js $m || E=1; done > "$T/respawn.log" 2>&1
 node test/respawn-fire.js > "$T/respawn-fire.log" 2>&1 || E=1
 node test/step.js > "$T/step.log" 2>&1 || E=1
 node test/orders-fire.js > "$T/orders-fire.log" 2>&1 || E=1
-for m in trawler tanker rig; do node test/orders-sea.js $m || E=1; done > "$T/orders-sea.log" 2>&1
+for m in trawler tanker rig flood; do node test/orders-sea.js $m || E=1; done > "$T/orders-sea.log" 2>&1
 node test/strop.js > "$T/strop.log" 2>&1 || E=1
+for w in squall storm monster; do node test/town.js $w || E=1; done > "$T/town.log" 2>&1
+node test/roofs.js > "$T/roofs.log" 2>&1 || E=1
 node test/reel.js > "$T/reel.log" 2>&1 || E=1
 node test/doors.js > "$T/doors.log" 2>&1 || E=1
-for m in rig trawler tanker fire; do node test/same.js $m storm 90 || E=1; done > "$T/same.log" 2>&1
+for m in rig trawler tanker flood fire; do node test/same.js $m storm 90 || E=1; done > "$T/same.log" 2>&1
 cat "$T"/*.log; rm -r "$T"; exit $E

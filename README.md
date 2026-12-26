@@ -30,6 +30,7 @@ The game never tells players what to do. Working it out is part of it. Button li
 | Trawler | A capsized boat in a squall: lift everyone straight into the helicopter. In a storm there are two wrecks, and in a monster storm three, spread out and sinking one after another, each with a life raft |
 | Tanker | Up to 14 people on a 190 m ship going down by the bow, with about 60 containers working loose and one person up in the control room. She lies side-on to the seas and lasts about three and a half minutes, then it is a water rescue |
 | Oil rig | 20 workers scattered over a burning rig that is coming down. See **Oil rig** below |
+| Flood | 8 to 12 people in a town the river has taken: on roofs, a stuck bus, a van, up a tree. The water keeps rising and runs fast down the streets. See **Flood** below |
 | Fire | A burning five-storey building with up to 8 people inside. See **Fire** below |
 
 **Seas on deck.** Where a real crest stands up against the tanker's weather side it runs over the edge and across the deck. Ankle deep only pushes. Knee deep and up takes your feet away, makes you drop whoever you hold, and carries you towards the far rail, or through it once the rail has gone. Holding a rail with both hands, or standing behind a container or the deckhouse, saves you, and hanging on costs grip. Big seas break containers loose and climb over the top of the deckhouse. The deeper she sits, the more come aboard. In a Squall they are only splashes.
@@ -43,6 +44,17 @@ The game never tells players what to do. Working it out is part of it. Button li
 **The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter seats six (five in Trawler), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
 
 A rescue ends when everyone is safe or lost and every swimmer is back in their seat.
+
+## Flood
+
+The river is over its banks and the town is under two metres of brown water that is still coming up.
+
+- **Where people are.** On roofs, on a bus stuck in the main street, on a van, in a tree, on a traffic signal. The lowest go under first.
+- **The current.** It runs fastest down the middle of the streets and slowly through the yards. Anyone swept off is carried down to the railway bridge at the bottom of the town, where they hold on to a pier for as long as they have the strength.
+- **What the water brings.** Cars, tree trunks, crates and barrels come down the streets and knock into anyone in their way.
+- **Roofs.** A swimmer can pull themselves out of the water on to a roof that is low enough, walk on any roof, and dive off the edge. The helicopter can set down on a flat one.
+- **In the way.** Power lines down the main street, trees, the church spire and the water tower.
+- **Drop-off.** The helicopter seats six. The relief centre is on the hill to the east, with a lit pad.
 
 ## Oil rig
 
@@ -269,8 +281,10 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/ships.js` | Rescues, ships, rafts, running on deck, hooking people on, drop-offs |
 | `js/storm/ai.js` | AI pilot and AI swimmer |
 | `js/storm/rig.js` | The oil rig: its plan, fire, routes, collapse, water cannon, supply ship |
+| `js/storm/town.js` | The flooded town: its buildings, rising water, current, drifting wreckage |
 | `js/storm/rig-ai.js` | How the AI crew works the oil rig |
 | `js/storm/rigart.js` | Oil rig models, flames, smoke and water |
+| `js/storm/townart.js` | Flooded town models and the relief hill |
 | `js/storm/art.js` | People, helicopter, sea, sky and particles |
 | `js/scenery.js` | Cars, bystanders, trees and street furniture, shared by the town maps |
 | `js/storm/fleet.js` | Tanker, containers, lighthouse and raft models |

@@ -10,8 +10,11 @@ const BEAM = `uniform vec4 bp[5];uniform vec4 bd[5];float beam(vec3 q,int a){flo
 function shone(p, from = 0) { let s = 0; for (let i = from; i < 5; i++) { const a = beams.bp.value[i], d = beams.bd.value[i]; if (a.w <= 0) continue; const x = p.x - a.x, y = p.y - a.y, z = p.z - a.z, l = Math.hypot(x, y, z) || .01, c = (x * d.x + y * d.y + z * d.z) / l; if (c > d.w) s += Math.exp(-l / a.w) * Math.min(1, (c - d.w) / .02); } return s; }
 const FOG = 0.0062, live = [], dark = { value: 0 }; // every colour that changes with the time of day
 const tint = k => { const c = raw(PAL[k]); live.push([k, c]); return c; };
+const MUD = { deep: 0x4a3c28, mid: 0x7d6645, crest: 0xa89068, foam: 0xe6dcc6 }, MUDN = { deep: 0x070604, mid: 0x15110b, crest: 0x2a2318, foam: 0x4a453a }, lit0 = { value: V(.02, .12, .18) }, lit1 = { value: V(.16, .44, .47) }; let mud = false;
+// Flood water is brown, by day, by night and under the searchlight
+function muddy(on) { mud = !!on; mud ? (lit0.value.set(.12, .09, .05), lit1.value.set(.46, .38, .25)) : (lit0.value.set(.02, .12, .18), lit1.value.set(.16, .44, .47)); }
 const murk = { value: 0 }, air = { value: FOG }; // how black the weather is, and how far you can see through it
-function time(night, bad = 0) { dark.value = +night; murk.value = bad; const f = (k, c) => c.setHex((night ? NIGHT : PAL)[k], T.LinearSRGBColorSpace).multiplyScalar(1 - bad * (night ? .12 : .34)); for (const [k, c] of live) f(k, c); return f('fog', new T.Color()).getHex(T.LinearSRGBColorSpace); }
+function time(night, bad = 0) { dark.value = +night; murk.value = bad; const P = night ? mud ? { ...NIGHT, ...MUDN } : NIGHT : mud ? { ...PAL, ...MUD } : PAL, f = (k, c) => c.setHex(P[k], T.LinearSRGBColorSpace).multiplyScalar(1 - bad * (night ? .12 : .34)); for (const [k, c] of live) f(k, c); return f('fog', new T.Color()).getHex(T.LinearSRGBColorSpace); }
 
 const steps = new T.DataTexture(new Uint8Array([95, 165, 225, 255]), 4, 1, T.RedFormat); steps.minFilter = steps.magFilter = T.NearestFilter; steps.needsUpdate = true;
 const mats = {};
@@ -229,14 +232,14 @@ function ocean(sea) {
   const n = 220, R = 520, pos = new Float32Array((n + 1) ** 2 * 3), idx = []; const c1 = k => { const u = k / n * 2 - 1; return Math.sign(u) * (Math.abs(u) * 34 + Math.pow(Math.abs(u), 5) * (R - 34)); };
   for (let i = 0, p = 0; i <= n; i++) for (let j = 0; j <= n; j++) { pos[p++] = c1(j); pos[p++] = 0; pos[p++] = c1(i); if (i < n && j < n) { const q = i * (n + 1) + j; idx.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(idx);
-  const u = { sh: { value: new T.Vector4() }, t: { value: 0 }, o: { value: new T.Vector2() }, wa: { value: [] }, wb: { value: [] }, amp: { value: 1 }, cs: { value: 1 }, cD: { value: tint('deep') }, cM: { value: tint('mid') }, cC: { value: tint('crest') }, cF: { value: tint('foam') }, fog: { value: tint('fog') }, sun: { value: V(-.5, .75, .42).normalize() }, heli: { value: V() }, wash: { value: 0 }, boat: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, bs: { value: [0, 1, 2, 3].map(() => new T.Vector3(1, 1, 0)) }, sp: { value: V() }, sd: { value: V(0, -1, 0) }, fl: { value: V() }, fk: { value: 1 }, mk: { value: new T.Vector3() }, flash: { value: 0 }, nt: dark, ...beams, air, wet: { value: 0 }, blow: { value: new T.Vector3(1, 0, 0) } };
-  const mat = new T.ShaderMaterial({ uniforms: u, vertexShader: `uniform float t,cs;uniform vec2 o;uniform vec4 wa[5];uniform vec4 wb[5];varying vec3 w;varying vec3 nm;varying float d;varying float cr;
+  const u = { sh: { value: new T.Vector4() }, t: { value: 0 }, o: { value: new T.Vector2() }, wa: { value: [] }, wb: { value: [] }, amp: { value: 1 }, cs: { value: 1 }, cD: { value: tint('deep') }, cM: { value: tint('mid') }, cC: { value: tint('crest') }, cF: { value: tint('foam') }, fog: { value: tint('fog') }, sun: { value: V(-.5, .75, .42).normalize() }, heli: { value: V() }, wash: { value: 0 }, boat: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, bs: { value: [0, 1, 2, 3].map(() => new T.Vector3(1, 1, 0)) }, sp: { value: V() }, sd: { value: V(0, -1, 0) }, fl: { value: V() }, fk: { value: 1 }, mk: { value: new T.Vector3() }, flash: { value: 0 }, nt: dark, ...beams, air, wet: { value: 0 }, blow: { value: new T.Vector3(1, 0, 0) }, lv: { value: 0 }, lit0, lit1 };
+  const mat = new T.ShaderMaterial({ uniforms: u, vertexShader: `uniform float t,cs,lv;uniform vec2 o;uniform vec4 wa[5];uniform vec4 wb[5];varying vec3 w;varying vec3 nm;varying float d;varying float cr;
 void main(){vec3 p=position;p.xz+=o;vec2 q=p.xz;float fade=1.-smoothstep(160.,420.,length(position.xz));vec2 s=vec2(0);cr=0.;for(int i=0;i<5;i++){float th=wa[i].y*dot(wb[i].xy,q)-wa[i].z*t+wa[i].w;float c=cos(th),sn=sin(th);p.y+=wa[i].x*sn*fade;p.xz+=wb[i].xy*wb[i].z*wa[i].x*c*fade;s+=wb[i].xy*wa[i].x*wa[i].y*c*fade;cr+=wa[i].y*wa[i].x*sn*fade*cs;}
-nm=normalize(vec3(-s.x,1.,-s.y));w=p;vec4 m=viewMatrix*vec4(p,1.);d=-m.z;gl_Position=projectionMatrix*m;}`,
-    fragmentShader: `uniform vec4 sh;uniform float t,amp,wash,fk,flash,nt,air,wet;uniform vec3 blow,cD,cM,cC,cF,fog,sun,heli,sp,sd,fl,mk;uniform vec4 boat[4];uniform vec3 bs[4];varying vec3 w;varying vec3 nm;varying float d;varying float cr;${NOISE}${BEAM}
+p.y+=lv;nm=normalize(vec3(-s.x,1.,-s.y));w=p;vec4 m=viewMatrix*vec4(p,1.);d=-m.z;gl_Position=projectionMatrix*m;}`,
+    fragmentShader: `uniform vec4 sh;uniform float t,amp,wash,fk,flash,nt,air,wet,lv;uniform vec3 lit0,lit1,blow,cD,cM,cC,cF,fog,sun,heli,sp,sd,fl,mk;uniform vec4 boat[4];uniform vec3 bs[4];varying vec3 w;varying vec3 nm;varying float d;varying float cr;${NOISE}${BEAM}
 float cell(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),r=g+.5+.42*sin(t*.9+6.28*vec2(hs(i+g),hs(i+g+17.)))-f;float k=dot(r,r);if(k<a){b=a;a=k;}else if(k<b)b=k;}return sqrt(b)-sqrt(a);}
 void main(){vec2 q=w.xz;float near=exp(-d*.018);vec2 e=vec2(.15,0);float n0=fb(q*.7+t*.35);vec3 n=normalize(nm+vec3(n0-fb((q+e.xy)*.7+t*.35),0.,n0-fb((q+e.yx)*.7+t*.35))*1.6*near);
-vec3 v=normalize(cameraPosition-w);float lit=dot(n,sun)*.5+.5,h=w.y/amp*.5+.5;float k=h*.75+lit*.45+(n0-.5)*.22;
+vec3 v=normalize(cameraPosition-w);float lit=dot(n,sun)*.5+.5,h=(w.y-lv)/amp*.5+.5;float k=h*.75+lit*.45+(n0-.5)*.22;
 vec3 c=mix(cD,cM,smoothstep(.52,.56,k)*.75+smoothstep(.74,.77,k)*.25);c=mix(c,cC,smoothstep(.93,.96,k)*.62+smoothstep(1.06,1.08,k)*.38);
 float ce=cell(q*.42+n0*.5);float ln=(1.-smoothstep(.03,.075,ce))*near;c=mix(c,cC,ln*.33*smoothstep(.45,.8,h));
 float fo=smoothstep(.2,.42,cr+(fb(q*.9-t*.2)-.5)*.42);fo=max(fo*step(.42,fb(q*1.7+t*.3)+fo*.3),fo>.82?1.:0.);
@@ -247,7 +250,7 @@ float bn=(fb(q*1.6+t*.7)-.5)*.55;for(int i=0;i<4;i++){if(bs[i].z<=0.)continue;ve
 float r=length(q-heli.xz),wk=wash*smoothstep(22.,7.,r);float rp=sin(r*2.1-t*15.+n0*4.);c=mix(c,cC,wk*.3);fo=max(fo,step(.52,wk*smoothstep(.35,1.05,rp+.55*fb(q*2.6)))*step(2.2,r)*.75);
 float mr=length(q-mk.xy);fo=max(fo,mk.z*(smoothstep(.13,.07,abs(mr-1.25))));
 c=mix(c,cF,clamp(fo,0.,1.)*(.55+.4*lit));
-vec3 l=normalize(w-sp);float sc=dot(l,normalize(sd));float pool=smoothstep(.962,.966,sc)*.55+smoothstep(.977,.98,sc)*.35;pool*=exp(-length(w-sp)*.011);vec3 sun1=mix(vec3(.02,.12,.18),vec3(.16,.44,.47),smoothstep(.55,1.05,k));sun1=mix(sun1,vec3(.95,.97,.9),clamp(fo+ln*.25*nt,0.,1.));c=mix(c,mix(min(c*1.1+vec3(.1,.09,.045),vec3(.97)),sun1+vec3(.09,.085,.05),nt),pool);if(nt>.5)c=mix(c,sun1+vec3(.05,.06,.07),min(.85,beam(w,1)*1.1));
+vec3 l=normalize(w-sp);float sc=dot(l,normalize(sd));float pool=smoothstep(.962,.966,sc)*.55+smoothstep(.977,.98,sc)*.35;pool*=exp(-length(w-sp)*.011);vec3 sun1=mix(lit0,lit1,smoothstep(.55,1.05,k));sun1=mix(sun1,vec3(.95,.97,.9),clamp(fo+ln*.25*nt,0.,1.));c=mix(c,mix(min(c*1.1+vec3(.1,.09,.045),vec3(.97)),sun1+vec3(.09,.085,.05),nt),pool);if(nt>.5)c=mix(c,sun1+vec3(.05,.06,.07),min(.85,beam(w,1)*1.1));
 float fd=length(w-fl);float fr=exp(-fd*.17)*fk;c+=vec3(1.,.16,.1)*(floor(fr*5.+.5)/5.)*.6*(.6+.6*lit);
 float sr=exp(-length(w-sh.xyz)*.028)*sh.w;c+=vec3(1.,.2,.12)*sr*(.35+.7*lit);
 c+=flash*vec3(.25,.3,.36);float fk2=d*air;c=mix(fog+flash*.25,c,exp(-fk2*fk2));gl_FragColor=vec4(c,1.);}` });
@@ -291,5 +294,5 @@ class Puffs {
   }
 }
 function glow(col, size) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.16, col); g.addColorStop(.17, col + '88'); g.addColorStop(.45, col + '33'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const m = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); m.scale.setScalar(size); m.renderOrder = 7; return m; }
-globalThis.Art = { lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, LOOK, PAL, FOG, V };
+globalThis.Art = { lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
 })();
