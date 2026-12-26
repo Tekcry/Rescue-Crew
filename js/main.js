@@ -3,7 +3,7 @@
 const { Sim, WEATHER, DT, LMIN, clamp } = Rescue, { Figure, V, PAL } = Art, $ = i => document.getElementById(i), T = THREE;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rescue-crew.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rescue-crew.' + k, JSON.stringify(v)); } catch {} } };
-let opt = { weather: 'storm', hold: true, sound: true, music: 'low', time: 'day', cam: 'follow', mission: 'trawler', craft: 'heli', ...store.get('opt', {}) }; if (!WEATHER[opt.weather]) opt.weather = 'storm'; if (!RESCUES[opt.mission]) opt.mission = 'trawler';
+let opt = { weather: 'storm', hold: true, sound: true, music: 'low', time: 'day', view: 'free', mission: 'trawler', craft: 'heli', ...store.get('opt', {}) }; if (!WEATHER[opt.weather]) opt.weather = 'storm'; if (!RESCUES[opt.mission]) opt.mission = 'trawler';
 let sim, mode = 'title', paused = false, figs = [], mate = new Mate(), mates = [new Mate(), new Mate(), new Mate()]; Crew.store = store;
 
 // ---------- Scene ----------
@@ -66,8 +66,8 @@ function cameras(dt, t) {
   if (mode === 'play') parting(dt);
   // The camera belongs to the players: nothing the helicopter does turns it. The stick moves a goal and the view eases after it.
   view.forEach((v, i) => { const o = turnTo[i], f = v => v * Math.abs(v) * .6 + v * .4; v.A += f(o.a) * 1.7 * dt; v.T = clamp(v.T + f(o.t) * 1 * dt, -.5, 1.1);
-    // The pilot's camera sits behind the tail. Looking away with the stick is free, and it eases back a moment after you let go.
-    if (i || mode !== 'play' || sim.boatmode || opt.cam === 'free' || sim.fire) { v.B = undefined; return; } const to = sim.camYaw - sim.yaw; if (v.B === undefined) v.B = v.A - to; const turned = Math.abs(o.a) > .05 || Math.abs(o.t) > .05 || v.A !== v.was; v.B += v.A - (v.was ?? v.A); v.idle = turned ? 0 : (v.idle || 0) + dt; if (v.idle > .7) { const e = Math.exp(-2.4 * dt); v.B = Math.atan2(Math.sin(v.B), Math.cos(v.B)) * e; v.T *= e; } v.A += Math.atan2(Math.sin(to + v.B - v.A), Math.cos(to + v.B - v.A)); v.was = v.A; });
+    // Only if the pilot asks for it (Pause > Camera: follows) does it stay behind the tail. Looking away with the stick is free, and it eases back a moment after you let go.
+    if (i || mode !== 'play' || sim.boatmode || opt.view === 'free' || sim.fire) { v.B = undefined; return; } const to = sim.camYaw - sim.yaw; if (v.B === undefined) v.B = v.A - to; const turned = Math.abs(o.a) > .05 || Math.abs(o.t) > .05 || v.A !== v.was; v.B += v.A - (v.was ?? v.A); v.idle = turned ? 0 : (v.idle || 0) + dt; if (v.idle > .7) { const e = Math.exp(-2.4 * dt); v.B = Math.atan2(Math.sin(v.B), Math.cos(v.B)) * e; v.T *= e; } v.A += Math.atan2(Math.sin(to + v.B - v.A), Math.cos(to + v.B - v.A)); v.was = v.A; });
   if (sim.boatmode && mode === 'play' && !turnTo[0].a && (sim.speed || 0) > 2) { const v = view[0], d = sim.camYaw - sim.yaw - v.A; v.A += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * .55); } // a boat goes where it points, so its view comes round behind it, slowly
   for (const v of view) { const e = 1 - Math.exp(-(v.B === undefined ? 6 : 4.2) * dt), l = 2.6 * dt; v.a += clamp((v.A - v.a) * e, -l, l); v.t += clamp((v.T - v.t) * e, -l, l); }
   if (ease < .001) for (const k of [1, 2, 3]) Object.assign(view[k], view[0]);
@@ -325,8 +325,8 @@ function clockTo(t) { opt.time = t; store.set('opt', opt); setTime(onFire() ? 'n
 function hold(v) { opt.hold = v; store.set('opt', opt); rows(); }
 const TURN = { slow: .65, normal: 1, fast: 1.5 }; function lookAt(v) { opt.look = TURN[v] ? v : 'normal'; store.set('opt', opt); $('lookB').textContent = 'Look speed: ' + opt.look; if (stage) stage.turn = TURN[opt.look]; }
 $('lookB').onclick = () => { const l = Object.keys(TURN); lookAt(l[(l.indexOf(opt.look) + 1) % 3]); };
-function camera(v) { opt.cam = v; store.set('opt', opt); $('camB').textContent = v === 'free' ? 'Camera: free' : 'Camera: follows'; }
-$('camB').onclick = () => camera(opt.cam === 'free' ? 'follow' : 'free');
+function camera(v) { opt.view = v; delete opt.cam; store.set('opt', opt); $('camB').textContent = v === 'free' ? 'Camera: free' : 'Camera: follows'; }
+$('camB').onclick = () => camera(opt.view === 'free' ? 'follow' : 'free');
 $('mus').onclick = () => { const l = ['low', 'medium', 'off']; opt.music = l[(l.indexOf(opt.music) + 1) % 3]; store.set('opt', opt); music(); }; $('go').onclick = crew; $('crewGo').onclick = e => Crew.go(e.pointerType === 'touch'); $('crewBack').onclick = back; $('crewHelp').onclick = () => { Crew.help = !Crew.help; Crew.draw(); }; $('swap').onclick = $('swap2').onclick = () => { if (mode === 'end') title(); crew(); }; $('again').onclick = () => start(); $('home').onclick = title; $('home2').onclick = title; $('resume').onclick = () => { pause(false); canvas.focus(); }; $('restart').onclick = () => start(); $('pz').onclick = () => pause(true); $('snd2').onclick = () => { sound.start(); setSound(!opt.sound); };
 
 // ---------- Loop ----------
@@ -340,7 +340,7 @@ function tick(now) {
   if (!paused && document.visibilityState === 'visible') { slow = slow * .95 + (dt > .024 ? 1 : 0) * .05; if (slow > .8 && quality > .7 && frames > 60) { quality *= .82; R.setPixelRatio(quality); layout(); render(); slow = .3; } } // keep it smooth on slower machines
   requestAnimationFrame(tick);
 }
-ride(opt.craft === 'boat' ? 'boat' : 'heli'); rescue(opt.mission); pick(opt.weather); hold(opt.hold); clockTo(opt.time === 'night' ? 'night' : 'day'); camera(opt.cam); lookAt(opt.look); setSound(opt.sound); if (onFire()) title(); else { load(sim); screen('title'); } const hot = window.claude?.hot;
+ride(opt.craft === 'boat' ? 'boat' : 'heli'); rescue(opt.mission); pick(opt.weather); hold(opt.hold); clockTo(opt.time === 'night' ? 'night' : 'day'); camera(opt.view); lookAt(opt.look); setSound(opt.sound); if (onFire()) title(); else { load(sim); screen('title'); } const hot = window.claude?.hot;
 hot?.snapshot?.(() => mode === 'play' && !sim.over ? { run: { crew: [...Crew.members].map(([id, m]) => [id, m.role]), w: opt.weather, c: craft(), h: opt.hold, m: opt.mission, safe: sim.people.filter(p => p.state === 'safe').map(p => p.name), saved: sim.people.filter(p => p.state === 'aboard').map(p => p.name), fuel: sim.fuel } } : {});
 const boot = d => { if (d?.run && WEATHER[d.run.w]) { opt.weather = d.run.w; opt.hold = d.run.h; if (d.run.c) ride(d.run.c); if (RESCUES[d.run.m]) rescue(d.run.m); pick(d.run.w); hold(d.run.h); for (const [id, role] of d.run.crew || []) Crew.join(id, role); start({ saved: d.run.saved, safe: d.run.safe, fuel: d.run.fuel }); pause(true); } }; hot?.ready ? hot.ready(boot) : boot(hot?.data);
 $('mus').textContent = 'Music: ' + opt.music; $('loading').remove(); globalThis.__game = { sound, get stage() { return stage; }, controls, get sim() { return sim; }, get ease() { return ease; }, info: R.info, start, advance, render, title, get view() { return view; }, get panes() { return ease < .001 ? [] : rects(); }, paneOf, cams, beacons }; requestAnimationFrame(tick);

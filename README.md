@@ -72,7 +72,7 @@ People in the light, or holding a life ring, last longer in the cold.
 
 Pick day or night before each rescue. The searchlight only works at night. Some people, not all, have a light on the back of their shoulder.
 
-The helicopter flies by its nose, in the style of Battlefield 2: tilt to move, and more tilt with more power goes faster. The stick sets the lean itself: a small push is a small lean, full stick is about 20 degrees, and it levels when you let go. Pull the nose up to slow down. The bumpers swing the tail, and a bank at speed pulls the nose round into the turn. **Assisted** also holds height and brakes when you let go. **Full control** levels more slowly, keeps drifting until you stop it, and sinks slowly without power. The pilot's camera follows behind the tail; the right stick looks around and eases back. **Pause > Camera** switches that to free.
+The helicopter flies by its nose, in the style of Battlefield 2: tilt to move, and more tilt with more power goes faster. The stick sets the lean itself: a small push is a small lean, full stick is about 20 degrees, and it levels when you let go. Pull the nose up to slow down. The bumpers swing the tail, and a bank at speed pulls the nose round into the turn. **Assisted** also holds height and brakes when you let go. **Full control** levels more slowly, keeps drifting until you stop it, and sinks slowly without power. Turning the helicopter never turns the camera: only the right stick does, and pressing it looks past the nose. **Pause > Camera** has a setting that follows behind the tail instead.
 
 ## Fire
 
