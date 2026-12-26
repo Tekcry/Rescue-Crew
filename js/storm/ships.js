@@ -324,10 +324,22 @@ const extra = {
       const b = this.heli.pos, l = g.local(f.hip, V()), bl = g.local(b, V()), side = bl.x < 0 ? -1 : 1, near = Math.abs(bl.z - l.z) < 30 && Math.abs(bl.x) < g.hw + 24 && Math.abs(bl.x) > g.hw, drop = f.hip.y - this.sea.at(f.hip.x, f.hip.z, t, W).h, w = g.width(l.z);
       if (near && drop < 14 && !d.dog && l.y < 3 || d.dog && near && drop < 8) { d.leapT = (d.leapT || 0) + DT; if (d.leapT > 1.5 + d.seed % 3) { if (Math.abs(l.x) > w - 1.7 && l.x * side > 0) { d.leap = true; const o = l5.set(side, 0, 0).applyQuaternion(g.q); for (const q of d.all) { q.vx += o.x * 4.6; q.vz += o.z * 4.6; q.vy += 4.2; } this.emit('climb', f.c, 1); return; } d.spot = V(side * (w - 1.1), 0, clamp(l.z, -g.half + 8, g.house.z0 - 16)); d.ves = g; } } else d.leapT = 0;
     }
-    if (g !== d.ves || !d.spot) { d.ves = g; d.spot = g.local(f.hip, V()); } const l = g.local(f.hip, l1).clone();
-    if (g.T && l.z < g.house.z0 + 1 && f.hip.y - d.tall - this.sea.at(f.hip.x, f.hip.z, t, W).h < 1.6) d.flee = true; if (d.flee) d.spot.set((l.x < 0 ? -1 : 1) * (g.house.x - 1.4), 0, g.house.z0 + 2.5); // makes for the stairs and the deckhouse as the water comes
+    if (g !== d.ves || !d.spot) { d.ves = g; d.spot = g.local(f.hip, V()); d.refuge = null; } const l = g.local(f.hip, l1).clone();
+    if (g.T && l.z < g.house.z0 + 1 && f.hip.y - d.tall - this.sea.at(f.hip.x, f.hip.z, t, W).h < 1.6) d.flee = true; if (d.flee) d.spot.copy(d.refuge = d.refuge || this.refuge(d, g, l)); // makes for the stairs and the deckhouse as the water comes
+    const by = this.elbow(d, g, l); // and leaves room for the next person
     const goal = l5.copy(d.spot); if (g.T && Math.hypot(goal.x - l.x, goal.z - l.z) > 1.6) { if (!d.way || (d.wayT = (d.wayT || 0) - DT) < 0) { d.way = g.route(l, d.spot, d.way || V()); d.wayT = .35; } goal.copy(d.way); }
-    const x = goal.x - l.x, z = goal.z - l.z, n = Math.hypot(x, z), top = d.state === 'safe' ? 2.6 : d.flee ? 3 : 2.2, v = n < .4 && goal.z === d.spot.z ? 0 : Math.min(top, n * 2), w = l3.set(n ? x / n * v : 0, 0, n ? z / n * v : 0).applyQuaternion(g.q).clone(); this.walk(d, w.x, w.z, v > .4 ? w.clone().setY(0).normalize() : to); this.legs(d, t, d.state === 'deck' && v < .4 ? 1 : 0);
+    const x = goal.x - l.x, z = goal.z - l.z, n = Math.hypot(x, z), top = d.state === 'safe' ? 2.6 : d.flee ? 3 : 2.2, v = n < .4 && goal.z === d.spot.z ? 0 : Math.min(top, n * 2), w = l3.set((n ? x / n * v : 0) + by.x, 0, (n ? z / n * v : 0) + by.z).applyQuaternion(g.q).clone(); this.walk(d, w.x, w.z, v > .4 ? w.clone().setY(0).normalize() : to); this.legs(d, t, d.state === 'deck' && v < .4 ? 1 : 0);
+  },
+  // A place of their own on top of the deckhouse, on the side they came up
+  refuge(d, g, l) {
+    const h = g.house, taken = this.people.filter(q => q !== d && q.state === 'deck' && q.ves === g && q.spot).map(q => q.refuge || q.spot), free = (x, z) => Math.min(9, ...taken.map(p => Math.hypot(p.x - x, p.z - z)));
+    if (l.z > h.z0 + 2 && l.y > h.h - .5 && free(l.x, l.z) > 1.6) return V(l.x, 0, l.z); const side = l.x < 0 ? -1 : 1; let best = null, bs = 1e9;
+    for (let i = 0; i < 9; i++) for (const c of [0, 1]) { const z = h.z0 + 3.4 + i * 2.2 + c * 1.1, r = Math.sin(d.seed * 91.7 + i * 12.9 + c * 78.2) * .5 + .5, x = side * ([8.5, 11.3][c] + (r - .5) * .5); if (!c && Math.abs(z - 71) < 2) continue; /* keep the control room door clear */ const n = free(x, z), s = i * .55 + r * 5 + (n < 1.7 ? 50 - n * 10 : 0); if (s < bs) { bs = s; best = V(x, 0, z); } } return best;
+  },
+  // People on their feet keep an arm's length apart
+  elbow(d, g, l) {
+    const o = { x: 0, z: 0 }; if (d.state !== 'deck') return o; for (const q of this.people) { if (q === d || q.state !== 'deck' || q.g !== g) continue; const p = g.local(q.f.hip, l6); if (Math.abs(p.y - l.y) > 1.5) continue; let x = l.x - p.x, z = l.z - p.z, n = Math.hypot(x, z); if (n > 1.15) continue; if (n < .05) { const a = d.seed * 7; x = Math.cos(a); z = Math.sin(a); n = 1; } const k = (1.15 - Math.min(n, 1.15) + .1) * 2.4 / n; o.x += x * k; o.z += z * k;
+      if (d.spot && q.spot && !d.refuge && Math.hypot(d.spot.x - q.spot.x, d.spot.z - q.spot.z) < 1.2) { d.spot.x += x / n * DT; d.spot.z += z / n * DT; } } const m = Math.hypot(o.x, o.z); if (m > 1.6) { o.x *= 1.6 / m; o.z *= 1.6 / m; } return o;
   },
   ashore(d) { if (d.g && !d.g.raft && d.wet < .05 && d.g.tilt < .42) { d.dryT = (d.dryT || 0) + DT; if (d.dryT > .4) { d.dryT = 0; if (d.g === this.base) this.arrive(d); else { d.state = 'deck'; d.spot = null; } } } else d.dryT = 0; },
 

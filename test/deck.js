@@ -14,7 +14,7 @@ const steer = (s, p) => { const f = s.swimmer.f.c, x = p.x - f.x, z = p.z - f.z,
   jolt = []; vx = null; go(s, 60); go(s, 240, () => { const v = sw.f.v.clone(); if (vx) jolt.push(v.distanceTo(vx) * 60); vx = v; }); jolt.sort((a, b) => a - b); say(jolt[jolt.length * .99 | 0] < 12, 'stands still on deck', `99th percentile push ${jolt[jolt.length * .99 | 0].toFixed(1)} m/s2`);
 }
 { // people wait where they are put down
-  const s = new Sim('squall', { mission: 'tanker' }), T = s.tanker, d = s.people[2]; go(s, 5); drop(s, T.world(-5.6, 1, -46.4, V()), 24); go(s, 90, () => ({ winch: -1 })); go(s, 2, () => ({ hold: true })); say(s.tow === d, 'takes someone by the hand', `${s.swimmer.f.c.distanceTo(d.f.c).toFixed(2)} m away, ${s.swimmer.mode}, lock ${(s.lockT || 0).toFixed(1)} at ${s.t.toFixed(1)}, ${d.state}`); const to = V(4, 0, -40);
+  const s = new Sim('squall', { mission: 'tanker' }), T = s.tanker, d = s.people[2]; go(s, 5); drop(s, T.world(-5.6, 1, -46.4, V()), 24); go(s, 90, () => ({ winch: -1 })); go(s, 60, () => s.swimmer.f.c.distanceTo(d.f.c) > 1.45 ? { swim: steer(s, d.f.c) } : {}); go(s, 2, () => ({ hold: true })); say(s.tow === d, 'takes someone by the hand', `${s.swimmer.f.c.distanceTo(d.f.c).toFixed(2)} m away, ${s.swimmer.mode}, lock ${(s.lockT || 0).toFixed(1)} at ${s.t.toFixed(1)}, ${d.state}`); const to = V(4, 0, -40);
   go(s, 420, () => ({ hold: true, swim: steer(s, T.world(to.x, 0, to.z, V())) })); say(s.tow === d, 'keeps hold while the button is down'); go(s, 1); say(!s.tow, 'lets go with the button'); const at = T.local(d.f.hip, V()); go(s, 300, () => ({ swim: steer(s, T.world(-4, 0, -52, V())) })); const now = T.local(d.f.hip, V()); say(d.state === 'deck' && !s.tow && at.x > 1 && now.distanceTo(at) < 1.5, 'leaves them somewhere to wait', `${d.state}, moved ${now.distanceTo(at).toFixed(1)} m`);
 }
 { // into the life raft
@@ -41,5 +41,8 @@ const steer = (s, p) => { const f = s.swimmer.f.c, x = p.x - f.x, z = p.z - f.z,
 { // knocked overboard: hands work again within a couple of seconds, and the hook can be taken
   const s = new Sim('squall', { mission: 'tanker' }), T = s.tanker; go(s, 5); drop(s, T.world(23, 0, 0, V()), 24); s.swimmer.down = 1; s.swimmer.rise = 0; let n = 0; while (n++ < 300 && s.swimmer.mode !== 'off') { const p = s.swimmer.f.c; s.hook.x = p.x + .8; s.hook.y = p.y + .8; s.hook.z = p.z; go(s, 1, () => ({ clip: true })); }
   say(s.swimmer.mode === 'off', 'takes the hook again after being knocked into the sea', `${(n / 60).toFixed(1)} s`);
+}
+{ // when the sea drives everyone up to the deckhouse, they find a place each
+  const s = new Sim('monster', { mission: 'tanker' }); let min = 99; go(s, 60 * 75, i => { if (i % 60) return; const l = s.people.filter(d => d.state === 'deck'); l.forEach((a, x) => l.forEach((b, y) => { if (y > x) min = Math.min(min, a.f.c.distanceTo(b.f.c)); })); }); const up = s.people.filter(d => d.refuge).length; say(min > .8 && up > 4, 'people on the ship stand apart', `closest ${min.toFixed(2)} m, ${up} on the deckhouse`);
 }
 process.exit(bad ? 1 : 0);
