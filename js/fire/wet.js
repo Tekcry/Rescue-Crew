@@ -32,7 +32,7 @@ class Pool {
   }
   // Everything standing in it is dragged along by it
   push(S, dt) {
-    const f = this.f; if (!f.live) return; for (const d of S.dolls) { if (d.state === 'safe' || d.by || d.g !== S.tower || d.p.hL.w === 0) continue; const p = d.f.hip, c = this.cell(p.x, p.y - d.tall + .2, p.z); d.wade = 0; if (c < 0) continue; const h = f.h[c]; if (h < .02) continue; d.wade = h; const u = f.qx[c] / h, w = f.qz[c] / h, r = Water.shove(d, h, f.z[c] + h, u, 0, w, dt); if (r > (d.own ? .85 : .6) && !(d.down > 0)) S.knock(d, null, .8); }
+    const f = this.f; if (!f.live) return; for (const d of S.dolls) { if (d.state === 'safe' || d.by || d.g !== S.tower || d.p.hL.w === 0) continue; const p = d.f.hip, c = this.cell(p.x, d.g ? p.y - d.gap + .1 : p.y - .3, p.z); d.wade = 0; if (c < 0) continue; const h = f.h[c]; if (h < .02) continue; d.wade = h; const u = f.qx[c] / h, w = f.qz[c] / h, r = Water.shove(d, h, f.z[c] + h, u, 0, w, dt); if (r > (d.own ? .85 : .6) && !(d.down > 0)) S.knock(d, null, .8); }
     for (const c of S.rubble.l) { const q = this.cell(c.x, c.y, c.z); if (q < 0 || f.h[q] < .03) continue; const u = f.qx[q] / f.h[q], w = f.qz[q] / f.h[q]; if (u * u + w * w < .2) continue; const nx = c.x + u * dt * .7, nz = c.z + w * dt * .7; if (c.rest && !this.T.blocked(nx, c.y + .1, nz)) { c.x = nx; c.z = nz; c.y = Math.max(c.y, f.z[q] + f.h[q] * .8); } }
   }
   deep(x, y, z) { const c = this.cell(x, y, z); return c < 0 ? 0 : this.f.h[c]; }

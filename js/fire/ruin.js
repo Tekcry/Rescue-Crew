@@ -7,7 +7,7 @@ Object.assign(Tower.prototype, {
   sag(dt) {
     const { slab, holes, zi } = this, D = [-1, 1, -NX, NX]; for (let c = PER; c < slab.length; c++) {
       if (!this.timber(c)) continue; const r = c % PER, i = r % NX, j = r / NX | 0, hall = this.zones[zi[c]].n === 2; let open = 0, held = 0; for (let n = 0; n < 4; n++) { if (n === 0 && !i || n === 1 && i === NX - 1 || n === 2 && !j || n === 3 && j === NZ - 1) continue; const q = c + D[n]; if (zi[q] === zi[c]) holes[q] ? open++ : held++; }
-      if (!open) continue; const v = held === 0 ? .9 : held === 1 ? .22 : open > 1 ? .09 : this.ledge[c] ? .012 + (1 - slab[c]) * .03 : .02; slab[c] = Math.max(0, slab[c] - dt * v * (hall ? .45 : 1)); if (slab[c] <= 0) this.cave(c);
+      if (!open) continue; const bad = 1 - slab[c], v = held === 0 ? .9 : held === 1 ? .05 + bad * .3 : (open > 1 ? .12 : .06) * Math.max(0, bad - .2) * (1 - Math.min(.9, this.wet[c])); /* sound boards hold, scorched ones do not */ if (!v) continue; slab[c] = Math.max(0, slab[c] - dt * v * (hall ? .45 : 1)); if (slab[c] <= 0) this.cave(c);
     }
   },
   // A light wall goes where the floor has gone from both sides of it
