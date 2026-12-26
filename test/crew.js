@@ -1,5 +1,5 @@
 // Plays every mission in every storm without a screen, using the same AI crew that fills empty roles.
-// node test/crew.js [squall|storm|monster|all] [null|pilot|swimmer|any] [trawler|tanker|fleet|collision]   Set V=1 for a running trace.
+// node test/crew.js [squall|storm|monster|all] [null|pilot|swimmer|any] [trawler|tanker|fleet|collision|rig]   Set V=1 for a running trace.
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
 const warn = console.warn; console.warn = () => {}; globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'ships', 'rig', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim, WEATHER, MISSIONS, clamp } = Rescue; let bad = 0;
@@ -14,7 +14,8 @@ function run(w, hold, who, mission) {
   }
   const brutal = s.base && w === 'monster' && !hold && who; // a clumsy player, giant waves and no hover hold: half is a good day
   const cold = w === 'monster' && s.over === 'done' && s.saved >= s.people.length * (who ? s.tanker ? .4 : .5 : .6); // the water kills quickly in a monster storm, so not everyone can be reached
-  const ok = cold ? true : brutal ? s.over !== 'crash' && s.saved >= s.people.length * (s.tanker ? .4 : .5) : s.over === 'done' && s.saved >= s.people.length - (s.base ? 2 : 1); if (!ok) bad++;
+  const rig = s.rig && s.over === 'done' && s.saved >= { squall: 9, storm: 7, monster: 5 }[w] - (who ? 2 : 0); // twenty people and a rig that is coming down: nobody gets them all
+  const ok = s.rig ? rig : cold ? true : brutal ? s.over !== 'crash' && s.saved >= s.people.length * (s.tanker ? .4 : .5) : s.over === 'done' && s.saved >= s.people.length - (s.base ? 2 : 1); if (!ok) bad++;
   console.log(ok ? 'ok  ' : 'FAIL', mission.padEnd(9), w.padEnd(8), hold ? 'hover hold' : 'fight wind', ('person: ' + (who || 'none')).padEnd(16), s.over, `${s.saved}/${s.people.length} in ${(n / 60).toFixed(0)} s, lowest grip ${grip.toFixed(2)}, dropped ${slips}, lowest height ${clear.toFixed(1)} m, airframe ${s.hull.toFixed(2)}, turned ${(turned * 57).toFixed(0)}${s.base ? `, ${trips} trips, ${foot.toFixed(0)} s on foot, ${falls} falls, ${seas} seas aboard` : ''}, ${((Date.now() - T0) / n).toFixed(2)} ms a step`);
 }
 const [, , W0, who0, m0] = process.argv, any = v => !v || v === 'all' || v === 'any';

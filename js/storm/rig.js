@@ -56,7 +56,7 @@ const LEAKS = [['M1', 8, -6], ['M1', -5, 14], ['M2w', 4, 2], ['M2e', -5, 9], ['M
 const START = [['H', -7, 7], ['H', 7, -7], ['QA', 0, 1], ['M1', 0, 4], ['M1', -7, 13], ['M2w', 5, 9], ['M3n', 14, 4], ['M4', 10, 2], ['W1', -9, -9], ['W2', -10, 0], ['M5', 7, 6], ['F1', -4, 2]];
 // Who is out there: [deck, across, along]. Some are hurt and only move with a hand to hold.
 const P = (name, look, rig, o = {}) => ({ name, look, warm: 1, rig, ...o });
-MISSIONS.rig = { name: 'Oil rig', swell: 120, blow: 5.2, rig: 1, base: { x: 20, z: 128, yaw: Math.PI, tender: 1 }, cap: 8, people: { squall: 20, storm: 20, monster: 20 }, cast: [
+MISSIONS.rig = { name: 'Oil rig', swell: 120, blow: 5.2, rig: 1, base: { x: 26, z: 104, yaw: Math.PI, tender: 1 }, cap: 8, people: { squall: 20, storm: 20, monster: 20 }, cast: [
   P('Cook', 'cook', ['H', 2, 3], { flare: 1 }), P('Medic', 'medic', ['H', -3, 5]), P('Steward', 'purser', ['H', 5, -1]), P('Radio', 'cadet', ['QR', -6, -8]), P('Manager', 'skipper', ['QC', 11.8, 4], { hurt: 1 }), P('Storeman', 'mate', ['QB', -3, -9.7]), P('Biscuit', 'dog', ['QA', 0, 9]),
   P('Crane driver', 'bosun', ['CR', 3, 3], { flare: 1 }), P('Driller', 'driller', ['M5', -7, 6], { flare: 1 }), P('Derrickhand', 'derrick', ['M5', 7, -6], { hurt: 1 }), P('Welder', 'welder', ['M4', -4, -9]), P('Rigger', 'deckhand', ['M3n', 15, -3], { hurt: 1 }), P('Fitter', 'stoker', ['M3s', -15, -3]), P('Electrician', 'sparky', ['M2e', -5.5, -10], { hurt: 1 }), P('Operator', 'engineer', ['M1', 0, -5]), P('Painter', 'painter', ['M1', 18, 5]),
   P('Roughneck', 'roughneck', ['W1', 0, 8]), P('Mechanic', 'oiler', ['W3', 6, 6]), P('Diver', 'diver', ['W2', 9, 11], { hurt: 1 }), P('Well tester', 'tester', ['F1', 8, -4.5])] };
@@ -124,7 +124,7 @@ class Bay {
 // ---------- The whole rig ----------
 class Rig {
   constructor(s) {
-    this.s = s; this.pos = V(0, 0, -30); this.half = 90; this.gone = false; const w = s.weather; this.last = { squall: 1.3, storm: 1, monster: .86 }[w]; this.T = 640 * this.last; this.rate = { squall: .007, storm: .0105, monster: .014 }[w]; this.t = 0; this.blast = 24; this.leaks = [];
+    this.s = s; this.pos = V(0, 0, -30); this.half = 90; this.gone = false; const w = s.weather; this.last = { squall: 1.3, storm: 1, monster: .86 }[w]; this.T = 640 * this.last; this.rate = { squall: .0055, storm: .0078, monster: .0105 }[w]; this.t = 0; this.blast = 24; this.leaks = [];
     this.bays = {}; for (const k in BAYS) this.bays[k] = new Bay(k, BAYS[k]); this.by = {}; this.mods = PLAN.map(p => { const m = new Mod(p, this.bays[p.bay]); m.set = this; return this.by[p.id] = m; }); for (const k in this.bays) this.bays[k].settle();
     this.fences(); this.grid(); this.lay();
     for (const [id, x, z] of START) this.light(this.by[id], x, z, .75); for (const [id, x, z] of LEAKS) { const m = this.by[id], c = m.cell(x, z); this.leaks.push([m, c]); m.fuel[c] = 1; m.f[c] = .8; m.leak = m.leak || new Set(); m.leak.add(c); }
@@ -180,7 +180,7 @@ class Rig {
     for (const a of all) for (const b of all) { if (a === b) continue; const x = b.w.x - a.w.x, z = b.w.z - a.w.z, y = b.w.y - a.w.y, d = Math.hypot(x, z); if (d < (a.m === b.m ? 3.3 : 3.6) && Math.abs(y) < 3) a.nb.push([b, x / (d || 1), z / (d || 1)]); else if (y > 4 && y < 11 && d < 2.2) a.up.push(b); }
   }
   burn(dt) {
-    const wx = this.s.meanWind, wl = Math.hypot(wx.x, wx.z) || 1, R = this.rate; for (const a of this.fire) {
+    const wx = this.s.meanWind, wl = Math.hypot(wx.x, wx.z) || 1; let lit = 0; for (const a of this.fire) if (a.m.f[a.c] > .1) lit++; const R = this.rate * clamp(1.3 - lit / this.fire.length * 2.6, .06, 1); for (const a of this.fire) {
       const { m, c } = a; if (m.bay.fell || m.hole[c]) { m.f[c] = 0; continue; } if (m.wet_[c] > 0) m.wet_[c] = Math.max(0, m.wet_[c] - dt / 30); let f = m.f[c]; const wet = m.wet_[c], leak = m.leak && m.leak.has(c);
       if (f <= .02) { if (leak && wet < .12) f = .16; else if (f) f = 0; if (!f) continue; } const top = m.fuel[c] * (1 - .75 * Math.max(0, m.char[c] - .85) * (leak ? 0 : 1)); f += wet > .25 ? -dt * .35 : (top - f) * dt * .22; if (top < .12 && !leak) f -= dt * .05; m.f[c] = f = clamp(f, 0, 1); m.char[c] = Math.min(1.6, m.char[c] + f * dt / 150);
       if (f > .32) { for (const [b, x, z] of a.nb) if (b.m.f[b.c] < .05 && b.m.wet_[b.c] < .1 && b.m.char[b.c] < 1.1 && !b.m.bay.fell && Math.random() < dt * R * f * b.m.fuel[b.c] * 1.6 * (1 + .7 * (x * wx.x + z * wx.z) / wl)) b.m.f[b.c] = .09; for (const b of a.up) if (b.m.f[b.c] < .05 && b.m.wet_[b.c] < .1 && !b.m.bay.fell && Math.random() < dt * R * f * .3) b.m.f[b.c] = .09; }
@@ -248,7 +248,7 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), extra = {
   },
   // People on the rig. They keep clear of the fire, get off anything that starts to lean, and fall in behind a rescuer who comes near.
   crowd(d, t, to, g) {
-    const R = this.rig, f = d.f, near = this.nearest(f.c), here = f.hip, tall = d.tall; if (d.tail && (d.tail.mode !== 'free' || !d.tail.g || !d.tail.g.rig || d.tail.f.c.distanceTo(f.c) > 32)) d.tail = null;
+    const R = this.rig, f = d.f, near = this.nearest(f.c), here = f.hip, tall = d.tall; const slim = g.rise || g.bridge; if (d.tail) { d.lostT = d.tail.mode !== 'free' || !d.tail.g || !d.tail.g.rig || d.tail.f.c.distanceTo(f.c) > 32 ? (d.lostT || 0) + DT : 0; if (d.lostT > 1.6) { d.tail = null; d.lostT = 0; } } // a stumble or a hop between floors does not lose them
     if (!d.hurt && !d.tail && near.mode === 'free' && near.g && near.g.rig && Math.abs(near.f.c.y - f.c.y) < 1.6 && near.f.c.distanceTo(f.c) < 3.4) { d.tail = near; this.emit('follow', f.c, 1); }
     if ((d.thinkT = (d.thinkT ?? rnd(d.seed) * .5) - DT) < 0) {
       d.thinkT = .4 + rnd(d.seed + t) * .15; d.go = null; const a = R.near(here, g), hot = a >= 0 && R.hot[a], shaky = g.bay.lean > .2; let e = -1, l = null, clear = true;
@@ -259,10 +259,11 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), extra = {
         else if (hot || shaky || R.cells[a].nb.some(n => R.hot[n] || R.cells[n].nb.some(o => R.hot[o]))) { // move to somewhere with room round it
           const bays = g.bay; if (!(d.hurt && !hot && !shaky)) { const free = k => { const c = R.cells[k]; if (R.hot[k] || c.m.rise || c.m.bridge || (shaky && c.m.bay === bays) || c.m.bay.lean > .2) return false; if (c.nb.length < 8 && c.nb.length < 5) return false; const w = R.w[k]; for (const n of c.nb) if (R.hot[n] || R.cells[n].nb.some(o => R.hot[o])) return false; return !this.people.some(q => q !== d && q.state === 'deck' && q.aim && far(q.aim, w) < 1.9 && Math.abs(q.aim.y - w.y) < 2); }; e = R.flood(a, free, !hot); if (e >= 0) { l = R.trail(e); d.aim = R.w[e]; d.end = null; } } }
       }
-      if (l && l.length > 1) d.go = R.lead(l, true, d.end && l.length < 3 ? d.end : null).next;
+      if (l && l.length > 1) d.go = this.t < (d.tight || 0) ? R.w[l[1]].clone() : R.lead(l, true, d.end && l.length < 3 ? d.end : null).next;
     }
     let x = 0, z = 0, v = 0; if (d.go) { x = d.go.x - here.x; z = d.go.z - here.z; const n = Math.hypot(x, z); v = n < .35 ? 0 : Math.min(d.hurt ? 1.3 : d.tail ? 4.6 : 3.4, n * 2.2); if (d.tail && d.tail.f.c.distanceTo(f.c) < 2.2) v = 0; x *= v / (n || 1); z *= v / (n || 1); }
-    let ex = 0, ez = 0; for (const q of [...this.people, ...this.swimmers]) { if (q === d || !q.g || Math.abs(q.f.c.y - f.c.y) > 1.6 || (q.state !== 'deck' && q.state !== 'held' && !(q.own && q.mode === 'free'))) continue; let a = f.c.x - q.f.c.x, b = f.c.z - q.f.c.z, n = Math.hypot(a, b); if (n > 1.2) continue; if (n < .05) { a = Math.cos(d.seed * 7); b = Math.sin(d.seed * 7); n = 1; } const k = (1.3 - Math.min(n, 1.2)) * (n < .85 ? 5 : 2.2) / n; ex += a * k; ez += b * k; } const m = Math.hypot(ex, ez), cap = 2.4; if (m > cap) { ex *= cap / m; ez *= cap / m; }
+    d.jamT = v > .8 && Math.hypot(f.v.x - g.v.x, f.v.z - g.v.z) < .35 ? (d.jamT || 0) + DT : 0; if (d.jamT > 1) { d.tight = this.t + 2; d.jamT = 0; d.thinkT = 0; } // caught on a corner: go square by square for a bit
+    let ex = 0, ez = 0; for (const q of [...this.people, ...this.swimmers]) { if (q === d || !q.g || Math.abs(q.f.c.y - f.c.y) > 1.6 || (q.state !== 'deck' && q.state !== 'held' && !(q.own && q.mode === 'free'))) continue; let a = f.c.x - q.f.c.x, b = f.c.z - q.f.c.z, n = Math.hypot(a, b); if (n > (slim ? .7 : 1.2)) continue; if (n < .05) { a = Math.cos(d.seed * 7); b = Math.sin(d.seed * 7); n = 1; } const k = slim ? (.75 - n) * 3 / n : (1.3 - Math.min(n, 1.2)) * (n < .85 ? 5 : 2.2) / n; ex += a * k; ez += b * k; } const m = Math.hypot(ex, ez), cap = 2.4; if (m > cap) { ex *= cap / m; ez *= cap / m; }
     const w = m4.set(x + ex, 0, z + ez).clone(); this.walk(d, w.x, w.z, v > .4 ? m5.set(x, 0, z).normalize().clone() : to); this.legs(d, t, v < .4 && !d.tail ? 1 : 0);
   }
 };
