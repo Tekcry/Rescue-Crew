@@ -56,6 +56,8 @@ A rescue ends when everyone is safe or lost and every swimmer is back in their s
 
 **The supply ship.** Lies off to the south. Hover low over its deck to set people down, refuel and fill the tank.
 
+**Where the water goes.** It lands, spreads, runs down stairs and leaning decks, drips through the catwalks and pours off the edges on to whatever is below. It puts out fire where it runs. The jet knocks people over, so aim past them.
+
 **Coming down.** Fire weakens each part of the rig until it leans and falls: catwalks first, then the crane and the derrick, then whole sections. Water buys time. Steel scorches, glows and rots into holes, and gas explosions throw people off their feet. Nothing is left standing in the end.
 
 ## Several swimmers, one winch
@@ -132,7 +134,13 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 
 **Doors.** They swing away from you, push aside whoever is behind them, and move you out of the way rather than shut on you. A locked one rattles.
 
-**Carrying.** You kneel, take hold and heave them over your right shoulder. You are slower, use more air and have no hands free for tools. A firefighter who goes down can be carried out too.
+**Carrying.** You kneel, take hold and heave them over your right shoulder. You are slower, use more air and have no hands free for tools. A firefighter who goes down can be carried out too. With one person on your shoulder you can drag a second along the floor by the wrist. That is slower still.
+
+**Water.** What comes out of a hose stays in the building until it drains, boils or soaks away. It pools, runs under doors and down the stairs, drips through floors and pours through holes. Deep or fast water pushes people and can take their feet away. A straight jet knocks people over.
+
+**Doors.** The axe cuts where it lands. Hack out the lock and the door opens. Hack out enough of the middle and you can climb through.
+
+**Stairs.** They burn and fall like any other floor. The ladder is the other way up.
 
 **On screen.** Firefighters see through their own eyes and always have their own picture. The truck seat stands back so you can see the ladder. Doors, people, reels and anything else in reach show the button to press, for whichever controller, keyboard or screen you are on. Dots mark things a step further off. The bars at the lower left are air and heat.
 
@@ -176,6 +184,11 @@ Nobody is out for good. Thirty seconds after a crash a new helicopter is over th
 The score is an original orchestral action piece in D minor, played by recorded strings, brass and drums. It is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. It is mixed to sit under conversation and never reacts to waves or grip. **Pause > Music** sets it to low, medium or off.
 
 `tools/score.py` holds the notes and renders them to `js/score-data.js`. The players are Versilian Studios' [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the hi-hat from [VCSL](https://github.com/sgossner/VCSL), both CC0.
+
+Every other sound is cut from real recordings by `tools/sounds.py` into `js/sound-data.js`: sea, wind, rain, thunder, fire, water, steel, timber, glass, doors, footsteps, breathing, coughs. `js/sounds.js` lays them over each other for each event and dulls them with distance. All are public domain (CC0):
+
+- [ESC-50](https://github.com/karolpiczak/ESC-50), only clips its licence file lists as CC0. The clip numbers are in `tools/sounds.py`.
+- Kenney's [Impact Sounds and RPG Audio](https://kenney.nl/assets/category:Audio), rubberduck's packs from OpenGameArt and Ben Burnes' Retail Therapy pack, collected in [free-sfx-library](https://github.com/Robj1925/free-sfx-library).
 
 The helicopter is three layers of real recordings locked to one blade beat: the deep thump, the chop of the blades, and turbine and downwash. They follow power, speed, banking and distance. `tools/heli.py` cuts the loops into `js/heli-data.js` from [ESC-50](https://github.com/karolpiczak/ESC-50) clips 1-172649-D, 4-175000-A and 4-175000-B (K. J. Piczak, ESC-10 subset, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), looped, filtered and mixed.
 
@@ -240,7 +253,12 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/rescues.js` | Roles and controls text for each rescue |
 | `js/input.js` | Controllers, keyboard halves and touch as interchangeable devices |
 | `js/crew.js` | Joining, roles and the crew screen |
+| `js/water.js` | Shallow water: spreads, flows, falls over edges, pushes people. Used by every mission |
+| `js/sounds.js` | Sounds, and which recordings make up each one |
 | `js/storm/sim.js` | Physics: sea, helicopter, cable, people |
+| `js/storm/limp.js` | Joints for people who have gone limp |
+| `js/storm/wash.js` | Seas breaking over the tanker's deck |
+| `js/storm/pour.js` | The cannon's water running over the oil rig |
 | `js/storm/ships.js` | Rescues, ships, rafts, running on deck, hooking people on, drop-offs |
 | `js/storm/ai.js` | AI pilot and AI swimmer |
 | `js/storm/rig.js` | The oil rig: its plan, fire, routes, collapse, water cannon, supply ship |
@@ -249,7 +267,9 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/art.js` | People, helicopter, sea, sky and particles |
 | `js/storm/fleet.js` | Tanker, containers, lighthouse and raft models |
 | `js/fire/tower.js` | The building, and how fire, smoke and water behave in it |
-| `js/fire/sim.js` | Firefighters, ladder, truck, carrying |
+| `js/fire/wood.js`, `ruin.js` | Doors breaking under the axe, floors, walls and stairs coming down |
+| `js/fire/wet.js`, `wetart.js` | Pools, drips and running water, and how they look |
+| `js/fire/sim.js` | Firefighters, ladder, truck, carrying, dragging |
 | `js/fire/reel.js` | Hose reels and falling rubble |
 | `js/prompt.js` | Button badges on things you can use |
 | `js/fire/ai.js` | AI firefighter and truck |
