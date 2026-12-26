@@ -286,7 +286,7 @@ const extra = {
     return this.clip();
   },
   freeStep(inp) {
-    const s = this.swimmer, w = this.want, ready = this.t > (this.lockT || 0), door = this.boatmode ? this.byDoor(s) : this.doorGap(s) < 3 && this.L < 5;
+    const s = this.swimmer, w = this.want, ready = this.t > (this.lockT || 0), door = this.doorGap(s) < 3 && this.L < 5;
     for (const h of ['L', 'R']) if (!w[h]) { const d = this.open(h); if (d) this.freed(d); this.rail[h] = null; }
     if (door && this.room) for (const d of this.tows) if (this.room && !d.own) { this.loosen(d); this.seat(d); this.emit('aboard', d.f.c, 1); }
     if (s.down > 0) { this.rail.L = this.rail.R = null; s.brace = 0; return; } if (!ready) return this.braced(); if (inp.grab && door && !this.tow) { this.spent = true; return void this.climbOn(); }
@@ -310,7 +310,7 @@ const extra = {
   },
   guide(inp) {
     if (this.onPad) this.lines = 3; const k = this.hook, P = this.lineP; let l = this.line; const down = this.swimmers.some(d => d.mode === 'free');
-    if (inp.line) { if (l) { if (!l.by) l.wind = true; } else if (this.boatmode || this.hookAt || !down || !this.lines) this.emit('noring', this.heli.pos, 1);
+    if (inp.line) { if (l) { if (!l.by) l.wind = true; } else if (this.hookAt || !down || !this.lines) this.emit('noring', this.heli.pos, 1);
       else { l = this.line = { len: .4, by: null, wind: false, F: 0, e: 0, end: { x: k.x, y: k.y - .3, z: k.z, vx: k.vx, vy: k.vy - 2, vz: k.vz } }; for (const q of P) { q.x = q.px = q.ox = k.x; q.y = q.py = q.oy = k.y - .2; q.z = q.pz = q.oz = k.z; } this.emit('line', k, 1); } }
     if (!l) return; if (l.by) { const m = l.by, o = m.own; if (m.mode !== 'free' || m.down > 0 || !o.want.R || o.arm.R || o.grip <= 0 || o.fade !== null) { l.by = null; const v = m.f.v, a = m.p.aR; Object.assign(l.end, { x: a.x, y: a.y, z: a.z, vx: v.x, vy: v.y, vz: v.z }); } }
     if (!l.by && (this.hookAt || !down)) l.wind = true;
@@ -346,7 +346,7 @@ const extra = {
       const l = [], dots = [], s = d, o = s.own, add = (key, label, p, up = 0) => l.push({ key, label, at: { x: p.x, y: p.y + up, z: p.z } }), out = { l, dots }; if (this.over || s.down > 0 || o.fade !== null || s.mode === 'dead' || s.mode === 'held' || o.dive || this.t < (this.lockT || 0)) return out; const k = this.hook;
       if (s.mode === 'sill') { add('act', 'Climb out', s.f.c, .9); add('lift', 'Hold to dive', s.f.c, .9); return out; }
       if (s.mode === 'off') { const c = this.carry; if (!c && this.canClimb) add('act', 'Climb in', s.f.c, 1); if (c) add('lift', this.latched ? 'Unclip' : 'Clip on', c.f.c, .5); else { const g = this.reachable(); if (g) add('use', 'Grab', g.f.c, .5); else if (s.g || s.wet > .1) add('lift', 'Unhook', s.f.c, .9); } return out; }
-      if (s.mode !== 'free') return out; const door = this.boatmode ? this.byDoor(s) : this.doorGap(s) < 3 && this.L < 5, tow = this.tow, gap = this.hookGap(); if (door && !tow) add('act', 'Climb in', s.f.c, 1); else if (this.atRail()) add('act', tow ? 'Jump in' : 'Dive in', s.f.c, 1);
+      if (s.mode !== 'free') return out; const door = this.doorGap(s) < 3 && this.L < 5, tow = this.tow, gap = this.hookGap(); if (door && !tow) add('act', 'Climb in', s.f.c, 1); else if (this.atRail()) add('act', tow ? 'Jump in' : 'Dive in', s.f.c, 1);
       if (tow) { if (gap <= 2.8 && !this.hung && !(this.lead && this.lead.mode === 'off')) add('lift', 'Hook on', k, .3); } else { let b = null, bd = s.g ? 1.75 : 2; for (const m of [...this.people, ...this.swimmers]) { if (m === s || !(m.own ? m.mode === 'free' : ['water', 'hull', 'deck'].includes(m.state))) continue; const n = m.f.c.distanceTo(s.f.c); if (n < bd) { bd = n; b = m; } } if (b) add('use', 'Hold', b.f.c, .5); else { const i = this.lineNear(); if (i >= 0) add('use', 'Guide line', this.lineP[i], .2); } if (!this.lead && gap <= 2.7 && !this.hung) add('lift', 'Clip on', k, .3); }
       if (this.line && !this.line.by && this.lineNear() < 0) { const e = this.line.end; if (Math.hypot(e.x - s.f.c.x, e.y - s.f.c.y, e.z - s.f.c.z) < 18) dots.push({ x: e.x, y: e.y, z: e.z }); }
       if (gap > 2.8 && gap < 16) dots.push({ x: k.x, y: k.y, z: k.z }); return out;
@@ -369,11 +369,11 @@ const extra = {
 
   // ---- The lighthouse rock: hover low over the pad and people get out one at a time ----
   unload(inp) {
-    const b = this.base; if (!b) return; const h = this.heli, l = b.local(h.pos, l1); this.onPad = this.boatmode ? Math.hypot(Math.max(0, Math.abs(l.x) - b.hw), Math.max(0, Math.abs(l.z) - b.half)) < 11 && Math.hypot(h.v.x, h.v.z) < 3.5 : Math.abs(l.x) < 5.5 && Math.abs(l.z - b.pad) < 7 && l.y < (this.wx.base ? 7.6 : 6.6) && Math.hypot(h.v.x, h.v.z) < 4;
+    const b = this.base; if (!b) return; const h = this.heli, l = b.local(h.pos, l1); this.onPad = Math.abs(l.x) < 5.5 && Math.abs(l.z - b.pad) < 7 && l.y < (this.wx.base ? 7.6 : 6.6) && Math.hypot(h.v.x, h.v.z) < 4;
     if (this.onPad) { this.fuel = Math.min(this.fuelMax, this.fuel + 14 * DT); this.padT += DT; const d = this.people.find(d => d.state === 'aboard'); if (d && (this.padT > 1 || (inp.help && this.padT > .25))) { this.padT = 0; this.getOut(d); } } else this.padT = .6;
     for (const d of [this.carry, this.hung]) if (d && d.g === b && d.wet < .1) { if (d === this.carry) { this.carry = null; this.straps = null; } else this.hung = null; this.links = []; this.arrive(d); } // or lower them straight onto the deck
   },
-  getOut(d) { d.state = 'leaving'; this.emit('climb', d.f.c, 1); const b = this.base, l = b.local(this.heli.pos, l1), ashore = this.boatmode && b.world(clamp(l.x, 1.5 - b.hw, b.hw - 1.5), 1, clamp(l.z, -9, b.half - 2), V()).sub(this.heli.pos).applyQuaternion(qa.copy(this.heli.q).conjugate()); this.glide(d, ashore || V(3.1, -1.5, .5), V(1, 0, 0), ashore ? 1.3 : .65, () => { d.seat = null; d.p.hL.w = 1 / d.p.hL.m; d.p.hR.w = 1 / d.p.hR.m; this.arrive(d); }); },
+  getOut(d) { d.state = 'leaving'; this.emit('climb', d.f.c, 1); const b = this.base, l = b.local(this.heli.pos, l1); this.glide(d, V(3.1, -1.5, .5), V(1, 0, 0), .65, () => { d.seat = null; d.p.hL.w = 1 / d.p.hL.m; d.p.hR.w = 1 / d.p.hR.m; this.arrive(d); }); },
   arrive(d) { d.state = 'safe'; d.ves = this.base; d.spot = V(0, 0, this.base.house.z1 + .5); d.safeT = 0; this.emit('safe', d.f.c, 1); },
 
   // ---- Containers in the sea: they float for a while, then go down ----
@@ -404,10 +404,6 @@ const extra = {
     // 'deck' or 'safe'
     if (d.state === 'safe') { d.safeT += DT; if (d.inside || (d.g === this.base && this.base.local(f.hip, l1).z < d.spot.z + 1) || d.safeT > 9) { d.inside = true; return; } } // through the door and out of the weather
     else if (wet > .35) { d.state = 'water'; d.leap = false; return; } const g = d.g; if (!g || d.leap) { if (d.airT > .15) d.pose(d.dog ? 'paddle' : 'tread', t); return; }
-    if (this.boatmode && g.T && d.state === 'deck') { // a lifeboat alongside: make for the rail and jump
-      const b = this.heli.pos, l = g.local(f.hip, V()), bl = g.local(b, V()), side = bl.x < 0 ? -1 : 1, near = Math.abs(bl.z - l.z) < 30 && Math.abs(bl.x) < g.hw + 24 && Math.abs(bl.x) > g.hw, drop = f.hip.y - this.sea.at(f.hip.x, f.hip.z, t, W).h, w = g.width(l.z);
-      if (near && drop < 14 && !d.dog && l.y < 3 || d.dog && near && drop < 8) { d.leapT = (d.leapT || 0) + DT; if (d.leapT > 1.5 + d.seed % 3) { if (Math.abs(l.x) > w - 1.7 && l.x * side > 0) { d.leap = true; const o = l5.set(side, 0, 0).applyQuaternion(g.q); for (const q of d.all) { q.vx += o.x * 4.6; q.vz += o.z * 4.6; q.vy += 4.2; } this.emit('climb', f.c, 1); return; } d.spot = V(side * (w - 1.1), 0, clamp(l.z, -g.half + 8, g.house.z0 - 16)); d.ves = g; } } else d.leapT = 0;
-    }
     if (g !== d.ves || !d.spot) { d.ves = g; d.spot = g.local(f.hip, V()); d.refuge = null; } const l = g.local(f.hip, l1).clone();
     // Each time the sea reaches them they go a little further up the ship, each their own way. Some freeze and hang on where they are.
     if (g.T && l.y < g.house.h - .5 && f.hip.y - d.tall - this.sea.at(f.hip.x, f.hip.z, t, W).h < 1.6 && (!d.refuge || t - d.fledT > 6) && !(d.stuck ??= !d.dog && Math.sin(d.seed * 57.3) > { squall: 1, storm: .75, monster: .45 }[this.weather])) { d.flee = true; d.fledT = t; d.refuge = this.refuge(d, g, l); } if (d.refuge) d.spot.copy(d.refuge);

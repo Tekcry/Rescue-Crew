@@ -30,14 +30,3 @@ globalThis.Rotor = class {
     this.set(sim.rotor, c(sim.thrust / 9.81, 0, 1.6), c((1 - up) * 4.5, 0, 1), c(-h.v.y / 6 - sp * .4, 0, 1), sp, c((gap - 15) / 60, 0, 1), live);
   }
 };
-
-// The lifeboat's twin diesels: a slow knocking beat under a rough drone, with the wash along the hull. Kept low, under the voices.
-globalThis.Diesel = class {
-  constructor(x, out, nb) {
-    this.x = x; const G = v => { const g = x.createGain(); g.gain.value = v; return g; }, F = (type, f, q = .7) => { const n = x.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; }; this.vol = G(0); this.vol.connect(out);
-    const drive = x.createWaveShaper(), c = new Float32Array(257); for (let i = 0; i < 257; i++) c[i] = Math.tanh((i / 128 - 1) * 2.6); drive.curve = c; this.low = F('lowpass', 260, .8); const am = G(.6); drive.connect(this.low).connect(am).connect(this.vol);
-    this.osc = [1, 1.013, .5].map((k, i) => { const o = x.createOscillator(), g = G(i === 2 ? .5 : .32); o.type = i === 2 ? 'square' : 'sawtooth'; o.connect(g).connect(drive); o.start(); return { o, k }; }); this.knock = x.createOscillator(); this.knock.type = 'triangle'; const kg = G(.42); this.knock.connect(kg).connect(am.gain); this.knock.start();
-    const noise = f => { const s = x.createBufferSource(); s.buffer = nb; s.loop = true; const g = G(0); s.connect(f).connect(g).connect(this.vol); s.start(); return g.gain; }; this.puff = noise(F('bandpass', 190, .9)); this.wash = noise(F('bandpass', 720, .5));
-  }
-  run(sim, live) { const at = this.x.currentTime, s = (p, v, T = .15) => p.setTargetAtTime(v, at, T), on = sim.boatmode && sim.engine > .05 ? sim.engine : 0, gas = Math.min(1, sim.gas || 0), sp = Math.min(1, Math.abs(sim.speed || 0) / 13), f = 34 + 38 * gas + 16 * sp; for (const { o, k } of this.osc) s(o.frequency, f * k, .35); s(this.knock.frequency, f / 4, .35); s(this.low.frequency, 210 + 330 * gas); s(this.puff, .5 + .7 * gas); s(this.wash, .06 + .75 * sp); s(this.vol.gain, on * live * (.26 + .2 * gas)); }
-};
