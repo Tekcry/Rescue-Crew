@@ -341,7 +341,8 @@ class Drops {
 // gloves with fingers that close round things, and elbows that bend where elbows bend.
 const lathe = l => { const g = new T.LatheGeometry(l.map(([r, z]) => new T.Vector2(r, z)), 18); g.rotateX(Math.PI / 2); return g; }; // profile along +Z
 const ARM = .29, FORE = .27;
-const AXE = { // B: the left hand, at the butt. l: the way the axe points. up: the way its back faces, so the blade is opposite. far: how far up the right hand is
+const AXE = { // side: carried in one hand. B: the left hand, at the butt. l: the way the axe points. up: the way its back faces, so the blade is opposite. far: how far up the right hand is
+  side: { B: V(.36, -.42, .1), l: V(-.04, .2, -.97), up: V(0, 1, .2), far: .66 },
   rest: { B: V(-.19, -.29, -.5), l: V(.87, .16, -.38), up: V(-.2, .9, .4), far: .47 }, up: { B: V(.0, .05, -.44), l: V(.3, .72, .62), up: V(0, -.5, 1), far: .42 }, hit: { B: V(.19, -.43, -.4), l: V(-.24, .53, -.72), up: V(.1, .7, .7), far: .15 },
   bite: { B: V(.18, -.46, -.41), l: V(-.24, .43, -.8), up: V(.1, .8, .6), far: .15 }, miss: { B: V(.09, -.5, -.36), l: V(-.4, -.42, -.75), up: V(.1, .9, -.4), far: .14 }, pull: { B: V(.14, -.36, -.27), l: V(.06, .62, -.72), up: V(.1, .7, .7), far: .3 } }; for (const k in AXE) { AXE[k].l.normalize(); AXE[k].up.normalize(); }
 class Hands {
@@ -360,7 +361,7 @@ class Hands {
   }
   // Where the two hands are, in the view: x right, y up, z towards you
   update(s, t, dt) {
-    const d = this.d, o = d.own, h = o.hose, n = o.load ? 'load' : h ? h.wet ? 'gun' : h.src ? 'end' : 'reel' : o.tool, v = d.g ? Math.hypot(d.f.v.x, d.f.v.z) : 0, k = Math.min(1, dt * 14), A = P1, B = P2; let e = k; this.step += v * dt * 3.1; if (n !== this.n) { this.n = n; this.dip = .3; } this.dip *= Math.exp(-dt * 7); for (const q in this.tools) this.tools[q].visible = q === n;
+    const d = this.d, o = d.own, h = o.hose, n = o.load ? 'load' : h ? h.wet ? 'gun' : h.src ? 'end' : 'reel' : o.tool, v = d.g ? Math.hypot(d.f.v.x, d.f.v.z) : 0, k = Math.min(1, dt * 14), A = P1, B = P2; let e = k; this.pace = v; this.step += v * dt * 3.1; if (n !== this.n) { this.n = n; this.dip = .3; } this.dip *= Math.exp(-dt * 7); for (const q in this.tools) this.tools[q].visible = q === n;
     if (n === 'axe') this.chop(s, dt);
     else if (n === 'tic') { const z = this.near = (this.near || 0) + ((o.look ? 1 : 0) - (this.near || 0)) * k; A.set(.15 - .05 * z, -.2 + .1 * z, -.4 + .1 * z); B.set(-.05 - .05 * z, -.2 + .1 * z, -.4 + .1 * z); }
     else if (n === 'gun') { A.set(.19, -.25, -.44); B.set(.12, -.2, -.62); if (h.on) { A.set(.17, -.24, -.41); B.set(.1, -.19, -.59); A.x += Math.sin(t * 41) * .0022; A.y += Math.sin(t * 37) * .0022; B.x += Math.sin(t * 41 + .5) * .003; B.y += Math.sin(t * 37 + .5) * .003; } }
@@ -371,14 +372,15 @@ class Hands {
   // The axe is held by the butt in the left hand, and points along `l`. The right hand is `far` up the handle: near the head to lift it,
   // sliding down to the left hand as the head comes over and drops.
   chop(s, dt) {
-    const o = this.d.own, { SWING, BEAT } = Fire, R = AXE.rest, copy = a => ({ B: a.B.clone(), l: a.l.clone(), up: a.up.clone(), far: a.far }), c = this.cut || (this.cut = { ...copy(R), from: null, left: 0 }), q = x => x * x * (3 - 2 * x), mix = (a, b, k, j = k) => { c.B.lerpVectors(a.B, b.B, k); c.l.lerpVectors(a.l, b.l, k).normalize(); c.up.lerpVectors(a.up, b.up, k); c.far = a.far + (b.far - a.far) * j; };
+    this.two = clamp((this.two || 0) + (this.d.own.swing > 0 || s.t - (this.d.own.last ?? -9) < 1.1 ? dt * 6 : -dt * 3.2), 0, 1);
+    const o = this.d.own, { SWING, BEAT } = Fire, idle = s.t - (o.last ?? -9) > 1.1, R = idle ? AXE.side : AXE.rest, copy = a => ({ B: a.B.clone(), l: a.l.clone(), up: a.up.clone(), far: a.far }), c = this.cut || (this.cut = { ...copy(R), from: null, left: 0 }), q = x => x * x * (3 - 2 * x), mix = (a, b, k, j = k) => { c.B.lerpVectors(a.B, b.B, k); c.l.lerpVectors(a.l, b.l, k).normalize(); c.up.lerpVectors(a.up, b.up, k); c.far = a.far + (b.far - a.far) * j; };
     if (o.swing > 0) {
       if (o.swing > c.left + .1 || !c.from) { c.from = copy(c); c.left = o.swing; } else { c.left -= dt; if (Math.abs(c.left - o.swing) > .035) c.left = o.swing; }
       const u = clamp(1 - c.left / SWING, 0, 1), landed = s.t - (o.hit ?? -9) < .6; this.u = u; this.landed = landed;
       if (u < BEAT.lift) mix(c.from, AXE.up, q(u / BEAT.lift)); else if (u < BEAT.hit) { const k = (u - BEAT.lift) / (BEAT.hit - BEAT.lift); mix(AXE.up, AXE.hit, k ** 1.9, Math.min(1, k * 1.25)); }
       else if (u < BEAT.stuck) { const k = (u - BEAT.hit) / (BEAT.stuck - BEAT.hit); if (landed) { mix(AXE.hit, AXE.bite, 1 - (1 - k) ** 3); c.l.y += Math.sin(k * 24) * .03 * (1 - k); } else mix(AXE.hit, AXE.miss, 1 - (1 - k) ** 2); }
       else { const k = (u - BEAT.stuck) / (1 - BEAT.stuck); if (landed && k < .45) mix(AXE.bite, AXE.pull, q(k / .45)); else mix(landed ? AXE.pull : AXE.miss, R, q(landed ? (k - .45) / .55 : k)); }
-    } else { const k = 1 - Math.exp(-dt * 9); c.B.lerp(R.B, k); c.l.lerp(R.l, k).normalize(); c.up.lerp(R.up, k); c.far += (R.far - c.far) * k; c.from = null; c.left = 0; this.u = 0; }
+    } else { const k = 1 - Math.exp(-dt * (idle ? 6 : 9)); c.B.lerp(R.B, k); c.l.lerp(R.l, k).normalize(); c.up.lerp(R.up, k); c.far += (R.far - c.far) * k; c.from = null; c.left = 0; this.u = 0; }
   }
   // A full spool, carried by its side grips against the stomach. It is heavy: it lags as you turn, bobs with each step, and stays with the body rather than the eyes.
   haul(w) {
@@ -404,8 +406,9 @@ class Hands {
   pose(c) {
     const o = this.d.own, d = this.d, g = this.g; g.visible = o.mode === 'on'; if (!g.visible) return; for (const m of this.hoseL) m.visible = false; if (this.drum) this.drum.g.visible = false; this.legs.visible = false; g.position.copy(c.position); g.quaternion.copy(c.quaternion); const n = this.n, w = this.sway, A = this.a.clone().add(w), B = this.b.clone().add(w), X = V(1, 0, 0), inv = c.quaternion.clone().invert(), see = p => V(p.x, p.y, p.z).sub(c.position).applyQuaternion(inv);
     if (n === 'axe') { // it is heavy: it trails behind a turn and dips with each step
-      const C = this.cut, m = this.tools.axe, idle = 1 - Math.min(1, (this.u || 0) * 8), tilt = Q1.setFromEuler(E1.set(this.nod * .5 + w.y * 1.6 * idle, this.lag * .4, (w.x * 2.4 - this.lag * .25) * idle)), l = C.l.clone().applyQuaternion(tilt), b = C.B.clone().addScaledVector(w, 1.4); b.x += this.lag * .07; const r = b.clone().addScaledVector(l, C.far), sd = V().crossVectors(l, C.up).normalize(), up = V().crossVectors(sd, l); m.position.copy(b).addScaledVector(l, .3); m.quaternion.setFromRotationMatrix(M4.makeBasis(sd, up, l.clone().negate())); const high = clamp((r.y + .15) * 4, 0, 1.4);
-      const flat = Math.min(1, Math.abs(l.x) * 1.2) * idle; this.arm(0, r.x, r.y, r.z, l, V(.5 - flat * .4, .45 + flat * .6, .8 - flat * .5), high); const over = clamp((b.y + .3) / .3, 0, 1); /* overhead, the back of the lower hand faces away */ this.arm(1, b.x, b.y, b.z, l, V(-.6 + flat * .3 + over * .5, .3 + flat * .6 + over * .3, .75 - flat * .3 - over * 1.6), high * .5); return;
+      const C = this.cut, m = this.tools.axe, idle = 1 - Math.min(1, (this.u || 0) * 8), tilt = Q1.setFromEuler(E1.set(this.nod * .5 + w.y * 1.6 * idle, this.lag * .4, (w.x * 2.4 - this.lag * .25) * idle)), l = C.l.clone().applyQuaternion(tilt), b = C.B.clone().addScaledVector(w, 1.4), one = 1 - this.two; b.x += this.lag * .07; b.z += Math.sin(this.step * .5) * Math.min(1, this.pace / 2.5) * .035 * one; b.y += clamp(-(this.look || 0), 0, 1) * .16 * one; const r = b.clone().addScaledVector(l, C.far), sd = V().crossVectors(l, C.up).normalize(), up = V().crossVectors(sd, l); m.position.copy(b).addScaledVector(l, .3); m.quaternion.setFromRotationMatrix(M4.makeBasis(sd, up, l.clone().negate())); const high = clamp((r.y + .15) * 4, 0, 1.4);
+      const w1 = 1 - this.two * this.two * (3 - 2 * this.two), flat = Math.min(1, Math.abs(l.x) * 1.2) * idle; this.arm(0, r.x, r.y, r.z, l, V(.5 - flat * .4, .45 + flat * .6, .8 - flat * .5).lerp(V(1, .3, .1), w1), high);
+      if (w1 > .97) return this.hide(1); const over = clamp((b.y + .3) / .3, 0, 1); /* overhead, the back of the lower hand faces away */ const p = b.clone().lerp(V(-.42, -.85, -.3), w1); this.arm(1, p.x, p.y, p.z, l, V(-.6 + flat * .3 + over * .5, .3 + flat * .6 + over * .3, .75 - flat * .3 - over * 1.6), high * .5); return;
     }
     if (n === 'gun') { const l = B.clone().sub(A).normalize(), m = this.tools.gun; m.quaternion.setFromUnitVectors(V(0, 0, -1), l); m.position.copy(B).addScaledVector(l, -.12); const G0 = m.position, L1 = V(-.04, -.03, -.13).applyQuaternion(m.quaternion).add(G0), R1 = V(.012, -.09, .035).applyQuaternion(m.quaternion).add(G0); this.tail(G0, l); this.arm(0, R1.x, R1.y, R1.z, V(.1, 1, .15), V(1, .1, .5)); this.arm(1, L1.x, L1.y, L1.z, l, V(-1, .35, .25)); return; }
     if (n === 'tic') { const m = this.tools.tic; m.position.set((A.x + B.x) / 2 + .01, A.y + .1, A.z - .02); m.quaternion.identity(); m.rotation.set(-.12, .02, 0); const w = 1.3 + .5 * (this.near || 0); m.scale.setScalar(w); this.arm(0, m.position.x + .088 * w, A.y + .02, A.z + .01, V(.05, 1, 0), V(1, 0, .5)); this.arm(1, m.position.x - .088 * w, A.y + .01, A.z + .01, V(-.05, 1, 0), V(-1, 0, .5)); return; }
@@ -416,10 +419,12 @@ class Hands {
   }
 }
 // What firefighters hold, as everyone else sees it
+const AXEPARTS = A => { A(rod(.017, .9, .021, 10), 0xe9dcbc, 0, 0, -.08, { rot: [1.57, 0, 0], size: [1, 1, 1.35] }); A(rod(.0205, .3, .0245, 10), 0x23262c, 0, 0, .21, { rot: [1.57, 0, 0], size: [1, 1, 1.3], line: false }); A(rod(.025, .05, .028, 10), 0x23262c, 0, 0, .36, { rot: [1.57, 0, 0], line: false }); A(rbox(.056, .125, .1, .014), 0xc4231a, 0, 0, -.5); A(rbox(.042, .08, .13, .012), 0xc4231a, 0, -.09, -.5, { line: false }); A(rbox(.028, .07, .185, .009), 0xc4231a, 0, -.15, -.5, { line: false }); A(rbox(.014, .04, .215, .004), 0xdfe6ea, 0, -.198, -.5, { line: false }); A(rbox(.054, .075, .082, .01), 0x9aa4aa, 0, .09, -.5, { line: false }); };
 class Kit {
   constructor(d) {
     this.d = d; const g = this.g = new T.Group(), one = f => { const o = new T.Group(); f((geo, c, x, y, z, o2 = {}) => o.add(mesh(geo, c, { at: [x, y, z], ...o2 }))); bake(o); g.add(o); return o; }; // each points along -Z
-    this.axe = one(A => { A(rod(.017, .9, .021, 10), 0xe9dcbc, 0, 0, -.08, { rot: [1.57, 0, 0], size: [1, 1, 1.35] }); A(rod(.0205, .3, .0245, 10), 0x23262c, 0, 0, .21, { rot: [1.57, 0, 0], size: [1, 1, 1.3], line: false }); A(rod(.025, .05, .028, 10), 0x23262c, 0, 0, .36, { rot: [1.57, 0, 0], line: false }); A(rbox(.056, .125, .1, .014), 0xc4231a, 0, 0, -.5); A(rbox(.042, .08, .13, .012), 0xc4231a, 0, -.09, -.5, { line: false }); A(rbox(.028, .07, .185, .009), 0xc4231a, 0, -.15, -.5, { line: false }); A(rbox(.014, .04, .215, .004), 0xdfe6ea, 0, -.198, -.5, { line: false }); A(rbox(.054, .075, .082, .01), 0x9aa4aa, 0, .09, -.5, { line: false }); }); // flat-head axe: blade one way, striking face the other
+    this.axe = one(AXEPARTS); // flat-head axe: blade one way, striking face the other
+    this.belt = one(AXEPARTS); // the same axe in its scabbard, when the hands are full
     this.tic = one(A => { A(rbox(.15, .125, .075, .018), 0x2a2f38, 0, 0, 0); A(rbox(.162, .137, .04, .02), 0xd8a51f, 0, 0, -.012, { line: false }); A(rod(.032, .05, .036, 16), 0x14171c, 0, .008, -.06, { rot: [1.57, 0, 0], line: false }); A(rbox(.024, .1, .04, .01), 0x14171c, .09, -.01, 0, { line: false }); A(rbox(.024, .1, .04, .01), 0x14171c, -.09, -.01, 0, { line: false }); A(rbox(.012, .012, .006, .003), 0x6fe37a, .05, -.05, .038, { line: false }); });
     this.screen = new T.Mesh(new T.PlaneGeometry(.122, .0915), new T.MeshBasicMaterial({ color: 0x1b1330, fog: false, toneMapped: false })); this.screen.position.set(0, .006, .0385); this.tic.add(this.screen);
     this.gun = new T.Group(); this.gun.add(...gunParts()); bake(this.gun); g.add(this.gun); this.lamp = glow('#fff3cf', .5); g.add(this.lamp);
@@ -427,7 +432,8 @@ class Kit {
   update() {
     const d = this.d, o = d.own, on = o.mode !== 'dead', a = d.p.aR, b = d.p.aL, at = (m, p, dir, up = YU) => { m.position.set(p.x, p.y, p.z); P1.copy(dir).normalize(); P2.crossVectors(P1, up); if (P2.lengthSq() < .01) P2.set(1, 0, 0); P2.normalize(); S1.crossVectors(P2, P1); M4.makeBasis(P2, S1, P1.clone().negate()); m.quaternion.setFromRotationMatrix(M4); };
     const free = o.mode === 'on' && !o.load, h = o.hose; this.axe.visible = free && !h && o.tool === 'axe'; this.tic.visible = free && !h && o.tool === 'tic'; this.gun.visible = free && !!h && h.wet;
-    if (this.axe.visible) { const l = V(a.x - b.x, a.y - b.y, a.z - b.z), k = this.along || (this.along = V().copy(d.f.fwd)); if (l.lengthSq() > .004) k.lerp(l.normalize(), .55).normalize(); at(this.axe, V(b.x, b.y, b.z).addScaledVector(k, .3), k, V().copy(d.f.fwd).multiplyScalar(-1).addScaledVector(YU, .35)); }
+    if (this.axe.visible) { const l = V(a.x - b.x, a.y - b.y, a.z - b.z), f = d.f.fwd, k = this.along || (this.along = V().copy(f)), w = (o.two || 0) ** 2 * (3 - 2 * (o.two || 0)), side = V(f.x, -.16, f.z).normalize(); if (l.lengthSq() > .004) k.lerp(l.normalize(), .55).normalize(); const l2 = side.clone().lerp(k, w).normalize(), butt = V(a.x, a.y, a.z).addScaledVector(side, -.66).lerp(P1.set(b.x, b.y, b.z), w); at(this.axe, butt.addScaledVector(l2, .3), l2, V().copy(f).multiplyScalar(-w).addScaledVector(YU, 1 - .65 * w)); }
+    this.belt.visible = on && !this.axe.visible; if (this.belt.visible) { const f = d.f, up = V().copy(f.up || YU).addScaledVector(f.fwd, -.16).addScaledVector(f.right, .06).normalize(); at(this.belt, V(f.hip.x, f.hip.y, f.hip.z).addScaledVector(f.right, -.25).addScaledVector(f.fwd, -.03).addScaledVector(up, -.34), up, V().copy(f.fwd).multiplyScalar(-1)); }
     if (this.tic.visible) at(this.tic, V(a.x, a.y, a.z).addScaledVector(d.f.right, -.09).addScaledVector(YU, .04), d.f.fwd); if (this.gun.visible) at(this.gun, o.nozzle, h.on ? o.aim : d.f.fwd);
     this.lamp.visible = on; this.lamp.position.set(d.p.hd.x, d.p.hd.y + .06, d.p.hd.z).addScaledVector(d.f.fwd, .33); if (d.own.mode === 'down') this.lamp.visible = Math.sin(performance.now() * .012) > 0; // a downed firefighter's lamp blinks
   }
