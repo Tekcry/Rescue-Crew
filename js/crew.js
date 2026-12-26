@@ -6,14 +6,15 @@ const Crew = globalThis.Crew = {
   get roles() { return RESCUES[this.rescue].roles; },
   // Who is in which swimmer's suit. A suit stays with its player until they leave it.
   bodies(fresh) { const l = [null, null, null], wait = []; for (const [id, m] of this.members) { const many = !!this.roles[m.role]?.max; if (!many || fresh) m.body = undefined; if (!many) continue; if (m.body !== undefined && !l[m.body]) l[m.body] = id; else wait.push([id, m]); } for (const [id, m] of wait) { m.body = l.indexOf(null); l[m.body] = id; } return l; },
+  here() { return this.bodies().map(id => Net.mine(id) ? id : null); }, // only the suits worn at this computer
   holders(role) { return [...this.members].filter(([, m]) => m.role === role).map(([id]) => id); },
   full(role) { return this.holders(role).length >= (this.roles[role].max || 1); },
   holder(role) { for (const [id, m] of this.members) if (m.role === role) return id; return null; },
   player(role) { const id = this.holder(role); return id && this.members.get(id); },
   // Roles are remembered separately for each rescue
   prefs() { return this.store.get('roles', {})[this.rescue] || {}; },
-  save() { const all = this.store.get('roles', {}), p = all[this.rescue] || (all[this.rescue] = {}); for (const [id, m] of this.members) p[id] = m.role; this.store.set('roles', all); },
-  can: (id, role) => id.startsWith('touch') ? Crew.roles[role].touch === id : true,
+  save() { const all = this.store.get('roles', {}), p = all[this.rescue] || (all[this.rescue] = {}); for (const [id, m] of this.members) if (Net.mine(id)) p[id] = m.role; this.store.set('roles', all); },
+  can: (id, role) => { const d = id.split('/').pop(); return d.startsWith('touch') ? Crew.roles[role].touch === d : true; },
   // A different kind of rescue has different roles: everyone keeps the matching seat, or their last one there
   turn(m) { if (m === this.rescue) return; const was = this.roles; this.rescue = m; if (was === this.roles) return; const l = [...this.members]; this.members.clear(); for (const [id, o] of l) { const k = this.prefs()[id], j = Object.keys(was).indexOf(o.role), f = Object.keys(this.roles).filter(r => !this.full(r) && this.can(id, r)); if (f.length) this.members.set(id, { ...o, body: undefined, role: f.includes(k) ? k : f.includes(Object.keys(this.roles)[j]) ? Object.keys(this.roles)[j] : f[0] }); } },
   join(id, want) {
@@ -22,7 +23,7 @@ const Crew = globalThis.Crew = {
   },
   // A controller picked up mid-rescue takes over from a lone touch or keyboard player, or joins in the next free role
   drop(id) {
-    const [only] = this.members.keys(); if (this.members.size === 1 && !only.startsWith('pad')) { const m = this.members.get(only); this.members.clear(); this.members.set(id, m); this.save(); return true; }
+    const [only] = this.members.keys(); if (this.members.size === 1 && !only.startsWith('pad') && Net.mine(only)) { const m = this.members.get(only); this.members.clear(); this.members.set(id, m); this.save(); return true; }
     this.join(id); return this.members.has(id);
   },
   leave(id) { this.members.delete(id); this.draw(); },
@@ -50,11 +51,17 @@ const Crew = globalThis.Crew = {
   },
   // Clicking a role card hands it round the keyboard halves. Tapping it gives it to the touch screen.
   tap(role, touch) {
-    const all = this.holders(role), now = all.find(id => !id.startsWith('pad')); if (!now && this.full(role)) return;
+    const all = this.holders(role), now = all.find(id => Net.mine(id) && !id.startsWith('pad')); if (!now && this.full(role)) return;
     if (touch) { const id = this.roles[role].touch; if (!id) return; if (now) this.leave(now); if (now !== id) this.join(id, role); return; }
     const next = now === 'keysL' ? 'keysR' : now === 'keysR' ? null : 'keysL'; if (now) this.members.delete(now); if (next) { this.members.delete(next); this.join(next, role); } this.draw();
   },
-  go(touch) { const pad = Input.pads[0]?.id; if (pad && (!this.members.size || (this.members.size === 1 && [...this.members.keys()][0].startsWith('touch')))) this.drop(pad); if (!this.members.size) { const fire = RESCUES[this.rescue].fire; this.join(touch ? fire ? 'touchS' : 'touchP' : 'keysL', fire && !this.prefs().keysL ? 'firefighter' : undefined); } this.show(false); this.onGo(); },
+  // Someone at another computer took, left or changed a seat. Theirs if it is free; otherwise they stay where they were, or get the first one open
+  theirs(key, l) {
+    for (const id of [...this.members.keys()]) if (id.startsWith(key + '/') && !l.some(([i]) => key + '/' + i === id)) this.members.delete(id);
+    for (const [i, role, ready] of l) { const id = key + '/' + i, m = this.members.get(id); if (!this.roles[role] || !this.can(id, role)) continue; if (m) { if (m.role !== role && !this.full(role)) { m.role = role; m.body = undefined; } m.ready = m.role === role && !!ready; } else { this.join(id, role); const o = this.members.get(id); if (o) o.ready = o.role === role && !!ready; } }
+    this.draw(); if (this.open && this.members.size && [...this.members.values()].every(m => m.ready)) this.go();
+  },
+  go(touch) { if (Net.guest) { if (![...this.members.keys()].some(Net.mine)) { const free = Object.keys(this.roles).filter(r => !this.full(r)); this.join(Input.pads[0]?.id || (touch ? this.roles[free[0]]?.touch || 'touchS' : 'keysL')); } for (const [id, m] of this.members) if (Net.mine(id)) m.ready = true; this.draw(); return; } const pad = Input.pads[0]?.id; if (pad && (!this.members.size || (this.members.size === 1 && [...this.members.keys()][0].startsWith('touch')))) this.drop(pad); if (!this.members.size) { const fire = RESCUES[this.rescue].fire; this.join(touch ? fire ? 'touchS' : 'touchP' : 'keysL', fire && !this.prefs().keysL ? 'firefighter' : undefined); } this.show(false); this.onGo(); },
   show(v, playing) { this.open = v; if (v) this.playing = !!playing; $('crew').hidden = !v; document.body.classList.toggle('crewing', v); if (v) { for (const m of this.members.values()) m.ready = m.low = false; this.draw(); if (Input.last !== 'pad') $('crewGo').focus({ preventScroll: true }); else Menu.clear(); } },
   badge(role, id = this.holder(role)) { const m = id && this.members.get(id); if (!m) return null; const b = el('span', 'chip', 'P' + (m.n + 1)); b.style.background = COLORS[m.n]; return b; },
   draw() {
@@ -66,8 +73,8 @@ const Crew = globalThis.Crew = {
     }
     if (had) box.querySelector(`[data-role=${had}]`)?.focus();
     const touch = document.body.classList.contains('touch') && !Input.pads.length, n = this.members.size;
-    $('crewP').textContent = Input.blocked && !Input.pads.length && !touch ? 'Controllers blocked by this browser. Space or L to join' : touch ? 'Controller: press any button' : n ? '' : 'A to join. Keyboard: Space or L';
-    $('crewHelp').setAttribute('aria-pressed', !!this.help); $('crewGo').textContent = this.playing ? 'Resume' : 'Start';
+    const loc = [...this.members.keys()].some(Net.mine); $('crewP').textContent = Net.guest && loc && [...this.members].every(([id, m]) => !Net.mine(id) || m.ready) ? 'Waiting for the host' : Input.blocked && !Input.pads.length && !touch ? 'Controllers blocked by this browser. Space or L to join' : touch ? 'Controller: press any button' : loc ? '' : 'A to join. Keyboard: Space or L';
+    $('crewHelp').setAttribute('aria-pressed', !!this.help); $('crewGo').textContent = Net.guest ? 'Ready' : this.playing ? 'Resume' : 'Start';
   }
 };
 }

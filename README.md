@@ -152,6 +152,19 @@ Thunder arrives after the flash by the distance to the strike.
 
 Ships ride the same waves as everything else. The tanker floods on a clock, so the bow goes under first and the stern lifts. Feet are planted and pushed off one at a time by a jointed body with momentum, so runners lean into turns, take time to stop, stumble, fall and get back up, and slide when it gets too steep. Each container is its own sliding weight with friction. There are two kinds of boat, the 25 m trawler and the 190 m tanker, drawn to scale with the people and the helicopter.
 
+## Playing online
+
+**Online > Host** gives a four-letter code. Everyone else picks **Online**, types the code and joins, then chooses a role. Up to four computers, each with its own full-screen view, and several people can share one of them. The host picks the mission and starts it.
+
+- The free public PeerJS server only introduces the computers. After that they talk directly, or through its free relay when a home router blocks that.
+- Every computer runs the whole rescue itself from the same controls (`js/net.js`, `js/math.js`), so only button presses are sent: about 20 KB a second to each player.
+- Everyone needs the same version. If the host leaves, the rescue ends. If anyone else leaves, AI takes over a core role.
+- `node test/same.js [mission|fire] [weather] [seconds]` proves two copies stay identical.
+
+## Views
+
+On or near the helicopter, everyone sees the helicopter. Further out, a swimmer's camera glides down to third person. With no pilot at that screen, the helicopter stays in the top left corner, seen from the way the swimmer is facing. Landscape only.
+
 ## Losing someone
 
 Nobody is out for good. Thirty seconds after a crash a new helicopter is over the pad with its pilot, and anyone who was aboard with it. A lost swimmer comes back at the lighthouse or supply ship, or in the helicopter where there is neither, and a lost firefighter comes back beside the truck. Until then their picture follows whoever is still out there. Survivors aboard a helicopter that goes down are back in the sea. If the whole crew is lost at the same time, the rescue is over.

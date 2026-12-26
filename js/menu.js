@@ -14,7 +14,7 @@ globalThis.Menu = {
     const near = Math.min(...on.map(o => gap(o.r))), x = column !== null && column >= c.left && column <= c.right ? column : mid(c), off = r => Math.max(r.left - x, x - r.right, 0) * 1e3 + Math.abs(mid(r) - x);
     column = x; return on.filter(o => gap(o.r) < near + 12).sort((a, b) => off(a.r) - off(b.r))[0].e;
   },
-  buttons: box => [...box.querySelectorAll('button')].filter(e => e.offsetParent),
+  buttons: box => [...box.querySelectorAll('button,input')].filter(e => e.offsetParent),
   // The highlight is drawn by the game (.sel), because some browsers do not show focus unless a keyboard moved it
   sel: null,
   at(list) { return list.includes(this.sel) ? this.sel : list.includes(document.activeElement) ? document.activeElement : null; },

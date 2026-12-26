@@ -35,7 +35,7 @@ class Lift {
 
 class FireSim {
   constructor(level = 'storm', o = {}) {
-    const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Math.random; Object.assign(this, { fire: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], drops: [], tank: 1, mains: false, cannon: false, aimC: V(), pens: {} });
+    const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Dice.roll; Object.assign(this, { fire: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], drops: [], tank: 1, mains: false, cannon: false, aimC: V(), pens: {} });
     const T = this.tower = new Tower(L, rnd); T.yard = [TRUCK.body, AMB, box(HYDRANT.x - .2, HYDRANT.x + .2, 0, .9, HYDRANT.z - .2, HYDRANT.z + .2, { hydrant: 1 })]; this.lift = new Lift(); this.rubble = new Rubble(this); this.hoses = REELS.map((p, i) => new Reel(this, i, 'hose', p)); this.supply = new Reel(this, 9, 'supply', SUPPLY); this.supply.couple('inlet', V(5.84, .78, 13.2), 0); this.supply.n[0].x = 5.84; this.hoses.push(this.supply); this.decks = [T, this.lift]; this.alight(o);
     this.crew = []; (o.crew || ['truck', 'firefighter']).forEach(r => this.recruit(r));
     this.dolls = [...this.crew, ...this.people]; for (const d of this.dolls) d.std = d.tall; this.swimmers = this.crew; this.remember();
@@ -217,7 +217,7 @@ class FireSim {
   }
   // ---------- Water ----------
   spray(from, dir, speed, spread, flow, kind, v, rate) {
-    const O = this.owe || (this.owe = {}), k = kind + rate; O[k] = (O[k] || 0) + rate * DT; let n = Math.floor(O[k]); O[k] -= n; const r = Math.random;
+    const O = this.owe || (this.owe = {}), k = kind + rate; O[k] = (O[k] || 0) + rate * DT; let n = Math.floor(O[k]); O[k] -= n; const r = Dice.roll;
     while (n-- > 0) { if (this.drops.length > 420) this.drops.shift(); const s = speed * (.94 + r() * .1), a = r() * 6.283, w = spread * Math.sqrt(r()), side = a4.set(dir.z, 0, -dir.x).normalize(), ux = dir.y * side.z - dir.z * side.y, uy = dir.z * side.x - dir.x * side.z, uz = dir.x * side.y - dir.y * side.x, cx = Math.cos(a) * w, cy = Math.sin(a) * w; this.drops.push({ x: from.x, y: from.y, z: from.z, vx: (dir.x + side.x * cx + ux * cy) * s + v.x, vy: (dir.y + uy * cy) * s + v.y, vz: (dir.z + side.z * cx + uz * cy) * s + v.z, L: flow / rate, kind, t: 0, max: kind === 'straight' ? 3 : kind === 'fog' ? .55 + r() * .25 : .32 + r() * .2, by: 0 }); }
   }
   flow() {
@@ -226,7 +226,7 @@ class FireSim {
       p.t += dt; const n = p.kind === 'straight' ? 3 : 2, h = dt / n; let end = p.t > p.max; if (p.kind !== 'straight') { const k = 1 - dt * 2.2; p.vx *= k; p.vy *= k; p.vz *= k; } p.vy -= G * dt;
       for (let i = 0; i < n && !end; i++) { const y0 = p.y; p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h; if (T.inside(p.x, p.y, p.z)) { const y = p.y - T.storey(Math.max(0, Math.min(y0, p.y))) * F; if (y > F - .2 && !(p.x < -8 && p.z < -1.4) && !this.pit(p)) { end = true; p.y -= .35; p.roof = true; break; } } const b = p.y < TOP + .4 && T.blocked(p.x, p.y, p.z); if (b) { if (b.port && b.port.kind === 'door' && b.port.open > 0) { T.seep(b.port, T.zoneAt(p.x - p.vx * h * 2, p.y, p.z - p.vz * h * 2), p.L, p.kind); this.emit('steam', p, p.L); } if (b.port && b.port.kind === 'window' && p.kind === 'straight' && (b.port.wash = (b.port.wash || 0) + p.L) > 5) T.smash(b.port); p.x -= p.vx * h * 1.6; p.z -= p.vz * h * 1.6; end = true; break; } if (p.y <= T.floor(p.x, p.y + .15, p.z) + .03) end = true; }
       for (const d of this.dolls) if (d.state !== 'safe' && p.t > .08 && Math.abs(p.x - d.f.c.x) < .42 && Math.abs(p.z - d.f.c.z) < .42 && Math.abs(p.y - d.f.c.y) < .95) { if (d.own) d.own.heat = Math.max(0, d.own.heat - p.L * .09); if (p.kind === 'straight') for (const q of d.core) { q.vx += p.vx * p.L * .012; q.vz += p.vz * p.L * .012; } if (p.t > .12) end = true; break; } // cools a partner, and shoves them
-      if (end) { p.dead = true; const got = T.water(p.x, p.y, p.z, p.L, p.kind); w += got; if (Math.random() < .3) this.emit(got > .3 ? 'steam' : 'splat', p, p.L); }
+      if (end) { p.dead = true; const got = T.water(p.x, p.y, p.z, p.L, p.kind); w += got; if (Dice.roll() < .3) this.emit(got > .3 ? 'steam' : 'splat', p, p.L); }
     }
     if (l.some(p => p.dead)) this.drops = l.filter(p => !p.dead); for (const e of T.events) this.heard(e); T.events.length = 0; this.wetting = w;
   }

@@ -18,7 +18,7 @@ const Input = globalThis.Input = {
   pads: [], blocked: false, hits: [], touch: { touchP: { x: 0, y: 0, turn: 0, lift: 0, look: 0, winch: 0 }, touchS: { x: 0, y: 0, turn: 0, lift: 0, look: 0, act: 0, clip: 0, handL: 0, handR: 0 } },
   kind: id => id.startsWith('pad') ? 'pad' : id.startsWith('touch') ? 'touch' : id,
   name: id => id.startsWith('pad') ? 'Controller ' + (+id.slice(3) + 1) : NAMES[id],
-  short: id => ({ keysL: 'WASD', keysR: 'Arrows' })[id] || (id.startsWith('pad') ? 'Pad ' + (+id.slice(3) + 1) : 'Touch'),
+  short: id => id.includes('/') ? 'Online' : ({ keysL: 'WASD', keysR: 'Arrows' })[id] || (id.startsWith('pad') ? 'Pad ' + (+id.slice(3) + 1) : 'Touch'),
   owns: code => Object.values(MAP).some(m => code in m.hit || ['x', 'y', 'turn', 'lift', 'look', 'winch'].some(k => m[k].includes(code))),
   last: '', // the kind of device used most recently
   hit(id, k) { this.last = this.kind(id); this.hits.push({ id, k }); },

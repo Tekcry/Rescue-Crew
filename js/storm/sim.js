@@ -105,7 +105,7 @@ const DOG   = { sh: [.13, .56, 0], hp: [.12, 0, 0], nk: [0, .66, -.1], hd: [0, .
 class Doll {
   constructor(o) {
     const D = this.D = o.look === 'dog' ? DOG : HUMAN, S = this.S = o.scale || 1.2, M = D.mass, vest = o.vest ?? (o.look === 'dog' ? 3.3 : 3);
-    Object.assign(this, { name: o.name, look: o.look, state: 'water', dog: D === DOG, warm: 1, seed: Math.random() * 9 + (o.i || 0), effort: 0, limp: 0 });
+    Object.assign(this, { name: o.name, look: o.look, state: 'water', dog: D === DOG, warm: 1, seed: Dice.roll() * 9 + (o.i || 0), effort: 0, limp: 0 });
     const p = this.p = {
       hd: part(6 * M, .2 * S, 1.2), nk: part(5 * M, .1 * S, vest),
       sL: part(13 * M, .14 * S, vest), sR: part(13 * M, .14 * S, vest), hL: part(11 * M, .13 * S, .95), hR: part(11 * M, .13 * S, .95),
@@ -246,7 +246,7 @@ class Sim {
     const wx = this.wx = WEATHER[weather], M = this.M = Rescue.MISSIONS[o.mission] || Rescue.MISSIONS.trawler; this.weather = weather; this.C = HELI; this.hold = o.hold ?? true; this.demo = !!o.demo;
     this.t = 0; this.sea = new Sea(wx.sea, wx.base, M.swell || 0); this.events = []; this.over = null; this.overT = 0;
     this.downT = null; this.fuel = this.fuelMax = wx.fuel; this.hull = 1; this.tension = 0; this.load = 0; this.boardT = 0; this.warn = false; this.slamT = -9; this.n = 0;
-    this.swimmers = []; this.shells = []; this.signal = null; this.wind = V(); this.meanWind = V(Math.cos(M.blow ?? 2.4), 0, Math.sin(M.blow ?? 2.4)).multiplyScalar(wx.wind); this.air = V(); this.rough = 0; this.squall = { t: 5 + Math.random() * 5, a: 0, k: 0, x: 0, z: 0 }; this.gust = V();
+    this.swimmers = []; this.shells = []; this.signal = null; this.wind = V(); this.meanWind = V(Math.cos(M.blow ?? 2.4), 0, Math.sin(M.blow ?? 2.4)).multiplyScalar(wx.wind); this.air = V(); this.rough = 0; this.squall = { t: 5 + Dice.roll() * 5, a: 0, k: 0, x: 0, z: 0 }; this.gust = V();
     this.setup(o);
     // helicopter
     const h = this.heli = new Rigid(MASS, INERTIA.clone(), this.base && !o.demo ? this.base.world(0, 10, this.base.pad, V()) : o.demo && this.rig ? V(-22, 47, 58) : V(o.demo ? -3 : 0, wx.base ? 27 : o.demo ? this.tanker ? 31 : 17 : 24, o.demo ? 7 : 112)); this.yaw = 0; this.camYaw = 0; this.cap = this.cap || 99; this.thrust = G; this.stick = V(); this.alt = h.pos.y; this.holdAt = h.pos.clone(); this.engine = 1; this.wetT = 0; this.rotor = 1;
@@ -381,19 +381,19 @@ class Sim {
     if (live) { for (const d of this.swimmers) this.as(d, () => { const i = this.inputOf(inp, d); this.grabStep(i); this.towStep(); this.kit(i); }); this.hungStep(); this.deck(inp); this.guide(inp); } this.shellStep();
     this.bodies(t, live ? inp : { swim: { x: 0, y: 0 }, pilot: { x: 0, y: 0, up: 0 } });
     this.solveAll();
-    this.rules(live);
+    this.rules(live); for (const d of this.dolls) d.frame(); h.point(this.C.hoist, this.hoistNow); // left as drawing would leave it, so a step never depends on whether it was drawn
   }
   weatherStep(t) {
     const g = this.wx.gust, n = (a, b) => Math.sin(t * a + b) * .5 + Math.sin(t * a * 1.93 + b * 2.3) * .3 + Math.sin(t * a * 3.7 + b * 5) * .2;
     const surge = Math.pow(Math.max(0, Math.sin(t * .31 + 1)), 6); this.surge = surge;
     this.gust.set(n(.41, 0) * g, n(.9, 3) * g * .25, n(.37, 7) * g).addScaledVector(this.meanWind, surge * g / this.wx.wind * .9);
     // and hard-edged gusts that arrive in half a second, never quite from the same quarter
-    const q = this.squall; if (t > q.t) { const every = { squall: 20, storm: 13, monster: 9 }[this.weather], a = Math.atan2(this.meanWind.z, this.meanWind.x) + (Math.random() - .5) * 1.3; q.t = t + every * (.65 + Math.random() * .7); q.end = t + 1.6 + Math.random() * 2; q.a = g * (.6 + Math.random() * .5); q.x = Math.cos(a); q.z = Math.sin(a); }
+    const q = this.squall; if (t > q.t) { const every = { squall: 20, storm: 13, monster: 9 }[this.weather], a = Math.atan2(this.meanWind.z, this.meanWind.x) + (Dice.roll() - .5) * 1.3; q.t = t + every * (.65 + Dice.roll() * .7); q.end = t + 1.6 + Dice.roll() * 2; q.a = g * (.6 + Dice.roll() * .5); q.x = Math.cos(a); q.z = Math.sin(a); }
     q.k += ((t < (q.end || 0) ? 1 : 0) - q.k) * (t < (q.end || 0) ? .07 : .025); this.gust.x += q.x * q.a * q.k; this.gust.z += q.z * q.a * q.k; this.surge = Math.max(surge, q.k * q.a / g * .8);
     this.wind.copy(this.meanWind).add(this.gust);
   }
   // The tail is a weather vane: left alone, the nose swings round into the wind, and gusts twitch it
-  vane() { const w = this.wind, s = Math.hypot(w.x, w.z), e = Math.atan2(w.x, w.z) - this.yaw, t = this.t; return -Math.sin(e) * (this.hold ? .06 : .2) * (s / 20) ** 2 + Math.sin(t * 1.7) * Math.sin(t * .83 + 1) * this.wx.gust / 9 * (this.hold ? .05 : .13); }
+  vane() { const w = this.wind, s = Math.hypot(w.x, w.z), e = Math.atan2(w.x, w.z) - this.yaw, t = this.t; return -Math.sin(e) * (this.hold ? .06 : .2) * Math.pow(s / 20, 2) + Math.sin(t * 1.7) * Math.sin(t * .83 + 1) * this.wx.gust / 9 * (this.hold ? .05 : .13); }
   // Broken, sinking air on the sheltered side of a ship, worst behind the deckhouse: 0 to 1
   shadow() { const v = this.tanker, h = this.heli.pos; this.rough = 0; if (this.rig) return this.rough = this.rig.stir(h); if (!v || v.gone) return 0; const l = v.local(h, a2), w = a3.copy(this.meanWind).applyQuaternion(v.qi), s = w.x < 0 ? -1 : 1, x = l.x * s - v.hw * .3, tall = Math.abs(l.z - 74) < 22 ? 1 : .45, top = tall === 1 ? 34 : 22; if (Math.abs(l.z) > v.half + 10 || x < 0 || x > 45 || l.y > top || l.y < -14) return 0; return this.rough = tall * Math.min(1, x / 5) * (1 - x / 45) * Math.min(1, (top - l.y) / 10); }
   heliStep(c, t) {
@@ -432,7 +432,7 @@ class Sim {
     // cable pulls on the hoist arm, so a swinging load tips the helicopter
     if (this.pull) h.push(this.pull.x, this.pull.y, this.pull.z, this.hoistNow);
     // skids, belly and tail in the water
-    let dip = 0; for (const l of BELLY) { const p = h.point(l, a4), w = sea_(this, p.x, p.z), d = w.h - p.y; if (d > 0) { dip = Math.max(dip, d); const k2 = Math.min(d, 1.2), vv = h.velAt(p, a5); h.push((w.vx - vv.x) * 3900, k2 * m * 3.2 + (w.vy - vv.y) * 5100, (w.vz - vv.z) * 3900, p); if (Math.random() < .5) this.emit('splash', p, 3); } }
+    let dip = 0; for (const l of BELLY) { const p = h.point(l, a4), w = sea_(this, p.x, p.z), d = w.h - p.y; if (d > 0) { dip = Math.max(dip, d); const k2 = Math.min(d, 1.2), vv = h.velAt(p, a5); h.push((w.vx - vv.x) * 3900, k2 * m * 3.2 + (w.vy - vv.y) * 5100, (w.vz - vv.z) * 3900, p); if (Dice.roll() < .5) this.emit('splash', p, 3); } }
     if (dip > 0 && !this.over && this.downT === null) { this.damage(dip * .02 + Math.max(0, -h.v.y) * .01, 'water'); this.wetT += dip > .8 ? DT : 0; if (this.wetT > .8) this.hull = 0; if (t - this.slamT > 1.2) this.emit('slam', h.pos, dip); this.slamT = t; } else this.wetT = 0;
     // look a few seconds ahead for a crest that would reach the belly
     if (this.n++ % 12 === 0) { let top = -99; for (let k = .5; k < 3.6; k += .5) top = Math.max(top, this.sea.at(h.pos.x + h.v.x * k, h.pos.z + h.v.z * k, t + k, W).h); this.warn = top > Math.min(h.pos.y, h.pos.y + h.v.y) - 5.4; }
@@ -443,7 +443,7 @@ class Sim {
   }
   // Is someone close enough to the machine to climb or be pulled in?
   byDoor(d) { const h = this.heli; return d.f.hip.distanceTo(h.point(SILL, a6)) < 3; }
-  damage(d, why) { this.hull = Math.max(0, this.hull - d); if (Math.random() < .2) this.emit('hit', this.heli.pos, d); }
+  damage(d, why) { this.hull = Math.max(0, this.hull - d); if (Dice.roll() < .2) this.emit('hit', this.heli.pos, d); }
   boatStep(t) {
     for (const d of this.decks) if (!d.gone) d.move(t, this.sea, this.demo, this); this.drift(t);
     for (const b of this.boats) { const k = b.k = this.demo ? .1 : clamp(t / this.wx.sink / b.life, 0, 1.25);
@@ -497,6 +497,7 @@ class Sim {
 
   // Water, wind and muscles for every body
   bodies(t, inp) {
+    if (this.carry && !this.lead) this.drop('slip'); for (const m of this.swimmers) if (m.mode === 'held' && this.carry !== m) m.mode = 'free'; // whoever held them has gone
     const h = this.heli, cy = Math.cos(this.camYaw), sy = Math.sin(this.camYaw), F = V(-sy, 0, -cy);
     const air = (q, k) => { q.ax += (this.wind.x - q.vx) * k; q.ay += -q.vy * k; q.az += (this.wind.z - q.vz) * k; };
     const float = q => {
@@ -556,7 +557,7 @@ class Sim {
       if (mag) { const v = 3.4 * (own.float ? .55 : 1) * (own.grip > .12 ? 1 : .45) * (carry ? .6 : tow ? two ? .45 : .65 : 1), w = sea_(this, sw.f.c.x, sw.f.c.z), body = carry ? [...sw.core, ...carry.core] : sw.core;
         const ax = clamp((dir.x * v + w.vx - sw.f.v.x) * 4, -10, 10), az = clamp((dir.z * v + w.vz - sw.f.v.z) * 4, -10, 10); for (const q of body) { q.ax += ax * 1.5; q.az += az * 1.5; }
         if (tow) { sw.orient(a5.copy(dir).setY(1.2).normalize(), dir, 40, 9); sw.pose('stand', t, { hold }); for (const q of [...sw.core, sw.p.hd]) q.ay += 5 * q.sub; } else if (!carry) { sw.orient(a5.copy(dir).setY(.28).normalize(), V(0, -1, 0), 60, 11); sw.pose('swim', t); for (const q of [...sw.core, sw.p.hd]) q.ay += 7 * q.sub; } else { sw.orient(null, F, 20, 6); sw.pose('carry', t, carry); }
-        if (Math.random() < .12) { const q = sw.p[Math.random() < .5 ? 'aL' : 'aR']; if (q.sub > 0 && q.sub < 1) this.emit('splash', { x: q.x, y: q.wh, z: q.z }, .3); } }
+        if (Dice.roll() < .12) { const q = sw.p[Dice.roll() < .5 ? 'aL' : 'aR']; if (q.sub > 0 && q.sub < 1) this.emit('splash', { x: q.x, y: q.wh, z: q.z }, .3); } }
       else { sw.orient(UP, F, 26, 8); carry ? sw.pose('carry', t, carry) : tow || hold[1] ? sw.pose('stand', t, { hold }) : sw.pose('tread', t); }
     } else if (sw.g && !carry) { const v = (this.loose ? tow ? two ? 3 : tow.dog ? 4.8 : 4 : 5.8 : 3.4) * mag * (sw.brace ? .5 : 1); this.walk(sw, dir.x * v, dir.z * v, D2); this.legs(sw, t, { [-1]: this.want.L && !this.used.L, 1: this.want.R && !this.used.R }, hold);
     } else if (this.loose) { sw.orient(UP, D2, 14, 6); sw.pose('tread', t);
@@ -581,11 +582,11 @@ class Sim {
     const h = this.heli, n = ROPE, k = this.hook, sticks = [], parts = [...this.cable], solid = [];
     for (const d of this.dolls) if (d.state !== 'lost' && !d.inside) { sticks.push(...d.links); parts.push(...d.all); if (d.p.hL.w) solid.push(d); }
     const tied = this.hook.w && this.lead && this.lead.mode === 'off'; if (tied) { for (const s of this.harness) if (s.goal) s.l += clamp((s.goal - s.l) * .1, -.03, .02); sticks.push(...this.harness); } sticks.push(...this.links); for (const m of this.swimmers) sticks.push(...m.own.armLinks.L, ...m.own.armLinks.R);
-    const group = this.carry && this.lead ? [...this.lead.all, ...this.carry.all, this.hook] : this.hung ? [...this.hung.all, this.hook] : null; let hk = null; if (this.hookAt) { const c = this.hookAt; c.t = Math.min(1, c.t + DT / c.dur); const e = c.t * c.t * (3 - 2 * c.t); h.point(a5.copy(c.from).lerp(c.to, e).addScaledVector(c.v0, c.dur * c.t * (1 - c.t) ** 3), a4); hk = [this.hook.x, this.hook.y, this.hook.z, a4.x, a4.y, a4.z]; }
+    const group = this.carry && this.lead ? [...this.lead.all, ...this.carry.all, this.hook] : this.hung ? [...this.hung.all, this.hook] : null; let hk = null; if (this.hookAt) { const c = this.hookAt; c.t = Math.min(1, c.t + DT / c.dur); const e = c.t * c.t * (3 - 2 * c.t); h.point(a5.copy(c.from).lerp(c.to, e).addScaledVector(c.v0, c.dur * c.t * Math.pow(1 - c.t, 3)), a4); hk = [this.hook.x, this.hook.y, this.hook.z, a4.x, a4.y, a4.z]; }
     const pinned = this.dolls.filter(d => d.p.hL.w === 0 && d.state !== 'lost'), top = { x: 0, y: 0, z: 0, w: 0 };
     let Jx = 0, Jy = 0, Jz = 0; const ended = []; const seg = this.L * 1.02 / n;
     for (const d of pinned) { // hips follow the seat
-      const gliding = !!d.done; let e = 1; if (gliding) { d.bt = Math.min(1, d.bt + DT / d.dur); e = d.bt * d.bt * (3 - 2 * d.bt); a5.copy(d.from).lerp(d.seat, e).addScaledVector(d.v0, d.dur * d.bt * (1 - d.bt) ** 3); a5.y += Math.sin(e * Math.PI) * .18; if (d.bt >= 1) { ended.push(d.done); d.done = null; } } else a5.copy(d.seat);
+      const gliding = !!d.done; let e = 1; if (gliding) { d.bt = Math.min(1, d.bt + DT / d.dur); e = d.bt * d.bt * (3 - 2 * d.bt); a5.copy(d.from).lerp(d.seat, e).addScaledVector(d.v0, d.dur * d.bt * Math.pow(1 - d.bt, 3)); a5.y += Math.sin(e * Math.PI) * .18; if (d.bt >= 1) { ended.push(d.done); d.done = null; } } else a5.copy(d.seat);
       h.point(a5, a4); a3.copy(d.seatDir).applyQuaternion(h.q); a2.copy(UP).applyQuaternion(h.q); a1.crossVectors(a3, a2); if (gliding) { a6.crossVectors(d.seatDir, UP); const A = d.fromAx, from = Math.atan2(A.z, A.x), turn = Math.atan2(a6.z, a6.x) - from, w = from + Math.atan2(Math.sin(turn), Math.cos(turn)) * e, tilt = A.y / (A.length() || 1) * (1 - e); a1.set(Math.cos(w), tilt, Math.sin(w)).normalize().applyQuaternion(h.q); } a1.multiplyScalar(d.D.hp[0] * d.S);
       d.to = [a4.x - a1.x, a4.y - a1.y, a4.z - a1.z, a4.x + a1.x, a4.y + a1.y, a4.z + a1.z]; d.fr = [d.p.hL.x, d.p.hL.y, d.p.hL.z, d.p.hR.x, d.p.hR.y, d.p.hR.z];
     }

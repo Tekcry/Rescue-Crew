@@ -1,7 +1,7 @@
 // Plays every mission in every storm without a screen, using the same AI crew that fills empty roles.
 // node test/crew.js [squall|storm|monster|all] [null|pilot|swimmer|any] [trawler|tanker|fleet|collision|rig]   Set V=1 for a running trace.
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
-const warn = console.warn; console.warn = () => {}; globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'ships', 'rig', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+const warn = console.warn; console.warn = () => {}; require('../js/math.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'ships', 'rig', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim, WEATHER, MISSIONS, clamp } = Rescue; let bad = 0;
 // A stand-in for a person: slower to react and sloppier than the AI
 const sloppy = mate => { const q = []; let last = -9; return s => { q.push([mate.pilot(s), mate.swimmer(s)]); const [p, w] = q.length > 24 ? q.shift() : [{ x: 0, y: 0, yaw: 0, up: 0, winch: 0 }, { x: 0, y: 0, grab: false, clip: false, hold: false }], n = Math.sin(s.t * 1.7) * .22; const go = s.t - last > 1.5, grab = w.grab && go, clip = w.clip && go; if (grab || clip) last = s.t; return [{ ...p, x: clamp(p.x + n, -1, 1), y: clamp(p.y - n, -1, 1) }, { ...w, grab, clip }]; }; }; // people do not press twice in a row

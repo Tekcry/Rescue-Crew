@@ -38,25 +38,29 @@ function load(s) {
 // ---------- Cameras: one shared view that peels apart when swimmers go out, and closes up again ----------
 // 0 pilot, 1 to 3 swimmers, 4 title, 5 shared. At ease = 0 every pane is a slice of one picture, so the joins are invisible.
 // Swimmers close to each other share a pane. One who swims off gets their own, which grows out of the same column.
-const cams = [0, 1, 2, 3, 4, 5].map(() => ({ c: new T.PerspectiveCamera(55, 1, .1, 1500), p: V(), l: V(), bp: V(), bl: V(), mp: V(), ml: V(), fresh: true, pull: 1, wide: 0 })), fresh4 = () => [0, 1, 2, 3].map(() => ({ a: 0, t: 0, A: 0, T: 0 })); let side = true, wide = false, apart = 0, ease = 0, view = fresh4(), turnTo = fresh4();
-let over = 0, heads = []; const SPLIT_TIME = 1.1, far = [false, false, false], share = [0, 0, 0], paneOf = [0, 0, 0], smooth = v => v * v * v * (v * (v * 6 - 15) + 10), near2 = () => [9.5, 7.5];
+const cams = [0, 1, 2, 3, 4, 5].map(() => ({ c: new T.PerspectiveCamera(55, 1, .1, 1500), p: V(), l: V(), bp: V(), bl: V(), mp: V(), ml: V(), fresh: true, pull: 1, wide: 0 })), fresh4 = () => [0, 1, 2, 3].map(() => ({ a: 0, t: 0, A: 0, T: 0 })); const side = true; let wide = false, apart = 0, ease = 0, view = fresh4(), turnTo = fresh4();
+let over = 0, heads = []; const SPLIT_TIME = 1.7, far = [false, false, false], share = [0, 0, 0], paneOf = [0, 0, 0], smooth = v => v * v * v * (v * (v * 6 - 15) + 10), near2 = () => [9.5, 7.5];
 function layout() {
-  const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--z', clamp(Math.min(w / 1280, h / 720), 1, 3).toFixed(3)); side = w > h * 1.05; document.body.classList.toggle('side', side); R.setSize(w, h, false);
+  const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--z', clamp(Math.min(w / 1280, h / 720), 1, 3).toFixed(3)); document.body.classList.add('side'); { const t = h > w; if (t !== !$('turn').hidden) { $('turn').hidden = !t; if (t && mode === 'play' && !paused && !Crew.open && !Net.guest) pause(true); } } R.setSize(w, h, false); // landscape only
 }
 // Where each pane is on the screen, measured from the top left: the pilot's half, then the swimmers' half cut into shares
 function rects() {
-  const W = innerWidth, HH = innerHeight, g = share.map(smooth), sum = g.reduce((a, b) => a + b, 0) || 1, l = [{ i: 0, x: 0, y: 0, w: side ? W / 2 : W, h: side ? HH : HH / 2, f: 1 }]; let at = 0;
+  const W = innerWidth, HH = innerHeight, g = share.map(smooth), sum = g.reduce((a, b) => a + b, 0) || 1, only = seen && !seen.s.some(Boolean), l = seen && !seen.p ? [] : [{ i: 0, x: 0, y: 0, w: side && !only ? W / 2 : W, h: side || only ? HH : HH / 2, f: 1 }]; let at = 0; if (only) return l;
+  if (seen && !seen.p) { g.forEach((v, k) => { const f = v / sum; if (f < .004) return; l.push(side ? { i: k + 1, x: at * W, y: 0, w: f * W, h: HH, f } : { i: k + 1, x: 0, y: at * HH, w: W, h: f * HH, f }); at += f; }); return l.length ? l : [{ i: 0, x: 0, y: 0, w: W, h: HH, f: 1 }]; }
   g.forEach((v, k) => { const f = v / sum; if (f < .004) return; l.push(side ? { i: k + 1, x: W / 2, y: at * HH, w: W / 2, h: f * HH, f } : { i: k + 1, x: at * W, y: HH / 2, w: f * W, h: HH / 2, f }); at += f; }); return l;
 }
+let seen = null; // the seats at this screen, when it does not need to show them all: p for the front of the helicopter, s for each swimmer. Null means everyone is here
+const seats = () => { const p = ['pilot', 'winch', 'lookout'].some(r => Crew.roles[r] && Crew.holders(r).some(Net.mine)), s = Crew.here(); return { p: p || !s.some(Boolean), s }; };
 const pane = i => rects().find(v => v.i === i) || rects()[0], shown = k => ease < .001 ? 5 : paneOf[k]; // which camera a swimmer's player is looking through
 // With the helicopter down, the pilot's picture goes to whoever is still out there, a few seconds after the crash
 let watching = null;
 function spectate() {
-  let d = null; if (mode === 'play' && !sim.over && sim.downT !== null && sim.downT < 27) { const l = sim.swimmers.filter(m => m.mode !== 'dead'); d = l.includes(watching) ? watching : l[0] || null; }
+  let d = null; if (mode === 'play' && !sim.over && (!seen || seen.p || !sim.swimmers.some(m => seen.s[m.n] && m.mode !== 'dead')) && sim.downT !== null && sim.downT < 27) { const l = sim.swimmers.filter(m => m.mode !== 'dead'); d = l.includes(watching) ? watching : l[0] || null; }
   if (d !== watching) { if (d) Object.assign(view[0], view[paneOf[d.n]]); else Object.assign(view[0], fresh4()[0]); watching = d; cams[0].fresh = cams[5].fresh = true; cams[0].pull = cams[5].pull = 1; } return d;
 }
 function parting(dt) {
-  const on = spectate(), h = on ? on.f.c : sim.heli.pos, sw = sim.swimmers, [out, back] = near2(), was = [...paneOf]; for (const d of sw) { const n = d.mode === 'dead' ? 0 : d.f.c.distanceTo(h); if (n > out) far[d.n] = true; else if (n < back) far[d.n] = false; if (d.mode === 'gun') far[d.n] = true; }
+  const here = seats(); seen = Net.up || !here.p ? here : null; const B = document.body.classList; B.toggle('nopilot', !!seen && !seen.p); B.toggle('single', !!seen); B.toggle('online', Net.up);
+  const on = spectate(), h = on ? on.f.c : sim.heli.pos, sw = sim.swimmers, [out, back] = near2(), was = [...paneOf]; for (const d of sw) { if (seen && !seen.s[d.n]) { far[d.n] = false; continue; } const n = d.mode === 'dead' ? 0 : d.f.c.distanceTo(h); if (n > out) far[d.n] = true; else if (n < back) far[d.n] = false; if (d.mode === 'gun') far[d.n] = true; }
   wide = sw.some(d => far[d.n]); const gap = (a, b) => sw[a].mode === 'gun' || sw[b].mode === 'gun' ? 99 : sw[a].f.c.distanceTo(sw[b].f.c); // the cannon has a view of its own
   if (wide) { // who leads a pane, and who is close enough to share it
     const old = heads; heads = []; for (const k of old) if (far[k] && !heads.some(j => gap(j, k) < 6)) heads.push(k);
@@ -64,7 +68,7 @@ function parting(dt) {
     if (apart === 0) share.forEach((_, k) => share[k] = heads.includes(k) ? 1 : 0); else share.forEach((v, k) => share[k] = clamp(v + (heads.includes(k) ? dt : -dt) / SPLIT_TIME, 0, 1));
     for (const d of sw) if (paneOf[d.n] !== was[d.n] && paneOf[d.n] === d.n + 1 && share[d.n] < .05 + (apart === 0 ? 1 : 0)) { Object.assign(view[d.n + 1], view[was[d.n]]); if (apart > 0) cams[d.n + 1].fresh = true; }
   } else paneOf.fill(0);
-  apart = clamp(apart + (wide ? dt : -dt) / SPLIT_TIME, 0, 1); ease = smooth(apart); if (!apart) { heads = []; }
+  apart = clamp(apart + (wide ? dt : -dt) / SPLIT_TIME, 0, 1); ease = smooth(apart); if (!apart) { heads = []; } if (seen && !seen.s.some(Boolean)) ease = 1; // a pilot alone at this computer has the whole screen
 }
 let quality = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(quality); let stale = 2; for (const e of ['resize', 'fullscreenchange', 'orientationchange']) addEventListener(e, () => { layout(); stage?.relayout(); stale = 2; });
 const up = V(), tmp = V(), tmp2 = V(), tmp3 = V(), M = new T.Matrix4(), q4 = new T.Quaternion(), qa = new T.Quaternion(), qb = new T.Quaternion(), YU = V(0, 1, 0), one = V(1, 1, 1); let shake = 0;
@@ -80,6 +84,8 @@ function gunView(cam, v) {
 function cameras(dt, t) {
   if (mode === 'play') parting(dt);
   // The camera belongs to the players: nothing the helicopter does turns it. The stick moves a goal and the view eases after it.
+  // With no pilot at this screen, the helicopter is always seen from the way the swimmer is facing, near it or far away, so joining and leaving that view never swings the camera round
+  if (mode === 'play' && seen && !seen.p && !watching && ease >= .001 && heads.length) Object.assign(view[0], view[heads[0] + 1]);
   view.forEach((v, i) => { const o = turnTo[i], f = v => v * Math.abs(v) * .6 + v * .4; v.A += f(o.a) * 1.7 * dt; v.T = clamp(v.T + f(o.t) * 1 * dt, -.5, 1.1);
     // Only if the pilot asks for it (Pause > Camera: follows) does it stay behind the tail. Looking away with the stick is free, and it eases back a moment after you let go.
     if (i || mode !== 'play' || opt.view === 'free' || sim.fire) { v.B = undefined; return; } const to = sim.camYaw - sim.yaw; if (v.B === undefined) v.B = v.A - to; const turned = Math.abs(o.a) > .05 || Math.abs(o.t) > .05 || v.A !== v.was; v.B += v.A - (v.was ?? v.A); v.idle = turned ? 0 : (v.idle || 0) + dt; if (v.idle > .7) { const e = Math.exp(-2.4 * dt); v.B = Math.atan2(Math.sin(v.B), Math.cos(v.B)) * e; v.T *= e; } v.A += Math.atan2(Math.sin(to + v.B - v.A), Math.cos(to + v.B - v.A)); v.was = v.A; });
@@ -96,18 +102,20 @@ function cameras(dt, t) {
   };
   if (mode === 'title' && sim.rig) { const a = 2.4 + Math.sin(t * .07) * .2, w = innerWidth > innerHeight, r = w ? 132 : 185, o = !w ? 0 : innerWidth > 1000 ? 36 : 50; go(cams[4], Math.cos(a) * r, 34, Math.sin(a) * r - 8, Math.cos(a + 1.57) * o, w ? 36 : 20, Math.sin(a + 1.57) * o - 8, 2); return; } if (mode === 'title') { const a = 2.45 + Math.sin(t * .1) * .3, w = innerWidth > 860, r = (w ? 25 : 30) * (sim.tanker ? 2.3 : 1.5), wx = Math.cos(a + 1.57), wz = Math.sin(a + 1.57), o = w ? 6.5 : 0; go(cams[4], Math.cos(a) * r + h.x * .5, sim.tanker ? 24 : 15, Math.sin(a) * r + h.z * .5, h.x * .6 + wx * o * 1.6, w ? sim.tanker ? 19 : 11 : 6, h.z * .6 + wz * o * 1.6, 2); return; }
   // shared camera: keeps everyone in frame and backs off as the cable runs out
-  const gap = Math.min(40, Math.hypot(s.x - h.x, s.y - h.y, s.z - h.z)), vs = sim.heli.v, ss = Math.min(1, vs.length() / 20), mx = (h.x * 1.2 + s.x * .8) / 2, my = (h.y + s.y) / 2, mz = (h.z * 1.2 + s.z * .8) / 2, bk = (side ? 18 : 25) + gap * .75 + ss * 4, sd = 7; if (!sim.rig && !see0) go(cams[5], mx + sy * bk + cy * sd, my + 3.2 + gap * .12, mz + cy * bk - sy * sd, mx - sy * 5, my + .9, mz - cy * 5, 5, view[0], mx, my, mz);
+  const gap = Math.min(40, Math.hypot(s.x - h.x, s.y - h.y, s.z - h.z)), vs = sim.heli.v, ss = Math.min(1, vs.length() / 20), mx = (h.x * 1.2 + s.x * .8) / 2, my = (h.y + s.y) / 2, mz = (h.z * 1.2 + s.z * .8) / 2, bk = (side ? 18 : 25) + gap * .75 + ss * 4, sd = 7, own = seen && !seen.p; if (!sim.rig && !see0 && !own) go(cams[5], mx + sy * bk + cy * sd, my + 3.2 + gap * .12, mz + cy * bk - sy * sd, mx - sy * 5, my + .9, mz - cy * 5, 5, view[0], mx, my, mz);
   // chase camera. Over a deck it lifts and looks down, so the pilot can see the rope and who is at the end of it
   over += ((sim.decks.length ? 1 : .6) * +(sw.some(d => !sim.seated(d) && d.f.c.distanceTo(sim.heli.pos) < 60)) - over) * (1 - Math.exp(-1.2 * dt));
   if (sim.rig && !see0) { const sp = Math.min(1, sim.heli.v.length() / 20), rb = 21 + sp * 3, o = (side ? 6.5 : 4.5) * Math.min(1, cams[0].c.aspect / 1.4); for (const c of [cams[0], cams[5]]) go(c, h.x + sy * rb + cy * o, h.y + 8.6 + over * 2.5, h.z + cy * rb - sy * o, h.x - sy * 14 + cy * o, h.y - 1.5 - over * 3.5, h.z - cy * 14 - sy * o, 5, view[0], h.x, h.y, h.z); }
-  const v = sim.heli.v, sp = Math.min(1, v.length() / 20), rb = 22 + sp * 4 - over * 3, hi0 = 6.8; if (!sim.rig && !see0) go(cams[0], h.x + sy * rb, h.y + hi0 + over * 8, h.z + cy * rb, h.x - sy * 12 * (1 - over * .5), h.y + 3.6 - over * 11, h.z - cy * 12 * (1 - over * .5), 5, view[0], h.x, h.y, h.z);
+  const v = sim.heli.v, sp = Math.min(1, v.length() / 20), rb = 22 + sp * 4 - over * 3, hi0 = 6.8; if (!sim.rig && !see0) for (const c of own ? [cams[0], cams[5]] : [cams[0]]) go(c, h.x + sy * rb, h.y + hi0 + over * 8, h.z + cy * rb, h.x - sy * 12 * (1 - over * .5), h.y + 3.6 - over * 11, h.z - cy * 12 * (1 - over * .5), 5, view[0], h.x, h.y, h.z);
   // swimmers: looks steeply down while they are high, drops to wave level in the water, and backs off when two of them share the pane
   if (see0) { const c = see0.f.c, foot = see0.mode === 'free' && !see0.own.dive || !!see0.g, room = indoors(see0), hi = foot ? 0 : clamp((c.y - sees(c.x, c.z)) / 14, 0, 1), b = room ? 4.4 : foot ? 6.2 : 9.2 - hi * 1.2, u = room ? 6.2 : foot ? 2.3 : 4 + hi * 3.6, o = foot ? (room ? .7 : 1.05) : 1.6, sho = foot ? o : 0; for (const cam of [cams[0], cams[5]]) { cam.foot = foot; go(cam, c.x + sy * b + cy * o, c.y + u, c.z + cy * b - sy * o, c.x - sy * (foot ? 3 : 1.2) + cy * sho, c.y + (foot ? .9 : .4) - hi * .9, c.z - cy * (foot ? 3 : 1.2) - sy * sho, 7, view[0], c.x, c.y, c.z); } } else cams[0].foot = cams[5].foot = undefined;
   for (const d of sw) {
     const cam = cams[d.n + 1]; if (d.mode === 'gun') { gunView(cam, view[d.n + 1]); continue; } if (cam.gun) { cam.gun = false; cam.fresh = true; }
     if (share[d.n] <= 0 && !heads.includes(d.n) && ease > 0 && paneOf[d.n] !== d.n + 1) continue; const mates = sw.filter(m => m === d || (paneOf[m.n] === d.n + 1)), c = mates.reduce((a, m) => a.add(m.f.c), V()).divideScalar(mates.length); cam.wide += (Math.max(...mates.map(m => m.f.c.distanceTo(c))) - cam.wide) * (1 - Math.exp(-2 * dt)); const w = cam.wide * 1.5 + (1 - Math.min(1, pane(d.n + 1).f * 1.4)) * 1.2;
     const foot = cam.foot = d.mode === 'free' && !d.own.dive || !!d.g, room = indoors(d), hi = foot ? 0 : clamp((c.y - sees(c.x, c.z)) / 14, 0, 1), up = d === sim.lead && sim.L < 3 && !foot ? 1 : 0, off = foot ? (room ? .7 : 1.05) * Math.min(1, pane(d.n + 1).f * 1.6) : up ? 6.5 : 1.6, sho = foot ? off : 0, back = (room ? 4.4 : foot ? 6.2 : 9.2 - hi * 1.2) + w, lift = (room ? 6.2 : foot ? 2.3 : 4 + hi * 3.6 - up * 5.4) + w * .3;
-    go(cam, c.x + sy * back + cy * off, c.y + lift, c.z + cy * back - sy * off, c.x - sy * (foot ? 3 : 1.2) + cy * sho, c.y + (foot ? .9 : .4) - hi * .9, c.z - cy * (foot ? 3 : 1.2) - sy * sho, 7, view[d.n + 1], c.x, c.y, c.z);
+    // how far back, how high and how far to the side: these change with where the swimmer is, and always gradually
+    const o = [back, lift, off, foot ? 3 : 1.2, (foot ? .9 : .4) - hi * .9, sho], e = cam.fresh || !cam.o ? 1 : 1 - Math.exp(-3.5 * dt); cam.o = (cam.o || o).map((v, i) => v + (o[i] - v) * e); const [B, U, O, A, D, S] = cam.o;
+    go(cam, c.x + sy * B + cy * O, c.y + U, c.z + cy * B - sy * O, c.x - sy * A + cy * S, c.y + D, c.z - cy * A - sy * S, 7, view[d.n + 1], c.x, c.y, c.z);
   }
 }
 
@@ -128,11 +136,15 @@ function storm(dt, t, h, sw) {
 // The searchlight sweeps ahead of the nose. Come near someone and it slides across to them, never faster than a hand could swing it.
 let lamp = null, lampOn = null;
 function beam(dt, t, h, sw) {
+  Net.spotOut = null; if (mode === 'play' && Net.up && Crew.holder('pilot') && !Net.mine(Crew.holder('pilot')) && !sim.aim && Net.spot) { const s = Net.spot; lampOn = null; return swing(dt, h, tmp3.set(s.x, s.y, s.z)); } // the pilot is at another computer, and so is where they look
   let want = sim.rig && aiming && (bad() || sim.jetOn || sim.gunner) ? sim.jetAt : sim.aim || (mode === 'title' ? sw.f.c : null);
   if (!want && mode === 'play' && Crew.holder('pilot')) { // it shines where the pilot looks. Only in a Squall does it settle on anyone the beam gets close to: any worse, and finding them is up to the crew
     const o = cams[0].c.position, d = cams[0].c.getWorldDirection(V()), k = d.y < -.03 ? Math.min(400, o.y / -d.y) : 400, p = d.multiplyScalar(k).add(o), x = p.x - h.pos.x, z = p.z - h.pos.z, l = Math.hypot(x, z), m = l > 62 ? 62 / l : 1; p.set(h.pos.x + x * m, 0, h.pos.z + z * m); if (sim.rig && sim.jetAt) p.copy(sim.jetAt); let b = null, bn = 1; if (sim.easy) for (const q of [...sim.people, ...sim.swimmers]) { if (q.own ? q.mode !== 'free' && q.mode !== 'off' : !Rescue.OUT[q.state]) continue; const n = Math.hypot(q.f.c.x - p.x, q.f.c.z - p.z) / ((q.own ? 15 : 8) + (q === lampOn ? 3 : 0)); if (n < bn) { bn = n; b = q; } } lampOn = b; want = b ? b.f.c : p;
   }
   if (!want) { let bn = 30, b = null; const see = (d, k) => { const n = Math.hypot(d.f.c.x - h.pos.x, d.f.c.z - h.pos.z) + k - (d === lampOn ? 6 : 0); if (n < bn) { bn = n; b = d; } }; for (const d of sim.people) if (Rescue.OUT[d.state]) see(d, 0); for (const d of sim.swimmers) if (d.mode === 'free' || d.mode === 'off') see(d, 5); lampOn = b; want = b ? b.f.c : h.point(tmp.set(Math.sin(t * .55) * 11, -22, -34), V()); }
+  if (mode === 'play' && Net.up && Net.mine(Crew.holder('pilot'))) Net.spotOut = { x: +want.x.toFixed(2), y: +want.y.toFixed(2), z: +want.z.toFixed(2) }; return swing(dt, h, want);
+}
+function swing(dt, h, want) {
   if (!lamp || lamp.distanceTo(want) > 160) lamp = want.clone(); lamp.addScaledVector(h.v, dt); const d = tmp2.copy(want).sub(lamp), n = d.length(), k = Math.min(1 - Math.exp(-2.6 * dt), 17 * dt / Math.max(n, .01)); lamp.addScaledVector(d, k); return lamp;
 }
 function lamps(dt, h, lp, dir, on) {
@@ -200,16 +212,25 @@ function render() {
   if (sim.fire) { divider.style.opacity = 0; for (const c of cuts) c.style.opacity = 0; return stage.render(); }
   const W = innerWidth, HH = innerHeight, pr = R.getPixelRatio(), scale = f => puffs.u.k.value = HH * pr / (2 * Math.tan(f * Math.PI / 360)); R.shadowMap.needsUpdate = true;
   if (mode === 'title') { const c = cams[4].c; c.fov = W < HH ? 72 : 55; c.aspect = W / HH; c.updateProjectionMatrix(); scale(c.fov); divider.style.opacity = 0; for (const c of cuts) c.style.opacity = 0; return pass(c, 0, 0, W, HH); }
-  sim.gunCam = sim.gunner ? cams[sim.gunner.n + 1].c : null; const k = ease, base = side ? 55 : 66, wideFov = side ? (W / 2 / HH < .8 ? 70 : 55) : 92, sh = cams[5], P = rects(); scale(base + (wideFov - base) * k);
+  sim.gunCam = sim.gunner ? cams[sim.gunner.n + 1].c : null; const k = ease, base = side ? 55 : 66, P0 = rects(), whole = P0.length === 1 && P0[0].w === W && P0[0].h === HH, wideFov = whole ? base : side ? (W / 2 / HH < .8 ? 70 : 55) : 92, sh = cams[5], P = rects(); scale(base + (wideFov - base) * k);
   // Each pane slides from "my slice of the shared picture" to "centred on my own player"
+  // On the way the camera circles round what it is looking at, the short way, instead of cutting through it
   const aim = (i, v) => {
-    const cam = cams[i], c = cam.c; eye.copy(sh.p).lerp(cam.p, k); aimAt.copy(sh.l).lerp(cam.l, k); const j = calm ? 0 : shake * .25; c.position.copy(eye).add(tmp.set(Math.sin(clock * 47) * j, Math.sin(clock * 53) * j, 0)); c.lookAt(aimAt);
+    const cam = cams[i], c = cam.c; aimAt.copy(sh.l).lerp(cam.l, k); { const ax = sh.p.x - sh.l.x, az = sh.p.z - sh.l.z, bx = cam.p.x - cam.l.x, bz = cam.p.z - cam.l.z, a = Math.atan2(ax, az), b = wrapA(Math.atan2(bx, bz) - a), n = k > .001 && k < .999 && cam.arc !== undefined ? cam.arc + wrapA(b - cam.arc) : b; cam.arc = n; const w = a + n * k, r = Math.hypot(ax, az) * (1 - k) + Math.hypot(bx, bz) * k; eye.set(aimAt.x + Math.sin(w) * r, sh.p.y + (cam.p.y - sh.p.y) * k, aimAt.z + Math.cos(w) * r); } const j = calm ? 0 : shake * .25; c.position.copy(eye).add(tmp.set(Math.sin(clock * 47) * j, Math.sin(clock * 53) * j, 0)); c.lookAt(aimAt);
     const zoom = 1 + (1 / Math.max(.3, v.f) - 1) * (side ? .62 : .4); c.fov = base + (Math.atan(Math.tan(wideFov * Math.PI / 360) * zoom) * 360 / Math.PI - base) * k; c.aspect = W / HH; c.setViewOffset(W, HH, v.x + (W / 2 - v.w / 2 - v.x) * k, v.y + (HH / 2 - v.h / 2 - v.y) * k, v.w, v.h); c.updateMatrixWorld();
   };
   if (k < .001) { aim(0, P[0]); const c = sh.c, a = cams[0].c; c.position.copy(a.position); c.quaternion.copy(a.quaternion); c.fov = base; c.aspect = W / HH; c.updateProjectionMatrix(); c.updateMatrixWorld(); pass(c, 0, 0, W, HH); }
   else for (const v of P) { aim(v.i, v); pass(cams[v.i].c, v.x, HH - v.y - v.h, v.w, v.h, sim.swimmers.filter(d => paneOf[d.n] === v.i)); }
-  cuts.forEach((e, n) => { const v = P[n + 2]; e.style.opacity = v ? clamp(k * 5, 0, 1) : 0; if (v) e.style.transform = side ? `translate(${v.x}px,${v.y - 3}px) scale(${v.w / 6},1)` : `translate(${v.x - 3}px,${v.y}px) scale(1,${v.h / 6})`; });
-  divider.style.opacity = clamp(k * 5, 0, 1); divider.style.transform = side ? `scaleX(${k})` : `scaleY(${k})`;
+  cuts.forEach((e, n) => { const v = P[n + (seen && !seen.p ? 1 : 2)]; e.style.opacity = v ? clamp(k * 5, 0, 1) : 0; if (v) e.style.transform = side ? `translate(${v.x}px,${v.y - 3}px) scale(${v.w / 6},1)` : `translate(${v.x - 3}px,${v.y}px) scale(1,${v.h / 6})`; });
+  divider.style.opacity = whole || seen && !seen.p ? 0 : clamp(k * 5, 0, 1); divider.style.transform = side ? `scaleX(${k})` : `scaleY(${k})`;
+  corner(k, W, HH, pr);
+}
+// Out on their own, swimmers keep the helicopter's view in the top left corner. It grows out of the corner as their own camera glides down to them
+const small = new T.PerspectiveCamera(50, 16 / 9, .1, 1500), frame = $('corner'); let cornerOn = false;
+function corner(k, W, HH, pr) {
+  const on = !!seen && !seen.p && !watching && sim.downT === null && !sim.over && k > .02; if (on !== cornerOn) { cornerOn = on; frame.hidden = !on; document.body.classList.toggle('cornered', on); } if (!on) return;
+  const s = getComputedStyle(frame), x = parseFloat(s.left), y = parseFloat(s.top), w = Math.round((side ? Math.max(W * .25, 190) : W * .44) * k), h = Math.round(w * 9 / 16); frame.style.width = w + 'px'; frame.style.height = h + 'px'; if (w < 8) return;
+  small.position.copy(cams[0].p); small.lookAt(cams[0].l); small.updateMatrixWorld(); puffs.u.k.value = h * pr / (2 * Math.tan(small.fov * Math.PI / 360)); pass(small, x, HH - y - h, w, h, []);
 }
 
 // ---------- Controls: any device in any role, AI in the empty core roles ----------
@@ -231,17 +252,17 @@ function controls() {
   if (mode === 'title') { const n = Input.pads.length, t = n ? n + (n > 1 ? ' controllers' : ' controller') : boxed() ? 'For controllers and full screen: tekcry.github.io/Rescue-Crew' : ''; if ($('padP').textContent !== t) $('padP').textContent = t; }
   for (const h of Input.hits.splice(0)) {
     if (Crew.open) Crew.hit(h);
-    else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if (h.id.startsWith('pad') && !Crew.members.has(h.id)) { if (Crew.drop(h.id)) badges(); } else if (['act', 'back', 'clip', 'center', 'top', 'flare', 'float'].includes(h.k) && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
+    else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if (h.id.startsWith('pad') && !Crew.members.has(h.id) && !Net.on) { if (Crew.drop(h.id)) badges(); } else if (['act', 'back', 'clip', 'center', 'top', 'flare', 'float'].includes(h.k) && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
     else if (h.id.startsWith('pad')) menuNav(h.k.replace('stick-', ''));
   }
 }
 // Some previews show the game in a frame that blocks controllers or full screen. The game's own page has neither limit.
 const HOME = 'https://tekcry.github.io/Rescue-Crew/', boxed = () => Input.blocked || !document.fullscreenEnabled && window.top !== window;
-function full() { if (boxed()) return void window.open(HOME, '_blank', 'noopener'); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch?.(() => { if (window.top !== window) window.open(HOME, '_blank', 'noopener'); }); }
+function full() { if (boxed()) return void window.open(HOME, '_blank', 'noopener'); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.then?.(() => screen.orientation?.lock?.('landscape')?.catch?.(() => {}))?.catch?.(() => { if (window.top !== window) window.open(HOME, '_blank', 'noopener'); }); }
 $('full').onclick = $('full2').onclick = full; if (!document.fullscreenEnabled && !boxed()) $('full').hidden = $('full2').hidden = true;
 function menuNav(k) {
   if (k === 'menu' && mode === 'play') return pause(false); if (k === 'back' && mode === 'play') return pause(false);
-  const box = mode === 'play' ? $('pause') : mode === 'title' ? $('title') : $('end'), b = Menu.buttons(box), at = b.indexOf(Menu.at(b));
+  const box = !$('net').hidden ? $('net') : mode === 'play' ? $('pause') : mode === 'title' ? $('title') : $('end'), b = Menu.buttons(box), at = b.indexOf(Menu.at(b)); if (box === $('net') && k === 'back') return $('netBack').click(); if (b[at] === codeBox) return spelling(k); if (box === $('net') && ['up', 'down', 'left', 'right'].includes(k)) { Menu.move(box, k); if (Menu.at(b) === codeBox) { if (!codeBox.value) codeBox.value = 'AAAA'; codeBox.setSelectionRange(spell, spell + 1); } return; }
   const on = b[at]; if ((k === 'left' || k === 'right') && on?.classList.contains('opt')) { turnRow(on, k === 'left' ? -1 : 1); return Menu.focus(on); }
   if (mode === 'title' && at >= 0 && (k === 'up' || k === 'down')) return Menu.focus(b[at + (k === 'up' ? -1 : 1)] || on); // one list, even when a short screen shows it in two columns
   if (['up', 'down', 'left', 'right'].includes(k)) Menu.move(box, k); else if (k === 'act' || k === 'menu') (k === 'act' && at >= 0 ? b[at] : box.querySelector('.main:not([hidden])'))?.click();
@@ -249,19 +270,19 @@ function menuNav(k) {
 const buzz = (at, strong, weak, ms) => { if (sim.fire) return; const d = at.own ? at : sim.nearest(tmp3.set(at.x, at.y, at.z)), id = Crew.bodies()[d.n]; if (!calm && id) Input.rumble(id, strong, weak, ms); }; // the swimmer it happened to
 function rumble(role, strong, weak, ms) { const id = Crew.holder(role) || (role === 'winch' ? Crew.holder('pilot') : null); if (!calm && id) Input.rumble(id, strong, weak, ms); }
 function input() {
-  const H = r => Crew.holder(r), rd = r => H(r) ? Input.read(H(r)) : null, took = (r, k) => { const p = pend[H(r)]; return !!(p && p[k]); };
-  let p = rd('pilot'); const w = rd('winch'), l = rd('lookout'), deck = l || w, toss = r => took(r, H(r) && H(r).startsWith('pad') ? 'back' : 'act'), who = Crew.bodies(); who.forEach((id, k) => { if (id && k >= sim.swimmers.length) suitUp(); });
+  const H = r => { const id = Crew.holder(r); return Net.mine(id) ? id : null; }, away = r => !!Crew.holder(r) && !H(r), rest = { x: 0, y: 0, yaw: 0, up: 0, winch: 0 }, rd = r => H(r) ? Input.read(H(r)) : null, took = (r, k) => { const p = pend[H(r)]; return !!(p && p[k]); };
+  let p = rd('pilot'); const w = rd('winch'), l = rd('lookout'), deck = l || w, toss = r => took(r, H(r) && H(r).startsWith('pad') ? 'back' : 'act'), full = Crew.bodies(), who = Crew.here(); if (!Net.on) who.forEach((id, k) => { if (id && k >= sim.swimmers.length) suitUp(); });
   if (sim.rig && p) { if (took('pilot', H('pilot') === 'touchP' || H('pilot').startsWith('pad') ? 'back' : 'act')) spray = !spray; if (!sim.tank || sim.onPad || sim.gunner) { if (spray && !sim.tank) sound.burst(1500, .14, .08, 'bandpass'); spray = false; } } else spray = false;
   if (spray) p = { ...p, winch: 0, tilt: clamp((p.tilt || 0) + (p.dpad || 0) - (p.dpad === undefined ? p.winch || 0 : 0), -1, 1) }; // with the cannon running, the winch thumb aims it
   else if (p && !w && p.stick !== undefined) p = { ...p, winch: clamp(p.face + p.stick * (.35 + .65 * Math.abs(p.stick)), -1, 1), tilt: p.dpad, look: p.stick ? p.look * .4 : p.look }; // flying alone, the pilot's right thumb runs the winch: up and down reels, sideways looks round, and the D-pad looks up and down
   // The pilot flies by the nose. Swimmers and the light move the way their own camera faces.
   const by = (o, a) => { const c = Math.cos(a), n = Math.sin(a); return { x: o.x * c + o.y * n, y: o.y * c - o.x * n }; }, looks = [0, 1, 2, 3].map(() => []), front = paneOf[sim.focus.n];
-  const crew = sim.swimmers.map((d, k) => { const id = who[k]; if (!id) { const a = sim.as(d, () => mates[k].swimmer(sim)); return { ...a, swim: { x: a.x, y: a.y } }; } const s = Input.read(id), q = pend[id] || {}, pad = id.startsWith('pad'); looks[paneOf[k]].push(s); return { swim: by(s, view[paneOf[k]].a), grab: !!q.act, clip: !!q.clip, clipHold: !!s.clip, handL: !!s.handL, handR: !!s.handR, up: !!s.act, flare: !!(q.flare || (pad && q.top)), float: !!(q.float || (pad && q.back)) }; });
+  const crew = sim.swimmers.map((d, k) => { const id = who[k]; if (!id && (full[k] || Net.guest)) return { swim: { x: 0, y: 0 } }; if (!id) { const a = sim.as(d, () => mates[k].swimmer(sim)); return { ...a, swim: { x: a.x, y: a.y } }; } const s = Input.read(id), q = pend[id] || {}, pad = id.startsWith('pad'); looks[paneOf[k]].push(s); return { swim: by(s, view[paneOf[k]].a), grab: !!q.act, clip: !!q.clip, clipHold: !!s.clip, handL: !!s.handL, handR: !!s.handR, up: !!s.act, flare: !!(q.flare || (pad && q.top)), float: !!(q.float || (pad && q.back)) }; });
   const gm = sim.gunner, gi = gm && who[gm.n] ? Input.read(who[gm.n]) : null, gc = gm ? cams[gm.n + 1].c : cams[0].c; if (gi) looks[paneOf[gm.n]].push({ look: gi.x, tilt: -gi.y }); // either stick aims
-  const jets = sim.rig && !!(gi ? gi.handR || gi.handL : spray || l && l.handR); aiming = !!(sim.rig && (gi || !gm && (p || l))); const i = { pilot: p ? { x: p.x, y: p.y, yaw: p.turn, up: p.lift } : mate.pilot(sim), crew, help: toss('winch') || took('lookout', 'act'), light: !sim.rig && deck && by(deck, view[0].a), line: took('winch', 'clip') || (H('pilot') ? took('pilot', 'clip') : false), ring: !sim.onPad && (l ? took('lookout', 'act') : toss('winch')) };
-  if (sim.rig) i.jet = aiming ? { on: jets, at: sim.sightFrom(gc.position, gc.getWorldDirection(sightV)) } : i.pilot.jet; i.winch = w ? -clamp((w.winch || 0) + w.lift, -1, 1) : p ? -(p.winch || 0) : i.pilot.winch; if (!p && i.pilot.line) i.line = true; // the pilot runs the winch, unless someone took that seat
+  const jets = sim.rig && !!(gi ? gi.handR || gi.handL : spray || l && l.handR); aiming = !!(sim.rig && (gi || !gm && (p || l))); const i = { pilot: p ? { x: p.x, y: p.y, yaw: p.turn, up: p.lift } : away('pilot') || Net.guest ? rest : mate.pilot(sim), crew, help: toss('winch') || took('lookout', 'act'), light: !sim.rig && deck && by(deck, view[0].a), line: took('winch', 'clip') || (H('pilot') ? took('pilot', 'clip') : false), ring: !sim.onPad && (l ? took('lookout', 'act') : toss('winch')) };
+  if (sim.rig) i.jet = aiming ? { on: jets, at: sim.sightFrom(gc.position, gc.getWorldDirection(sightV)) } : i.pilot.jet; i.winch = w ? -clamp((w.winch || 0) + w.lift, -1, 1) : away('winch') ? 0 : p ? -(p.winch || 0) : i.pilot.winch; if (!p && i.pilot.line) i.line = true; // the pilot runs the winch, unless someone took that seat
   if (p) looks[0].push(p); if (l) looks[0].push(l, sim.rig ? { tilt: l.tilt === undefined ? -(l.winch || 0) : 0 } : { look: l.turn }); if (w) looks[front].push(w); const sum = k => l => clamp(l.reduce((v, o) => v + (o[k] || 0), 0), -1, 1); turnTo = looks.map(l => ({ a: sum('look')(l), t: sum('tilt')(l) }));
-  for (const id in pend) if (pend[id].center) { const m = Crew.members.get(id); if (!m) continue; const n = m.role === 'swimmer' ? paneOf[m.body] : m.role === 'winch' ? front : 0, v = view[n], to = sim.camYaw - sim.yaw; v.A = v.a + Math.atan2(Math.sin(to - v.a), Math.cos(to - v.a)); v.T = 0; if (v.B !== undefined) { v.was = v.A; v.B = 0; } }
+  for (const id in pend) if (pend[id].center && Net.mine(id)) { const m = Crew.members.get(id); if (!m) continue; const n = m.role === 'swimmer' ? paneOf[m.body] : m.role === 'winch' ? front : 0, v = view[n], to = sim.camYaw - sim.yaw; v.A = v.a + Math.atan2(Math.sin(to - v.a), Math.cos(to - v.a)); v.T = 0; if (v.B !== undefined) { v.was = v.A; v.B = 0; } }
   for (const k in pend) delete pend[k]; return i;
 }
 function suitUp() { const d = sim.joinSwimmer(), f = new Figure(d); scene.add(f.g); figs.push(f); } // another swimmer joins
@@ -335,7 +356,7 @@ function hud() {
 }
 // Buttons on whatever a swimmer can use
 function seaAsks() {
-  Ask.begin(); if (!sim.over) Crew.bodies().forEach((id, k) => { const d = sim.swimmers[k]; if (!id || !d) return; const n = shown(k), c = cams[n].c, r = n === 5 ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : pane(n); if (r.w < 60 || r.h < 60) return; Ask.show(id, sim.asks(d), r, a => { tmp.set(a.x, a.y, a.z).project(c); return tmp.z > 1 ? null : [tmp.x * .5 + .5, .5 - tmp.y * .5]; }); Ask.hands(id, d.mode === 'gun' ? [['use', 'Spray'], ['swap', 'Back to the door']] : d.mode === 'free' && !d.g && d.wet > .3 && d.own.fade === null ? [['mode', 'Rest on float'], ['swap', 'Flare']] : [], r, performance.now() / 1000); }); Ask.end();
+  Ask.begin(); if (!sim.over) Crew.here().forEach((id, k) => { const d = sim.swimmers[k]; if (!id || !d) return; const n = shown(k), c = cams[n].c, r = n === 5 ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : pane(n); if (r.w < 60 || r.h < 60) return; Ask.show(id, sim.asks(d), r, a => { tmp.set(a.x, a.y, a.z).project(c); return tmp.z > 1 ? null : [tmp.x * .5 + .5, .5 - tmp.y * .5]; }); Ask.hands(id, d.mode === 'gun' ? [['use', 'Spray'], ['swap', 'Back to the door']] : d.mode === 'free' && !d.g && d.wet > .3 && d.own.fade === null ? [['mode', 'Rest on float'], ['swap', 'Flare']] : [], r, performance.now() / 1000); }); Ask.end();
 }
 // The grip bar follows the swimmer.
 const gripTags = [...document.querySelectorAll('.gripTag')];
@@ -346,16 +367,16 @@ function waits() {
 }
 function marks() { stage?.tags.forEach(e => e.style.display = 'none'); stage?.cuts.forEach(e => e.style.display = 'none');
   const put = (e, k, p, up2, show, m) => { const n = shown(k), c = cams[n].c, v = n === 5 ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : pane(n); tmp.set(p.x, p.y + up2, p.z).project(c); if (!show || tmp.z > 1 || Math.abs(tmp.x) > 1 || Math.abs(tmp.y) > .96) { e.style.display = 'none'; return; } e.style.display = ''; e.style.transform = `translate(${v.x + v.w * (tmp.x * .5 + .5) + m}px,${v.y + v.h * (.5 - tmp.y * .5)}px) translate(-50%,-100%)`; };
-  gripTags.forEach((e, k) => { const d = sim.swimmers[k]; if (!d) { e.style.display = 'none'; return; } const g = d.own.grip, u = e.firstElementChild; u.style.width = g * 100 + '%'; u.className = g < .3 ? 'hot' : ''; if (d.own.fade !== null) { u.style.width = d.own.fade / 15 * 100 + '%'; u.className = 'hot fade'; } put(e, k, d.f.c, -.1, !sim.over && d.mode !== 'dead' && (d.mode === 'off' || d.mode === 'held' || g < 1), 46); });
+  gripTags.forEach((e, k) => { const d = sim.swimmers[k]; if (!d || seen && !seen.s[k]) { e.style.display = 'none'; return; } const g = d.own.grip, u = e.firstElementChild; u.style.width = g * 100 + '%'; u.className = g < .3 ? 'hot' : ''; if (d.own.fade !== null) { u.style.width = d.own.fade / 15 * 100 + '%'; u.className = 'hot fade'; } put(e, k, d.f.c, -.1, !sim.over && d.mode !== 'dead' && (d.mode === 'off' || d.mode === 'held' || g < 1), 46); });
 }
 
 // ---------- Screens ----------
 function screen(m) { mode = m; Ask.clear(); document.body.dataset.mode = m; layout(); }
-function start(o = {}) { spray = false; apart = ease = 0; wide = false; sound.start(); paused = false; $('pause').hidden = true; mate = new Mate(); mates = [0, 1, 2].map(() => new Mate()); const n = Crew.bodies(true).filter(Boolean).length; if (onFire()) { load(new Fire.FireSim(opt.weather, { crew: ['truck', ...Array(Math.max(1, n)).fill('firefighter')], ...o })); badges(); screen('play'); canvas.focus(); toast('Fire'); return; } load(new Sim(opt.weather, { hold: opt.hold, mission: opt.mission, swimmers: Math.max(1, n), ...o })); view = fresh4(); turnTo = fresh4(); badges(); screen('play'); canvas.focus(); toast('Mayday. ' + RESCUES[opt.mission].name); }
-function title() { Crew.show(false); paused = false; $('pause').hidden = true; load(onFire() ? Object.assign(new Fire.FireSim(opt.weather, { front: true }), { demo: true }) : new Sim(opt.weather, { demo: true, hold: true, mission: opt.mission })); screen('title'); }
-function pause(v) { paused = v; $('pauseP').textContent = ''; $('pause').hidden = !v; if (v) (Input.last === 'pad' ? Menu.focus($('resume')) : $('resume').focus()); }
-function crew() { $('mute').hidden = !!sound.x && sound.x.state === 'running'; Crew.show(true, mode === 'play'); $('pause').hidden = true; }
-function back() { Crew.show(false); if (mode === 'play') pause(true); else if (mode === 'title') $('go').focus(); }
+function start(o = {}) { if (Net.guest && !o.net) return; Crew.show(false); spray = false; apart = ease = 0; wide = false; sound.start(); paused = false; $('pause').hidden = true; mate = new Mate(); mates = [0, 1, 2].map(() => new Mate()); const net = o.net; delete o.net; const n = net ? net.n : Crew.bodies(true).filter(Boolean).length, seed = net ? net.seed : Math.random() * 4294967296 >>> 0; Input.hits.length = 0; for (const k in pend) delete pend[k]; if (Net.host) Net.begin({ seed, n }); Dice.seed(seed); acc = 0; ticks = 0; slip(false); if (onFire()) { load(new Fire.FireSim(opt.weather, { crew: ['truck', ...Array(Math.max(1, n)).fill('firefighter')], ...o })); badges(); screen('play'); canvas.focus(); toast('Fire'); return; } load(new Sim(opt.weather, { hold: opt.hold, mission: opt.mission, swimmers: Math.max(1, n), ...o })); view = fresh4(); turnTo = fresh4(); badges(); screen('play'); canvas.focus(); toast('Mayday. ' + RESCUES[opt.mission].name); }
+function title() { if (Net.host && Net.busy) { Net.busy = false; for (const c of Net.peers.values()) c.live = false; Net.all({ t: 'back' }); Net.lobby(false); for (const m of Crew.members.values()) m.ready = false; } $('held').hidden = true; cornerOn = false; $('corner').hidden = true; document.body.classList.remove('nopilot', 'single', 'cornered'); seen = null; Crew.show(false); paused = false; $('pause').hidden = true; load(onFire() ? Object.assign(new Fire.FireSim(opt.weather, { front: true }), { demo: true }) : new Sim(opt.weather, { demo: true, hold: true, mission: opt.mission })); screen('title'); }
+function pause(v) { paused = v; Net.freeze(v); $('pauseP').textContent = ''; $('pause').hidden = !v; if (v) (Input.last === 'pad' ? Menu.focus($('resume')) : $('resume').focus()); }
+function crew() { room(); $('mute').hidden = !!sound.x && sound.x.state === 'running'; Crew.show(true, mode === 'play'); $('pause').hidden = true; }
+function back() { Crew.show(false); if (mode === 'play') pause(true); else if (mode === 'title') { if (Net.guest) Net.leave(); $('go').focus(); } }
 Crew.onBack = back; Crew.onGo = () => { badges(); if (Crew.playing && mode === 'play') { pause(false); canvas.focus(); } else start(); };
 function finish() {
   const n = sim.people.length, s = sim.saved, why = sim.over; screen('end'); sound.score?.finish(s && why !== 'crew');
@@ -384,21 +405,54 @@ const TURN = { slow: .65, normal: 1, fast: 1.5 }; function lookAt(v) { opt.look 
 $('lookB').onclick = () => { const l = Object.keys(TURN); lookAt(l[(l.indexOf(opt.look) + 1) % 3]); };
 function camera(v) { opt.view = v; delete opt.cam; store.set('opt', opt); $('camB').textContent = v === 'free' ? 'Camera: free' : 'Camera: follows'; }
 $('camB').onclick = () => camera(opt.view === 'free' ? 'follow' : 'free');
-$('mus').onclick = () => { const l = ['low', 'medium', 'off']; opt.music = l[(l.indexOf(opt.music) + 1) % 3]; store.set('opt', opt); music(); }; $('go').onclick = crew; $('crewGo').onclick = e => Crew.go(e.pointerType === 'touch'); $('crewBack').onclick = back; $('crewHelp').onclick = () => { Crew.help = !Crew.help; Crew.draw(); }; $('swap').onclick = $('swap2').onclick = () => { if (mode === 'end') title(); crew(); }; $('again').onclick = () => start(); $('home').onclick = title; $('home2').onclick = title; $('resume').onclick = () => { pause(false); canvas.focus(); }; $('restart').onclick = () => start(); $('pz').onclick = () => pause(true); $('snd2').onclick = () => { sound.start(); setSound(!opt.sound); };
+$('mus').onclick = () => { const l = ['low', 'medium', 'off']; opt.music = l[(l.indexOf(opt.music) + 1) % 3]; store.set('opt', opt); music(); }; $('go').onclick = crew; $('crewGo').onclick = e => Crew.go(e.pointerType === 'touch'); $('crewBack').onclick = back; $('crewHelp').onclick = () => { Crew.help = !Crew.help; Crew.draw(); }; $('swap').onclick = $('swap2').onclick = () => { if (mode === 'end') title(); crew(); }; $('again').onclick = () => start(); $('home').onclick = $('home2').onclick = () => { if (Net.guest) Net.leave(); else title(); }; $('resume').onclick = () => { pause(false); canvas.focus(); }; $('restart').onclick = () => start(); $('pz').onclick = () => pause(true); $('snd2').onclick = () => { sound.start(); setSound(!opt.sound); };
+
+// ---------- Online ----------
+// The host's steps: everyone's controls together, sent on exactly as they are used here
+let ticks = 0; const inputs = () => sim.fire ? stage.input(pend) : input();
+const take = i => { if (i.jet?.at) i.jet.at = V(i.jet.at.x, i.jet.at.y, i.jet.at.z); if (i.hum) sim.crew.forEach((d, k) => { d.human = i.hum[k]; }); sim.remember(); sim.step(i); if (++ticks % 60 === 0) { const F = new Float64Array(1), U = new Uint32Array(F.buffer); let h = Dice.state | 0; for (const d of sim.fire ? [...sim.crew, ...sim.people] : sim.dolls) for (const v of [d.f.c.x, d.f.c.y, d.f.c.z]) { F[0] = v; h = Math.imul(h ^ U[0], 16777619) ^ Math.imul(U[1], 2246822519); } return h; } };
+function lead(dt) { acc = Math.min(acc + dt, DT * 5); while (acc >= DT) { const w = inputs(); if (sim.fire) w.hum = sim.crew.map(d => !!d.human); const i = Net.merge(w), copy = i.jet?.at ? { ...i, jet: { ...i.jet, at: { ...i.jet.at } } } : i, s = take(i); Net.step(copy, s); acc -= DT; } Net.flush(); }
+function follow(dt) {
+  if (!Net.frozen) { const w = inputs(), i = {}, h = {}, put = (k, o, edges) => { const c = { ...o }; for (const e of edges) { if (c[e]) (h[k] || (h[k] = {}))[e] = true; delete c[e]; } (i.crew || (i.crew = {}))[k] = c; };
+    if (sim.fire) stage.who.forEach((id, k) => { if (id && w.crew[k]) put(k, w.crew[k], ['act', 'lift', 'swap', 'mode']); });
+    else { const L = r => Net.mine(Crew.holder(r)); if (L('pilot')) i.pilot = w.pilot; if (L('winch') || L('pilot') && !Crew.holder('winch')) i.winch = w.winch; if (L('lookout') || L('winch')) i.light = w.light; if (aiming) i.jet = w.jet; for (const k of ['line', 'help', 'ring']) if (w[k]) (h.x || (h.x = {}))[k] = true; Crew.here().forEach((id, k) => { if (id && w.crew[k]) put(k, w.crew[k], ['grab', 'clip', 'flare', 'float']); }); if (Net.spotOut) i.spot = Net.spotOut; }
+    Net.give(paused ? {} : i, paused ? {} : h); }
+  const [n, left] = Net.due(acc + dt, DT); acc = left; for (let k = 0; k < n; k++) { const [i, sum] = Net.queue.shift(), s = take(i); if (sum !== undefined && s !== sum) slip(true); }
+}
+function slip(v) { Net.slipped = v; $('held').hidden = !(v || Net.frozen); $('held').textContent = v ? 'Out of step with the host. Restart the rescue' : 'Paused'; }
+let sent = '';
+function online() { // tell the others when the settings or the seats change
+  if (!Net.up) { sent = ''; return; } const key = Net.host ? JSON.stringify([Net.opt(), [...Crew.members].map(([id, m]) => [id, m.role, m.n, m.ready, m.body])]) : JSON.stringify([...Crew.members].filter(([id]) => Net.mine(id)).map(([id, m]) => [id, m.role, m.ready]));
+  if (key === sent) return; sent = key; Net.host ? Net.lobby() : Net.claim();
+}
+Net.opt = () => ({ mission: opt.mission, weather: opt.weather, time: opt.time, hold: !!opt.hold });
+Net.onMine = (k, l) => { if (mode === 'play' && !Crew.open) l = l.filter(([id, r]) => Crew.members.has(k + '/' + id) || !Crew.full(r) && (!Crew.roles[r].max || Crew.bodies().filter(Boolean).length < (sim.fire ? sim.crew.length - 1 : sim.swimmers.length))); Crew.theirs(k, l); if (mode === 'play') { Crew.bodies(); badges(); } };
+Net.onLobby = (m, first) => {
+  if (opt.mission !== m.opt.mission) rescue(m.opt.mission); pick(m.opt.weather); hold(m.opt.hold); clockTo(m.opt.time); if (first) { Crew.members.clear(); sent = '[]'; }
+  const own = [...Crew.members].filter(([id]) => Net.mine(id)), old = m.ack !== Net.seq && !first, pre = Net.me + '/', l = m.l.map(([id, o]) => [id.startsWith(pre) ? id.slice(pre.length) : id, o]).filter(([id]) => !old || !Net.mine(id)); if (old) l.push(...own); else if (!first) sent = JSON.stringify(l.filter(([id]) => Net.mine(id)).map(([id, o]) => [id, o.role, o.ready])); for (const [id, o] of l) { const w = own.find(([i]) => i === id); if (w && w[1].low) o.low = true; }
+  Crew.members.clear(); for (const [id, o] of l) Crew.members.set(id, o); if (first) { $('net').hidden = true; if (mode !== 'title') title(); crew(); } room(); Crew.draw(); if (mode === 'play') badges();
+};
+Net.onGo = m => { start({ net: m }); }; Net.onBack = () => { title(); crew(); }; Net.onFreeze = v => { $('held').hidden = !v && !Net.slipped; if (v) $('held').textContent = 'Paused'; }; Net.onRoom = () => { if (Net.host && Net.me) $('net').hidden = true; room(); }; Net.onNote = t => { $('netP').textContent = t; };
+Net.onEnd = t => { for (const id of [...Crew.members.keys()]) if (!Net.mine(id)) Crew.members.delete(id); sent = ''; $('held').hidden = true; document.body.classList.remove('online', 'nopilot', 'single'); seen = null; const wait = !$('net').hidden; if (mode !== 'title' || Crew.open) { title(); } room(); if (t) { $('net').hidden = false; $('netP').textContent = t; } else if (!wait) $('net').hidden = true; };
+function room() { document.body.classList.toggle('guest', Net.guest && !!Net.me); $('goNet').textContent = Net.up ? 'Online: ' + Net.code : 'Online'; const W = (onFire() ? Fire.LEVELS : WEATHER)[opt.weather].name; $('room').textContent = Net.up ? Net.guest ? Net.busy && mode === 'title' ? 'Rescue in progress' : `${RESCUES[opt.mission].name}, ${W}` : 'Code: ' + Net.code : ''; $('netOn').hidden = !Net.up; $('netOff').hidden = Net.up; $('netC').textContent = Net.code; }
+const codeBox = $('code'); codeBox.oninput = () => { codeBox.value = codeBox.value.toUpperCase().replace(/[^A-Z]/g, ''); }; codeBox.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('netJoin').click(); }; codeBox.onkeyup = e => e.stopPropagation();
+const goJoin = () => { sound.start(); Net.join(codeBox.value); }; $('goNet').onclick = () => { room(); $('netP').textContent = ''; $('net').hidden = false; Menu.focus($(Net.up ? 'netBack' : 'netHost')); }; $('netHost').onclick = () => Net.open(); $('netJoin').onclick = goJoin; $('netBack').onclick = () => { if (Net.on && !Net.up) Net.leave(); $('net').hidden = true; Menu.focus($('goNet')); }; $('netLeave').onclick = () => { Net.leave(); $('net').hidden = true; room(); }; addEventListener('pagehide', () => { if (Net.on) Net.peer?.destroy(); });
+// A controller spells the code: up and down change a letter, left and right move along
+let spell = 0; function spelling(k) { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ', c = codeBox.value.padEnd(4, 'A').split(''); if (k === 'up' || k === 'down') { c[spell] = L[(L.indexOf(c[spell]) + (k === 'up' ? 1 : L.length - 1)) % L.length]; codeBox.value = c.join(''); } else if (k === 'left' || k === 'right') { if (k === 'left' && !spell) return Menu.focus($('netHost')); if (k === 'right' && spell === 3) return Menu.focus($('netJoin')); spell += k === 'left' ? -1 : 1; codeBox.value = c.join(''); } else return goJoin(); codeBox.setSelectionRange(spell, spell + 1); }
 
 // ---------- Loop ----------
 let last = 0, acc = 0, clock = 0, slow = 0, frames = 0;
 function advance(dt) {
   if (Math.abs(dt - DT) < .0025) dt = DT; // steady 60 Hz screens get exactly one step a frame
-  if (!paused) { acc = Math.min(acc + dt, DT * 5); while (acc >= DT) { let i; if (sim.fire) { i = stage.input(pend); if (mode === 'title' && sim.over && sim.overT > 5) return title(); } else if (mode === 'play') { i = input(); } else i = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 }, winch: mode === 'title' ? clamp((sim.tanker ? 6 : sim.wx.base ? 6 : 9) - sim.L, -1, 1) : 0 }; if (globalThis.__bot && mode === 'play' && !sim.fire) i = globalThis.__bot(sim); sim.remember(); sim.step(i); acc -= DT; } clock += dt; mix = clamp(acc / DT, 0, 1); const undo = sim.blend(mix); sim.fire ? stage.draw(dt, clock) : draw(dt, clock); if (mode === 'play') hud(); undo(); if (mode === 'play') { if (sim.over && sim.overT > (sim.over === 'crash' ? 3.5 : 1.8)) finish(); } }
+  const live = !paused || Net.guest; if (live && mode === 'play' && Net.guest) follow(dt); else if (live && mode === 'play' && Net.host) lead(dt); else if (live) { acc = Math.min(acc + dt, DT * 5); while (acc >= DT) { let i; if (sim.fire) { i = stage.input(pend); if (mode === 'title' && sim.over && sim.overT > 5) return title(); } else if (mode === 'play') { i = input(); } else i = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 }, winch: mode === 'title' ? clamp((sim.tanker ? 6 : sim.wx.base ? 6 : 9) - sim.L, -1, 1) : 0 }; if (globalThis.__bot && mode === 'play' && !sim.fire) i = globalThis.__bot(sim); sim.remember(); sim.step(i); acc -= DT; } } if (live) { clock += dt; mix = clamp(acc / DT, 0, 1); const undo = sim.blend(mix); sim.fire ? stage.draw(dt, clock) : draw(dt, clock); if (mode === 'play') hud(); undo(); if (mode === 'play') { if (sim.over && sim.overT > (sim.over === 'crash' ? 3.5 : 1.8)) finish(); } }
 }
 function tick(now) {
-  const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; controls(); advance(dt); sound.update(); if (!paused || frames < 3 || stale) { render(); if (stale) stale--; } frames++;
+  const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; controls(); online(); advance(dt); sound.update(); if (!paused || Net.guest || frames < 3 || stale) { render(); if (stale) stale--; } frames++;
   if (!paused && document.visibilityState === 'visible') { slow = slow * .95 + (dt > .024 ? 1 : 0) * .05; if (slow > .8 && quality > .7 && frames > 60) { quality *= .82; R.setPixelRatio(quality); layout(); render(); slow = .3; } } // keep it smooth on slower machines
   requestAnimationFrame(tick);
 }
 rescue(opt.mission); pick(opt.weather); hold(opt.hold); clockTo(opt.time === 'night' ? 'night' : 'day'); camera(opt.view); lookAt(opt.look); setSound(opt.sound); if (onFire()) title(); else { load(sim); screen('title'); } const hot = window.claude?.hot;
 hot?.snapshot?.(() => mode === 'play' && !sim.over ? { run: { crew: [...Crew.members].map(([id, m]) => [id, m.role]), w: opt.weather, h: opt.hold, m: opt.mission, safe: sim.people.filter(p => p.state === 'safe').map(p => p.name), saved: sim.people.filter(p => p.state === 'aboard').map(p => p.name), fuel: sim.fuel } } : {});
 const boot = d => { if (d?.run && WEATHER[d.run.w]) { opt.weather = d.run.w; opt.hold = d.run.h; if (RESCUES[d.run.m]) rescue(d.run.m); pick(d.run.w); hold(d.run.h); for (const [id, role] of d.run.crew || []) Crew.join(id, role); start({ saved: d.run.saved, safe: d.run.safe, fuel: d.run.fuel }); pause(true); } }; hot?.ready ? hot.ready(boot) : boot(hot?.data);
-$('mus').textContent = 'Music: ' + opt.music; $('loading').remove(); globalThis.__game = { sound, lamp: () => lamp, get stage() { return stage; }, controls, get sim() { return sim; }, get ease() { return ease; }, info: R.info, start, advance, render, title, get view() { return view; }, get panes() { return ease < .001 ? [] : rects(); }, paneOf, cams, beacons }; requestAnimationFrame(tick);
+$('mus').textContent = 'Music: ' + opt.music; $('loading').remove(); globalThis.__game = { sound, set: (m, w) => { rescue(m); pick(w); }, lamp: () => lamp, get stage() { return stage; }, controls, get sim() { return sim; }, get ease() { return ease; }, info: R.info, start, advance, render, title, get view() { return view; }, get panes() { return ease < .001 ? [] : rects(); }, paneOf, cams, beacons }; requestAnimationFrame(tick);
 }

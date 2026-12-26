@@ -16,7 +16,7 @@ const box = (x0, x1, y0, y1, z0, z1, o) => ({ x0, x1, y0, y1, z0, z1, ...o });
 const FLIGHT = { z0: -1.5, z1: -5, rise: F / 2 }; // each storey is two flights with a landing between them
 
 class Tower {
-  constructor(level, rnd = Math.random) {
+  constructor(level, rnd = Dice.roll) {
     this.level = level; this.rnd = rnd; this.pace = level.pace; this.t = 0; this.events = [];
     // what walking and collisions expect of anything you can stand on
     Object.assign(this, { pos: V(), q: Q(), qi: Q(), sp: V(), sq: Q(), sqi: Q(), n: V(0, 1, 0), v: V(), w: V(), half: 90, tilt: 0, quake: 0, k: 0, still: true });
@@ -151,7 +151,7 @@ class Tower {
     // Doors char on the side that faces the heat, from the top down, and in the end right through
     for (const p of this.ports) if (p.kind === 'door') { const q = p.char || (p.char = [0, 0]); [p.za, p.zb].forEach((z, i) => { if (z) q[i] = Math.min(1, q[i] + dt * Math.max(0, z.T - 140) / 500 * .02); }); if (this.shut(p)) { const m = Math.max(q[0], q[1]); for (const i of [0, 1]) if (q[i] < m - .55) q[i] = m - .55; } }
     for (const z of Z) { // the gas in each room
-      const u = UNIT / z.V, air = clamp((z.o - .22) / .3, 0, 1); z.T += dt * (z.q * 13 * u - z.T * .032 - (z.T / 1000) ** 3 * 345); if (z.T > 1000) z.T = 1000; z.S = clamp(z.S + dt * (z.q * .0145 * u * (1.35 - air * .5) - z.S * .0025), 0, 1); z.o = clamp(z.o - dt * z.q * .0075 * u + dt * (1 - z.o) * (z.n === 2 || !z.n ? .02 : .005), .05, 1); z.U = clamp(z.U + dt * (z.burning && air < .3 && z.T > 160 ? .045 : -.03) - (z.U && z.ports.some(p => p.kind === 'window' && p.open) ? dt * .12 : 0), 0, 1); if (z.sealed) { if (z.ports.some(p => p.kind !== 'shaft' && !this.shut(p)) || z.T < 170) z.sealed = false; else { z.T = clamp(z.T, 250, 330); z.S = Math.max(z.S, .93); z.o = Math.min(z.o, .13); z.U = 1; } }
+      const u = UNIT / z.V, air = clamp((z.o - .22) / .3, 0, 1); z.T += dt * (z.q * 13 * u - z.T * .032 - Math.pow(z.T / 1000, 3) * 345); if (z.T > 1000) z.T = 1000; z.S = clamp(z.S + dt * (z.q * .0145 * u * (1.35 - air * .5) - z.S * .0025), 0, 1); z.o = clamp(z.o - dt * z.q * .0075 * u + dt * (1 - z.o) * (z.n === 2 || !z.n ? .02 : .005), .05, 1); z.U = clamp(z.U + dt * (z.burning && air < .3 && z.T > 160 ? .045 : -.03) - (z.U && z.ports.some(p => p.kind === 'window' && p.open) ? dt * .12 : 0), 0, 1); if (z.sealed) { if (z.ports.some(p => p.kind !== 'shaft' && !this.shut(p)) || z.T < 170) z.sealed = false; else { z.T = clamp(z.T, 250, 330); z.S = Math.max(z.S, .93); z.o = Math.min(z.o, .13); z.U = 1; } }
       z.flash = z.T > 510 && z.o > .4 ? z.flash + dt : Math.max(0, z.flash - dt); if (z.flash > 1.2 && !z.lit) { z.lit = true; let n = 0; for (const c of this.cellsOf(z)) if (f[c] > .1 && wet[c] < .35 && b[c] < .5) { b[c] = .55; n++; } if (n > 4) this.emit('flashover', z.x, z.k * F + 1.5, z.z, 1, { zone: z }); } else if (z.T < 380) z.lit = false; // everything in the room lights at once
       if (z.T > 640 && z.k < FLOORS - 1 && z.n) { const up = Z[z.id + ZN]; if (this.rnd() < dt * .5) { const l = this.cellsOf(up), c = l[this.rnd() * l.length | 0]; h[c] += .22 * pace; } } // through the ceiling, in time
     }
