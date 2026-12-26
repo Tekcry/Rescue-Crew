@@ -1,0 +1,74 @@
+// A pilot or swimmer who follows orders. With a person in the crew, the AI goes where it is sent and otherwise stays with them.
+(function () {
+const { Sim, HOIST, NOZZLE, LMIN, OUT, clamp } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// Someone in particular, seen the way target() sees the nearest
+const aimed = (s, d) => { const p = s.swimmer.f.c, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), x = d.f.c.x - p.x, z = d.f.c.z - p.z; return { d, dist: d.f.c.distanceTo(p), reach: d.state === 'hull' ? 2.9 : 2.1, right: x * c - z * n, ahead: -(x * n + z * c) }; };
+const goal = Sim.prototype.rigGoal; Sim.prototype.rigGoal = function () { const L = this.swimmer.own.led; if (!L) return goal.call(this); if (L.only) return OUT[L.only.state] ? aimed(this, L.only) : null; return L.idle ? null : goal.call(this); };
+Object.assign(Mate.prototype, {
+  // o: { kind, by: the swimmer who gave it, at, who, winch }
+  tell(o) { if (o.kind === 'winch') { if (!this.order) this.order = { kind: 'over' }; this.reelTo = o.way; this.rise = false; return; } if (o.kind === 'line') { this.wantLine = true; return; } if (o.kind === 'flare') { this.wantFlare = 1; return; } this.order = o; this.reelTo = 0; this.post = null; this.keepAt = null; this.dud = 0; this.wait = 0; this.nothing = 0; if (o.kind === 'base') this.ferry = true; else if (this.led) this.ferry = false; },
+  done(s, note, o) { if (note) this.note = { t: s.t, text: note }; this.tell({ by: this.order.by, ...o }); },
+  who(s) { const O = this.order; return O && O.who !== undefined ? O.crew ? s.swimmers[O.who] : s.people[O.who] : null; },
+  // Whoever is next, as far as this one is concerned
+  aimAt(s) { const L = s.swimmer.own.led; if (this.led && this.flies) return null; if (!L) return s.target(); if (L.only) return OUT[L.only.state] ? aimed(s, L.only) : null; return L.idle ? null : s.target(); },
+  // ---------- The pilot ----------
+  // Stays over the swimmer, goes where it is sent, holds still, drops people off or puts water on a fire. go, height and travel are the flying itself.
+  flyLed(s, o, f) {
+    const h = s.heli, sw = s.swimmer, O = this.order || (this.order = { kind: 'over' }), R = s.rig, b = s.base, busy = s.carry || s.hung;
+    if (O.kind === 'base') {
+      if (!b) { this.ferry = false; this.done(s, 'Nowhere to land', { kind: 'over' }); return o; } const p = b.world(0, 0, b.pad, V()), far = flat(h.pos, p), gap = h.pos.y - p.y; if (busy) { this.hang(s, o, f); return o; }
+      if (s.onPad && !s.aboard && !s.people.some(d => d.state === 'leaving') && s.fuel > s.fuelMax * .97 && !(R && s.tank < .97)) { this.done(s, 'Ready', s.loose ? { kind: 'over' } : { kind: 'hold', up: true }); return o; }
+      if (far < 4 || gap < 11 && far < 7) { f.go(p.x, p.z, 0, .3); o.up = clamp((4.4 - gap) * .22 + ((b.v ? b.v.y : 0) - h.v.y) * .06, -.5, 1); } else f.travel(p, p.y + (far < 45 ? 13 : 18)); return o;
+    }
+    if (b && h.pos.y - b.pos.y < 11 && flat(h.pos, b.pos) < 30) { o.up = 1; this.keepAt = null; return o; } // straight up off the pad first
+    if (O.kind === 'jet') return this.douse(s, o, f);
+    if (O.kind === 'there') {
+      const d = this.who(s); if (d && !(d.own ? d.mode === 'free' || d.mode === 'off' : OUT[d.state])) { this.done(s, '', { kind: s.loose ? 'over' : 'hold' }); return this.hang(s, o, f); }
+      if (!s.loose && sw.mode !== 'sill' && sw.mode !== 'gun' && busy) return this.hang(s, o, f); const p = d ? d.f.c : V(O.at.x, O.at.y, O.at.z), v = d ? d.g : s.decks.find(v => !v.gone && !v.raft && v.open && s.holds2(v, p)) || null;
+      const near = this.over(s, o, f, p, v, s.seated(sw) && v && v.helipad); if (s.loose && near < 8 && flat(sw.f.c, p) < 16) this.done(s, '', { kind: 'over' }); return o; // there, and so is the swimmer: stay with them
+    }
+    if (O.kind === 'over' && s.loose && !s.hung && sw.mode !== 'dead') { this.keepAt = null; this.over(s, o, f, sw.f.c, sw.g, false, true); return o; }
+    return this.hang(s, o, f);
+  },
+  // Holds this very spot
+  hang(s, o, f) { const h = s.heli, k = this.keepAt || (this.keepAt = h.pos.clone()); if (flat(k, h.pos) > 25) k.copy(h.pos); f.height(s.warn ? Math.max(k.y, h.pos.y + 5) : k.y); f.go(k.x, k.z, 0, .22); if (s.hold && flat(k, h.pos) < 1.2) o.x = o.y = 0; return o; },
+  // Puts the hook over a point. v: what the point is on. Returns how far there is to go.
+  over(s, o, f, p, v, land, steer) {
+    this.keepAt = null; const h = s.heli, R = s.rig; let at = p, y;
+    if (R) { if (land) { const q = v.world(-1.5, 0, 0, V()), n = flat(h.pos, q); if (n < 4) { f.go(q.x, q.z, 0, .3); o.up = clamp((3.5 - (h.pos.y - q.y)) * .3 - h.v.y * .06, -.45, 1); } else f.travel(q, q.y + 9); return n; } if (v && v.rig) at = R.spot(p, v) || p; else if (R.roofed(p, null, 7)) at = R.open(p); const t = R.top(at, 8); y = v && v.rig ? Math.max(t + 8, at.y + 9) : Math.max(f.base, t ? t + 7 : 0); }
+    else { if (v && v.open) at = Mate.meet(v, p); y = f.want; const T = s.tanker; if (T && !T.gone && flat(at, T.pos) < T.half + 6) y = Math.max(y, T.top(at) + 8); }
+    let x = at.x, z = at.z; if (steer) { const k = s.hook, d = this.drift || (this.drift = V()), low = s.L > 7 && Math.abs(k.y - at.y) < 9; d.x += ((low ? k.x - s.hoistNow.x : 0) - d.x) * .03; d.z += ((low ? k.z - s.hoistNow.z : 0) - d.z) * .03; const l = Math.hypot(d.x, d.z), m = l > 8 ? 8 / l : 1; x -= d.x * m; z -= d.z * m; }
+    const n = f.travel(V(x, 0, z), y, HOIST.x); if (n < 1.1 && s.hold) o.x = o.y = 0; return n;
+  },
+  // Water on one fire until it is out, or the tank is
+  douse(s, o, f) {
+    const R = s.rig, h = s.heli, O = this.order; if (!R) { this.done(s, '', { kind: 'over' }); return o; } if (s.carry || s.hung) return this.hang(s, o, f); if (s.tank < .03) { this.done(s, 'Out of water', { kind: s.loose ? 'over' : 'hold' }); return o; }
+    if (!this.hot || s.t - this.hot.t > .5) { const at = V(O.at.x, O.at.y, O.at.z); let b = null, bn = 9; for (const a of R.fire) { if (a.m.gone || a.m.f[a.c] < .14) continue; const n = a.w.distanceTo(at); if (n < bn && !(this.shy || []).includes(a)) { bn = n; b = a; } } this.hot = { t: s.t, a: b, w: b && b.m.world(...b.m.mid(b.c, V()).toArray(), V()) }; } const w = this.hot.w;
+    if (!w) { if (++this.nothing > 60) { this.shy = null; this.done(s, 'Fire out', { kind: s.loose ? 'over' : 'hold' }); } return this.hang(s, o, f); } this.nothing = 0;
+    if (!this.post || this.post.w.distanceTo(w) > 6) this.post = { w: w.clone(), at: this.vantage(s, w) }; const at = this.post.at; if (!at) { this.done(s, "Can't reach it", { kind: s.loose ? 'over' : 'hold' }); return o; }
+    this.keepAt = null; const d = f.travel(at, at.y), nz = h.point(NOZZLE, V()), tip = V(w.x, w.y + .6, w.z); if (d < 9 && nz.distanceTo(tip) < 54 && R.sees(nz, tip)) { o.jet = { on: true, at: tip }; this.dud = 0; } else if (d < 4 && ++this.dud > 240) { (this.shy || (this.shy = [])).push(this.hot.a); this.hot = this.post = null; this.dud = 0; } if (d < 9) this.nose = { x: w.x - h.pos.x, z: w.z - h.pos.z, d: 14 }; return o;
+  },
+  // The winch follows the swimmer: down when they climb out, up when they have someone or ask to come up, and the hook waits near them when they are off it
+  reelLed(s) {
+    const sw = s.swimmer, h = s.heli, hp = s.hoistNow, R = s.rig; if (['sill', 'gun', 'in', 'out'].includes(sw.mode)) { this.rise = false; this.reelTo = 0; return 0; } const w = this.reelTo; if (w) { if (w < 0 ? s.L < LMIN + .4 || !s.lead && !s.hung && s.L < s.C.home + 1 : s.L > 50) this.reelTo = 0; return w; }
+    if (s.loose) { this.rise = false; if (s.hung) return -1; const at = R ? sw.g && sw.g.rig ? R.spot(sw.f.hip, sw.g) || sw.f.c : sw.f.c : sw.g && sw.g.open ? Mate.meet(sw.g, sw.f.c) : sw.f.c; if (flat(hp, at) > 12 || this.order && this.order.kind === 'base') return s.L > 6 ? -1 : 0; if (R && sw.g && sw.g.rig && s.hook.y < sw.f.hip.y - 1.1 && s.L > 4) return -1; const k = s.L - Math.hypot(hp.x - at.x, hp.y - at.y - (R ? .9 : 0), hp.z - at.z); return k > 2.4 ? -1 : k < .55 ? 1 : 0; }
+    if (s.wantUp) this.rise = true; if (s.carry || this.rise || sw.own.rise) return -1; if (sw.g) return s.L > h.pos.y - sw.f.hip.y + 4.5 ? 0 : 1; if (sw.wet > .35) return s.L > h.pos.y - sw.f.hip.y + 3 ? 0 : 1; const wh = s.sea.at(sw.f.c.x, sw.f.c.z, s.t, {}).h; return s.L < h.pos.y - wh + 3 ? 1 : 0;
+  },
+  // ---------- The swimmer ----------
+  // Works out what this order lets the swimmer do, then the ordinary swimmer does it
+  swimLed(s) {
+    const sw = s.swimmer, own = sw.own, O = this.order || (this.order = { kind: 'back' }), o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (this.n + 1) % 24 === 0, d = this.who(s), g0 = own.led || (own.led = {}); g0.only = null; g0.idle = true;
+    if (this.wantFlare) { if (++this.wantFlare > 200) this.wantFlare = 0; if (s.loose || sw.mode === 'off') { this.wantFlare = 0; o.flare = true; this.n++; return o; } }
+    if (O.kind === 'get') { if (!d || !(OUT[d.state] || ['carried', 'held', 'hung', 'boarding'].includes(d.state) || s.tow === d)) { this.done(s, d && d.state === 'aboard' ? '' : d && d.state === 'lost' ? 'Lost them' : '', { kind: s.loose ? 'stay' : 'back' }); return o; } g0.only = d; g0.idle = false; return null; }
+    if (O.kind === 'gather') { const l = s.people.filter(d => OUT[d.state]); g0.idle = !l.length; if (!l.length && !s.carry && !s.hung && !s.tow) this.done(s, 'Nobody left here', { kind: 'back' }); return null; }
+    if (O.kind === 'down' || O.kind === 'stay') {
+      const v = Math.hypot(s.heli.v.x, s.heli.v.z); if (sw.mode === 'sill') { if (O.kind === 'down' && v < 3.5 && s.above < (s.rig ? 58 : 40) && s.grip > .6) { if (++this.wait > 20) { o.grab = true; this.wait = 0; } } this.n++; return o; } if (sw.mode === 'off') { this.n++; if (s.carry) return null; if (sw.g && !sw.g.raft && sw.g !== s.base) { if (act) o.clip = true; } else if (O.kind === 'down' && sw.wet > .4) this.done(s, '', { kind: 'stay' }); /* in the sea they stay on the hook */ return o; }
+      if (s.loose) { if (s.tow || s.rig && own.hot > .12) return null; this.n++; const w = sw.g, l = w && w.water && w.local(sw.f.hip, V()); if (l && w.water.coming(l)) o.handL = o.handR = true; if (sw.wet > .3 && act && own.ring && !own.float) o.float = true; if (O.kind === 'down') this.done(s, '', { kind: 'stay' }); return o; }
+      return o;
+    }
+    if (sw.mode === 'off' && !s.carry && !s.tow) { this.n++; o.up = true; if (act && s.canClimb) o.grab = true; return o; } // on the hook: asks to come up
+    return null; // back: with nobody to get, the ordinary swimmer goes to the hook, clips on and climbs in
+  }
+});
+Sim.prototype.holds2 = function (v, p) { const l = v.local(p, V()); return Math.abs(l.x) < (v.hw || 8) + 1 && Math.abs(l.z) < (v.half || 10) + 1 && l.y > -4 && l.y < 30; };
+})();

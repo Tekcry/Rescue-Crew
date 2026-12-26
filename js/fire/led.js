@@ -1,0 +1,84 @@
+// A partner who follows orders. With a person in the crew, the AI firefighter does what it is told and nothing more.
+// It still looks after itself: it backs out of heat it cannot stand, and goes out for a new air bottle when it has to.
+(function () {
+const { F, Z1, RACK, SEATAT, PIPE, HYDRANT } = Fire, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), OUT = { x: -.5, y: 0, z: 9.4 }, TRUCK = { ladder: 1, spray: 1, wait: 1 };
+Object.assign(Buddy.prototype, {
+  // o: { kind, by: who gave it, at, who, port, hose, zone, want, then, back }
+  tell(o) { this.order = o; this.way = null; this.n0 = 0; this.need = undefined; this.sure = this.without = this.barred = this.tight = this.lostT = 0; this.shift = false; this.reach = this.pick = null; },
+  // Finished, or cannot: back to whatever it was doing before, and then to following
+  done(note) { const o = this.order, b = o.back; if (note) this.note = { t: this.s.t, text: note }; this.tell(b ? { ...b, by: o.by } : { kind: 'follow', by: o.by }); },
+  boss() { const s = this.s, l = s.crew, b = l[this.order.by]; if (b && b.own.mode !== 'dead') return b; return l.find(m => m.human && m.own.mode !== 'dead') || null; },
+  obey() {
+    const s = this.s, d = this.d, o = d.own, T = s.tower, p = d.f.c, home = s.inHouse(d), O = this.order || (this.tell({ kind: 'follow', by: s.crew.findIndex(m => m.human) }), this.order); this.eyes = false; this.water = !!(o.hose && o.hose.wet); this.n0++;
+    if (o.mode === 'seat') { if (TRUCK[O.kind]) return this.driver(); if (!s.crew.some(m => m.g === s.lift) && this.act) this.o.act = true; return; }
+    const still = O.kind === 'wait' || O.kind === 'follow' || O.kind === 'ride'; if (still || !this.was || o.use || o.busy || o.mode !== 'on' || this.water || this.was.distanceTo(p) > .8) { this.was = (this.was || p.clone()).copy(p); this.wait = 0; } else if (++this.wait > 420) { this.wait = 0; this.way = null; this.jig = 50; this.jams = (this.jams || 0) + 1; if (this.jams > 2) { this.jams = 0; return this.done("Can't get there"); } }
+    if (this.jig > 0) { this.jig--; this.o.y = Math.sin(this.n * .11) > 0 ? 1 : -1; this.o.x = .5; return; } this.o.low = !o.load && (o.smoke > .35 || o.hot > 130);
+    if (d.g === s.lift) return this.perch(O); if (o.busy) return;
+    if (this.n % 6 === 0 || !home) this.seen = home ? this.threat(12) : null; const t = this.seen, bad = t && (t.fire && t.fire.l < 6 || t.hot && t.hot.T > 330);
+    if (home && !o.load && (o.heat > .6 || !this.water && o.heat > .3 && o.hot > 330 || this.cool && o.heat > .2)) { this.cool = true; if (this.water && t) this.fight(t); const back = T.storey(p.y - .5), core = T.zones[back * 11]; this.go(core.T > 90 && back ? { x: -9.6, y: (back - 1) * F, z: .2 } : { x: -9.6, y: back * F, z: .4 }); return; } this.cool = false;
+    if (!o.load && (o.air < .3 || this.swap && o.air < .95)) { if (!this.swap) this.note = { t: s.t, text: 'Low on air' }; this.swap = true; if (o.hose) { if (this.act) this.o.swap = true; return; } if (home) this.go(OUT); else if (this.street(RACK) < .7) this.press('rack'); return; } this.swap = false;
+    if (o.load && (o.air < .25 || !['follow', 'wait', 'person'].includes(O.kind))) return this.carryOut(); // hands full: they come first
+    return this['do' + O.kind[0].toUpperCase() + O.kind.slice(1)](O, t, bad, home);
+  },
+  // ---------- Staying close ----------
+  doFollow(O, t, bad, home) {
+    if (this.guard(t, bad)) return; const s = this.s, d = this.d, p = d.f.hip, b = this.boss(); if (!b) return; const T = s.tower, up = b.own.mode === 'seat' || b.g === s.lift; let q = b.f.hip, n = flat(q, p); const inn = !up && s.inHouse(b);
+    if (up) { q = { x: s.lift.base.x - 2.4, y: 0, z: s.lift.base.z - 1.2 }; n = flat(q, p); } const near = Math.abs(q.y - p.y) < 1.3 || up && !home;
+    if (near && n < (this.close ? 2.7 : 1.9)) { this.close = true; if (n < 1 && !up && (b.pace || 0) > .3) { const v = b.f.v, k = (p.x - q.x) * v.z - (p.z - q.z) * v.x > 0 ? 1 : -1; this.walk({ x: p.x + v.z * k, z: p.z - v.x * k }, .7); } else if (!this.eyes) this.face(up ? s.lift.base : q); return; } // steps out of the way if walked into
+    this.close = false; if (inn) this.go({ x: q.x, y: T.storey(q.y - d.std + .4) * F, z: q.z }, 1.2); else if (home) this.go(OUT); else this.street(q);
+  },
+  doWait(O, t, bad, home) { if (this.guard(t, bad)) return; const p = this.d.f.hip; if (flat(O.at, p) > 1 || Math.abs(O.at.y - p.y) > 1.6) { if (!home && !this.s.tower.inside(O.at.x, 1, O.at.z)) this.street(O.at); else this.go({ x: O.at.x, y: this.s.tower.storey(O.at.y - .5) * F, z: O.at.z }, .8); } },
+  // With a live hose in hand it keeps the fire off whoever it is with
+  guard(t, bad) { return bad && this.water && this.fight(t) === true; },
+  // ---------- Water ----------
+  // Fetches a reel and couples it up. True while there is still something to do about it.
+  wet(k, at) {
+    const s = this.s, d = this.d, o = d.own, p = d.f.c, T = s.tower; if (o.hose && o.hose.kind === 'supply') { if (this.act) this.o.swap = true; return true; }
+    if (this.shift && o.hose && o.hose.wet && o.hose.kind === 'pipe') { const j = +o.hose.src.slice(4), q = PIPE(j); this.go({ x: q.x - .3, y: j * F, z: q.z - .3 }, .45); this.pick = [k, k, at.x | 0]; if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === j) { this.face(q); this.press('uncouple'); } return true; } this.shift = false;
+    if (this.water) { if (o.hose.taut && T.storey(p.y - .5) >= k) this.tight = (this.tight || 0) + 1; else this.tight = 0; if (this.tight > 50) { this.tight = 0; if (+o.hose.src.slice(4) !== k && o.hose.kind === 'pipe') this.shift = true; else { this.done('Hose too short'); return true; } } return false; }
+    if (!o.hose) { const h = this.line(); if (h) { this.fetch(h); return true; } return false; } const j = this.floorFor(k, at), q = PIPE(j); this.go({ x: q.x - .3, y: j * F, z: q.z - .3 }, .45); if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === j) { this.face(q); this.press(s.hoses.some(h => h.src === 'pipe' + j) ? 'uncouple' : 'couple'); } return true;
+  },
+  // Is there fire on the way? Then water first
+  safely(k, at, t, bad) {
+    const T = this.s.tower, d = this.d, p = d.f.c; if (this.water) { if (bad && this.fight(t) === true) return true; return this.wet(k, at); } if (this.n < (this.without || 0)) return false;
+    if (this.need === undefined || this.n % 60 === 0) { const l = T.route({ x: p.x, y: d.f.hip.y - d.tall + .1, z: p.z }, at, c => this.price(c), q => this.gate(q)); this.need = this.n < (this.sure || 0) || !!l && l.some(w => w.c < T.b.length && w.c >= 0 && (T.b[w.c] > .08 || T.zones[T.zi[w.c]].T > 260)); } if (bad && !this.need) { this.need = true; this.sure = this.n + 1200; }
+    if (!this.need) return false; if (this.wet(k, at)) return true; this.need = false; this.without = this.n + 1800; return false;
+  },
+  reachable(far) { if (far === 99 && !this.way) { if (++this.lostT > 120) { this.done("Can't get there"); return false; } } else this.lostT = 0; return true; },
+  // ---------- Jobs ----------
+  doFire(O, t, bad) {
+    const T = this.s.tower, p = this.d.f.c, z = T.zones[O.zone]; if (!z.burning) { if (++this.calm > 90) { this.calm = 0; this.done('Fire out'); } if (this.water && t) this.fight(t); return; } this.calm = 0;
+    if (this.n0 % 20 === 1 || !this.at) { let b = null, bs = 1e9; for (const c of T.cellsOf(z)) if (T.b[c] > .1) { const [x, y, zz] = T.centre(c), n = Math.hypot(x - p.x, zz - p.z); if (n < bs) { bs = n; b = { x, y, z: zz }; } } if (b) this.at = b; } const at = this.at || { x: z.x, y: z.k * F, z: z.z };
+    if (!this.water && !this.d.own.hose && !this.line()) return this.done('No hose'); if (this.wet(z.k, at) || !this.water) return; if (t && (t.fire || t.hot) && this.fight(t) === true) return; this.reachable(this.go(at, 2.4));
+  },
+  doPerson(O, t, bad) {
+    const s = this.s, d = this.d, o = d.own, T = s.tower, g = O.crew !== undefined ? s.crew[O.crew] : s.people[O.who]; if (o.load) { if (O.then === 'follow') { const by = O.by; this.tell({ kind: 'follow', by }); return; } this.tell({ kind: 'out', by: O.by, back: O.back }); return this.carryOut(); }
+    if (!g || g.by || !(g.state === 'in' || g.state === 'out' || g.own && g.own.mode === 'down')) return this.done(); const k = T.storey(g.f.c.y - .4), at = { x: g.f.hip.x, y: k * F, z: g.f.hip.z }; if (this.safely(k, at, t, bad)) return;
+    if (g.f.c.distanceTo(d.f.c) < 1.55 && T.zoneAt(d.f.c.x, d.f.c.y, d.f.c.z) === T.zoneAt(g.f.c.x, g.f.c.y, g.f.c.z)) { this.o.x = this.o.y = 0; if (this.act) this.o.lift = true; return; } this.reachable(T.inside(at.x, at.y + .3, at.z) ? this.go(at, 1) : s.inHouse(d) ? this.go(OUT) : this.street(at));
+  },
+  doOut() { if (!this.d.own.load) this.done(); },
+  carryOut() { const s = this.s, d = this.d; if (this.exit()) return; this.go(OUT); if (!s.inHouse(d) && d.f.c.z > Z1 + 1.9 && this.act) this.o.lift = true; },
+  doDoor(O) { const T = this.s.tower, q = T.ports[O.port]; if (!q || q.burnt || T.shut(q) !== (O.want === 'open')) return this.done(); if (O.want === 'open') { const p = this.d.f.hip; if (T.storey(p.y - .5) === q.k && flat(q, p) < 2.6) this.upTo(q); else this.reachable(this.go(this.beside(q), .6)); return; } if (flat(q, this.d.f.hip) < 1.5 && T.storey(this.d.f.hip.y - .5) === q.k) { this.face(q); this.press('door'); } else this.reachable(this.go(this.beside(q), .6)); },
+  // Our own side of a door
+  beside(q) { const p = this.d.f.hip, b = this.boss(), a = q.wall.along === 'x', by = b && this.s.inHouse(b) && this.s.tower.storey(b.f.hip.y - .5) === q.k ? b.f.hip : p, side = Math.sign(a ? by.z - q.wall.at : by.x - q.wall.at) || 1; return a ? { x: q.c, y: q.k * F, z: q.wall.at + side * 1.1 } : { x: q.wall.at + side * 1.1, y: q.k * F, z: q.c }; },
+  doHose(O) { const s = this.s, o = this.d.own, h = O.hose === undefined ? this.line() : s.hoses[O.hose]; if (o.hose && (O.hose === undefined || o.hose === h)) return this.done(); if (!h || h.by) return this.done('No hose'); if (o.hose) { if (this.act) this.o.swap = true; return; } this.fetch(h); },
+  doPipe(O) { const s = this.s, o = this.d.own, p = this.d.f.c, q = PIPE(O.k), T = s.tower; if (this.water && o.hose.src === 'pipe' + O.k) return this.done(); if (!o.hose || o.hose.kind === 'supply') { const h = this.line(); if (o.hose) { if (this.act) this.o.swap = true; } else if (h) this.fetch(h); else this.done('No hose'); return; } if (this.water) { if (this.act) this.o.swap = true; return; } this.go({ x: q.x - .3, y: O.k * F, z: q.z - .3 }, .45); if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === O.k) { this.face(q); this.press(s.hoses.some(h => h.src === 'pipe' + O.k) ? 'uncouple' : 'couple'); } },
+  doMains(O, t, bad, home) { if (this.s.mains) return this.done(); if (home) this.go(OUT); else this.water1(); },
+  // Goes through the rooms one at a time. Anyone it comes across is carried out, and then it carries on where it left off.
+  doSearch(O, t, bad) {
+    const s = this.s, d = this.d, T = s.tower, p = d.f.c, here = T.zoneAt(p.x, p.y, p.z), left = O.zones; if (here && left.includes(here.id) || here && O.one === here.id) { const g = s.people.find(m => m.state === 'in' && !m.by && T.zoneAt(m.f.c.x, m.f.c.y, m.f.c.z) === here && !(O.skip || []).includes(m.i)); if (g) { this.tell({ kind: 'person', who: s.people.indexOf(g), then: 'out', by: O.by, back: O }); return; } O.zones = left.filter(i => i !== here.id); this.next = null; }
+    if (!O.zones.length) return this.done(O.one !== undefined ? 'Room clear' : 'Floor clear'); if (this.next === null || this.next === undefined || !O.zones.includes(this.next)) { let b = null, bs = 1e9; for (const i of O.zones) { const z = T.zones[i], w = T.route({ x: p.x, y: d.f.hip.y - d.tall + .1, z: p.z }, { x: z.x, y: z.k * F, z: z.z }, c => this.price(c), q => this.gate(q)), n = w ? w.cost : 1e6; if (n < bs) { bs = n; b = i; } } if (b === null) return this.done("Can't get there"); this.next = b; this.way = null; this.need = undefined; }
+    const z = T.zones[this.next], at = { x: z.x, y: z.k * F, z: z.z }; if (this.safely(z.k, at, t, bad)) return; const far = this.go(at, .8); if (far === 99 && !this.way && ++this.lostT > 120) { this.lostT = 0; O.zones = O.zones.filter(i => i !== z.id); this.next = null; }
+  },
+  // ---------- The ladder ----------
+  doRide(O, t, bad, home) { const s = this.s, L = s.lift; if (home) return this.go(OUT); if (L.pos.y > 1.3) { if (flat(L.base, this.d.f.hip) > 5) this.street({ x: L.base.x - 2.4, z: L.base.z - 1.5 }); return; } this.street(L.pos); if (flat(L.pos, this.d.f.hip) < 2.2) this.press('platform'); },
+  perch(O) { const o = this.d.own, L = this.s.lift, T = this.s.tower, b = this.boss(); this.entry = null; if (!o.load && O.kind === 'ride') return; if (O.kind === 'search') this.entry = T.zones[this.next ?? O.zones[0]]; else if (b && this.s.inHouse(b)) this.entry = T.zoneAt(b.f.c.x, b.f.c.y, b.f.c.z); if (!o.load && !this.entry && O.kind !== 'person') { if (L.pos.y < 2.1) this.press('down'); return; } this.riding(); },
+  doLadder(O, t, bad, home) { if (home) return this.go(OUT); const s = this.s, o = this.d.own; if (s.seat && s.seat !== this.d) return this.done('Truck taken'); if (o.hose) { if (this.act) this.o.swap = true; return; } if (this.street(SEATAT) < .9) this.press('seat'); },
+  doSpray(O, t, bad, home) { if (!this.s.mains && this.s.tank < .3 && !home) return this.water1(); this.doLadder(O, t, bad, home); },
+  // What the truck does while it is told what to do
+  duty() {
+    const O = this.order, s = this.s, T = s.tower, q = O.port !== undefined && T.ports[O.port]; if (O.kind === 'wait' || !q) return {}; if (O.kind === 'ladder') return { q }; const z = q.za || q.zb; if (!z || !z.burning) { if (++this.calm > 120) { this.calm = 0; this.note = { t: s.t, text: 'Fire out' }; this.order = { kind: 'ladder', port: O.port, by: O.by }; } return { q, up: .4 }; } this.calm = 0;
+    if (s.tank < .05 && !s.mains) this.note = { t: s.t, text: 'Tank empty' }; return { q, up: .4, fire: z, high: z.T > 350 };
+  }
+});
+})();
