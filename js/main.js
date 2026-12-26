@@ -62,7 +62,7 @@ function spectate() {
 // On the hook they get their own again once they are let further down, or reach out for someone. On the way out they keep the helicopter's until they are clear of it.
 const riding = [null, null, null], loose3 = [false, false, false];
 function ownView(d, h, out, back) {
-  const k = d.n, on = d.mode === 'off' || d.mode === 'held'; if (d.mode === 'gun') return true; if (d.mode === 'dead' || d.mode === 'sill') { riding[k] = null; loose3[k] = false; return false; }
+  const k = d.n, on = d.mode === 'off' || d.mode === 'held'; if (d.mode === 'gun') return true; if (['dead', 'sill', 'in', 'out'].includes(d.mode)) { riding[k] = null; loose3[k] = false; return false; }
   if (!on) { riding[k] = null; loose3[k] = true; return true; }
   if (loose3[k]) { loose3[k] = false; riding[k] = sim.L; } const w = d.own.want, busy = (w.L || w.R) && !sim.carry && d.mode === 'off';
   if (riding[k] !== null) { riding[k] = Math.min(riding[k], sim.L); if (sim.L > riding[k] + 2 || busy) riding[k] = null; else return false; }
