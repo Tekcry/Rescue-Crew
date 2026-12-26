@@ -202,6 +202,7 @@ const extra = {
   // leans into it, and leans back to stop. The hips ride as high as the planted leg allows, so legs are straight under the body and only bend to step.
   // Balance: a lurching, tilting deck swings the upper body like a pole on a moving hand. The feet chase it, and past a point the runner stumbles or falls.
   walk(d, vx, vz, fwd, grip) {
+    if (d.shx || d.shz) { vx += clamp(d.shx * 1.6, -4, 4); vz += clamp(d.shz * 1.6, -4, 4); const k = 1 - DT * 4; d.shx = Math.abs(d.shx) < .005 ? 0 : d.shx * k; d.shz = Math.abs(d.shz) < .005 ? 0 : d.shz * k; } // shoved by water
     const v = d.g, n = v.n, f = d.f, S = d.S, dv = v.velAt(f.hip, l2), wv = d.wv || (d.wv = V()), ac = d.acc || (d.acc = V()), sw = d.sw || (d.sw = { x: 0, z: 0, vx: 0, vz: 0, ax: 0, az: 0, px: dv.x, pz: dv.z, py: dv.y, on: v, u: 0, side: 1 }), hold = d.brace ? .22 : 1; d.rise = Math.min(1, (d.rise ?? 1) + DT / .75); const up = d.rise * d.rise * (3 - 2 * d.rise);
     if (sw.on !== v) { sw.on = v; sw.px = dv.x; sw.py = dv.y; sw.pz = dv.z; }
     const jx = clamp((dv.x - sw.px) / DT, -14, 14), jy = clamp((dv.y - sw.py) / DT, -9, 9), jz = clamp((dv.z - sw.pz) / DT, -14, 14); sw.px = dv.x; sw.py = dv.y; sw.pz = dv.z; sw.ax += (jx - sw.ax) * .3; sw.az += (jz - sw.az) * .3;
