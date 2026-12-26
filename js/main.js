@@ -3,7 +3,7 @@
 const { Sim, WEATHER, DT, LMIN, clamp } = Rescue, { Figure, V, PAL } = Art, $ = i => document.getElementById(i), T = THREE;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rescue-crew.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rescue-crew.' + k, JSON.stringify(v)); } catch {} } };
-let opt = { weather: 'storm', hold: true, sound: true, music: 'low', time: 'day', mission: 'trawler', craft: 'heli', ...store.get('opt', {}) }; if (!WEATHER[opt.weather]) opt.weather = 'storm'; if (!RESCUES[opt.mission]) opt.mission = 'trawler';
+let opt = { weather: 'storm', hold: true, sound: true, music: 'low', time: 'day', cam: 'follow', mission: 'trawler', craft: 'heli', ...store.get('opt', {}) }; if (!WEATHER[opt.weather]) opt.weather = 'storm'; if (!RESCUES[opt.mission]) opt.mission = 'trawler';
 let sim, mode = 'title', paused = false, figs = [], mate = new Mate(), mates = [new Mate(), new Mate(), new Mate()]; Crew.store = store;
 
 // ---------- Scene ----------
@@ -63,9 +63,11 @@ const indoors = d => { const v = sim.tanker; if (!v || v.gone) return false; con
 function cameras(dt, t) {
   if (mode === 'play') parting(dt);
   // The camera belongs to the players: nothing the helicopter does turns it. The stick moves a goal and the view eases after it.
-  view.forEach((v, i) => { const o = turnTo[i], f = v => v * Math.abs(v) * .6 + v * .4; v.A += f(o.a) * 1.7 * dt; v.T = clamp(v.T + f(o.t) * 1 * dt, -.5, 1.1); });
+  view.forEach((v, i) => { const o = turnTo[i], f = v => v * Math.abs(v) * .6 + v * .4; v.A += f(o.a) * 1.7 * dt; v.T = clamp(v.T + f(o.t) * 1 * dt, -.5, 1.1);
+    // The pilot's camera sits behind the tail. Looking away with the stick is free, and it eases back a moment after you let go.
+    if (i || mode !== 'play' || sim.boatmode || opt.cam === 'free' || sim.fire) { v.B = undefined; return; } const to = sim.camYaw - sim.yaw; if (v.B === undefined) v.B = v.A - to; const turned = Math.abs(o.a) > .05 || Math.abs(o.t) > .05 || v.A !== v.was; v.B += v.A - (v.was ?? v.A); v.idle = turned ? 0 : (v.idle || 0) + dt; if (v.idle > .7) { const e = Math.exp(-2.4 * dt); v.B = Math.atan2(Math.sin(v.B), Math.cos(v.B)) * e; v.T *= e; } v.A += Math.atan2(Math.sin(to + v.B - v.A), Math.cos(to + v.B - v.A)); v.was = v.A; });
   if (sim.boatmode && mode === 'play' && !turnTo[0].a && (sim.speed || 0) > 2) { const v = view[0], d = sim.camYaw - sim.yaw - v.A; v.A += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * .55); } // a boat goes where it points, so its view comes round behind it, slowly
-  for (const v of view) { const e = 1 - Math.exp(-6 * dt), l = 2.4 * dt; v.a += clamp((v.A - v.a) * e, -l, l); v.t += clamp((v.T - v.t) * e, -l, l); }
+  for (const v of view) { const e = 1 - Math.exp(-(v.B === undefined ? 6 : 4.2) * dt), l = 2.6 * dt; v.a += clamp((v.A - v.a) * e, -l, l); v.t += clamp((v.T - v.t) * e, -l, l); }
   if (ease < .001) for (const k of [1, 2, 3]) Object.assign(view[k], view[0]);
   const boat = sim.boatmode, h = tmp3.copy(sim.heli.pos), y = sim.camYaw, sw = sim.swimmers, first = heads.length ? sw[heads[0]] : sw.reduce((a, b) => b.f.c.distanceTo(sim.heli.pos) > a.f.c.distanceTo(sim.heli.pos) ? b : a), s = first.f.c; if (boat) h.y += 2; const cy = Math.cos(y), sy = Math.sin(y), sees = (x, z) => sim.sea.at(x, z, sim.t, {}).h;
   // The camera rig trails its subject smoothly, then the free look swings the whole rig round that subject
@@ -85,13 +87,19 @@ function cameras(dt, t) {
   // swimmers: looks steeply down while they are high, drops to wave level in the water, and backs off when two of them share the pane
   for (const d of sw) {
     const cam = cams[d.n + 1]; if (share[d.n] <= 0 && !heads.includes(d.n) && ease > 0 && paneOf[d.n] !== d.n + 1) continue; const mates = sw.filter(m => m === d || (paneOf[m.n] === d.n + 1)), c = mates.reduce((a, m) => a.add(m.f.c), V()).divideScalar(mates.length); cam.wide += (Math.max(...mates.map(m => m.f.c.distanceTo(c))) - cam.wide) * (1 - Math.exp(-2 * dt)); const w = cam.wide * 1.5 + (1 - Math.min(1, pane(d.n + 1).f * 1.4)) * 1.2;
-    const foot = cam.foot = d.mode === 'free' && !d.own.dive || !!d.g, room = indoors(d), hi = foot ? 0 : clamp((c.y - sees(c.x, c.z)) / 14, 0, 1), up = d === sim.lead && sim.L < 3 && !foot && !boat ? 1 : 0, off = foot ? 0 : up ? 6.5 : 1.6, back = (room ? 4.6 : foot ? 7.4 : 9.2 - hi * 1.2) + w, lift = (room ? 6.2 : foot ? 3 : 4 + hi * 3.6 - up * 5.4) + w * .3;
-    go(cam, c.x + sy * back + cy * off, c.y + lift, c.z + cy * back - sy * off, c.x - sy * 1.2, c.y + (foot ? .9 : .4) - hi * .9, c.z - cy * 1.2, 7, view[d.n + 1], c.x, c.y, c.z);
+    const foot = cam.foot = d.mode === 'free' && !d.own.dive || !!d.g, room = indoors(d), hi = foot ? 0 : clamp((c.y - sees(c.x, c.z)) / 14, 0, 1), up = d === sim.lead && sim.L < 3 && !foot && !boat ? 1 : 0, off = foot ? (room ? .7 : 1.05) * Math.min(1, pane(d.n + 1).f * 1.6) : up ? 6.5 : 1.6, sho = foot ? off : 0, back = (room ? 4.4 : foot ? 6.2 : 9.2 - hi * 1.2) + w, lift = (room ? 6.2 : foot ? 2.3 : 4 + hi * 3.6 - up * 5.4) + w * .3;
+    go(cam, c.x + sy * back + cy * off, c.y + lift, c.z + cy * back - sy * off, c.x - sy * (foot ? 3 : 1.2) + cy * sho, c.y + (foot ? .9 : .4) - hi * .9, c.z - cy * (foot ? 3 : 1.2) - sy * sho, 7, view[d.n + 1], c.x, c.y, c.z);
   }
 }
 
 // ---------- Draw state from physics ----------
 const foam = []; let flash = 0, nextBolt = 6, rot = 0, flareP = V();
+// The searchlight sweeps ahead of the nose. Come near someone and it slides across to them, never faster than a hand could swing it.
+let lamp = null, lampOn = null;
+function beam(dt, t, h, sw) {
+  let want = sim.aim || (mode === 'title' ? sw.f.c : null); if (!want) { let bn = 30, b = null; const see = (d, k) => { const n = Math.hypot(d.f.c.x - h.pos.x, d.f.c.z - h.pos.z) + k - (d === lampOn ? 6 : 0); if (n < bn) { bn = n; b = d; } }; for (const d of sim.people) if (Rescue.OUT[d.state]) see(d, 0); for (const d of sim.swimmers) if (d.mode === 'free' || d.mode === 'off') see(d, 5); lampOn = b; want = b ? b.f.c : h.point(tmp.set(Math.sin(t * .55) * 11, sim.boatmode ? 0 : -22, -34), V()); }
+  if (!lamp || lamp.distanceTo(want) > 160) lamp = want.clone(); lamp.addScaledVector(h.v, dt); const d = tmp2.copy(want).sub(lamp), n = d.length(), k = Math.min(1 - Math.exp(-2.6 * dt), 17 * dt / Math.max(n, .01)); lamp.addScaledVector(d, k); return lamp;
+}
 function draw(dt, t) {
   const h = sim.heli, boat = sim.boatmode, craft = boat ? Bt : H; H.g.visible = !boat; Bt.g.visible = boat; craft.g.position.copy(h.pos); craft.g.quaternion.copy(h.q); if (boat) { Bt.radar.rotation.y = t * 1.6; Bt.wheel.rotation.z = -sim.stick.x * 2; Bt.drum.rotation.x += sim.reel * dt * 3; Bt.nav[2].visible = t % 1.2 < .2; if (sim.engine > .5 && Math.random() < dt * (4 + 14 * sim.gas)) { h.point(tmp.set(Math.random() < .5 ? -1.6 : 1.6, .7, 8.7), tmp); puffs.add(tmp.x, tmp.y, tmp.z, h.v.x * .5, .8, h.v.z * .5, .3, 1.1, 0x66707c, { grav: -.6, grow: 2.5, op: .35, drag: 1 }); } } rot += dt * 26 * sim.rotor; H.rotor.rotation.y = rot; H.tail.rotation.x = rot * 2.3; H.disc.material.opacity = .15 * sim.rotor; H.drum.rotation.y += sim.reel * dt * 3;
   const cone0 = clamp(sim.thrust / 9.81 - .75, 0, .8) * .11; H.blades.forEach((b, i) => { b.rotation.x = cone0 * sim.rotor - .05 * (1 - sim.rotor) - .1 * (1 - sim.rotor) + Math.sin(rot + i * 1.57) * .02; }); // blades bend up with lift
@@ -118,7 +126,7 @@ function draw(dt, t) {
     if (f.lit > .5 && far < 130 && Math.random() < dt * 22) puffs.add(f.p.x, f.p.y, f.p.z, Math.random() - .5, 2.6, Math.random() - .5, .35, 2.6, Math.random() < .5 ? 0xff9c86 : 0xffc4b0, { grav: -1.2, drag: .8, grow: 4.5, op: .5 }); });
   const fl = main ? main.fl : 0; if (main) flareP.copy(main.p); flareL.position.copy(flareP).y += .5; flareL.intensity = 60 * fl;
   // searchlight follows the swimmer, or sweeps ahead in transit
-  const lp = h.point(boat ? tmp.set(.9, 5.45, -3.2) : tmp.set(.75, -1.95, -3), V()), aim = sim.aim ? sim.aim : mode === 'title' || sw.mode === 'free' || (tg && h.pos.distanceTo(tg.d.f.c) < 55) ? (sw.mode !== 'sill' || !tg ? sw.f.c : tg.d.f.c) : h.point(tmp.set(Math.sin(t) * 6, boat ? 0 : -22, -34), V()), dir = V().copy(aim).sub(lp).normalize(); spot.position.copy(lp); spot.target.position.copy(lp).addScaledVector(dir, 10); lampGlow.position.copy(lp); const len = Math.min(60, (lp.y + 1) / Math.max(.15, -dir.y)); cone.position.copy(lp); cone.quaternion.setFromUnitVectors(V(0, -1, 0), dir); cone.scale.set(len * .2, len, len * .2);
+  const lp = h.point(boat ? tmp.set(.9, 5.45, -3.2) : tmp.set(.75, -1.95, -3), V()), aim = beam(dt, t, h, sw), dir = V().copy(aim).sub(lp).normalize(); spot.position.copy(lp); spot.target.position.copy(lp).addScaledVector(dir, 10); lampGlow.position.copy(lp); const len = Math.min(60, (lp.y + 1) / Math.max(.15, -dir.y)); cone.position.copy(lp); cone.quaternion.setFromUnitVectors(V(0, -1, 0), dir); cone.scale.set(len * .2, len, len * .2);
   const on = night && sim.engine > .5; spot.visible = cone.visible = lampGlow.visible = on;
   // sea
   const u = sea.u, ab = sim.above ?? 20; u.t.value = sim.t; u.o.value.set(Math.round(sw.f.c.x), Math.round(sw.f.c.z)); u.heli.value.copy(h.pos); u.wash.value = clamp(1.25 - ab / 24, 0, 1) * sim.rotor; foam.length = 0; for (const b of sim.boats) foam.push([b, 5.4, 14.4, clamp(1 + (b.pos.y + 4.4) / 3.5, 0, 1)]); for (const d of sim.decks) if (!d.raft && !d.gone) foam.push([d, d.hw + (d.T ? 1.4 : 9), d.half + (d.T ? 2 : 8), d.T ? clamp(1 + (d.pos.y + 10) / 10, 0, 1) : 1]); if (boat) foam.push([h, 3.6, 9.8, 1]); if (foam.length > 4) foam.sort((a, b) => a[0].pos.distanceToSquared(h.pos) - b[0].pos.distanceToSquared(h.pos)); for (let i = 0; i < 4; i++) { const f = foam[i]; if (!f) { u.bs.value[i].z = 0; continue; } const bf = tmp.set(0, 0, -1).applyQuaternion(f[0].q), bl = Math.hypot(bf.x, bf.z) || 1; u.boat.value[i].set(f[0].pos.x, f[0].pos.z, -bf.z / bl, bf.x / bl); u.bs.value[i].set(f[1], f[2], f[3]); } u.sp.value.copy(lp); u.sd.value.copy(dir).multiplyScalar(on ? 1 : -1); u.fl.value.copy(flareP); u.fk.value = fl; u.mk.value.set(sim.aim ? sim.aim.x : 0, sim.aim ? sim.aim.z : 0, sim.aim && !night ? 1 : 0); // by day the lookout's aim is a ring on the water
@@ -174,7 +182,7 @@ function controls() {
   if (mode === 'title') { const n = Input.pads.length, t = n ? n + (n > 1 ? ' controllers' : ' controller') : boxed() ? 'For controllers and full screen: tekcry.github.io/Rescue-Crew' : ''; if ($('padP').textContent !== t) $('padP').textContent = t; }
   for (const h of Input.hits.splice(0)) {
     if (Crew.open) Crew.hit(h);
-    else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if (h.id.startsWith('pad') && !Crew.members.has(h.id)) { if (Crew.drop(h.id)) badges(); } else if (['act', 'call', 'back', 'clip', 'center', 'top', 'bump', 'flare', 'float'].includes(h.k) && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
+    else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if (h.id.startsWith('pad') && !Crew.members.has(h.id)) { if (Crew.drop(h.id)) badges(); } else if (['act', 'back', 'clip', 'center', 'top', 'flare', 'float'].includes(h.k) && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
     else if (h.id.startsWith('pad')) menuNav(h.k.replace('stick-', ''));
   }
 }
@@ -185,6 +193,7 @@ $('full').onclick = $('full2').onclick = full; if (!document.fullscreenEnabled &
 function menuNav(k) {
   if (k === 'menu' && mode === 'play') return pause(false); if (k === 'back' && mode === 'play') return pause(false);
   const box = mode === 'play' ? $('pause') : mode === 'title' ? $('title') : $('end'), b = Menu.buttons(box), at = b.indexOf(Menu.at(b));
+  const on = b[at]; if ((k === 'left' || k === 'right') && on?.classList.contains('opt')) { turnRow(on, k === 'left' ? -1 : 1); return Menu.focus(on); }
   if (['up', 'down', 'left', 'right'].includes(k)) Menu.move(box, k); else if (k === 'act' || k === 'menu') (k === 'act' && at >= 0 ? b[at] : box.querySelector('.main:not([hidden])'))?.click();
 }
 const buzz = (at, strong, weak, ms) => { if (sim.fire) return; const d = at.own ? at : sim.nearest(tmp3.set(at.x, at.y, at.z)), id = Crew.bodies()[d.n]; if (!calm && id) Input.rumble(id, strong, weak, ms); }; // the swimmer it happened to
@@ -198,8 +207,7 @@ function input() {
   const i = { pilot: p ? { x: p.x, y: p.y, yaw: p.turn, up: p.lift } : mate.pilot(sim), crew, help: toss('winch') || took('lookout', 'act'), light: deck && by(deck, view[0].a), ring: !sim.onPad && (l ? took('lookout', 'act') : toss('winch')) };
   i.winch = w ? -clamp((w.winch || 0) + w.lift, -1, 1) : p ? -(p.winch || 0) : i.pilot.winch; // the pilot runs the winch, unless someone took that seat
   if (p) looks[0].push(p); if (l) looks[0].push(l, { look: l.turn }); if (w) looks[front].push(w); const sum = k => l => clamp(l.reduce((v, o) => v + (o[k] || 0), 0), -1, 1); turnTo = looks.map(l => ({ a: sum('look')(l), t: sum('tilt')(l) }));
-  for (const id in pend) if (pend[id].center) { const m = Crew.members.get(id); if (!m) continue; const n = m.role === 'swimmer' ? paneOf[m.body] : m.role === 'winch' ? front : 0, v = view[n], to = sim.camYaw - sim.yaw; v.A = v.a + Math.atan2(Math.sin(to - v.a), Math.cos(to - v.a)); v.T = 0; }
-  if (Object.keys(pend).some(id => { const q = pend[id], r = Crew.members.get(id)?.role; return q.call || (r === 'swimmer' ? q.bump : q.back && id.startsWith('pad') && r !== 'winch'); })) { const d = sim.call(); if (d) { toast(`Next: ${d.name}`); sound.notes([620, 620]); } }
+  for (const id in pend) if (pend[id].center) { const m = Crew.members.get(id); if (!m) continue; const n = m.role === 'swimmer' ? paneOf[m.body] : m.role === 'winch' ? front : 0, v = view[n], to = sim.camYaw - sim.yaw; v.A = v.a + Math.atan2(Math.sin(to - v.a), Math.cos(to - v.a)); v.T = 0; if (v.B !== undefined) { v.was = v.A; v.B = 0; } }
   for (const k in pend) delete pend[k]; return i;
 }
 function suitUp() { const d = sim.joinSwimmer(), f = new Figure(d); scene.add(f.g); figs.push(f); } // another swimmer joins
@@ -225,7 +233,7 @@ const sound = {
   clang(g, low = 1) { if (!this.x || !opt.sound || g < .02) return; this.burst(300 * low, g * 1.2, .5); const x = this.x, t = x.currentTime; [97, 163, 241, 389, 563].forEach((f, i) => { const o = x.createOscillator(), v = x.createGain(), d = 1.3 / (1 + i * .6); o.type = i < 2 ? 'triangle' : 'sine'; o.frequency.setValueAtTime(f * low * (.96 + Math.random() * .08), t); o.frequency.exponentialRampToValueAtTime(f * low * .93, t + d); v.gain.setValueAtTime(g * .3 / (1 + i * .7), t); v.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(v).connect(this.out); o.start(t); o.stop(t + d); }); },
   thunder() { this.burst(240, .8, 2.6); }
 };
-function setSound(v) { opt.sound = v; store.set('opt', opt); $('snd2').textContent = v ? 'Sound on' : 'Sound off'; if (sound.out) sound.out.gain.value = v ? .5 : 0; }
+function setSound(v) { opt.sound = v; store.set('opt', opt); $('snd2').textContent = v ? 'Sound: on' : 'Sound: off'; if (sound.out) sound.out.gain.value = v ? .5 : 0; }
 
 // ---------- HUD ----------
 const hex = n => '#' + n.toString(16).padStart(6, '0');
@@ -249,17 +257,16 @@ function badges() {
 }
 const set = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };
 function hud() {
-  sim.people.forEach((d, i) => { const e = $('p' + i); if (!e) return; const c = d.state + (d === sim.called ? ' called' : '') + (d.warm < .3 && d.state !== 'aboard' && d.state !== 'safe' ? ' low' : ''); if (e.className !== c) { e.className = c; e.setAttribute('aria-label', `${d.name}, ${{ water: 'in the water', hull: 'on the hull', carried: 'on the cable', boarding: 'coming in', aboard: 'on board', deck: 'on deck', raft: 'in the raft', held: 'with the swimmer', hung: 'on the cable', leaving: 'getting out', safe: 'safe', lost: 'lost', in: 'inside' }[d.state]}`); } e.style.setProperty('--w', d.warm.toFixed(3)); });
+  sim.people.forEach((d, i) => { const e = $('p' + i); if (!e) return; const c = d.state + (d.warm < .3 && d.state !== 'aboard' && d.state !== 'safe' ? ' low' : ''); if (e.className !== c) { e.className = c; e.setAttribute('aria-label', `${d.name}, ${{ water: 'in the water', hull: 'on the hull', carried: 'on the cable', boarding: 'coming in', aboard: 'on board', deck: 'on deck', raft: 'in the raft', held: 'with the swimmer', hung: 'on the cable', leaving: 'getting out', safe: 'safe', lost: 'lost', in: 'inside' }[d.state]}`); } e.style.setProperty('--w', d.warm.toFixed(3)); });
   if (sim.fire) return stage.hud();
   const y = sim.camYaw - view[0].a, c = Math.cos(y), s = Math.sin(y), rel = v => [v.x * c - v.z * s, v.x * s + v.z * c], [dx, dy] = rel(sim.heli.v), [wx, wy] = rel(sim.wind), k = v => clamp(v * 6, -30, 30);
   $('ball').setAttribute('transform', `translate(${k(dx)} ${k(dy)})`); $('windA').setAttribute('transform', `rotate(${Math.atan2(wx, -wy) * 57.3})`); $('fuel').setAttribute('stroke-dasharray', `${(sim.fuel / sim.fuelMax).toFixed(3)} 1`);
   marks();
 }
-// A name tag only appears over the person a player has called, and only when they are in view. The grip bar follows the swimmer.
-const tags = Array.from({ length: 14 }).map(() => { const e = document.createElement('div'); e.className = 'tag'; $('play').prepend(e); return e; }), gripTags = [...document.querySelectorAll('.gripTag')];
+// The grip bar follows the swimmer.
+const gripTags = [...document.querySelectorAll('.gripTag')];
 function marks() { stage?.tags.forEach(e => e.style.display = 'none'); stage?.cuts.forEach(e => e.style.display = 'none');
   const put = (e, k, p, up2, show, m) => { const n = shown(k), c = cams[n].c, v = n === 5 ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : pane(n); tmp.set(p.x, p.y + up2, p.z).project(c); if (!show || tmp.z > 1 || Math.abs(tmp.x) > 1 || Math.abs(tmp.y) > .96) { e.style.display = 'none'; return; } e.style.display = ''; e.style.transform = `translate(${v.x + v.w * (tmp.x * .5 + .5) + m}px,${v.y + v.h * (.5 - tmp.y * .5)}px) translate(-50%,-100%)`; };
-  tags.forEach((e, i) => { const d = sim.people[i]; if (d) { e.textContent = d.name; } const n = d && sim.nearest(d.f.c); put(e, n ? n.n : 0, d ? d.p.hd : sim.pilot.p.hd, .75, d && d === sim.called && sim.heli.pos.distanceTo(d.f.c) < 55 && Rescue.OUT[d.state], 0); });
   gripTags.forEach((e, k) => { const d = sim.swimmers[k]; if (!d) { e.style.display = 'none'; return; } const g = d.own.grip, u = e.firstElementChild; u.style.width = g * 100 + '%'; u.className = g < .3 ? 'hot' : ''; if (d.own.fade !== null) { u.style.width = d.own.fade / 15 * 100 + '%'; u.className = 'hot fade'; } put(e, k, d.f.c, -.1, !sim.over && d.mode !== 'dead' && (d.mode === 'off' || d.mode === 'held' || g < 1), 46); });
 }
 
@@ -278,15 +285,28 @@ function finish() {
   const order = Object.keys(WEATHER), nx = order[order.indexOf(opt.weather) + 1], won = s === n && why !== 'crash'; $('next').hidden = !(won && nx); if (nx) { $('next').textContent = 'Next: ' + (onFire() ? Fire.LEVELS : WEATHER)[nx].name; $('next').onclick = () => { pick(nx); title(); crew(); }; }
   if (won) { const b = store.get('best', {}); const bk = (craft() === 'boat' ? 'boat ' : '') + opt.mission + ' ' + opt.weather; const mark = sim.fire ? -sim.t : sim.fuel; if (!(b[bk] >= mark)) { b[bk] = mark; store.set('best', b); } sound.notes([520, 660, 780, 1040]); } const first = $('next').hidden ? $('again') : $('next'); if (Input.last === 'pad') Menu.focus(first); else first.focus();
 }
-function music() { $('mus').textContent = 'Music ' + opt.music; sound.start(); sound.score?.volume(opt.music); }
+function music() { $('mus').textContent = 'Music: ' + opt.music; sound.start(); sound.score?.volume(opt.music); }
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { sound.start(); $('mute').hidden = true; }, true); // browsers only allow sound after a click or key press, a controller does not count
-function pick(w) { opt.weather = w; store.set('opt', opt); document.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w)); }
-function rescue(m) { opt.mission = m; Crew.turn(m); document.body.classList.toggle('fire', onFire()); document.querySelectorAll('[data-w]').forEach(b => b.textContent = (onFire() ? Fire.LEVELS : WEATHER)[b.dataset.w].name); store.set('opt', opt); document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); ride(opt.craft); }
+// The title menu: one setting a row, left and right change it. Rows that do not apply to the rescue are left out.
 const craft = () => RESCUES[opt.mission].only || opt.craft; // some rescues are helicopter only
-function ride(c) { opt.craft = c; Crew.craft = craft(); store.set('opt', opt); document.querySelectorAll('[data-c]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.c === craft()); b.parentNode.hidden = !!RESCUES[opt.mission].only; }); }
-function clockTo(t) { opt.time = t; store.set('opt', opt); setTime(t); document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); }
-function hold(v) { opt.hold = v; store.set('opt', opt); document.querySelectorAll('[data-h]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.h === '1') === v)); }
-document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ride(b.dataset.c); title(); }); document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { rescue(b.dataset.m); title(); }); document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { pick(b.dataset.w); title(); }); document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => hold(b.dataset.h === '1'));
+const level = w => (onFire() ? Fire.LEVELS : WEATHER)[w].name.replace(' storm', ''), ORDER = Object.keys(WEATHER);
+const ROWS = {
+  mission: { all: () => Object.keys(RESCUES), say: v => RESCUES[v].name, set: v => { rescue(v); title(); } },
+  weather: { all: () => ORDER, say: v => level(v), pips: v => ORDER.indexOf(v) + 1, set: v => { pick(v); title(); } },
+  craft: { all: () => ['heli', 'boat'], say: v => v === 'boat' ? 'Lifeboat' : 'Helicopter', on: () => !RESCUES[opt.mission].only, set: v => { ride(v); title(); } },
+  time: { all: () => ['day', 'night'], say: v => v === 'night' ? 'Night' : 'Day', on: () => !onFire(), set: v => clockTo(v) },
+  hold: { all: () => [true, false], say: v => v ? 'Assisted' : 'Full control', on: () => craft() === 'heli', set: v => hold(v) }
+};
+function rows() { for (const e of document.querySelectorAll('.opt')) { const r = ROWS[e.dataset.o], v = opt[e.dataset.o], n = r.pips?.(v); e.hidden = !!r.on && !r.on(); e.children[2].firstElementChild.textContent = r.say(v); if (n) [...e.querySelectorAll('u')].forEach((u, i) => u.className = i < n ? 'on' : ''); e.setAttribute('aria-label', `${e.firstElementChild.textContent}: ${r.say(v)}`); } }
+function turnRow(e, s) { const r = ROWS[e.dataset.o], l = r.all(); r.set(l[(l.indexOf(opt[e.dataset.o]) + s + l.length) % l.length]); rows(); }
+document.querySelectorAll('.opt').forEach(e => e.onclick = v => { const b = e.getBoundingClientRect(), a = e.children[1].getBoundingClientRect(); turnRow(e, v.detail && v.clientX < (a.right + b.left + b.width * .5) / 2 && v.clientX > a.left - 12 ? -1 : 1); });
+function pick(w) { opt.weather = w; store.set('opt', opt); rows(); }
+function rescue(m) { opt.mission = m; Crew.turn(m); document.body.classList.toggle('fire', onFire()); setTime(onFire() ? 'night' : opt.time); ride(opt.craft); }
+function ride(c) { opt.craft = c; Crew.craft = craft(); store.set('opt', opt); rows(); }
+function clockTo(t) { opt.time = t; store.set('opt', opt); setTime(onFire() ? 'night' : t); rows(); } // a building fire is always at night
+function hold(v) { opt.hold = v; store.set('opt', opt); rows(); }
+function camera(v) { opt.cam = v; store.set('opt', opt); $('camB').textContent = v === 'free' ? 'Camera: free' : 'Camera: follows'; }
+$('camB').onclick = () => camera(opt.cam === 'free' ? 'follow' : 'free');
 $('mus').onclick = () => { const l = ['low', 'medium', 'off']; opt.music = l[(l.indexOf(opt.music) + 1) % 3]; store.set('opt', opt); music(); }; $('go').onclick = crew; $('crewGo').onclick = e => Crew.go(e.pointerType === 'touch'); $('crewBack').onclick = back; $('crewHelp').onclick = () => { Crew.help = !Crew.help; Crew.draw(); }; $('swap').onclick = $('swap2').onclick = () => { if (mode === 'end') title(); crew(); }; $('again').onclick = () => start(); $('home').onclick = title; $('home2').onclick = title; $('resume').onclick = () => { pause(false); canvas.focus(); }; $('restart').onclick = () => start(); $('pz').onclick = () => pause(true); $('snd2').onclick = () => { sound.start(); setSound(!opt.sound); };
 
 // ---------- Loop ----------
@@ -300,8 +320,8 @@ function tick(now) {
   if (!paused && document.visibilityState === 'visible') { slow = slow * .95 + (dt > .024 ? 1 : 0) * .05; if (slow > .8 && quality > .7 && frames > 60) { quality *= .82; R.setPixelRatio(quality); layout(); render(); slow = .3; } } // keep it smooth on slower machines
   requestAnimationFrame(tick);
 }
-ride(opt.craft === 'boat' ? 'boat' : 'heli'); rescue(opt.mission); pick(opt.weather); hold(opt.hold); clockTo(opt.time === 'night' ? 'night' : 'day'); document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => clockTo(b.dataset.t)); setSound(opt.sound); if (onFire()) title(); else { load(sim); screen('title'); } const hot = window.claude?.hot;
+ride(opt.craft === 'boat' ? 'boat' : 'heli'); rescue(opt.mission); pick(opt.weather); hold(opt.hold); clockTo(opt.time === 'night' ? 'night' : 'day'); camera(opt.cam); setSound(opt.sound); if (onFire()) title(); else { load(sim); screen('title'); } const hot = window.claude?.hot;
 hot?.snapshot?.(() => mode === 'play' && !sim.over ? { run: { crew: [...Crew.members].map(([id, m]) => [id, m.role]), w: opt.weather, c: craft(), h: opt.hold, m: opt.mission, safe: sim.people.filter(p => p.state === 'safe').map(p => p.name), saved: sim.people.filter(p => p.state === 'aboard').map(p => p.name), fuel: sim.fuel } } : {});
 const boot = d => { if (d?.run && WEATHER[d.run.w]) { opt.weather = d.run.w; opt.hold = d.run.h; if (d.run.c) ride(d.run.c); if (RESCUES[d.run.m]) rescue(d.run.m); pick(d.run.w); hold(d.run.h); for (const [id, role] of d.run.crew || []) Crew.join(id, role); start({ saved: d.run.saved, safe: d.run.safe, fuel: d.run.fuel }); pause(true); } }; hot?.ready ? hot.ready(boot) : boot(hot?.data);
-$('mus').textContent = 'Music ' + opt.music; $('loading').remove(); globalThis.__game = { get stage() { return stage; }, controls, get sim() { return sim; }, get ease() { return ease; }, info: R.info, start, advance, render, title, get view() { return view; }, get panes() { return ease < .001 ? [] : rects(); }, paneOf, cams, beacons }; requestAnimationFrame(tick);
+$('mus').textContent = 'Music: ' + opt.music; $('loading').remove(); globalThis.__game = { get stage() { return stage; }, controls, get sim() { return sim; }, get ease() { return ease; }, info: R.info, start, advance, render, title, get view() { return view; }, get panes() { return ease < .001 ? [] : rects(); }, paneOf, cams, beacons }; requestAnimationFrame(tick);
 }

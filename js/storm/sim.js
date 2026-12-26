@@ -122,7 +122,7 @@ class Doll {
       stick(p.sL, p.aL, (up + lo) * .35, 2), stick(p.sR, p.aR, (up + lo) * .35, 2), stick(p.hL, p.fL, (th + sn) * .4, 2), stick(p.hR, p.fR, (th + sn) * .4, 2),
       stick(p.kL, p.kR, .13 * S, 2), stick(p.fL, p.fR, .13 * S, 2)];
   }
-  place(pos, fwd, up = UP) {
+  place(pos, fwd, up = UP) { this.step = null;
     const D = this.D, S = this.S, p = this.p, f = this.f; f.up.copy(up); f.fwd.copy(fwd); f.right.crossVectors(fwd, up).normalize();
     const set = (q, x, y, z) => { q.x = pos.x + (f.right.x * x + f.up.x * y + f.fwd.x * z) * S; q.y = pos.y + (f.right.y * x + f.up.y * y + f.fwd.y * z) * S; q.z = pos.z + (f.right.z * x + f.up.z * y + f.fwd.z * z) * S; q.vx = q.vy = q.vz = 0; };
     set(p.hd, ...D.hd); set(p.nk, ...D.nk);
@@ -158,16 +158,27 @@ class Doll {
     q.ax += fx * q.w; q.ay += fy * q.w; q.az += fz * q.w;
     for (const c of this.core) if (c.w) { c.ax -= fx * c.w / 4; c.ay -= fy * c.w / 4; c.az -= fz * c.w / 4; }
   }
+  // On foot the joints follow their places exactly and move with them, so arms and legs never trail behind the stride
+  track(q, x, y, z, str = 1, pin) {
+    const n = this.beat, m = q.trk || (q.trk = { n: -9, x, y, z }), v = this.f.v, lim = c => clamp(c, -16, 16); let ux = v.x, uy = v.y, uz = v.z; if (pin) { ux = pin.x; uy = pin.y; uz = pin.z; } else if (m.n === n - 1) { ux += lim((x - m.x) / DT - v.x); uy += lim((y - m.y) / DT - v.y); uz += lim((z - m.z) / DT - v.z); } m.n = n; m.x = x; m.y = y; m.z = z;
+    let ax = (x - q.x) * 900 + (ux - q.vx) * 46, ay = (y - q.y) * 900 + (uy - q.vy) * 46, az = (z - q.z) * 900 + (uz - q.vz) * 46; const a = Math.hypot(ax, ay, az), k = (a > 420 ? 420 / a : 1) * str; q.ax += ax * k; q.ay += ay * k; q.az += az * k;
+  }
+  // Swings a free arm from the shoulder: angle of the upper arm (forward is positive), bend of the elbow, and how far out from the body
+  arm(s, A, E, out, turn = 0) {
+    const k = s < 0 ? 'L' : 'R', f = this.f, R = this.p['s' + k], [l1, l2] = this.D.arm, S = this.S, put = (q, o, l, a, side) => { const c = Math.cos(a) * Math.cos(side), n = Math.sin(a), w = Math.sin(side) * s; const x = o.x + (f.fwd.x * n - f.up.x * c + f.right.x * w) * l, y = o.y + (f.fwd.y * n - f.up.y * c + f.right.y * w) * l, z = o.z + (f.fwd.z * n - f.up.z * c + f.right.z * w) * l; this.track(q, x, y, z, .8); return { x, y, z }; };
+    put(this.p['a' + k], put(this.p['e' + k], R, l1 * S, A, out), l2 * S, A + E, out * .4 - turn);
+  }
   // Two-bone reach: hand or foot goes to a target and the elbow or knee bends the right way
   reach(kind, side, T, str, direct) {
     const p = this.p, f = this.f, k = side < 0 ? 'L' : 'R', arm = kind === 'arm', R = p[(arm ? 's' : 'h') + k], mid = p[(arm ? 'e' : 'k') + k], end = p[(arm ? 'a' : 'f') + k];
     const [l1, l2] = (arm ? this.D.arm : this.D.leg).map(v => v * this.S), key = kind + k, mem = this.aimAt || (this.aimAt = {}), tx = T.x - f.hip.x, ty = T.y - f.hip.y, tz = T.z - f.hip.z, L0 = [tx * f.right.x + ty * f.right.y + tz * f.right.z, tx * f.up.x + ty * f.up.y + tz * f.up.z, tx * f.fwd.x + ty * f.fwd.y + tz * f.fwd.z], M0 = mem[key] || (mem[key] = L0); // targets glide, so a change of pose never snaps
-    for (let i = 0; i < 3; i++) M0[i] += (L0[i] - M0[i]) * (direct ? .75 : .22);
+    for (let i = 0; i < 3; i++) M0[i] += (L0[i] - M0[i]) * (this.firm ? arm ? .45 : 1 : direct ? .75 : .22);
     const d = a1.copy(f.hip).addScaledVector(f.right, M0[0]).addScaledVector(f.up, M0[1]).addScaledVector(f.fwd, M0[2]); d.x -= R.x; d.y -= R.y; d.z -= R.z; let n = d.length() || .01; d.divideScalar(n); n = clamp(n, (l1 + l2) * .42, (l1 + l2) * (direct ? .995 : .985));
     const a = (l1 * l1 - l2 * l2 + n * n) / (2 * n), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
-    const pole = a2; if (arm) pole.copy(f.right).multiplyScalar(side * .7).addScaledVector(f.fwd, -.5).addScaledVector(f.up, -.6); else pole.copy(f.fwd).addScaledVector(f.right, side * .35);
+    const pole = a2; if (arm) pole.copy(f.right).multiplyScalar(side * (this.firm ? .4 : .7)).addScaledVector(f.fwd, -.5).addScaledVector(f.up, -.6); else pole.copy(f.fwd).addScaledVector(f.right, side * .35);
     if (this.dog) pole.copy(f.up).multiplyScalar(arm ? -1 : 1);
     pole.addScaledVector(d, -pole.dot(d)).normalize();
+    if (this.firm) { this.track(mid, R.x + d.x * a + pole.x * h, R.y + d.y * a + pole.y * h, R.z + d.z * a + pole.z * h, str); this.track(end, R.x + d.x * n, R.y + d.y * n, R.z + d.z * n, str, !arm && this.pin); return; }
     this.drive(mid, R.x + d.x * a + pole.x * h, R.y + d.y * a + pole.y * h, R.z + d.z * a + pole.z * h, 260 * str);
     this.drive(end, R.x + d.x * n, R.y + d.y * n, R.z + d.z * n, 260 * str);
   }
@@ -221,7 +232,7 @@ const BIG = 1.75, HULL = { half: 7.2 * BIG, beam: 2.1 * BIG, deep: 1.3 * BIG, cy
 const qRoll = Q().setFromAxisAngle(V(0, 0, 1), HULL.roll), qRollI = qRoll.clone().conjugate();
 
 const MASS = 8000, INERTIA = V(32000, 47000, 21000); // a rescue helicopter about 15 m across the rotor, but quick on the controls
-const FLY = { rate: 2, pitch: .74, roll: .85, level: 2, loose: 1.05, curve: v => v * (.5 + .5 * Math.abs(v)), stick: v => Math.sign(v) * (Math.sqrt(.25 + 2 * Math.abs(v)) - .5) }; // how fast the stick tilts it, and how far it will go, in radians
+const FLY = { rate: 2.7, pitch: .82, roll: .95, level: 2.7, loose: .4, curve: v => v * (.7 + .3 * Math.abs(v)), stick: v => Math.sign(v) * (Math.sqrt(.49 + 1.2 * Math.abs(v)) - .7) / .6 }; // how fast the stick tilts it, and how far it will go, in radians
 const HOLD = V(2.1, -.28, .6); // where a seated swimmer holds the hook
 const SILL = V(1.66, -.88, .62), SILLS = [SILL, V(1.66, -.88, -.42), V(1.66, -.88, 1.6)], OFF = V(2.92, -.5, .15); // where the swimmer sits, and where they hang after climbing off
 const HOIST = V(2.92, 1.5, 0), LMIN = 1.0, LMAX = 58, ROPE = 16;
@@ -251,7 +262,7 @@ class Sim {
       const m = kind === 'ring' ? 12 : 55, b = new Rigid(m, V(1, 1, 1).multiplyScalar(m * .16), V(x, 0, z)); b.kind = kind; b.r = .52; b.home = this.boat ? V() : V(-12, 0, 40); b.roam = this.boat ? 28 : 9; if (!this.boat) b.pos.multiplyScalar(.6).add(b.home); return b; });
     this.spare = [0, 1, 2].map(() => { const b = new Rigid(12, V(2, 2, 2), V(0, -900, 0)); b.kind = 'ring'; b.r = .52; b.stowed = true; b.home = this.site; b.roam = 60; this.junk.push(b); return b; }); // life rings the crew can throw
     this.buoys = [0, 1, 2, 3, 4, 5].map(() => { const b = new Rigid(12, V(2, 2, 2), V(0, -900, 0)); b.kind = 'ring'; b.r = .52; b.stowed = true; b.home = this.site; b.roam = 90; this.junk.push(b); return b; }); // the rings swimmers carry, once given away
-    this.called = null; this.aim = null; this.light = V(6, 0, -10);
+    this.aim = null; this.light = V(6, 0, -10);
     // cable and people
     this.L = LMIN; this.reel = 0; this.dolls = []; this.cable = []; this.links = [];
     for (let i = 1; i <= ROPE; i++) this.cable.push(part(i === ROPE ? 14 : .7, .05, i === ROPE ? .4 : .5));
@@ -325,18 +336,16 @@ class Sim {
   target() {
     const s = this.swimmer.f.c, out = d => Rescue.OUT[d.state]; let best = null, bd = 1e9;
     for (const d of this.people) if (out(d)) { const n = d.f.c.distanceTo(s); if (n < bd) { bd = n; best = d; } }
-    if (!best) return null; if (this.called && !out(this.called)) this.called = null;
-    if (this.called && bd > (best.state === 'hull' ? 2.9 : 2.1)) { best = this.called; bd = best.f.c.distanceTo(s); } // the crew's call wins, unless someone is right here
+    if (!best) return null;
     const c = Math.cos(this.camYaw), n = Math.sin(this.camYaw), dx = best.f.c.x - s.x, dz = best.f.c.z - s.z;
     return { d: best, dist: bd, reach: best.state === 'hull' ? 2.9 : 2.1, right: dx * c - dz * n, ahead: -(dx * n + dz * c) };
   }
 
-  // Anyone on the crew can call who to go for next
-  call() { const l = this.people.filter(d => Rescue.OUT[d.state]); if (!l.length) return null; const now = this.called || this.target().d; this.called = l[(l.indexOf(now) + 1) % l.length]; return this.called; }
   // Searchlight steered by hand, in metres to the side and ahead of the helicopter. Life rings go where it points.
   deck(inp) {
     if (!inp.light) { this.aim = null; return; } const h = this.heli.pos, c = Math.cos(this.camYaw), n = Math.sin(this.camYaw), l = this.light; if (!this.aim) { const s = this.swimmer.f.c, dx = s.x - h.x, dz = s.z - h.z; l.set(dx * c - dz * n, 0, dx * n + dz * c - 4); }
-    l.x += inp.light.x * 15 * DT; l.z -= inp.light.y * 15 * DT; const r = Math.hypot(l.x, l.z); if (r > 40) l.multiplyScalar(40 / r);
+    l.x += inp.light.x * 15 * DT; l.z -= inp.light.y * 15 * DT; if (this.aim && Math.abs(inp.light.x) + Math.abs(inp.light.y) < .05) { let b = null, bn = 9; for (const d of this.people) if (Rescue.OUT[d.state]) { const n = Math.hypot(d.f.c.x - this.aim.x, d.f.c.z - this.aim.z); if (n < bn) { bn = n; b = d.f.c; } } if (b) { const dx = b.x - h.x, dz = b.z - h.z, k = Math.min(1, 6 * DT / Math.max(.1, bn), 2.5 * DT); l.x += (dx * c - dz * n - l.x) * k; l.z += (dx * n + dz * c - l.z) * k; } } // hand off the stick near someone: it settles onto them
+    const r = Math.hypot(l.x, l.z); if (r > 40) l.multiplyScalar(40 / r);
     const a = this.aim || (this.aim = V()); a.set(h.x + l.x * c + l.z * n, 0, h.z - l.x * n + l.z * c); a.y = this.sea.at(a.x, a.z, this.t, W).h;
     if (inp.ring) { const b = this.spare.find(b => b.stowed); if (!b) this.emit('noring', h, 1); else { b.stowed = false; this.heli.point(V(1.9, -.2, -.6), b.pos); const t = Math.sqrt(Math.max(1, 2 * (b.pos.y - a.y) / G)); b.v.set((a.x - b.pos.x) / t, 0, (a.z - b.pos.z) / t); const sp = Math.hypot(b.v.x, b.v.z); if (sp > 14) b.v.multiplyScalar(14 / sp); b.w.set(0, 6, 0); this.emit('ring', b.pos, 1); } }
   }
@@ -376,12 +385,12 @@ class Sim {
   }
   heliStep(c, t) {
     const h = this.heli, m = h.m = MASS + this.aboard * 90, st = this.stick;
-    st.x += clamp((c.x || 0) - st.x, -.14, .14); st.y += clamp((c.y || 0) - st.y, -.14, .14); st.z = c.up || 0;
+    st.x += clamp((c.x || 0) - st.x, -.22, .22); st.y += clamp((c.y || 0) - st.y, -.22, .22); st.z = c.up || 0;
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), idle = Math.abs(c.x || 0) + Math.abs(c.y || 0) < .05, lat = h.v.x * cy - h.v.z * sy, ahead = -(h.v.x * sy + h.v.z * cy), fast = Math.hypot(h.v.x, h.v.z);
-    // The stick rolls and pitches the machine rather than setting an angle: hold it to keep tilting, let go and the tilt lingers. Hover hold levels it sooner.
+    // The stick rolls and pitches the machine rather than setting an angle: hold it to keep tilting, let go and it stays there until you bring it back. Assisted flying levels it for you.
     const back = this.hold ? FLY.level : FLY.loose, T = this.tip || (this.tip = V()), rate = FLY.rate; T.x = clamp(T.x + (FLY.curve(st.x) * rate - T.x * back) * DT, -FLY.roll, FLY.roll); T.y = clamp(T.y + (FLY.curve(st.y) * rate - T.y * back) * DT, -FLY.pitch * .85, FLY.pitch);
     // The pedals swing the tail. With speed the nose follows the flight path, so a bank pulls it round into the turn. The camera is the players' own.
-    const bank = clamp((ahead - 4) / 9, 0, 1), turn = (c.yaw || 0) * 1.7 * (1 - .4 * bank) + bank * G * Math.tan(T.x) / Math.max(ahead, 13) + bank * clamp(lat / 12, -1, 1) * .7; this.yawR = (this.yawR || 0) + (turn - (this.yawR || 0)) * .075; this.yaw -= this.yawR * DT;
+    const bank = clamp((ahead - 4) / 9, 0, 1), turn = (c.yaw || 0) * 1.95 * (1 - .4 * bank) + bank * G * Math.tan(T.x) / Math.max(ahead, 13) + bank * clamp(lat / 12, -1, 1) * .7; this.yawR = (this.yawR || 0) + (turn - (this.yawR || 0)) * .11; this.yaw -= this.yawR * DT;
     let ax = 0, az = 0; const kv = this.hold ? .9 : .06; // Hover hold also brakes and keeps its place once the stick is let go
     if (idle) { ax = -h.v.x * kv; az = -h.v.z * kv; if (this.hold) { ax -= clamp((h.pos.x - this.holdAt.x) * .28, -1.5, 1.5); az -= clamp((h.pos.z - this.holdAt.z) * .28, -1.5, 1.5); } }
     else this.holdAt.set(h.pos.x + h.v.x * 1.1, 0, h.pos.z + h.v.z * 1.1);
@@ -398,8 +407,8 @@ class Sim {
     this.above = above; if (Math.abs(st.z) > .05) this.alt = clamp(h.pos.y + h.v.y * .8, 4, 70);
     const pow = Math.abs(st.z) > .05, vz = pow ? st.z * 8 : clamp((this.alt - h.pos.y) * 1.2, -4, 4);
     // Hover hold trims for height. Without it the rotor only carries the weight while level, so a hard tilt sinks unless the pilot adds power.
-    const wantT = clamp(this.hold ? (G + (vz - h.v.y) * 2.2) / Math.max(.62, up.y) : (pow ? G + (vz - h.v.y) * 1.8 : G - h.v.y * .5) / Math.max(.86, up.y), 0, G * 1.75) * e;
-    this.thrust += (wantT - this.thrust) * .11; // the rotor takes a moment to bite
+    const wantT = clamp(this.hold ? (G + (vz - h.v.y) * 2.2) / Math.max(.62, up.y) : (pow ? G + (vz - h.v.y) * 1.8 : G * .97 - h.v.y * .45) / Math.max(.86, up.y), 0, G * 1.75) * e;
+    this.thrust += (wantT - this.thrust) * .13; // the rotor takes a moment to bite
     const cushion = 1 + .1 * clamp(1 - (above - 2) / 6, 0, 1), power = m * this.thrust * cushion;
     h.f.addScaledVector(up, power); h.f.y -= m * G;
     // air drag against the gusts (the steady wind is already trimmed out)
@@ -614,7 +623,7 @@ class Sim {
       for (const d of solid) for (const q of d.core) for (const j of this.junk) { if (j.on || j.stowed) continue; const dx = q.x - j.pos.x, dy = q.y - j.pos.y, dz = q.z - j.pos.z, l = Math.hypot(dx, dy, dz), r = j.r + q.r; if (l < r && l > .01) { const c = Math.min(r - l, .012) / l, sh = j.m / (j.m + q.m); q.x += dx * c * sh; q.y += dy * c * sh; q.z += dz * c * sh; const g = c * (1 - sh); j.pos.x -= dx * g; j.pos.y -= dy * g; j.pos.z -= dz * g; } }
       for (const q of parts) { q.vx = (q.x - q.px) / H; q.vy = (q.y - q.py) / H; q.vz = (q.z - q.pz) / H; const v2 = q.vx * q.vx + q.vy * q.vy + q.vz * q.vz; if (v2 > 1600) { const c = 40 / Math.sqrt(v2); q.vx *= c; q.vy *= c; q.vz *= c; } }
       for (const d of solid) for (const q of d.all) { q.vx *= .9994; q.vy *= .9994; q.vz *= .9994; }
-      if (group) settle(group, .05); for (const d of solid) settle(d.all, .02);
+      if (group) settle(group, .05); for (const d of solid) settle(d.all, d.planted ? .004 : .02);
       for (const d of pinned) for (const q of d.all) if (q.w) { h.velAt(q, g2); q.vx += (g2.x - q.vx) * .035; q.vy += (g2.y - q.vy) * .035; q.vz += (g2.z - q.vz) * .035; } // people in the cabin settle with the cabin
     }
     for (const f of ended) f(); if (this.shove) { const [d, x, z] = this.shove; this.knock(d, { x: x * .6, y: 1.2, z: z * .6 }); }

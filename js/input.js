@@ -2,11 +2,11 @@
 {
 const dead = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MAP = {
-  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], winch: ['KeyT', 'KeyG'], hit: { Space: 'act', KeyV: 'call', KeyX: 'clip', KeyR: 'flare', KeyF: 'float', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
-  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], winch: ['KeyY', 'KeyH'], hit: { KeyL: 'act', KeyM: 'call', KeyJ: 'clip', KeyI: 'flare', KeyK: 'float', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
+  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], winch: ['KeyT', 'KeyG'], hit: { Space: 'act', KeyX: 'clip', KeyR: 'flare', KeyF: 'float', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
+  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], winch: ['KeyY', 'KeyH'], hit: { KeyL: 'act', KeyJ: 'clip', KeyI: 'flare', KeyK: 'float', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
 };
 const NAMES = { keysL: 'Keyboard left', keysR: 'Keyboard right', touchP: 'Touch', touchS: 'Touch' };
-const PADHIT = { 0: 'act', 1: 'back', 2: 'clip', 3: 'top', 4: 'bump', 5: 'bump', 9: 'menu', 11: 'center', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+const PADHIT = { 0: 'act', 1: 'back', 2: 'clip', 3: 'top', 9: 'menu', 11: 'center', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 const down = {}, was = {};
 // Browsers put most controllers in one standard order. PlayStation pads in Firefox keep their own, and some pads report the D-pad as one axis.
 const SONY = { 0: 1, 1: 2, 2: 0, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9 }, HAT = { 12: [-1, -.714, 1], 15: [-.714, -.429, -.143], 13: [-.143, .143, .429], 14: [.429, .714, 1] };

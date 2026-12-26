@@ -23,11 +23,13 @@
  <div class="card">
   <h1>Rescue Crew</h1>
   <p id="tap">Tap to start</p>
-  <div class="seg" role="group" aria-label="Rescue"><button data-m="trawler" id="m1">Trawler</button><button data-m="tanker" id="m2">Tanker</button><button data-m="fleet" id="m3">Fleet</button><button data-m="collision" id="m4">Collision</button><button data-m="fire" id="m5">Fire</button></div>
-  <div class="seg" role="group" aria-label="Weather"><button data-w="squall" id="w1">Squall</button><button data-w="storm" id="w2">Storm</button><button data-w="monster" id="w3">Monster</button></div>
-  <div class="seg half sea" role="group" aria-label="Craft"><button data-c="heli" id="c1">Helicopter</button><button data-c="boat" id="c2">Boat</button></div>
-  <div class="seg half" role="group" aria-label="Time of day"><button data-t="day" id="t1">Day</button><button data-t="night" id="t2">Night</button></div>
-  <div class="seg half sea" role="group" aria-label="Flying"><button data-h="1" id="h1">Hover hold</button><button data-h="0" id="h0">Fight the wind</button></div>
+  <div class="opts">
+   <button class="opt" data-o="mission" id="o-mission"><span>Mission</span><i aria-hidden="true"></i><b><em></em></b><i aria-hidden="true"></i></button>
+   <button class="opt" data-o="weather" id="o-weather"><span>Difficulty</span><i aria-hidden="true"></i><b><em></em><s aria-hidden="true"><u></u><u></u><u></u></s></b><i aria-hidden="true"></i></button>
+   <button class="opt" data-o="craft" id="o-craft"><span>Vehicle</span><i aria-hidden="true"></i><b><em></em></b><i aria-hidden="true"></i></button>
+   <button class="opt" data-o="time" id="o-time"><span>Time</span><i aria-hidden="true"></i><b><em></em></b><i aria-hidden="true"></i></button>
+   <button class="opt" data-o="hold" id="o-hold"><span>Flying</span><i aria-hidden="true"></i><b><em></em></b><i aria-hidden="true"></i></button>
+  </div>
   <button class="main" id="go">Play</button>
   <button class="sub" id="full">Full screen</button>
   <p id="padP"></p>
@@ -35,7 +37,7 @@
  </div>
 </section>
 
-<div class="over" id="crew" hidden><div class="card wide"><div id="roles"></div><p id="crewP"></p><p id="mute" hidden>Press a key for sound</p><div class="row"><button class="sub" id="crewBack">Back</button><button class="sub" id="crewHelp">Controls</button><button class="main" id="crewGo">Start</button></div></div></div>
+<div class="over" id="crew" hidden><div class="card wide"><h2>Choose roles</h2><div id="roles"></div><p id="crewP"></p><p id="mute" hidden>Press a key for sound</p><div class="row"><button class="sub" id="crewBack">Back</button><button class="sub" id="crewHelp">Controls</button><button class="main" id="crewGo">Start</button></div></div></div>
 
 <main id="play">
  <div class="gripTag" aria-hidden="true"><u></u></div><div class="gripTag" aria-hidden="true"><u></u></div><div class="gripTag" aria-hidden="true"><u></u></div>
@@ -54,8 +56,8 @@
  </section>
 </main>
 
-<div class="over" id="pause" hidden><div class="card"><h2>Paused</h2><p id="pauseP"></p><button class="main" id="resume">Resume</button><div class="row"><button class="sub" id="swap">Roles</button><button class="sub" id="restart">Restart</button><button class="sub" id="home2">Menu</button><button class="sub" id="full2">Full screen</button><button class="sub" id="snd2">Sound on</button><button class="sub" id="mus">Music low</button></div></div></div>
-<div class="over" id="end"><div class="card"><h2 id="endT"></h2><ul id="endL" class="dots"></ul><button class="main" id="next" hidden></button><div class="row"><button class="sub" id="again">Again</button><button class="sub" id="swap2">Roles</button><button class="sub" id="home">Menu</button></div></div></div>
+<div class="over" id="pause" hidden><div class="card"><h2>Paused</h2><p id="pauseP"></p><button class="main" id="resume">Resume</button><div class="pair"><button class="sub" id="swap">Change roles</button><button class="sub" id="restart">Restart</button></div><div class="pair"><button class="sub" id="snd2">Sound: on</button><button class="sub" id="mus">Music: low</button><button class="sub sea" id="camB">Camera: follows</button><button class="sub" id="full2">Full screen</button></div><button class="sub" id="home2">Main menu</button></div></div>
+<div class="over" id="end"><div class="card"><h2 id="endT"></h2><ul id="endL" class="dots"></ul><button class="main" id="next" hidden></button><div class="row"><button class="sub" id="again">Play again</button><button class="sub" id="swap2">Change roles</button><button class="sub" id="home">Main menu</button></div></div></div>
 
 <script src="vendor/three.min.js?v=3.0"></script>
 <script src="js/rescues.js?v=3.0"></script>

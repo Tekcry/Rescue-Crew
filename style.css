@@ -16,9 +16,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card{width:min(480px,100%);background:var(--panel);border:3px solid var(--ink);border-radius:22px;padding:clamp(16px,2.2vw,24px);display:grid;gap:12px;margin-block:auto;box-shadow:0 8px 0 #0b1824aa}
 .card h1{font-size:clamp(44px,6vw,60px);color:var(--sun);text-shadow:0 4px 0 var(--or)}
 .card>p{color:var(--soft);font-weight:600}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-.seg button{min-height:46px;border-radius:12px;background:#234459;padding:6px}
-.seg button[aria-pressed=true]{background:var(--pale);color:var(--ink)}
+.opts{display:grid;gap:6px}
+.opt{display:grid;grid-template-columns:6.2em 26px 1fr 26px;align-items:center;min-height:46px;border-radius:12px;background:#234459;padding:4px 10px 4px 14px;text-align:center}
+.opt span{text-align:left;color:var(--soft);font-weight:600}.opt b{display:flex;gap:10px;align-items:center;justify-content:center;font-size:18px;white-space:nowrap}.opt em{font-style:normal}
+.opt i{width:11px;height:11px;border:solid var(--soft);border-width:0 0 3px 3px;transform:rotate(45deg);justify-self:center;border-radius:1px}.opt i:last-child{transform:rotate(225deg)}.opt.sel,.opt:hover{background:#2d5570}.opt.sel i{border-color:var(--sun)}
+.opt s{display:flex;gap:4px;text-decoration:none}.opt u{width:9px;height:9px;border-radius:50%;background:#0f2432}.opt u.on{background:var(--or)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .main{min-height:56px;border-radius:16px;background:var(--or);color:#fff;font:400 24px "Lilita One",Impact,sans-serif;box-shadow:0 5px 0 #a83208}
 .main:active{transform:translateY(3px);box-shadow:0 2px 0 #a83208}
 .sub{min-height:46px;border-radius:12px;background:#234459;padding:0 16px}
@@ -29,7 +32,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pane{position:absolute;left:0;right:0;height:50%;overflow:hidden}#pane1{top:0}#pane2{bottom:0}
 .side .pane{height:100%;top:0;bottom:0;width:50%}.side #pane1{right:auto}.side #pane2{left:50%;right:auto}
 p:empty,#pauseP:empty{display:none}
-.tag{position:absolute;left:0;top:0;background:var(--pale);color:var(--ink);font-size:13px;font-weight:800;border-radius:9px;padding:2px 8px;white-space:nowrap;will-change:transform}.tag.called{background:var(--sun)}
+
 .pads{display:none}.touch .pads{z-index:2;display:flex;position:absolute;left:10px;right:10px;bottom:10px;justify-content:space-between;align-items:flex-end;pointer-events:none}
 .stick{width:112px;height:112px;border-radius:50%;background:#12283a99;border:3px solid #f3fbf766;display:grid;place-items:center;pointer-events:auto;touch-action:none}.stick i{width:50px;height:50px;border-radius:50%;background:var(--pale)}
 .btns{display:grid;grid-template-columns:repeat(2,64px);gap:7px;pointer-events:auto}.btns button{height:52px;border-radius:14px;background:#12283acc;border:2px solid #f3fbf766;font-size:14px;touch-action:none}.btns button.on{background:var(--pale);color:var(--ink)}.btns .big{grid-column:1/-1;background:var(--or)}
@@ -37,7 +40,7 @@ p:empty,#pauseP:empty{display:none}
 #split{position:absolute;background:var(--ink);opacity:0;left:0;right:0;top:calc(50% - 3px);height:6px}.side #split{left:calc(50% - 3px);right:auto;top:0;bottom:0;width:6px;height:auto}
 #roster,.dots{display:flex;gap:9px;list-style:none;margin:0;padding:0}#roster{position:absolute;z-index:2;top:14px;left:50%;transform:translateX(-50%)}
 #roster li,.dots li{--r:var(--pale);width:28px;height:28px;border-radius:50%;padding:4px;background:conic-gradient(var(--r) calc(var(--w)*1turn),#12283a99 0)}#roster i,.dots i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--c);border:3px solid var(--ink)}
-#roster .low{--r:var(--bad)}#roster .aboard,.dots .aboard{background:var(--good)}#roster .carried,#roster .boarding,#roster .held,#roster .hung{background:var(--sun)}#roster .leaving,#roster .safe{background:var(--good)}#roster .safe{opacity:.45}#roster .lost,.dots .lost{opacity:.4;background:var(--ink)}#roster .called{outline:3px solid var(--sun);outline-offset:2px}
+#roster .low{--r:var(--bad)}#roster .aboard,.dots .aboard{background:var(--good)}#roster .carried,#roster .boarding,#roster .held,#roster .hung{background:var(--sun)}#roster .leaving,#roster .safe{background:var(--good)}#roster .safe{opacity:.45}#roster .lost,.dots .lost{opacity:.4;background:var(--ink)}
 .dots li{width:48px;height:48px;padding:6px}
 #pz{position:absolute;z-index:3;top:6px;right:6px;width:44px;height:44px;background:none;pointer-events:auto;display:flex;gap:5px;align-items:center;justify-content:center;opacity:.7}#pz i{width:6px;height:20px;border-radius:2px;background:var(--pale);box-shadow:0 0 0 2px #12283a88}#pz:hover,#pz:focus-visible{opacity:1}
 #dial{position:absolute;left:14px;bottom:14px;width:84px}#dial svg{display:block;width:100%}.touch #dial{left:auto;right:12px;bottom:auto;top:56px;width:60px}
@@ -53,14 +56,13 @@ body .gripTag{position:absolute;left:0;top:0;width:56px;height:9px;border-radius
 @media(max-width:760px){#roles{grid-template-columns:1fr 1fr}.role{min-height:0;padding:11px}.role b{font-size:21px}}
 #crewHelp[aria-pressed=true]{background:var(--pale);color:var(--ink)}
 @media(max-width:760px){.touch .wide .row{display:grid;grid-template-columns:1fr 1fr}.wide .main{grid-column:1/-1;grid-row:1}}
-#pause .row button{flex:1 1 30%}
 /* end, pause */
 .over{position:fixed;inset:0;display:grid;place-items:center;background:#0b182499;padding:16px;overflow-y:auto;z-index:5}#end{display:none}[data-mode=end] #end{display:grid}
 .over .card{width:min(420px,100%)}.over h2{font-size:42px;color:var(--sun)}.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* grow with the screen, for playing from the couch */
-.card,#roster,#dial,.crewline,#pz{zoom:var(--z,1)}.tag{font-size:calc(13px*var(--z,1))}body .gripTag{width:calc(56px*var(--z,1));height:calc(9px*var(--z,1))}
+.card,#roster,#dial,.crewline,#pz{zoom:var(--z,1)}body .gripTag{width:calc(56px*var(--z,1));height:calc(9px*var(--z,1))}
 .over .card{max-width:calc(100vw/var(--z,1) - 32px)}
 #ver{font-size:13px;text-align:right;line-height:1}
 /* touch controls only for the seats held by touch */
@@ -75,9 +77,9 @@ button.sel{outline:3px solid #fff;outline-offset:2px}
 /* iPhone and iPad: one tap first, which is what lets Safari listen to controllers */
 #tap{display:none}.asleep #title #tap{display:block;font:400 26px "Lilita One",Impact,sans-serif;color:var(--pale);padding:6px 0}.asleep #title .card>:not(h1):not(#tap):not(#ver){display:none}
 /* short screens: phones on their side */
-@media(max-height:480px){#title .card{gap:7px;padding:12px 16px;grid-template-columns:4fr 3fr 4fr}#title .card>*{grid-column:1/-1}#title .card>.half{grid-column:auto}#title .card>.half button{font-size:12px;padding:2px}#title h1{font-size:34px}#title .seg button{min-height:40px}#title .main{min-height:44px}#title .sub{min-height:38px}}
+@media(max-height:480px){#title .card{gap:7px;padding:12px 16px;width:min(600px,100%)}#title h1{font-size:32px}.opts{grid-template-columns:1fr 1fr}#o-mission{grid-column:1/-1}.opt{min-height:38px;grid-template-columns:4.9em 18px 1fr 18px;padding:2px 8px 2px 10px}.opt b{font-size:15px}#title .main{min-height:42px}#title .sub{min-height:36px}#pause .card{gap:7px;padding:12px 16px}#pause .sub{min-height:38px}#pause h2{font-size:30px}}
 /* the fire rescue: its own buttons, and only air and heat on screen */
-.fireB,.fire .btns:not(.fireB),.fire .sea,.fire #dial,.fire .gripTag,.fire .tag{display:none!important}.fire .fireB{display:grid!important}
+.fireB,.fire .btns:not(.fireB),.fire .sea,.fire #dial,.fire .gripTag{display:none!important}.fire .fireB{display:grid!important}
 .airTag{position:absolute;left:0;top:0;width:calc(60px*var(--z,1));display:grid;gap:3px;will-change:transform}.airTag u{display:block;height:calc(7px*var(--z,1));border-radius:4px;background:var(--pale);box-shadow:0 0 0 2px #12283acc;min-width:0}.airTag u:last-child{background:var(--or)}.airTag u.low{background:var(--bad);animation:low .5s steps(2) infinite}@keyframes low{50%{opacity:.35}}
 body .gripTag u.fade{animation:low .5s steps(2) infinite}
 .edge{position:absolute;box-shadow:inset 0 0 0 3px var(--ink);pointer-events:none}
