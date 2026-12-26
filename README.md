@@ -1,6 +1,6 @@
 # Rescue Crew
 
-Couch co-op rescues at sea and in a burning building, for one to four players on one screen. Cartoon 3D, physics-driven, built around teamwork and talking to each other.
+Couch co-op rescues at sea, on a burning oil rig and in a burning building, for one to four players on one screen. Cartoon 3D, physics-driven, built around teamwork and talking to each other.
 
 ## Play
 
@@ -8,7 +8,7 @@ Play at https://tekcry.github.io/Rescue-Crew/ once GitHub Pages is on (Settings 
 
 Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline. If a browser won't read controllers from a local file, run `npm start` instead.
 
-1. Set the mission, difficulty, vehicle, time and flying, then **Play**. Left and right change a row. Rows that don't apply are hidden.
+1. Set the mission, difficulty, time and flying, then **Play**. Left and right change a row. Rows that don't apply are hidden.
 2. Press **A** on each controller to join. Keyboard: **Space** joins on WASD, **L** joins on the arrows.
 3. Left or right changes role. Press **A** again when ready.
 
@@ -31,9 +31,8 @@ The game never tells players what to do. Working it out is part of it. Button li
 | Tanker | Up to 14 people on a 190 m ship going down by the bow, with about 60 containers working loose and one person up in the control room. She lies side-on to the seas and lasts about three and a half minutes, then it is a water rescue |
 | Fleet | Three wrecks spread out, sinking one after another, each with a life raft |
 | Collision | A sinking tanker and a capsized trawler side by side, up to 14 people |
+| Oil rig | 20 workers scattered over a burning rig that is coming down. See **Oil rig** below |
 | Fire | A burning five-storey building with up to 8 people inside. See **Fire** below |
-
-The tanker is helicopter only.
 
 **Seas on deck.** Where a real crest stands up against the tanker's weather side it runs over the edge and across the deck. Ankle deep only pushes. Knee deep and up takes your feet away, makes you drop whoever you hold, and carries you towards the far rail, or through it once the rail has gone. Holding a rail with both hands, or standing behind a container or the deckhouse, saves you, and hanging on costs grip. Big seas break containers loose and climb over the top of the deckhouse. The deeper she sits, the more come aboard. In a Squall they are only splashes.
 
@@ -43,21 +42,29 @@ The tanker is helicopter only.
 
 **On a deck.** The swimmer can stay on the rope and grab people from it, or unhook and run around in third person. Each hand has its own button and holds on only while it is down: one person in each hand, both hands on one person, or a rail to steady yourself. Bring them to the hook and clip them on for the winch to lift. Holding on tires the arms, everywhere. The pilot has to hold the rope near them. Decks heave with the waves, tilt as they flood, and people slide off. Containers snap their lashings one by one, slide, break the rails and float for a while before they sink. One that hits you knocks you flat. The more the ship tilts, floods and shudders, the harder it is to keep your balance.
 
-**The lighthouse.** In the last three rescues the helicopter seats six (five in Fleet) and the lifeboat eight, so the pilot ferries people to a lighthouse on a rock. Hover low over its pad, or bring the boat alongside, and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
+**The lighthouse.** In Tanker, Fleet and Collision the helicopter seats six (five in Fleet), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
 
 A rescue ends when everyone is safe or lost and every swimmer is back in their seat.
 
-## Helicopter or boat
+## Oil rig
 
-The lifeboat is 17 m long, rides the waves on its own hull and always rights itself. RT goes ahead, LT astern. Swimmers dive in from the side deck and climb back aboard anywhere along the hull, bringing whoever they hold with them. People on a deck or an upturned hull jump in when the boat comes near. Its crane carries the winch and reaches a tanker's deck. Hitting things fast damages it. With Assisted on, it keeps its place when you let go.
+**The rig.** A main tower five levels high with the drilling derrick on top, and a crane beside it with a 54 m boom. Quarters with a helipad, the wells and the flare stand on their own legs at other heights. Catwalks one person wide and steep stairs join them. The derrick, the crane and the flare are too tall to fly over, and there is steel above most of the decks, so the helicopter only gets close at the helipad, the roof of the quarters and six small ledges hung off the sides.
+
+**Getting people out.** The helipad goes first, in about a minute and a half. After that swimmers go down on the winch, unhook and climb through the rig. Anyone who can walk follows the swimmer they meet. Anyone hurt has to be led by the hand. Bring them to a ledge, clip them on, and the pilot lifts them. The helicopter seats eight.
+
+**Water.** Nobody on foot has any. The pilot's cannon is the only way to clear a path: it wets steel for half a minute or so and drains the tank in 30 seconds. It cannot see through a deck, so the pilot has to find an angle. Leaks light again once they dry.
+
+**The supply ship.** Lies off to the south. Hover low over its deck to set people down, refuel and fill the tank.
+
+**Coming down.** Fire weakens each part of the rig until it leans and falls: catwalks first, then the crane and the derrick, then whole sections. Water buys time. Steel scorches, glows and rots into holes, and gas explosions throw people off their feet. Nothing is left standing in the end.
 
 ## Several swimmers, one winch
 
 Up to three players can be swimmers. One goes down on the hook. The others can dive in and swim, and the one on the hook can catch another swimmer and bring them up. That swimmer can be holding a survivor too. Swimmers can also hold each other in the water. Once the hook is wound in, anyone in the doorway can take it.
 
-**Dive.** Hold clip while sitting down. It drops you close in under the door. Whoever holds the hook keeps it on, and the drum runs free behind them until the pilot touches the winch. Clip again in the water to let go of it. From the lifeboat they dive free.
+**Dive.** Hold clip while sitting down. It drops you close in under the door. Whoever holds the hook keeps it on, and the drum runs free behind them until the pilot touches the winch. Clip again in the water to let go of it.
 
-**Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Hold it in the right hand and it pulls the hook to you, or steadies whoever is on it. It costs grip, it takes a hand off the rail, and it runs through your glove if the pull is too hard. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more. Helicopter only.
+**Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Hold it in the right hand and it pulls the hook to you, or steadies whoever is on it. It costs grip, it takes a hand off the rail, and it runs through your glove if the pull is too hard. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more.
 
 **What tires a swimmer.** Holding someone who is not clipped on, swimming, steep seas, hauling the guide line, bracing against water on deck, and being knocked down. Hanging on the hook costs nothing. Grip comes back quickly in the seat, in seconds on the float, and slowly standing still on a deck.
 
@@ -65,7 +72,7 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Worn out.** A swimmer who runs out of grip in the water has 15 seconds to be pulled out, or they are lost. In Monster the cold and tiredness both bite harder. Being on the winch is safe: go up and rest.
 
-**Life ring.** The same float can be given to someone in the water, which keeps them going longer. Sitting in the helicopter or boat gets you a new one.
+**Life ring.** The same float can be given to someone in the water, which keeps them going longer. Sitting in the helicopter gets you a new one.
 
 **Float.** Every swimmer carries one. In the water it holds them up while their grip comes back, but they swim slowly. Swimming and holding people is tiring without it.
 
@@ -145,8 +152,6 @@ The score is an original orchestral action piece in D minor, played by recorded 
 
 The helicopter is three layers of real recordings locked to one blade beat: the deep thump, the chop of the blades, and turbine and downwash. They follow power, speed, banking and distance. `tools/heli.py` cuts the loops into `js/heli-data.js` from [ESC-50](https://github.com/karolpiczak/ESC-50) clips 1-172649-D, 4-175000-A and 4-175000-B (K. J. Piczak, ESC-10 subset, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), looped, filtered and mixed.
 
-The lifeboat's diesels are synthesised.
-
 Browsers only allow sound after a click or key press, so press a key once if everyone is on controllers.
 
 ## Controls
@@ -159,10 +164,11 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 |---|---|---|---|
 | Tilt | Left stick | W A S D | Arrows |
 | Turn | LB / RB | Q / E | U / O |
-| More or less power (boat: ahead or astern) | RT / LT | R / F | I / K |
+| More or less power | RT / LT | R / F | I / K |
 | Winch up or down | Right stick up / down (or Y / A) | T / G | Y / H |
 | Look up or down | D-pad | - | - |
 | Guide line: let it down, or wind it in | X | X | J |
+| Water cannon on or off, on the oil rig. While it is on, the winch controls aim it up and down | B | Space | L |
 
 | Swimmer | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
@@ -207,11 +213,14 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/rescues.js` | Roles and controls text for each rescue |
 | `js/input.js` | Controllers, keyboard halves and touch as interchangeable devices |
 | `js/crew.js` | Joining, roles and the crew screen |
-| `js/storm/sim.js` | Physics: sea, helicopter, lifeboat, cable, people |
+| `js/storm/sim.js` | Physics: sea, helicopter, cable, people |
 | `js/storm/ships.js` | Rescues, ships, rafts, running on deck, hooking people on, drop-offs |
-| `js/storm/ai.js` | AI pilot and AI swimmer, for both craft |
+| `js/storm/ai.js` | AI pilot and AI swimmer |
+| `js/storm/rig.js` | The oil rig: its plan, fire, routes, collapse, water cannon, supply ship |
+| `js/storm/rig-ai.js` | How the AI crew works the oil rig |
+| `js/storm/rigart.js` | Oil rig models, flames, smoke and water |
 | `js/storm/art.js` | People, helicopter, sea, sky and particles |
-| `js/storm/fleet.js` | Tanker, containers, lighthouse, raft and lifeboat models |
+| `js/storm/fleet.js` | Tanker, containers, lighthouse and raft models |
 | `js/fire/tower.js` | The building, and how fire, smoke and water behave in it |
 | `js/fire/sim.js` | Firefighters, ladder, truck, carrying |
 | `js/fire/reel.js` | Hose reels and falling rubble |
@@ -221,11 +230,11 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/fire/stage.js` | Cameras, controls and sound for the fire |
 | `js/music.js` | Plays the score's layers |
 | `js/score-data.js` | The rendered score |
-| `js/heli.js`, `js/heli-data.js` | Helicopter sound and its recorded loops, and the boat's engine |
+| `js/heli.js`, `js/heli-data.js` | Helicopter sound and its recorded loops |
 | `manifest.webmanifest`, `icons/` | Home Screen app |
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `CRAFT=boat npm test` does the same in the lifeboat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way, `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way, `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.
