@@ -83,7 +83,7 @@ Object.assign(Mate.prototype, {
     if (sw.mode === 'gun') { o.flare = act; return o; } // a player left the cannon to the AI: back to the door
     if (sw.mode === 'sill') { const g = s.rigGoal(); if (!g || !s.room) return o; const v = g.d.g && g.d.g.rig ? g.d.g : null; if (v && (v.helipad || v.id === 'QR' && !R.bays.pad.fell && R.bays.pad.lean < .8)) return o; const p = v ? R.spot(g.d.f.hip, v) || g.d.f.c : R.roofed(g.d.f.c, null, 7) ? R.open(g.d.f.c) : g.d.f.c; if (flat(p, h.point(V(HOIST.x, 0, 0), V())) < (v ? 2.6 : 6) && s.grip > .98 && Math.hypot(h.v.x, h.v.z) < 3.5 && h.pos.y - p.y < 44) { if (++this.wait > 25) { o.grab = true; this.wait = 0; } } else this.wait = 0; return o; }
     if (sw.mode === 'off') {
-      if (s.carry) { if (!s.latched && act) o.clip = true; return o; } const g = s.rigGoal(); if (s.canClimb && act && (own.rise || s.L < 2 && (!s.room || !g))) { o.grab = true; return o; } if (own.rise) return o;
+      if (s.carry) { if (!s.latched) { o.clipHold = true; if (act) o.clip = true; } return o; } const g = s.rigGoal(); if (s.canClimb && act && (own.rise || s.L < 2 && (!s.room || !g))) { o.grab = true; return o; } if (own.rise) return o;
       if (sw.g && sw.g.rig && sw.g.bay.lean < .6) { if (act) o.clip = true; return o; } if (g && (sw.wet > .1 || g.dist < 4)) { const k = Math.max(1, Math.hypot(g.right, g.ahead)); o.x = g.right / k; o.y = g.ahead / k; if (g.dist < g.reach + .8) o.hold = !s.spent; } return o;
     }
     if (!s.loose) return o; if (own.fade !== null) { o.clip = act; return o; }
@@ -93,7 +93,7 @@ Object.assign(Mate.prototype, {
     const plan = s.rigPlan(sw), way = plan.way, near = plan.spot && flat(plan.spot, sw.f.c) < 3, low = Math.abs(hook.y - sw.f.c.y) < 3 && flat(hook, sw.f.c) < 8;
     const walk = w => { if (!w) return; if (w.block >= 0 && w.at < 5) { const b = R.w[w.block]; if (flat(b, sw.f.c) < 4) head(V(sw.f.c.x * 2 - b.x, 0, sw.f.c.z * 2 - b.z), .5); return; } own.jam = Math.hypot(sw.f.v.x, sw.f.v.z) < .35 ? (own.jam || 0) + 1 : 0; if (own.jam > 70) { own.jam = 0; own.tight = s.t + 2; } if (s.t < (own.tight || 0) && w.l.length > 1) { const a = R.near(sw.f.hip, sw.g), i = w.l.indexOf(a), c = R.w[w.l[Math.max(0, i)]]; head(flat(c, sw.f.c) > .5 && !(own.sq === a) ? c : (own.sq = a, R.w[w.l[Math.min(i + 1, w.l.length - 1)]])); } else head(w.next); }; // waits short of a fire for the water
     if (plan.mode === 'fetch') { const d = plan.d, n = d.f.c.distanceTo(sw.f.c); if (d.hurt && n < 3) { head(d.f.c); if (n < 2.4) o.hold = !s.spent; } else if (n > 2.6) walk(way); return o; }
-    if (s.tow) { o.hold = true; if (gap < 2.5 && !s.hung) { if (act) o.clip = true; else head(hook, .5); } else if (near && low) head(hook); else walk(way); return o; }
+    if (s.tow) { o.hold = true; if (gap < 2.5 && !s.hung) { o.clipHold = true; if (act) o.clip = true; head(hook, .5); } else if (near && low) head(hook); else walk(way); return o; }
     if (plan.mode === 'bring') { if (!near) { walk(way); return o; } if (low && !s.hung && s.room) { const d = plan.crowd.sort((a, b) => a.f.c.distanceTo(sw.f.c) - b.f.c.distanceTo(sw.f.c))[0]; if (d && head(d.f.c) < 2.3) o.hold = !s.spent; } return o; }
     if (gap < 2.5 && !s.hung) { if (act) o.clip = true; } else if (near && low) head(hook); else walk(way); return o;
   }

@@ -88,7 +88,7 @@ class Mate {
     if (s.loose) return this.afoot(s, o, toward, sound, act);
     if (sw.mode !== 'off') return o;
     this.deep = Math.max(this.deep || 0, s.L); const up = () => { if (s.canClimb && act && !s.carry) { o.grab = true; this.deep = 0; } return o; };
-    if (s.carry) { if (!s.latched && act) o.clip = true; return up(); } // clipped to the hook, so tired arms cannot lose them
+    if (s.carry) { if (!s.latched) { o.clipHold = true; if (act) o.clip = true; } return up(); } // clipped to the hook, so tired arms cannot lose them
     if (this.spentUp(s) || (this.deep > 4 && s.canClimb)) return up();
     if (sw.g && sound(sw.g) && s.people.some(d => d.state === 'deck')) { if (act) o.clip = true; return o; }
     if (sw.wet > .1 || sw.g || g.dist < 4) { const k = Math.max(1, Math.hypot(g.right, g.ahead)); o.x = g.right / k; o.y = g.ahead / k; }
@@ -103,13 +103,13 @@ class Mate {
     if (v === s.base && s.base || !sound(v) || (!s.tow && !next)) { // nothing left to do here: back on the rope
       const full = s.aboard >= s.cap; // nobody goes on the hook if there is no seat for them: it would be blocked when the swimmer needs it
       if (s.tow && (full && !away && gap < 6 || sw.wet > .3 && s.grip < .3)) { o.hold = false; return o; }
-      if (s.tow && !away && gap < 2.4 && !s.hung && act) o.clip = true; else if (s.tow) toward(low); else { if (sw.wet > .2 || gap > 1.6) toward(low); if (act && gap < 2.5 && !s.hung) o.clip = true; } return o;
+      if (s.tow && !away && gap < 2.4 && !s.hung) { toward(hook); o.clipHold = true; if (act) o.clip = true; } else if (s.tow) toward(low); else { if (sw.wet > .2 || gap > 1.6) toward(low); if (act && gap < 2.5 && !s.hung) o.clip = true; } return o;
     }
     if (v.fronts && v.fronts.some(f => { const l = v.local(sw.f.hip, V()), far = v.width(l.z) - f.sd * l.x - f.d; return far > -4 && far < 9 && Math.abs(f.z - l.z) < f.w + 2 && !v.lee(l.x, f.lvl, l.z); }) && s.graspable('L')) { o.x = o.y = 0; if (!s.tow) o.handL = o.handR = true; else o[s.arm.L ? 'handR' : 'handL'] = o[s.arm.L ? 'handL' : 'handR'] = true; o.hold = false; return o; } // hangs on while a sea goes by
     if (s.line && (s.hauling || s.lineNear() >= 0) && !s.arm.R && !s.hung && !s.lead && gap > 2.2 && s.grip > .3 && (s.tow || !next)) { o.handR = true; if (s.tow) { o.handL = true; o.hold = false; } }
     const there = p => v.open && flat(p, meet(v, p)) < 3; // people already waiting where the rope will come down
     if (s.tow && away && there(sw.f.c) && list.some(d => !there(d.f.c))) { o.hold = false; return o; }
-    if (s.tow) { if (gap < 2.4 && !s.hung && (s.aboard < s.cap || v.k < .4)) { toward(hook); if (act) o.clip = true; } else toward(low); }
+    if (s.tow) { if (gap < 2.4 && !s.hung && (s.aboard < s.cap || v.k < .4)) { toward(hook); o.clipHold = true; if (act) o.clip = true; } else toward(low); }
     else if (next && !(s.hung && s.L < 3 && !s.room)) take(away || s.hung ? list.find(d => !there(d.f.c)) || next : next, 1.7);
     return o;
   }

@@ -64,6 +64,8 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **In and out.** On the winch it is one at a time: go down, unhook, and the pilot reels in for the next. Two can come back up together, one holding the other. When the helicopter hovers low over a deck, the helipad or the supply ship, everyone can step straight out or climb straight in. A rescue ends once every swimmer is back in their seat.
 
+**The rescue strop.** Nobody goes on the hook without one. Hold them, get the hook in reach and hold clip for two seconds: a yellow loop goes round their chest, then they are clipped on. Two swimmers holding the same person do it in one. Stop halfway and it works loose. Once fitted it stays on until they are in the cabin, so clipping them again is instant. Lift someone without it and only your arms hold them, which tires you half as fast again in the air. Swimmers wear a harness and need no strop. `node test/strop.js` checks all of this.
+
 **Dive.** Hold clip while sitting down. It drops you close in under the door. Whoever holds the hook keeps it on, and the drum runs free behind them until the pilot touches the winch. Clip again in the water to let go of it.
 
 **Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Hold it in the right hand and it pulls the hook to you, or steadies whoever is on it. It costs grip, it takes a hand off the rail, and it runs through your glove if the pull is too hard. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more.
@@ -199,7 +201,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 |---|---|---|---|
 | Swim, swing, run | Left stick | W A S D | Arrows |
 | Left hand, right hand (hold). The right hand also takes the guide line | LT, RT | Q, E | U, O |
-| Clip whoever you hold to the winch, or yourself with empty hands. Hold it to clip on as soon as the hook is in reach | X | X | J |
+| Hold for two seconds to fit the strop on whoever you hold and clip them to the winch. With empty hands, clip yourself. Hold it to clip on as soon as the hook is in reach | X | X | J |
 | Climb out or in, or over a ship's rail | A | Space | L |
 | Dive, sitting down | Hold X | Hold X | Hold J |
 | Flare | Y | R | I |

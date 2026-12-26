@@ -7,6 +7,7 @@ seq 1 3 | sed 's/.*/squall &\nstorm &\nmonster &/' | xargs -P "$N" -I{} sh -c 's
 for m in rig trawler tanker fleet collision; do node test/respawn.js $m || E=1; done > "$T/respawn.log" 2>&1
 node test/respawn-fire.js > "$T/respawn-fire.log" 2>&1 || E=1
 node test/step.js > "$T/step.log" 2>&1 || E=1
+node test/strop.js > "$T/strop.log" 2>&1 || E=1
 node test/reel.js > "$T/reel.log" 2>&1 || E=1
 node test/doors.js > "$T/doors.log" 2>&1 || E=1
 for m in rig trawler tanker fleet collision fire; do node test/same.js $m storm 90 || E=1; done > "$T/same.log" 2>&1
