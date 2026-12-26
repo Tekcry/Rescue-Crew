@@ -34,7 +34,7 @@ Object.assign(Mate.prototype, {
   vantage(s, w) {
     const h = s.heli.pos, R = s.rig, from = c => { const x = w.x - c.x, z = w.z - c.z, l = Math.hypot(x, z) || 1; return V(c.x + x / l * 4.6, c.y - 2.2, c.z + z / l * 4.6); }, at = V(w.x, w.y + .6, w.z), // with the nose, and the nozzle, turned towards it
       ok = c => R.space(c) && R.top(c, 7.5) < c.y && from(c).distanceTo(at) < 46 && R.sees(from(c), at); if (ok(h)) return h.clone(); let b = null, bs = 1e9;
-    for (const r of [15, 22, 30]) for (const dy of [4, 9, 16]) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, c = V(w.x + Math.cos(a) * r, w.y + dy, w.z + Math.sin(a) * r), n = flat(c, h) + Math.abs(c.y - h.y) * .6; if (n < bs && ok(c)) { bs = n; b = c; } } return b;
+    for (const r of this.led ? [15, 22, 30, 40] : [15, 22, 30]) for (const dy of this.led ? [4, 9, 16, 0, 24] : [4, 9, 16]) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, c = V(w.x + Math.cos(a) * r, w.y + dy, w.z + Math.sin(a) * r), n = flat(c, h) + Math.abs(c.y - h.y) * .6; if (n < bs && ok(c)) { bs = n; b = c; } } return b;
   },
   // The way round the derrick, the crane and anything else too tall to go over: a coarse map of the tops of things, seven metres a square
   airWay(s, p) {
