@@ -65,7 +65,7 @@ class FireStage {
   // The whole body goes into a swing: back as the axe goes up, then down after it. Only the picture moves, never the aim.
   heft(d) {
     const h = this.hands[this.s.crew.indexOf(d)], { BEAT: b } = Fire; if (this.calm || !h || h.n !== 'axe' || !h.u) return 0; const u = h.u, q = x => x * x * (3 - 2 * x);
-    return u < b.lift ? .045 * q(u / b.lift) : u < b.hit ? .045 - .1 * ((u - b.lift) / (b.hit - b.lift)) ** 1.6 : -.055 * (1 - q(Math.min(1, (u - b.hit) / (1 - b.hit) * 1.3)));
+    return u < b.lift ? .075 * q(u / b.lift) : u < b.hit ? .075 - .165 * ((u - b.lift) / (b.hit - b.lift)) ** 1.6 : -.09 * (1 - q(Math.min(1, (u - b.hit) / (1 - b.hit) * 1.3)));
   }
   settle(cam, d, dt, from, to, at) {
     const t = this.s.tower; cam.fresh = false; cam.shake *= Math.exp(-dt * 4); const j = this.calm ? 0 : cam.shake * (cam.own ? .05 : .12), c = cam.c, x = Math.sin(this.now * 47) * j, y = Math.sin(this.now * 53) * j; c.position.set(from.x + x, from.y + y, from.z); c.lookAt(to.x + x, to.y + y, to.z); c.updateMatrixWorld();
@@ -129,7 +129,7 @@ class FireStage {
       case 'dust': if (R() < .7) P.add(e.x, e.y + .1, e.z, (R() - .5) * 1.5, .6, (R() - .5) * 1.5, .3, 1.3, 0xf4f0e2, { grav: -.1, grow: 2.4, op: .55, drag: 2 }); break;
       case 'glass': c('glass'); for (let i = 0; i < 16; i++) P.add(e.x + (R() - .5) * 1.2, e.y + (R() - .5), e.z + (R() - .5) * .3, (R() - .5) * 4, R() * 2, (R() - .5) * 5, .05 + R() * .05, .9, 0xcfeff8, { grav: 9 }); buzz(5, .4, .5, 160); break;
       case 'chop': c('chop'); for (let i = 0; i < 5; i++) P.add(e.x, e.y, e.z, (R() - .5) * 4, R() * 2.5, (R() - .5) * 4, .06, .6, 0xc99350, { grav: 9 }); buzz(2.6, .9, .5, 130); jolt(1.9, .8); break;
-      case 'swish': c('swish'); break;
+      case 'swish': c('swish'); break; case 'knob': c('unlock'); break;
       case 'burst': c('give', .5 + .5 * e.s); for (let i = 0; i < 14; i++) P.add(e.x + (R() - .5), e.y + (R() - .5) * 1.6, e.z + (R() - .5), (R() - .5) * 4, R() * 2, (R() - .5) * 4, .1 + R() * .1, .8, R() < .5 ? 0x7d5a3a : 0x3b2a20, { grav: 8 }); buzz(5, .5, .4, 200); jolt(4, .5); break;
       case 'door': c('open'); break; case 'shut': c('close'); break; case 'unlock': c('unlock'); break; case 'locked': c('locked'); buzz(2, .3, .5, 90); break;
       case 'flashover': c('flash', 1.1); jolt(12, 1); buzz(12, .9, .7, 600); this.spit(e, 26); break;

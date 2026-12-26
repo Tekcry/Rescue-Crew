@@ -127,7 +127,7 @@ class Tower {
   smash(p, out) { if (p.kind !== 'window' || p.open) return; this.set(p, 1); this.emit('glass', p.x, p.k * F + 1.6, p.z, 1, { out }); }
   // An axe blow on a door, a window or a plaster wall. Returns what gave way, or true for a hit.
   chop(b, x, z, y = b.wall ? b.wall.k * F + 1.3 : 1.3) {
-    const p = b.port, w = b.wall; if (p) { if (p.kind === 'window') { this.smash(p); return 'glass'; } return this.hack(p, ...this.on(p, x, y, z)); }
+    const p = b.port, w = b.wall; if (p) { if (p.kind === 'window') { this.smash(p); return 'glass'; } return this.hack(p, ...this.on(p, x, y, z), 1.35); }
     if (!w) { return null; } this.emit('chop', x, w.k * F + 1.2, z, 1); if (!w.soft) return true; const c = clamp(w.along === 'x' ? x : z, w.a0 + .75, w.a1 - .75); if (w.ports.some(q => Math.abs(q.c - c) < (q.w + 1.4) / 2 + .1)) return true;
     if (!w.dent || Math.abs(w.dent.c - c) > .8) w.dent = { c, n: 0 }; if (++w.dent.n < 5) return true; this.breach(w, w.dent.c); return 'wall';
   }

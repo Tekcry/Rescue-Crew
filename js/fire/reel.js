@@ -68,6 +68,7 @@ class Rubble {
   // Splinters off a door, boards that have come away from it, and what is left when it goes
   timber(e) {
     const R = this.sim.rnd, p = e.port, X = p.wall.along === 'x', out = Math.sign(R() - .5), put = (dx, y, s, v) => { this.add(X ? e.x + dx : e.x, y, X ? e.z : e.z + dx, s, 0, v); const c = this.l[this.l.length - 1]; c.tint = e.tint || 0x6a4a30; c[X ? 'vz' : 'vx'] += out * (.8 + R() * 1.6) * v; c.a = X ? [Math.PI / 2, 0, 0] : [Math.PI / 2, 0, Math.PI / 2]; return c; };
+    if (e.type === 'knob') { for (const s of [-1, 1]) { this.add(e.x, e.y, e.z, [.1, .055, .055], 0, .6); const c = this.l[this.l.length - 1]; c.tint = 0xffd98a; c[X ? 'vz' : 'vx'] = s * (.7 + R() * .6); } return; }
     if (e.type === 'board') { put(0, e.y, [e.size[0], .05, e.size[1]], .5); return; } const n = e.type === 'chop' ? 1 + (e.chips || 0) : 7; for (let i = 0; i < n; i++) put((R() - .5) * (n > 6 ? p.w : .3), e.y + (R() - .5) * (n > 6 ? 1.6 : .3), n > 6 ? [.14 + R() * .3, .05, .4 + R() * .8] : [.04 + R() * .09, .035, .12 + R() * .2], n > 6 ? .8 : 1);
   }
   // Blown out of a room: the door in pieces, plaster, framing, whatever was standing there

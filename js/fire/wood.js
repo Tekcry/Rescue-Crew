@@ -19,6 +19,10 @@ Object.assign(Tower.prototype, {
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const c = j * NU + i; if (w.g[c] >= 1) continue; const x = (i + .5) * du - u, y = (j + .5) * dv - v, along = Math.max(0, Math.abs(x * sa + y * ca) - .16), across = Math.abs(x * ca - y * sa), d = Math.sqrt(along * along + across * across * 1.3); if (d > .34) continue; w.g[c] += soft * Math.max(0, 1 - d / .34) * .92; if (w.g[c] >= 1) { w.g[c] = 1; w.n++; fresh.push(c); } }
     p.hp = Math.max(.05, p.hp - .04); const at = this.off(p, u, v); this.emit('chop', at.x, at.y, at.z, 1, { port: p, chips: fresh.length, tint: TINT(p), size: [du, dv] }); this.hangs(p); return this.part(p, was);
   },
+  // The wood nearest to where a blow was aimed, so an axe in a doorway bites the edge of the hole instead of passing through it
+  bite(p, u, v, far = .55) {
+    if (!this.holed(p, u, v)) return [u, v]; const w = p.wood, du = p.w / NU, dv = p.y1 / NV; let b = null, bn = far; for (let c = 0; c < ALL; c++) { if (w.g[c] >= 1) continue; const x = (c % NU + .5) * du, y = ((c / NU | 0) + .5) * dv, n = Math.hypot(x - u, y - v); if (n < bn) { bn = n; b = [x, y]; } } return b;
+  },
   // Anything no longer joined to the hinge side falls away
   hangs(p) {
     const w = p.wood, seen = new Uint8Array(ALL), l = []; for (let j = 0; j < NV; j++) if (w.g[j * NU] < 1) { seen[j * NU] = 1; l.push(j * NU); } while (l.length) { const c = l.pop(), i = c % NU, j = c / NU | 0; for (const [n, ok] of [[c - 1, i > 0], [c + 1, i < NU - 1], [c - NU, j > 0], [c + NU, j < NV - 1]]) if (ok && !seen[n] && w.g[n] < 1) { seen[n] = 1; l.push(n); } }
@@ -26,6 +30,7 @@ Object.assign(Tower.prototype, {
   },
   part(p, was) {
     const w = p.wood, k = this.gapIn(p); if (p.locked) { const i0 = NU - 1, j0 = Math.floor(KNOB / p.y1 * NV); for (const [i, j] of [[0, 0], [-1, 0], [0, 1], [0, -1]]) if (w.g[(j0 + j) * NU + i0 + i] >= 1) { p.locked = false; p.tried = false; this.emit('unlock', ...Object.values(this.off(p, p.w - .14, KNOB)), 1); break; } }
+    if (!w.knob) { const i = Math.min(NU - 1, Math.floor((p.w - .11) / p.w * NU)), j = Math.floor(1.035 / p.y1 * NV), gone = (a, b) => a < 0 || a >= NU || w.g[b * NU + a] >= 1; if (gone(i, j) || gone(i - 1, j) + gone(i, j - 1) + gone(i, j + 1) > 1) { w.knob = true; const a = this.off(p, p.w - .11, 1.035); this.emit('knob', a.x, a.y, a.z, 1, { port: p }); } } // the handle goes with the wood it was screwed to
     if (w.n !== was) { this.wm = null; if (was / ALL < .06 && k >= .06) this.breath(p); }
     if (k < .25) return true; p.hp = 0; p.locked = false; p.burnt = true; p.open = 1; const a = this.off(p, p.w / 2, 1); this.remap(p.k); this.emit('burst', a.x, a.y, a.z, 1, { port: p, tint: TINT(p), left: 1 - k }); return 'door';
   }
