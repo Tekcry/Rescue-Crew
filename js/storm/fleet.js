@@ -33,9 +33,9 @@ function washes(g, s) {
     const l = s.fronts || []; mat.color.setScalar(1 - .68 * (Art.dark ? Art.dark.value : 0)); while (pool.length < l.length) make();
     pool.forEach((m, k) => { const f = l[k]; m.visible = !!f; if (!f) return; const p = m.geometry.attributes.position.array, q = m.geometry.attributes.color.array; let n = 0;
       for (let i = 0; i <= NX; i++) { const u = i / NX, b = 11 * u * u - .35; for (let j = 0; j <= NZ; j++, n += 3) {
-        const v = j / NZ * 2 - 1, z = f.z + v * f.w * (1 + .1 * Math.sin(u * 9 + f.born)), w = f.lvl ? 13 : s.width(z), rag = (Math.sin(z * 1.7 + f.born * 5) + Math.sin(z * .63 + f.born * 3 + t * 2)) * .32, d = Math.max(-.4, f.d + rag) - b, x = f.sd * (s.width(z) - d), e = Math.min(1, (1 - Math.abs(v)) * 3), a = f.h * Math.min(1, Math.max(0, b + .35) / .8 + .1) * (1 - u * u) ** .8 * e, over = Math.max(0, -f.sd * x - w);
-        p[n] = x + -f.sd * (i < 3 ? a * .35 : 0); p[n + 1] = f.lvl + .04 + a * (1 + .12 * Math.sin(x * 1.3 + z * .9 + t * 7)) - over * .7 - over * over * .16 - (d < 0 ? -d * 2 : 0); p[n + 2] = z;
-        const foam = 1.25 - u * 2.3 + (Math.sin(x * 1.1 + z * .8 + t * 2 + Math.sin(z * .7) * 2) + Math.sin(z * 1.9 - x * .8 + t)) * .26 + (e < .5 ? .4 : 0) + over * .8, c = tones[foam > .8 ? 3 : foam > .45 ? 2 : foam > .1 ? 1 : 0]; q[n] = c.r; q[n + 1] = c.g; q[n + 2] = c.b; } }
+        const v = j / NZ * 2 - 1, z = f.z + v * f.w * (1 + .1 * Math.sin(u * 9 + f.born)), w = f.lvl ? 13 : s.width(z), rag = (Math.sin(z * 1.7 + f.born * 5) + Math.sin(z * .63 + f.born * 3 + t * 2)) * .32, d = Math.max(-.25, f.d + rag - b), x = f.sd * (s.width(z) - d), e = Math.min(1, (1 - Math.abs(v)) * 3), a = f.h * Math.min(1, Math.max(0, b + .35) / .8 + .1) * (1 - u * u) ** .8 * e, over = Math.max(0, -f.sd * x - w);
+        p[n] = x + -f.sd * (i < 3 ? a * .35 : 0); p[n + 1] = f.lvl + .04 + a * (1 + .12 * Math.sin(x * 1.3 + z * .9 + t * 7)) - over * .7 - over * over * .16 - (d < 0 ? -d * 5 : 0); p[n + 2] = z;
+        const foam = 1.3 - u * 1.9 + .3 * Math.max(0, Math.sin(z * 2.7 + Math.sin(x * .6) * 1.5)) + (Math.sin(x * 1.1 + z * .8 + t * 2 + Math.sin(z * .7) * 2) + Math.sin(z * 1.9 - x * .8 + t)) * .26 + (e < .5 ? .4 : 0) + over * .8, c = tones[foam > .8 ? 3 : foam > .45 ? 2 : foam > .1 ? 1 : 0]; q[n] = c.r; q[n + 1] = c.g; q[n + 2] = c.b; } }
       m.geometry.attributes.position.needsUpdate = m.geometry.attributes.color.needsUpdate = true; });
   };
 }
