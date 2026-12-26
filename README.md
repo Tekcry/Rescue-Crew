@@ -62,6 +62,8 @@ A rescue ends when everyone is safe or lost and every swimmer is back in their s
 
 Up to three players can be swimmers. One goes down on the hook. The others can dive in and swim, and the one on the hook can catch another swimmer and bring them up. That swimmer can be holding a survivor too. Swimmers can also hold each other in the water. Once the hook is wound in, anyone in the doorway can take it.
 
+**In and out.** On the winch it is one at a time: go down, unhook, and the pilot reels in for the next. Two can come back up together, one holding the other. When the helicopter hovers low over a deck, the helipad or the supply ship, everyone can step straight out or climb straight in. A rescue ends once every swimmer is back in their seat.
+
 **Dive.** Hold clip while sitting down. It drops you close in under the door. Whoever holds the hook keeps it on, and the drum runs free behind them until the pilot touches the winch. Clip again in the water to let go of it.
 
 **Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Hold it in the right hand and it pulls the hook to you, or steadies whoever is on it. It costs grip, it takes a hand off the rail, and it runs through your glove if the pull is too hard. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more.
