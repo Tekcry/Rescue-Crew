@@ -72,7 +72,7 @@ class Buddy {
   }
   count(t) { const T = this.s.tower; let n = 0; for (const w of (this.way || []).slice(0, 8)) if (w.c < T.b.length && T.b[w.c] > .2) n++; return n; }
   // Pick a reel up, wherever it was left
-  fetch(h) { const p = this.d.f.c, g = h.grab, k = this.s.tower.storey(g.y); if (this.s.tower.inside(g.x, g.y, g.z)) this.go({ x: g.x, y: k * F, z: g.z }, .6); else if (this.s.inHouse(this.d)) this.go({ x: -.5, y: 0, z: 9.4 }); else this.street(g); if (h.ready && g.distanceTo(p) < 1.9) this.press(h.kind); }
+  fetch(h) { const p = this.d.f.c, g = h.grab, k = this.s.tower.storey(g.y); if (this.s.tower.inside(g.x, g.y, g.z)) this.go({ x: g.x, y: k * F, z: g.z }, .6); else if (this.s.inHouse(this.d)) this.go({ x: -.5, y: 0, z: 9.4 }); else this.street(g); if (h.ready && g.distanceTo(p) < 1.9) { this.o.pitch = -.7; this.press(h.kind); } }
   // The nearest reel worth having
   line() { const s = this.s, p = this.d.f.hip, T = s.tower, me = T.zoneAt(p.x, p.y, p.z); let b = null, bd = 1e9; for (const h of s.hoses) { if (h.by || h.fixed || h.kind === 'supply') continue; const g = h.grab, z = T.zoneAt(g.x, g.y, g.z); if (z && z.T > 230 && z !== me) continue; const w = T.route({ x: p.x, y: p.y - .8, z: p.z }, { x: g.x, y: g.y, z: g.z }, c => this.price(c), q => this.gate(q)); const n = w ? w.cost : 1e9; if (n < bd) { bd = n; b = h; } } return bd < 120 ? b : null; }
   // Which outlet to couple to: the floor below is safer, if the hose is long enough from there
