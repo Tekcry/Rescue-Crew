@@ -195,7 +195,7 @@ const extra = {
     if (firm || d.state === 'safe') return; if (over > .42) { if (d.down > 0) d.down = Math.max(d.down, .45); else this.knock(d, null, .9 + Math.min(1, over * .4)); if (d.down > 0) d.rolled = this.t; } else if (d.sw) { d.sw.vx += u.x * DT * .5; d.sw.vz += u.z * DT * .5; }
   },
   // Knocked off their feet: the muscles let go, and it takes a moment to get up again
-  knock(d, v, T = 1.1) { if ((d.down || 0) > 0 || (d.rise ?? 1) < .5 || d.p.hL.w === 0) return; d.down = T; d.rise = 0; d.step = null; if (v) for (const q of d.all) { q.vx += v.x; q.vy += v.y; q.vz += v.z; } if (d.own) this.as(d, () => { this.grip = Math.max(0, this.grip - .1); this.letGo(); }); for (const m of this.swimmers) this.as(m, () => { if (this.tows.includes(d)) { this.loosen(d); this.freed(d); } }); this.emit('knock', d.f.c, 1); },
+  knock(d, v, T = 1.1) { if ((d.down || 0) > 0 || (d.rise ?? 1) < .5 || d.p.hL.w === 0) return; d.down = T; d.rise = 0; d.step = null; if (v) for (const q of d.all) { q.vx += v.x; q.vy += v.y; q.vz += v.z; } if (d.own) this.as(d, () => { this.grip = Math.max(0, this.grip - .06); this.letGo(); }); for (const m of this.swimmers) this.as(m, () => { if (this.tows.includes(d)) { this.loosen(d); this.freed(d); } }); this.emit('knock', d.f.c, 1); },
   fallen(d) { if (!(d.down > 0)) return false; d.down -= d.g && d.g.tilt > .5 ? DT * .4 : DT; d.pace = 0; if (d.wv) d.wv.set(0, 0, 0); return true; },
   // Walk or run over a moving deck. vx, vz is the wanted speed over the deck. The body has weight: it takes time to get going,
   // leans into it, and leans back to stop. The hips ride as high as the planted leg allows, so legs are straight under the body and only bend to step.
