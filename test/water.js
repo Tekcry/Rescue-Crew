@@ -1,6 +1,6 @@
 // Water in the building and doors under the axe: nothing is lost, it pools, runs, drips and pushes.   node test/water.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../js'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn;
-for (const f of ['storm/sim', 'storm/ships', 'fire/tower', 'fire/wood', 'fire/wet', 'fire/reel', 'fire/sim']) (0, eval)(fs.readFileSync(path.join(js, f + '.js'), 'utf8')); const { FireSim, F, PER, NX, NU, NV } = Fire, V = (x, y, z) => new THREE.Vector3(x, y, z);
+for (const f of ['storm/sim', 'storm/limp', 'storm/ships', 'fire/tower', 'fire/wood', 'fire/ruin', 'fire/wet', 'fire/reel', 'fire/sim']) (0, eval)(fs.readFileSync(path.join(js, f + '.js'), 'utf8')); const { FireSim, F, PER, NX, NU, NV } = Fire, V = (x, y, z) => new THREE.Vector3(x, y, z);
 let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t); };
 const cold = (seed = 3) => { Dice.seed(seed); const s = new FireSim('storm', { crew: ['truck', 'firefighter'] }), T = s.tower; T.b.fill(0); T.h.fill(0); for (const z of T.zones) { z.T = 0; z.S = 0; z.o = 1; z.sealed = false; z.U = 0; } T.f.fill(0); for (const d of s.people) d.state = 'lost'; s.rules = () => {}; return { s, T }; };
 const go = (s, n, f) => { for (let i = 0; i < n; i++) { f && f(i); s.step({ crew: [{}, {}] }); s.events.length = 0; } };

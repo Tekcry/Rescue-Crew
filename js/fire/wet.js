@@ -28,7 +28,7 @@ class Pool {
   }
   // Water coming through a floor falls as drops, or as a sheet when there is a hole
   drip(S) {
-    if (this.turn % 2) return; const T = this.T, l = S.drops, R = Dice.roll, busy = l.length > 380; for (let c = PER; c < N; c++) { const w = this.fall[c] * 1000; if (w < (busy ? .6 : .1)) continue; this.fall[c] = 0; const [x, y, z] = T.centre(c), h = T.holes[c]; l.push({ x: x + (R() - .5) * .9, y: y - .4, z: z + (R() - .5) * .9, vx: h ? (R() - .5) * .6 : 0, vy: h ? -1 : -.1, vz: h ? (R() - .5) * .6 : 0, L: w, kind: 'drip', t: 0, max: 9 }); }
+    if (this.turn % 2) return; const T = this.T, l = S.drops, R = Dice.roll, busy = l.length > 380; for (let c = 0; c < N; c++) { const w = this.fall[c] * 1000; if (w < (busy ? .6 : .1)) continue; this.fall[c] = 0; const [x, y, z] = T.flight(c) ? T.stepAt(c) : T.centre(c), h = T.holes[c]; l.push({ x: x + (R() - .5) * .9, y: y - .4, z: z + (R() - .5) * .9, vx: h ? (R() - .5) * .6 : 0, vy: h ? -1 : -.1, vz: h ? (R() - .5) * .6 : 0, L: w, kind: 'drip', t: 0, max: 9 }); }
   }
   // Everything standing in it is dragged along by it
   push(S, dt) {

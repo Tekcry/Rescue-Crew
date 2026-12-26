@@ -1,6 +1,6 @@
 // Checks the parts of the deck rescues that the AI crew does not use. node test/deck.js
 const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
-for (const f of ['sim', 'ships', 'ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js/storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js/storm', f + '.js'), 'utf8'));
 const { Sim, clamp } = Rescue, V = (x, y, z) => new THREE.Vector3(x, y, z), idle = { x: 0, y: 0, yaw: 0, up: 0 }; let bad = 0;
 const say = (ok, name, more = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', name, more); };
 const go = (s, n, f = () => ({})) => { for (let i = 0; i < n; i++) { const o = f(i) || {}; s.step({ pilot: idle, swim: { x: 0, y: 0 }, winch: 0, ...o }); s.events.length = 0; } };

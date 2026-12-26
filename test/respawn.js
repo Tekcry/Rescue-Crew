@@ -1,7 +1,7 @@
 // A lost swimmer or helicopter comes back after half a minute. Everyone lost at once ends the rescue.
 // node test/respawn.js [mission]
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn;
-for (const f of ['sim', 'ships', 'rig', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rig', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim, MISSIONS } = Rescue; let bad = 0; const say = (ok, m, t) => { console.log(ok ? 'ok  ' : 'FAIL', m.padEnd(9), t); if (!ok) bad++; };
 const play = (s, sec, done, still) => { const a = s.ai || (s.ai = [0, 1, 2, 3].map(() => new Mate())), t0 = s.t; while (s.t - t0 < sec && !s.over) { const p = a[3].pilot(s), crew = s.swimmers.map((d, i) => { const o = still ? { x: 0, y: 0 } : s.as(d, () => a[i].swimmer(s)); return { ...o, swim: { x: o.x, y: o.y } }; }); s.step({ pilot: p, winch: p.winch, line: p.line, jet: p.jet, crew }); s.events.length = 0; if (!isFinite(s.heli.pos.x + s.swimmers[0].f.c.x)) { say(false, s.M?.name || '', 'NaN'); return false; } if (done && done()) return s.t - t0; } return done ? null : s.t - t0; };
 const out = s => s.swimmers[0].mode === 'free' || s.swimmers[0].mode === 'off';
