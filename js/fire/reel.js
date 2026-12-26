@@ -7,6 +7,7 @@ const SEG = .42, LEAD = 1.3, LONG = { hose: 28, supply: 13 };
 
 class Reel {
   constructor(sim, id, kind, at) { Object.assign(this, { sim, id, reel: kind, max: LONG[kind], src: null, on: false, fog: false, by: null, fixed: false, loose: false, hung: false, seat: null, len: 0, taut: false, spin: 0, turn: 0, yaw: id * .7, face: 0, drop: 0, r: kind === 'supply' ? .36 : .29, n: [], still: 0, wind: 0, wait: 0 }); this.p = V(at.x, at.y + this.r, at.z); this.tip = this.p.clone(); this.home = this.p.clone(); }
+  get half() { return (this.reel === 'supply' ? .3 : .2) / 2 + .1; } // from the middle out to a grip
   // What it is good for right now: dry until it is coupled to something
   get kind() { return this.reel === 'supply' ? 'supply' : !this.src ? 'dry' : this.src.startsWith('pipe') ? 'pipe' : 'truck'; }
   get wet() { return this.kind === 'pipe' || this.kind === 'truck'; }
