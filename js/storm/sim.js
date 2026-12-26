@@ -406,7 +406,7 @@ class Sim {
     const lee = this.shadow(), tb = this.wx.gust * 330 * e * (1 + 1.8 * lee); h.tq.x += Math.sin(t * 2.3) * Math.sin(t * 3.7) * tb; h.tq.z += Math.sin(t * 1.9 + 2) * Math.sin(t * 4.1) * tb;
     // collective: climb rate, or hold height when released
     const up = a2.copy(UP).applyQuaternion(h.q), s = sea_(this, h.pos.x, h.pos.z), above = h.pos.y - s.h;
-    this.above = above; if (Math.abs(st.z) > .05) this.alt = clamp(h.pos.y + h.v.y * .8, 4, 70);
+    this.above = above; if (Math.abs(st.z) > .05) this.alt = clamp(h.pos.y + h.v.y * .8, 4, this.rig ? 82 : 70);
     const pow = Math.abs(st.z) > .05, vz = pow ? st.z * 8 : clamp((this.alt - h.pos.y) * 1.2, -4, 4);
     // Hover hold trims for height. Without it the rotor only carries the weight while level, so a hard tilt sinks unless the pilot adds power.
     const wantT = clamp(this.hold ? (G + (vz - h.v.y) * 2.2) / Math.max(.62, up.y) : (pow ? G + (vz - h.v.y) * 1.8 : G * .97 - h.v.y * .45) / Math.max(.86, up.y), 0, G * 1.75) * e;

@@ -2,61 +2,75 @@
 // Every deck, bridge and flight of stairs is its own Mod, a floor you can stand on. Mods are grouped into bays that lean and fall as one piece. No drawing in here.
 (function () {
 const { Sim, DT, LMIN, clamp, Ship, MISSIONS, OUT, _ } = Rescue, { V, Q, G, UP } = _;
-const m1 = V(), m2 = V(), m3 = V(), m4 = V(), m5 = V(), qa = Q(), W = {}, S = 1.5, FC = 3, SLAB = 1.1, LOW = 20, MAIN = 29, TOP = 38, RISE = 9;
+const m1 = V(), m2 = V(), m3 = V(), m4 = V(), m5 = V(), qa = Q(), W = {}, S = 1.5, FC = 3, SLAB = 1.1, RISE = 8;
 const box = (x0, x1, y0, y1, z0, z1, o) => ({ x0, x1, y0, y1, z0, z1, ...o }), leg = (x, z, h = RISE - SLAB) => box(x - .55, x + .55, 0, h, z - .55, z + .55, { leg: 1 }), rnd = n => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
 
 // ---------- The plan, in metres from the middle of the rig. North is -Z. ----------
+// A tall main tower (M) with the drilling derrick on top and a big crane beside it, and three smaller sections standing on their own legs at other heights:
+// quarters with the helipad (Q, H), the wells (W) and the flare (F). Catwalks one person wide join them. Pick-up points are mostly small ledges hung off the sides.
 // Bays, and how many seconds each one has in a storm if half of it is alight. Water buys time, but the whole rig goes in the end.
 const BAYS = {
-  pad: { life: 92, fixed: 1, out: [-.3, -1] }, // the helipad hangs over the sea, and is the first thing to go
-  quA: { life: 640, out: [-1, -.3], on: [] }, quB: { life: 430, out: [-1, .4] },
-  prA: { life: 660, out: [.1, -1] }, prB: { life: 820, out: [0, 1] },
-  dr: { life: 560, out: [1, .1] }, fl: { life: 450, out: [.2, -1] },
-  b1: { life: 190, link: ['quB', 'prA'] }, b2: { life: 620, link: ['quB', 'prB'] }, b3: { life: 290, link: ['prB', 'dr'] }, b4: { life: 620, link: ['prB', 'dr'] }, b5: { life: 470, link: ['prA', 'fl'] }
+  pad: { life: 92, fixed: 1, foot: 40, out: [-.2, -1] }, // the helipad hangs over the sea, and is the first thing to go
+  qu: { life: 640, out: [-1, -.2] }, mn: { life: 900, out: [.15, 1] }, we: { life: 600, out: [1, .3] }, fl: { life: 520, out: [-.3, -1] },
+  cr: { life: 330, foot: 38, out: [1, -.35] }, dk: { life: 470, foot: 44, out: [-.75, -.65] }, // the crane, then the drill floor and derrick, go over long before the rest
+  c1: { life: 330, link: ['qu', 'mn'] }, c2: { life: 520, link: ['qu', 'mn'] }, c3: { life: 210, link: ['qu', 'mn'] }, c4: { life: 560, link: ['mn', 'we'] }, c5: { life: 380, link: ['mn', 'we'] }, c6: { life: 250, link: ['mn', 'we'] }, c7: { life: 540, link: ['mn', 'fl'] }
 };
-const deck = (id, bay, x, y, z, hw, half, solid = [], o = {}) => ({ id, bay, x, y, z, hw, half, solid, ...o }), bridge = (id, bay, x, y, z, half, yaw) => deck(id, bay, x, y, z, 2.1, half, [], { bridge: 1, yaw }), stair = (id, bay, x, y, z, yaw) => deck(id, bay, x, y, z, 1.7, 10.5, [], { rise: RISE, yaw });
-const E = Math.PI / 2, PLAN = [
-  // Quarters: two bays, the accommodation block, its roof and the helipad
-  deck('Q1a', 'quA', -60, LOW, -11, 18, 11, [leg(-17, -10), leg(17, -10), leg(-17, 6), leg(17, 6), box(-8, 6, 0, 3.6, -7, -1, { tint: 1 }), box(9, 14, 0, 2.6, -8, -2, { tint: 2 })]),
-  deck('Q1b', 'quB', -60, LOW, 11, 18, 11, [leg(-17, 10), leg(17, 10), leg(-17, -6), leg(17, -9), box(-11, -3, 0, 3.2, 2, 7, { tint: 3 }), box(4, 10, 0, 2.6, 0, 3, { tint: 2 })]),
-  deck('Q2a', 'quA', -60, MAIN, -11, 18, 11, [box(-12, 12, 0, RISE - .3, -9, 9, { block: 1 })]),
-  deck('Q2b', 'quB', -60, MAIN, 11, 18, 11, [box(-15, -9, 0, 2.6, 4, 6.5, { tint: 0 }), box(8, 14, 0, 2.6, 6, 8.5, { tint: 2 })]),
-  deck('Q3', 'quA', -60, TOP, -11, 12, 9, [box(-9, -5, 0, 2, 1, 6, { tint: 4 })]),
-  deck('H', 'pad', -60, TOP, -33, 13, 13, [], { pad: 1 }),
-  // Process: the big one, two bays over three levels
-  deck('P1a', 'prA', 5, LOW, -18, 27, 16, [leg(-26, -15), leg(26, -13), leg(-26, 12), leg(26, 13), leg(-8, -2), leg(9, -2), box(-19, -10, 0, 3.4, -9, -4, { tint: 1 }), box(13, 22, 0, 4, -10, -3, { tank: 1 }), box(-4, 5, 0, 3, -13, -9, { tint: 3 }), box(-20, -13, 0, 3, 4, 9, { tint: 2 })]),
-  deck('P1b', 'prB', 5, LOW, 21, 27, 23, [leg(-26, -21), leg(26, -21), leg(-26, 8), leg(26, 8), leg(-9, -4), leg(9, -4), box(-19, -11, 0, 4, -14, -8, { tank: 1 }), box(12, 21, 0, 3.4, -15, -9, { tint: 1 }), box(-4, 4, 0, 3, -18, -14, { tint: 3 }), box(13, 19, 0, 2.6, 15, 17.5, { tint: 0 }), box(-12, -9.5, 0, 2.6, 14, 20, { tint: 2 })]),
-  deck('P2a', 'prA', 5, MAIN, -18, 27, 16, [leg(-7, -11), leg(21, -11), leg(-7, 13), leg(21, 13), box(0, 9, 0, 3.6, -7, -2, { tint: 1 }), box(13, 18, 0, 4.4, -4, 7, { tank: 1 }), box(-24, -17, 0, 5, -12, -6, { tank: 1, up: 1 })]),
-  deck('P2b', 'prB', 5, MAIN, 14, 27, 16, [box(5, 20, 0, 4.4, -8, -3, { tank: 1 }), box(5, 20, 0, 4.4, 3, 8, { tank: 1 }), box(-19, -12, 0, 6, -7, 0, { tank: 1, up: 1 })]),
-  deck('P3', 'prA', 12, TOP, -16, 15, 14, [box(8, 11, 0, 8, -10, -7, { crane: 1 }), box(-10, -1, 0, 2.8, -10, -5, { tint: 4 })]),
-  // Drilling: the derrick stands on the upper deck
-  deck('D1', 'dr', 77, LOW, 0, 19, 20, [leg(-17, -18), leg(17, -18), leg(-17, 18), leg(17, 18), box(-3, 3, 0, 4, -3, 3, { tree: 1 }), box(-14, -8, 0, 3, -13, -7, { tint: 1 }), box(8, 14, 0, 3.2, 6, 12, { tint: 3 })]),
-  deck('D2', 'dr', 77, MAIN, 0, 19, 20, [box(-5.4, -4.4, 0, 10, -5.4, -4.4, { leg: 1 }), box(4.4, 5.4, 0, 10, -5.4, -4.4, { leg: 1 }), box(-5.4, -4.4, 0, 10, 4.4, 5.4, { leg: 1 }), box(4.4, 5.4, 0, 10, 4.4, 5.4, { leg: 1 }), box(-4.4, 4.4, 10, 34, -4.4, 4.4, { derrick: 1 }), box(-16, -10, 0, 3, -8, -2, { tint: 2 }), box(-9, 9, 0, 1.4, 13, 16.5, { pipes: 1 }), box(9, 14, 0, 3, -17, -11, { tint: 1 })]),
-  // Wells, out at the end of the long bridge, with the flare
-  deck('F', 'fl', -8, MAIN, -88, 14, 14, [box(-2, 2, 0, 9, -12, -8, { flare: 1 }), box(-9, -6, 0, 3, -3, 0, { tree: 1 }), box(5, 8, 0, 3, -3, 0, { tree: 1 })]),
-  bridge('QP1', 'b1', -32, LOW, 4, 10.3, E), bridge('QP2', 'b2', -32, MAIN, 8, 10.3, E), bridge('PD1', 'b3', 45, LOW, 4, 13.3, E), bridge('PD2', 'b4', 45, MAIN, 10, 13.3, E), bridge('PF', 'b5', -8, MAIN, -54, 20.3, 0),
-  stair('SQ1', 'quB', -79.7, LOW, 11, 0), stair('SQ2', 'quA', -46.3, MAIN, -6, Math.PI), stair('SP1', 'prB', -23.7, LOW, 31, Math.PI), stair('SP2', 'prA', 33.7, LOW, -21, 0), stair('SP3', 'prA', -4.7, MAIN, -13, Math.PI), stair('SD', 'dr', 97.7, LOW, 0, 0)
+const deck = (id, bay, x, y, z, hw, half, solid = [], o = {}) => ({ id, bay, x, y, z, hw, half, solid, ...o }), WALK = 1.1, E = Math.PI / 2;
+// A catwalk or a flight of stairs, from its low end to its high end
+const run = (id, bay, x0, y0, z0, x1, y1, z1, o) => { const x = x1 - x0, z = z1 - z0, l = Math.hypot(x, z); return deck(id, bay, (x0 + x1) / 2, y0, (z0 + z1) / 2, WALK, l / 2, [], { rise: y1 - y0, yaw: Math.atan2(x, z), land: 1.5, ...o }); };
+const walk = (id, bay, x0, y0, z0, x1, y1, z1) => run(id, bay, x0, y0, z0, x1, y1, z1, { bridge: 1, land: 1 }), RUN = 7.5;
+const stairX = (id, bay, x, y, z, d) => run(id, bay, x - d * RUN, y, z, x + d * RUN, y + RISE, z, { stair: 1 }), stairZ = (id, bay, x, y, z, d) => run(id, bay, x, y, z - d * RUN, x, y + RISE, z + d * RUN, { stair: 1 }); // d: which way is up
+const boom = Array.from({ length: 6 }, (_, i) => box(-1.3, 1.3, 17.5 + 4.4 * i, 23.5 + 4.4 * i, -12 - 8 * i, -4 - 8 * i, { boom: i + 1, open: 1 }));
+const PLAN = [
+  // Quarters: a narrow tower. The accommodation block fills two levels, with a balcony round it
+  deck('QA', 'qu', -58, 20, 0, 13, 11, [leg(-12, -10), leg(12, -10), leg(-12, 10), leg(12, 10), box(-9, -1, 0, 3.4, -7, -1, { tint: 3 }), box(3, 9, 0, 3, -7, -2, { tint: 2 }), box(-9, -3, 0, 3, 2, 7, { tint: 1 }), box(1, 9, 0, 3.2, 2.5, 7, { tint: 0 })]),
+  deck('QB', 'qu', -58, 28, 0, 13, 11, [box(-10.2, 10.2, 0, RISE - SLAB, -8.2, 8.2, { block: 1 })]),
+  deck('QC', 'qu', -58, 36, 0, 13, 11, [box(-10.2, 10.2, 0, RISE - SLAB, -8.2, 8.2, { block: 1 })]),
+  deck('QR', 'qu', -58, 44, 0, 13, 11, [box(-9, -3, 0, 2.6, 3, 8, { tint: 4 }), box(3, 10, 0, 3, 4, 8, { tank: 1 }), box(-2.5, 2.5, 0, 2.6, -6, -2, { tint: 3 }), box(9.6, 10.6, 0, 15, -9, -8, { mast: 1 })]),
+  deck('QP', 'qu', -58, 20, 17, 5, 6, [], { hang: [0, -1] }), deck('H', 'pad', -58, 44, -21, 10, 10, [], { pad: 1 }),
+  stairZ('SQ1', 'qu', -43.9, 20, 0, 1), stairZ('SQ2', 'qu', -72.1, 28, 0, -1), stairZ('SQ3', 'qu', -43.9, 36, 0, 1),
+  // The main tower: five levels, each smaller or split differently from the one below
+  deck('M1', 'mn', 0, 16, 0, 20, 17, [leg(-19, -16), leg(19, -16), leg(-19, 16), leg(19, 16), leg(-7, -6), leg(7, -6), leg(-7, 6), leg(7, 6), box(-1.5, 1.5, 0, 4.4, -1.5, 1.5, { tree: 1 }), box(-17, -9, 0, 4, -12, -8, { tank: 1 }), box(-17, -12, 0, 3, -3, 3, { tint: 2 }), box(10, 16, 0, 5, -4, 2, { tank: 1, up: 1 }), box(-4, 5, 0, 3.6, -13, -9, { tank: 1 }), box(11, 17, 0, 3, -12.4, -8, { tint: 4 }), box(-16, -9, 0, 3.2, 7.4, 12, { tint: 1 }), box(-4, 4, 0, 3, 8, 12, { tint: 2 }), box(10, 16, 0, 3.4, 6, 10.4, { tank: 1 })]),
+  deck('M2w', 'mn', -10, 24, 0, 8, 15, [leg(-7, -14), leg(-3, 14), leg(3, -6), leg(3, 6), box(-5.4, .1, 0, 5, -12.4, -7.4, { tank: 1, up: 1 }), box(-5.4, .2, 0, 3, 4, 7.4, { tint: 2 }), box(-5.4, .2, 0, 3.2, 8.4, 12.2, { tint: 0 })]),
+  deck('M2e', 'mn', 10, 24, 0, 8, 15, [leg(3, -14), leg(7, 14), leg(-3, -6), leg(-3, 6), box(-.2, 5.3, 0, 5, 7.2, 12.2, { tank: 1, up: 1 }), box(-.2, 5.3, 0, 3.2, -12.2, -8.4, { tint: 1 }), box(-.2, 5.3, 0, 3, -7.4, -4.6, { tint: 4 })]),
+  deck('M3n', 'mn', 0, 32, -9, 17, 6, [leg(-7, 3), leg(7, 3), box(-12, -5, 0, 3, -3.2, .6, { tint: 0 }), box(4, 12, 0, 4, -3, 1, { tank: 1 })]),
+  deck('M3s', 'mn', 0, 32, 9, 17, 6, [leg(-7, -3), leg(7, -3), box(-12, -4, 0, 4, -1.6, 2.2, { tank: 1 }), box(5, 11, 0, 3, -1.6, 2.4, { tint: 2 })]),
+  deck('M4', 'mn', -2, 40, 0, 14, 12, [leg(-10.4, -9), leg(6.4, -9), leg(-10.4, 7), leg(6.4, 7), box(-8, -2, 0, 4, -5.6, -1.8, { tank: 1 }), box(-8, -2, 0, 3, 1, 5.2, { tint: 2 }), box(1, 5, 0, 3.2, -5.6, -1, { tint: 3 }), box(1, 5, 0, 3, 2, 5.4, { tint: 1 })]),
+  deck('M5', 'dk', -4, 48, -1, 9, 9, [box(-5.4, -4.4, 0, 10, -5.4, -4.4, { leg: 1 }), box(4.4, 5.4, 0, 10, -5.4, -4.4, { leg: 1 }), box(-5.4, -4.4, 0, 10, 4.4, 5.4, { leg: 1 }), box(4.4, 5.4, 0, 10, 4.4, 5.4, { leg: 1 }), box(-4.4, 4.4, 10, 40, -4.4, 4.4, { derrick: 1, open: 1 }), box(-1, 1, 0, 3.4, -1, 1, { tree: 1 })]),
+  deck('CR', 'cr', 16, 40, -4, 4, 4, [box(-1.6, 1.6, 0, 16, -1.6, 1.6, { post: 1 }), box(-3.4, 3.4, 16, 22, -4, 4.4, { cab: 1 }), ...boom], { hang: [-1, 0] }),
+  deck('PS', 'mn', 10, 24, 21, 5, 6, [], { hang: [0, -1] }), deck('PE', 'mn', 23, 32, 9, 6, 5, [], { hang: [-1, 0] }), deck('PN', 'mn', -2, 40, -18, 5, 6, [], { hang: [0, 1] }),
+  walk('X2n', 'mn', -2, 24, -9, 2, 24, -9), walk('X2s', 'mn', -2, 24, 9, 2, 24, 9), walk('X3', 'mn', 0, 32, -3, 0, 32, 3),
+  stairX('S1a', 'mn', -10, 16, 16.1, -1), stairX('S1b', 'mn', 10, 16, -16.1, 1), stairX('S2a', 'mn', -10, 24, -1.9, 1), stairX('S2b', 'mn', 10, 24, 1.9, -1), stairX('S3a', 'mn', -6, 32, 13.1, -1), stairX('S3b', 'mn', 4, 32, -13.1, 1), stairZ('S4a', 'dk', -14.1, 40, 0, 1), stairZ('S4b', 'dk', 6.1, 40, 0, -1),
+  // The wells, low over the water
+  deck('W1', 'we', 64, 14, 6, 12, 12, [leg(-11, -11), leg(11, -11), leg(-11, 11), leg(11, 11), box(-7, -4, 0, 4, -4.4, -1.4, { tree: 1 }), box(4, 7, 0, 4, -4.4, -1.4, { tree: 1 }), box(-7, -4, 0, 4, 2, 5, { tree: 1 }), box(4, 7, 0, 4, 2, 5, { tree: 1 }), box(-2.4, 2.4, 0, 3, -8.8, -5.4, { tint: 4 })]),
+  deck('W2', 'we', 64, 22, 6, 12, 12, [leg(9.4, -9.4), leg(9.4, 5.4), leg(-4.6, -9.4), leg(-4.6, 5.4), box(0, 7, 0, 4.2, -6.6, -2.8, { tank: 1 }), box(0, 6, 0, 3, .4, 4.8, { tint: 2 }), box(2, 9, 0, 1.4, 7.6, 9.4, { pipes: 1 })]),
+  deck('W3', 'we', 66, 30, 4, 8, 8, [box(-6.2, -3.6, 0, 24, -6.2, -3.6, { stack: 1 }), box(1.8, 5.4, 0, 4.4, -2, 1.6, { tank: 1, up: 1 })]), deck('WP', 'we', 56.6, 22, 24, 4.2, 6, [], { hang: [0, -1] }),
+  stairX('SW1', 'we', 64, 14, -7.1, 1), stairX('SW1b', 'we', 68.4, 14, 19.1, 1), stairZ('SW2', 'we', 56.9, 22, 4, 1),
+  // The flare, out on its own at the end of the longest catwalk
+  deck('F1', 'fl', -13, 30, -66, 10, 8, [leg(-6, -7), leg(9, -7), leg(-6, -.4), leg(9, -.4), box(-3.4, 4, 0, 3.6, -5.6, -2, { tank: 1 }), box(-3, 3, 0, 3, 4, 5.2, { tint: 3 })]), deck('F2', 'fl', -14, 38, -70, 5, 4, [box(-1.5, 1.5, 0, 22, -3.2, -.2, { flare: 1 })]), deck('FP', 'fl', -28, 30, -66, 5, 5, [], { hang: [1, 0] }), stairX('SF', 'fl', -11.4, 30, -64.9, -1),
+  // Catwalks between the sections
+  walk('C1', 'c1', -20, 16, 9.5, -45, 20, 9.5), walk('C2', 'c2', -17, 32, -9.5, -45, 36, -9.5), walk('C3', 'c3', -16, 40, 9.7, -45, 44, 9.7), walk('C4', 'c4', 52, 14, 12, 20, 16, 12), walk('C5', 'c5', 52, 22, -3, 18, 24, -3), walk('C6', 'c6', 58, 30, 9, 29, 32, 9), walk('C7', 'c7', -14, 30, -58, -14, 32, -15)
 ];
 // Leaks that light again once the water has dried off, and where the fire starts
-const LEAKS = [['P1a', 8, 6], ['P1a', -22, -2], ['P1b', -2, -4], ['P2a', -13, 4], ['P2b', -4, 0], ['D1', 8, -4], ['D2', -9, 6], ['F', 0, 6], ['Q1b', 12, -5], ['QP2', 0, 6], ['PD2', 0, -8], ['PF', 0, 12], ['SP2', 0, 0], ['Q2b', 14, -4]];
-const START = [['H', -9, 9], ['H', 9, -9], ['Q1a', 0, 5], ['P1a', 0, 2], ['P1a', -12, 0], ['P2a', 20, 0], ['P1b', 6, 0], ['D1', -5, 8], ['P2a', -20, 10], ['Q2b', 0, 9], ['D2', 12, 6]];
+const LEAKS = [['M1', 8, -6], ['M1', -5, 14], ['M2w', 4, 2], ['M2e', -5, 9], ['M3n', 0, 3], ['M3s', 0, -4], ['M4', 10, 9], ['W1', 0, 0], ['W2', -9, -6], ['F1', 6, 3], ['QA', 0, 0], ['QB', 11.8, 4], ['QC', -11.8, -3], ['C2', 0, 3], ['C4', 0, -4], ['C5', 0, 5], ['C7', 0, 6], ['S3a', 0, 0], ['S2b', 0, -1], ['SQ2', 0, 0]];
+const START = [['H', -7, 7], ['H', 7, -7], ['QA', 0, 1], ['M1', 0, 4], ['M1', -7, 13], ['M2w', 5, 9], ['M3n', 14, 4], ['M4', 10, 2], ['W1', -9, -9], ['W2', -10, 0], ['M5', 7, 6], ['F1', -4, 2]];
 // Who is out there: [deck, across, along]. Some are hurt and only move with a hand to hold.
 const P = (name, look, rig, o = {}) => ({ name, look, warm: 1, rig, ...o });
 MISSIONS.rig = { name: 'Oil rig', swell: 120, blow: 5.2, rig: 1, base: { x: 20, z: 128, yaw: Math.PI, tender: 1 }, cap: 8, people: { squall: 20, storm: 20, monster: 20 }, cast: [
-  P('Cook', 'cook', ['H', 2, 3], { flare: 1 }), P('Medic', 'medic', ['H', -3, 6]), P('Steward', 'purser', ['H', 6, 7]), P('Radio', 'cadet', ['Q3', 4, -3]), P('Manager', 'skipper', ['Q1a', -12, -8], { hurt: 1 }), P('Biscuit', 'dog', ['Q1b', -14, -1]), P('Storeman', 'mate', ['Q2b', -4, 0]),
-  P('Operator', 'engineer', ['P1a', 20, 6]), P('Fitter', 'stoker', ['P1a', 2, -5], { hurt: 1 }), P('Welder', 'welder', ['P2a', 5, 5]), P('Crane driver', 'bosun', ['P3', 3, 6], { flare: 1 }), P('Rigger', 'deckhand', ['P2a', -20, -14], { hurt: 1 }),
-  P('Painter', 'painter', ['P1b', 18, -3]), P('Electrician', 'sparky', ['P1b', -16, 2], { hurt: 1 }), P('Mechanic', 'oiler', ['P2b', -23, 6]), P('Driller', 'driller', ['D2', 0, 0], { flare: 1 }), P('Roughneck', 'roughneck', ['D1', -4, -15]), P('Derrickhand', 'derrick', ['D1', 14, -8], { hurt: 1 }), P('Well tester', 'tester', ['F', -10, 9]), P('Diver', 'diver', ['F', 9, -9], { hurt: 1 })] };
+  P('Cook', 'cook', ['H', 2, 3], { flare: 1 }), P('Medic', 'medic', ['H', -3, 5]), P('Steward', 'purser', ['H', 5, -1]), P('Radio', 'cadet', ['QR', -6, -8]), P('Manager', 'skipper', ['QC', 11.8, 4], { hurt: 1 }), P('Storeman', 'mate', ['QB', -3, -9.7]), P('Biscuit', 'dog', ['QA', 0, 9]),
+  P('Crane driver', 'bosun', ['CR', 3, 3], { flare: 1 }), P('Driller', 'driller', ['M5', -7, 6], { flare: 1 }), P('Derrickhand', 'derrick', ['M5', 7, -6], { hurt: 1 }), P('Welder', 'welder', ['M4', -4, -9]), P('Rigger', 'deckhand', ['M3n', 15, -3], { hurt: 1 }), P('Fitter', 'stoker', ['M3s', -15, -3]), P('Electrician', 'sparky', ['M2e', -5.5, -10], { hurt: 1 }), P('Operator', 'engineer', ['M1', 0, -5]), P('Painter', 'painter', ['M1', 18, 5]),
+  P('Roughneck', 'roughneck', ['W1', 0, 8]), P('Mechanic', 'oiler', ['W3', 6, 6]), P('Diver', 'diver', ['W2', 9, 11], { hurt: 1 }), P('Well tester', 'tester', ['F1', 8, -4.5])] };
 
 // ---------- One floor ----------
 class Mod extends Ship {
   constructor(p, bay) {
     super({ kind: 'mod', x: p.x, z: p.z, half: p.half, hw: p.hw, free: p.y, deep: SLAB, taper: 0, house: null, ramp: null, solid: p.solid, pipes: null, rails: false, side: 1 });
-    this.id = p.id; this.bay = bay; this.rig = true; this.rise = p.rise || 0; this.bridge = p.bridge; this.helipad = p.pad; this.yaw = p.yaw || 0; this.at = V(p.x, p.y, p.z); this.span = p.half + p.hw; this.hq = Q().setFromAxisAngle(UP, this.yaw); this.slab = box(-p.hw, p.hw, -SLAB, 0, -p.half, p.half, { slab: 1 }); if (this.rise) this.slab = null; this.thick = this.rise ? .5 : SLAB;
+    this.id = p.id; this.bay = bay; this.rig = true; this.rise = p.rise || 0; this.bridge = p.bridge; this.helipad = p.pad; this.hang = p.hang; this.yaw = p.yaw || 0; this.at = V(p.x, p.y, p.z); this.land = p.land || 0; this.stair = p.stair; this.ex = Math.max(p.hw, ...p.solid.flatMap(b => [-b.x0, b.x1])); this.ez = Math.max(p.half, ...p.solid.flatMap(b => [-b.z0, b.z1])); this.span = this.ex + this.ez; this.hq = Q().setFromAxisAngle(UP, this.yaw); this.slab = box(-p.hw, p.hw, -SLAB, 0, -p.half, p.half, { slab: 1 }); if (p.rise || p.bridge) this.slab = null; this.thick = p.rise || p.bridge ? .5 : SLAB;
     this.tall = Math.max(this.rise + 2.5, ...p.solid.map(b => b.y1 + 1), 3); this.nx = Math.max(1, Math.round(p.hw * 2 / FC)); this.nz = Math.max(1, Math.round(p.half * 2 / FC)); const n = this.nx * this.nz; this.f = new Float32Array(n); this.wet_ = new Float32Array(n); this.char = new Float32Array(n); this.hole = new Uint8Array(n); this.fuel = new Float32Array(n); this.holes = 0;
     bay.mods.push(this); this.pos.copy(this.at); this.q.copy(this.hq); this.pp.copy(this.pos); this.pq.copy(this.q); this.done();
   }
   width(z) { return Math.abs(z) <= this.half ? this.hw : 0; }
-  slope(x, z) { return this.rise ? clamp((z + this.half - 3) / (this.half * 2 - 6), 0, 1) * this.rise : 0; }
+  slope(x, z) { return this.rise ? clamp((z + this.half - this.land) / (this.half * 2 - this.land * 2), 0, 1) * this.rise : 0; }
   level(x, z) { return this.slope(x, z); }
   cell(x, z) { return clamp(Math.floor((z + this.half) / (this.half * 2) * this.nz), 0, this.nz - 1) * this.nx + clamp(Math.floor((x + this.hw) / (this.hw * 2) * this.nx), 0, this.nx - 1); }
   mid(c, o) { const x = (c % this.nx + .5) / this.nx * this.hw * 2 - this.hw, z = ((c / this.nx | 0) + .5) / this.nz * this.half * 2 - this.half; return o.set(x, this.slope(x, z), z); }
@@ -68,10 +82,10 @@ class Mod extends Ship {
     this.pp.copy(this.pos); this.pq.copy(this.q); const b = this.bay; if (b.still && this.settled) { return; } b.pose(this.at, this.pos); this.q.copy(b.q).multiply(this.hq); if (b.fell && !this.sunk) { this.sunk = true; } this.gone = b.gone; if (this.gone) this.pos.y = -300;
     this.v.copy(this.pos).sub(this.pp).divideScalar(DT); qa.copy(this.pq).conjugate().premultiply(this.q); if (qa.w < 0) qa.set(-qa.x, -qa.y, -qa.z, -qa.w); this.w.set(qa.x, qa.y, qa.z).multiplyScalar(2 / DT); if (this.gone) { this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.pp.copy(this.pos); } this.k = b.lean; this.quake = b.quake; this.settled = b.still; this.done(); if (this.settled) { this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.pp.copy(this.pos); this.pq.copy(this.q); }
   }
-  holds(p) { const l = this.local(p, m5); return Math.abs(l.x) < this.hw + 2.6 && Math.abs(l.z) < this.half + 2.6 && l.y > -4 && l.y < this.tall + 2; }
+  holds(p) { const l = this.local(p, m5); return Math.abs(l.x) < this.ex + 2.6 && Math.abs(l.z) < this.ez + 2.6 && l.y > -4 && l.y < this.tall + 2; } // near enough to touch
   close(p, r = 3) { const o = super.close(p, r); if (r > 8 && this.slab) o.push(this.slab); return o; }
   // Which edges have a rail, in one metre lengths: +x, -x, +z, -z
-  fenced(p) { const l = this.local(p, m5), o = [[l.x - this.hw, 0], [-l.x - this.hw, 1], [l.z - this.half, 2], [-l.z - this.half, 3]].sort((a, b) => b[0] - a[0])[0]; const a = o[1] < 2 ? l.z + this.half : l.x + this.hw; return this.fence(o[1], a - .45) || this.fence(o[1], a + .45); } // is there a rail between here and a point outside?
+  fenced(p) { const l = this.local(p, m5), o = [[l.x - this.hw, 0], [-l.x - this.hw, 1], [l.z - this.half, 2], [-l.z - this.half, 3]].sort((a, b) => b[0] - a[0])[0]; if (o[0] <= 0) return false; const a = o[1] < 2 ? l.z + this.half : l.x + this.hw; return this.fence(o[1], a - .45) || this.fence(o[1], a + .45); } // is there a rail between here and a point outside?
   fence(k, a) { const r = this.edge_ && this.edge_[k]; return !!r && !!r[clamp(Math.floor(a), 0, r.length - 1)]; }
   railed(x, z) { return this.fence(x > 0 ? 0 : 1, z + this.half); }
   edge(l) { if (this.rise && l.y - this.slope(l.x, l.z) > 1.6) return null; const o = [[this.hw - l.x, 0, z => l.z + this.half, 1, 0], [this.hw + l.x, 1, 0, -1, 0], [this.half - l.z, 2, 0, 0, 1], [this.half + l.z, 3, 0, 0, -1]].sort((a, b) => a[0] - b[0])[0]; if (o[0] > 1.6 || !this.fence(o[1], (o[1] < 2 ? l.z + this.half : l.x + this.hw))) return null; l.nx = o[3]; l.nz = o[4]; return l; }
@@ -93,7 +107,7 @@ class Mod extends Ship {
 // ---------- A bay: everything that stands or falls together ----------
 class Bay {
   constructor(id, d) { Object.assign(this, { id, mods: [], hp: 1, lean: 0, jx: 0, jv: 0, quake: 0, still: false, fell: false, gone: false, drop: 0, fv: 0, turn: 0, tv: 0, next: 0, burn: 0, ...d }); this.q = Q(); this.piv = V(); this.axis = V(1, 0, 0); this.o = V(); }
-  settle() { const n = this.mods.length; for (const m of this.mods) this.piv.add(m3.set(m.at.x / n, 0, m.at.z / n)); this.piv.y = 4; const o = this.out || [rnd(this.life) - .5, rnd(this.life + 1) - .5], l = Math.hypot(...o); this.o.set(o[0] / l, 0, o[1] / l); this.axis.set(this.o.z, 0, -this.o.x); }
+  settle() { const n = this.mods.length; for (const m of this.mods) this.piv.add(m3.set(m.at.x / n, 0, m.at.z / n)); this.piv.y = this.foot || 4; const o = this.out || [rnd(this.life) - .5, rnd(this.life + 1) - .5], l = Math.hypot(...o); this.o.set(o[0] / l, 0, o[1] / l); this.axis.set(this.o.z, 0, -this.o.x); }
   pose(p, o) { return o.copy(p).sub(this.piv).applyQuaternion(this.q).add(this.piv).addScaledVector(this.o, this.jx).setY(o.y - this.drop); }
   shake(s, g) { this.jv += (Math.random() < .5 ? -1 : 1) * g * .8; this.quake = Math.max(this.quake, g); const m = this.mods[0]; s.emit('lurch', m.world(0, 0, 0, m3), g); }
   step(s, t, rig) {
@@ -110,7 +124,7 @@ class Bay {
 // ---------- The whole rig ----------
 class Rig {
   constructor(s) {
-    this.s = s; this.pos = V(8, 0, -28); this.half = 105; this.gone = false; const w = s.weather; this.last = { squall: 1.3, storm: 1, monster: .86 }[w]; this.T = 640 * this.last; this.rate = { squall: .007, storm: .0105, monster: .014 }[w]; this.t = 0; this.blast = 24; this.leaks = [];
+    this.s = s; this.pos = V(0, 0, -30); this.half = 90; this.gone = false; const w = s.weather; this.last = { squall: 1.3, storm: 1, monster: .86 }[w]; this.T = 640 * this.last; this.rate = { squall: .007, storm: .0105, monster: .014 }[w]; this.t = 0; this.blast = 24; this.leaks = [];
     this.bays = {}; for (const k in BAYS) this.bays[k] = new Bay(k, BAYS[k]); this.by = {}; this.mods = PLAN.map(p => { const m = new Mod(p, this.bays[p.bay]); m.set = this; return this.by[p.id] = m; }); for (const k in this.bays) this.bays[k].settle();
     this.fences(); this.grid(); this.lay();
     for (const [id, x, z] of START) this.light(this.by[id], x, z, .75); for (const [id, x, z] of LEAKS) { const m = this.by[id], c = m.cell(x, z); this.leaks.push([m, c]); m.fuel[c] = 1; m.f[c] = .8; m.leak = m.leak || new Set(); m.leak.add(c); }
@@ -129,7 +143,7 @@ class Rig {
     C.forEach((c, k) => { const m = c.m, p = this.w[k]; if (m.solid.some(b => b.y0 < 2 && c.x > b.x0 - .55 && c.x < b.x1 + .55 && c.z > b.z0 - .55 && c.z < b.z1 + .55)) this.shut[k] = 1; else for (const o of this.mods) if (o !== m && o.rise) { const l = o.local(p, m2), h = o.slope(l.x, l.z); if (Math.abs(l.x) < o.hw + .3 && Math.abs(l.z) < o.half && h - l.y > .55 && h - l.y < 2.3) this.shut[k] = 1; } }); // not into the underside of a stair
     C.forEach((c, k) => { if (this.shut[k]) return; const m = c.m, at = (i, j) => i < 0 || j < 0 || i >= m.gx || j >= m.gz ? -1 : m.g0 + j * m.gx + i; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const o = at(c.i + a, c.j + b); if (o >= 0 && !this.shut[o]) c.nb.push(o); } for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const o = at(c.i + a, c.j + b), u = at(c.i + a, c.j), v = at(c.i, c.j + b); if (o >= 0 && !this.shut[o] && !this.shut[u] && !this.shut[v]) c.nb.push(o); } });
     const edge = C.map((c, k) => k).filter(k => { const c = C[k]; return !this.shut[k] && (c.i < 1 || c.j < 1 || c.i >= c.m.gx - 1 || c.j >= c.m.gz - 1 || c.m.rise); });
-    for (const a of edge) for (let b = 0; b < C.length; b++) if (C[b].m !== C[a].m && !this.shut[b]) { const p = this.w[a], q = this.w[b]; if (Math.abs(p.y - q.y) < .5 && Math.hypot(p.x - q.x, p.z - q.z) < 1.95 && !C[a].m.fenced(q) && !C[b].m.fenced(p)) { if (!C[a].nb.includes(b)) C[a].nb.push(b); if (!C[b].nb.includes(a)) C[b].nb.push(a); } }
+    for (const a of edge) for (let b = 0; b < C.length; b++) if (C[b].m !== C[a].m && !this.shut[b]) { const p = this.w[a], q = this.w[b]; if (Math.abs(p.y - q.y) < .6 && Math.hypot(p.x - q.x, p.z - q.z) < 2.25 && !C[a].m.fenced(q) && !C[b].m.fenced(p)) { if (!C[a].nb.includes(b)) C[a].nb.push(b); if (!C[b].nb.includes(a)) C[b].nb.push(a); } }
     this.links = []; C.forEach((c, k) => { for (const b of c.nb) if (C[b].m.bay !== c.m.bay && k < b) this.links.push([k, b, true]); }); this.cut = new Set();
     // Pick-up points: nothing overhead, and room to swing
     this.spots = []; for (const m of this.mods) { if (m.rise || m.bridge) continue; const l = []; for (let k = m.g0; k < m.g0 + m.gx * m.gz; k++) { const c = C[k]; if (this.shut[k] || Math.abs(c.x) > m.hw - 2.6 || Math.abs(c.z) > m.half - 2.6 || this.roofed(this.w[k], m, 5.5) || m.solid.some(b => c.x > b.x0 - 2.7 && c.x < b.x1 + 2.7 && c.z > b.z0 - 2.7 && c.z < b.z1 + 2.7) || m.solid.some(b => b.y1 > 6 && c.x > b.x0 - 8.5 && c.x < b.x1 + 8.5 && c.z > b.z0 - 8.5 && c.z < b.z1 + 8.5) || this.mods.some(o => o.rise && Math.hypot(...((p) => [Math.max(0, Math.abs(p.x) - o.hw), Math.max(0, Math.abs(p.z) - o.half)])(o.local(this.w[k], m2))) < 2)) continue; if (!l.some(q => Math.hypot(C[q].x - c.x, C[q].z - c.z) < 11)) l.push(k); } this.spots.push(...l); } this.isSpot = new Uint8Array(N); for (const k of this.spots) this.isSpot[k] = 1;
@@ -179,7 +193,7 @@ class Rig {
     this.cut.clear(); for (const [a, b] of this.links) { const A = C[a], B = C[b]; if (A.m.bay.fell || B.m.bay.fell || A.m.world(A.x, A.y, A.z, m1).distanceTo(B.m.world(B.x, B.y, B.z, m2)) > 2.9) this.cut.add(a * 1e5 + b); } }
   wetAt(p, r, k) { let n = 0; for (const m of this.mods) { if (m.gone || !m.holds(p)) continue; const l = m.local(p, V()); if (Math.abs(l.y - m.slope(l.x, l.z)) > 3.4) continue; const X = m.hw * 2 / m.nx, Z = m.half * 2 / m.nz, i0 = Math.floor((l.x - r + m.hw) / X), i1 = Math.floor((l.x + r + m.hw) / X), j0 = Math.floor((l.z - r + m.half) / Z), j1 = Math.floor((l.z + r + m.half) / Z); for (let j = Math.max(0, j0); j <= Math.min(m.nz - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(m.nx - 1, i1); i++) { const c = j * m.nx + i, q = m.mid(c, m3), d = Math.hypot(q.x - l.x, q.z - l.z), g = clamp(1.25 - d / r, 0, 1) * k; if (!g) continue; if (m.f[c] > .1) n += g; m.f[c] = Math.max(0, m.f[c] - g * .06); m.wet_[c] = Math.min(1, m.wet_[c] + g * .075); } } return n; }
   // Is this point inside steel? Used by the water and the pilot's aim
-  solidAt(p) { for (const m of this.mods) { if (m.gone || Math.abs(p.x - m.pos.x) > m.span || Math.abs(p.z - m.pos.z) > m.span || p.y < m.pos.y - 8 || p.y > m.pos.y + m.tall + 6) continue; const l = m.local(p, m5); if (Math.abs(l.x) > m.hw || Math.abs(l.z) > m.half) continue; const y = l.y - m.slope(l.x, l.z); if (y < .15 && y > -m.thick && !(m.holes && m.hole[m.cell(l.x, l.z)])) return m; for (const b of m.solid) if (!b.derrick && l.x > b.x0 && l.x < b.x1 && l.y > b.y0 && l.y < b.y1 && l.z > b.z0 && l.z < b.z1) return m; } return null; }
+  solidAt(p) { for (const m of this.mods) { if (m.gone || Math.abs(p.x - m.pos.x) > m.span || Math.abs(p.z - m.pos.z) > m.span || p.y < m.pos.y - 8 || p.y > m.pos.y + m.tall + 6) continue; const l = m.local(p, m5); if (Math.abs(l.x) > m.ex || Math.abs(l.z) > m.ez) continue; const y = l.y - m.slope(l.x, l.z); if (Math.abs(l.x) < m.hw && Math.abs(l.z) < m.half && y < .15 && y > -m.thick && !(m.holes && m.hole[m.cell(l.x, l.z)])) return m; for (const b of m.solid) if (!b.open && l.x > b.x0 && l.x < b.x1 && l.y > b.y0 && l.y < b.y1 && l.z > b.z0 && l.z < b.z1) return m; } return null; }
   // Room for a helicopter to hover here
   space(c) { if (c.y < 12) return false; for (const m of this.mods) { if (m.gone || Math.abs(c.x - m.pos.x) > m.span + 9 || Math.abs(c.z - m.pos.z) > m.span + 9) continue; const l = m.local(c, m5), hit = (x0, x1, z0, z1, y0, y1) => l.y > y0 - 6 && l.y < y1 + 4.6 && Math.hypot(l.x - clamp(l.x, x0, x1), l.z - clamp(l.z, z0, z1)) < 7.5; if (hit(-m.hw, m.hw, -m.half, m.half, -1, m.rise)) return false; for (const b of m.solid) if (hit(b.x0, b.x1, b.z0, b.z1, b.y0, b.y1)) return false; } return true; }
   sees(a, b) { const n = Math.ceil(a.distanceTo(b) / 1.2); for (let i = 1; i < n; i++) { const p = m1.copy(a).lerp(b, i / n); if (p.distanceTo(b) < 3) break; if (this.solidAt(p)) return false; } return true; }
@@ -188,7 +202,7 @@ class Rig {
   // Rough, rising air over a fire: 0 to 1
   stir(h) { if (this.n % 10 && this.air_ !== undefined) return this.air_; let k = 0; for (const a of this.fire) { const f = a.m.f[a.c]; if (f < .1 || a.m.gone) continue; const y = h.y - a.w.y, d = Math.hypot(h.x - a.w.x, h.z - a.w.z); if (y > 0 && y < 24 && d < 9) k += f * (1 - d / 9) * (1 - y / 24); } return this.air_ = Math.min(.8, k / 5); }
   // The highest thing within reach of a helicopter here
-  top(p, r = 10) { let t = 0; for (const m of this.mods) { if (m.gone || Math.abs(p.x - m.pos.x) > m.span + r || Math.abs(p.z - m.pos.z) > m.span + r) continue; const l = m.local(p, m5), far = (x0, x1, z0, z1) => Math.hypot(l.x - clamp(l.x, x0, x1), l.z - clamp(l.z, z0, z1)); if (far(-m.hw, m.hw, -m.half, m.half) > r) continue; t = Math.max(t, m.pos.y + m.rise); for (const b of m.solid) if (far(b.x0, b.x1, b.z0, b.z1) < r) t = Math.max(t, m.pos.y + b.y1 + (b.crane ? 6 : b.flare ? 5 : 0)); } return t; }
+  top(p, r = 10) { let t = 0; for (const m of this.mods) { if (m.gone || Math.abs(p.x - m.pos.x) > m.span + r || Math.abs(p.z - m.pos.z) > m.span + r) continue; const l = m.local(p, m5), far = (x0, x1, z0, z1) => Math.hypot(l.x - clamp(l.x, x0, x1), l.z - clamp(l.z, z0, z1)); if (far(-m.hw, m.hw, -m.half, m.half) < r) t = Math.max(t, m.pos.y + m.rise); for (const b of m.solid) if (far(b.x0, b.x1, b.z0, b.z1) < r) t = Math.max(t, m.pos.y + b.y1 + (b.flare ? 5 : 0)); } return t; }
   step(t) {
     const s = this.s; this.t = t; for (const k in this.bays) this.bays[k].step(s, t, this); this.n = (this.n || 0) + 1; if (this.n % 6 === 0) this.burn(.1); if (this.n % 30 === 0) this.heatmap();
     if (t > this.blast) { this.blast = t + (17 + Math.random() * 20) * this.last; const l = this.fire.filter(a => a.m.f[a.c] > .55 && !a.m.rise && !a.m.bridge); if (l.length) { const a = l[Math.random() * l.length | 0]; this.boom(a.m, a.c, .6 + Math.random() * .5); } }
@@ -225,7 +239,7 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), extra = {
     for (const d of this.swimmers) { const o = d.own, g = d.g; if (d.mode === 'dead' || d.p.hL.w === 0 || !g || !g.rig) { o.cook = 0; continue; } const l = g.local(d.f.hip, m1), f = g.heat(l.x, l.z); o.hot = f; if (f < .14) { o.cook = Math.max(0, (o.cook || 0) - DT); continue; }
       const c = g.mid(g.cell(l.x, l.z), m2), x = l.x - c.x, z = l.z - c.z, n = Math.hypot(x, z) || 1, a = m3.set(x / n, 0, z / n).applyQuaternion(g.q); for (const q of d.core) { q.ax += a.x * 7 * f; q.az += a.z * 7 * f; } o.grip = Math.max(0, o.grip - f * DT / 2); if (this.t > (o.ouch || 0)) { o.ouch = this.t + .45; this.emit('scorch', d.f.c, f); } if (!o.grip) { o.cook = (o.cook || 0) + DT; this.as(d, () => { if (this.tow) this.letGo(); }); if (o.cook > 3.2) { d.mode = 'dead'; d.state = 'lost'; this.emit('drown', d.f.c, 1); } } }
     // The helicopter is low over a floor: anyone who can walk there climbs in
-    this.low = null; const c = h.point(_.SILL, m1); if (Math.hypot(h.v.x, h.v.z) < 3.5) for (const m of this.rig.mods) { if (m.gone || !m.holds(h.pos)) continue; const l = m.local(h.pos, m2), y = l.y - m.slope(l.x, l.z); if (y > 1.5 && y < 5.2) this.low = m; } this.inT = (this.inT || 0) + DT;
+    this.low = null; const c = h.point(_.SILL, m1); if (Math.hypot(h.v.x, h.v.z) < 3.5) for (const m of this.rig.mods) { if (m.gone || m.rise || m.bridge) continue; const l = m.local(h.pos, m2); if (Math.abs(l.x) > m.hw + 2.6 || Math.abs(l.z) > m.half + 2.6) continue; const y = l.y - m.slope(l.x, l.z); if (y > 1.5 && y < 5.2) this.low = m; } this.inT = (this.inT || 0) + DT;
     for (const d of this.people) {
       const wet = d.state === 'water' && d.wet > .3; if (wet && !d.dunk) { d.dunk = true; d.warm = clamp(d.warm, .5, .75); } if (wet && this.t > (d.homeT || 0)) { d.homeT = this.t + 4; d.home = this.rig.open(d.f.c); d.roam = 4; } if (d.state !== 'deck' && d.state !== 'held') continue; const g = d.g; if (!g || !g.rig) continue; const l = g.local(d.f.hip, m2), f = g.heat(l.x, l.z); let by = 0; if (f < .15) for (let i = 0; i < 4; i++) by = Math.max(by, g.heat(l.x + [3, -3, 0, 0][i], l.z + [0, 0, 3, -3][i]));
       d.warm = Math.max(0, d.warm - DT * (f > .15 ? f / 15 : by / 170 + g.bay.burn / 500) * (d.state === 'held' ? .4 : 1) * this.scorch); if (d.warm <= .3 && f > .15 && d.state === 'deck' && !d.desperate) d.desperate = true; if (!d.warm) { d.state = 'lost'; this.emit('lost', d.f.c, 1); continue; }
