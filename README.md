@@ -87,7 +87,11 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 | Technique | In the game |
 |---|---|
 | Door control | A shut door holds fire back for minutes. Forcing one lets air in |
-| Read the smoke | Smoke pulsing round a shut door means a room starved of air. Open it and it can blow |
+| Read the smoke | Smoke puffing round a shut door, stained windows and heat with little flame mean a room starved of air. Open it and it blows |
+| Vent it first | Break its window from the ladder and wait, and the gas clears before anyone opens the door |
+| Crack the door | Stay low and open it a hand wide, put fog through the gap, shut it, then go in |
+| Heat camera | Sees through smoke. People, fire and doors with heat behind them stand out |
+| Sound the floor | Look down and swing the axe. Solid boards thud, burnt ones crack |
 | Cool the gas first | Short sprays at a hot ceiling stop a room flashing over |
 | Jet or fog | The jet reaches further. Fog shields you and cools gas close by |
 | Stay low | Air near the floor is cooler and clearer |
@@ -95,11 +99,13 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 | Vent, enter, isolate, search | Up the ladder, break the window, get in, shut the door, search |
 | Air | The last third of the bottle is for getting out. The bell rings then |
 
-**Tools.** Axe for locked doors and windows. Extinguisher for small fires. Three hose reels wait beside the truck. Carry one in, connect it to the red pipe on any landing (or to the truck), and it unwinds behind you to 28 m. Disconnect it to wind it in and use it on another floor. The truck's ladder has a platform to ride and a water cannon. Its tank runs dry unless someone runs the supply hose to the hydrant.
+**Tools.** Two-handed axe for locked doors, windows and sounding floors, and a heat camera. Three hose reels wait beside the truck. Carry one in both hands to the red pipe on any landing (or to the truck) and connect it. The reel stays there and you walk off with the nozzle, up to 28 m. Disconnect it and the hose winds back to the reel, which can then be carried to another floor. The truck's ladder has a platform to ride and a water cannon. Its tank runs dry unless someone runs the supply hose to the hydrant.
 
-**Falling apart.** Fire eats the floor above it. Plaster drops, boards sag and crack, then sections fall through and spread the fire below. Weak spots give way sooner under your weight. The edges of a room hold, and water stops it. Inner walls burn through too.
+**Falling apart.** Fire eats the floor above it. Plaster drops, boards sag and crack, then sections fall through and spread the fire below. Weak spots give way sooner under your weight. The edges of a room hold, and water stops it. Inner walls burn through too, and plaster comes away to the laths. A room that blows takes its door, and often a wall and parts of the floors above and below, with it.
 
-**Carrying.** People go over your shoulder. You are slower, use more air and have no hands free for tools. A firefighter who goes down can be carried out too.
+**Doors.** They swing away from you, push aside whoever is behind them, and move you out of the way rather than shut on you. A locked one rattles.
+
+**Carrying.** You kneel, take hold and heave them over your right shoulder. You are slower, use more air and have no hands free for tools. A firefighter who goes down can be carried out too.
 
 **On screen.** Firefighters see through their own eyes and always have their own picture. The truck seat stands back so you can see the ladder. Doors, people, reels and anything else in reach show the button to press, for whichever controller, keyboard or screen you are on. Dots mark things a step further off. The bars at the lower left are air and heat.
 
@@ -160,7 +166,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 |---|---|---|---|
 | Move | Left stick | W A S D | Arrows |
 | Look and aim | Right stick | Z / C, T / G | , / ., Y / H |
-| Use axe, extinguisher or hose (hold) | RT | E | O |
+| Use axe, heat camera or hose (hold) | RT | E | O |
 | Stay low (hold) | LT | Q | U |
 | Doors, hose reels, connections, windows, ladder, air bottles | A | Space | L |
 | Lift someone, put them down | X | X | J |
@@ -208,6 +214,6 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `CRAFT=boat npm test` does the same in the lifeboat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way. `node test/fire.js all 1 3` plays three fires at each difficulty.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `CRAFT=boat npm test` does the same in the lifeboat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way, `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.

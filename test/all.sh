@@ -5,4 +5,5 @@ for m in trawler tanker fleet collision; do for w in squall storm monster; do fo
   xargs -P "$N" -I{} sh -c 'set -- {}; node test/crew.js $1 $2 $3 > '"$T"'/$3-$1-$2.log 2>&1' ; E=$?
 seq 1 3 | sed 's/.*/squall &\nstorm &\nmonster &/' | xargs -P "$N" -I{} sh -c 'set -- {}; node test/fire.js $1 $2 > '"$T"'/fire-$1-$2.log 2>&1' || E=1
 node test/reel.js > "$T/reel.log" 2>&1 || E=1
+node test/doors.js > "$T/doors.log" 2>&1 || E=1
 cat "$T"/*.log; rm -r "$T"; exit $E
