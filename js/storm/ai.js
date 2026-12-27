@@ -83,7 +83,7 @@ class Mate {
     if (this.led) { const o = this.swimLed(s); if (o) return o; } else if (s.swimmer.own.led) s.swimmer.own.led = null;
     if (s.rig) return this.rigSwim(s);
     const sw = s.swimmer, h = s.heli, g = this.aimAt(s), o = { x: 0, y: 0, grab: false, clip: false, hold: !!(s.carry || s.tow) }, speed = Math.hypot(h.v.x, h.v.z), act = (++this.n % 24) === 0;
-    const inside = p => { const v = sw.g; if (!v || !v.open) return p; const l = v.local(p, V()), w = Math.max(0, v.width(l.z) - 1.3); l.x = clamp(l.x, -w, w); l.z = clamp(l.z, 8 - v.half, v.half - 2); return v.world(l.x, l.y, l.z, V()); }; // never runs off the edge
+    const inside = p => { const v = sw.g; if (!v || !v.open) return p; const l = v.local(p, V()), small = !v.T && v.kind === 'roof', w = Math.max(0, v.width(small ? 0 : l.z) - 1.3), e = Math.max(.2, v.half - 1.1); l.x = clamp(l.x, -w, w); l.z = small ? clamp(l.z, -e, e) : clamp(l.z, 8 - v.half, v.half - 2); return v.world(l.x, l.y, l.z, V()); }; // never runs off the edge
     const toward = (p, k = 1) => { p = inside(p); const dx = p.x - sw.f.c.x, dz = p.z - sw.f.c.z, far = Math.hypot(dx, dz); let q = p; if (sw.g && sw.g.route && sw.g.T && far > 1.3) { if (!this.way || (this.wayT = (this.wayT || 0) - 1) < 0) { this.wayT = 15; this.way = sw.g.route(sw.g.local(sw.f.c, V()), sw.g.local(p, V()), V()); } q = sw.g.world(this.way.x, sw.g.level(this.way.x, this.way.z) + 1, this.way.z, V()); }
       const x = q.x - sw.f.c.x, z = q.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw); k = Math.min(k, far * .7); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return far; };
     const sound = v => v && v.open && v !== s.base && v.tilt < .33 && v.k < (s.wx.swim > 1.3 ? .72 : .85); // still worth running about on
@@ -139,3 +139,73 @@ class Mate {
 { const swim = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) { const o = swim.call(this, s); if (o && !s.carry && !s.tow && s.snagNear()) { o.clipHold = true; o.clip = false; o.grab = false; } return o; }; }
 Mate.meet = meet; globalThis.Mate = Mate;
 }
+// ---- Getting about a flooded town ----
+// On a roof with nobody left on it, or in the water, the AI rescuer works out how to reach the next person for itself: walk to the edge and jump, swim round the buildings
+// in between, and climb out at a low eave or up a drainpipe. It goes in for somebody who is on their own rather than wait for a wire that is busy or a long way off, turns
+// back to a roof when its arms are going, and if it stops getting anywhere it tries the other way round.
+{
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), LOW = 1.35, HIGH = 5.3;
+const level = (s, p) => s.sea.at(p.x, p.z, s.t, {}).h, solid = d => !d.gone && (!d.bare && d.type !== 'canopy' && d.type !== 'bridge');
+// Does the straight line from a to b go through this building, in its own metres and with some room to spare?
+const through = (d, a, b, r) => { const p = d.local(a, V()), q = d.local(b, V()), X = d.hw + r, Z = d.half + r; let t0 = 0, t1 = 1; for (const [o, v, m] of [[p.x, q.x - p.x, X], [p.z, q.z - p.z, Z]]) { if (Math.abs(v) < 1e-6) { if (Math.abs(o) > m) return false; continue; } let u = (-m - o) / v, w = (m - o) / v; if (u > w) [u, w] = [w, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, w); } return t1 - t0 > .01; };
+const town = {
+  steer(s, o, p, k = 1) { const f = s.swimmer.f.c, x = p.x - f.x, z = p.z - f.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw); k = Math.min(k, l * .9); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return l; },
+  // The next point to swim for on the way to p: p itself if nothing is in the way, or else round a corner of whatever is
+  round(s, p, skip) {
+    const from = s.swimmer.f.c; let hit = null, near = 1e9; for (const d of s.town.decks) { if (!solid(d) || Math.abs(d.pos.x - from.x) + Math.abs(d.pos.z - from.z) > 90 || !through(d, from, p, d === skip ? .1 : .5)) continue; const n = flat(d.pos, from); if (n < near) { near = n; hit = d; } } if (!hit) return this.clear(s, p);
+    let best = null, bc = 1e9; for (const x of [-1, 1]) for (const z of [-1, 1]) { const c = hit.world(x * (hit.hw + 1.7), 0, z * (hit.half + 1.7), V()); if (through(hit, from, c, .35) || s.town.decks.some(d => d !== hit && solid(d) && flat(d.pos, c) < d.hw + d.half + 3 && through(d, c, c.clone().add(V(.01, 0, .01)), .3))) continue; let n = flat(from, c); if (n < 1.3) n += 40; n += flat(c, p) + (through(hit, c, p, .35) ? 14 : 0) + (this.turn > 0 === ((c.x - from.x) * (p.z - from.z) - (c.z - from.z) * (p.x - from.x) > 0) ? 0 : this.turnT > s.t ? 60 : 0); if (n < bc) { bc = n; best = c; } }
+    return best || p;
+  },
+  // Well round the live wire: a line that passes close to it is bent out to the side
+  clear(s, p) {
+    const L = s.town.live; if (!L) return p; const E = { x: L.d.home.x + 2.6, z: L.d.home.z + 3.4 }, a = s.swimmer.f.c, x = p.x - a.x, z = p.z - a.z, l = x * x + z * z || 1, u = clamp(((E.x - a.x) * x + (E.z - a.z) * z) / l, 0, 1), n = Math.hypot(a.x + x * u - E.x, a.z + z * u - E.z); if (n > 6.8 || u >= 1 && n > 5.4 || u <= 0) return p;
+    const m = Math.sqrt(l); let best = p, bc = 1e9, bk = 0; for (const k of [-1, 1]) { const c = V(E.x - z / m * 8.6 * k, 0, E.z + x / m * 8.6 * k); let v = flat(a, c) + flat(c, p) - (this.passT > s.t && this.pass === k ? 14 : 0); for (const d of s.town.decks) if (solid(d) && Math.abs(d.pos.x - c.x) + Math.abs(d.pos.z - c.z) < 50) { if (through(d, a, c, .4)) v += 22; if (through(d, c, p, .4)) v += 9; } if (v < bc) { bc = v; best = c; bk = k; } }
+    this.pass = bk; this.passT = s.t + 9; return best; // makes up its mind which side to go, and sticks to it
+  },
+  // Where to climb out on to a roof. With somebody in hand only a low eave will do
+  landing(s, r, laden) { const c = s.swimmer.f.c, l = r.local(c, V()), rise = r.pos.y - level(s, c); if (rise < -.2) return null; const kept = this.shore && this.shore.r === r && s.t - this.shore.t < 10 ? this.shore.k : null, keep = k => { if (kept !== k) this.shore = { r, k, t: s.t }; }; // makes up its mind which side to climb out on
+    if (rise <= LOW) { let best = null, bn = 1e9, bk = 0; for (const [k, x, z] of [[1, -r.hw - .5, clamp(l.z, .8 - r.half, r.half - .8)], [2, r.hw + .5, clamp(l.z, .8 - r.half, r.half - .8)], ...(r.pitch ? [] : [[3, clamp(l.x, .8 - r.hw, r.hw - .8), -r.half - .5], [4, clamp(l.x, .8 - r.hw, r.hw - .8), r.half + .5]])]) { const p = r.world(x, 0, z, V()), n = flat(p, c) + (through(r, c, p, -.1) ? 9 : 0) - (k === kept ? 12 : 0); if (n < bn) { bn = n; best = p; bk = k; } } keep(bk); return best; }
+    if (laden || rise > HIGH || !r.pipesAt || s.grip < .3) return null; let best = null, bn = 1e9, bk = 0; r.pipesAt.forEach((q, i) => { const p = r.world(q.x + Math.sign(q.x) * .5, 0, q.z, V()), n = flat(p, c) + (through(r, c, p, -.1) ? 10 : 0) - (kept === 10 + i ? 12 : 0); if (n < bn) { bn = n; best = p; bk = 10 + i; } }); keep(bk); return best; },
+  // In the water and wanting to be on that roof
+  board(s, o, r, act) { const p = this.landing(s, r, !!s.tow); if (!p) return false; const n = flat(p, s.swimmer.f.c); if (n < 1.6 && s.eaves()) { this.steer(s, o, r.pos, 1); if (act) o.grab = true; } else this.steer(s, o, n < 1.6 ? p : this.round(s, p, r)); return true; },
+  // The nearest roof that can be got on to from here
+  refuge(s, far = 34) { const c = s.swimmer.f.c; let b = null, bn = far; for (const r of s.town.roofs) { if (r.gone || r.fate && r.fate.phase || r.type === 'canopy') continue; const p = this.landing(s, r, !!s.tow); if (!p) continue; const n = flat(p, c) + (r.pos.y - level(s, c) > LOW ? 8 : 0); if (n < bn) { bn = n; b = r; } } return b; },
+  // Off this roof at the edge nearest to where they are going
+  leap(s, o, p, act) { const r = s.swimmer.g, l = r.local(p, V()), a = Math.abs(l.x) / r.hw, b = Math.abs(l.z) / r.half, e = V(clamp(l.x, -r.hw, r.hw), 0, clamp(l.z, -r.half, r.half)); if (a > b) e.x = Math.sign(l.x || 1) * (r.hw - .5); else e.z = Math.sign(l.z || 1) * (r.half - .5); const w = r.world(e.x, r.level(e.x) + 1, e.z, V()), n = this.steer(s, o, w); if (n < 1.7 && s.atRail() && act) { this.steer(s, o, p); o.grab = true; } return true; },
+  // Who to go for next: not somebody the wire can be put straight down to while it is free and close, and nobody further off than their arms will last
+  pick(s, only) {
+    if (this.quest && s.t - this.quest.t < 2.5 && this.quest.d.state !== 'aboard' && (WET[this.quest.d.state] || this.quest.d.state === 'deck') && !this.quest.d.snag) return this.quest.d; const sw = s.swimmer, c = sw.f.c, reach = 12 + 34 * clamp(s.grip - .35, 0, .65) / .65, ready = !s.hung && s.hookGap() < 5; let b = null, bn = 1e9;
+    for (const d of s.people) { if (only && d !== only || d.snag || !(WET[d.state] && d.state !== 'raft' || d.state === 'deck' && d.ves && d.ves !== sw.g && s.town.roofs.includes(d.ves))) continue; const n = flat(d.f.c, c), wet = WET[d.state]; if (n > (only ? 90 : reach) || ready && n > 14 && !only) continue; if (!wet && !this.landing(s, d.ves, false) && !sw.g) continue; if (s.town.live && wet && flat(d.f.c, s.town.live.e) < 5.4) continue; /* not worth dying for: the stream will bring them clear */ const drift = wet ? Math.max(0, d.f.c.z - c.z) * .25 - 9 : 0, v = n + drift + (d.dog ? 3 : 0); if (v < bn) { bn = v; b = d; } }
+    this.quest = b && { d: b, t: s.t }; return b;
+  },
+  flood(s, o) {
+    const sw = s.swimmer, own = sw.own, roofs = s.town.roofs, wet = !sw.g && sw.wet > .25, act = this.n % 24 === 0; if (sw.haul) { o.x = o.y = 0; o.grab = false; return o; } if (own.fade !== null || sw.down > 0 || s.basket || s.carry || sw.g === s.base && s.base) return null;
+    if (wet && s.town.live) { const E = s.town.live.e, c = sw.f.c, n = flat(c, E); if (n < 6.6) { this.steer(s, o, V(c.x + (c.x - E.x) / (n || 1) * 6, 0, c.z + (c.z - E.z) / (n || 1) * 6 + 1)); if (!s.tow) o.hold = false; o.grab = false; if (sw.mode === 'off') o.up = true; return o; } } // away from the live wire before anything else
+    // not getting anywhere for four seconds: go the other way round
+    { const m = this.spot || (this.spot = { t: s.t, p: sw.f.c.clone() }); if (flat(m.p, sw.f.c) > 1.6 || !(o.x || o.y) && !this.going) { m.t = s.t; m.p.copy(sw.f.c); } else if (s.t - m.t > 4) { this.turn = this.turn > 0 ? -1 : 1; this.turnT = s.t + 7; m.t = s.t; m.p.copy(sw.f.c); this.quest = null; } } this.going = false;
+    if (sw.mode === 'off') { const g = s.target(); if (!wet || !g || g.d.state !== 'deck' || !g.d.ves || !roofs.includes(g.d.ves)) return null; if (!this.board(s, o, g.d.ves, act)) return null; o.hold = false; this.going = true; return o; } // on the wire, but in the water under the wall of the building they are on
+    if (sw.mode !== 'free') return null; const L = own.led, idle = L && L.idle, gap = s.hookGap(), ready = !s.hung && gap < 6, roof = roofs.includes(sw.g) ? sw.g : null;
+    if (s.tow) { if (!wet || ready || gap < 10 && !s.hung) return null; const r = this.refuge(s); if (!r) return null; const h = o.hold; this.board(s, o, r, act); o.hold = h || true; this.going = true; return o; } // someone in hand and no wire: out on to the nearest low roof with them
+    if (roof && s.people.some(d => d.state === 'deck' && d.ves === roof && !(L && L.only && L.only !== d))) return null;
+    const d = idle ? null : this.pick(s, L && L.only); if (d && !(s.grip < .3 && wet)) {
+      this.going = true; if (roof) return s.grip > .55 ? (this.leap(s, o, d.f.c, act), o) : (o.x = o.y = 0, o); // gets their breath back first
+      if (!wet) return null; if (d.state === 'deck') return this.board(s, o, d.ves, act) ? o : null; const p = this.round(s, d.f.c), n = this.steer(s, o, p); if (p === d.f.c && n < 2.4) o.hold = !s.spent; o.clip = false; return o;
+    }
+    if (wet && !ready && (gap > 9 || s.hung)) { const r = this.refuge(s); if (r) { this.board(s, o, r, act); this.going = true; return o; } } // nobody to go for and no wire: out of the water to wait
+    return null;
+  }
+};
+const WET = { water: 1, hull: 1, raft: 1 }; Object.assign(Mate.prototype, town);
+{ const swim = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) { const o = swim.call(this, s); return s.town && o && this.flood(s, o) || o; }; }
+}
+// ---- The guide line ----
+// Dropped within a few steps, the AI goes and takes it, and then does not give it up: round the waist on a deck or a roof, where it holds by itself, and in the hand in the water.
+// It lets go only when the arms are finished, or when both hands are needed for somebody in the water
+{
+const swim = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) {
+  const o = swim.call(this, s), L = s.line, sw = s.swimmer; if (!o || !L || L.wind || !s.loose || sw.haul || sw.down > 0 || sw.own.fade !== null) return o;
+  if (L.by === sw) { o.float = false; if (!(sw.g && sw.wet < .3) && s.grip > .1) { o.handR = true; if (o.hold) { o.hold = false; o.handL = true; } } return o; }
+  if (L.by || s.tow || o.grab || s.grip < .25 || s.t < (this.lineT || 0)) return o; if (s.lineNear() >= 0) { o.x = o.y = 0; o.hold = o.handL = false; o.handR = this.n % 20 > 3; o.float = false; return o; } // the hand has to open before it can take hold
+  const e = L.end, c = sw.f.c, n = Math.hypot(e.x - c.x, e.z - c.z), v = sw.g; if (n > (v ? 18 : 7) || e.y - c.y > (n < 3 ? 1.8 : 5) || c.y - e.y > 2.6) return o; let to = e; if (v) { const l = v.local(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3()); if (v.floor(l.x, Math.max(l.y, 0) + 1, l.z) < -50) return o; if (v.T && n > 2) { const q = v.route(v.local(c, new THREE.Vector3()), l, new THREE.Vector3()); to = v.world(q.x, v.level(q.x, q.z) + 1, q.z, new THREE.Vector3()); } } /* hanging out over the side */
+  this.steer(s, o, to); o.hold = false; return o;
+}; }

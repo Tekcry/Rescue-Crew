@@ -3,7 +3,7 @@
 // Everything you can stand on here is a deck like the ones in ships.js, so walking, the rope and the helicopter treat it the same way.
 // Same sums on every computer: no Math.random, no ** and nothing here knows about drawing.
 (function () {
-const { Sim, DT, clamp, MISSIONS, Ship, Rock, _ } = Rescue, { V, UP, Rigid } = _;
+const { Sim, DT, clamp, MISSIONS, Ship, Rock, _ } = Rescue, { V, UP, Rigid, G } = _;
 const t1 = V(), t2 = V(), r2 = new THREE.Quaternion(), r3 = new THREE.Quaternion(), F = { x: 0, z: 0 };
 const box = (x0, x1, y0, y1, z0, z1, o) => ({ x0, x1, y0, y1, z0, z1, ...o });
 const BED = 2; // how deep the water is over the street when the rescue starts
@@ -25,6 +25,7 @@ class Roof extends Ship {
   constructor(o) {
     const deep = o.deep ?? o.h + BED + .6, up = o.solid || [], tall = Math.max(o.pitch ? o.hw * o.pitch : 0, 0, ...up.map(b => b.y1));
     super({ kind: 'roof', taper: 0, ramp: null, pipes: null, rails: false, side: 1, free: o.h, ...o, deep, tall, house: { x: 0, z0: 0, z1: 0, h: 0, top: tall }, solid: [box(-o.hw, o.hw, -deep, -.02, -o.half, o.half, { body: 1, slab: deep < 2 }), ...up] });
+    if (o.type === 'house' || o.type === 'flat' || o.type === 'church') this.pipesAt = [-1, 1].flatMap(x => [-1, 1].map(z => ({ x: x * o.hw, z: z * (o.half - .45) }))); // a drainpipe near each corner
     this.span = o.hw + o.half; for (const b of this.solid) this.span = Math.max(this.span, Math.abs(b.x0) + Math.abs(b.z0), Math.abs(b.x1) + Math.abs(b.z1), Math.abs(b.x0) + Math.abs(b.z1), Math.abs(b.x1) + Math.abs(b.z0));
   }
   move() { if (this.h === null) { this.h = 0; this.pos.set(this.home.x, this.free, this.home.z); this.q.setFromAxisAngle(UP, this.yaw); this.done(); } this.pp.copy(this.pos); this.pq.copy(this.q); }
@@ -103,6 +104,11 @@ const CAST = [
 ];
 MISSIONS.flood = { name: 'Flood', town: true, base: { hill: true, x: 118, z: -12 }, cap: 6, people: { squall: 8, storm: 10, monster: 12 }, cast: CAST, waves: CHOP, fuel: 1.3 }; // a town is a lot of flying: the pad is a long way from the far streets
 
+// The valley the town lies in, as townart.js draws it: a net of flat pieces 28 metres across, rising from the edge of the flood
+const midline = z => { const e = Math.max(0, Math.abs(z) - 215); return 8 + 14 * Math.sin(z * .006 + .5) + Math.sign(z) * e * e * .0052; }, upSide = (x, z) => Math.abs(x - midline(z)) - 188 - 12 * Math.sin(z * .0045 + 2);
+const slopeH = (x, z) => { const s = upSide(x, z); if (s <= 0) return -6; const k = Math.min(1, s / 110); return -3.2 + s * .14 + s * s * .0011 + k * (9 * Math.sin(x * .021 + z * .013) * Math.sin(z * .017 - x * .008) + 5 * Math.sin(x * .05 - z * .031 + 2)); };
+const valley = (x, z) => { if (upSide(x, z) < -45) return -6; const i = Math.floor(x / 28), j = Math.floor(z / 28), u = x / 28 - i, w = z / 28 - j, H = (a, b) => slopeH((i + a) * 28, (j + b) * 28), b = H(1, 0), c = H(0, 1); if (u + w <= 1) { const a = H(0, 0); return a + u * (b - a) + w * (c - a); } const d = H(1, 1); return d + (1 - u) * (c - d) + (1 - w) * (b - d); };
+const SKIDS = [V(-1.8, -2.7, -2.6), V(1.8, -2.7, -2.6), V(-1.8, -2.7, 2.6), V(1.8, -2.7, 2.6), V(0, .4, 9.6), V(0, -.9, -4.9)];
 class Town {
   constructor(s) {
     const f = this.f = FLOOD[s.weather]; this.decks = []; this.by = {};
@@ -129,6 +135,19 @@ class Town {
   }
   // Throw some wreckage off a house
   spill(s, d, n) { for (const b of this.bits) { if (!n) return; if (!b.stowed) continue; n--; const x = (Dice.roll() - .5) * 2 * d.hw, z = (Dice.roll() - .5) * 2 * d.half; b.stowed = false; b.tint = d.id; b.pos.copy(d.world(x, -.4, z, t1)); b.v.set(d.fate.v.x + x * .5, 1.5 + Dice.roll() * 2, d.fate.v.z + z * .4); b.q.setFromAxisAngle(UP, Dice.roll() * 6); b.w.set(Dice.roll() - .5, Dice.roll() - .5, Dice.roll() - .5).multiplyScalar(3); } }
+  // ---- The live wire ----
+  // One of the poles in the main street has a wrecked transformer on it, a different pole each time, with a wire hanging off it into the water. It arcs every second or so,
+  // and each time the water round the end of it is live: strongest at the wire, gone five metres off. A jolt locks the muscles and takes strength out of whoever is in the
+  // water there. Two or three in a row, or arms with nothing left in them, or touching the wire itself, is the end. On a roof, a boat or the winch clear of the water nothing happens.
+  shock(s, t) {
+    const L = this.live, E = L.e, d = L.d; E.x = d.home.x + 2.6 + Math.sin(t * .7) * .7; E.z = d.home.z + 3.4 + Math.sin(t * .43) * 1; E.y = s.sea.at(E.x, E.z, t, {}).h; L.k = Math.max(0, L.k - DT * 5);
+    const wetIn = q => q.wet > .15 && !q.g && !q.raft && q.p.hL.w !== 0, far = q => Math.hypot(q.f.c.x - E.x, q.f.c.z - E.z);
+    for (const q of s.swimmers) if (q.mode !== 'dead' && wetIn(q) && far(q) < .75) { s.emit('zap', q.f.c, 1.4); s.die(q); }
+    if (t < L.next) return; L.next = t + .7 + Dice.roll() * 1.1; L.k = 1; s.emit('arc', E, 1);
+    for (const q of s.dolls) { if (q.mode === 'dead' || q.state === 'lost' || q.state === 'safe' || !wetIn(q)) continue; const n = far(q); if (n > 5) continue; const k = 1 - n / 5; s.emit('zap', q.f.c, k);
+      q.down = Math.max(q.down || 0, .35 + k * .9); q.rise = 0; q.shockT = t; for (const p of q.all) { p.vx += (Dice.roll() - .5) * 3 * k; p.vy += Dice.roll() * 1.4 * k; p.vz += (Dice.roll() - .5) * 3 * k; }
+      if (q.own) s.as(q, () => { if (k > .3) s.letGo(); s.rail.L = s.rail.R = null; q.haul = null; s.grip = Math.max(0, s.grip - .1 - .34 * k); if (s.grip <= .01) s.die(q); }); else q.warm = Math.max(.02, q.warm - .05 - .16 * k); }
+  }
   // One house, for one step
   go(s, d, t) {
     const f = d.fate, lv = this.level(t); d.quake = Math.max(0, (d.quake || 0) - DT * .7); if (d.gone) return;
@@ -160,16 +179,20 @@ class Town {
     }
   }
   // The tallest thing near a point, for anyone flying over
-  top(p, r = 16) { let t = -99; for (const d of this.decks) { if (d.gone || Math.abs(p.x - d.pos.x) > d.span + r || Math.abs(p.z - d.pos.z) > d.span + r) continue; const l = d.local(p, t1); for (const b of d.solid) if (l.x > b.x0 - r && l.x < b.x1 + r && l.z > b.z0 - r && l.z < b.z1 + r) t = Math.max(t, d.pos.y + b.y1); if (!d.bare && Math.abs(l.x) < d.hw + r && Math.abs(l.z) < d.half + r) t = Math.max(t, d.pos.y + d.tall); } return t; }
+  top(p, r = 16) { let t = Math.max(-99, valley(p.x, p.z)); if (t < -5) t = -99; for (const d of this.decks) { if (d.gone || Math.abs(p.x - d.pos.x) > d.span + r || Math.abs(p.z - d.pos.z) > d.span + r) continue; const l = d.local(p, t1); for (const b of d.solid) if (l.x > b.x0 - r && l.x < b.x1 + r && l.z > b.z0 - r && l.z < b.z1 + r) t = Math.max(t, d.pos.y + b.y1); if (!d.bare && Math.abs(l.x) < d.hw + r && Math.abs(l.z) < d.half + r) t = Math.max(t, d.pos.y + d.tall); } return t; }
   // Cars, logs and wreckage that the water brings down the street, and the people it takes with it
   begin(s) {
     const lane = (i, n) => STREETS[i % 3 === 2 ? 1 : 0][0] + ((i * 37 + n * 17) % 11 - 5) * 1.15, add = (kind, m, r, i, z) => { const b = new Rigid(m, V(1, 1, 1).multiplyScalar(m * (kind === 'car' ? 1.6 : .5)), V(lane(i, 0), 0, z)); b.kind = kind; b.r = r; b.home = s.site; b.roam = 1e9; b.i = i; b.lap = 0; b.adrift = true; if (kind !== 'crate' && kind !== 'barrel') b.q.setFromAxisAngle(UP, i * 2.4); s.junk.push(b); return b; };
     s.junk.forEach((j, i) => { if (j.stowed) return; j.pos.set(lane(i, 3), 0, -96 + i * 27); j.home = s.site; j.roam = 1e9; j.i = i; j.lap = 0; j.adrift = true; });
     [-112, -30, 64].forEach((z, i) => add('car', 700, 1.05, 20 + i, z)); [-76, -8, 48, 100].forEach((z, i) => add('log', 160, .5, 30 + i, z)); this.lane = lane;
+    { const l = this.decks.filter(d => d.type === 'pole'), d = l[Dice.roll() * l.length | 0]; d.trafo = true; this.live = { d, e: V(d.home.x + 2.6, 0, d.home.z + 3.4), next: 2, k: 0 }; } // the pole that has been hit
     this.fates(s); for (const d of s.people) { d.roam = 1e9; d.dry = 1; }
   }
   step(s, t) {
-    const lv = this.level(t); for (let i = 0; i < this.weak.length; i++) this.go(s, this.weak[i], t);
+    { const h = s.heli; if (upSide(h.pos.x, h.pos.z) > -20) { // the valley sides are solid: skids and tail come down on them, and hard is expensive
+      let deep = 0, hit = 0; for (const l of SKIDS) { const p = h.point(l, t1), d = valley(p.x, p.z) - p.y; if (d > deep) { deep = d; hit = Math.max(0, -h.velAt(p, t2).y); } }
+      if (deep > 0) { const x = h.pos.x, z = h.pos.z, nx = -(valley(x + 2, z) - valley(x - 2, z)) / 4, nz = -(valley(x, z + 2) - valley(x, z - 2)) / 4, l = 1 / Math.sqrt(nx * nx + nz * nz + 1), into = -(h.v.x * nx + h.v.y + h.v.z * nz) * l; h.pos.y += Math.min(deep, .6); if (into > 0) { h.v.x += nx * l * into; h.v.y += l * into; h.v.z += nz * l * into; } h.v.x *= .94; h.v.z *= .94; h.w.multiplyScalar(.94); const v = Math.max(into, hit); if (v > 1.6 && s.downT === null && !s.over) { s.damage(v * .05, 'hit'); s.emit('strike', h.pos, v); } } } }
+    const lv = this.level(t); for (let i = 0; i < this.weak.length; i++) this.go(s, this.weak[i], t); this.shock(s, t);
     for (const j of s.junk) { if (!j.adrift || j.stowed || j.on) continue;
       if (j.pos.z > CATCH - 1.5 && (j.kind === 'car' || j.kind === 'log')) { j.v.multiplyScalar(.9); if ((j.jam = (j.jam || 0) + DT) > 25) { j.jam = 0; j.lap++; j.pos.set(this.lane(j.i, j.lap), lv - .2, -138); j.v.set(0, 0, 0); } } // held against the bridge for a while, then another comes down
       else if (j.pos.z > EDGE || Math.abs(j.pos.x) > 140) { if (j.stock) { j.stowed = true; j.pos.y = -900; continue; } j.lap++; j.pos.set(this.lane(j.i, j.lap), lv - .2, -138); j.v.set(0, 0, 0); }
@@ -179,7 +202,12 @@ class Town {
   }
   // What muscles do, once the water has had its say: pulling yourself out on to a roof, and holding on at the bridge
   pull(s, t) {
-    for (const d of s.dolls) { const m = d.haul; if (!m) continue; if (t > m.end || d.mode === 'dead' || d.own && d.mode !== 'free') { d.haul = null; continue; } if (t < m.from) continue; // pulling themselves out on to a roof
+    for (const d of s.dolls) { const m = d.haul; if (!m) continue; if (t > m.end || m.d.gone || d.mode === 'dead' || d.down > 0 || d.own && d.mode !== 'free' && d.mode !== 'off') { d.haul = null; continue; } if (t < m.from) continue; // pulling themselves out on to a roof
+      if (m.pipe) { // hand over hand up the pipe, face to the wall, and in over the gutter at the top. It takes it out of the arms, and they fall if those give out
+        const r = m.d, top = r.pos.y + d.tall * .75, c = d.f.hip; m.y = Math.min(top + .2, Math.max(m.y, c.y - .15) + DT * (1 + .35 * Math.sin(t * 7))); s.as(d, () => { s.grip = Math.max(0, s.grip - DT * .1); if (!s.grip) d.haul = null; }); if (!d.haul) { s.emit('slip', d.f.c, 1); continue; }
+        if (c.y < top) { const at = r.world(m.pipe.x + Math.sign(m.pipe.x) * .52, 0, m.pipe.z, t1), v = r.velAt(at, t2), x = at.x - c.x, y = m.y - c.y, z = at.z - c.z; for (const q of d.core) { q.ax += clamp(x * 46 - (q.vx - v.x) * 10, -34, 34); q.ay += clamp(y * 60 - (q.vy - 1) * 12 + G, -12, 50); q.az += clamp(z * 46 - (q.vz - v.z) * 10, -34, 34); } continue; }
+        m.pipe = null; m.end = t + 2.2;
+      }
       const r = m.d, to = r.world(m.x, r.level(m.x) + d.tall * .85, m.z, t1), c = d.f.hip, x = to.x - c.x, y = to.y - c.y, z = to.z - c.z; if (Math.hypot(x, z) < .3 && y < .25) { d.haul = null; continue; }
       const over = y < d.tall * .6; for (const q of d.core) q.ay += clamp(y * 34 - q.vy * 9, -10, 46); for (const q of over ? d.all : d.core) { const k = over ? 1 : .3; q.ax += clamp(x * 30 * k - q.vx * 8, -40, 40); q.az += clamp(z * 30 * k - q.vz * 8, -40, 40); } } // up first, then the whole of them in over the edge
     for (const d of s.people) { if (d.state !== 'water') continue; const c = d.f.c;
