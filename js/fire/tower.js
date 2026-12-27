@@ -9,9 +9,27 @@
 // a hot smoke layer lights the whole room, water on the ceiling cools it, broken windows feed the fire, and a wet room can burn again.
 (function () {
 const { clamp, _ } = Rescue, { V, Q, UP } = _;
-const F = 3.7, FLOORS = 5, X0 = -12, X1 = 12, Z0 = -6.5, Z1 = 6.5, NX = 24, NZ = 13, PER = NX * NZ, TOP = FLOORS * F, WT = .1, ZN = 11;
+const F = 3.7, FLOORS = 5, X0 = -12, X1 = 12, Z0 = -6.5, Z1 = 6.5, NX = 24, NZ = 13, PER = NX * NZ, TOP = FLOORS * F, WT = .1;
 const DOOR = 2.45, SILL = .9, HEAD = 2.6, AIR = { T: 0, S: 0, o: 1, V: 1e9, out: true };
-const UNIT = 25 * F, NAMES = ['stair', 'store', 'corridor', 'N0', 'N1', 'N2', 'N3', 'S0', 'S1', 'S2', 'S3'], EDGE = [-8, -3, 2, 7, 12];
+const UNIT = 25 * F, EDGE = [-8, -3, 2, 7, 12];
+// Every storey is laid out differently. hall is where the corridor ends; rooms are [kind, flat, x0, x1, z0, z1];
+// ways are [x, z, kind, width] on the wall between two rooms: d a front door off the corridor, i a door inside a flat, a an open archway.
+const N = -6.5, S = 6.5, PLANS = [
+  { hall: 12, rooms: [['lobby', 0, -3, 2, 1.5, S], ['living', 1, -8, -3, 1.5, S], ['living', 2, 2, 7, 1.5, S], ['bed', 2, 7, 12, 1.5, 4.5], ['bath', 2, 7, 12, 4.5, S], ['laundry', 0, -8, -3, N, -1.5], ['living', 3, -3, 3, N, -1.5], ['bed', 3, 3, 7, N, -1.5], ['living', 4, 7, 12, N, -1.5]],
+    ways: [[-.5, 1.5, 'a', 3.4], [-5.5, 1.5, 'd'], [4.5, 1.5, 'd'], [7, 3, 'i'], [7, 5.5, 'i'], [-5.5, -1.5, 'd'], [0, -1.5, 'd'], [3, -4, 'i'], [9.5, -1.5, 'd']] },
+  { hall: 12, rooms: [['kitchen', 1, -8, -5, N, -1.5], ['living', 1, -5, 1, N, -1.5], ['bed', 1, 1, 5, N, -3.5], ['bath', 1, 1, 5, -3.5, -1.5], ['living', 2, 5, 10, N, -1.5], ['bath', 2, 10, 12, N, -3.5], ['kitchen', 2, 10, 12, -3.5, -1.5], ['bed', 3, -8, -4, 1.5, S], ['entry', 3, -4, -1, 1.5, 4.5], ['bath', 3, -4, -1, 4.5, S], ['living', 3, -1, 6, 1.5, S], ['kitchen', 3, 6, 12, 1.5, S]],
+    ways: [[-2, -1.5, 'd'], [-5, -4, 'a', 2.6], [1, -5, 'i'], [1, -2.5, 'i'], [7.5, -1.5, 'd'], [10, -5, 'i'], [10, -2.5, 'a', 1.4], [-2.5, 1.5, 'd'], [-1, 3, 'a', 2], [-4, 3, 'i'], [-2.5, 4.5, 'i'], [6, 4, 'a', 3]] },
+  { hall: 6, rooms: [['bed', 1, -8, -4, N, -1.5], ['living', 1, -4, 2, N, -1.5], ['kitchen', 1, 2, 6, N, -3.5], ['bath', 1, 2, 6, -3.5, -1.5], ['kitchen', 2, 6, 12, N, -1.5], ['living', 2, 6, 12, -1.5, 3.5], ['bath', 2, 6, 8, 3.5, S], ['bed', 2, 8, 12, 3.5, S], ['dining', 3, -8, -4, 1.5, S], ['living', 3, -4, 2, 1.5, S], ['bed', 3, 2, 6, 1.5, 4.5], ['bath', 3, 2, 6, 4.5, S]],
+    ways: [[-1, -1.5, 'd'], [-4, -4, 'i'], [2, -5, 'a', 2.2], [2, -2.5, 'i'], [6, 0, 'd'], [9, -1.5, 'a', 3], [7, 3.5, 'i'], [10, 3.5, 'i'], [-1, 1.5, 'd'], [-4, 4, 'a', 3], [2, 3, 'i'], [2, 5.5, 'i']] },
+  { hall: 12, rooms: [['living', 1, -8, -3, N, -1.5], ['bed', 1, -3, 0, N, -3.5], ['bath', 1, -3, 0, -3.5, -1.5], ['kitchen', 2, 0, 3, N, -1.5], ['living', 2, 3, 8, N, -1.5], ['bed', 2, 8, 12, N, -1.5], ['bed', 3, -8, -4, 1.5, S], ['living', 3, -4, 2, 1.5, S], ['living', 4, 2, 7, 1.5, S], ['dining', 4, 7, 12, 1.5, S]],
+    ways: [[-5.5, -1.5, 'd'], [-3, -5, 'i'], [-3, -2.5, 'i'], [5.5, -1.5, 'd'], [3, -4, 'a', 2.6], [8, -4, 'i'], [-1, 1.5, 'd'], [-4, 4, 'i'], [4.5, 1.5, 'd'], [7, 4, 'a', 3]] },
+  { hall: 2, rooms: [['living', 1, -8, -2, N, -1.5], ['bed', 1, -2, 2, N, -3.5], ['bath', 1, -2, 2, -3.5, -1.5], ['kitchen', 2, -8, -4, 1.5, S], ['living', 2, -4, 2, 1.5, S], ['kitchen', 3, 2, 7, N, -1.5], ['dining', 3, 7, 12, N, -1.5], ['living', 3, 2, 12, -1.5, 3.5], ['bed', 3, 2, 7, 3.5, S], ['bath', 3, 7, 9, 3.5, S], ['bed', 3, 9, 12, 3.5, S]],
+    ways: [[-5, -1.5, 'd'], [-2, -5, 'i'], [-2, -2.5, 'i'], [-1, 1.5, 'd'], [-4, 4, 'a', 3], [2, 0, 'd'], [4.5, -1.5, 'a', 3], [9.5, -1.5, 'a', 3], [7, -4, 'a', 2.4], [4.5, 3.5, 'i'], [8, 3.5, 'i'], [10.5, 3.5, 'i']] }
+];
+// What stands in the rooms: how hard it burns, whether fire only blackens it (hard), and whether it is small enough to be thrown about (light)
+const FURN = { bed: { fuel: 1.7 }, sofa: { fuel: 1.7 }, armchair: { fuel: 1.6 }, wardrobe: { fuel: 1.5 }, shelf: { fuel: 1.6 }, table: { fuel: 1.2 }, desk: { fuel: 1.3 }, cabinet: { fuel: 1.4 }, tv: { fuel: 1.2 }, counter: { fuel: 1.2 },
+  chair: { fuel: 1.1, light: 1 }, stand: { fuel: 1.2, light: 1 }, lamp: { fuel: .9, light: 1 }, plant: { fuel: 1, light: 1 }, fridge: { fuel: .7, hard: 1 }, tub: { fuel: .5, hard: 1 }, toilet: { fuel: .5, hard: 1 }, basin: { fuel: .6, hard: 1 }, washer: { fuel: .7, hard: 1 } };
+const FLOORING = { bath: .3, kitchen: .6, lobby: .35, laundry: .5 }, DIR = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 const box = (x0, x1, y0, y1, z0, z1, o) => ({ x0, x1, y0, y1, z0, z1, ...o });
 const FLIGHT = { z0: -1.5, z1: -5, rise: F / 2 }; // each storey is two flights with a landing between them
 
@@ -20,11 +38,13 @@ class Tower {
     this.level = level; this.rnd = rnd; this.pace = level.pace; this.t = 0; this.events = [];
     // what walking and collisions expect of anything you can stand on
     Object.assign(this, { pos: V(), q: Q(), qi: Q(), sp: V(), sq: Q(), sqi: Q(), n: V(0, 1, 0), v: V(), w: V(), half: 90, tilt: 0, quake: 0, k: 0, still: true });
-    this.zones = []; for (let k = 0; k < FLOORS; k++) for (let n = 0; n < ZN; n++) { const r = n === 0 ? [-12, -8, -6.5, 1.5] : n === 1 ? [-12, -8, 1.5, 6.5] : n === 2 ? [-8, 12, -1.5, 1.5] : n < 7 ? [EDGE[n - 3], EDGE[n - 2], -6.5, -1.5] : [EDGE[n - 7], EDGE[n - 6], 1.5, 6.5]; this.zones.push({ id: k * ZN + n, k, n, name: NAMES[n], x0: r[0], x1: r[1], z0: r[2], z1: r[3], x: (r[0] + r[1]) / 2, z: (r[2] + r[3]) / 2, V: (r[1] - r[0]) * (r[3] - r[2]) * F, T: 0, S: 0, o: 1, U: 0, burning: 0, ports: [], crack: 0, flash: 0, room: n === 1 || n > 2 && !(k === 0 && n === 8) }); }
+    this.zones = []; this.cores = []; this.halls = []; for (let k = 0; k < FLOORS; k++) { let n = 0; const add = (kind, unit, x0, x1, z0, z1) => { const z = { id: this.zones.length, k, n, kind, name: kind, unit: unit ? k * 10 + unit : 0, x0, x1, z0, z1, x: (x0 + x1) / 2, z: (z0 + z1) / 2, V: (x1 - x0) * (z1 - z0) * F, T: 0, S: 0, o: 1, U: 0, burning: 0, ports: [], crack: 0, flash: 0, room: n === 1 || n > 2 && kind !== 'lobby' }; n++; this.zones.push(z); return z; };
+      this.cores[k] = add('stair', 0, -12, -8, -6.5, 1.5); add('store', 0, -12, -8, 1.5, 6.5); this.halls[k] = add('hall', 0, -8, PLANS[k].hall, -1.5, 1.5); for (const q of PLANS[k].rooms) add(...q); }
     const N = PER * FLOORS; this.b = new Float32Array(N); this.f = new Float32Array(N); this.h = new Float32Array(N); this.wet = new Float32Array(N); this.f0 = new Float32Array(N); this.zi = new Int16Array(N); this.acc = 0;
-    for (let c = 0; c < N; c++) { const [x, , z, k] = this.centre(c), n = this.zoneAt(x, k * F + 1, z); this.zi[c] = n.id; this.f[c] = n.n === 0 ? 0 : n.n === 2 ? .35 : .75 + rnd() * .25; }
+    this.zi.fill(-1); for (const z of this.zones) for (let j = Math.round(z.z0 - Z0); j < Math.round(z.z1 - Z0); j++) for (let i = z.x0 - X0; i < z.x1 - X0; i++) this.zi[z.k * PER + j * NX + i] = z.id;
+    for (let c = 0; c < N; c++) { const n = this.zones[this.zi[c]]; this.f[c] = n.n === 0 ? 0 : n.n === 2 ? .35 : (FLOORING[n.kind] || .75) + rnd() * .25; }
     this.f0.set(this.f); this.ports = []; this.walls = []; this.solid = []; this.items = []; this.build(); this.furnish(); this.remap(); this.char = new Float32Array(N); // how badly each patch is burnt: it only ever grows
-    this.load = new Float32Array(N); for (let c = 0; c < N; c++) { const [x, y, z] = this.centre(c), it = this.items.find(b => b.zone.id === this.zi[c] && x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35); this.load[c] = it ? it.kind === 'table' ? 1.2 : 1.6 : this.zones[this.zi[c]].n === 2 ? .9 : .78; } this.brace(); // beds, sofas and shelves burn far harder than bare boards
+    this.load = new Float32Array(N); for (let c = 0; c < N; c++) { const [x, y, z] = this.centre(c), it = this.items.find(b => b.zone.id === this.zi[c] && b.y0 === y && x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35); this.load[c] = it ? it.fuel : this.zones[this.zi[c]].n === 2 ? .9 : .78; } this.brace(); // beds, sofas and shelves burn far harder than bare boards
   }
   // ---------- Coming apart ----------
   // Strength of the floor under each cell, 1 down to 0. The ground stays put; the stairs are concrete and take far longer.
@@ -59,27 +79,78 @@ class Tower {
   centre(c) { const k = c / PER | 0, r = c % PER; return [X0 + r % NX + .5, k * F, Z0 + (r / NX | 0) + .5, k]; }
   inside(x, y, z) { return x > X0 && x < X1 && z > Z0 && z < Z1 && y > -1 && y < TOP; }
   storey(y) { return clamp(Math.floor((y + .3) / F), 0, FLOORS - 1); }
-  zoneAt(x, y, z) { if (!this.inside(x, y, z)) return null; const k = this.storey(y); let n; if (x < -8) n = z < 1.5 ? 0 : 1; else if (Math.abs(z) < 1.5) n = 2; else { const c = clamp(Math.floor((x + 8) / 5), 0, 3); n = (z < 0 ? 3 : 7) + c; } return this.zones[k * ZN + n]; }
+  zoneAt(x, y, z) { if (!this.inside(x, y, z)) return null; return this.zones[this.zi[this.storey(y) * PER + clamp(Math.floor(z - Z0), 0, NZ - 1) * NX + clamp(Math.floor(x - X0), 0, NX - 1)]]; }
   build() {
-    const wall = (k, along, at, a0, a1, o = {}) => { const w = { k, along, at, a0, a1, ports: [], ...o }; this.walls.push(w); return w; };
+    const wall = (k, along, at, a0, a1, o = {}) => { const w = { k, along, at, a0, a1, ports: [], ...o }; this.walls.push(w); return w; }, r = this.rnd;
     const port = (w, kind, c, width, y0, y1, o = {}) => { const m = w.along === 'x' ? [[c, w.at - .5], [c, w.at + .5]] : [[w.at - .5, c], [w.at + .5, c]], y = w.k * F + 1, p = { kind, wall: w, k: w.k, c, w: width, y0, y1, open: 0, hp: 1, locked: false, burnt: false, id: this.ports.length, za: this.zoneAt(m[0][0], y, m[0][1]), zb: this.zoneAt(m[1][0], y, m[1][1]), x: w.along === 'x' ? c : w.at, z: w.along === 'x' ? w.at : c, ajar: 0, ...o }; w.ports.push(p); this.ports.push(p); for (const n of [p.za, p.zb]) n?.ports.push(p); return p; }; this.port = port;
     for (let k = 0; k < FLOORS; k++) {
-      const win = (w, c) => port(w, 'window', c, 1.6, SILL, HEAD), door = (w, c, o) => port(w, 'door', c, 1.5, 0, DOOR, o), r = this.rnd;
-      const south = wall(k, 'x', Z1, X0, X1, { ext: 1 }), north = wall(k, 'x', Z0, X0, X1, { ext: 1 }), east = wall(k, 'z', X1, Z0, Z1, { ext: 1 }); wall(k, 'z', X0, Z0, Z1, { ext: 1 }); win(east, 0);
-      win(south, -10); for (let i = 0; i < 4; i++) { const c = EDGE[i] + 2.5; win(north, c); if (k || i !== 1) win(south, c); } if (!k) port(south, 'door', -.5, 2.6, 0, 2.8, { front: 1, open: 1 });
-      const cn = wall(k, 'x', -1.5, -8, X1, { soft: 1 }), cs = wall(k, 'x', 1.5, -8, X1, { soft: 1 }), sh = wall(k, 'x', 1.5, X0, -8); door(sh, -10.5);
-      for (let i = 0; i < 4; i++) { const c = EDGE[i] + 2.5, o = () => ({ locked: r() < .22, open: r() < .28 ? 1 : 0 }); door(cn, c, o()); if (k || i !== 1) door(cs, c, o()); else port(cs, 'arch', c, 3.4, 0, 3, { open: 1 }); }
-      const core = wall(k, 'z', -8, Z0, 1.5); port(core, 'door', 0, 1.8, 0, DOOR, { stair: 1, s: -1 }); wall(k, 'z', -8, 1.5, Z1, { soft: 1 }); for (const x of [-3, 2, 7]) { wall(k, 'z', x, Z0, -1.5, { soft: 1 }); wall(k, 'z', x, 1.5, Z1, { soft: 1 }); }
+      const Z = this.zones.filter(z => z.k === k), win = (w, c) => port(w, 'window', c, 1.6, SILL, HEAD), span = (w, a0, a1) => { const L = a1 - a0; if (L >= 6) { win(w, a0 + L * .27); win(w, a0 + L * .73); } else if (L >= 2) win(w, (a0 + a1) / 2); };
+      const south = wall(k, 'x', Z1, X0, X1, { ext: 1 }), north = wall(k, 'x', Z0, X0, X1, { ext: 1 }), east = wall(k, 'z', X1, Z0, Z1, { ext: 1 }); wall(k, 'z', X0, Z0, Z1, { ext: 1 });
+      for (const z of Z) { if (!z.n || z.kind === 'lobby') continue; if (z.z0 === Z0) span(north, z.x0, z.x1); if (z.z1 === Z1) span(south, z.x0, z.x1); if (z.x1 === X1) span(east, z.z0, z.z1); } if (!k) port(south, 'door', -.5, 2.6, 0, 2.8, { front: 1, open: 1 });
+      // a wall wherever two rooms meet: brick round the stairs, lath and plaster everywhere else
+      for (let i = 0; i < Z.length; i++) for (let j = i + 1; j < Z.length; j++) { const a = Z[i], b = Z[j], o = !a.n || !b.n ? {} : { soft: 1 };
+        if (a.x1 === b.x0 || b.x1 === a.x0) { const lo = Math.max(a.z0, b.z0), hi = Math.min(a.z1, b.z1); if (hi - lo > .01) wall(k, 'z', a.x1 === b.x0 ? a.x1 : a.x0, lo, hi, o); }
+        if (a.z1 === b.z0 || b.z1 === a.z0) { const lo = Math.max(a.x0, b.x0), hi = Math.min(a.x1, b.x1); if (hi - lo > .01) wall(k, 'x', a.z1 === b.z0 ? a.z1 : a.z0, lo, hi, o); } }
+      const find = (x, z) => this.walls.find(w => w.k === k && !w.ext && (w.along === 'x' ? Math.abs(w.at - z) < .01 && x > w.a0 && x < w.a1 : Math.abs(w.at - x) < .01 && z > w.a0 && z < w.a1));
+      port(find(-8, 0), 'door', 0, 1.8, 0, DOOR, { stair: 1, s: -1 }); port(find(-10.5, 1.5), 'door', -10.5, 1.5, 0, DOOR, { s: 1 });
+      for (const [x, z, t, wd] of PLANS[k].ways) { const w = find(x, z), X = w.along === 'x', c = X ? x : z; if (t === 'a') { port(w, 'arch', c, wd, 0, 3, { open: 1 }); continue; }
+        const locked = r() < (t === 'd' ? .22 : .1), open = r() < (t === 'd' ? .28 : .5) ? 1 : 0; port(w, 'door', c, t === 'd' ? 1.5 : 1.3, 0, DOOR, { s: X ? (z < 0 ? 1 : -1) : 1, locked, open, inner: t === 'i' ? 1 : 0 }); }
+      for (const z of Z) z.front = z.n > 0 && z.kind !== 'lobby' && z.ports.some(p => p.kind === 'window' && p.wall === south);
     }
     for (const p of this.ports) if (p.locked) p.open = 0;
-    for (let k = 0; k < FLOORS - 1; k++) { const a = this.zones[k * ZN], b = this.zones[(k + 1) * ZN], p = { kind: 'shaft', za: a, zb: b, open: 1, area: 5, up: true, id: this.ports.length, k }; this.ports.push(p); a.ports.push(p); b.ports.push(p); }
+    for (let k = 0; k < FLOORS - 1; k++) { const a = this.cores[k], b = this.cores[k + 1], p = { kind: 'shaft', za: a, zb: b, open: 1, area: 5, up: true, id: this.ports.length, k }; this.ports.push(p); a.ports.push(p); b.ports.push(p); }
     this.fixed = [box(-10.08, -9.92, 0, 4 * F + 1.1, -5, -1.5, { core: 1 }), box(X0, -10, 4 * F, 4 * F + 1.1, -1.6, -1.45, { rail: 1 }), box(-10, -8, 0, 1.1, -1.62, -1.5, { rail: 1 })]; // the wall between the flights, and rails where there is no way on
   }
+  // The doors and arches between a room and the corridor, nearest the room first
+  wayOut(z) { const seen = new Map([[z, []]]), q = [z]; while (q.length) { const a = q.shift(); if (a.n === 2) return seen.get(a); for (const p of a.ports) { if (p.kind !== 'door' && p.kind !== 'arch') continue; const b = p.za === a ? p.zb : p.za; if (b && b.k === z.k && !seen.has(b) && b.n) { seen.set(b, [...seen.get(a), p]); q.push(b); } } } return []; }
+  mix(l) { for (let i = l.length - 1; i > 0; i--) { const j = this.rnd() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; } // the same shuffle on every machine
+  // Each room gets what you would expect to find there, against the walls, clear of every door, archway and window
   furnish() {
-    const r = this.rnd, put = (z, x0, x1, z0, z1, h, kind, c) => this.items.push(box(x0, x1, z.k * F, z.k * F + h, z0, z1, { kind, zone: z, hue: c, furn: 1 }));
-    for (const z of this.zones) { if (!z.room) continue; const s = z.z < 0 ? -1 : 1, far = (a, b) => s > 0 ? [z.z1 - b, z.z1 - a] : [z.z0 + a, z.z0 + b], hue = r() * 4 | 0; if (z.n === 1) { put(z, z.x0 + .15, z.x0 + .7, ...far(.3, 3), 1.9, 'shelf', hue); continue; }
-      const bed = r() < .55, flip = r() < .5, L = z.x0 + .15, R = z.x1 - .15; if (bed) put(z, ...(flip ? [L, L + 1.35] : [R - 1.35, R]), ...far(.2, 2.3), .62, 'bed', hue); else put(z, ...(flip ? [L, L + .95] : [R - .95, R]), ...far(.3, 2.4), .72, 'sofa', hue);
-      put(z, ...(flip ? [R - .6, R] : [L, L + .6]), ...far(.25, 1.6), 1.9, bed ? 'wardrobe' : 'shelf', hue); if (r() < .6) put(z, ...(flip ? [R - .85, R] : [L, L + .85]), ...far(2.2, 3.2), .72, 'table', hue); }
+    const r = this.rnd, hit = (a, b, g = 0) => a.x0 < b.x1 + g && a.x1 > b.x0 - g && a.z0 < b.z1 + g && a.z1 > b.z0 - g; this.decor = [];
+    for (const z of this.zones) {
+      if (!z.n) continue; const y = z.k * F, mine = [], keep = [], hue = z.hue = r() * 4 | 0, A = (z.x1 - z.x0) * (z.z1 - z.z0), flat = this.zones.filter(q => q.unit && q.unit === z.unit), has = k => flat.some(q => q.kind === k), wide = z.x1 - z.x0 >= z.z1 - z.z0;
+      for (const p of z.ports) { if (!p.wall) continue; const X = p.wall.along === 'x', at = p.wall.at, into = (X ? at < z.z : at < z.x) ? 1 : -1, d = p.kind === 'window' ? .75 : p.kind === 'door' ? 1.75 : 1, a0 = p.c - p.w / 2 - .2, a1 = p.c + p.w / 2 + .2, b0 = Math.min(at, at + into * d), b1 = Math.max(at, at + into * d); keep.push(X ? { x0: a0, x1: a1, z0: b0, z1: b1, low: p.kind === 'window' } : { x0: b0, x1: b1, z0: a0, z1: a1, low: p.kind === 'window' }); }
+      const fits = (b, h, g, skip) => b.x0 > z.x0 + .13 && b.x1 < z.x1 - .13 && b.z0 > z.z0 + .13 && b.z1 < z.z1 - .13 && !keep.some(q => hit(b, q) && !(q.low && h < SILL + .05)) && !mine.some(q => q !== skip && hit(b, q, g));
+      const add = (b, kind, h, o) => { const it = box(b.x0, b.x1, y, y + h, b.z0, b.z1, { kind, zone: z, hue, furn: 1, hp: 1, face: b.face, ...FURN[kind], ...o }); this.items.push(it); mine.push(it); return it; };
+      // side 0 is the wall at z0, 1 the wall at x1, 2 the wall at z1, 3 the wall at x0: w runs along it and d comes out into the room
+      const rect = (side, a, w, d) => side === 0 ? { x0: a - w / 2, x1: a + w / 2, z0: z.z0 + .14, z1: z.z0 + .14 + d, face: 0 } : side === 2 ? { x0: a - w / 2, x1: a + w / 2, z0: z.z1 - .14 - d, z1: z.z1 - .14, face: 2 } : side === 3 ? { x0: z.x0 + .14, x1: z.x0 + .14 + d, z0: a - w / 2, z1: a + w / 2, face: 3 } : { x0: z.x1 - .14 - d, x1: z.x1 - .14, z0: a - w / 2, z1: a + w / 2, face: 1 };
+      const by = (kind, w, d, h, o = {}) => { for (const side of this.mix((o.sides || [0, 1, 2, 3]).slice())) { const X = side % 2 === 0, lo = (X ? z.x0 : z.z0) + .14 + w / 2, hi = (X ? z.x1 : z.z1) - .14 - w / 2; if (hi < lo) continue; const n = Math.max(1, Math.round((hi - lo) / .25)), l = []; for (let i = 0; i <= n; i++) l.push(i);
+          if (o.corner) l.sort((a, b) => Math.min(a, n - a) - Math.min(b, n - b) || a - b); else { const s0 = r() * (n + 1) | 0; for (let i = 0; i <= n; i++) l[i] = (i + s0) % (n + 1); }
+          for (const i of l) { const b = rect(side, lo + (hi - lo) * i / n, w, d); if (fits(b, h, o.gap === undefined ? .08 : o.gap)) return add(b, kind, h, o.o); } } return null; };
+      const mid = (kind, wx, wz, h, cx, cz, o = {}) => { const b = { x0: cx - wx / 2, x1: cx + wx / 2, z0: cz - wz / 2, z1: cz + wz / 2, face: wx >= wz ? 0 : 3 }; return fits(b, h, o.gap === undefined ? .5 : o.gap) ? add(b, kind, h, o.o) : null; };
+      const beside = (it, kind, w, d, h, o) => { const X = it.face % 2 === 0, c = X ? (it.x0 + it.x1) / 2 : (it.z0 + it.z1) / 2, half = (X ? it.x1 - it.x0 : it.z1 - it.z0) / 2; for (const s of this.mix([-1, 1])) { const b = rect(it.face, c + s * (half + w / 2 + .06), w, d); if (fits(b, h, .03)) return add(b, kind, h, o); } return null; };
+      const lit = (it, kind) => this.decor.push({ kind, zone: z, x: (it.x0 + it.x1) / 2, y: it.y1, z: (it.z0 + it.z1) / 2, on: 1, light: 1, id: this.decor.length, by: it });
+      // a table with chairs pushed in round it
+      const dine = (cx, cz, n) => { const t = mid('table', wide ? 1.7 : .95, wide ? .95 : 1.7, .76, cx, cz, { gap: .6 }); if (!t) return null; const L = wide ? [t.x0, t.x1] : [t.z0, t.z1], m = n / 2; for (let i = 0; i < n; i++) { const a = L[0] + (L[1] - L[0]) * ((i % m) + .5) / m, sd = i < m ? -1 : 1, e = sd < 0 ? (wide ? t.z0 : t.x0) - .2 : (wide ? t.z1 : t.x1) + .2, b = wide ? { x0: a - .22, x1: a + .22, z0: e - .22, z1: e + .22, face: sd < 0 ? 0 : 2 } : { x0: e - .22, x1: e + .22, z0: a - .22, z1: a + .22, face: sd < 0 ? 3 : 1 }; if (fits(b, .9, .02, t)) add(b, 'chair', .9); } return t; };
+      const bedroom = () => { const bed = by('bed', A >= 14 ? 1.6 : 1, 2.05, .62, { corner: A < 14 }); if (bed) { const n = beside(bed, 'stand', .45, .42, .52); if (n) lit(n, 'tablelamp'); if (A >= 14) { const m = beside(bed, 'stand', .45, .42, .52); if (m && r() < .5) lit(m, 'tablelamp'); } this.decor.push({ kind: 'rug', zone: z, x0: bed.x0 - .5, x1: bed.x1 + .5, z0: bed.z0 - .4, z1: bed.z1 + .4, y, hue, id: this.decor.length }); } by('wardrobe', 1.2, .6, 1.95); return bed; };
+      const cook = L => { const c = by('counter', L, .62, .92, { corner: 1 }); if (c) this.decor.push({ kind: 'cupboard', zone: z, x0: c.x0, x1: c.x1, z0: c.z0, z1: c.z1, y: y + 1.5, face: c.face, id: this.decor.length }); by('fridge', .72, .68, 1.85, { corner: 1 }); return c; };
+      if (z.n === 1) { by('shelf', 2.4, .5, 1.9, { sides: [3] }); by('shelf', 1.6, .5, 1.9, { sides: [2, 3] }); by('cabinet', 1, .5, .9); }
+      else if (z.kind === 'living') {
+        const sofa = by('sofa', 2.1, .95, .82); if (sofa) { const [dx, dz] = DIR[sofa.face], X = sofa.face % 2 === 0, cx = (sofa.x0 + sofa.x1) / 2 + dx * 1.4, cz = (sofa.z0 + sofa.z1) / 2 + dz * 1.4, t = mid('table', X ? 1.1 : .6, X ? .6 : 1.1, .42, cx, cz, { gap: .3, o: { low: 1 } }); if (t) this.decor.push({ kind: 'rug', zone: z, x0: t.x0 - .7, x1: t.x1 + .7, z0: t.z0 - .7, z1: t.z1 + .7, y, hue, id: this.decor.length }); by('tv', 1.5, .42, 1.25, { sides: [(sofa.face + 2) % 4] }) || by('tv', 1.5, .42, 1.25); }
+        if (!has('bed')) bedroom(); if (!has('kitchen')) cook(1.8); by('shelf', 1.2, .36, 1.9); by('armchair', .9, .9, .82, { corner: 1 }); const lamp = by('lamp', .34, .34, 1.62, { corner: 1 }); if (lamp) lit(lamp, 'floorlamp'); by('plant', .44, .44, 1.15, { corner: 1 });
+        if (!has('dining') && !has('kitchen') && A >= 30) dine(z.x + (wide ? 1.2 : 0), z.z + (wide ? 0 : 1.2), 4);
+      } else if (z.kind === 'kitchen') { cook(A >= 18 ? 2.6 : A >= 8 ? 2.2 : 1.3); if (A >= 18) dine(z.x, z.z, 4); else if (A >= 12) by('table', 1.1, .7, .76); if (A >= 12) by('cabinet', 1.2, .45, .9); }
+      else if (z.kind === 'dining') { dine(z.x, z.z, 6); by('cabinet', 1.5, .45, .9); by('shelf', 1.1, .36, 1.9); by('plant', .44, .44, 1.15, { corner: 1 }); }
+      else if (z.kind === 'bed') { bedroom(); if (A >= 12) { const d = by('desk', 1.2, .6, .76); if (d) { const [dx, dz] = DIR[d.face], b = { x0: (d.x0 + d.x1) / 2 + dx * .5 - .22, x1: (d.x0 + d.x1) / 2 + dx * .5 + .22, z0: (d.z0 + d.z1) / 2 + dz * .5 - .22, z1: (d.z0 + d.z1) / 2 + dz * .5 + .22, face: (d.face + 2) % 4 }; if (fits(b, .9, .02, d)) add(b, 'chair', .9); lit(d, 'tablelamp'); } } by('cabinet', 1, .45, .9); if (A >= 16) by('armchair', .85, .85, .82, { corner: 1 }); }
+      else if (z.kind === 'bath') { by('tub', 1.7, .75, .58, { corner: 1 }) || by('tub', .9, .9, .58, { corner: 1 }); by('toilet', .45, .68, .8); const b = by('basin', .6, .45, .88); if (b) this.decor.push({ kind: 'mirror', zone: z, x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2, y: y + 1.55, face: b.face, id: this.decor.length }); }
+      else if (z.kind === 'entry') { by('cabinet', .9, .34, .85); }
+      else if (z.kind === 'laundry') { for (let i = 0; i < 3; i++) by('washer', .62, .62, .88, { gap: .02 }); by('table', 1.4, .7, .76); by('shelf', 1.2, .4, 1.9); }
+      else if (z.kind === 'lobby') { by('plant', .5, .5, 1.3, { corner: 1 }); by('plant', .5, .5, 1.3, { corner: 1 }); by('cabinet', 1.3, .36, .9, { sides: [1, 3] }); }
+      // ceiling lights in the rooms, wall lights along the corridor, pictures, and curtains at the windows
+      if (z.n === 2) { for (const s of [-1, 1]) for (let x = z.x0 + 1.6; x < z.x1 - .5; x += 3.6) { const w = z.ports.some(p => p.wall && p.wall.along === 'x' && Math.sign(p.wall.at) === s && Math.abs(p.c - x) < p.w / 2 + .5); if (!w) this.decor.push({ kind: 'sconce', zone: z, x, y: y + 2.1, z: s * 1.38, face: s < 0 ? 0 : 2, on: 1, light: 1, id: this.decor.length }); else if (!z.ports.some(p => p.wall && p.wall.along === 'x' && Math.sign(p.wall.at) === s && Math.abs(p.c - x - 1.8) < p.w / 2 + .8) && x + 1.8 < z.x1 - .6) this.decor.push({ kind: 'art', zone: z, x: x + 1.8, y: y + 1.6, z: s * 1.38, face: s < 0 ? 0 : 2, w: .7, h: .5, hue: r() * 6 | 0, id: this.decor.length }); } }
+      else { const n = A >= 28 ? 2 : 1; for (let i = 0; i < n; i++) this.decor.push({ kind: 'ceil', zone: z, x: wide ? z.x0 + (z.x1 - z.x0) * (i + .5) / n : z.x, y: y + F - .2, z: wide ? z.z : z.z0 + (z.z1 - z.z0) * (i + .5) / n, on: 1, light: 1, id: this.decor.length }); }
+      if (z.n > 2 && z.kind !== 'bath' && z.kind !== 'laundry') for (const side of this.mix([0, 1, 2, 3]).slice(0, A >= 20 ? 2 : 1)) { const X = side % 2 === 0, at = side === 0 ? z.z0 : side === 2 ? z.z1 : side === 3 ? z.x0 : z.x1, lo = (X ? z.x0 : z.z0) + .9, hi = (X ? z.x1 : z.z1) - .9; if (hi <= lo) continue; const a = lo + r() * (hi - lo), w = .6 + r() * .5, q = rect(side, a, w + .3, .5);
+        if (z.ports.some(p => p.wall && Math.abs(p.wall.at - at) < .01 && (p.wall.along === 'x') === X && Math.abs(p.c - a) < p.w / 2 + w / 2 + .25) || mine.some(m => m.y1 - y > 1.15 && hit(q, m))) continue; this.decor.push({ kind: 'art', zone: z, x: X ? a : at + (side === 3 ? .12 : -.12), y: y + 1.62, z: X ? at + (side === 0 ? .12 : -.12) : a, face: side, w, h: .45 + r() * .3, hue: r() * 6 | 0, id: this.decor.length }); }
+      if (z.kind === 'living' || z.kind === 'bed' || z.kind === 'dining') for (const p of z.ports) if (p.kind === 'window') this.decor.push({ kind: 'curtain', zone: z, port: p, hue, id: this.decor.length });
+      this.clearWay(z, mine);
+    }
+  }
+  // Nothing may stand between one way into a room and another: take things out until you can walk it
+  clearWay(z, mine) {
+    const y = z.k * F + .3, ins = z.ports.filter(p => p.wall && (p.kind === 'door' || p.kind === 'arch')).map(p => { const X = p.wall.along === 'x', at = p.wall.at, s = (X ? at < z.z : at < z.x) ? .5 : -.5; return this.cell(X ? p.c : at + s, y, X ? at + s : p.c); });
+    for (let pass = 0; pass < 12; pass++) { const l = this.cellsOf(z), free = new Set(l.filter(c => { const [x, , q] = this.centre(c); return !mine.some(b => x > b.x0 - .32 && x < b.x1 + .32 && q > b.z0 - .32 && q < b.z1 + .32); })), seen = new Set(), go = [ins.find(c => free.has(c))]; if (go[0] === undefined) go.length = 0; else seen.add(go[0]);
+      while (go.length) { const c = go.pop(); for (const d of [-1, 1, -NX, NX]) { const n = c + d; if (free.has(n) && !seen.has(n) && (Math.abs(d) > 1 || (c % NX) + d >= 0 && (c % NX) + d < NX)) { seen.add(n); go.push(n); } } }
+      z.open = seen; if (ins.every(c => seen.has(c)) && seen.size >= l.length * .3 || !mine.length) return; const worst = mine.reduce((a, b) => (b.x1 - b.x0) * (b.z1 - b.z0) > (a.x1 - a.x0) * (a.z1 - a.z0) ? b : a); mine.splice(mine.indexOf(worst), 1); this.items.splice(this.items.indexOf(worst), 1); this.decor = this.decor.filter(d => d.by !== worst); }
   }
   // Solid pieces of one wall: whatever is left around its openings
   pieces(w) {
@@ -138,7 +209,7 @@ class Tower {
   cellsOf(z) { if (z.cells) return z.cells; z.cells = []; for (let c = z.k * PER; c < (z.k + 1) * PER; c++) if (this.zi[c] === z.id) z.cells.push(c); return z.cells; }
   // Cells that face each other through each opening
   links() { if (this.pairs) return this.pairs; const l = this.pairs = []; for (const p of this.ports) { if (p.kind === 'shaft' || p.kind === 'window') continue; for (let a = Math.floor(p.c - p.w / 2 + .3); a <= p.c + p.w / 2 - .3; a++) { const x = p.wall.along === 'x', y = p.k * F + .5, c = clamp(a + .5, p.c - p.w / 2 + .1, p.c + p.w / 2 - .1), i = this.cell(x ? c : p.wall.at - .5, y, x ? p.wall.at - .5 : c), j = this.cell(x ? c : p.wall.at + .5, y, x ? p.wall.at + .5 : c); if (i >= 0 && j >= 0) l.push([i, j, p]); } } return l; }
-  step(dt) { this.t += dt; this.acc += dt; while (this.acc >= .1) { this.acc -= .1; this.burn(.1); this.weaken(.1); } for (const p of this.ports) if (p.kind === 'door') { const to = p.closing ? 0 : this.shut(p) ? p.open > 0 ? .13 : p.chock ? .07 : 0 : 1, lim = p.stop ?? 1, v = (to - p.ajar) * Math.min(1, dt * 7); p.ajar = p.closing ? Math.max(p.ajar + v, p.hold || 0) : v > 0 ? Math.max(p.ajar, Math.min(p.ajar + v, lim)) : p.ajar + v; if (p.rattle) p.rattle = Math.max(0, p.rattle - dt); } }
+  step(dt) { this.t += dt; this.acc += dt; while (this.acc >= .1) { this.acc -= .1; this.burn(.1); this.weaken(.1); this.things(.1); } for (const p of this.ports) if (p.kind === 'door') { const to = p.closing ? 0 : this.shut(p) ? p.open > 0 ? .13 : p.chock ? .07 : 0 : 1, lim = p.stop ?? 1, v = (to - p.ajar) * Math.min(1, dt * 7); p.ajar = p.closing ? Math.max(p.ajar + v, p.hold || 0) : v > 0 ? Math.max(p.ajar, Math.min(p.ajar + v, lim)) : p.ajar + v; if (p.rattle) p.rattle = Math.max(0, p.rattle - dt); } }
   burn(dt) {
     const { b, f, h, wet, zi, zones: Z, pace } = this, N = b.length; for (const z of Z) { z.q = 0; z.burning = 0; }
     for (let c = 0; c < N; c++) { // the cells
@@ -154,7 +225,7 @@ class Tower {
     for (const z of Z) { // the gas in each room
       const u = UNIT / z.V, air = clamp((z.o - .22) / .3, 0, 1); z.T += dt * (z.q * 13 * u - z.T * .032 - Math.pow(z.T / 1000, 3) * 345); if (z.T > 1000) z.T = 1000; z.S = clamp(z.S + dt * (z.q * .0145 * u * (1.35 - air * .5) - z.S * .0025), 0, 1); z.o = clamp(z.o - dt * z.q * .0075 * u + dt * (1 - z.o) * (z.n === 2 || !z.n ? .02 : .005), .05, 1); z.U = clamp(z.U + dt * (z.burning && air < .3 && z.T > 160 ? .045 : -.03) - (z.U && z.ports.some(p => p.kind === 'window' && p.open) ? dt * .12 : 0), 0, 1); if (z.sealed) { if (z.ports.some(p => p.kind !== 'shaft' && !this.tight(p)) || z.T < 170) z.sealed = false; else { z.T = clamp(z.T, 250, 330); z.S = Math.max(z.S, .93); z.o = Math.min(z.o, .13); z.U = 1; } }
       z.flash = z.T > 510 && z.o > .4 ? z.flash + dt : Math.max(0, z.flash - dt); if (z.flash > 1.2 && !z.lit) { z.lit = true; let n = 0; for (const c of this.cellsOf(z)) if (f[c] > .1 && wet[c] < .35 && b[c] < .5) { b[c] = .55; n++; } if (n > 4) this.emit('flashover', z.x, z.k * F + 1.5, z.z, 1, { zone: z }); } else if (z.lit) { z.cold = z.T < 260 ? (z.cold || 0) + dt : 0; if (z.cold > 20) { z.lit = false; z.cold = 0; } } // everything in the room lights at once, and it has to cool right down before it can do so again
-      if (z.T > 640 && z.k < FLOORS - 1 && z.n) { const up = Z[z.id + ZN]; if (this.rnd() < dt * .5) { const l = this.cellsOf(up), c = l[this.rnd() * l.length | 0]; h[c] += .22 * pace; } } // through the ceiling, in time
+      if (z.T > 640 && z.k < FLOORS - 1 && z.n) { if (this.rnd() < dt * .5) { const l = this.cellsOf(z), c = l[this.rnd() * l.length | 0] + PER; h[c] += .22 * pace; } } // through the ceiling, in time
     }
     for (const p of this.ports) { // what flows between rooms, and to the street
       const A = this.area(p); if (!A) { if (p.kind === 'window') this.pane(p, dt); continue; } const a = p.za || AIR, c = p.zb || AIR; let q = A * (.12 + 1.15 * Math.sqrt(Math.abs(a.T - c.T) / 300)); if (p.up) q *= c.T > a.T + 5 || c.S > a.S + .05 ? .35 : 1.5;
@@ -169,10 +240,20 @@ class Tower {
   // What it does to the building: the door goes, windows and partitions blow out, floors above and below crack or drop, and doors nearby are thrown open
   blow(z, p) {
     const R = this.rnd, y = z.k * F; if (p.kind === 'door' && !p.burnt) { p.burnt = true; p.open = 1; p.locked = false; p.hp = 0; this.remap(p.k); this.emit('burst', p.x, y + 1, p.z, 1); }
-    const side = [...new Set(this.walls.filter(w => w.k === z.k && w.soft && (w.along === 'x' ? (Math.abs(w.at - z.z0) < .1 || Math.abs(w.at - z.z1) < .1) && w.a0 < z.x1 && w.a1 > z.x0 : (Math.abs(w.at - z.x0) < .1 || Math.abs(w.at - z.x1) < .1) && w.a0 < z.z1 && w.a1 > z.z0)))]; let n = 0; for (const w of side.sort(() => R() - .5)) { if (n > 1) break; const lo = w.along === 'x' ? z.x0 : z.z0, hi = w.along === 'x' ? z.x1 : z.z1; for (let i = 0; i < 6; i++) if (this.breach(w, clamp(lo + .9 + R() * (hi - lo - 1.8), w.a0 + .75, w.a1 - .75), .8)) { n++; break; } }
+    const side = [...new Set(this.walls.filter(w => w.k === z.k && w.soft && (w.along === 'x' ? (Math.abs(w.at - z.z0) < .1 || Math.abs(w.at - z.z1) < .1) && w.a0 < z.x1 && w.a1 > z.x0 : (Math.abs(w.at - z.x0) < .1 || Math.abs(w.at - z.x1) < .1) && w.a0 < z.z1 && w.a1 > z.z0)))]; let n = 0; for (const w of this.mix(side)) { if (n > 1) break; const lo = w.along === 'x' ? z.x0 : z.z0, hi = w.along === 'x' ? z.x1 : z.z1; for (let i = 0; i < 6; i++) if (this.breach(w, clamp(lo + .9 + R() * (hi - lo - 1.8), w.a0 + .75, w.a1 - .75), .8)) { n++; break; } }
     const hit = (c, k) => { const [x, , q] = this.centre(c), d = Math.hypot((x - z.x) / (z.x1 - z.x0), (q - z.z) / (z.z1 - z.z0)) * 2; if (this.timber(c)) { if (this.ledge[c]) this.slab[c] = Math.max(.15, this.slab[c] - k * .6); else this.wear(c, Math.max(0, k * (1.25 - d * .8) * (.55 + R() * .7))); } }; for (const c of this.cellsOf(z)) { if (z.k < FLOORS - 1) hit(c + PER, .85); if (z.k) hit(c, .5); this.char[c] = Math.max(this.char[c], .45 + R() * .4); }
-    for (const o of this.ports) if (o.kind === 'door' && o !== p && o.k === p.k && !o.burnt && Math.hypot(o.x - p.x, o.z - p.z) < 5.5) { o.hp -= .35; if (!o.locked) this.set(o, 1); } if (z.n < 7 && z.n > 1 && Math.hypot(p.x + 8, p.z) < 7) for (let c = Math.max(0, z.k - 1) * PER; c < Math.min(FLOORS - 1, z.k + 1) * PER; c++) if (this.flight(c)) this.crack(c, R() * .35); this.blown = (this.blown || 0) + 1;
+    for (const o of this.ports) if (o.kind === 'door' && o !== p && o.k === p.k && !o.burnt && Math.hypot(o.x - p.x, o.z - p.z) < 5.5) { o.hp -= .35; if (!o.locked) this.set(o, 1); } if (z.n > 1 && z.z < 1.5 && Math.hypot(p.x + 8, p.z) < 7) for (let c = Math.max(0, z.k - 1) * PER; c < Math.min(FLOORS - 1, z.k + 1) * PER; c++) if (this.flight(c)) this.crack(c, R() * .35); this.blown = (this.blown || 0) + 1; z.blown = 1; for (const it of this.items.filter(b => b.furn && b.zone === z)) { it.hp -= .3 + R() * .6; if (it.light || it.hp <= 0 && !it.hard) this.wreck(it, 3); }
   }
+  // What the fire does to the things in a room: they burn down to a heap, lights fail in the heat, and whatever hangs on a wall comes down
+  things(dt) {
+    let gone = null; for (const it of this.items) { if (!it.furn) continue; if (!it.cells) { it.cells = []; for (const c of this.cellsOf(it.zone)) { const [x, , z] = this.centre(c); if (x > it.x0 - .35 && x < it.x1 + .35 && z > it.z0 - .35 && z < it.z1 + .35) it.cells.push(c); } }
+      let v = 0; for (const c of it.cells) if (this.b[c] > v) v = this.b[c]; const T = it.zone.T; if (v < .12 && T < 420) continue; it.hp -= dt * (v * .026 + (T > 420 ? .005 : 0)) * (it.light ? 1.6 : 1); if (it.hard) it.hp = Math.max(it.hp, .3); else if (it.hp <= 0) (gone || (gone = [])).push(it); }
+    if (gone) for (const it of gone) this.wreck(it);
+    for (const d of this.decor) { if (d.gone) continue; const z = d.zone, T = z.T; if (d.by && !this.items.includes(d.by)) { d.gone = 1; d.on = 0; this.touch(z.k); continue; } if (d.light && d.on && (T > 190 || z.blown)) { d.on = 0; this.touch(z.k); this.emit('pop', d.x, d.y, d.z, .5); }
+      if ((d.kind === 'art' || d.kind === 'curtain' || d.kind === 'mirror') && (T > 250 + d.id % 9 * 14 || z.blown)) { d.gone = 1; this.touch(z.k); const p = d.port; this.emit('drop', p ? p.x : d.x, p ? z.k * F + 1.8 : d.y, p ? p.z : d.z, 1, { size: d.kind === 'curtain' ? [.9, .03, .5] : [d.w || .5, .04, d.h || .5], tint: d.kind === 'curtain' ? 0x2a2019 : 0x3a2a1c, hot: d.kind === 'curtain' ? .6 : .2 }); } }
+  }
+  touch(k) { this.byFloor[k] = this.byFloor[k].slice(); } // tell whoever draws the storey that it has changed
+  wreck(it, v = 1) { const i = this.items.indexOf(it); if (i < 0) return; this.items.splice(i, 1); this.remap(it.zone.k); this.emit('wreck', (it.x0 + it.x1) / 2, (it.y0 + it.y1) / 2, (it.z0 + it.z1) / 2, v, { item: it }); }
   // Water through the gap of a door held just open: it cools the room beyond without letting the air in
   seep(p, from, L, kind) { const z = p.za === from ? p.zb : p.za; if (!z) return; const u = UNIT / z.V; z.T = Math.max(0, z.T - L * (kind === 'fog' ? 34 : 14) * u * clamp(z.T / 300, .2, 1.4)); z.S = Math.max(0, z.S - L * .003 * u); z.U = Math.max(0, z.U - L * .035); z.was = z.U; z.dose = (z.dose || 0) + L * (kind === 'fog' ? 1 : .5); if (z.dose > 11) { z.sealed = false; z.T = Math.min(z.T, 165); z.U = Math.min(z.U, .3); z.was = z.U; } }
   // Litres of water landing on or near a point. High up it cools the hot gas, low down it puts the fire out and soaks the floor.
@@ -210,5 +291,5 @@ class Tower {
     for (let k = 0; k < FLOORS - 1; k++) { if (this.way(k, 0) === null || this.way(k, 1) === null) continue; const a = this.cell(-10.5, k * F + .3, -1), b = this.cell(-9.5, (k + 1) * F + .3, -1); W[a].push([b, 11]); W[b].push([a, 11]); } const d = this.cell(-.5, .3, 6); W[d].push([N, 1.5]); W[N].push([d, 1.5]); return W;
   }
 }
-globalThis.Fire = { Tower, F, FLOORS, X0, X1, Z0, Z1, NX, NZ, PER, TOP, SILL, HEAD, DOOR, EDGE, FLIGHT, WT };
+globalThis.Fire = { Tower, PLANS, FURN, DIR, F, FLOORS, X0, X1, Z0, Z1, NX, NZ, PER, TOP, SILL, HEAD, DOOR, EDGE, FLIGHT, WT };
 })();
