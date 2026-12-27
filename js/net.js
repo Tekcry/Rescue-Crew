@@ -43,7 +43,7 @@ const Net = globalThis.Net = {
   freeze(v) { if (this.host && this.busy) this.all({ t: 'p', v }); },
   // Lay the guests' controls over the host's own. Presses are kept until a step has used them.
   merge(i) {
-    for (const p of Object.values(this.parts)) { const n = p.now, h = p.hits; p.hits = {}; for (const k of ['pilot', 'winch', 'light', 'jet']) if (n[k] !== undefined && n[k] !== null && !(k === 'jet' && i.jet?.on && !n.jet.on)) i[k] = n[k]; for (const k of ['line', 'help', 'ring']) if (h.x?.[k]) i[k] = true; if (n.crew) for (const k in n.crew) i.crew[k] = { ...n.crew[k], ...h[k] }; } return plain(i);
+    for (const p of Object.values(this.parts)) { const n = p.now, h = p.hits; p.hits = {}; for (const k of ['pilot', 'winch', 'light', 'jet']) if (n[k] !== undefined && n[k] !== null && !(k === 'jet' && i.jet?.on && !n.jet.on)) i[k] = n[k]; for (const k of ['line', 'help', 'ring', 'raft']) if (h.x?.[k]) i[k] = true; if (n.crew) for (const k in n.crew) i.crew[k] = { ...n.crew[k], ...h[k] }; } return plain(i);
   },
   // ---- Guest ----
   order(to, o) { if (this.link && this.link.open) this.link.send({ t: 'order', to, o }); },

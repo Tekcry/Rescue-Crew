@@ -13,7 +13,7 @@ const roles = {
 const extra = (k, o) => ({ ...roles[k], help: Object.fromEntries(Object.entries(roles[k].help).map(([d, t]) => [d, t + (o[d] ? ' ' + o[d] : '')])) });
 // Over the sea the helicopter carries one life raft
 const sea = {
-  pilot: extra('pilot', { pad: 'A pushes the life raft out over open water. It holds six. You take on another at the landing pad.', keysL: 'Space pushes the life raft out over open water. It holds six.', keysR: 'L pushes the life raft out over open water. It holds six.', touch: 'Raft pushes the life raft out over open water.' }),
+  pilot: extra('pilot', { pad: 'B pushes the life raft out over open water. It holds six. You take on another at the landing pad.', keysL: 'Space pushes the life raft out over open water. It holds six.', keysR: 'L pushes the life raft out over open water. It holds six.', touch: 'Raft pushes the life raft out over open water.' }),
   swimmer: extra('swimmer', { pad: 'Sitting in the doorway, B pushes the life raft out. Let go of someone beside it and they climb in.', keysL: 'Sitting in the doorway, F pushes the life raft out. Let go of someone beside it and they climb in.', keysR: 'Sitting in the doorway, K pushes the life raft out. Let go of someone beside it and they climb in.', touch: 'Sitting in the doorway, Float pushes the life raft out. Let go of someone beside it and they climb in.' }),
   winch: roles.winch, lookout: roles.lookout
 };
