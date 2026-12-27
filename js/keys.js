@@ -105,7 +105,7 @@ const Keys = globalThis.Keys = {
   // Shoulder buttons turn the page, and the panel goes away with whatever it was opened from
   tick() { if (!this.open) return; if (this.alive && !this.alive()) return this.shut(); for (const p of Input.pads) { const w = this.was[p.id] || [true, true], now = [p.b(4) > .5, p.b(5) > .5]; if (now[0] && !w[0]) this.pick(this.tab - 1); if (now[1] && !w[1]) this.pick(this.tab + 1); this.was[p.id] = now; } },
   nav(k) { const box = $('ctl'), b = Menu.buttons(box), at = Menu.at(b); if (['up', 'down', 'left', 'right'].includes(k)) { if (at) { const to = Menu.next(at, b, k); if (to) Menu.focus(to); } else Menu.focus($('ctlBack')); } else if (k === 'act') (at || $('ctlBack')).click(); else if (k === 'back') this.close(); },
-  hit({ id, k }) { k = k.replace('stick-', ''); if (k === 'menu') { this.close(); return this.from === 'pause'; } this.nav(k); return false; },
+  hit({ id, k }) { k = k.replace('stick-', ''); if (k === 'menu') { this.close(); return true; } this.nav(k); return false; },
   draw() {
     if (!this.open) return; const role = this.tabs[this.tab][1], rig = this.rig, kind = this.dev === 'pad' ? 'pad' : this.dev === 'touch' ? 'touch' : 'keys';
     const o = kind === 'pad' ? pad(PADS[role](rig)) : kind === 'touch' ? touch(TOUCH[role](rig)) : board(KEYS[role](rig), this.dev === 'keysR');

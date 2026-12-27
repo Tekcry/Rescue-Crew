@@ -12,9 +12,11 @@ Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline
 2. Press **A** on each controller to join. Keyboard: **Space** joins on WASD, **L** joins on the arrows.
 3. Left or right changes role. Press **A** again when ready.
 
-Roles are chosen for each rescue and remembered separately. **Pause > Change roles** swaps them mid-rescue. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
+Roles are chosen before each rescue, remembered separately for each, and kept until it is over. Anyone dropping in mid-rescue presses **A** (or **Space** or **L** on a keyboard nobody is using) and picks from the seats still free; everyone else stays where they are. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
 
-The game never tells players what to do. Working it out is part of it. The buttons are behind **Controls** on the crew screen and on the pause menu: one drawing of the controller, keyboard or touch screen in your hands, with a few words on each button. Tabs split it into Helicopter and On foot (Firefighter and Truck for the fire). LB and RB turn the page.
+The game never tells players what to do. Working it out is part of it. The buttons are behind **Controls** on the crew screen and **Settings > Controls > Button layout**: one drawing of the controller, keyboard or touch screen in your hands, with a few words on each button. Tabs split it into Helicopter and On foot (Firefighter and Truck for the fire). LB and RB turn the page.
+
+**Settings**, on the main menu and the pause menu, has the sound, music and score on one page, look speed and the button layout on another, and full screen on a third where the browser allows it.
 
 ## On screen
 
@@ -234,7 +236,7 @@ Nobody is out for good. Thirty seconds after a crash a new helicopter is over th
 
 ## Sound
 
-There are three scores, all original and all played by a recorded orchestra. **Pause > Score** switches between them, mid-rescue too: the new one fades in on the level the music is already at. **Driving** (the default) and **Clock** are the same piece, in B minor at one steady tempo, with no drum kit and nothing synthesised: a ticking clock and a soft heartbeat, a held bass in basses, cellos, low piano and timpani, and a three-note chord whose voices take turns stepping up. In Driving the spiccato sixteenths carry it from the moment you fly out; in Clock they wait for the swimmer. **Original** is the action piece in D minor with strings, brass and drums. Each is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. All are mixed to sit under conversation, are matched in loudness level for level, and never react to waves or grip. **Pause > Music** sets the volume to low, medium or off. Only the chosen score is downloaded; another is fetched when you pick it.
+There are three scores, all original and all played by a recorded orchestra. **Settings > Sound > Score** switches between them, mid-rescue too: the new one fades in on the level the music is already at. **Driving** (the default) and **Clock** are the same piece, in B minor at one steady tempo, with no drum kit and nothing synthesised: a ticking clock and a soft heartbeat, a held bass in basses, cellos, low piano and timpani, and a three-note chord whose voices take turns stepping up. In Driving the spiccato sixteenths carry it from the moment you fly out; in Clock they wait for the swimmer. **Original** is the action piece in D minor with strings, brass and drums. Each is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. All are mixed to sit under conversation, are matched in loudness level for level, and never react to waves or grip. **Pause > Music** sets the volume to low, medium or off. Only the chosen score is downloaded; another is fetched when you pick it.
 
 `tools/score_clock.py` holds the notes of Driving and Clock and renders them to `js/score-clock.js` (one set of layers, two mixes); `tools/score.py` does the same for Original, to `js/score-data.js`. `tools/score_check.py` checks all three from the data files: whole-bar loops, layers that line up, no click at the loop seam, no clipping, and each level as loud in one score as in the others. The players are Versilian Studios' [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the hi-hat from [VCSL](https://github.com/sgossner/VCSL), both CC0.
 
