@@ -2,8 +2,8 @@
 {
 const dead = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MAP = {
-  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], winch: ['KeyT', 'KeyG'], order: 'KeyV', hit: { Space: 'act', KeyX: 'clip', KeyR: 'flare', KeyF: 'float', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
-  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], winch: ['KeyY', 'KeyH'], order: 'Slash', hit: { KeyL: 'act', KeyJ: 'clip', KeyI: 'flare', KeyK: 'float', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
+  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], winch: ['KeyT', 'KeyG'], order: 'KeyV', hit: { Space: 'act', KeyB: 'top', KeyX: 'clip', KeyR: 'flare', KeyF: 'float', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
+  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], winch: ['KeyY', 'KeyH'], order: 'Slash', hit: { KeyL: 'act', KeyN: 'top', KeyJ: 'clip', KeyI: 'flare', KeyK: 'float', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
 };
 const NAMES = { keysL: 'Keyboard left', keysR: 'Keyboard right', touchP: 'Touch', touchS: 'Touch' };
 const PADHIT = { 0: 'act', 1: 'back', 2: 'clip', 3: 'top', 9: 'menu', 11: 'center', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };

@@ -128,5 +128,13 @@ function raft() {
 }
 // A flare under its little parachute
 function chute() { const g = new T.Group(); const c = mesh(new T.SphereGeometry(.55, 14, 7, 0, 6.3, 0, 1.25), toon(0xf4f2ea, { side: T.DoubleSide })); c.position.y = 1.5; g.add(c); for (const a of [0, 1.57, 3.14, 4.71]) { const m = mesh(rod(.012, 1.62), 0xdfe6ea, { line: false, at: [Math.cos(a) * .26, .95, Math.sin(a) * .26] }); m.rotation.set(-Math.sin(a) * -.33, 0, Math.cos(a) * -.33); g.add(m); } g.add(mesh(rod(.06, .3), 0xd8332a, { line: false })); return { g, c }; }
-Object.assign(Art, { SKIN, tanker, rock, raft, cargo, chute });
+// The rescue basket: a steel cage with a float down each side, hung by two bails from the hook. The origin is the hook
+function basket() {
+  const g = new T.Group(), add = adder(g), S = 0xcfd6da, w = .7, l = .52, y0 = -1.3, y1 = -.86, bar = (x0, yy0, z0, x1, yy1, z1, r = .018) => { const a = new T.Vector3(x0, yy0, z0), b = new T.Vector3(x1, yy1, z1), d = b.clone().sub(a), n = d.length(), m = mesh(rod(r, n, r, 6), S, { line: false }); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.divideScalar(n)); g.add(m); };
+  add(rbox(w * 2, .04, l * 2, .02), 0x8d979e, 0, y0, 0, { line: false }); for (const y of [y0, y1]) { bar(-w, y, -l, w, y, -l); bar(-w, y, l, w, y, l); bar(-w, y, -l, -w, y, l); bar(w, y, -l, w, y, l); }
+  for (const x of [-w, -w / 3, w / 3, w]) for (const z of [-l, l]) bar(x, y0, z, x, y1, z, .012); for (const z of [-l / 2, 0, l / 2]) for (const x of [-w, w]) bar(x, y0, z, x, y1, z, .012);
+  for (const z of [-l - .09, l + .09]) add(rod(.1, w * 2 - .1, .1, 10), 0xe23b2e, 0, y1 - .04, z, { rot: [0, 0, 1.57] }); // the floats
+  for (const x of [-w, w]) { bar(x, y1, -l, x * .12, -.08, 0, .016); bar(x, y1, l, x * .12, -.08, 0, .016); } bar(-w * .12, -.08, 0, w * .12, -.08, 0, .016); return g;
+}
+Object.assign(Art, { SKIN, tanker, rock, raft, cargo, chute, basket });
 })();

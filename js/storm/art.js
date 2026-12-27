@@ -127,7 +127,7 @@ class Figure {
   }
   face(h, L, S, add) {
     const d = this.d, k = L.head || d.look, R = d.dog ? .19 : .235, A = (geo, col, x, y, z, o = {}) => add(h, geo, col, { ...o, at: [x * S, y * S, z * S] });
-    A(ball(R * S), L.skin, 0, 0, 0, { size: d.dog ? [1, .95, 1] : [1, 1.04, .96] });
+    A(ball(R * S), L.skin, 0, 0, 0, { size: d.dog ? [1, .95, 1] : [1, 1.04, .96] }); if (d.hurt) { A(rod(.243 * S, .075 * S, .243 * S, 14), 0xf4f2ea, 0, .075, 0, { size: [1, 1, .97], line: false }); A(ball(.04 * S), 0xc2332b, .15, .08, .17, { size: [1, 1, .5], line: false }); } /* a dressing round the head, and it has bled through */
     if (d.dog) {
       A(rbox(.17 * S, .13 * S, .2 * S, .06 * S), 0xfff0dc, 0, -.06, -.2); A(ball(.045 * S), 0x20242c, 0, -.01, -.31, { line: false });
       this.ears = [-1, 1].map(s => A(rbox(.05 * S, .22 * S, .13 * S, .024 * S), 0x7d4520, s * .19, .02, .02, { rot: [0, 0, s * .25] })); A(rbox(.07 * S, .1 * S, .02 * S, .009 * S), 0xff7d8a, 0, -.15, -.27, { line: false });
@@ -242,7 +242,8 @@ function helicopter() {
   const k = 1.5, big = new T.Group(); g.scale.setScalar(k); big.add(g); const seat = (x, y, z, r) => { const s = new T.Group(); s.position.set(x, y, z); s.rotation.y = r; s.add(mesh(rbox(.75, .16, .7, .06), D, { at: [0, -.14, 0] }), mesh(rbox(.75, .95, .16, .06), D, { at: [0, .4, .36] })); big.add(s); }; for (const x of [-.55, .5]) seat(x, -.78, -3.0, 0); for (const z of [-.75, .2, 1.15]) seat(-1.0, -.92, z, -Math.PI / 2);
   const pack = new T.Group(); pack.position.set(.78, -.66, -.95); pack.rotation.z = 1.57; pack.add(mesh(rod(.2, .74, .2, 12), 0xff6a1f, { rot: [0, 0, 1.57] })); for (const x of [-.2, .2]) pack.add(mesh(rod(.21, .09, .21, 12), 0xf4f2ea, { at: [x, 0, 0], rot: [0, 0, 1.57], line: false })); pack.add(mesh(rbox(.2, .1, .02, .008), 0xf4f2ea, { at: [0, .05, -.2], line: false })); g.add(pack); /* the life raft, packed, by the door until it is pushed out */
   if (globalThis.Scenery) Scenery.weld(g, [rotor, disc, tail, drum, lamp, cabin, pack, ...nav, ...chin]); /* the airframe is one piece: only what turns, lights or hides stays apart */
-  return { g: big, rotor, blades, disc, tail, drum, nav, lamp, chin, cabin, pack };
+  const cage = new T.Group(); cage.position.set(-.62, -.3, .5); cage.rotation.y = 1.57; cage.add(mesh(rbox(.5, .5, .1, .02), 0x8d979e, { line: false })); for (const y of [-.2, .2]) cage.add(mesh(rod(.07, .46, .07, 8), 0xe23b2e, { at: [0, y, .09], rot: [0, 0, 1.57], line: false })); for (const x of [-.24, 0, .24]) cage.add(mesh(rod(.014, .5, .014, 5), 0xcfd6da, { at: [x, 0, -.06], line: false })); g.add(cage); /* the rescue basket, folded flat against the cabin wall until the pilot hangs it on the hook */
+  return { g: big, rotor, blades, disc, tail, drum, nav, lamp, chin, cabin, pack, cage };
 }
 
 // ---------- Wreck and debris ----------
