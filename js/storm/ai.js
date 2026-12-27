@@ -1,6 +1,6 @@
 // AI crew. Each half only does its own job, so it has to work with whoever holds the other one.
 {
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), { LMIN, HOIST, FLY } = Rescue, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), { LMIN, HOIST, FLY } = Rescue, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); const WET = { water: 1, hull: 1, raft: 1 }; /* who a rescuer out of the basket swims to */
 // Where the rope should come down for someone on a ship: beside them in the open, or the nearest clear stretch of deck
 function meet(v, p) { const l = v.local(p, V()); if (!v.open) return p; const o = v.open(l, V()), free = !v.covered(l) && !v.close(l, 1.2).some(b => b.crate); return free && Math.abs(l.z - o.z) < 1.5 ? v.world(l.x, l.y, l.z, V()) : v.world(o.x, o.y + 1, o.z, V()); }
 class Mate {
@@ -86,7 +86,7 @@ class Mate {
       const x = q.x - sw.f.c.x, z = q.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw); k = Math.min(k, far * .7); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return far; };
     const sound = v => v && v.open && v !== s.base && v.tilt < .33 && v.k < (s.wx.swim > 1.3 ? .72 : .85); // still worth running about on
     if (sw.mode === 'sill') {
-      if (!g || !s.room) return o;
+      if (!g || !s.room) return o; if (s.basket && g.d.state !== 'deck' && !s.steady(sw)) { if (this.led && this.order && this.order.kind !== 'back') this.done(s, 'Basket swinging', { kind: 'back' }); return o; } /* nobody can be got into it out there alone: no use going down */
       const v = g.d.state === 'deck' && g.d.ves, near = flat(v ? meet(v, g.d.f.hip) : g.d.f.c, h.point(V(HOIST.x, 0, 0), V())) < (v ? s.town ? 4.8 : 3 : 6);
       if (near && s.grip > .98 && speed < 3.5 && s.above < 52) { this.wait += 1; if (this.wait > 25) { o.grab = true; this.wait = 0; } } else this.wait = 0; return o;
     }
@@ -94,6 +94,11 @@ class Mate {
     if (sw.mode !== 'off') return o;
     this.deep = Math.max(this.deep || 0, s.L); const up = () => { if (s.canClimb && act && !s.carry) { o.grab = true; this.deep = 0; } return o; };
     if (s.carry) { if (!s.latched) { o.clipHold = true; if (act) o.clip = true; } return up(); } // clipped to the hook, so tired arms cannot lose them
+    if (s.basket) { // sat in the basket: out of it wherever it can be loaded, and otherwise it is the way home
+      const L = sw.own.led, mine = d => !(L && (L.idle || L.only && L.only !== d)), v = sw.g; o.hold = false; if (!v && sw.wet <= .1 && !(s.sat > .6)) return this.deep > 4 || this.spentUp(s) ? up() : o; /* on the way down, or up: in at the door when it gets there */
+      const work = !this.spentUp(s) && (v ? v !== s.base && !v.raft && s.people.some(d => d.state === 'deck' && d.ves === v && mine(d)) : s.steady(sw) && s.people.some(d => WET[d.state] && !d.snag && mine(d) && d.f.c.distanceTo(sw.f.c) < 8));
+      if (work) { if (act) o.clip = true; return o; } return up();
+    }
     if (this.spentUp(s) || (this.deep > 4 && s.canClimb)) return up();
     if (sw.g && !s.town && sound(sw.g) && s.people.some(d => d.state === 'deck')) { if (act) o.clip = true; return o; } // on a ship there is a deck to run about on; on a roof the rope is the way off again
     if (sw.wet > .1 || sw.g || g.dist < 4) { const k = Math.max(1, Math.hypot(g.right, g.ahead)); o.x = g.right / k; o.y = g.ahead / k; }
@@ -106,16 +111,23 @@ class Mate {
     if (sw.wet > .3 && act && (own.float ? s.grip > .85 && gap < 7 || gap < 2.4 && !s.hung : own.ring && s.grip < .5 && gap > 5)) o.float = true; if (own.fade !== null) { o.clip = act; return o; } if (sw.wet > .3 && act && own.ring && !own.float && s.grip > .6 && s.wx.swim < 1.3 && s.floating()) o.float = true; // rests on the ring while there is time
     if (v && v.T && v.covered) { const l = v.local(sw.f.c, V()); if (l.y > 11.5 && v.covered(l)) { const x = (l.x < 0 ? -1 : 1) * (Rescue.ROOM.x + 3); this.way = V(x, 0, l.z); this.wayT = 15; toward(v.world(x * 1.5, l.y, l.z, V())); return o; } } // came down on the control room roof: off the side of it
     const L = own.led, list = s.people.filter(d => d.state === 'deck' && d.g && d.ves === v && !(L && (L.idle || L.only && L.only !== d))).sort((a, b) => a.f.c.distanceTo(sw.f.c) - b.f.c.distanceTo(sw.f.c)), next = list[0], take = (d, r) => { if (toward(d.f.c) < r + .8) o.hold = !s.spent; };
+    if (s.basket && !v) { // in the water with the basket down: whoever is nearest goes in it, then the next
+      const full = s.hung2 || s.aboard + (s.hung ? 1 : 0) >= s.cap; if (s.tow) { if (full) { o.hold = false; return o; } toward(hook); if (gap < 2.4) { o.clipHold = true; if (act) o.clip = true; } return o; }
+      if (!full && gap < 12 && !away) { let b = null, bn = 26; for (const d of s.people) if (WET[d.state] && !d.snag && !(L && (L.idle || L.only && L.only !== d))) { const n = d.f.c.distanceTo(sw.f.c); if (n < bn) { bn = n; b = d; } } if (b) { if (toward(b.f.c) < 2.2) o.hold = !s.spent; return o; } }
+      if (!away && gap < 30) { if (gap > 1.4) toward(hook); if (act && gap < 2.5 && !s.hung) o.clip = true; return o; } /* nobody else in reach: back to the basket and into it */
+    }
+    const fits = s.basket ? !s.hung2 && s.aboard + (s.hung ? 1 : 0) < s.cap : !s.hung; // room on the hook for whoever is in hand
+    if (this.led && s.basket && s.tow && fits && gap < 2.8 && !s.steady(sw) && !(this.note && this.note.text === 'Basket swinging' && s.t - this.note.t < 12)) this.note = { t: s.t, text: 'Basket swinging' }; // stood beside it with someone in hand: the pilot has to set it down
     if (v === s.base && s.base || !sound(v) || (!s.tow && !next)) { // nothing left to do here: back on the rope
       const full = s.aboard >= s.cap; // nobody goes on the hook if there is no seat for them: it would be blocked when the swimmer needs it
       if (s.tow && (full && !away && gap < 6 || sw.wet > .3 && s.grip < .3)) { o.hold = false; return o; }
-      if (s.tow && !away && gap < 2.4 && !s.hung) { toward(hook); o.clipHold = true; if (act) o.clip = true; } else if (s.tow) toward(low); else { if (sw.wet > .2 || gap > 1.6) toward(low); if (act && gap < 2.5 && !s.hung) o.clip = true; } return o;
+      if (s.tow && !away && gap < 2.4 && fits) { toward(hook); o.clipHold = true; if (act) o.clip = true; } else if (s.tow) toward(low); else { if (sw.wet > .2 || gap > 1.6) toward(low); if (act && gap < 2.5 && !s.hung) o.clip = true; } return o;
     }
     const lp = v.water && v.local(sw.f.hip, V()); if (lp && !v.lee(lp.x, lp.y > 7 ? 8 : 0, lp.z) && v.water.coming(lp) && s.graspable('L')) { o.x = o.y = 0; if (!s.tow) o.handL = o.handR = true; else o[s.arm.L ? 'handR' : 'handL'] = o[s.arm.L ? 'handL' : 'handR'] = true; o.hold = false; return o; } // hangs on while a sea goes by
     if (s.line && (s.hauling || s.lineNear() >= 0) && !s.arm.R && !s.hung && !s.lead && gap > 2.2 && s.grip > .3 && (s.tow || !next)) { o.handR = true; if (s.tow) { o.handL = true; o.hold = false; } }
     const there = p => v.open && flat(p, meet(v, p)) < 3; // people already waiting where the rope will come down
     if (s.tow && away && there(sw.f.c) && list.some(d => !there(d.f.c))) { o.hold = false; return o; }
-    if (s.tow) { if (gap < 2.4 && !s.hung && (s.aboard < s.cap || v.k < .4)) { toward(hook); o.clipHold = true; if (act) o.clip = true; } else toward(low); }
+    if (s.tow) { if (gap < 2.4 && (s.basket ? fits : !s.hung && (s.aboard < s.cap || v.k < .4))) { toward(hook); o.clipHold = true; if (act) o.clip = true; } else toward(low); }
     else if (next && !(s.hung && s.L < 3 && !s.room)) take(away || s.hung ? list.find(d => !there(d.f.c)) || next : next, 1.7);
     return o;
   }
