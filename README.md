@@ -84,6 +84,16 @@ The river is over its banks and the town is under two metres of brown water that
 - **The valley.** The town lies on the floor of a mountain valley that bends out of sight up and down the river. Hedged fields, farms and houses climb both sides along two roads that go under the water, with forest above them and three ranks of mountains behind, the highest with snow. By night only the lit windows show. All of it is scenery: the physics treats the valley outside the town as open water.
 - **The railway.** The line crosses the river on the bridge, runs on a bank to each side of the valley and goes into a tunnel at both ends. The station is on the east side, with a train held at the platform.
 
+**The rescue boat.** The flood has a fifth role: **Boat**, for up to four. It is a 6 m inflatable, moored at a wharf under the relief hill, and everyone who picks it starts aboard: one at the wheel, one in the bow, one each side. The stern seats four rescued people. With nobody in the role it stays moored, and any rescuer who walks down to it can use it.
+
+- **Driving:** at the wheel, the right hand button is ahead, the left astern, and the stick is where the bow should point as you see it. Hold the stick alone to go gently. It slides in turns, sits lower and answers slower as it fills, drifts with the current when the throttle is off and lies to an anchor with nobody at the wheel. About 11 m/s flat out. One person drives at a time: climb takes or leaves the wheel.
+- **Bumps:** it glances off houses, trees, poles, cars and the bridge, and a house adrift shoves it along. A hard hit knocks down whoever is standing. It cannot be sunk.
+- **Getting people in:** take hold of someone beside the boat and let go. People on a low roof come to the edge and step in when it lies against them, slowly, with someone aboard. A full boat leaves them where they are.
+- **The ring:** float throws one ring on a 15 m line, the way you face and a little towards anyone in the water that way. Whoever it reaches holds on. Hold the right hand to haul them in. It has to come back before it can be thrown again.
+- **The wharf:** slow down beside it with the engine idling and it is drawn in alongside. People get out one at a time and are safe.
+- **With the helicopter:** a flare from the boat sends an AI pilot to whoever is nearest to it. When every player is on the boat the helicopter still has an AI pilot and an AI rescuer. AI never crews the boat.
+- **The view:** everyone in the boat shares one picture. Whoever goes over the side gets their own, and rejoins on climbing back in.
+
 ## Oil rig
 
 **The rig.** A main tower five levels high with the drilling derrick on top, and a crane beside it with a 54 m boom. Quarters with a helipad, the wells and the flare stand on their own legs at other heights. Catwalks one person wide and steep stairs join them. The derrick, the crane and the flare are too tall to fly over, and there is steel above most of the decks, so the helicopter only gets close at the helipad, the roof of the quarters and six small ledges hung off the sides.
@@ -146,6 +156,7 @@ The screen starts as one picture, gives swimmers their own view as they leave, a
 |---|---|---|
 | Pilot | Flies and watches the sea | AI |
 | Swimmer (up to three) | Goes down the cable or dives in, and brings people up | AI |
+| Boat (up to four, Flood only) | Drives the rescue boat, picks people up from the water and low roofs and lands them at the wharf | Left moored |
 | Winch | Runs the cable. Also has the light and life rings if there is no lookout | Pilot runs the cable |
 | Lookout | Aims the searchlight at night, or a ring on the water by day. Throws life rings, looks around | The pilot's view aims the light |
 
@@ -339,6 +350,7 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/sim.js` | Physics: sea, helicopter, cable, people |
 | `js/storm/limp.js` | Joints for people who have gone limp |
 | `js/storm/wash.js` | Seas breaking over the tanker's deck |
+| `test/boat.js` | Drives the rescue boat across the town, lifts people in by hand and by ring, lands them, and checks four crew aboard |
 | `test/lee.js` | Checks the lee and the pile-up round the tanker, the wrecks and the supply boat |
 | `js/storm/pour.js` | The cannon's water running over the oil rig |
 | `js/storm/ships.js` | Rescues, ships, rafts, running on deck, hooking people on, drop-offs |
@@ -347,6 +359,8 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/town.js` | The flooded town: its buildings, rising water, current, drifting wreckage |
 | `js/storm/rig-ai.js` | How the AI crew works the oil rig |
 | `js/storm/rigart.js` | Oil rig models, flames, smoke and water |
+| `js/storm/rib.js` | The rescue boat, the wharf and the ring on its line: how they behave |
+| `js/storm/ribart.js` | The same, as models |
 | `js/storm/townart.js` | Flooded town models, the relief hill, and the valley and mountains round them |
 | `js/storm/art.js` | People, helicopter, sea, sky and particles |
 | `js/scenery.js` | Cars, bystanders, trees and street furniture, shared by the town maps |

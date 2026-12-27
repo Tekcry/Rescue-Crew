@@ -121,7 +121,6 @@ const extra = {
     const d = r.helm; if (d) { // the wheel: right hand ahead, left hand astern, and the stick is where the bow should point
       if (d.mode !== 'free' || d.down > 0 || d.own.fade !== null || !live) this.leaveHelm(); else { const i = this.inputOf(inp, d), x = i.swim.x, y = i.swim.y, m = Math.min(1, Math.hypot(x, y)), w = d.own.want; if (m > .2) { const c = Math.cos(this.camYaw), n = Math.sin(this.camYaw); r.want = Math.atan2(-(x * c - y * n), x * n + y * c); } else r.want = null;
         const go = w.R && !w.L ? 1 : w.L && !w.R ? -1 : w.L && w.R ? 0 : m > .2 ? m * .55 : 0; r.thr += clamp(go - r.thr, -2.6 * DT, 1.9 * DT); if (go) r.tied = false; } }
-    for (const m of this.swimmers) if (m.g === r && !m.own.helm && m.mode === 'free' && m.down > 0) this.settle(m, true, {}); else if (m.g !== r) m.own.post = null;
     this.ribBumps(r); if (r.quake) r.quake = Math.max(0, r.quake - DT * 1.2); r.done();
     if (live) { this.ribBoard(r); this.ringStep(); this.ribHome(r); }
   },
@@ -167,7 +166,12 @@ const extra = {
   toss() {
     const s = this.swimmer; if (!this.rib || s.mode !== 'free' || s.g !== this.rib) return false; if (!this.canToss(s)) return true; const f = (s.own.dir2 && s.own.dir2.lengthSq() > .1 ? s.own.dir2 : s.f.fwd).clone().setY(0).normalize(), c = s.f.c; let b = null, bs = 1e9; for (const d of this.people) { if (d.state !== 'water' || d.snag) continue; const x = d.f.c.x - c.x, z = d.f.c.z - c.z, n = Math.hypot(x, z), a = (x * f.x + z * f.z) / (n || 1); if (n > REACH - .8 || a < .1) continue; const v = n - a * 6; if (v < bs) { bs = v; b = d; } }
     const T = b ? .75 + .035 * Math.hypot(b.f.c.x - c.x, b.f.c.z - c.z) : 1.05, w = b && this.sea.at(b.f.c.x, b.f.c.z, this.t, W), to = b ? V(b.f.c.x + w.vx * T, 0, b.f.c.z + w.vz * T) : V(c.x + f.x * 9, 0, c.z + f.z * 9), y0 = c.y + .45, y1 = this.sea.at(to.x, to.z, this.t, W).h, x = to.x - c.x, z = to.z - c.z, n = Math.hypot(x, z) || 1;
-    this.cast = { by: s, p: V(c.x + x / n * .5, y0, c.z + z / n * .5), v: V((x - x / n * .5) / T, (y1 - y0) / T + G * T / 2, (z - z / n * .5) / T), len: 1, who: null, wet: false, t: 0 }; for (const q of this.castP) { q.x = q.px = q.ox = c.x; q.y = q.py = q.oy = y0; q.z = q.pz = q.oz = c.z; } this.lockT = this.t + .3; this.emit('ring', c, 1); return true;
+    this.cast = { by: s, p: V(c.x + x / n * .5, y0, c.z + z / n * .5), v: V((x - x / n * .5) / T, (y1 - y0) / T + G * T / 2, (z - z / n * .5) / T), len: 1, who: null, wet: false, t: 0, a: 0, dx: 0, dz: 0 }; for (const q of this.castP) { q.x = q.px = q.ox = c.x; q.y = q.py = q.oy = y0; q.z = q.pz = q.oz = c.z; } this.lockT = this.t + .3; this.emit('ring', c, 1); return true;
+  },
+  // What the ring and the boat do to bodies, along with the rest of the muscles: whoever has the ring is towed by it, and anyone knocked down in the boat is kept in it if they can be
+  ribPull() {
+    const r = this.rib, c = this.cast, who = c && c.who; for (const m of this.swimmers) if (m.g === r && !m.own.helm && m.mode === 'free') { if (m.down > 0) this.settle(m, true, {}); } else m.own.post = null; if (!who) return; const b = who.f, p = c.p, a = c.a || 0;
+    for (const q of who.all) { q.ax += c.dx * a; q.az += c.dz * a; q.ay += .1 * a * q.sub; } for (const k of who.dog ? ['nk'] : ['aL', 'aR']) { const q = who.p[k]; q.ax += clamp((p.x - q.x) * 60 - (q.vx - b.v.x) * 8, -50, 50); q.ay += clamp((p.y - q.y) * 60 - (q.vy - b.v.y) * 8, -50, 50); q.az += clamp((p.z - q.z) * 60 - (q.vz - b.v.z) * 8, -50, 50); } for (const q of [...who.core, who.p.hd]) q.ay += 3 * q.sub;
   },
   stow() { this.cast = null; for (const q of this.castP) q.y = q.py = q.oy = -900; },
   ringStep() {
@@ -175,8 +179,8 @@ const extra = {
     const w = this.sea.at(p.x, p.z, this.t, W), who = c.who, x = hand.x - p.x, y = hand.y - p.y, z = hand.z - p.z, n = Math.hypot(x, y, z) || .01;
     if (!c.wet) { v.y -= G * DT; p.addScaledVector(v, DT); c.len = Math.min(REACH, Math.max(c.len, n + .3)); if (p.y < w.h + .06) { c.wet = true; p.y = w.h + .06; v.set(w.vx, 0, w.vz); this.emit('splash', p, .5); } }
     else { const pull = on && s.own.want.R && !s.own.arm.R; if (pull) c.len = Math.max(.6, n - .9, Math.min(c.len, n + .05) - (who ? 2.1 : 4.6) * DT); else if (n > c.len) c.len = Math.min(REACH, c.len + Math.min(3 * DT, n - c.len)); // the line runs out through the hands unless it is being hauled
-      if (who) { const e = n - c.len, b = who.f, m = who.dog ? .2 : .38; if (e > 0) { const vr = ((b.v.x - s.f.v.x) * x + (b.v.z - s.f.v.z) * z) / n, a = clamp(e * 26 - vr * 7, 0, 17); for (const q of who.all) { q.ax += x / n * a; q.az += z / n * a; q.ay += .12 * a; } r.v.x -= x / n * a * DT * .05; r.v.z -= z / n * a * DT * .05; }
-        p.lerp(t1.set(b.c.x + x / n * m, w.h + .08, b.c.z + z / n * m), .3); v.copy(b.v); for (const k of who.dog ? ['nk'] : ['aL', 'aR']) { const q = who.p[k]; q.ax += clamp((p.x - q.x) * 60 - (q.vx - b.v.x) * 8, -50, 50); q.ay += clamp((p.y - q.y) * 60 - (q.vy - b.v.y) * 8, -50, 50); q.az += clamp((p.z - q.z) * 60 - (q.vz - b.v.z) * 8, -50, 50); } for (const q of [...who.core, who.p.hd]) q.ay += 3 * q.sub;
+      c.a = 0; if (who) { const e = n - c.len, b = who.f, m = who.dog ? .2 : .38; if (e > 0) { const vr = ((b.v.x - s.f.v.x) * x + (b.v.z - s.f.v.z) * z) / n, a = c.a = clamp(e * 26 - vr * 7, 0, 15); c.dx = x / n; c.dz = z / n; r.v.x -= x / n * a * DT * .05; r.v.z -= z / n * a * DT * .05; }
+        p.lerp(t1.set(b.c.x + x / n * m, w.h + .08, b.c.z + z / n * m), .3); v.copy(b.v);
         if (r.gap(b.c) < 1.15 && this.intoRib(who)) c.len = Math.min(c.len, 1.2); }
       else { v.x += (w.vx - v.x) * .06; v.z += (w.vz - v.z) * .06; if (n > c.len) { const e = Math.min(n - c.len, .16); p.x += x / n * e; p.z += z / n * e; if (n < 2.6) p.y += y / n * e; } p.x += v.x * DT; p.z += v.z * DT; if (p.y < w.h + .06 || n > 2.6) p.y += (w.h + .06 - p.y) * .4; const g = r.gap(p); if (g < .35 && n > 1.6 && p.y < r.pos.y + RIM) { t2.set(r.local(p, t1).x < 0 ? -1 : 1, 0, 0).applyQuaternion(r.q); p.x += t2.x * (.35 - g); p.z += t2.z * (.35 - g); }
         for (const d of this.people) if (d.state === 'water' && !d.snag && !d.ring && Math.hypot(d.f.c.x - p.x, d.f.c.z - p.z) < 1.5 && Math.abs(d.f.c.y - p.y) < 1.6) { c.who = d; d.roam = 1e9; this.emit('caught', d.f.c, 1); break; }
