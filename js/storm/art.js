@@ -114,6 +114,10 @@ class Figure {
         B(.11, .1, .05, .015, d.own ? 0xe0312b : 0xff6a1f, .12, .14, -.14, { line: false }); B(.3, .16, .05, .02, 0x20242c, 0, .1, .15, { line: false }); } /* a pouch at the hip and a pack on the back of the belt */
     }
     if (!dog) B(.075, .055, .02, .008, 0xc9ced6, 0, .2, -.137, { line: false }); /* belt buckle */
+    if (d.own && d.own.strops !== undefined) { // what a swimmer carries is on them to see: two spare strops coiled at the left hip, the flare pistol in its holster at the right
+      this.spare = [-.075, .045].map(z => add(torso, new T.TorusGeometry(.062 * S, .014 * S, 6, 14), 0xffd21f, { at: [-.235 * S, .085 * S, z * S], rot: [0, 1.57, 0], size: [1, 1.55, 1], line: false }));
+      B(.045, .13, .11, .015, 0x20242c, .232, .1, 0, { line: false }); this.pistol = add(torso, rbox(.034 * S, .05 * S, .15 * S, .01 * S), 0xff6a1f, { at: [.24 * S, .185 * S, -.015 * S], line: false });
+      this.inHand = mesh(rbox(.034 * S, .05 * S, .15 * S, .01 * S), 0xff6a1f, { line: false }); this.inHand.visible = false; g.add(this.inHand); for (const m of [...this.spare, this.pistol]) m.userData.keep = true; }
     this.face(head, L, S, add);
     // the parts that never move against each other become one mesh each, so that the detail costs nothing to draw
     for (const m of [...this.eyes, this.mouth, ...(this.brows || []), this.tail, ...(this.ears || [])]) if (m) m.userData.keep = true; if (globalThis.Scenery) { Scenery.bake(torso); Scenery.bake(head); }
@@ -163,6 +167,7 @@ class Figure {
     const d = this.d, f = d.f, S = d.S; this.g.visible = d.state !== 'lost' && !d.inside; if (!this.g.visible) return;
     for (const [m, p, q] of this.bones) { a.set(p.x, p.y, p.z); b.set(q.x, q.y, q.z); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(YU, b.sub(a).normalize()); }
     M4.makeBasis(f.right, f.up, c.copy(f.fwd).negate()); this.torso.matrix.copy(M4).setPosition(f.hip);
+    if (this.spare) { const n = d.own.strops; this.spare.forEach((m, i) => { m.visible = i < n; }); this.inHand.visible = !this.pistol.visible; if (this.inHand.visible) { this.inHand.position.set(d.p.hR.x, d.p.hR.y + .08, d.p.hR.z); this.inHand.rotation.set(Math.PI / 2, 0, 0); } }
     for (const [m, p, q, foot] of this.ends) { a.set(p.x - q.x, p.y - q.y, p.z - q.z).normalize().negate(); c.copy(f.fwd); if (foot && d.own && !d.fire && d.effort > .4 && d.wet > .3) c.copy(a).negate(); else c.addScaledVector(a, -c.dot(a)); if (c.lengthSq() < .01) c.copy(f.up); c.normalize(); b.crossVectors(c, a); if (b.lengthSq() < .01) b.copy(f.right); b.normalize(); a.crossVectors(b, c); m.matrix.makeBasis(b, a, c.clone().negate()).setPosition(p.x, p.y, p.z); }
     // the rescue strop goes round the chest link by link, under both arms
     if (d.strop > 0 || this.loop) { if (!this.loop) { const n = 18, w = (d.dog ? .22 : .275) * S, z = (d.dog ? .25 : .225) * S, y = (d.dog ? .34 : .37) * S; this.loop = Array.from({ length: n }, (_, i) => { const at = k => [Math.sin(k / n * 6.2832) * w, y - Math.cos(k / n * 6.2832) * -.03 * S, -Math.cos(k / n * 6.2832) * z], p = at(i), q = at(i + 1), m = mesh(rbox(.05 * S, .085 * S, Math.hypot(q[0] - p[0], q[2] - p[2]) + .02, .018 * S), 0xffd21f, { line: false }); m.position.set((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2); m.rotation.y = Math.atan2(q[0] - p[0], q[2] - p[2]); m.frustumCulled = false; this.torso.add(m); return m; }); } const k = Math.ceil((d.strop || 0) * this.loop.length); this.loop.forEach((m, i) => { m.visible = i < k; }); }
@@ -208,7 +213,7 @@ function helicopter() {
   rotor.add(mesh(ball(.2), 0x6d7680, { at: [0, .15, 0] })); tail.add(mesh(ball(.075), D, { line: false }));
   const disc = new T.Mesh(new T.RingGeometry(.6, 5.6, 48), new T.MeshBasicMaterial({ color: 0xdff3f3, transparent: true, opacity: .13, side: T.DoubleSide, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.y = 2.42; g.add(disc);
   // hoist
-  add(rbox(1.15, .16, .22, .05), W, 1.45, 1.27, 0); const drum = add(rod(.17, .34), 0xffd21f, 1.95, 1.2, 0, { rot: [Math.PI / 2, 0, 0] }); add(rod(.05, .6), D, 1.3, 1.02, 0, { rot: [0, 0, -.9] });
+  add(rbox(1.15, .16, .22, .05), W, 1.45, 1.27, 0); for (const z of [-.5, -.22, .06, .34]) add(new T.TorusGeometry(.11, .024, 6, 14), 0xffd21f, -.95, .42, z, { rot: [0, 1.57, 0], size: [1, 1.5, 1], line: false }); add(rbox(.05, .05, 1.1, .015), 0x39414e, -.96, .62, -.08, { line: false }); /* spare strops on a rail across the cabin from the door */ const drum = add(rod(.17, .34), 0xffd21f, 1.95, 1.2, 0, { rot: [Math.PI / 2, 0, 0] }); add(rod(.05, .6), D, 1.3, 1.02, 0, { rot: [0, 0, -.9] });
   // lights
   const nav = [[1.25, -.2, -1.2, 0x38ff7a], [-1.25, -.2, -1.2, 0xff3040], [0, 2.2, 7.3, 0xffffff]].map(([x, y, z, col]) => { const m = new T.Mesh(ball(.09, 8, 6), new T.MeshBasicMaterial({ color: col })); m.position.set(x, y, z); g.add(m); return m; });
   const lamp = add(rod(.2, .24, .13), W, .5, -1.18, -2.0); const cabin = new T.PointLight(0xffd9a0, 5, 4, 1.6); cabin.position.set(.1, .7, 0); g.add(cabin);

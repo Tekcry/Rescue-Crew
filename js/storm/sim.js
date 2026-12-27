@@ -282,7 +282,7 @@ class Sim {
   }
   add(o) { const d = new Doll(o); this.dolls.push(d); return d; }
   // Up to three swimmers share one winch. Each has their own hands, grip, float and flare, kept in d.own. Code about "the swimmer" runs once for each, through as().
-  newSwimmer() { const n = this.swimmers.length, d = this.add({ name: 'Swimmer', look: ['swimmer', 'swimmer2', 'swimmer3'][n], vest: 2.3 }); d.n = n; d.mode = 'off'; d.own = { grip: 1, arm: { L: null, R: null }, armLinks: { L: [], R: [] }, used: { L: false, R: false }, want: { L: false, R: false }, rail: { L: null, R: null }, float: false, ring: 1, fade: null, flareT: -99, wind: 0, dive: null }; this.swimmers.push(d); return d; }
+  newSwimmer() { const n = this.swimmers.length, d = this.add({ name: 'Swimmer', look: ['swimmer', 'swimmer2', 'swimmer3'][n], vest: 2.3 }); d.n = n; d.mode = 'off'; d.own = { grip: 1, arm: { L: null, R: null }, armLinks: { L: [], R: [] }, used: { L: false, R: false }, want: { L: false, R: false }, rail: { L: null, R: null }, float: false, ring: 1, strops: 2, fade: null, flareT: -99, wind: 0, dive: null }; this.swimmers.push(d); return d; }
   // Someone joins in the middle of a rescue
   joinSwimmer() { const d = this.newSwimmer(); this.sit(d); this.pts = this.bods = this.keep = null; return d; }
   sit(d) { this.pin(d, this.C.sills[d.n], V(1, 0, 0)); d.mode = 'sill'; }
@@ -500,8 +500,11 @@ class Sim {
     }
   }
   // Nobody goes on the hook without the strop round them: under one arm, behind the back, under the other. It takes two seconds of holding clip, quicker with a second pair of hands, and works loose again if left half done. Swimmers wear a harness.
+  // Where the next one comes from: the strop hanging under the hook when that is in reach, else one of the two a swimmer has on their harness. More are in the cabin
+  stropFor(d, m = this.swimmer) { const k = this.hook; if (!this.noHookStrop && !this.hung && Math.hypot(k.x - d.f.c.x, k.y - d.f.c.y, k.z - d.f.c.z) < 3.2) return -1; return m && m.own && m.own.strops > 0 ? m.n : null; }
   fit(d, inp) {
-    if (d.own || d.strop >= 1) return true; if (!inp.clipHold) return false; if (!d.strop) this.emit('strop', d.f.c, 1);
+    if (d.own || d.strop >= 1) return true; if (!inp.clipHold) return false;
+    if (!d.strop) { const from = this.stropFor(d); if (from === null) return false; if (from < 0) this.noHookStrop = true; else this.swimmers[from].own.strops--; d.stropFrom = from; this.emit('strop', d.f.c, 1); }
     d.strop = Math.min(1, (d.strop || 0) + DT / STROP); d.fitT = this.t; return d.strop >= 1;
   }
   hookUp(d) {
@@ -518,7 +521,8 @@ class Sim {
 
   // Water, wind and muscles for every body
   bodies(t, inp) {
-    for (const d of this.people) if (d.strop > 0 && d.strop < 1 && this.t - d.fitT > 2.5) d.strop = Math.max(0, d.strop - DT / 4);
+    for (const d of this.people) if (d.strop > 0 && d.strop < 1 && this.t - d.fitT > 2.5) { d.strop = Math.max(0, d.strop - DT / 4); if (!d.strop) { const m = this.swimmers[d.stropFrom]; if (m) m.own.strops = Math.min(2, m.own.strops + 1); else this.noHookStrop = false; } } /* worked loose: it goes back where it came from */
+    if (this.L < this.C.home + .35 && !this.hung) this.noHookStrop = false; /* wound right in, the winch gets a fresh one */
     if (this.carry && !this.lead) this.drop('slip'); for (const m of this.swimmers) if (m.mode === 'held' && this.carry !== m) m.mode = 'free'; // whoever held them has gone
     const h = this.heli, cy = Math.cos(this.camYaw), sy = Math.sin(this.camYaw), F = V(-sy, 0, -cy);
     const air = (q, k) => { q.ax += (this.wind.x - q.vx) * k; q.ay += -q.vy * k; q.az += (this.wind.z - q.vz) * k; };
@@ -685,7 +689,7 @@ class Sim {
   // What tires a swimmer: holding someone who is not clipped on, swimming, hauling the guide line, and being knocked about. Hanging on the hook costs nothing.
   // Strength comes back sitting down, slowly on the float, and slower still standing on a deck.
   gripStep(live) {
-    const sw = this.swimmer, g0 = this.grip, T = this.wx.tire, n = this.tows.length; if (sw.mode === 'dead') return; if (this.seated(sw)) { this.grip = Math.min(1, this.grip + DT / 2.4); sw.own.fade = null; sw.own.ring = 1; return; } if (!live) return; if (sw.own.fade !== null) return this.fading(sw);
+    const sw = this.swimmer, g0 = this.grip, T = this.wx.tire, n = this.tows.length; if (sw.mode === 'dead') return; if (this.seated(sw)) { this.grip = Math.min(1, this.grip + DT / 2.4); sw.own.fade = null; sw.own.ring = 1; sw.own.strops = 2; /* a fresh ring and two strops from the rack by the door */ return; } if (!live) return; if (sw.own.fade !== null) return this.fading(sw);
     if (this.loose) {
       if (sw.wet > .3 || (this.swimming && !sw.g)) { if (sw.own.float) this.grip = Math.min(1, this.grip + DT / (n ? 14 : 6) / this.wx.swim); else this.grip = Math.max(0, this.grip - DT / T * (this.wx.swim * (n ? n > 1 ? 1.6 : this.arm.L === this.arm.R ? .6 : 1 : .12 + .6 * Math.min(1, sw.effort)) + this.tossed(sw))); }
       else if (n) this.grip = Math.max(0, this.grip - DT / T * (n > 1 ? 1.5 : this.arm.L === this.arm.R ? .5 : .9)); else if (!(sw.down > 0) && !sw.own.pull) this.grip = Math.min(1, this.grip + DT / (sw.brace ? 16 : 9) * (sw.pace > .8 ? .4 : 1)); if (this.hauling) this.grip = Math.max(0, this.grip - DT / T * (.35 + this.line.F / 260));
