@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../
 const { Sim, OUT } = Rescue, [, , M = 'trawler', W = 'squall', only] = process.argv, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); let bad = 0; const say = (ok, t) => { console.log(ok ? 'ok  ' : 'FAIL', t); if (!ok) bad++; }, at = p => ({ x: p.x, y: p.y, z: p.z });
 // seat: the one with the led partner in it. The other is played by the ordinary crew, or sits still
 function set(seat, still) {
-  const s = new Sim(W, { hold: true, mission: M }), b = new Mate(), man = new Mate(), g = { s, b, still, notes: [], tell: o => b.tell({ by: 0, ...o }) }; b.led = true; g.over = who => { man.led = true; man.tell({ kind: 'there', by: 0, who }); };
+  const s = new Sim(W, { hold: true, mission: M, plights: false }), b = new Mate(), man = new Mate(), g = { s, b, still, notes: [], tell: o => b.tell({ by: 0, ...o }) }; b.led = true; g.over = who => { man.led = true; man.tell({ kind: 'there', by: 0, who }); };
   g.run = (sec, till) => {
     for (let i = 0; i < sec * 60 && !s.over; i++) {
       const p = g.pilot && g.pilot() || (seat === 'pilot' ? b : man).pilot(s), a = seat === 'swimmer' ? b.swimmer(s) : g.still ? { x: 0, y: 0 } : man.swimmer(s);
