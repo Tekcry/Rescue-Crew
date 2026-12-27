@@ -1,8 +1,8 @@
 // Buttons on things. Whatever a player can use right now carries a small badge with the button for their own controller, keyboard or screen.
 // Things a step further off show a dot. What the hands can do appears along the bottom for a few seconds when it changes.
 (function () {
-const PAD = { act: 'A', lift: 'X', swap: 'Y', mode: 'B', use: 'RT', low: 'LT', left: 'LT', spray: 'RB', out: 'RT', in: 'LT', order: 'LB', order2: 'D-pad right' }, SONY = { A: '✕', B: '○', X: '□', Y: '△', RT: 'R2', LT: 'L2', RB: 'R1', LB: 'L1' };
-const KEYS = { keysL: { act: 'Space', lift: 'X', swap: 'R', mode: 'F', use: 'E', low: 'Q', left: 'Q', spray: 'E', out: 'R', in: 'F', order: 'V', order2: 'V' }, keysR: { act: 'L', lift: 'J', swap: 'I', mode: 'K', use: 'O', low: 'U', left: 'U', spray: 'O', out: 'I', in: 'K', order: '/', order2: '/' } };
+const PAD = { act: 'A', lift: 'X', swap: 'Y', mode: 'B', use: 'RT', low: 'LT', left: 'LT', spray: 'RB', out: 'RT', in: 'LT', order: 'LB', order2: 'D-pad right', reel: 'D-pad' }, SONY = { A: '✕', B: '○', X: '□', Y: '△', RT: 'R2', LT: 'L2', RB: 'R1', LB: 'L1' };
+const KEYS = { keysL: { act: 'Space', lift: 'X', swap: 'R', mode: 'F', use: 'E', low: 'Q', left: 'Q', spray: 'E', out: 'R', in: 'F', order: 'V', order2: 'V', reel: 'T / G' }, keysR: { act: 'L', lift: 'J', swap: 'I', mode: 'K', use: 'O', low: 'U', left: 'U', spray: 'O', out: 'I', in: 'K', order: '/', order2: '/', reel: 'Y / H' } };
 const TOUCH = { act: 'touchS act', lift: 'touchS clip', swap: 'touchS flare', mode: 'touchS float', use: 'touchS handR 1' }, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const box = document.createElement('div'); box.id = 'asks'; box.setAttribute('aria-hidden', 'true'); document.getElementById('play').append(box);
 const pool = [], strips = {}, used = []; let n = 0; const base = new Map();

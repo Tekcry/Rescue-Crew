@@ -408,7 +408,8 @@ class Sim {
   }
 
   step(inp) {
-    const t = this.t += DT, h = this.heli, wx = this.wx, sea = this.sea, live = !this.over;
+    const t = this.t += DT, h = this.heli, wx = this.wx, sea = this.sea, live = !this.over; this.solo = !!inp.solo;
+    if (inp.solo && inp.crew) { let v = 0; for (const d of this.swimmers) if (d.mode !== 'dead') v += +(inp.crew[d.n] && inp.crew[d.n].winch) || 0; if (v) this.handT = t; if (v || t - (this.handT ?? -9) < 5) inp = { ...inp, winch: clamp(v, -1, 1) }; } /* nobody human in the pilot's or the winch seat: the rescuers run the winch themselves, and while they do nobody else touches it */
     for (const m of this.swimmers) this.as(m, () => { const i = this.inputOf(inp, m), w = this.want, d = this.tow; w.L = !!i.handL; w.R = !!i.handR; if (i.hold && !w.L && !w.R) { const k = d ? this.arm.L ? 'L' : 'R' : (d => d && this.nearHand(d.d, 'L') < this.nearHand(d.d, 'R'))(this.target()) ? 'L' : 'R'; w[k] = true; } this.wantUp = !!i.up; });
     this.weatherStep(t);
     const up = this.downT === null; this.heliStep(live && up ? inp.pilot : { x: 0, y: 0, yaw: 0, up: up ? .5 : 0 }, t);
@@ -639,6 +640,7 @@ class Sim {
         if (tow) { sw.orient(a5.copy(dir).setY(1.2).normalize(), dir, 40, 9); sw.pose('stand', t, { hold }); for (const q of [...sw.core, sw.p.hd]) q.ay += 5 * q.sub; } else if (!carry) { sw.orient(a5.copy(dir).setY(.28).normalize(), V(0, -1, 0), 60, 11); sw.pose('swim', t); for (const q of [...sw.core, sw.p.hd]) q.ay += 7 * q.sub; } else { sw.orient(null, F, 20, 6); sw.pose('carry', t, carry); }
         if (Dice.roll() < .12) { const q = sw.p[Dice.roll() < .5 ? 'aL' : 'aR']; if (q.sub > 0 && q.sub < 1) this.emit('splash', { x: q.x, y: q.wh, z: q.z }, .3); } }
       else { sw.orient(UP, F, 26, 8); carry ? sw.pose('carry', t, carry) : tow || hold[1] ? sw.pose('stand', t, { hold }) : sw.pose('tread', t); }
+    } else if (sw.g && carry && !this.latched && !(carry.strop >= 1)) { D2.copy(F); this.walk(sw, dir.x * mag, dir.z * mag, F); this.legs(sw, t, 0, { [-1]: carry.p.sR, 1: carry.p.sL }); // on their feet, both hands round the other to get the strop on
     } else if (sw.g && !carry) { const v = (this.loose ? tow ? tow.hurt ? this.helped(tow) ? 2.8 : 1.2 : two ? 3 : tow.dog ? 4.8 : 4 : 5.8 : 3.4) * mag * (sw.brace ? .5 : 1); this.walk(sw, dir.x * v, dir.z * v, D2); this.legs(sw, t, { [-1]: this.want.L && !this.used.L, 1: this.want.R && !this.used.R }, hold);
     } else if (this.loose) { sw.orient(UP, D2, 14, 6); sw.pose('tread', t);
     } else {
