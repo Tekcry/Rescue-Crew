@@ -358,7 +358,7 @@ const extra = {
     if (inp.grab && (this.overboard() || this.haulOut())) return;
     if ((inp.clip || inp.clipHold) && !this.clipped && this.attach(inp)) { this.clipped = true; return; }
     const auto = inp.hold && !inp.handL && !inp.handR, l = ['L', 'R'].filter(h => w[h] && !this.arm[h] && !this.used[h]); if (auto && this.tow) return;
-    if (l.includes('R') && !this.rail.R && !(this.line && this.line.by) && !this.nearby()) this.takeLine();
+    if (l.includes('R') && !this.rail.R && !(this.line && this.line.by) && !this.nearby(this.lineFar())) this.takeLine(); /* whichever is closer to hand, the line or somebody */
     let b = null, bh = 'R', bd = s.g ? 1.75 : 2; for (const h of l) if (!(h === 'R' && o.pull)) for (const d of [...this.people, ...this.swimmers]) if (d.snag) continue; else if (d.own ? d !== s && (d.mode === 'free' || d === this.tow) && d.own.arm.L !== s && d.own.arm.R !== s : OUT[d.state] || d === this.tow || (d.state === 'held' && d.by !== s)) { const n = this.nearHand(d, h) + (d === this.tow ? .35 : 0); if (d.f.c.distanceTo(s.f.c) < (s.g ? 1.75 : 2) && n < bd) { bd = n; b = d; bh = h; } }
     if (b) { if (this.grip < .08) { this.used[bh] = true; this.emit('weak', s.f.c, 1); } else this.take(b, bh); }
     else if (!auto) for (const h of l) if (!this.rail[h] && !(h === 'R' && this.hauling) && (this.rail[h] = this.graspable(h))) this.emit('hold', s.f.c, 1); /* a rail on deck, or in the water a roof edge, a pole or a tree */
@@ -368,8 +368,9 @@ const extra = {
   // ---- The guide line: a light rope with a weighted bag, let down from the hook. Whoever has the end pulls the hook in to them ----
   // It pays out of the bag as the helicopter moves, runs through the glove when the pull gets too hard, and parts at a weak link rather than hold a helicopter down.
   get hauling() { return !!this.line && this.line.by === this.swimmer; },
-  nearby() { const s = this.swimmer, r = s.g ? 1.75 : 2; return this.people.some(d => OUT[d.state] && d.f.c.distanceTo(s.f.c) < r) || this.swimmers.some(d => d !== s && d.mode === 'free' && d.f.c.distanceTo(s.f.c) < r); },
+  nearby(most = 9) { const s = this.swimmer, r = Math.min(most, s.g ? 1.75 : 2); return this.people.some(d => OUT[d.state] && d.f.c.distanceTo(s.f.c) < r) || this.swimmers.some(d => d !== s && d.mode === 'free' && d.f.c.distanceTo(s.f.c) < r); },
   lineNear() { const l = this.line, c = this.swimmer.f.c; if (!l || l.by || l.wind) return -1; let b = -1, bd = 1.8; this.lineP.forEach((q, i) => { const n = Math.hypot(q.x - c.x, (q.y - c.y) * .75, q.z - c.z); if (i > 1 && n < bd) { bd = n; b = i; } }); return b; },
+  lineFar() { const i = this.lineNear(), c = this.swimmer.f.c; if (i < 0) return 9; const q = this.lineP[i]; return Math.max(.7, Math.hypot(q.x - c.x, (q.y - c.y) * .75, q.z - c.z)); },
   takeLine() {
     const i = this.lineNear(), l = this.line, P = this.lineP, N = P.length; if (i < 0 || this.grip < .08) return false; l.by = this.swimmer; this.swimmer.own.cast = false; l.len = Math.max(1.2, l.len * (i + 1) / N);
     const was = [this.hook, ...P.slice(0, i + 1)].map(q => [q.x, q.y, q.z]); P.forEach((q, k) => { const u = (k + 1) / N * (was.length - 1), a = Math.min(was.length - 2, Math.floor(u)), f = u - a; q.x = q.px = was[a][0] + (was[a + 1][0] - was[a][0]) * f; q.y = q.py = was[a][1] + (was[a + 1][1] - was[a][1]) * f; q.z = q.pz = was[a][2] + (was[a + 1][2] - was[a][2]) * f; }); this.emit('hold', this.swimmer.f.c, 1); return true;
@@ -440,13 +441,17 @@ const extra = {
   },
   // In a flood: is there a roof edge low enough to pull yourself out of the water on to?
   eaves() {
-    const s = this.swimmer; if (!this.town || s.g || s.wet < .25) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, {}).h;
-    for (const d of this.town.roofs) { if (Math.abs(c.x - d.pos.x) + Math.abs(c.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(c, V()), ex = Math.abs(l.x) - d.hw, ez = Math.abs(l.z) - d.half, e = Math.max(ex, ez); if (e > 1.1 || e < -.6) continue;
+    const s = this.swimmer; if (!this.town || s.g || s.haul || s.wet < .25 || s.mode === 'off' && this.carry) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, {}).h;
+    for (const d of this.town.roofs) { if (d.gone || Math.abs(c.x - d.pos.x) + Math.abs(c.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(c, V()), ex = Math.abs(l.x) - d.hw, ez = Math.abs(l.z) - d.half, e = Math.max(ex, ez); if (e > 1.1 || e < -.6) continue;
       const rise = d.pos.y + d.level(clamp(l.x, -d.hw, d.hw)) - lv; if (rise > 1.5 || rise < -.3) continue; const n = ex > ez ? V(-Math.sign(l.x), 0, 0) : V(0, 0, -Math.sign(l.z)); return { d, rise, at: d.world(clamp(l.x, -d.hw, d.hw), 0, clamp(l.z, -d.half, d.half), V()), n: n.applyQuaternion(d.q) }; }
+    // A wall too high to reach over has a drainpipe near each corner, up as far as arms will take anyone. It needs both hands, so not with somebody in tow
+    if (!this.tow && this.grip > .2) for (const d of this.town.roofs) { if (d.gone || !d.pipesAt || Math.abs(c.x - d.pos.x) + Math.abs(c.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(c, V()), rise = d.pos.y - lv; if (rise <= 1.5 || rise > 5.6) continue;
+      for (const p of d.pipesAt) if (Math.hypot(l.x - p.x, l.z - p.z) < 1.5) return { d, rise, pipe: p, at: d.world(p.x, Math.min(-.3, l.y + 1.2), p.z, V()), n: V(-Math.sign(p.x), 0, 0).applyQuaternion(d.q) }; }
     return null;
   },
   haulOut() {
-    const e = this.eaves(); if (!e) return false; const s = this.swimmer, l = e.d.local(e.at, V()).addScaledVector(e.d.local(e.at.clone().add(e.n), V()).sub(e.d.local(e.at, V())), .8);
+    const e = this.eaves(); if (!e) return false; if (e.pipe) { const s = this.swimmer, p = e.pipe; s.haul = { d: e.d, x: Math.sign(p.x) * (e.d.hw - 1), z: clamp(p.z, 1.2 - e.d.half, e.d.half - 1.2), end: this.t + 5 + e.rise * 1.5, from: this.t, pipe: p, y: s.f.hip.y }; this.rail.L = this.rail.R = null; s.brace = 0; s.own.float = false; this.lockT = this.t + .6; this.emit('climb', s.f.c, 1); return true; }
+    const s = this.swimmer, l = e.d.local(e.at, V()).addScaledVector(e.d.local(e.at.clone().add(e.n), V()).sub(e.d.local(e.at, V())), .8);
     [s, ...this.tows].forEach((d, i) => d.haul = { d: e.d, x: l.x, z: l.z, end: this.t + 2 + i * .5, from: this.t + i * .45 }); this.rail.L = this.rail.R = null; s.brace = 0; this.lockT = this.t + .6; this.emit('climb', s.f.c, 1); return true; // arms over the edge, then the rest: town.js does the pulling
   },
   overboard() {

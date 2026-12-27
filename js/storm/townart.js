@@ -19,7 +19,7 @@ function pitched(g, d, tile) {
   const add = adder(g), hw = d.hw, a = Math.atan(d.pitch), len = (hw + .35) / Math.cos(a), top = hw * d.pitch;
   for (const s of [-1, 1]) { const m = add(rbox(len, .16, d.half * 2 + .7, .05), tile, s * (hw + .35) / 2 - s * .02, top - (hw + .35) / 2 * d.pitch + .05, 0, { rot: [0, 0, -s * a] });
     for (let i = 1; i < 5; i++) { const u = i / 5 * len - len / 2; const r = mesh(box(.05, .05, d.half * 2 + .72), 0x000000, { line: false }); r.material = toon(new T.Color(tile).multiplyScalar(.72).getHex()); r.position.set(u, .09, 0); m.add(r); }
-    add(rod(.07, d.half * 2 + .7, .07, 8), white, s * (hw + .36), -.1, 0, { rot: [PI / 2, 0, 0], line: false }); add(rod(.05, d.free + 1.2, .05, 8), white, s * (hw - .2), -(d.free + 1.2) / 2 - .1, d.half - .15, { line: false }); }
+    add(rod(.07, d.half * 2 + .7, .07, 8), white, s * (hw + .36), -.1, 0, { rot: [PI / 2, 0, 0], line: false }); }
   add(rod(.11, d.half * 2 + .74, .11, 8), new T.Color(tile).multiplyScalar(.8).getHex(), 0, top + .1, 0, { rot: [PI / 2, 0, 0], line: false });
   const tri = new T.Shape([new T.Vector2(-hw + .25, 0), new T.Vector2(hw - .25, 0), new T.Vector2(0, (hw - .25) * d.pitch)]), geo = new T.ExtrudeGeometry(tri, { depth: d.half * 2 - .5, bevelEnabled: false }); geo.translate(0, 0, -d.half + .25); add(geo, d.col, 0, 0, 0);
   for (const s of [-1, 1]) add(rod(.42, .1, .42, 14), dark, 0, top * .45, s * (d.half - .22), { rot: [PI / 2, 0, 0], line: false }); // attic vents
@@ -27,6 +27,8 @@ function pitched(g, d, tile) {
     add(rod(.015, 1.5, .015, 5), steel, x + .3, b.y1 + .8, z + .3, { line: false }); for (const [y, w] of [[1.45, .9], [1.2, .7], [.95, .5]]) add(box(w, .02, .02), steel, x + .3, b.y1 + y, z + .3, { line: false }); }
 }
 // A flat roof: gravel, a low kerb round it, and whatever stands on it
+// The drainpipes people climb: one near each corner, down the long walls, held on by brackets
+function pipes(add, d, out) { for (const p of d.pipesAt || []) { const h = d.free + 2.2, x = p.x - Math.sign(p.x) * out; add(rod(.085, h, .085, 8), 0xe9e6da, x, -h / 2 - .05, p.z, { line: h > 4 }); for (let y = -.5; y > -h; y -= 1.3) add(box(.26, .07, .24), 0x8c8a84, x, y, p.z, { line: false }); } }
 function flatTop(g, d, kerb = .2) {
   const add = adder(g); add(box(d.hw * 2 - .3, .06, d.half * 2 - .3), 0x767c80, 0, .0, 0, { line: false });
   for (const s of [-1, 1]) { add(rbox(.24, kerb + .3, d.half * 2 + .1, .04), white, s * (d.hw - .07), kerb / 2 - .15, 0); add(rbox(d.hw * 2 + .1, kerb + .3, .24, .04), white, 0, kerb / 2 - .15, s * (d.half - .07)); }
@@ -38,7 +40,7 @@ function flatTop(g, d, kerb = .2) {
 }
 function house(d) {
   const g = new T.Group(), add = adder(g), H = d.free + 2.4, rows = floors(d); d.wall = .25;
-  add(rbox(d.hw * 2 - .5, H, d.half * 2 - .5, .06), d.col, 0, -H / 2, 0); pitched(g, d, d.tile);
+  add(rbox(d.hw * 2 - .5, H, d.half * 2 - .5, .06), d.col, 0, -H / 2, 0); pitched(g, d, d.tile); pipes(add, d, .16);
   for (const s of [-1, 1]) { windows(add, d, s, d.half, 3, rows); windows(add, d, s * 2, d.hw, 2, rows); }
   if (rows.length) { add(rbox(.5, .5, .08, .1), white, d.hw - .3, rows[rows.length - 1] + 1.4, d.half * .5, { rot: [0, PI / 2, .5], line: false }); } // satellite dish
   add(box(d.hw * 2 - .44, .12, d.half * 2 - .44), white, 0, -(d.free + 2) + 3.05, 0, { line: false }); // the line between the floors
@@ -46,7 +48,7 @@ function house(d) {
 }
 function flat(d) {
   const g = new T.Group(), add = adder(g), H = d.free + 2.4, rows = floors(d), front = d.pos.x < 0 ? 1 : -1; d.wall = .1;
-  add(rbox(d.hw * 2 - .2, H, d.half * 2 - .2, .05), d.col, 0, -H / 2 - .02, 0); flatTop(g, d);
+  add(rbox(d.hw * 2 - .2, H, d.half * 2 - .2, .05), d.col, 0, -H / 2 - .02, 0); flatTop(g, d); pipes(add, d, .02);
   if (d.shop) { // a shop front on the street side: the fascia and its name, an awning, and the tops of the windows
     add(rbox(.3, .75, d.half * 2 - .6, .05), 0x2b4d57, front * (d.hw - .02), -.85, 0); [d.sign, d.sign2].forEach((n, i) => { if (n) g.add(flatText(n, 5.2, .52, '#fff3cf', front * (d.hw + .15), -.85, d.sign2 ? (i * 2 - 1) * d.half * .5 : 0, front * PI / 2)); }); /* two shops under one roof */
     for (let i = 0; i < 3; i++) { const z = (i - 1) * d.half * .62, m = add(rbox(1.5, .08, d.half * .56, .03), i % 2 ? 0xd8563a : white, front * (d.hw + .65), -1.62, z, { rot: [0, 0, -front * .3] }); add(box(.1, .8, d.half * .5), glassC, front * (d.hw - .08), -1.9, z, { line: false }); }
@@ -70,7 +72,7 @@ function bus(d) {
 }
 function church(d) {
   const g = new T.Group(), add = adder(g), H = d.free + 2.4, t = d.solid.find(b => b.tower), tz = (t.z0 + t.z1) / 2, tw = t.x1 - t.x0;
-  add(rbox(d.hw * 2 - .5, H, d.half * 2 - .5, .06), d.col, 0, -H / 2, 0); pitched(g, d, d.tile);
+  add(rbox(d.hw * 2 - .5, H, d.half * 2 - .5, .06), d.col, 0, -H / 2, 0); pitched(g, d, d.tile); pipes(add, d, .16);
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const z = (i - 2) * 4.2; add(rbox(.14, 2.6, 1.1, .5, 2), 0x2f4a78, s * (d.hw - .22), -2, z, { line: false }); add(rbox(.2, 2.9, 1.4, .6, 2), white, s * (d.hw - .3), -2, z, { line: false }); add(rbox(.5, H, .6, .05), stone, s * (d.hw - .1), -H / 2, z + 2.1, { line: false }); }
   add(rod(1.1, .14, 1.1, 20), 0x2f4a78, 0, d.hw * d.pitch * .42, d.half - .2, { rot: [PI / 2, 0, 0], line: false }); add(new T.TorusGeometry(1.1, .1, 6, 20), white, 0, d.hw * d.pitch * .42, d.half - .16, { line: false });
   add(rbox(tw, t.y1 - t.y0, t.z1 - t.z0, .08), d.col, 0, (t.y0 + t.y1) / 2, tz); add(rbox(tw + .5, .3, t.z1 - t.z0 + .5, .06), white, 0, t.y1 - .1, tz, { line: false }); add(rbox(tw + .3, .2, t.z1 - t.z0 + .3, .06), white, 0, 5.5, tz, { line: false });

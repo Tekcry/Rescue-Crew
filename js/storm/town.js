@@ -3,7 +3,7 @@
 // Everything you can stand on here is a deck like the ones in ships.js, so walking, the rope and the helicopter treat it the same way.
 // Same sums on every computer: no Math.random, no ** and nothing here knows about drawing.
 (function () {
-const { Sim, DT, clamp, MISSIONS, Ship, Rock, _ } = Rescue, { V, UP, Rigid } = _;
+const { Sim, DT, clamp, MISSIONS, Ship, Rock, _ } = Rescue, { V, UP, Rigid, G } = _;
 const t1 = V(), t2 = V(), r2 = new THREE.Quaternion(), r3 = new THREE.Quaternion(), F = { x: 0, z: 0 };
 const box = (x0, x1, y0, y1, z0, z1, o) => ({ x0, x1, y0, y1, z0, z1, ...o });
 const BED = 2; // how deep the water is over the street when the rescue starts
@@ -25,6 +25,7 @@ class Roof extends Ship {
   constructor(o) {
     const deep = o.deep ?? o.h + BED + .6, up = o.solid || [], tall = Math.max(o.pitch ? o.hw * o.pitch : 0, 0, ...up.map(b => b.y1));
     super({ kind: 'roof', taper: 0, ramp: null, pipes: null, rails: false, side: 1, free: o.h, ...o, deep, tall, house: { x: 0, z0: 0, z1: 0, h: 0, top: tall }, solid: [box(-o.hw, o.hw, -deep, -.02, -o.half, o.half, { body: 1, slab: deep < 2 }), ...up] });
+    if (o.type === 'house' || o.type === 'flat' || o.type === 'church') this.pipesAt = [-1, 1].flatMap(x => [-1, 1].map(z => ({ x: x * o.hw, z: z * (o.half - .45) }))); // a drainpipe near each corner
     this.span = o.hw + o.half; for (const b of this.solid) this.span = Math.max(this.span, Math.abs(b.x0) + Math.abs(b.z0), Math.abs(b.x1) + Math.abs(b.z1), Math.abs(b.x0) + Math.abs(b.z1), Math.abs(b.x1) + Math.abs(b.z0));
   }
   move() { if (this.h === null) { this.h = 0; this.pos.set(this.home.x, this.free, this.home.z); this.q.setFromAxisAngle(UP, this.yaw); this.done(); } this.pp.copy(this.pos); this.pq.copy(this.q); }
@@ -187,7 +188,12 @@ class Town {
   }
   // What muscles do, once the water has had its say: pulling yourself out on to a roof, and holding on at the bridge
   pull(s, t) {
-    for (const d of s.dolls) { const m = d.haul; if (!m) continue; if (t > m.end || d.mode === 'dead' || d.own && d.mode !== 'free') { d.haul = null; continue; } if (t < m.from) continue; // pulling themselves out on to a roof
+    for (const d of s.dolls) { const m = d.haul; if (!m) continue; if (t > m.end || m.d.gone || d.mode === 'dead' || d.down > 0 || d.own && d.mode !== 'free' && d.mode !== 'off') { d.haul = null; continue; } if (t < m.from) continue; // pulling themselves out on to a roof
+      if (m.pipe) { // hand over hand up the pipe, face to the wall, and in over the gutter at the top. It takes it out of the arms, and they fall if those give out
+        const r = m.d, top = r.pos.y + d.tall * .75, c = d.f.hip; m.y = Math.min(top + .2, Math.max(m.y, c.y - .15) + DT * (1 + .35 * Math.sin(t * 7))); s.as(d, () => { s.grip = Math.max(0, s.grip - DT * .1); if (!s.grip) d.haul = null; }); if (!d.haul) { s.emit('slip', d.f.c, 1); continue; }
+        if (c.y < top) { const at = r.world(m.pipe.x + Math.sign(m.pipe.x) * .52, 0, m.pipe.z, t1), v = r.velAt(at, t2), x = at.x - c.x, y = m.y - c.y, z = at.z - c.z; for (const q of d.core) { q.ax += clamp(x * 46 - (q.vx - v.x) * 10, -34, 34); q.ay += clamp(y * 60 - (q.vy - 1) * 12 + G, -12, 50); q.az += clamp(z * 46 - (q.vz - v.z) * 10, -34, 34); } continue; }
+        m.pipe = null; m.end = t + 2.2;
+      }
       const r = m.d, to = r.world(m.x, r.level(m.x) + d.tall * .85, m.z, t1), c = d.f.hip, x = to.x - c.x, y = to.y - c.y, z = to.z - c.z; if (Math.hypot(x, z) < .3 && y < .25) { d.haul = null; continue; }
       const over = y < d.tall * .6; for (const q of d.core) q.ay += clamp(y * 34 - q.vy * 9, -10, 46); for (const q of over ? d.all : d.core) { const k = over ? 1 : .3; q.ax += clamp(x * 30 * k - q.vx * 8, -40, 40); q.az += clamp(z * 30 * k - q.vz * 8, -40, 40); } } // up first, then the whole of them in over the edge
     for (const d of s.people) { if (d.state !== 'water') continue; const c = d.f.c;
