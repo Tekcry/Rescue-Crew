@@ -232,9 +232,9 @@ Nobody is out for good. Thirty seconds after a crash a new helicopter is over th
 
 ## Sound
 
-The score is an original orchestral action piece in D minor, played by recorded strings, brass and drums. It is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. It is mixed to sit under conversation and never reacts to waves or grip. **Pause > Music** sets it to low, medium or off.
+There are three scores, all original and all played by a recorded orchestra. **Pause > Score** switches between them, mid-rescue too: the new one fades in on the level the music is already at. **Driving** (the default) and **Clock** are the same piece, in B minor at one steady tempo, with no drum kit and nothing synthesised: a ticking clock and a soft heartbeat, a held bass in basses, cellos, low piano and timpani, and a three-note chord whose voices take turns stepping up. In Driving the spiccato sixteenths carry it from the moment you fly out; in Clock they wait for the swimmer. **Original** is the action piece in D minor with strings, brass and drums. Each is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. All are mixed to sit under conversation, are matched in loudness level for level, and never react to waves or grip. **Pause > Music** sets the volume to low, medium or off. Only the chosen score is downloaded; another is fetched when you pick it.
 
-`tools/score.py` holds the notes and renders them to `js/score-data.js`. The players are Versilian Studios' [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the hi-hat from [VCSL](https://github.com/sgossner/VCSL), both CC0.
+`tools/score_clock.py` holds the notes of Driving and Clock and renders them to `js/score-clock.js` (one set of layers, two mixes); `tools/score.py` does the same for Original, to `js/score-data.js`. `tools/score_check.py` checks all three from the data files: whole-bar loops, layers that line up, no click at the loop seam, no clipping, and each level as loud in one score as in the others. The players are Versilian Studios' [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the hi-hat from [VCSL](https://github.com/sgossner/VCSL), both CC0.
 
 Every other sound is cut from real recordings by `tools/sounds.py` into `js/sound-data.js`: sea, wind, rain, thunder, fire, water, steel, timber, glass, doors, footsteps, breathing, coughs. `js/sounds.js` lays them over each other for each event and dulls them with distance. All are public domain (CC0):
 
@@ -340,8 +340,9 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/fire/ai.js` | AI firefighter and truck |
 | `js/fire/art.js` | Building, flames, smoke, truck and street |
 | `js/fire/stage.js` | Cameras, controls and sound for the fire |
-| `js/music.js` | Plays the score's layers |
-| `js/score-data.js` | The rendered score |
+| `js/music.js` | Plays the chosen score's layers, fetches a score when it is picked |
+| `js/score-clock.js` | The rendered Driving and Clock scores |
+| `js/score-data.js` | The rendered Original score |
 | `js/heli.js`, `js/heli-data.js` | Helicopter sound and its recorded loops |
 | `manifest.webmanifest`, `icons/` | Home Screen app |
 | `js/menu.js` | Directional menu movement |

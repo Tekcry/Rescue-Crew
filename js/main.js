@@ -3,7 +3,7 @@
 const { Sim, WEATHER, DT, LMIN, clamp } = Rescue, { Figure, V, PAL } = Art, $ = i => document.getElementById(i), T = THREE;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rescue-crew.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rescue-crew.' + k, JSON.stringify(v)); } catch {} } };
-let opt = { weather: 'storm', hold: true, sound: true, music: 'low', time: 'day', view: 'free', mission: 'trawler', ...store.get('opt', {}) }; if (!WEATHER[opt.weather]) opt.weather = 'storm'; if (!RESCUES[opt.mission]) opt.mission = 'trawler';
+let opt = { weather: 'storm', hold: true, sound: true, music: 'low', score: 'drive', time: 'day', view: 'free', mission: 'trawler', ...store.get('opt', {}) }; if (!WEATHER[opt.weather]) opt.weather = 'storm'; if (!RESCUES[opt.mission]) opt.mission = 'trawler'; if (!Score.NAMES[opt.score]) opt.score = 'drive'; Score.fetch(opt.score).catch(() => 0); // only the chosen score is downloaded
 let sim, mode = 'title', paused = false, figs = [], mate = new Mate(), mates = [new Mate(), new Mate(), new Mate()]; Crew.store = store;
 
 // ---------- Scene ----------
@@ -354,7 +354,7 @@ if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch'
 
 // ---------- Sound: real recordings throughout, bar the turbine's thin whine ----------
 const sound = {
-  start() { if (this.x) { this.x.resume(); return; } try { const x = this.x = new (window.AudioContext || webkitAudioContext)(), o = this.out = x.createGain(); o.gain.value = opt.sound ? .5 : 0; o.connect(x.destination); this.s = new Sounds(x, o); this.heli = new Rotor(x, o); this.score = new Score(x, o); this.score.volume(opt.music); } catch { this.x = null; } },
+  start() { if (this.x) { this.x.resume(); return; } try { const x = this.x = new (window.AudioContext || webkitAudioContext)(), o = this.out = x.createGain(); o.gain.value = opt.sound ? .5 : 0; o.connect(x.destination); this.s = new Sounds(x, o); this.heli = new Rotor(x, o); this.score = new Score(x, o, opt.score); this.score.volume(opt.music); } catch { this.x = null; } },
   cue(k, g = 1, far = 0) { if (this.x && opt.sound) this.s.cue(k, g * (sim.fire ? 1 : 1.5), far); }, // louder at sea, over the helicopter
   thunder(k = .7) { if (this.x && opt.sound) this.s.thunder(k); },
   update() {
@@ -449,6 +449,7 @@ function finish() { Orders.clear();
   if (won) { const b = store.get('best', {}); const bk = opt.mission + ' ' + opt.weather; const mark = sim.fire ? -sim.t : sim.fuel; if (!(b[bk] >= mark)) { b[bk] = mark; store.set('best', b); } } const first = $('next').hidden ? $('again') : $('next'); if (Input.last === 'pad') Menu.focus(first); else first.focus();
 }
 function music() { $('mus').textContent = 'Music: ' + opt.music; sound.start(); sound.score?.volume(opt.music); }
+function track(step) { const l = Object.keys(Score.NAMES); if (step) { opt.score = l[(l.indexOf(opt.score) + 1) % l.length]; store.set('opt', opt); sound.start(); sound.score?.use(opt.score); } $('scoreB').textContent = 'Score: ' + Score.NAMES[opt.score]; } $('scoreB').onclick = () => track(1); track();
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { sound.start(); $('mute').hidden = true; }, true); // browsers only allow sound after a click or key press, a controller does not count
 // The title menu: one setting a row, left and right change it. Rows that do not apply to the rescue are left out.
 const level = w => (onFire() ? Fire.LEVELS : WEATHER)[w].name.replace(' storm', ''), ORDER = Object.keys(WEATHER);
