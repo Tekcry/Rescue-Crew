@@ -78,6 +78,7 @@ The river is over its banks and the town is under two metres of brown water that
 - **What the water brings.** Cars, tree trunks, crates and barrels come down the streets and knock into anyone in their way.
 - **Roofs.** A swimmer can pull themselves out of the water on to a roof that is low enough, walk on any roof, and dive off the edge. The helicopter can set down on a flat one.
 - **In the way.** Power lines down the main street, trees, the church spire and the water tower.
+- **Houses that go.** Two to four timber houses give way in every rescue, different ones at different times. One creaks and shifts for a few seconds, tears off its footings, swings out into the street and rides down it, grinding along whatever it meets, with anyone on its roof still up there. A hard knock can take the next house with it. It comes to bits as it goes, or on the piers of the railway bridge.
 - **Drop-off.** The helicopter is rated for six. The relief centre is on the hill to the east, with a lit pad.
 
 ## Oil rig
