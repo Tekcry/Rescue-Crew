@@ -4,7 +4,8 @@
 const R = Math.random, CUES = {
   // hands, ropes and gear
   cloth: [['cloth', .4]], grab: [['cloth', .55], ['body', .22, 1.2]], aboard: [['cloth', .5], ['ring', .16, .8, .12, 3000]], slip: [['strap', .6, 1.3], ['cloth', .5, .8, .1]], strop: [['strap', .55]], clip: [['clip', .55]], strap: [['strap', .4]], hold: [['cloth', .3, 1.3]], climb: [['cloth', .35], ['ring', .1, 1.3, .1, 3500]], back: [['cloth', .4], ['step', .4, 1, .2]],
-  sob: [['suck', .3, 1.7], ['suck', .22, 2, .22], ['suck', .25, 1.5, .5]],
+  pass: [['ring', .16, 2.4], ['ring', .14, 2.9, .17], ['ring', .16, 2.4, .34]],
+sob: [['suck', .3, 1.7], ['suck', .22, 2, .22], ['suck', .25, 1.5, .5]],
   saw: [['strap', .3, 1.9], ['cloth', .2, 1.6, .06]], cutfree: [['split', .4, 1.7], ['strap', .5, 1.5]],
   line: [['strap', .4, 1.4], ['puff', .2, .7]], part: [['split', .55, 1.5], ['strap', .5, 1.6]], dry: [['puff', .25, .6], ['clip', .15, 1.4]], shot: [['boom', .3, 2.2, 0, 3500], ['puff', .4, .8], ['air', .2, 1.4, .04]], pop: [['boom', .22, 1.5, 0, 1800]], hiss: [['air', .22, 1.1]],
   // water

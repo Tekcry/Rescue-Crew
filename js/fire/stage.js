@@ -152,7 +152,7 @@ class FireStage {
       case 'cave': c('cave', 1.2); jolt(12, 1.5); buzz(11, 1, .7, 500); for (let i = 0; i < 16; i++) P.add(e.x + (R() - .5) * 1.3, e.y - R() * 3, e.z + (R() - .5) * 1.3, (R() - .5) * 3, (R() - .3) * 2, (R() - .5) * 3, .45, 2.6 + R() * 1.6, R() < .5 ? 0x5a524b : 0x8a8176, { grav: -.15, grow: 3.6, op: .5, drag: 1.5 }); for (let i = 0; i < 12; i++) P.add(e.x + R() - .5, e.y, e.z + R() - .5, (R() - .5) * 3, R() * 3, (R() - .5) * 3, .05, 1.3, 0xffa02e, { grav: 2, drag: .4 }); break;
       case 'crash': c('bits', e.s); if (R() < .5) P.add(e.x, e.y + .1, e.z, (R() - .5), .5, (R() - .5), .25, 1.4, 0x7a7067, { grav: -.1, grow: 2.8, op: .4, drag: 2 }); break;
       case 'thud': c('thud', e.s); buzz(1.6, .8 * e.s, .4, 200); jolt(1.6, .9 * e.s); break; case 'fell': c('drop'); buzz(2, 1, .8, 450); jolt(2, 1.8); break;
-      case 'cough': c('cough'); break; case 'bark': c('bark'); break; case 'sob': c('sob', .5); break; case 'found': c('gasp', .5); break; case 'jump': c('gasp'); break;
+      case 'cough': c('cough'); break; case 'bark': c('bark'); break; case 'sob': c('sob', .5); break; case 'pass': c('pass', .45); break; case 'found': c('gasp', .5); break; case 'jump': c('gasp'); break;
       case 'closet': { c('open'); c('creak', .3); const b = this.s.tower.items.find(b => b.opened && !b.leaves && Math.abs((b.x0 + b.x1) / 2 - e.x) < .1 && Math.abs((b.z0 + b.z1) / 2 - e.z) < .1 && Math.abs(b.y0 + 1 - e.y) < .1); if (b) this.leaves(b); break; } case 'topple': c('topple', 1.2); jolt(9, 1); break;
     }
   }
