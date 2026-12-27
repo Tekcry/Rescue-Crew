@@ -342,7 +342,7 @@ const extra = {
   hookOn(d) {
     const k = this.hook, p = d.p; this.loosen(d); const two = this.basket && this.hung && this.hung !== d; if (two) this.hung2 = d; else this.hung = d; d.state = 'hung'; this.boardT = 0; this.lockT = this.t + .4;
     const l = this.basket && !d.dog ? [near(k, p.sL, .74), near(k, p.sR, .74), near(k, p.hL, 1.14), near(k, p.hR, 1.14), apart(k, p.hL, 1), apart(k, p.hR, 1), apart(k, p.hd, .34)] /* sat on the basket's floor, under the bails */ : [near(k, p.sL, d.dog ? .5 : .56), near(k, p.sR, d.dog ? .5 : .56), near(k, p.nk, .5), apart(k, p.hd, .26)];
-    if (two) { const o = this.hung.p; if (!d.dog && !this.hung.dog) for (const n of ['nk', 'hL', 'hR']) l.push({ ...apart(o[n], p[n], .5), c: 3e-7 }); /* side by side, and firmly: two people do not share a seat */ this.links2 = l; } else this.links = l; this.emit('grab', d.f.c, 1);
+    if (two) { const o = this.hung.p; if (!d.dog && !this.hung.dog) for (const n of ['nk', 'hL', 'hR']) l.push({ ...apart(o[n], p[n], .56), c: 0 }); /* side by side, and firmly: two people do not share a seat */ this.links2 = l; } else this.links = l; this.emit('grab', d.f.c, 1);
   },
   // The crew push a packed raft out of the door. It falls, opens on the water and holds six, who stay warm in it. One is aboard at a time: landing on the pad puts on another
   canRaft() { if (this.noRaft || this.rig || this.onPad || this.over) return false; const p = this.heli.point(l1.set(3, -1.3, .3), l2), w = this.sea.at(p.x, p.z, this.t, W); if (p.y - w.h < 3) return false; for (const v of this.decks) { if (v.gone || v.raft || !v.local || !v.floor) continue; const q = v.local(p, l3), f = v.floor(q.x, q.y, q.z); if (f > -50 && v.world(q.x, f, q.z, l4).y > w.h + .3) return false; } return true; },
