@@ -13,13 +13,15 @@ const BAYS = {
   pad: { life: 92, fixed: 1, foot: 40, out: [-.2, -1] }, // the helipad hangs over the sea, and is the first thing to go
   qu: { life: 640, out: [-1, -.2] }, mn: { life: 900, out: [.15, 1] }, we: { life: 600, out: [1, .3] }, fl: { life: 520, out: [-.3, -1] },
   cr: { life: 330, foot: 38, out: [1, -.35] }, dk: { life: 470, foot: 44, out: [-.75, -.65] }, // the crane, then the drill floor and derrick, go over long before the rest
-  c1: { life: 330, link: ['qu', 'mn'] }, c2: { life: 520, link: ['qu', 'mn'] }, c3: { life: 210, link: ['qu', 'mn'] }, c4: { life: 560, link: ['mn', 'we'] }, c5: { life: 380, link: ['mn', 'we'] }, c6: { life: 250, link: ['mn', 'we'] }, c7: { life: 540, link: ['mn', 'fl'] }
+  c1: { life: 330, link: ['qu', 'mn'] }, c2: { life: 520, link: ['qu', 'mn'] }, c3: { life: 210, link: ['qu', 'mn'] }, c4: { life: 560, link: ['mn', 'we'] }, c5: { life: 380, link: ['mn', 'we'] }, c6: { life: 250, link: ['mn', 'we'] }, c7: { life: 540, link: ['mn', 'fl'] },
+  // The pick-up ledges on the middle block tear off one by one, and the jib comes off the crane, whatever the fire does. Water cannot buy these any time
+  pS: { life: 260, fixed: 1, foot: 26, out: [0, 1], link: ['mn'] }, pE: { life: 400, fixed: 1, foot: 34, out: [1, 0], link: ['mn'] }, pN: { life: 9999, fixed: 1, foot: 42, out: [0, -1], link: ['mn'] }, bm: { life: 210, fixed: 1, foot: 60, out: [0, -1], link: ['cr'] }
 };
 // No two rescues come apart in the same order. The blocks swap times with each other, and so do the catwalks between the same two blocks, so a way across is always
 // left while there is somewhere to cross to, but never the one you used last time. The helipad still goes first and the middle, where everything joins, still goes last
 function lives() {
   const n = {}, mix = (...l) => { const v = l.map(k => BAYS[k].life); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Dice.roll() * (i + 1)), a = v[i]; v[i] = v[j]; v[j] = a; } l.forEach((k, i) => n[k] = v[i] * (.85 + Dice.roll() * .3)); };
-  for (const k in BAYS) n[k] = BAYS[k].life * (.88 + Dice.roll() * .3); mix('qu', 'we', 'fl'); mix('cr', 'dk'); mix('c1', 'c2', 'c3'); mix('c4', 'c5', 'c6'); return n;
+  for (const k in BAYS) n[k] = BAYS[k].life * (.88 + Dice.roll() * .3); mix('qu', 'we', 'fl'); mix('cr', 'dk'); mix('c1', 'c2', 'c3'); mix('c4', 'c5', 'c6'); mix('pS', 'pE', 'pN'); /* one of the three ledges lasts as long as the block does */ n.bm = 120 + Dice.roll() * 190; return n;
 }
 const deck = (id, bay, x, y, z, hw, half, solid = [], o = {}) => ({ id, bay, x, y, z, hw, half, solid, ...o }), WALK = 1.1, E = Math.PI / 2;
 // A catwalk or a flight of stairs, from its low end to its high end
@@ -43,8 +45,8 @@ const PLAN = [
   deck('M3s', 'mn', 0, 32, 9, 17, 6, [leg(-7, -3), leg(7, -3), box(-12, -4, 0, 4, -1.6, 2.2, { tank: 1 }), box(5, 11, 0, 3, -1.6, 2.4, { tint: 2 })]),
   deck('M4', 'mn', -2, 40, 0, 14, 12, [leg(-10.4, -9), leg(6.4, -9), leg(-10.4, 7), leg(6.4, 7), box(-8, -2, 0, 4, -5.6, -1.8, { tank: 1 }), box(-8, -2, 0, 3, 1, 5.2, { tint: 2 }), box(1, 5, 0, 3.2, -5.6, -1, { tint: 3 }), box(1, 5, 0, 3, 2, 5.4, { tint: 1 })]),
   deck('M5', 'dk', -4, 48, -1, 9, 9, [box(-5.4, -4.4, 0, 10, -5.4, -4.4, { leg: 1 }), box(4.4, 5.4, 0, 10, -5.4, -4.4, { leg: 1 }), box(-5.4, -4.4, 0, 10, 4.4, 5.4, { leg: 1 }), box(4.4, 5.4, 0, 10, 4.4, 5.4, { leg: 1 }), box(-4.4, 4.4, 10, 40, -4.4, 4.4, { derrick: 1, open: 1 }), box(-1, 1, 0, 3.4, -1, 1, { tree: 1 })]),
-  deck('CR', 'cr', 16, 40, -4, 4, 4, [box(-1.6, 1.6, 0, 16, -1.6, 1.6, { post: 1 }), box(-3.4, 3.4, 16, 22, -4, 4.4, { cab: 1 }), ...boom], { hang: [-1, 0] }),
-  deck('PS', 'mn', 10, 24, 21, 5, 6, [], { hang: [0, -1] }), deck('PE', 'mn', 23, 32, 9, 6, 5, [], { hang: [-1, 0] }), deck('PN', 'mn', -2, 40, -18, 5, 6, [], { hang: [0, 1] }),
+  deck('CR', 'cr', 16, 40, -4, 4, 4, [box(-1.6, 1.6, 0, 16, -1.6, 1.6, { post: 1 }), box(-3.4, 3.4, 16, 22, -4, 4.4, { cab: 1 })], { hang: [-1, 0] }), deck('JB', 'bm', 16, 62.4, -4, 1.6, 1.6, boom.map(b => ({ ...b, y0: b.y0 - 22.4, y1: b.y1 - 22.4 })), { hang: [0, 1] }),
+  deck('PS', 'pS', 10, 24, 21, 5, 6, [], { hang: [0, -1] }), deck('PE', 'pE', 23, 32, 9, 6, 5, [], { hang: [-1, 0] }), deck('PN', 'pN', -2, 40, -18, 5, 6, [], { hang: [0, 1] }),
   walk('X2n', 'mn', -2, 24, -9, 2, 24, -9), walk('X2s', 'mn', -2, 24, 9, 2, 24, 9), walk('X3', 'mn', 0, 32, -3, 0, 32, 3),
   stairX('S1a', 'mn', -10, 16, 16.1, -1), stairX('S1b', 'mn', 10, 16, -16.1, 1), stairX('S2a', 'mn', -10, 24, -1.9, 1), stairX('S2b', 'mn', 10, 24, 1.9, -1), stairX('S3a', 'mn', -6, 32, 13.1, -1), stairX('S3b', 'mn', 4, 32, -13.1, 1), stairZ('S4a', 'dk', -14.1, 40, 0, 1), stairZ('S4b', 'dk', 6.1, 40, 0, -1),
   // The wells, low over the water
@@ -240,7 +242,7 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), extra = {
   },
   // ---- Heat, and people who follow a rescuer ----
   rigStep(inp) {
-    this.rig.step(this.t); this.hose(inp); if (this.onPad) this.tank = Math.min(1, this.tank + DT / 6); for (const c of this.scrap) { c.t += DT; c.v.y -= G * DT; c.p.addScaledVector(c.v, DT); c.a += DT * 2; } if (this.scrap.length) this.scrap = this.scrap.filter(c => c.t < 5 && c.p.y > -4);
+    this.rig.step(this.t); this.hose(inp); if (this.onPad) this.tank = Math.min(1, this.tank + DT / 6); this.shed();
     if (this.over || this.demo) return; const h = this.heli;
     for (const d of this.swimmers) { const o = d.own, g = d.g; if (d.mode === 'dead' || d.p.hL.w === 0 || !g || !g.rig) { o.cook = 0; continue; } const l = g.local(d.f.hip, m1), f = g.heat(l.x, l.z); o.hot = f; if (f < .14) { o.cook = Math.max(0, (o.cook || 0) - DT); continue; }
       const c = g.mid(g.cell(l.x, l.z), m2), x = l.x - c.x, z = l.z - c.z, n = Math.hypot(x, z) || 1, a = m3.set(x / n, 0, z / n).applyQuaternion(g.q); for (const q of d.core) { q.ax += a.x * 7 * f; q.az += a.z * 7 * f; } o.grip = Math.max(0, o.grip - f * DT / 2); if (this.t > (o.ouch || 0)) { o.ouch = this.t + .45; this.emit('scorch', d.f.c, f); } if (!o.grip) { o.cook = (o.cook || 0) + DT; this.as(d, () => { if (this.tow) this.letGo(); }); if (o.cook > 3.2) this.die(d); } }
@@ -251,6 +253,29 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), extra = {
       d.warm = Math.max(0, d.warm - DT * (f > .15 ? f / 15 : by / 170 + g.bay.burn / 500) * (d.state === 'held' ? .4 : 1) * this.scorch); if (d.warm <= .3 && f > .15 && d.state === 'deck' && !d.desperate) d.desperate = true; if (!d.warm) { d.state = 'lost'; this.emit('lost', d.f.c, 1); continue; }
       if (d.state === 'deck' && this.low && this.low === g && this.room && this.inT > .55 && d.f.hip.distanceTo(c) < 2.9) { this.inT = 0; d.tail = null; this.seat(d); this.emit('aboard', d.f.c, 1); }
     }
+  },
+  // ---- Things that come down ----
+  // The rig sheds bits of itself all the time, more as it goes on: plating, pipes and beams off the edges of the upper floors. There is a crack and a trickle of rust
+  // first, then a second later it falls. It comes down on whoever is under it, clatters off floors on its way, and will go through a rotor.
+  shed() {
+    const R = this.rig, t = this.t, live = !this.over && !this.demo;
+    if (live && this.shedT === undefined) this.shedT = t + 25 + Dice.roll() * 20;
+    if (live && t > this.shedT) {
+      this.shedT = t + (7 + Dice.roll() * 13) * R.last * (1.25 - .7 * clamp(t / R.T, 0, 1)); const near = this.swimmers.filter(d => d.mode === 'free' && d.g && d.g.rig).map(d => d.f.c); if (this.downT === null && R.mods.some(m => !m.gone && Math.abs(m.pos.x - this.heli.pos.x) < m.hw + 14 && Math.abs(m.pos.z - this.heli.pos.z) < m.half + 14)) near.push(this.heli.pos);
+      const at = near.length && Dice.roll() < .6 ? near[Dice.roll() * near.length | 0] : null, l = R.mods.filter(m => !m.gone && !m.bay.fell && !m.rise && !m.bridge && m.pos.y > 23 && (!at || m.pos.y > at.y + 3 && Math.abs(at.x - m.pos.x) < m.hw + 9 && Math.abs(at.z - m.pos.z) < m.half + 9));
+      const m = l.length ? l[Dice.roll() * l.length | 0] : null; if (m) { const side = Dice.roll() * 4 | 0, q = at ? m.local(at, m1) : m1.set((Dice.roll() - .5) * 2 * m.hw, 0, (Dice.roll() - .5) * 2 * m.half); q.x = clamp(q.x + (Dice.roll() - .5) * 9, -m.hw, m.hw); q.z = clamp(q.z + (Dice.roll() - .5) * 9, -m.half, m.half); if (at ? m.hw - Math.abs(q.x) < m.half - Math.abs(q.z) : side < 2) q.x = (at ? q.x < 0 : side) ? -m.hw - .7 : m.hw + .7; else q.z = (at ? q.z < 0 : side === 2) ? -m.half - .7 : m.half + .7; const p = m.world(q.x, -.4, q.z, V()); this.loose_ = { p, t: t + 1.3, n: 1 + (Dice.roll() * 2.6 | 0) }; this.emit('crack', p, 1); }
+    }
+    if (this.loose_ && t > this.loose_.t) { const o = this.loose_; this.loose_ = null; for (let i = 0; i < o.n; i++) this.scrap.push({ p: V(o.p.x + (Dice.roll() - .5) * 2.4, o.p.y - i * .9, o.p.z + (Dice.roll() - .5) * 2.4), v: V((Dice.roll() - .5) * 2, -.5, (Dice.roll() - .5) * 2), a: Dice.roll() * 6, w: V(Dice.roll() - .5, Dice.roll() * .3, Dice.roll() - .5), s: 1.1, t: 0, k: 1 + (Dice.roll() * 2 | 0), hits: 0 }); }
+    if (!this.scrap.length) return; const h = this.heli;
+    for (const c of this.scrap) {
+      c.t += DT; if (c.on) { if (c.on.gone || c.on.bay.fell) c.on = null; else { c.on.world(c.l.x, c.l.y, c.l.z, c.p); continue; } } // come to rest on a floor, and goes with it
+      const y0 = c.p.y; c.v.y -= G * DT; c.v.multiplyScalar(1 - .12 * DT); c.p.addScaledVector(c.v, DT); c.a += DT * 2; if (!c.k) continue;
+      for (const m of R.mods) { if (m.gone || m.rise || Math.abs(c.p.x - m.pos.x) > m.span || Math.abs(c.p.z - m.pos.z) > m.span) continue; const l = m.local(c.p, m1); if (Math.abs(l.x) > m.hw || Math.abs(l.z) > m.half || l.y > .12 || l.y < -1.2 || y0 < m.pos.y - .6 || c.v.y > 0 || m.hole[m.cell(l.x, l.z)]) continue; const v = -c.v.y; c.p.y += .14 - l.y; c.v.y = v * .24; c.v.x = (c.v.x + (Dice.roll() - .5) * v * .4) * .7; c.v.z = (c.v.z + (Dice.roll() - .5) * v * .4) * .7; c.hits++; if (v > 3) this.emit('clang', c.p, Math.min(1, v / 14)); if (v < 2.6 || c.hits > 3) { c.on = m; c.l = m.local(c.p, V()); c.v.set(0, 0, 0); } break; }
+      const sp = c.v.length(); if (c.on || sp < 4 || !live) continue;
+      for (const d of this.dolls) { if (d.p.hL.w === 0 || d.state === 'lost' || d.state === 'safe' || d.down > 0) continue; const f = d.f.c, x = f.x - c.p.x, z = f.z - c.p.z; if (x * x + z * z > 1 || Math.abs(f.y - c.p.y) > 1.1) continue; this.knock(d, { x: c.v.x * .2 + x * 2, y: -1, z: c.v.z * .2 + z * 2 }, 2); if (d.own) d.own.grip = Math.max(0, d.own.grip - .35); else if (!d.dog && !d.hurt && Dice.roll() < .35) d.hurt = true; /* that one will need carrying */ this.emit('clang', c.p, 1); c.v.multiplyScalar(.4); }
+      if (this.downT === null) { const l = m1.copy(c.p).sub(h.pos).applyQuaternion(qa.copy(h.q).conjugate()), r = Math.hypot(l.x, l.z), disc = Math.abs(l.y - 3.4) < .5 && r < 8.4, hull = Math.abs(l.x) < 2 && l.z > -5 && l.z < 5.8 && l.y > -1.7 && l.y < 2.6; if (disc || hull) { this.damage((disc ? .16 : .08) * (c.k === 2 ? 1.3 : 1), 'wreck'); this.emit('clang', c.p, 1); this.emit('hit', h.pos, .2); h.v.y -= disc ? 1.2 : .7; h.v.x += (Dice.roll() - .5) * 2; c.v.x += (l.x || 1) * (disc ? 1.6 : .5); c.v.z += (l.z || 1) * (disc ? 1.6 : .5); c.v.y = disc ? 3 : 1; } }
+    }
+    this.scrap = this.scrap.filter(c => (c.k ? c.on ? true : c.t < 14 : c.t < 5) && c.p.y > -4); if (this.scrap.length > 40) this.scrap.splice(this.scrap.findIndex(c => c.on), 1);
   },
   // People on the rig. They keep clear of the fire, get off anything that starts to lean, and fall in behind a rescuer who comes near.
   crowd(d, t, to, g) {
