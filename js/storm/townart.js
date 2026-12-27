@@ -106,7 +106,9 @@ function bridge(d) {
 function pole(d) {
   const g = new T.Group(), add = adder(g), H = d.free + 2; add(rod(.11, H + .3, .15, 8), wood, 0, -H / 2 + .15, 0); add(rbox(2.4, .13, .13, .03), wood, 0, -.4, 0, { line: false }); for (const x of [-1, 0, 1]) add(rod(.05, .16, .05, 6), 0xd9e2ea, x, -.27, 0, { line: false });
   for (const b of d.solid) if (b.wire) { const L = b.z1 - b.z0; add(rod(.025, L, .025, 4), 0x20242c, (b.x0 + b.x1) / 2, -.5, L / 2, { rot: [PI / 2, 0, 0], line: false }); }
-  if (d.id === 'pole2' || d.id === 'pole4') { add(rod(.3, .8, .3, 12), 0x8f989e, .35, -1.2, 0); add(box(.3, .06, .06), steel, .15, -1, 0, { line: false }); }
+  if (d.trafo) { // split open and scorched, with the arm it hangs from pulled down
+    add(rod(.42, 1.15, .42, 14), 0x7d868c, .5, -1.25, 0, { rot: [0, 0, .22] }); add(rod(.44, .5, .43, 14), 0x1c1a1a, .56, -.98, .02, { rot: [0, 0, .22], line: false }); for (const [x, z] of [[.36, .16], [.66, -.14], [.62, .2]]) add(rod(.045, .34, .06, 6), 0xb87a4a, x, -.52, z, { rot: [.1, 0, .3], line: false }); add(box(.7, .09, .09), steel, .25, -.86, 0, { line: false }); add(box(.7, .09, .09), steel, .25, -1.6, 0, { line: false }); add(box(.2, .5, .2), 0x1c1a1a, .02, -.4, 0, { line: false });
+  } else if (d.id === 'pole2' || d.id === 'pole4') { add(rod(.3, .8, .3, 12), 0x8f989e, .35, -1.2, 0); add(box(.3, .06, .06), steel, .15, -1, 0, { line: false }); }
   return { g: S.bake(g), lamps: [] };
 }
 const LEAF = [0x4f8f4a, 0x5a9a52, 0x3f7f4a, 0x6aa04a];
@@ -270,7 +272,15 @@ function town(tw) {
   });
   S.bake(g);
   g.add(valley());
-  return { g, update() {} };
+  // the live wire: from the transformer down into the water, and what it does to the surface when it arcs
+  const L = tw.live; if (!L) return { g, update() {} };
+  const N = 12, wire = new T.InstancedMesh(new T.CylinderGeometry(.03, .03, 1, 5), toon(0x15181c), N), hot = Art.glow('#bfe6ff', 2.6), pot = Art.glow('#9fd4ff', 2.2), arcs = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0xcdeeff, transparent: true, fog: false, depthWrite: false })), sheet = new T.Mesh(new T.CircleGeometry(5, 28).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: 0x8fcaff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); arcs.geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(30 * 6), 3)); arcs.frustumCulled = wire.frustumCulled = false; sheet.renderOrder = 3; g.add(wire, hot, pot, arcs, sheet);
+  const A = new T.Vector3(), B = new T.Vector3(), P = new T.Vector3(), M = new T.Matrix4(), Q = new T.Quaternion(), one = new T.Vector3(1, 1, 1), Y = new T.Vector3(0, 1, 0), at = (u, o) => { const a = L.d; o.set(a.pos.x + .6 + (L.e.x - a.pos.x - .6) * u, a.pos.y - .7 + (L.e.y - .5 - a.pos.y + .7) * u - Math.sin(u * PI) * 1.1 * (1 - u * .4), a.pos.z + (L.e.z - a.pos.z) * u); return o; }; let was = 0;
+  return { g, live: true, update(t) {
+    for (let i = 0; i < N; i++) { at(i / N, A); at((i + 1) / N, B); P.copy(B).sub(A); const n = P.length(); Q.setFromUnitVectors(Y, P.divideScalar(n)); M.compose(P.copy(A).add(B).multiplyScalar(.5), Q, one.set(1, n * 1.04, 1)); wire.setMatrixAt(i, M); } wire.instanceMatrix.needsUpdate = true;
+    const k = L.k, f = k * (.55 + .45 * Math.random()); hot.position.set(L.e.x, L.e.y + .15, L.e.z); pot.position.set(L.d.pos.x + .5, L.d.pos.y - .9, L.d.pos.z); hot.visible = pot.visible = k > .02; hot.material.opacity = f; pot.material.opacity = f * .8; hot.scale.setScalar(2.2 + f * 2.4); pot.scale.setScalar(1.6 + f * 1.6); sheet.position.set(L.e.x, L.e.y + .06, L.e.z); sheet.material.opacity = f * .16; sheet.scale.setScalar(.5 + (1 - k) * .5); arcs.visible = k > .12; arcs.material.opacity = Math.min(1, k * 1.5);
+    if (k > .12 && (t - was > .045 || t < was)) { was = t; const p = arcs.geometry.attributes.position; let n = 0; for (let b = 0; b < 5; b++) { let x = L.e.x, z = L.e.z, a = Math.random() * 6.28; for (let j = 0; j < 6; j++) { a += (Math.random() - .5) * 1.5; const s = .25 + Math.random() * .55, X = x + Math.cos(a) * s, Z = z + Math.sin(a) * s; p.setXYZ(n++, x, L.e.y + .1 + Math.random() * .08, z); p.setXYZ(n++, X, L.e.y + .1 + Math.random() * .08, Z); x = X; z = Z; } } p.needsUpdate = true; }
+  } };
 }
 // A car or a tree trunk that the water is carrying
 const junk0 = Art.junk, KINDS = ['sedan', 'hatch', 'suv'], PAINT = [0xd8563a, 0x4a8fc7, 0xf2e6c8, 0x5a9a6a];

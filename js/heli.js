@@ -38,3 +38,12 @@ globalThis.Rotor = class {
     this.set(sim.rotor, c(sim.thrust / 9.81, 0, 1.6), c((1 - up) * 4.5, 0, 1), c(-h.v.y / 6 - sp * .4, 0, 1), sp, c((gap - 15) / 60, 0, 1), live);
   }
 };
+// A live wire: a low mains buzz that swells as you get near, and a dry crackle each time it arcs
+globalThis.Arc = class {
+  constructor(x, out) {
+    this.x = x; this.out = out; const g = this.g = x.createGain(), f = x.createBiquadFilter(); g.gain.value = 0; f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .5; f.connect(g).connect(out); for (const [k, v] of [[100, .5], [200, .3], [301, .22], [702, .08]]) { const o = x.createOscillator(), a = x.createGain(); o.type = 'sawtooth'; o.frequency.value = k; a.gain.value = v; o.connect(a).connect(f); o.start(); }
+    const n = x.sampleRate * .5 | 0, b = this.b = x.createBuffer(1, n, x.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { if (Math.random() < .012) v = 1; v *= .985; d[i] = (Math.random() * 2 - 1) * v * (1 - i / n); } // snaps, not hiss
+  }
+  hum(near, k) { this.g.gain.setTargetAtTime(near * near * (.05 + .09 * k), this.x.currentTime, .03); }
+  crackle(v, far) { if (v < .02) return; const s = this.x.createBufferSource(), g = this.x.createGain(), f = this.x.createBiquadFilter(); s.buffer = this.b; s.playbackRate.value = .85 + Math.random() * .4; f.type = 'highpass'; f.frequency.value = 1500 - 900 * Math.min(1, far); g.gain.value = v * .5; s.connect(f).connect(g).connect(this.out); s.start(); }
+};
