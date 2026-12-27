@@ -572,7 +572,7 @@ class SlideRopes {
   update(sim, dt) {
     const N = this.N, h = sim.heli, A = this.a, Hd = this.b, w = sim.wind; let used = 0; dt = Math.min(dt, .05);
     this.ropes.forEach((o, n) => {
-      const d = sim.swimmers[n], r = d && d.own.rope, sliding = !!r && !!d.seat && d.mode === 'out', P = o.P; if (!d) { o.on = false; return; } const sill = sim.C.sills[d.n]; h.point(this.c.set(2.75, sill.y + 1.2, sill.z), A);
+      const d = sim.swimmers[n], r = d && d.own.rope, sliding = !!r && !!d.seat && d.mode === 'out', P = o.P; if (!d) { o.on = false; return; } const sill = sim.C.sills[d.bay]; h.point(this.c.set(2.75, sill.y + 1.2, sill.z), A);
       if (sliding && (!o.on || o.rest > 0)) { o.on = true; o.full = r.n + 2.4; o.len = .5; o.age = 0; o.rest = 0; for (const q of P) { q.x = q.px = A.x; q.y = q.py = A.y; q.z = q.pz = A.z; } }
       if (!o.on) return; o.age += dt;
       if (sliding) { o.len = Math.min(o.full, o.len + (7 + 9.8 * o.age) * dt); h.point(this.c.copy(d.seat), Hd); o.floor = Hd.y - 1.02; const L = d.p.aL, Rr = d.p.aR; Hd.set((L.x + Rr.x) / 2, (L.y + Rr.y) / 2, (L.z + Rr.z) / 2); }
