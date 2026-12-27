@@ -32,6 +32,7 @@ function flatTop(g, d, kerb = .2) {
   for (const s of [-1, 1]) { add(rbox(.24, kerb + .3, d.half * 2 + .1, .04), white, s * (d.hw - .07), kerb / 2 - .15, 0); add(rbox(d.hw * 2 + .1, kerb + .3, .24, .04), white, 0, kerb / 2 - .15, s * (d.half - .07)); }
   for (const b of d.solid) { const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2, w = b.x1 - b.x0, l = b.z1 - b.z0;
     if (b.unit) { add(rbox(w, b.y1, l, .06), 0xb9c0c4, x, b.y1 / 2, z); add(rod(.32, .04, .32, 14), dark, x, b.y1 + .01, z, { line: false }); for (let i = 0; i < 4; i++) add(box(w + .02, .04, .03), steel, x, .2 + i * .17, z + l / 2, { line: false }); }
+    if (b.hose) { add(rbox(w, b.y1, l, .06), 0x9a4a3a, x, b.y1 / 2, z); add(rbox(w + .4, .3, l + .4, .05), white, x, b.y1 + .05, z, { line: false }); for (const s of [-1, 1]) for (const y of [b.y1 - 1.1, b.y1 - 1.9]) add(box(w + .04, .5, l * .5), dark, x, y, z, { line: false }); } /* the fire station's hose tower */
     if (b.hut) { add(rbox(w, b.y1, l, .06), d.col, x, b.y1 / 2, z); add(rbox(w + .3, .14, l + .3, .04), white, x, b.y1 + .05, z, { line: false }); add(box(.95, 1.95, .08), 0x39566e, x, .98, z + l / 2 + .02, { line: false }); add(box(.08, .08, .1), 0xd9c27a, x + .32, 1, z + l / 2 + .06, { line: false }); }
   }
 }
@@ -50,7 +51,10 @@ function flat(d) {
     add(rbox(.3, .75, d.half * 2 - .6, .05), 0x2b4d57, front * (d.hw - .02), -.85, 0); g.add(flatText(d.sign, 5.2, .52, '#fff3cf', front * (d.hw + .15), -.85, 0, front * PI / 2));
     for (let i = 0; i < 3; i++) { const z = (i - 1) * d.half * .62, m = add(rbox(1.5, .08, d.half * .56, .03), i % 2 ? 0xd8563a : white, front * (d.hw + .65), -1.62, z, { rot: [0, 0, -front * .3] }); add(box(.1, .8, d.half * .5), glassC, front * (d.hw - .08), -1.9, z, { line: false }); }
   } else if (d.floors) for (const s of [-1, 1]) { windows(add, d, s, d.half, 5, rows, 1.2, 1.4); windows(add, d, s * 2, d.hw, 3, rows, 1.2, 1.4);
-    for (const y of rows) { add(rbox(1.1, .12, d.half * 2 - 2.4, .03), 0x8c8a84, s * (d.hw + .45), y - .95, 0); for (const z of [-1, 0, 1]) add(box(.05, .9, .05), dark, s * (d.hw + .95), y - .45, z * (d.half - 1.3), { line: false }); add(box(.05, .05, d.half * 2 - 2.4), dark, s * (d.hw + .95), y, 0, { line: false }); } }
+    if (!d.civic) for (const y of rows) { add(rbox(1.1, .12, d.half * 2 - 2.4, .03), 0x8c8a84, s * (d.hw + .45), y - .95, 0); for (const z of [-1, 0, 1]) add(box(.05, .9, .05), dark, s * (d.hw + .95), y - .45, z * (d.half - 1.3), { line: false }); add(box(.05, .05, d.half * 2 - 2.4), dark, s * (d.hw + .95), y, 0, { line: false }); } }
+  if (d.civic) { const red = d.civic === 'fire'; add(rbox(.3, .9, d.half * 1.5, .05), red ? 0xb8322a : 0x2b4d57, front * (d.hw + .04), -.75, 0); g.add(flatText(d.sign, d.half * 1.35, .56, '#fff3cf', front * (d.hw + .21), -.75, 0, front * PI / 2)); /* its name along the top of the wall that faces the town */
+    if (red) { for (const z of [-4.6, 0, 4.6]) { add(box(.1, 4.2, 3.6), 0xc8402a, front * (d.hw + .01), -(d.free + 2) + 2.1, z, { line: false }); for (const y of [1.2, 2.2, 3.2]) add(box(.12, .08, 3.6), 0xf4f2ea, front * (d.hw + .02), -(d.free + 2) + y, z, { line: false }); } add(rod(.3, .5, .36, 10), 0xc8402a, -front * 2, .5, d.half - 2.4); add(rod(.06, .5, .06, 6), steel, -front * 2, .25, d.half - 2.4, { line: false }); }
+    else { add(rod(.05, 6, .05, 6), white, front * (d.hw - 1), 3, -d.half + 1, { line: false }); add(box(.04, .9, 1.5), 0x2f5f8a, front * (d.hw - 1), 5.4, -d.half + 1.8, { line: false }); add(rod(.8, .1, .8, 16), white, front * (d.hw + .06), -2.2, 0, { rot: [0, 0, PI / 2], line: false }); add(box(.06, .5, .06), dark, front * (d.hw + .13), -2, 0, { line: false }); add(box(.06, .06, .4), dark, front * (d.hw + .13), -2.2, .18, { line: false }); } }
   if (d.door) { add(box(.08, 2.6, Math.min(4.4, d.half * 1.3)), 0x8f989e, front * (d.hw - .08), -(d.free + 2) + 1.5, 0, { line: false }); for (let i = 0; i < 5; i++) add(box(.1, .05, Math.min(4.4, d.half * 1.3)), steel, front * (d.hw - .06), -(d.free + 2) + .5 + i * .5, 0, { line: false });
     if (d.half > 9) { g.add(flatText('DEPOT', 6, 1, '#f4f2ea', front * (d.hw - .06), -1.3, -6, front * PI / 2)); for (let z = -d.half + 1.5; z < d.half; z += 1.4) add(box(.06, H - .4, .1), 0x7b858b, front * (d.hw - .1), -H / 2, z, { line: false }); for (const z of [-5, 3]) add(box(d.hw * 1.2, .05, 1.6), 0xbfd6e0, 0, .04, z, { line: false }); } }
   return { g: S.bake(g), lamps: [] };
@@ -139,6 +143,114 @@ function hill(d) {
   return { g, lamps, update(t) { sock.rotation.y = Math.sin(t * 1.3) * .25; } };
 }
 
+// ---------- The valley ----------
+// The town lies on the floor of a mountain valley, with the river running down it. Everything from here on is drawn only: the physics knows the valley floor as open water.
+// One mesh carries the ground, its fields and hedges, the roads, the railway's banks and cuttings and every building outside the town; trees are one shape drawn many times.
+const clamp = Rescue.clamp, DECK = 4.9, RZ = 126, h2 = (i, j) => rnd(i * 12.9898 + j * 78.233 + 1.7);
+const axis = z => 8 + 14 * Math.sin(z * .006 + .5), halfW = z => 188 + 12 * Math.sin(z * .0045 + 2), out = (x, z) => Math.abs(x - axis(z)) - halfW(z); // how far up the valley side a place is; below 0 is the flooded floor
+const rawH = (x, z) => { const s = out(x, z); if (s <= 0) return -6; const k = Math.min(1, s / 110); return -3.2 + s * .14 + s * s * .0011 + k * (9 * Math.sin(x * .021 + z * .013) * Math.sin(z * .017 - x * .008) + 5 * Math.sin(x * .05 - z * .031 + 2)); };
+// Flat-faced shapes gathered into one mesh, each face with its own colour
+function Shapes() {
+  const p = [], c = [], k = new T.Color();
+  const tri = (a, b, d, hex) => { k.setHex(hex); for (const q of [a, b, d]) { p.push(q[0], q[1], q[2]); c.push(k.r, k.g, k.b); } };
+  const quad = (a, b, d, e, hex) => { tri(a, b, d, hex); tri(a, d, e, hex); }; // corners in turn, anticlockwise seen from the front
+  const at = (x, y, z, yaw) => { const cs = Math.cos(yaw), sn = Math.sin(yaw); return (lx, ly, lz) => [x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs]; };
+  // a box standing on y, with no underside
+  const box = (x, y, z, w, h, d, yaw, hex, top = hex) => { const P = at(x, y, z, yaw), a = w / 2, b = d / 2; quad(P(-a, h, -b), P(-a, h, b), P(a, h, b), P(a, h, -b), top);
+    quad(P(-a, 0, b), P(a, 0, b), P(a, h, b), P(-a, h, b), hex); quad(P(a, 0, -b), P(-a, 0, -b), P(-a, h, -b), P(a, h, -b), hex); quad(P(a, 0, b), P(a, 0, -b), P(a, h, -b), P(a, h, b), hex); quad(P(-a, 0, -b), P(-a, 0, b), P(-a, h, b), P(-a, h, -b), hex); };
+  // a pitched roof with its ridge along the shape's own Z, and the two gable ends in the colour of the wall
+  const gable = (x, y, z, w, d, rise, yaw, hex, wall, o = .5) => { const P = at(x, y, z, yaw), a = w / 2, b = d / 2 + o, e = a + o, lo = -o * rise / a;
+    quad(P(-e, lo, -b), P(-e, lo, b), P(0, rise, b), P(0, rise, -b), hex); quad(P(e, lo, b), P(e, lo, -b), P(0, rise, -b), P(0, rise, b), hex); tri(P(-a, 0, b - o), P(a, 0, b - o), P(0, rise, b - o), wall); tri(P(a, 0, -b + o), P(-a, 0, -b + o), P(0, rise, -b + o), wall); };
+  const cyl = (x, y, z, r, h, n, hex, top = hex, r1 = r) => { for (let i = 0; i < n; i++) { const a0 = i / n * PI * 2, a1 = (i + 1) / n * PI * 2, A = [x + Math.cos(a0) * r, y, z - Math.sin(a0) * r], B = [x + Math.cos(a1) * r, y, z - Math.sin(a1) * r], C = [x + Math.cos(a1) * r1, y + h, z - Math.sin(a1) * r1], D = [x + Math.cos(a0) * r1, y + h, z - Math.sin(a0) * r1]; quad(A, B, C, D, hex); if (r1 > .01) tri([x, y + h, z], D, C, top); } };
+  const geo = () => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; };
+  return { tri, quad, box, gable, cyl, at, geo, count: () => p.length / 9 };
+}
+// Several shapes as one, each in its own colour, for something drawn many times
+function fused(parts) { const p = [], n = [], c = [], k = new T.Color(); for (const [geo, hex, y = 0, sy = 1] of parts) { const q = geo.index ? geo.toNonIndexed() : geo; q.computeVertexNormals(); const P = q.attributes.position, N = q.attributes.normal; k.setHex(hex); for (let i = 0; i < P.count; i++) { p.push(P.getX(i), P.getY(i) * sy + y, P.getZ(i)); n.push(N.getX(i), N.getY(i), N.getZ(i)); c.push(k.r, k.g, k.b); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); return g; }
+// A wall of mountains all the way round: forest below the tree line, bare rock above it, snow on the highest. It is seen through the weather: the worse the day, the less of it, and its feet are always lost in the mist that lies in the valley.
+function range(r, H, seed, n, gap, tl, snow) {
+  const p = [], c = [], k = new T.Color(), F = new T.Color(0x2c4a3e), F2 = new T.Color(0x37594a), R1 = new T.Color(0x5b6066), R2 = new T.Color(0x4a4f56), W = new T.Color(0xc4d0d6), rows = [0, .3, .64, 1], v = [];
+  for (let i = 0; i <= n; i++) { const a = i / n * PI * 2, j = i % n, w = .55 * Math.abs(Math.sin(a * 3 + seed)) + .3 * Math.abs(Math.sin(a * 7 + seed * 2.1)) + .15 * Math.abs(Math.sin(a * 17 + seed * 3.7)); let h = H * (.34 + .66 * w) * (1 + .12 * (rnd(j + seed * 9) - .5));
+    if (gap) for (const m of [PI / 2, PI * 1.5]) { const u = (a - m) / .2; h *= 1 - gap * Math.exp(-u * u); } // the valley goes on between them, upstream and down
+    v.push(rows.map((t, q) => { const spur = q === 1 || q === 2 ? (j % 2 ? 1 : -1) * h * .1 * (q === 1 ? 1 : .7) : 0, rr = r + t * h * .55 + spur, y = t ? t * h * (1 + (q < 3 ? .1 * (rnd(j * 3 + q + seed) - .5) : 0)) : -30; return [Math.cos(a) * rr, y, Math.sin(a) * rr, a]; })); }
+  const tint = q => { const y = q[1], a = q[3], t = tl + 26 * Math.sin(a * 5 + seed) + 14 * Math.sin(a * 13), s = snow + 24 * Math.sin(a * 9 + seed * 2); if (y > s) k.copy(W); else if (y > t) k.copy(R1).lerp(R2, .5 + .5 * Math.sin(a * 23 + y * .05)); else k.copy(F).lerp(F2, .5 + .5 * Math.sin(a * 11 + y * .04)); return k; };
+  const put = q => { p.push(q[0], q[1], q[2]); tint(q); c.push(k.r, k.g, k.b); };
+  for (let i = 0; i < n; i++) for (let q = 0; q < 3; q++) { const A = v[i][q], B = v[i + 1][q], C = v[i + 1][q + 1], D = v[i][q + 1]; for (const s of (i + q) % 2 ? [A, C, B, A, D, C] : [A, D, B, B, D, C]) put(s); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); return g;
+}
+const hazeM = () => new T.ShaderMaterial({ fog: true, side: T.DoubleSide, extensions: { derivatives: true }, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), nt: Art.dark }, vertexShader: `attribute vec3 color;varying vec3 wp;varying vec3 vc;void main(){vc=color;vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader: `uniform vec3 fogColor;uniform float fogDensity,nt;varying vec3 wp;varying vec3 vc;void main(){vec3 n=normalize(cross(dFdx(wp),dFdy(wp)));if(n.y<0.)n=-n;float l=dot(n,normalize(vec3(-.5,.75,.42)));l=l>.5?1.:l>.2?.84:.68;
+vec3 c=mix(vc*l,vec3(.006,.009,.016)+vc*.02,nt);float e=fogDensity*length(wp-cameraPosition)*.17,f=1.-exp(-e*e);f=max(f,1.-smoothstep(-25.,95.,wp.y)*(.9-.2*nt));gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp(f,0.,1.));}` });
+function valley() {
+  const g = new T.Group(), B = Shapes(), xs = [], zs = [], shoreE = axis(RZ) + halfW(RZ), shoreW = axis(RZ) - halfW(RZ);
+  // where the railway goes into the hill at each end: far enough up the valley side for a tunnel mouth
+  const portal = s => { let x = s > 0 ? shoreE : shoreW; while (rawH(x, RZ) < DECK + 7.8) x += s * 2; return Math.round(x); }, pE = portal(1), pW = portal(-1), onLine = z => z === RZ - 7 || z === RZ + 7;
+  for (let v = -448; v <= 448; v += 28) { xs.push(v); zs.push(v); } xs.push(-77, -75.4, 75.4, 77, pE - .6, pE, pW, pW + .6); zs.push(RZ - 7, RZ + 7); xs.sort((a, b) => a - b); zs.sort((a, b) => a - b);
+  // the ground is a net of flat pieces; the two lines either side of the track are levelled to carry it, as a bank across the valley floor and a cutting into its sides
+  const H = xs.map(x => zs.map(z => onLine(z) && (x >= 77 && x < pE - .3 || x <= -77 && x > pW + .3) ? DECK - .5 : rawH(x, z)));
+  const cell = (a, v) => { let i = 0; while (i < a.length - 2 && a[i + 1] <= v) i++; return i; };
+  const gh = (x, z) => { const i = cell(xs, x), j = cell(zs, z), u = clamp((x - xs[i]) / (xs[i + 1] - xs[i]), 0, 1), w = clamp((z - zs[j]) / (zs[j + 1] - zs[j]), 0, 1), a = H[i][j], b = H[i + 1][j], c = H[i][j + 1], d = H[i + 1][j + 1]; return u + w <= 1 ? a + u * (b - a) + w * (c - a) : d + (1 - u) * (c - d) + (1 - w) * (b - d); };
+  const FIELD = [0x86b052, 0x93b85a, 0x78a44c, 0xc9b860, 0x9a7a4e, 0x7fae4e, 0xb7b25a, 0x6f9c48], woody = (x, z) => .5 + .5 * Math.sin(x * .013 + 1) * Math.sin(z * .011 + 2) + (out(x, z) - 95) / 150 > .62;
+  // what each piece of ground is: -1 the railway, 0 the muddy edge, 1 woodland, 2 and up a field. Fields are two pieces long, running up the slope, and laid like bricks
+  const kind = (i, j) => { if (i < 0 || j < 0 || i >= xs.length - 1 || j >= zs.length - 1) return 1; const x = (xs[i] + xs[i + 1]) / 2, z = (zs[j] + zs[j + 1]) / 2, s = out(x, z); if (zs[j] === RZ - 7 && Math.abs(x) > 76 && (x < pE && x > pW)) return -1; if (s < 6) return 0; if (s > 200 || woody(x, z)) return 1; return 2 + Math.floor(h2(Math.floor((i + (j & 1)) / 2) + (j & 1) * 71, j) * 9973); };
+  const trees = [], near = (x, z) => Math.hypot(x, z) < 380;
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) { const x0 = xs[i], x1 = xs[i + 1], z0 = zs[j], z1 = zs[j + 1], a = H[i][j], b = H[i + 1][j], c = H[i][j + 1], d = H[i + 1][j + 1]; if (Math.max(a, b, c, d) < -4.5) continue;
+    const k = kind(i, j), x = (x0 + x1) / 2, z = (z0 + z1) / 2, r = h2(i + 40, j + 9), col = k < 0 ? 0x8c8a84 : k === 0 ? 0x6f7648 : k === 1 ? (r > .5 ? 0x3f6f42 : 0x386540) : FIELD[k % 8];
+    const side = (zs[j] === RZ + 7 || zs[j + 1] === RZ - 7) && Math.abs(x) > 76 && x < pE && x > pW; B.tri([x0, a, z0], [x0, c, z1], [x1, b, z0], side ? 0x66864a : col); B.tri([x1, b, z0], [x0, c, z1], [x1, d, z1], side ? 0x66864a : col);
+    if (k === 1 && x1 - x0 > 20 && z1 - z0 > 20) { const n = near(x, z) ? 6 : 1; for (let q = 0; q < n; q++) { const tx = x0 + (.1 + .8 * h2(i * 7 + q, j)) * 28, tz = z0 + (.1 + .8 * h2(i, j * 7 + q + 3)) * 28; trees.push([tx, gh(tx, tz), tz, n > 1 ? .9 + .7 * h2(q, i + j) : 2.3 + h2(i, j), h2(i + q, j + 5) > .45]); } }
+    else if (k > 1 && near(x, z) && r > .8) trees.push([x + 6, gh(x + 6, z - 5), z - 5, 1.2 + r, false]);
+    // hedges where one field meets the next, and a line of trees along a few of them
+    if (k > 1 && near(x, z) && x1 - x0 > 20) for (const [k2, ax, az, bx, bz] of [[kind(i + 1, j), x1, z0, x1, z1], [kind(i, j + 1), x0, z1, x1, z1]]) { if (k2 === k || k2 < 2 && k2 !== 0) continue; const ya = gh(ax, az), yb = gh(bx, bz), nx = az === bz ? 0 : .9, nz = az === bz ? .9 : 0, hc = 0x2f5f3a;
+      if (Math.min(ya, yb) < -1) continue; B.quad([ax - nx, ya, az - nz], [bx - nx, yb, bz - nz], [bx, yb + 1.7, bz], [ax, ya + 1.7, az], az === bz ? 0x356a40 : hc); B.quad([bx + nx, yb, bz + nz], [ax + nx, ya, az + nz], [ax, ya + 1.7, az], [bx, yb + 1.7, bz], az === bz ? hc : 0x356a40);
+      if (h2(i + 3, j + 17) > .7) for (let q = 1; q < 4; q++) { const u = q / 4, tx = ax + (bx - ax) * u, tz = az + (bz - az) * u; trees.push([tx, gh(tx, tz), tz, 1 + .5 * h2(q, i * 3 + j), false]); } } }
+  // a road: laid on the ground a little way at a time, with poles and wires along one side of it
+  const poles = [], lights = [], ribbon = (pts, w, hex, lift = .3, wires = 0) => { let last = null, run = 0; for (let s = 0; s < pts.length - 1; s++) { const [ax, az] = pts[s], [bx, bz] = pts[s + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 7)), px = -(bz - az) / L * w / 2, pz = (bx - ax) / L * w / 2;
+      for (let q = 0; q <= n; q++) { const x = ax + (bx - ax) * q / n, z = az + (bz - az) * q / n, l = [x - px, gh(x - px, z - pz) + lift, z - pz], r = [x + px, gh(x + px, z + pz) + lift, z + pz]; if (last && q) B.quad(last[0], l, r, last[1], hex); last = [l, r];
+        if (wires && (run += q ? L / n : 0) >= 32) { run = 0; const ox = x + px * wires / (w / 2), oz = z + pz * wires / (w / 2), y = gh(ox, oz); if (y > -1.5) poles.push([ox, y, oz, Math.atan2(bx - ax, bz - az)]); } } } };
+  const EAST = [[212, -12], [236, -15], [262, -30], [300, -22], [345, -48], [400, -40], [448, -62]], WEST = [[-182, 20], [-215, 24], [-250, 10], [-290, 30], [-340, 22], [-400, 45], [-448, 40]];
+  ribbon(EAST, 6, 0x4f555c, .3, 5.5); ribbon(WEST, 6, 0x4f555c, .3, -5.5); ribbon([[262, -30], [258, 20], [250, 70], [247, RZ + 12]], 5, 0x565c62, .3, 4.5); ribbon([[-215, 24], [-224, -40], [-232, -110], [-228, -190], [-236, -270]], 5, 0x565c62, .3, -4.5); ribbon([[300, -22], [312, 40], [304, 110], [296, 180], [300, 260]], 4.4, 0x6a665c, .3);
+  for (const [x, y, z, yaw] of poles) { B.box(x, y, z, .28, 7.4, .28, yaw, 0x5a4630); B.box(x, y + 6.5, z, 2.4, .16, .16, yaw, 0x5a4630); }
+  // houses: a few along the roads that climb out of the valley, and farms with a barn, a silo and a tractor in the yard
+  const WALLS = [0xe8d9b5, 0xd9c7b0, 0xcfd6cc, 0xe6c9a8, 0xd6c9e0, 0xf0e6d2], TILES = [0x9a4a3a, 0x56606a, 0x7a3f36, 0x6a4a5a];
+  const home = (x, z, yaw, i, w = 8, d = 6.5) => { const y = Math.min(gh(x - 3, z - 3), gh(x + 3, z + 3), gh(x, z)) - .2, P = B.at(x, y, z, yaw), wall = WALLS[i % 6]; B.box(x, y, z, w, 5.6, d, yaw, wall); B.gable(x, y + 5.6, z, d, w, 2.6, yaw + PI / 2, TILES[i % 4], wall); const ch = P(w * .28, 5.6, 0); B.box(ch[0], ch[1], ch[2], .9, 3.4, .9, yaw, 0x8a4a3a);
+    for (const u of [-.27, .27]) for (const v of [1.3, 3.7]) { const a = P(u * w - .55, v, d / 2 + .04), b = P(u * w + .55, v, d / 2 + .04), c = P(u * w + .55, v + 1.2, d / 2 + .04), e = P(u * w - .55, v + 1.2, d / 2 + .04); B.quad(a, b, c, e, 0x3f5566); } const dr = [P(-.5, 0, d / 2 + .04), P(.5, 0, d / 2 + .04), P(.5, 2.1, d / 2 + .04), P(-.5, 2.1, d / 2 + .04)]; B.quad(dr[0], dr[1], dr[2], dr[3], 0x6b4a2e); const l = P(w * .27, 4.3, d / 2 + .3); if (i % 3 !== 1) lights.push([l[0], l[1], l[2], 1]); };
+  const tractor = (x, z, yaw, hex) => { const y = gh(x, z), P = B.at(x, y, z, yaw), q = (lx, ly, lz, w, h, d, k) => { const o = P(lx, ly, lz); B.box(o[0], o[1], o[2], w, h, d, yaw, k); }; q(0, .7, .5, 1.1, .9, 2.2, hex); q(0, 1.2, -.7, 1.3, 1.5, 1.3, 0x2f3b45); q(0, 2.7, -.7, 1.4, .12, 1.4, hex); for (const s of [-1, 1]) { q(s * .85, 0, -.8, .4, 1.6, 1.6, 0x23262c); q(s * .7, 0, 1.2, .3, .9, .9, 0x23262c); } q(0, .5, -3.4, 1.9, .9, 3.2, 0x7a6a4a); };
+  const farm = (x, z, yaw, i) => { const P = (lx, lz) => { const cs = Math.cos(yaw), sn = Math.sin(yaw); return [x + lx * cs + lz * sn, z - lx * sn + lz * cs]; }, y = (a, b) => Math.min(gh(a - 4, b), gh(a + 4, b), gh(a, b - 4), gh(a, b + 4)) - .3; home(...P(-12, 4), yaw, i + 2, 9.5, 7);
+    const [bx, bz] = P(8, -6), by = y(bx, bz); B.box(bx, by, bz, 10, 6, 17, yaw, i % 2 ? 0x9a4038 : 0x8a5a3c); B.gable(bx, by + 6, bz, 10, 17, 3.6, yaw, 0x5a6068, i % 2 ? 0x9a4038 : 0x8a5a3c, .7); const o = B.at(bx, by, bz, yaw), dA = o(-2, 0, 8.56), dB = o(2, 0, 8.56), dC = o(2, 4.2, 8.56), dD = o(-2, 4.2, 8.56); B.quad(dA, dB, dC, dD, 0xe8e2d0);
+    const [sx, sz] = P(17, 5), sy = y(sx, sz); B.cyl(sx, sy, sz, 2.3, 10.5, 8, 0xb9c0c4, 0xb9c0c4); B.cyl(sx, sy + 10.5, sz, 2.4, 1.6, 8, 0x8a9aa8, 0x8a9aa8, .2); const [hx, hz] = P(-2, -14), hy = y(hx, hz); B.box(hx, hy, hz, 12, 3.6, 6, yaw, 0x7b858b, 0x59636e); tractor(...P(1, 6), yaw + .6 + i, i % 2 ? 0x2f7a3a : 0xc8402a);
+    for (const [lx, lz] of [[-18, -6], [-16, 12], [20, -14], [14, 16]]) { const [tx, tz] = P(lx, lz); trees.push([tx, gh(tx, tz), tz, 1.3 + .4 * h2(lx, i), false]); } const [lx, lz] = P(-4, -2); lights.push([lx, gh(lx, lz) + 5.5, lz, 1.4]); };
+  [[276, -78, .4], [318, 64, -.5], [286, 196, .2], [-262, -62, 2.9], [-276, 118, -2.6], [-258, 236, 3.3], [330, -150, .9]].forEach(([x, z, yaw], i) => { farm(x, z, yaw, i); ribbon([[x, z], x > 0 ? [x - 24, z + 14] : [x + 24, z - 12]], 3, 0x7a705c, .25); });
+  [[250, -42, .3], [268, -14, 3.2], [290, -38, .2], [322, -30, 3.5], [352, -62, .6], [258, 36, 1.4], [264, 84, 1.7], [-232, 36, .1], [-246, -4, 3], [-272, 40, .2], [-300, 16, 3.3], [-306, 44, .1], [-324, 12, 3.2], [-236, -70, -1.5], [-244, -140, -1.6], [296, 130, -1.5]].forEach(([x, z, yaw], i) => home(x, z, yaw, i));
+  // the railway: rails and sleepers on the bank each side of the bridge, a tunnel mouth where it meets the hill, and a station on the town's side of the valley with a train held at it
+  for (const [x0, x1] of [[77, pE + 3], [pW - 3, -77]]) { const y = DECK - .5, L = x1 - x0, xm = (x0 + x1) / 2; for (const s of [-1, 1]) B.box(xm, y + .1, RZ + s * .72, L, .14, .1, 0, 0x39414e); for (let x = x0 + 1; x < x1; x += 1.9) B.quad([x - .13, y + .08, RZ - 1.25], [x - .13, y + .08, RZ + 1.25], [x + .13, y + .08, RZ + 1.25], [x + .13, y + .08, RZ - 1.25], 0x6b4a2e); }
+  for (const [x, s] of [[pE, 1], [pW, -1]]) { B.box(x - s * .2, DECK - .5, RZ, 1.4, 8.4, 11, 0, 0x8c8a84, 0x9a968c); B.box(x - s * .95, DECK - .5, RZ, .5, 6.2, 6.4, 0, 0x0c0f12); B.box(x - s * .9, DECK + 5.7, RZ, .9, .7, 8, 0, 0xb0aca2); }
+  { const y = DECK - .5, x = 248, z = RZ + 5; B.box(x, y, z, 44, 1, 3.2, 0, 0x9a968c, 0xb0aca2); B.box(x, y - 7, z + 5.2, 16, 7 + 1, 7.4, 0, 0x8c8a84); B.box(x, y + 1, z + 5.2, 15, 4.4, 6.4, 0, 0xd9c7a0); B.gable(x, y + 5.4, z + 5.2, 6.4, 15, 2.4, PI / 2, 0x7a3f36, 0xd9c7a0, .8); B.box(x, y + 4.2, z + .9, 13, .18, 3, 0, 0x4e6a5a); for (const u of [-5.5, 0, 5.5]) B.box(x + u, y + 1, z - .3, .2, 3.2, .2, 0, 0x4e6a5a);
+    for (const u of [-18, 18]) { B.box(x + u, y + 1, z + 1, .16, 4.6, .16, 0, 0x39414e); lights.push([x + u, y + 5.6, z + 1, 1.2]); } lights.push([x, y + 4, z + 1, 1.6]); g.add(flatText('RIVERTON', 6, .8, '#f4f2ea', x, y + 4.7, z - .65, PI));
+    B.box(x, y + 4.25, z - .6, 6.4, .9, .06, 0, 0x2b4d57);
+    // the train: an engine and two coaches, stopped where the line is still dry
+    let tx = 226; for (const [L, hex, roof] of [[13, 0xc8402a, 0x39414e], [17, 0x2f5f8a, 0xcfd6da], [17, 0x2f5f8a, 0xcfd6da]]) { const cx = tx + L / 2; B.box(cx, y + .75, RZ, L, 2.9, 2.8, 0, hex, roof); B.box(cx, y + .2, RZ, L - 2, .6, 2.2, 0, 0x23262c); for (const s of [-1, 1]) { const zz = RZ + s * 1.41; s > 0 ? B.quad([cx - L / 2 + 1, y + 2.1, zz], [cx + L / 2 - 1, y + 2.1, zz], [cx + L / 2 - 1, y + 3.1, zz], [cx - L / 2 + 1, y + 3.1, zz], 0x1b2633) : B.quad([cx + L / 2 - 1, y + 2.1, zz], [cx - L / 2 + 1, y + 2.1, zz], [cx - L / 2 + 1, y + 3.1, zz], [cx + L / 2 - 1, y + 3.1, zz], 0x1b2633); } tx += L + .8; } lights.push([225.6, y + 2.2, RZ, 1.5]); }
+  // cars and a tractor left where the road goes under
+  for (const [k, x, z, yaw, col] of [['sedan', 233, -14.2, 1.7, 0xd8563a], ['pickup', 241, -17.5, 1.5, 0x4a8fc7], ['hatch', 226.5, -12.6, 1.9, 0xf2e6c8], ['suv', -207, 21.5, -1.6, 0x5a9a6a], ['van', -198, 22.6, -1.4, 0xf2e6c8]]) g.add(S.set(S.car(k, col), x, gh(x, z) + .3, z, yaw)); tractor(249, -23.5, 1.2, 0x2f7a3a); tractor(-221, 27, -1.3, 0xc8402a);
+  S.bake(g);
+  const land = new T.Mesh(B.geo(), new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps, side: T.DoubleSide })); land.frustumCulled = false; g.add(land);
+  // every tree outside the town is one of two shapes, drawn as many times as there are trees
+  const tm = new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps }), M = new T.Matrix4(), q = new T.Quaternion(), UPY = V(0, 1, 0), k = new T.Color(), GREEN = [0x3f7f4a, 0x4f8f4a, 0x356f42, 0x5a9a52, 0x2f6a4a];
+  const pineG = fused([[new T.CylinderGeometry(.16, .22, 1.2, 4, 1, true), 0x5a4630, .6], [new T.ConeGeometry(1.7, 3, 6, 1, true), 0xffffff, 2.4], [new T.ConeGeometry(1.25, 2.6, 6, 1, true), 0xffffff, 4.1], [new T.ConeGeometry(.8, 2.2, 6, 1, true), 0xffffff, 5.6]]), roundG = fused([[new T.CylinderGeometry(.18, .26, 2.2, 4, 1, true), 0x5a4630, 1.1], [new T.IcosahedronGeometry(1.9, 0), 0xffffff, 3.6, 1.15], [new T.IcosahedronGeometry(1.1, 0), 0xf0f0f0, 5.2]]);
+  for (const [pine, G] of [[true, pineG], [false, roundG]]) { const l = trees.filter(t => t[4] === pine && t[1] > -2.5), im = new T.InstancedMesh(G, tm, l.length); l.forEach(([x, y, z, s], i) => { q.setFromAxisAngle(UPY, x * 1.7 + z); im.setMatrixAt(i, M.compose(V(x, y - .2, z), q, V(s, s * (.9 + .3 * h2(i, 3)), s))); im.setColorAt(i, k.setHex(pine ? (i % 3 ? 0x2f6a4a : 0x3a7450) : GREEN[i % 5])); }); im.frustumCulled = false; g.add(im); }
+  // wires from pole to pole
+  { const p = []; for (let i = 0; i < poles.length - 1; i++) { const a = poles[i], b = poles[i + 1]; if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 44) continue; for (const s of [-1, 1]) p.push(a[0] + Math.cos(a[3]) * s, a[1] + 6.7, a[2] - Math.sin(a[3]) * s, b[0] + Math.cos(b[3]) * s, b[1] + 6.7, b[2] - Math.sin(b[3]) * s); } const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const ln = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0x20242c })); ln.frustumCulled = false; g.add(ln); }
+  // three walls of mountains, each further and higher than the last
+  const hm = hazeM(); for (const [r, hh, seed, n, gap, tl, sn] of [[545, 120, 1.3, 96, .55, 400, 900], [770, 250, 4.1, 112, .3, 150, 900], [1010, 410, 7.7, 128, 0, 170, 310]]) { const m = new T.Mesh(range(r, hh, seed, n, gap, tl, sn), hm); m.frustumCulled = false; m.renderOrder = -5; g.add(m); }
+  for (let i = 0; i < 26; i++) { const a = i * 2.39996 + .4, r = 430 + 90 * h2(i, 5), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.abs(Math.sin(a)) > .93) continue; lights.push([x, Math.max(gh(clamp(x, -447, 447), clamp(z, -447, 447)), 8) + 6 + 30 * h2(i, 9), z, .9]); }
+  // lit windows and lamps, by night only: seen from a long way off, so they are points of light and nothing else
+  { const p = [], sz = []; for (const [x, y, z, s] of lights) { p.push(x, y, z); sz.push(s); } const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(p, 3)); lg.setAttribute('sz', new T.Float32BufferAttribute(sz, 1));
+    const pm = new T.ShaderMaterial({ fog: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), nt: Art.dark }, vertexShader: `attribute float sz;uniform float fogDensity,nt;varying float a;void main(){vec4 m=viewMatrix*vec4(position,1.);float d=-m.z,e=fogDensity*d*.42;a=nt*(.2+.8*exp(-e*e));gl_PointSize=nt>.5?clamp(sz*900./d,2.,26.):0.;gl_Position=projectionMatrix*m;}`, fragmentShader: `varying float a;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.82,.5)*a*(smoothstep(1.,.0,r)*.35+smoothstep(.35,.05,r)),1.);}` }); const pts = new T.Points(lg, pm); pts.frustumCulled = false; g.add(pts); }
+  return g;
+}
+
 // What stands in the streets, and the country beyond the town
 function town(tw) {
   const g = new T.Group(), add = adder(g), bed = tw.bed;
@@ -149,11 +261,11 @@ function town(tw) {
     add(rod(.12, 7, .12, 8), steel, 12.5, bed + 3.5, -72); add(rbox(2.2, 2.6, .3, .08), 0xd8332a, 12.5, bed + 6.2, -72); g.add(flatText('FUEL', 1.8, .5, '#ffffff', 12.5, bed + 6.9, -71.83, 0)); for (const y of [6.3, 5.7]) add(box(1.6, .36, .04), 0x20242c, 12.5, bed + y, -71.84, { line: false });
     for (const [x, z, k] of [[8.4, -90, 0x3f7fe0], [-8.6, 44, 0xd8332a], [8.4, 60, 0x3f7fe0], [42, -14, 0xd8332a], [-46, 8, 0x3f7fe0]]) g.add(S.set(S.item.sign(k), x, bed + .5, z, x > 0 ? -PI / 2 : PI / 2, 1.1));
     for (const [x, z, w, l] of [[-26, -40, 0, 14], [-27, 40, 10, 0], [-44, -62, 0, 10], [60, 4, 0, 12], [12, 40, 9, 0], [-58, 14, 0, 16], [40, 70, 0, 14]]) for (let u = -(w + l) / 2; u <= (w + l) / 2; u += 1.05) add(new T.IcosahedronGeometry(.72 + rnd(u + x) * .2, 0), 0x3f7f4a, x + (w ? u : 0) + rnd(u) * .2, bed + 1.62, z + (l ? u : 0), { line: false });
+    for (const z of [34, 86]) { for (const s of [-1, 1]) add(rod(.09, 11, .09, 6), white, -104 + s * 2.8, bed + 5.5, z, { line: false }); add(rod(.08, 5.6, .08, 6), white, -104, bed + 3, z, { rot: [0, 0, PI / 2], line: false }); } /* the sports ground beside the school */ for (const [x, z] of [[-90, 36], [-118, 36], [-90, 84], [-118, 84]]) { add(rod(.14, 15, .2, 6), steel, x, bed + 7.5, z, { line: false }); add(box(2.2, 1.1, .3), 0x20242c, x, bed + 15.2, z, { rot: [.25, x > -100 ? -PI / 2 : PI / 2, 0], line: false }); } add(rbox(7, 3.2, 4, .08), 0xd9c7a0, -121, bed + 2.4, 60); add(rbox(7.6, .3, 4.8, .06), 0x7a3f36, -121, bed + 4.1, 60, { line: false });
     for (const [x, z] of [[-12, -84], [12, -40], [-42, 14], [41, 48], [58, -40], [-59, 52], [72, -4], [-60, -40], [10, 108]]) g.add(S.set(S.tree('pine', 1.5), x, bed, z, x));
   });
   S.bake(g);
-  // low hills all round, so the flood has edges
-  const far = new T.Group(), hm = new T.MeshToonMaterial({ color: 0x4f7f52, gradientMap: steps, flatShading: true }); for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2 + rnd(i) * .2, r = 330 + rnd(i + 3) * 90, q = new T.Mesh(new T.IcosahedronGeometry(1, 1), hm); q.position.set(Math.cos(a) * r, -6, Math.sin(a) * r); q.scale.set(90 + rnd(i + 5) * 60, 26 + rnd(i + 8) * 22, 90 + rnd(i + 11) * 60); far.add(q); } g.add(far);
+  g.add(valley());
   return { g, update() {} };
 }
 // A car or a tree trunk that the water is carrying

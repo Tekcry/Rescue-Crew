@@ -77,6 +77,11 @@ const PLAN = [
   ['e1', 'house', 64, -22, 0, 5, 7, 4.1, { pitch: .42, col: 0xc4d6c9, tile: 0x7a3f36, floors: 2, solid: [chimney(-1.8, -3.5, 3.1)] }],
   ['e2', 'house', 66, 28, 0, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe0c9c9, tile: 0x56606a, solid: [chimney(1.5, -3, 2.9)] }],
   ['tank', 'tower', 68, 66, 0, 3.4, 3.4, 12, { bare: true, deep: .3, solid: [box(-3.4, 3.4, 0, 5.4, -3.4, 3.4, { tank: 1 }), ...[-2.6, 2.6].flatMap(x => [-2.6, 2.6].map(z => box(x - .25, x + .25, -14, -.3, z - .25, z + .25, { post: 1 })))] }],
+  // what else a town this size has: a school with its sports ground, a fire station, a post office and an inn
+  ['school', 'flat', -98, 10, 0, 8, 13, 5.2, { col: 0xc9b28a, floors: 2, civic: 'school', sign: 'RIVERTON SCHOOL', solid: [unit(-4, -8), unit(-4, -5.4), hut(4, 8.5)] }],
+  ['fire', 'flat', 88, 40, 0, 6.5, 9, 4.6, { col: 0xd9c7b0, floors: 2, civic: 'fire', sign: 'FIRE STATION', solid: [box(2.6, 5.4, 0, 6.5, -7.6, -4.8, { hose: 1 }), unit(-3, 4)] }],
+  ['post', 'flat', -19, -33, 0, 5, 5.5, 2.5, { col: 0xd8cfc0, shop: 1, sign: 'POST OFFICE', solid: [unit(1.5, -2)] }],
+  ['inn', 'flat', 17, 24, 0, 5.5, 6, 2.5, { col: 0xe6d3a8, shop: 1, sign: 'RIVER INN', solid: [unit(-2, 3), hut(2.4, -3)] }],
   // the railway bridge, across the bottom of the town. The water goes under it; what the water carries stops against its piers.
   ['bridge', 'bridge', 0, BRIDGE, P90, 3, 77, 4.9, { deep: 1.3, solid: [-70, -56, -42, -28, -14, 0, 14, 28, 42, 56, 70].map(z => box(-2.4, 2.4, -7.5, -1.3, z - 1, z + 1, { pier: 1 })) }]
 ];
