@@ -12,9 +12,11 @@ Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline
 2. Press **A** on each controller to join. Keyboard: **Space** joins on WASD, **L** joins on the arrows.
 3. Left or right changes role. Press **A** again when ready.
 
-Roles are chosen for each rescue and remembered separately. **Pause > Change roles** swaps them mid-rescue. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
+Roles are chosen before each rescue, remembered separately for each, and kept until it is over. Anyone dropping in mid-rescue presses **A** (or **Space** or **L** on a keyboard nobody is using) and picks from the seats still free; everyone else stays where they are. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
 
-The game never tells players what to do. Working it out is part of it. The buttons are behind **Controls** on the crew screen and on the pause menu: one drawing of the controller, keyboard or touch screen in your hands, with a few words on each button. Tabs split it into Helicopter and On foot (Firefighter and Truck for the fire). LB and RB turn the page.
+The game never tells players what to do. Working it out is part of it. The buttons are behind **Controls** on the crew screen and **Settings > Controls > Button layout**: one drawing of the controller, keyboard or touch screen in your hands, with a few words on each button. Tabs split it into Helicopter and On foot (Firefighter and Truck for the fire). LB and RB turn the page.
+
+**Settings**, on the main menu and the pause menu, has the sound, music and score on one page, look speed and the button layout on another, and full screen on a third where the browser allows it.
 
 ## On screen
 
@@ -51,7 +53,7 @@ The wind is never steady for long. Over a minute or so it backs and veers, by ab
 
 **The winch cable.** Steel wire with a heavy hook. The wind leans it but does not float it, it hangs taut under its load, and it is solid along its whole length: it lies over a ship's rail, a deckhouse, a container, a wreck or the helicopter's own side and bends there.
 
-**The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter seats six (five in Trawler), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
+**The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter is rated for six passengers (five in Trawler, eight on the oil rig), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
 
 A rescue ends when everyone is safe or lost and every swimmer is back in their seat.
 
@@ -76,19 +78,29 @@ The river is over its banks and the town is under two metres of brown water that
 - **What the water brings.** Cars, tree trunks, crates and barrels come down the streets and knock into anyone in their way.
 - **Roofs.** A swimmer can pull themselves out of the water on to a roof that is low enough, walk on any roof, and dive off the edge. The helicopter can set down on a flat one.
 - **In the way.** Power lines down the main street, trees, the church spire and the water tower.
-- **Drop-off.** The helicopter seats six. The relief centre is on the hill to the east, with a lit pad.
+- **Houses that go.** Two to four timber houses give way in every rescue, different ones at different times. One creaks and shifts for a few seconds, tears off its footings, swings out into the street and rides down it, grinding along whatever it meets, with anyone on its roof still up there. A hard knock can take the next house with it. It comes to bits as it goes, or on the piers of the railway bridge.
+- **Drop-off.** The helicopter is rated for six. The relief centre is on the hill to the east, with a lit pad.
+- **The town.** Houses, two rows of shops (hardware, bakery, post office, inn), flats, a church, a garage, a warehouse, a water tower, a school with its sports ground and a fire station.
+- **The valley.** The town lies on the floor of a mountain valley that bends out of sight up and down the river. Hedged fields, farms and houses climb both sides along two roads that go under the water, with forest above them and three ranks of mountains behind, the highest with snow. By night only the lit windows show. All of it is scenery: the physics treats the valley outside the town as open water.
+- **The railway.** The line crosses the river on the bridge, runs on a bank to each side of the valley and goes into a tunnel at both ends. The station is on the east side, with a train held at the platform.
 
 ## Oil rig
 
 **The rig.** A main tower five levels high with the drilling derrick on top, and a crane beside it with a 54 m boom. Quarters with a helipad, the wells and the flare stand on their own legs at other heights. Catwalks one person wide and steep stairs join them. The derrick, the crane and the flare are too tall to fly over, and there is steel above most of the decks, so the helicopter only gets close at the helipad, the roof of the quarters and six small ledges hung off the sides.
 
+**Coming apart.** No two rescues fail in the same order. The blocks swap times with each other, and so do the catwalks between the same two blocks, so a way across always lasts while there is somewhere to cross to. The three pick-up ledges on the middle block tear off one by one, though one stays as long as the block does, and the jib comes off the crane. Plating and beams fall from the upper floors all the while, more of them later on: a crack and a trickle of rust, then a second later they land. They knock people down, may leave a survivor needing to be carried, and go through a rotor.
+
 **Getting people out.** The helipad goes first, in about a minute and a half. After that swimmers go down on the winch, unhook and climb through the rig. Anyone who can walk follows the swimmer they meet. Anyone hurt has to be led by the hand. Bring them to a ledge, clip them on, and the pilot lifts them. The helicopter seats eight.
 
 **Water.** Nobody on foot has any. The pilot's cannon is the only way to clear a path: it wets steel for half a minute or so and drains the tank in 30 seconds. It cannot see through a deck, so the pilot has to find an angle. Any one swimmer can press flare (Y, R or I) while sitting in the doorway to take the seat beside the pilot and work the cannon in first person: either stick aims, a hand button sprays, flare goes back. The pilot's right stick then stays on the winch. Leaks light again once they dry. Whoever works the cannon sees it from their own seat in the cockpit, a hand on the joystick that aims it. The jet is one stream that thins and breaks into drops, bursts into a fan where it lands, and does not lie on the rig: it runs to the nearest edge and falls off in threads, and a deck is dry a few seconds after the jet moves on.
 
+**The pilot's view of the winch.** With the wire out or someone at work below, the camera moves out to the door side and tips down, so the helicopter sits at the top of the picture and the hook and whoever is under it are clear of the tail. It slides across rather than turning, so the stick still means the same thing, and goes back behind when the wire is in.
+
+**Rotor wash.** A hovering helicopter throws air down, and it runs outwards along the ground. From 12 m up nobody minds. At 9 m people on a deck or roof sway and step about, at 7 m they are brought to their knees, and at 5 m they are blown over. Rescuers who are braced ride it out, a floor overhead keeps it off, and people boarding at a low hover duck under the hub where it is calmest. Nothing tells the pilot but the people below.
+
 **The sky** is one triangle that covers the screen, where it was a dome of 1,200. Each pixel works out which way it looks: a high overcast deck, low cloud in masses driven under it by the wind, bright where it is thin or faces the light and dark under its bulk, rain hanging from the far cloud, and haze into the horizon. A storm closes the deck over to grey. By night the moon stands where its light comes from, with stars only in the gaps; lightning lights the cloud it is in; the town lights the cloud over the fire.
 
-**The helicopter** is the most detailed thing in the game and one of the cheaper ones to draw. Its rotor head has a swashplate, pitch links, dampers and aerofoil blades with swept tips; a turning rotor leaves a smear behind each blade. The instruments, radios and overhead switches are painted panels lit from behind, so they cost two triangles each. Trim too small to show a rounded corner is built square. The body is one lofted skin: the glass, doorway and paint are squares of that same skin, so nothing can gap, and a second skin lines the inside. Each side has one sliding door as wide as its doorway; the far one is shut and the near one is run right back on its rail. The nose is a solid cone up to the foot of a framed windscreen, with a solid roof over the pilots. Inside are the two pilots' seats, two seats behind them facing aft on the far side, and four across the back wall, with the strops, slide rope, first aid kit and folded basket on the wall above; a seventh and eighth passenger sit on the floor. On the oil rig the water cannon hangs from a tank slung under the cabin on a boom braced to the nose. About 23,500 triangles in 68 pieces, where it was 30,600 in 82.
+**The helicopter** is the most detailed thing in the game and one of the cheaper ones to draw. Its rotor head has a swashplate, pitch links, dampers and aerofoil blades with swept tips; a turning rotor leaves a smear behind each blade. The instruments, radios and overhead switches are painted panels lit from behind, so they cost two triangles each. Trim too small to show a rounded corner is built square. The body is one lofted skin: the glass, doorway and paint are squares of that same skin, so nothing can gap, and a second skin lines the inside. Each side has one sliding door as wide as its doorway; the far one is shut and the near one is run right back on its rail. The nose is a solid cone up to the foot of a framed windscreen, with a solid roof over the pilots. Inside are the two pilots' seats, two seats behind them facing aft on the far side, and four across the back wall, with the strops, slide rope, first aid kit and folded basket on the wall above; anyone beyond six sits on the floor. On the oil rig the water cannon hangs from a tank slung under the cabin on a boom braced to the nose. About 23,500 triangles in 69 pieces, where it was 30,600 in 82.
 
 **The supply ship.** Lies off to the south. Hover low over its deck to set people down, refuel and fill the tank.
 
@@ -121,6 +133,10 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 **Worn out.** A swimmer who runs out of grip in the water has 15 seconds to be pulled out, or they are lost. In Monster the cold and tiredness both bite harder. Being on the winch is safe: go up and rest.
 
 **Life ring.** The same float can be given to someone in the water, which keeps them going longer. Sitting in the helicopter gets you a new one.
+
+**On the skid.** A rescuer going out on the winch climbs down onto the step of the near skid and stands there, clipped on, one hand on the wire and one on the door sill, resting their arms. When the winch pays out they step off and their weight comes onto the wire. Wound back up, they get their feet on the step again and climb in from there. Someone they bring up goes in at the door first. Only one stands there at a time; the others wait in the doorway. With the basket fitted they sit straight into it from the door instead.
+
+**Overloading.** The cabin takes two people more than it is rated for, and the one after that stays on the wire. Nothing on screen says so. An amber lamp comes on in front of each pilot, visible through the windscreen too, and a soft two-note chime sounds every two and a half seconds. At two over, the lamp flashes and the chime comes twice as often. Both stop as soon as enough people are off. Each person over the rating makes the climb slower, a hard turn cost more height, and every gust take more, and anyone on the wire as well makes it worse. An AI pilot goes to drop people off at the rated number.
 
 **Life raft.** Outside the oil rig, the helicopter carries one packed raft, standing in the doorway. The pilot pushes it out over open water (B on a controller, Space or L on a keyboard, Raft on touch), or a swimmer sitting in the doorway does (B, F or K). It falls as a canister, opens on the water in a couple of seconds and holds six, who stop getting colder in it. Let go of someone beside it and they climb in. The helicopter lifts them from it later, in the same way as from the trawler's own rafts. Landing on the pad puts another raft aboard. An AI pilot drops it on the order Drop raft, and an AI swimmer fills it on Into the raft: on the hook they let go once the pilot has carried them alongside, and loose in the water they swim people over.
 
@@ -178,7 +194,7 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 | Vent, enter, isolate, search | Up the ladder, break the window, get in, shut the door, search |
 | Air | The last third of the bottle is for getting out. A low heartbeat starts then, and quickens |
 
-**Tools.** Two-handed axe for locked doors, windows and sounding floors, and a heat camera. Three hose reels wait beside the truck. Carry one in both hands to the red pipe on any landing (or to the truck) and connect it. The reel stays there and you walk off with the nozzle, up to 28 m. Disconnect it and the hose winds back to the reel, which can then be carried to another floor. The truck's ladder has a platform to ride and a water cannon. Whoever stands on the platform can take the cannon by its grips and aim it by looking, as crews do from the bucket of a real aerial; the truck seat aims it otherwise. An AI firefighter with no way up on foot waits by the truck for the platform and rides it to a window. Whatever a firefighter carries is on them to see: axe in the hand or on the belt, heat camera in the hand or on its chest strap, air set on the back. Its tank runs dry unless someone runs the supply hose to the hydrant.
+**Tools.** Two-handed axe for locked doors, windows and sounding floors, and a heat camera. Three hose reels wait beside the truck. Carry one in both hands to the red pipe on any landing (or to the truck) and connect it. The reel stays there and you walk off with the nozzle. Disconnect it and the hose winds back to the reel, which can then be carried to another floor. The truck's ladder has a platform to ride and a water cannon. Whoever stands on the platform can take the cannon by its grips and aim it by looking, as crews do from the bucket of a real aerial; the truck seat aims it otherwise. An AI firefighter with no way up on foot waits by the truck for the platform and rides it to a window. Whatever a firefighter carries is on them to see: axe in the hand or on the belt, heat camera in the hand or on its chest strap, air set on the back. Its tank runs dry unless someone runs the supply hose to the hydrant.
 
 **Falling apart.** Fire eats the floor above it. Plaster drops, boards sag and crack, then sections fall through and spread the fire below. Weak spots give way sooner under your weight. The edges of a room hold, and water stops it. Inner walls burn through too, and plaster comes away to the laths. A room that blows takes its door, and often a wall and parts of the floors above and below, with it.
 
@@ -189,6 +205,8 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 **Getting hurt.** A room that blows kills whoever is standing in the doorway and puts anyone low there on the floor until they are carried out. Further off it only hurts. Falling through a floor hurts, and so does a ceiling coming down on you. An injured firefighter is slower and uses more air, and mends outside. Either can leave you pinned under a beam: someone has to lift it off (X), and after a minute under it you pass out. An AI partner, even the one on the truck, comes for you.
 
 **Who you find.** Not everyone waits at a window. Some have passed out in the smoke, some are asleep in bed and may wake and walk when you reach them, some hide in the far corner of a room and make no sound, some are pinned under a beam, and some can walk and will follow whoever finds them down the stairs, as long as the way is not burning or locked.
+
+**The hose.** Each reel holds 18 m, and that is all there is. From the pipe on a landing it covers about two thirds of a floor, so the far rooms take another way in: the ladder, or a hose from the truck. It lies where you walked, round every corner and door frame and over the steps, and it does not stretch. When the reel is empty it draws tight round whatever it passes and stops you. Go back the way you came and it lets go, and the slack winds in behind you. A hose through a doorway keeps that door from shutting: it rests ajar on it, and air gets through.
 
 **Water.** What comes out of a hose stays in the building until it drains, boils or soaks away. It pools, runs under doors and down the stairs, drips through floors and pours through holes. Deep or fast water pushes people and can take their feet away. A straight jet knocks people over.
 
@@ -240,9 +258,9 @@ Nobody is out for good. Thirty seconds after a crash a new helicopter is over th
 
 ## Sound
 
-The score is an original orchestral action piece in D minor, played by recorded strings, brass and drums. It is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. It is mixed to sit under conversation and never reacts to waves or grip. **Pause > Music** sets it to low, medium or off.
+There are three scores, all original and all played by a recorded orchestra. **Settings > Sound > Score** switches between them, mid-rescue too: the new one fades in on the level the music is already at. **Driving** (the default) and **Clock** are the same piece, in B minor at one steady tempo, with no drum kit and nothing synthesised: a ticking clock and a soft heartbeat, a held bass in basses, cellos, low piano and timpani, and a three-note chord whose voices take turns stepping up. In Driving the spiccato sixteenths carry it from the moment you fly out; in Clock they wait for the swimmer. **Original** is the action piece in D minor with strings, brass and drums. Each is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. All are mixed to sit under conversation, are matched in loudness level for level, and never react to waves or grip. **Pause > Music** sets the volume to low, medium or off. Only the chosen score is downloaded; another is fetched when you pick it.
 
-`tools/score.py` holds the notes and renders them to `js/score-data.js`. The players are Versilian Studios' [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the hi-hat from [VCSL](https://github.com/sgossner/VCSL), both CC0.
+`tools/score_clock.py` holds the notes of Driving and Clock and renders them to `js/score-clock.js` (one set of layers, two mixes); `tools/score.py` does the same for Original, to `js/score-data.js`. `tools/score_check.py` checks all three from the data files: whole-bar loops, layers that line up, no click at the loop seam, no clipping, and each level as loud in one score as in the others. The players are Versilian Studios' [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the hi-hat from [VCSL](https://github.com/sgossner/VCSL), both CC0.
 
 Every other sound is cut from real recordings by `tools/sounds.py` into `js/sound-data.js`: sea, wind, rain, thunder, fire, water, steel, timber, glass, doors, footsteps, breathing, coughs. `js/sounds.js` lays them over each other for each event and dulls them with distance. All are public domain (CC0):
 
@@ -336,7 +354,7 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/town.js` | The flooded town: its buildings, rising water, current, drifting wreckage |
 | `js/storm/rig-ai.js` | How the AI crew works the oil rig |
 | `js/storm/rigart.js` | Oil rig models, flames, smoke and water |
-| `js/storm/townart.js` | Flooded town models and the relief hill |
+| `js/storm/townart.js` | Flooded town models, the relief hill, and the valley and mountains round them |
 | `js/storm/art.js` | People, helicopter, sea, sky and particles |
 | `js/scenery.js` | Cars, bystanders, trees and street furniture, shared by the town maps |
 | `js/storm/fleet.js` | Tanker, containers, lighthouse and raft models |
@@ -349,13 +367,14 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/fire/ai.js` | AI firefighter and truck |
 | `js/fire/art.js` | Building, flames, smoke, truck and street |
 | `js/fire/stage.js` | Cameras, controls and sound for the fire |
-| `js/music.js` | Plays the score's layers |
-| `js/score-data.js` | The rendered score |
+| `js/music.js` | Plays the chosen score's layers, fetches a score when it is picked |
+| `js/score-clock.js` | The rendered Driving and Clock scores |
+| `js/score-data.js` | The rendered Original score |
 | `js/heli.js`, `js/heli-data.js` | Helicopter sound and its recorded loops |
 | `manifest.webmanifest`, `icons/` | Home Screen app |
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way, `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.

@@ -283,7 +283,7 @@ function helicopter() {
     F(rod(.012, .5), D, sx * .3, -.55, -3.2, { rot: [Math.PI / 2, 0, 0], line: false }); /* pitot tubes */
     const n = textPlane('07', .55, .5, '#fff'); n.position.set(sx * .075, 1.3, 6.78); n.rotation.y = sx * Math.PI / 2; g.add(n);
   }
-  F(rod(.03, 1.3), Y, 1.235, .15, -1.18, { line: false }); F(rbox(.26, .03, 1.4, .012), 0x59636e, 1.29, -1.652, -.05, { line: false }); /* grab rail and step */
+  F(rod(.03, 1.3), Y, 1.235, .15, -1.18, { line: false }); F(rbox(.26, .03, 2.2, .012), 0x59636e, 1.29, -1.652, .05, { line: false }); /* grab rail and step */
   F(rbox(.34, .3, .46, .08), W, 1.12, 1.36, 0); F(rbox(.36, .05, .1, .02), 0xe0312b, 1.12, 1.36, .2, { line: false }); /* winch motor */
   F(ball(.09, 8, 6), lit(0xff3040), 0, 1.88, 1.2, { line: false }); F(rbox(.03, .3, .16, .012), D, 0, 1.95, .7, { rot: [-.35, 0, 0] }); F(rbox(.03, .22, .14, .012), D, 0, -1.14, .9, { rot: [.35, 0, 0] }); F(rod(.012, .9), D, 0, 1.2, 4.4, { rot: [-.5, 0, 0], line: false }); /* beacon and aerials */
   F(rbox(.03, .5, .12, .012), D, 0, 1.38, -1.36, { rot: [.7, 0, 0] }); F(ball(.19), D, -.5, bellyY(-1.9, .5) - .1, -1.9); F(rod(.08, .05), lit(0x6fd3ff), -.5, bellyY(-1.9, .5) - .16, -2.07, { rot: [Math.PI / 2, 0, 0], line: false }); /* wire cutter, and a camera turret beside the searchlight */
@@ -325,9 +325,12 @@ function helicopter() {
   }
   // the cannon's own control: a short stick on the console, worked with the hand nearest it
   PP(rbox(.2, .05, .2, .015), 0xffd21f, 0, -.7, -3.5); const joy = new T.Group(); joy.position.set(0, -.675, -3.5); joy.add(mesh(rod(.012, .13, .012, 6), 0xcfd6da, { at: [0, .065, 0], line: false }), mesh(rod(.024, .1, .029, 8), K, { at: [0, .17, 0], line: false }), mesh(ball(.013, 6, 4), 0xe0312b, { at: [0, .226, 0], line: false }));
-  const glove = mesh(ball(.052, 10, 7), 0x23262c, { at: [0, .175, .012], size: [1.05, .9, 1.2], line: false }), arm = mesh(rod(.05, 1, .04, 8), O, { line: false }), cuff = mesh(rod(.046, .07, .046, 8), 0x23262c, { line: false }); joy.add(glove); arm.visible = cuff.visible = glove.visible = false; pit.add(joy, arm, cuff); if (globalThis.Scenery) Scenery.weld(pit, [joy, arm, cuff]); big.add(pit);
+  const glove = mesh(ball(.052, 10, 7), 0x23262c, { at: [0, .175, .012], size: [1.05, .9, 1.2], line: false }), arm = mesh(rod(.05, 1, .04, 8), O, { line: false }), cuff = mesh(rod(.046, .07, .046, 8), 0x23262c, { line: false }); joy.add(glove); arm.visible = cuff.visible = glove.visible = false; pit.add(joy, arm, cuff);
+  // the overweight caution: an amber lamp on the glare shield in front of each pilot, dark until the cabin is over its load. One mesh for the pair
+  const warn = (() => { const a = sb(.1, .05, .05).translate(-.4, -.516, -4.09), b = sb(.1, .05, .05).translate(.4, -.516, -4.09), q = new T.BufferGeometry(), cat = k => new T.BufferAttribute(Float32Array.from([...a.attributes[k].array, ...b.attributes[k].array]), 3), n = a.attributes.position.count; q.setAttribute('position', cat('position')); q.setAttribute('normal', cat('normal')); q.setIndex([...a.index.array, ...Array.from(b.index.array, i => i + n)]); return new T.Mesh(q, new T.MeshBasicMaterial({ color: 0x3a2a10 })); })(); pit.add(warn);
+  if (globalThis.Scenery) Scenery.weld(pit, [joy, arm, cuff, warn]); big.add(pit);
   const cage = new T.Group(); cage.position.set(-.9, .7, .94); cage.rotation.y = Math.PI; cage.add(mesh(rbox(.5, .5, .1, .02), 0x8d979e, { line: false })); for (const y of [-.2, .2]) cage.add(mesh(rod(.07, .46, .07, 8), 0xe23b2e, { at: [0, y, .09], rot: [0, 0, 1.57], line: false })); for (const x of [-.24, 0, .24]) cage.add(mesh(rod(.014, .5, .014, 5), 0xcfd6da, { at: [x, 0, -.06], line: false })); g.add(cage); { const coil = new T.Group(); coil.position.set(.93, .66, .97); coil.rotation.x = -Math.PI / 2; for (let i = 0; i < 4; i++) coil.add(mesh(new T.TorusGeometry(.2 - (i % 2) * .02, .04, 6, 16), 0x5d6e3c, { at: [0, i * .07, 0], rot: [1.57, 0, 0], line: false })); g.add(coil); } /* the slide rope, coiled on the back wall above the seats. And the rescue basket, folded flat against the back wall of the cabin until the pilot hangs it on the hook */
-  return { g: big, rotor, blades, disc, tdisc, tail, drum, nav, lamp, chin, cabin, pack, cage, shell, pit: { g: pit, joy, glove, arm, cuff } };
+  return { g: big, rotor, blades, disc, tdisc, tail, drum, nav, lamp, chin, cabin, pack, cage, shell, pit: { g: pit, joy, glove, arm, cuff, warn } };
 }
 
 // ---------- Wreck and debris ----------
@@ -408,7 +411,7 @@ float fo=0.,brk=0.;if(fld.x>.5){
 /* scum and litter drawn out into lines, gathered where fast water runs beside slow; white water only where it is violent, and below the bridge */
 float sc=pt.z*.62+pt.x*.38;fo=smoothstep(.72-.06*shr-.04*fld.z,.86,sc)*(.24+.3*shr+.22*fld.z)*(1.-.85*leeK)*smoothstep(.1,.4,spd)*(.35+.65*exp(-d*.012));
 float vio=smoothstep(1.7,2.5,length(fv));brk=vio*smoothstep(.2,.5,cr+(pt.z-.5)*.5);fo=max(fo,brk*smoothstep(.45,.6,pt.z+brk*.25)*.8);
-fo=max(fo,smoothstep(125.,129.,q.y)*smoothstep(152.,134.,q.y)*(.3+.7*fld.z)*smoothstep(.5,.66,pt.z+.12*pt.x)*.6);
+fo=max(fo,smoothstep(125.,129.,q.y)*smoothstep(152.,134.,q.y)*(.12+.88*fld.z)*smoothstep(.36,.62,pt.y)*smoothstep(.52,.72,pt.z+.12*pt.x)*.6);
 }else{fn=fb(q*.9-t*.2);ff=ns(q*3.3+vec2(t*.4,-t*.25));lc=fn*.55+ff*.3+ns(q*8.7-vec2(t*.3,t*.5))*.15*near+.075*(1.-near);float fm=fb((q-adv*t)*.9),lm=lc+(fm-fn)*.55; /* a breaking crest carries its own white water along with it, so no two crests break alike at the same place */ brk=smoothstep(.2,.5,cr+(fm-.5)*.44+ruff*.07);fo=brk*mix(smoothstep(.43,.57,lm+brk*.28),1.,smoothstep(.7,1.,brk));
 float tr=smoothstep(.06,.26,cr+(fn-.5)*.5)*(1.-brk);fo=max(fo,tr*smoothstep(.57,.66,lc)*.5); /* thin foam left on the back of the wave that broke */
 if(blow.z>.02&&d<330.){float ws=fb(vec2(dot(q,wd)*.09-t*.5,dot(q,wp)*1.25+n0));fo=max(fo,blow.z*smoothstep(.56,.72,ws)*(.3+.4*ruff)*exp(-d*.009));} /* foam blown into streaks along the wind */}
@@ -438,7 +441,7 @@ fo=clamp(fo,0.,1.);float lf2=mix(lit,.62,fld.x*.7);c=mix(c,mix(cC*1.1+.08,cF,.4+
 vec3 l=normalize(w-sp);float sc=dot(l,normalize(sd));float pool=smoothstep(.95,.972,sc)*.5+smoothstep(.968,.99,sc)*.4;pool*=exp(-length(w-sp)*.011);vec3 sun1=mix(lit0,lit1,smoothstep(.55,1.05,k));sun1=mix(sun1,vec3(.95,.97,.9),fo);c=mix(c,mix(min(c*1.1+vec3(.1,.09,.045),vec3(.97)),sun1+vec3(.09,.085,.05),nt),pool);if(nt>.5)c=mix(c,sun1+vec3(.05,.06,.07),min(.85,beam(w,1)*1.1));
 float fd=length(w-fl);float frl=exp(-fd*.17)*fk;c+=vec3(1.,.16,.1)*frl*.6*(.6+.6*lit);
 float sr=exp(-length(w-sh.xyz)*.028)*sh.w;c+=vec3(1.,.2,.12)*sr*(.35+.7*lit);
-c+=flash*vec3(.25,.3,.36);float fk2=d*air;c=mix(fog+flash*.25,c,exp(-fk2*fk2));gl_FragColor=vec4(c,1.);}` });
+c+=flash*vec3(.25,.3,.36);float fk2=d*air*(1.-.26*fld.x);c=mix(fog+flash*.25,c,exp(-fk2*fk2));gl_FragColor=vec4(c,1.);}` });
   const m = new T.Mesh(g, mat); m.frustumCulled = false; mat.extensions = { derivatives: true }; /* the flood's small ripples are worked out from one pixel to the next */
   const setSea = s => { const ws = [...s.waves]; while (ws.length < 7) ws.push({ a: 0, k: 1, w: 1, ph: 0, dx: 1, dz: 0 }); u.wa.value = ws.map(w => new T.Vector4(w.a, w.k, w.w, w.ph)); u.wb.value = ws.map(w => new T.Vector4(w.dx, w.dz, s.Q, w.g || 0)); u.wg.value = ws.map(w => new T.Vector4(w.gx || 0, w.gz || 0, w.go || 0, w.gp || 0)); u.amp.value = s.amp * .75; u.adv.value.set(s.waves[0].dx, s.waves[0].dz).multiplyScalar(s.waves[0].w / s.waves[0].k); u.cs.value = Math.min(1, .62 / s.waves.reduce((n, w) => n + w.a * w.k, 0)); /* keep foam to the crests in a big swell */ }; setSea(sea);
   // what stands in the way of the waves, for the same lee the physics works out
@@ -489,7 +492,7 @@ gl_FragColor=vec4(h,max(h,pr.g-hd.x),max(src,pr.b-hd.y),vyv);}` })), hsc = new T
     wetU.seaH.value = st.cur ? st.cur.texture : null; wetU.seaB.value.copy(u.mb.value); wetU.seaLv.value = level; wetU.seaOn.value = st.cur ? bright : 0; wetU.seaT.value = now; wetU.seaDt.value = Math.min(.1, Math.max(0, now - st.t)); return st; };
   const show = (R, st, what) => { see.map = what === 2 ? st.cur.texture : st.b2.texture; quad.material = see; R.render(qs, qc); }; // for looking at a map itself
   // marks everything solid in a model as standing in the water
-  const wet = g => { g.traverse(o => { const m = o.material; if (o.isMesh && m && !(Array.isArray(m) ? m[0] : m).transparent) o.layers.enable(1); }); return g; };
+  const wet = g => { g.traverse(o => { const m = o.material; if (o.isMesh && m && !o.userData.dry && !(Array.isArray(m) ? m[0] : m).transparent) o.layers.enable(1); }); return g; };
   // stand-ins for the small things afloat, seen by the second map only: people, rafts, loose boxes and wreckage
   const small = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial(), 64); small.layers.set(1); small.frustumCulled = false; small.count = 0;
   return { render, show, wet, small, off: () => { wetU.seaOn.value = 0; } };

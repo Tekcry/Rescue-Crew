@@ -4,7 +4,7 @@
 // Same sums on every computer: no Math.random, no ** and nothing here knows about drawing.
 (function () {
 const { Sim, DT, clamp, MISSIONS, Ship, Rock, _ } = Rescue, { V, UP, Rigid } = _;
-const t1 = V(), t2 = V(), F = { x: 0, z: 0 };
+const t1 = V(), t2 = V(), r2 = new THREE.Quaternion(), r3 = new THREE.Quaternion(), F = { x: 0, z: 0 };
 const box = (x0, x1, y0, y1, z0, z1, o) => ({ x0, x1, y0, y1, z0, z1, ...o });
 const BED = 2; // how deep the water is over the street when the rescue starts
 // How high the water comes above that, how long it takes, how fast it runs down the main street, and how rough it is
@@ -63,20 +63,23 @@ const PLAN = [
   ['garage', 'flat', -16, -52, 0, 3.2, 3.8, .75, { col: 0xb9b2a2, door: 1 }],
   ['w2', 'house', -32, -50, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe8d9b5, tile: 0x9a4a3a, solid: [chimney(1.6, -3, 2.9)] }],
   ['w1', 'house', -21, -74, 0, 5, 7, 4.1, { pitch: .42, col: 0xb9cfd6, tile: 0x4a5560, floors: 2, solid: [chimney(-1.8, 3.5, 3.1)] }],
-  ['shop', 'flat', -16.5, -10, 0, 7, 10, 2.5, { col: 0xc9a27a, shop: 1, sign: 'BAKERY', solid: [unit(-3, -6), unit(3.5, 4)] }],
+  ['shop', 'flat', -16.5, -10, 0, 7, 10, 2.5, { col: 0xc9a27a, shop: 1, sign: 'BAKERY', sign2: 'POST OFFICE', solid: [unit(-3, -6), unit(3.5, 4)] }],
   ['flats', 'flat', -18, 15.5, 0, 7.5, 9.5, 8.2, { col: 0xb0624c, floors: 3, solid: [hut(-3.5, 4.5), unit(3, -5), unit(3, -2.6)] }],
   ['w6', 'house', -38, -2, 0, 4.6, 7, 1.1, { pitch: .42, col: 0xd6c9e0, tile: 0x6a4a5a, solid: [chimney(1.5, 3.2, 2.9)] }],
   ['church', 'church', -24, 58, 0, 6, 12, 5.2, { pitch: .6, col: 0xd9d3c4, tile: 0x56606a, solid: [box(-2.4, 2.4, -8, 9.5, -16.8, -12, { tower: 1 }), box(-.7, .7, 9.5, 16.5, -15.1, -13.7, { spire: 1, air: 1 })] }],
   ['w8', 'house', -38, 82, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xcfe0c4, tile: 0x8a5a3c, solid: [chimney(-1.6, 2.5, 2.9)] }],
   ['canopy', 'canopy', 22, -64, 0, 8, 5.5, 3, { deep: .45, col: 0xf4f6f4, solid: [-5.5, 5.5].flatMap(x => [-3, 3].map(z => box(x - .3, x + .3, -5.6, -.45, z - .3, z + .3, { post: 1 }))) }],
   ['m2', 'house', 31, -46, 0, 5, 7, 4.1, { pitch: .42, col: 0xe6c9a8, tile: 0x7a3f36, floors: 2, solid: [chimney(1.8, -3.5, 3.1)] }],
-  ['row', 'flat', 17.5, -3, 0, 7.5, 13, 2.5, { col: 0x9fb4c4, shop: 1, sign: 'HARDWARE', solid: [unit(-3.5, -8), unit(-3.5, 2), hut(3.2, 8)] }],
+  ['row', 'flat', 17.5, -3, 0, 7.5, 13, 2.5, { col: 0x9fb4c4, shop: 1, sign: 'HARDWARE', sign2: 'RIVER INN', solid: [unit(-3.5, -8), unit(-3.5, 2), hut(3.2, 8)] }],
   ['m4', 'house', 34, 16, P90, 5, 7, 4.1, { pitch: .42, col: 0xd9b6a2, tile: 0x4a5560, floors: 2, solid: [chimney(-1.8, -3.5, 3.1)] }],
   ['ware', 'flat', 26, 62, 0, 11, 14, 4.4, { col: 0x8f989e, door: 1, solid: [unit(-6, -8), unit(-6, -5.4), unit(6, 9), hut(6.5, -9.5)] }],
   ['m7', 'house', 17, 90, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe8d9b5, tile: 0x9a4a3a, solid: [chimney(1.6, 3, 2.9)] }],
   ['e1', 'house', 64, -22, 0, 5, 7, 4.1, { pitch: .42, col: 0xc4d6c9, tile: 0x7a3f36, floors: 2, solid: [chimney(-1.8, -3.5, 3.1)] }],
   ['e2', 'house', 66, 28, 0, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe0c9c9, tile: 0x56606a, solid: [chimney(1.5, -3, 2.9)] }],
   ['tank', 'tower', 68, 66, 0, 3.4, 3.4, 12, { bare: true, deep: .3, solid: [box(-3.4, 3.4, 0, 5.4, -3.4, 3.4, { tank: 1 }), ...[-2.6, 2.6].flatMap(x => [-2.6, 2.6].map(z => box(x - .25, x + .25, -14, -.3, z - .25, z + .25, { post: 1 })))] }],
+  // what else a town this size has: a school with its sports ground, and a fire station
+  ['school', 'flat', -98, 10, 0, 8, 13, 5.2, { col: 0xc9b28a, floors: 2, civic: 'school', sign: 'RIVERTON SCHOOL', solid: [unit(-4, -8), unit(-4, -5.4), hut(4, 8.5)] }],
+  ['fire', 'flat', 88, 40, 0, 6.5, 9, 4.6, { col: 0xd9c7b0, floors: 2, civic: 'fire', sign: 'FIRE STATION', solid: [box(2.6, 5.4, 0, 6.5, -7.6, -4.8, { hose: 1 }), unit(-3, 4)] }],
   // the railway bridge, across the bottom of the town. The water goes under it; what the water carries stops against its piers.
   ['bridge', 'bridge', 0, BRIDGE, P90, 3, 77, 4.9, { deep: 1.3, solid: [-70, -56, -42, -28, -14, 0, 14, 28, 42, 56, 70].map(z => box(-2.4, 2.4, -7.5, -1.3, z - 1, z + 1, { pier: 1 })) }]
 ];
@@ -100,6 +103,11 @@ const CAST = [
 ];
 MISSIONS.flood = { name: 'Flood', town: true, base: { hill: true, x: 118, z: -12 }, cap: 6, people: { squall: 8, storm: 10, monster: 12 }, cast: CAST, waves: CHOP, fuel: 1.3 }; // a town is a lot of flying: the pad is a long way from the far streets
 
+// The valley the town lies in, as townart.js draws it: a net of flat pieces 28 metres across, rising from the edge of the flood
+const midline = z => { const e = Math.max(0, Math.abs(z) - 215); return 8 + 14 * Math.sin(z * .006 + .5) + Math.sign(z) * e * e * .0052; }, upSide = (x, z) => Math.abs(x - midline(z)) - 188 - 12 * Math.sin(z * .0045 + 2);
+const slopeH = (x, z) => { const s = upSide(x, z); if (s <= 0) return -6; const k = Math.min(1, s / 110); return -3.2 + s * .14 + s * s * .0011 + k * (9 * Math.sin(x * .021 + z * .013) * Math.sin(z * .017 - x * .008) + 5 * Math.sin(x * .05 - z * .031 + 2)); };
+const valley = (x, z) => { if (upSide(x, z) < -45) return -6; const i = Math.floor(x / 28), j = Math.floor(z / 28), u = x / 28 - i, w = z / 28 - j, H = (a, b) => slopeH((i + a) * 28, (j + b) * 28), b = H(1, 0), c = H(0, 1); if (u + w <= 1) { const a = H(0, 0); return a + u * (b - a) + w * (c - a); } const d = H(1, 1); return d + (1 - u) * (c - d) + (1 - w) * (b - d); };
+const SKIDS = [V(-1.8, -2.7, -2.6), V(1.8, -2.7, -2.6), V(-1.8, -2.7, 2.6), V(1.8, -2.7, 2.6), V(0, .4, 9.6), V(0, -.9, -4.9)];
 class Town {
   constructor(s) {
     const f = this.f = FLOOD[s.weather]; this.decks = []; this.by = {};
@@ -114,21 +122,66 @@ class Town {
   level(t) { return this.f.rise * clamp(t / this.f.T, 0, 1); }
   // Something to sit on and hold: it stays where it is, and the water comes up to it
   perch([x, y, z]) { const at = V(x, y, z); return { home: V(x, 0, z), pos: at, k: 1, perch: true, point: (a, o) => o.copy(at), velAt: (p, o) => o.set(0, 0, 0) }; }
+  // ---- Houses that go ----
+  // A timber house floats once the water is high enough up its walls. Which ones go, and when, is different every time. It creaks and shifts for a few seconds, tears off
+  // its footings, swings out into the street and rides down it, grinding along whatever it meets, and it takes anyone on its roof with it. It comes to bits as it goes:
+  // against another house, which may go too, or on the piers of the bridge.
+  fates(s) {
+    const l = this.decks.filter(d => d.type === 'house' && d.pos.z < 60 && Math.abs(d.pos.x) < 75), n = Math.min(l.length, { squall: 2, storm: 3, monster: 4 }[s.weather]); let t = 40 + Dice.roll() * 45; this.weak = [];
+    for (let i = 0; i < n; i++) { const d = l.splice(Dice.roll() * l.length | 0, 1)[0]; d.fate = { at: t, phase: 0, dmg: 0 }; this.weak.push(d); t += 45 + Dice.roll() * 60; }
+    // what they break up into, kept out of sight until then. Any house might be shaken loose by one that hits it, so there is a stock to draw on
+    this.bits = []; for (let i = 0; i < 40; i++) { const slab = i % 3 === 0, b = new Rigid(slab ? 90 : 40, V(1, 1, 1).multiplyScalar(slab ? 60 : 24), V(0, -900, 0)); b.kind = slab ? 'slab' : 'plank'; b.r = slab ? .9 : .45; b.home = s.site; b.roam = 1e9; b.i = 60 + i; b.lap = 0; b.adrift = b.stowed = true; b.stock = true; s.junk.push(b); this.bits.push(b); }
+  }
+  // Throw some wreckage off a house
+  spill(s, d, n) { for (const b of this.bits) { if (!n) return; if (!b.stowed) continue; n--; const x = (Dice.roll() - .5) * 2 * d.hw, z = (Dice.roll() - .5) * 2 * d.half; b.stowed = false; b.tint = d.id; b.pos.copy(d.world(x, -.4, z, t1)); b.v.set(d.fate.v.x + x * .5, 1.5 + Dice.roll() * 2, d.fate.v.z + z * .4); b.q.setFromAxisAngle(UP, Dice.roll() * 6); b.w.set(Dice.roll() - .5, Dice.roll() - .5, Dice.roll() - .5).multiplyScalar(3); } }
+  // One house, for one step
+  go(s, d, t) {
+    const f = d.fate, lv = this.level(t); d.quake = Math.max(0, (d.quake || 0) - DT * .7); if (d.gone) return;
+    if (f.phase === 0) { if (t < f.at) return; f.phase = 1; f.t = t; f.v = V(); f.spin = 0; f.x = f.z = 0; f.next = t; f.yaw = d.yaw; f.say = (Dice.roll() < .5 ? -1 : 1); }
+    if (f.phase === 1) { // still on its footings, but not for long
+      const k = (t - f.t) / 7; if (t >= f.next) { f.next = t + 1.5 - k; d.quake = Math.max(d.quake, .35 + k * .5); s.emit('creak', d.world(0, 0, 0, t1), .4 + k * .6); }
+      const j = k * .012 * Math.sin(t * 23); d.pos.set(d.home.x + j * 6, d.free + j * 2, d.home.z); d.q.setFromAxisAngle(UP, d.yaw + j); d.done(); if (k < 1) return;
+      f.phase = 2; f.t = t; d.quake = 1; f.y = d.free; f.vy = 0; f.deep = d.deep; d.deep = Math.min(d.deep, 2.1); for (const b of d.solid) if (b.body) b.y0 = -d.deep; s.emit('smash', d.world(0, 0, 0, t1), 1); this.spill(s, d, 4);
+      for (const p of s.people) if (p.snag && p.snag.ves === d) { const l = d.local(p.f.c, V()); l.x = clamp(l.x, -d.hw * .4, d.hw * .4); p.snag = null; p.boat = null; p.state = 'deck'; p.ves = d; p.wait = null; p.spot = null; p.place(d.world(l.x, d.level(l.x) + p.tall, l.z, V()), V(0, 0, 1)); } // the roof has opened up over whoever was in the attic, and they are out on it now
+    }
+    // Afloat, with the eaves a little above the water and settling as it is knocked about. It takes a while to get up to the speed of the stream
+    const w = Math.sin(t * .9 + d.home.x), W = Math.sin(t * .67 + d.home.z), low = d.floors > 1 ? 2 : .9, sunk = f.dmg > 1 ? (f.down = (f.down || 0) + DT * .32) : 0, want = lv + low * (1 - .5 * Math.min(1, f.dmg)) + w * .08 - sunk; f.vy += ((want - f.y) * 5 - f.vy * 2.4) * DT; f.y += f.vy * DT;
+    const mid = Math.abs(d.pos.x) < 46 ? STREETS[0] : d.pos.x > 0 ? STREETS[1] : STREETS[2], run = this.f.run; flow(mid[0], d.pos.z, t, run, F); const near = clamp(1 - (Math.abs(d.pos.x - mid[0]) - 3) / 34, .5, 1), gz = F.z * near * 1.15, gx = clamp((mid[0] - d.pos.x) * .09, -1, 1) * run * .75 * (d.pos.z > CATCH - 24 ? .3 : 1), k = DT / (sunk ? 5 : 2.6); f.v.x += (gx - f.v.x) * k; f.v.z += (gz - f.v.z) * k; f.spin += (Math.sin(t * .13 + d.home.z) * .07 - f.spin) * DT * .3;
+    d.pos.x += f.v.x * DT; d.pos.z += f.v.z * DT; f.yaw += f.spin * DT; d.pos.y = f.y; this.strike(s, d, t);
+    if (d.pos.z + this.reach(d, 0, 1) > CATCH) { const over = d.pos.z + this.reach(d, 0, 1) - CATCH; d.pos.z -= over; if (f.v.z > .3) this.hit(s, d, f.v.z * 1.4, t1.set(d.pos.x, f.y, CATCH)); f.v.z = Math.min(0, f.v.z); f.spin *= .98; f.dmg += DT / 11; if (t > f.next) { f.next = t + 1.2 + Dice.roll() * 1.4; d.quake = Math.max(d.quake, .5); s.emit('creak', d.pos, .8); } } // held on the piers with the whole river behind it
+    f.dmg += DT / 210; const list = Math.min(.42, .02 + f.dmg * .07 + sunk * .16); r2.setFromAxisAngle(t2.set(1, 0, 0), list * f.say + w * .02); r3.setFromAxisAngle(t2.set(0, 0, 1), W * .025 + list * .5 * f.say); d.q.setFromAxisAngle(UP, f.yaw).multiply(r2).multiply(r3); d.done();
+    if (f.dmg > 1 && !f.burst) { f.burst = true; d.quake = 1; s.emit('smash', d.pos, 1); this.spill(s, d, 9); } if (sunk > d.tall + low + .6) { d.gone = true; this.spill(s, d, 3); }
+  }
+  // How far the walls stick out from the middle in a direction
+  reach(d, x, z) { const a = d.fate && d.fate.yaw !== undefined ? d.fate.yaw : d.yaw, c = Math.cos(a), n = Math.sin(a); return Math.abs(x * c - z * n) * d.hw + Math.abs(x * n + z * c) * d.half; }
+  hit(s, d, v, p) { const f = d.fate; if (v < .25) return; f.dmg += v * .16; d.quake = Math.max(d.quake, Math.min(1, v * .6)); if ((f.bump || 0) < s.t) { f.bump = s.t + .8; s.emit('smash', p, clamp(v / 2.4, .25, 1)); if (v > .8) this.spill(s, d, 1 + (v | 0)); } }
+  // Against whatever it runs into: it slides along it and swings round, and the other one feels it
+  strike(s, d) {
+    const f = d.fate; for (const o of this.decks) { if (o === d || o.gone || o.type === 'bridge' || Math.abs(o.pos.x - d.pos.x) > o.span + d.span || Math.abs(o.pos.z - d.pos.z) > o.span + d.span) continue;
+      const l = o.local(t1.set(d.pos.x, o.pos.y, d.pos.z), t2), thin = o.bare || o.type === 'canopy', hx = thin && o.type !== 'canopy' ? .5 : o.hw, hz = thin && o.type !== 'canopy' ? .5 : o.half, cx = clamp(l.x, -hx, hx), cz = clamp(l.z, -hz, hz); let nx = l.x - cx, nz = l.z - cz, n = Math.hypot(nx, nz); if (n < .01) { nx = l.x < 0 ? -1 : 1; nz = 0; n = 1; } nx /= n; nz /= n;
+      const a = o.fate && o.fate.yaw !== undefined ? o.fate.yaw : o.yaw, c = Math.cos(a), q = Math.sin(a), wx = nx * c + nz * q, wz = nz * c - nx * q, gap = Math.hypot(l.x - cx, l.z - cz) - this.reach(d, wx, wz) * .92; if (gap >= 0) continue;
+      const push = Math.min(-gap, .25); d.pos.x += wx * push; d.pos.z += wz * push; const vn = f.v.x * wx + f.v.z * wz; if (vn >= 0) continue; f.v.x -= wx * vn * 1.15; f.v.z -= wz * vn * 1.15; f.spin += clamp((wx * f.v.z - wz * f.v.x) * .05, -.02, .02); f.dmg += DT / 60; const p = o.world(cx, 0, cz, t1); this.hit(s, d, -vn, p); if (-vn > .5) o.quake = Math.max(o.quake || 0, Math.min(1, -vn * .5));
+      if (-vn > .7 && o.type === 'house') { if (!o.fate) { if (o.pos.z < 80 && this.weak.length < 6 && Dice.roll() < .45) { o.fate = { at: s.t + 3 + Dice.roll() * 6, phase: 0, dmg: .15 }; this.weak.push(o); } } else if (!o.fate.phase) o.fate.at = Math.min(o.fate.at, s.t + 2); } // one that is hit hard enough goes as well
+    }
+  }
   // The tallest thing near a point, for anyone flying over
-  top(p, r = 16) { let t = -99; for (const d of this.decks) { if (Math.abs(p.x - d.pos.x) > d.span + r || Math.abs(p.z - d.pos.z) > d.span + r) continue; const l = d.local(p, t1); for (const b of d.solid) if (l.x > b.x0 - r && l.x < b.x1 + r && l.z > b.z0 - r && l.z < b.z1 + r) t = Math.max(t, d.pos.y + b.y1); if (!d.bare && Math.abs(l.x) < d.hw + r && Math.abs(l.z) < d.half + r) t = Math.max(t, d.pos.y + d.tall); } return t; }
+  top(p, r = 16) { let t = Math.max(-99, valley(p.x, p.z)); if (t < -5) t = -99; for (const d of this.decks) { if (d.gone || Math.abs(p.x - d.pos.x) > d.span + r || Math.abs(p.z - d.pos.z) > d.span + r) continue; const l = d.local(p, t1); for (const b of d.solid) if (l.x > b.x0 - r && l.x < b.x1 + r && l.z > b.z0 - r && l.z < b.z1 + r) t = Math.max(t, d.pos.y + b.y1); if (!d.bare && Math.abs(l.x) < d.hw + r && Math.abs(l.z) < d.half + r) t = Math.max(t, d.pos.y + d.tall); } return t; }
   // Cars, logs and wreckage that the water brings down the street, and the people it takes with it
   begin(s) {
     const lane = (i, n) => STREETS[i % 3 === 2 ? 1 : 0][0] + ((i * 37 + n * 17) % 11 - 5) * 1.15, add = (kind, m, r, i, z) => { const b = new Rigid(m, V(1, 1, 1).multiplyScalar(m * (kind === 'car' ? 1.6 : .5)), V(lane(i, 0), 0, z)); b.kind = kind; b.r = r; b.home = s.site; b.roam = 1e9; b.i = i; b.lap = 0; b.adrift = true; if (kind !== 'crate' && kind !== 'barrel') b.q.setFromAxisAngle(UP, i * 2.4); s.junk.push(b); return b; };
     s.junk.forEach((j, i) => { if (j.stowed) return; j.pos.set(lane(i, 3), 0, -96 + i * 27); j.home = s.site; j.roam = 1e9; j.i = i; j.lap = 0; j.adrift = true; });
     [-112, -30, 64].forEach((z, i) => add('car', 700, 1.05, 20 + i, z)); [-76, -8, 48, 100].forEach((z, i) => add('log', 160, .5, 30 + i, z)); this.lane = lane;
-    for (const d of s.people) { d.roam = 1e9; d.dry = 1; }
+    this.fates(s); for (const d of s.people) { d.roam = 1e9; d.dry = 1; }
   }
   step(s, t) {
-    const lv = this.level(t);
+    { const h = s.heli; if (upSide(h.pos.x, h.pos.z) > -20) { // the valley sides are solid: skids and tail come down on them, and hard is expensive
+      let deep = 0, hit = 0; for (const l of SKIDS) { const p = h.point(l, t1), d = valley(p.x, p.z) - p.y; if (d > deep) { deep = d; hit = Math.max(0, -h.velAt(p, t2).y); } }
+      if (deep > 0) { const x = h.pos.x, z = h.pos.z, nx = -(valley(x + 2, z) - valley(x - 2, z)) / 4, nz = -(valley(x, z + 2) - valley(x, z - 2)) / 4, l = 1 / Math.sqrt(nx * nx + nz * nz + 1), into = -(h.v.x * nx + h.v.y + h.v.z * nz) * l; h.pos.y += Math.min(deep, .6); if (into > 0) { h.v.x += nx * l * into; h.v.y += l * into; h.v.z += nz * l * into; } h.v.x *= .94; h.v.z *= .94; h.w.multiplyScalar(.94); const v = Math.max(into, hit); if (v > 1.6 && s.downT === null && !s.over) { s.damage(v * .05, 'hit'); s.emit('strike', h.pos, v); } } } }
+    const lv = this.level(t); for (let i = 0; i < this.weak.length; i++) this.go(s, this.weak[i], t);
     for (const j of s.junk) { if (!j.adrift || j.stowed || j.on) continue;
       if (j.pos.z > CATCH - 1.5 && (j.kind === 'car' || j.kind === 'log')) { j.v.multiplyScalar(.9); if ((j.jam = (j.jam || 0) + DT) > 25) { j.jam = 0; j.lap++; j.pos.set(this.lane(j.i, j.lap), lv - .2, -138); j.v.set(0, 0, 0); } } // held against the bridge for a while, then another comes down
-      else if (j.pos.z > EDGE || Math.abs(j.pos.x) > 140) { j.lap++; j.pos.set(this.lane(j.i, j.lap), lv - .2, -138); j.v.set(0, 0, 0); }
-      for (const d of this.decks) { if (d.bare && d.type !== 'tree' || Math.abs(j.pos.x - d.pos.x) + Math.abs(j.pos.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(j.pos, t1), hw = d.type === 'tree' ? .5 : d.hw, hf = d.type === 'tree' ? .5 : d.half; if (l.y > 0 || l.y < -d.deep) continue; const ex = hw + j.r - Math.abs(l.x), ez = hf + j.r - Math.abs(l.z); if (ex <= 0 || ez <= 0) continue;
+      else if (j.pos.z > EDGE || Math.abs(j.pos.x) > 140) { if (j.stock) { j.stowed = true; j.pos.y = -900; continue; } j.lap++; j.pos.set(this.lane(j.i, j.lap), lv - .2, -138); j.v.set(0, 0, 0); }
+      for (const d of this.decks) { if (d.gone || d.bare && d.type !== 'tree' || Math.abs(j.pos.x - d.pos.x) + Math.abs(j.pos.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(j.pos, t1), hw = d.type === 'tree' ? .5 : d.hw, hf = d.type === 'tree' ? .5 : d.half; if (l.y > 0 || l.y < -d.deep) continue; const ex = hw + j.r - Math.abs(l.x), ez = hf + j.r - Math.abs(l.z); if (ex <= 0 || ez <= 0) continue;
         const n = ex < ez ? t2.set(Math.sign(l.x), 0, 0) : t2.set(0, 0, Math.sign(l.z)); n.applyQuaternion(d.q); const e = Math.min(ex, ez), vn = j.v.dot(n); j.pos.addScaledVector(n, Math.min(e, .2)); if (vn < 0) j.v.addScaledVector(n, -vn * 1.2); }
     }
   }
