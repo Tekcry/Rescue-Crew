@@ -21,7 +21,7 @@ class Kit {
 // ---------- Steel that burns ----------
 const tx = new T.DataTexture(new Uint8Array(AW * AW * 4), AW, AW, T.RGBAFormat); tx.minFilter = tx.magFilter = T.NearestFilter; const U = { atlas: { value: tx }, tm: { value: 0 }, nt: dark };
 function steel() { // for everything that stands on a deck
-  const m = new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
+  const m = new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps }); m.onBeforeCompile = s => { Art.wetPatch(s); Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ci,cy;uniform sampler2D atlas;varying vec4 vq;varying vec4 vr;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvq=ci<-.5?vec4(0.):texelFetch(atlas,ivec2(int(ci+.5)%${AW},int(ci+.5)/${AW}),0);vr=vec4(position,cy);`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float tm,nt;varying vec4 vq;varying vec4 vr;${NOISE}`).replace('#include <color_fragment>', `#include <color_fragment>
 float so=f2(vec2(vr.x+vr.z*.7,vr.y*.8-vr.z*.2)*1.1),ch=smoothstep(.28,.62,vq.r*(1.15-vr.w*.055)+(so-.5)*.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.036,.032)+.05*so,ch*.92);diffuseColor.rgb*=1.-.22*vq.b;`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -29,7 +29,7 @@ float gl=vq.a*exp(-vr.w*.16)*(.8+.2*sin(tm*9.+vr.x+vr.z));totalEmissiveRadiance+
 }
 function plate(m, look) { // the decks themselves
   const u = { ...U, f0: { value: m.f0 }, dim: { value: new T.Vector2(m.nx, m.nz) }, hf: { value: new T.Vector2(m.hw, m.half) }, c0: { value: new T.Color(look.top) }, c1: { value: new T.Color(look.side) }, pad: { value: m.helipad ? 1 : m.bridge ? 2 : 0 } }, q = new T.MeshToonMaterial({ gradientMap: steps, side: T.DoubleSide });
-  q.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;vM=normal;');
+  q.onBeforeCompile = s => { Art.wetPatch(s); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;vM=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 uniform sampler2D atlas;uniform float f0,pad,tm,nt;uniform vec2 dim,hf;uniform vec3 c0,c1;varying vec3 vL;varying vec3 vM;vec4 cl=vec4(0.);float cr=0.;${NOISE}
 vec4 cat(ivec2 c){c=clamp(c,ivec2(0),ivec2(dim)-1);int i=int(f0+.5)+c.y*int(dim.x)+c.x;return texelFetch(atlas,ivec2(i%${AW},i/${AW}),0);}
