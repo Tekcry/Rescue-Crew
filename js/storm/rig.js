@@ -15,6 +15,12 @@ const BAYS = {
   cr: { life: 330, foot: 38, out: [1, -.35] }, dk: { life: 470, foot: 44, out: [-.75, -.65] }, // the crane, then the drill floor and derrick, go over long before the rest
   c1: { life: 330, link: ['qu', 'mn'] }, c2: { life: 520, link: ['qu', 'mn'] }, c3: { life: 210, link: ['qu', 'mn'] }, c4: { life: 560, link: ['mn', 'we'] }, c5: { life: 380, link: ['mn', 'we'] }, c6: { life: 250, link: ['mn', 'we'] }, c7: { life: 540, link: ['mn', 'fl'] }
 };
+// No two rescues come apart in the same order. The blocks swap times with each other, and so do the catwalks between the same two blocks, so a way across is always
+// left while there is somewhere to cross to, but never the one you used last time. The helipad still goes first and the middle, where everything joins, still goes last
+function lives() {
+  const n = {}, mix = (...l) => { const v = l.map(k => BAYS[k].life); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Dice.roll() * (i + 1)), a = v[i]; v[i] = v[j]; v[j] = a; } l.forEach((k, i) => n[k] = v[i] * (.85 + Dice.roll() * .3)); };
+  for (const k in BAYS) n[k] = BAYS[k].life * (.88 + Dice.roll() * .3); mix('qu', 'we', 'fl'); mix('cr', 'dk'); mix('c1', 'c2', 'c3'); mix('c4', 'c5', 'c6'); return n;
+}
 const deck = (id, bay, x, y, z, hw, half, solid = [], o = {}) => ({ id, bay, x, y, z, hw, half, solid, ...o }), WALK = 1.1, E = Math.PI / 2;
 // A catwalk or a flight of stairs, from its low end to its high end
 const run = (id, bay, x0, y0, z0, x1, y1, z1, o) => { const x = x1 - x0, z = z1 - z0, l = Math.hypot(x, z); return deck(id, bay, (x0 + x1) / 2, y0, (z0 + z1) / 2, WALK, l / 2, [], { rise: y1 - y0, yaw: Math.atan2(x, z), land: 1.5, ...o }); };
@@ -125,7 +131,7 @@ class Bay {
 class Rig {
   constructor(s) {
     this.s = s; this.pos = V(0, 0, -30); this.half = 90; this.gone = false; const w = s.weather; this.last = { squall: 1.3, storm: 1, monster: .86 }[w]; this.T = 640 * this.last; this.rate = { squall: .0055, storm: .0078, monster: .0105 }[w]; this.t = 0; this.blast = 24; this.leaks = [];
-    this.bays = {}; for (const k in BAYS) this.bays[k] = new Bay(k, BAYS[k]); this.by = {}; this.mods = PLAN.map(p => { const m = new Mod(p, this.bays[p.bay]); m.set = this; return this.by[p.id] = m; }); for (const k in this.bays) this.bays[k].settle();
+    this.bays = {}; { const n = lives(); for (const k in BAYS) this.bays[k] = new Bay(k, { ...BAYS[k], life: n[k] }); } this.by = {}; this.mods = PLAN.map(p => { const m = new Mod(p, this.bays[p.bay]); m.set = this; return this.by[p.id] = m; }); for (const k in this.bays) this.bays[k].settle();
     this.fences(); this.grid(); this.lay(); if (Rescue.Pour) this.pour = new Rescue.Pour(this);
     for (const [id, x, z] of START) this.light(this.by[id], x, z, .75); for (const [id, x, z] of LEAKS) { const m = this.by[id], c = m.cell(x, z); this.leaks.push([m, c]); m.fuel[c] = 1; m.f[c] = .8; m.leak = m.leak || new Set(); m.leak.add(c); }
     for (let i = 0; i < 240; i++) this.burn(.1); this.heatmap(); // it has been burning for a while when the call comes
