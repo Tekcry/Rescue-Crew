@@ -51,7 +51,7 @@ The wind is never steady for long. Over a minute or so it backs and veers, by ab
 
 **The winch cable.** Steel wire with a heavy hook. The wind leans it but does not float it, it hangs taut under its load, and it is solid along its whole length: it lies over a ship's rail, a deckhouse, a container, a wreck or the helicopter's own side and bends there.
 
-**The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter seats six (five in Trawler), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
+**The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter is rated for six passengers (five in Trawler, eight on the oil rig), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
 
 A rescue ends when everyone is safe or lost and every swimmer is back in their seat.
 
@@ -76,7 +76,7 @@ The river is over its banks and the town is under two metres of brown water that
 - **What the water brings.** Cars, tree trunks, crates and barrels come down the streets and knock into anyone in their way.
 - **Roofs.** A swimmer can pull themselves out of the water on to a roof that is low enough, walk on any roof, and dive off the edge. The helicopter can set down on a flat one.
 - **In the way.** Power lines down the main street, trees, the church spire and the water tower.
-- **Drop-off.** The helicopter seats six. The relief centre is on the hill to the east, with a lit pad.
+- **Drop-off.** The helicopter is rated for six. The relief centre is on the hill to the east, with a lit pad.
 
 ## Oil rig
 
@@ -88,7 +88,7 @@ The river is over its banks and the town is under two metres of brown water that
 
 **The sky** is one triangle that covers the screen, where it was a dome of 1,200. Each pixel works out which way it looks: a high overcast deck, low cloud in masses driven under it by the wind, bright where it is thin or faces the light and dark under its bulk, rain hanging from the far cloud, and haze into the horizon. A storm closes the deck over to grey. By night the moon stands where its light comes from, with stars only in the gaps; lightning lights the cloud it is in; the town lights the cloud over the fire.
 
-**The helicopter** is the most detailed thing in the game and one of the cheaper ones to draw. Its rotor head has a swashplate, pitch links, dampers and aerofoil blades with swept tips; a turning rotor leaves a smear behind each blade. The instruments, radios and overhead switches are painted panels lit from behind, so they cost two triangles each. Trim too small to show a rounded corner is built square. The body is one lofted skin: the glass, doorway and paint are squares of that same skin, so nothing can gap, and a second skin lines the inside. Each side has one sliding door as wide as its doorway; the far one is shut and the near one is run right back on its rail. The nose is a solid cone up to the foot of a framed windscreen, with a solid roof over the pilots. Inside are the two pilots' seats, two seats behind them facing aft on the far side, and four across the back wall, with the strops, slide rope, first aid kit and folded basket on the wall above; a seventh and eighth passenger sit on the floor. On the oil rig the water cannon hangs from a tank slung under the cabin on a boom braced to the nose. About 23,500 triangles in 68 pieces, where it was 30,600 in 82.
+**The helicopter** is the most detailed thing in the game and one of the cheaper ones to draw. Its rotor head has a swashplate, pitch links, dampers and aerofoil blades with swept tips; a turning rotor leaves a smear behind each blade. The instruments, radios and overhead switches are painted panels lit from behind, so they cost two triangles each. Trim too small to show a rounded corner is built square. The body is one lofted skin: the glass, doorway and paint are squares of that same skin, so nothing can gap, and a second skin lines the inside. Each side has one sliding door as wide as its doorway; the far one is shut and the near one is run right back on its rail. The nose is a solid cone up to the foot of a framed windscreen, with a solid roof over the pilots. Inside are the two pilots' seats, two seats behind them facing aft on the far side, and four across the back wall, with the strops, slide rope, first aid kit and folded basket on the wall above; anyone beyond six sits on the floor. On the oil rig the water cannon hangs from a tank slung under the cabin on a boom braced to the nose. About 23,500 triangles in 69 pieces, where it was 30,600 in 82.
 
 **The supply ship.** Lies off to the south. Hover low over its deck to set people down, refuel and fill the tank.
 
@@ -115,6 +115,10 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 **Worn out.** A swimmer who runs out of grip in the water has 15 seconds to be pulled out, or they are lost. In Monster the cold and tiredness both bite harder. Being on the winch is safe: go up and rest.
 
 **Life ring.** The same float can be given to someone in the water, which keeps them going longer. Sitting in the helicopter gets you a new one.
+
+**On the skid.** A rescuer going out on the winch climbs down onto the step of the near skid and stands there, clipped on, one hand on the wire and one on the door sill, resting their arms. When the winch pays out they step off and their weight comes onto the wire. Wound back up, they get their feet on the step again and climb in from there. Someone they bring up goes in at the door first. Only one stands there at a time; the others wait in the doorway. With the basket fitted they sit straight into it from the door instead.
+
+**Overloading.** The cabin takes two people more than it is rated for, and the one after that stays on the wire. Nothing on screen says so. An amber lamp comes on in front of each pilot, visible through the windscreen too, and a soft two-note chime sounds every two and a half seconds. At two over, the lamp flashes and the chime comes twice as often. Both stop as soon as enough people are off. Each person over the rating makes the climb slower, a hard turn cost more height, and every gust take more, and anyone on the wire as well makes it worse. An AI pilot goes to drop people off at the rated number.
 
 **Life raft.** Outside the oil rig, the helicopter carries one packed raft, standing in the doorway. The pilot pushes it out over open water (B on a controller, Space or L on a keyboard, Raft on touch), or a swimmer sitting in the doorway does (B, F or K). It falls as a canister, opens on the water in a couple of seconds and holds six, who stop getting colder in it. Let go of someone beside it and they climb in. The helicopter lifts them from it later, in the same way as from the trawler's own rafts. Landing on the pad puts another raft aboard. An AI pilot drops it on the order Drop raft, and an AI swimmer fills it on Into the raft: on the hook they let go once the pilot has carried them alongside, and loose in the water they swim people over.
 
