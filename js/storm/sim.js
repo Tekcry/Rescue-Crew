@@ -423,7 +423,7 @@ class Sim {
     for (const m of this.swimmers) this.as(m, () => { const i = this.inputOf(inp, m), w = this.want, d = this.tow; w.L = !!i.handL; w.R = !!i.handR; if (i.hold && !w.L && !w.R) { const k = d ? this.arm.L ? 'L' : 'R' : (d => d && this.nearHand(d.d, 'L') < this.nearHand(d.d, 'R'))(this.target()) ? 'L' : 'R'; w[k] = true; } this.wantUp = !!i.up; });
     this.weatherStep(t);
     const up = this.downT === null; this.heliStep(live && up ? inp.pilot : { x: 0, y: 0, yaw: 0, up: up ? .5 : 0 }, t);
-    this.boatStep(t); if (live) this.unload(inp); if (this.rig) this.rigStep(live ? inp : {}); if (this.town && live) this.town.step(this, t);
+    this.boatStep(t); if (live) { this.blast(); this.unload(inp); } if (this.rig) this.rigStep(live ? inp : {}); if (this.town && live) this.town.step(this, t);
     // winch motor ramps up and down
     if (live && this.lead && this.lead.mode === 'sill' && inp.winch > .3 && this.swimmers.some(d => d.mode === 'free')) this.letHook(); if (live && up && this.lead && this.lead.mode === 'skid' && inp.winch > .3 && this.t > (this.lead.own.lockT || 0)) this.as(this.lead, () => this.skidOff()); /* the winch pays out: off the skid and onto the wire */ const lead = this.lead, seated = !!lead && lead.mode !== 'off'; if (lead && lead.own.left && this.L > OFFL + .75) lead.own.left = false;
     const want = live && up && !seated ? clamp(inp.winch || 0, -1, 1) * (!lead && !this.hung ? 6 : 4.2) * (inp.winch < 0 ? clamp((this.L - (LMIN)) / 2.6, .3, 1) : 1) : 0; this.reel += clamp(want - this.reel, -.14, .09);

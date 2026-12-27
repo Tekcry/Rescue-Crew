@@ -59,5 +59,20 @@ Sim.prototype.deluge = function (d) {
   if (!firm && deep > .3) for (const p of d.all) if (p.y < y1) p.ay += p.b * G * .85;
   if (d.state === 'safe') return; if (pull > limit && deep > .16) { if (d.down > 0) d.down = Math.max(d.down, .45); else this.knock(d, null, .8 + Math.min(1.1, pull * .09)); if (d.down > 0) d.rolled = this.t; } else if (d.sw) { d.sw.vx += u.x * DT * .5 * Math.min(1, deep * 2); d.sw.vz += u.z * DT * .5 * Math.min(1, deep * 2); }
 };
+// ---- The rotor's own wind ----
+// A hovering helicopter holds itself up by throwing air down. Where that air meets the ground it turns and runs outwards, hardest in a ring a few metres
+// from the middle, and it drops away with height: from about thirteen metres up it is a breeze, from nine it makes people step about, from seven it has them on their knees, and lower than that it bowls them over.
+// It pushes on their balance like the lurch of a deck does, so they are seen to stagger before they fall, and someone braced or on hands and knees rides it out.
+Rescue.Sim.prototype.blast = function () {
+  const h = this.heli, k = this.rotor * clamp(this.thrust / G, 0, 1.4) * (this.downT === null ? 1 : 0), t = this.t; if (k < .1) return;
+  for (const d of this.dolls) {
+    d.blown = 0; if (d.p.hL.w === 0 || d.raft || d.state === 'safe' || d.state === 'hung' || d.mode === 'off') continue; const f = d.f.c, x = f.x - h.pos.x, z = f.z - h.pos.z, r = Math.hypot(x, z); if (r > 20) continue;
+    const g = d.g, wet = d.wet > .3, dy = h.pos.y - (f.y - (wet ? 0 : 1)); if (dy > 13 || dy < 1 || !g && !wet) continue;
+    let s = clamp((13 - dy) / 7, 0, 1) * (r < 6 ? .4 + .1 * r : clamp((20 - r) / 12, 0, 1)) * k; if (g && g === this.low) s *= .3; // boarding through the door at a low hover: heads down, right under the hub, where it is calmest
+    if (g && g.rig && this.rig.mods.some(m => { if (m === g || m.gone) return false; const l = m.local(f, l1); return l.y < -1.5 && Math.abs(l.x) < m.hw && Math.abs(l.z) < m.half && m.pos.y < h.pos.y; })) s = 0; // a floor overhead keeps it off
+    if (s < .04) continue; d.blown = s; const n = r > .3 ? 1 / r : 0, w = s * (1 + .35 * Math.sin(t * 3.1 + d.seed * 5) * Math.sin(t * 1.7 + 1)); // it comes in gusts
+    if (wet) { for (const q of d.all) { q.ax += x * n * w * .5; q.az += z * n * w * .5; } } else if (d.dog) { for (const q of d.core) { q.ax += x * n * w * 2; q.az += z * n * w * 2; } } else if (d.sw) { const P = 11 * w * (d.brace ? .35 : 1) * DT; d.sw.vx += x * n * P; d.sw.vz += z * n * P; if (s < .8 || d.brace) d.gale = 0; else if ((d.gale = (d.gale || 0) + DT) > 1.1) { d.gale = 0; this.knock(d, l2.set(x * n * 1.6, 0, z * n * 1.6), 1); } }
+  }
+};
 Object.assign(Rescue, { Deck, WASH: { S, NX, NZ } });
 })();
