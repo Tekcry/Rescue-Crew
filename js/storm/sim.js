@@ -95,7 +95,7 @@ class Rigid {
     this.f.set(0, 0, 0); this.tq.set(0, 0, 0);
   }
 }
-const r1 = Q(), r2 = Q(), a1 = V(), a2 = V(), a3 = V(), a4 = V(), a5 = V(), a6 = V(), W = {};
+const r1 = Q(), r2 = Q(), a1 = V(), a2 = V(), a3 = V(), a4 = V(), a5 = V(), a6 = V(), W = {}, span = { x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, m: .7, w: 1 / .7, r: .05 }, ROPES = [.5], ROPEL = [.25, .5, .75]; /* span: a point part of the way along a stretch of cable, to try against what is solid */
 
 // ---------- Particles and constraints (XPBD): cable and ragdolls ----------
 const part = (m, r, b) => ({ x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, vz: 0, ax: 0, ay: 0, az: 0, m, w: 1 / m, r, b, sub: 0, wh: -99 });
@@ -566,7 +566,12 @@ class Sim {
       const w = sea_(this, q.x, q.z), sub = clamp((w.h - q.y) / (2 * q.r + .12) + .5, 0, 1), was = q.sub; q.sub = sub; q.wh = w.h;
       if (sub > 0) { const f = 1 - Math.exp(-(q.r < .06 ? 6 : 2.6) * sub * DT); if (was === 0 && w.vy - q.vy > 3 && q.m > 9) this.emit('splash', { x: q.x, y: w.h, z: q.z }, (w.vy - q.vy) * .25); q.ay += q.b * G * sub; q.vx += (w.vx - q.vx) * f; q.vy += (w.vy - q.vy) * f; q.vz += (w.vz - q.vz) * f; }
     };
-    for (const c of this.cable) { c.ax = c.az = 0; c.ay = -G; float(c); air(c, (c === this.hook ? this.basket ? .3 : .07 : .2) * (1 - c.sub)); } /* a basket catches the wind */
+    for (const c of this.cable) { c.ax = c.az = 0; c.ay = -G; float(c); air(c, (c === this.hook ? this.basket ? .3 : .05 : .08) * (1 - c.sub)); } /* steel wire and a heavy hook: the wind leans them, it does not float them */
+    { // A wire under load does not ripple: each joint is carried along with its neighbours, which kills the waves in it and leaves the swing of the whole. An empty hook loses its swing to the winch it hangs from
+      const cb = this.cable, n = cb.length, tx = (this.hoistNow.x - this.hoistPrev.x) / DT, ty = (this.hoistNow.y - this.hoistPrev.y) / DT, tz = (this.hoistNow.z - this.hoistPrev.z) / DT;
+      for (let i = 0; i < n - 1; i++) { const q = cb[i], b = cb[i + 1], ux = i ? cb[i - 1].vx : tx, uy = i ? cb[i - 1].vy : ty, uz = i ? cb[i - 1].vz : tz; q.ax += ((ux + b.vx) / 2 - q.vx) * 9; q.ay += ((uy + b.vy) / 2 - q.vy) * 9; q.az += ((uz + b.vz) / 2 - q.vz) * 9; }
+      const k = this.hook; if (k.w && !this.lead && !this.carry && !this.hung && !this.basket && !k.sub) { k.ax += (tx - k.vx) * .22; k.az += (tz - k.vz) * .22; }
+    } /* a basket catches the wind */
     for (const d of this.dolls) {
       const inHeli = d.p.hL.w === 0;
       for (const q of d.all) { q.ax = q.az = 0; q.ay = -G; if (!inHeli) { float(q); if (!q.sub) air(q, d.own || d === this.carry ? .045 : .03); } }
@@ -663,6 +668,9 @@ class Sim {
       d.to = [a4.x - a1.x, a4.y - a1.y, a4.z - a1.z, a4.x + a1.x, a4.y + a1.y, a4.z + a1.z]; d.fr = [d.p.hL.x, d.p.hL.y, d.p.hL.z, d.p.hR.x, d.p.hR.y, d.p.hR.z];
     }
     const ships = this.decks.filter(v => !v.gone && !(v.rig && v.bay.fell && v.pos.y < -1)).map(v => v.rig ? [v, solid.filter(d => v.holds(d.f.c)).map(d => [d, v.close(v.local(d.f.c, a1))]), this.cable.map(q => v.holds(q) ? v.close(v.local(q, a1), 1.5) : null)] : [v, solid.filter(d => d.raft !== v && !(d.under && v.railed) && d.f.c.distanceTo(v.pos) < v.half + 12).map(d => [d, v.close(v.local(d.f.c, a1))]), this.cable.map(q => v.close(v.local(q, a1), 1.5))]).filter(([v, l, n]) => !v.rig || l.length || n.some(Boolean)); this.shove = null;
+    // The cable is solid all along its length, not only at its joints: each stretch is tried part of the way along as well, so it lies over a rail or the corner of a container and bends there
+    const wide = seg > .9, fr = seg > 2 ? ROPEL : ROPES; if (wide) for (const e of ships) { const v = e[0]; e[3] = this.cable.map((q, i) => { const a = i ? this.cable[i - 1] : this.hoistNow; a2.set((a.x + q.x) / 2, (a.y + q.y) / 2, (a.z + q.z) / 2); return v.rig && !v.holds(a2) ? null : v.close(v.local(a2, a1), seg * .5 + .6); }); }
+    const ropeBoats = this.boats.map(b => [b, this.cable.filter(q => q.w && Math.abs(q.x - b.pos.x) + Math.abs(q.z - b.pos.z) < 16 && q.y - b.pos.y < 8)]).filter(c => c[1].length), ropeCrates = this.adrift.filter(b => !b.gone).map(b => [b, this.cable.filter(q => q.w && Math.abs(q.x - b.pos.x) + Math.abs(q.y - b.pos.y) + Math.abs(q.z - b.pos.z) < 9)]).filter(c => c[1].length), ropeHeli = this.cable.filter(q => q.w && q !== k && h.pos.y - q.y < 4);
     const boatNear = this.boats.map(b => [b, solid.filter(d => (d.state !== 'hull' || this.t > 1.2) && d.f.c.distanceTo(b.pos) < 17)]), heliNear = solid.filter(d => d.f.c.distanceTo(h.pos) < this.C.near), crates = this.adrift.filter(b => !b.gone).map(b => [b, solid.filter(d => d.f.c.distanceTo(b.pos) < 6)]).filter(c => c[1].length), hq = r2.copy(h.q).conjugate();
     const slack = solid.filter(d => { const l = (d.down > 0 || d.mode === 'dead' || d.warm === 0 && !d.own) && d !== this.carry && d !== this.hung && d !== this.hung2; if (!l) d.gone0 = 0; return l; });
     for (let s = 1; s <= SUB; s++) {
@@ -675,6 +683,7 @@ class Sim {
         const q = this.cable[i], a = i ? this.cable[i - 1] : top; const x0 = q.x, y0 = q.y, z0 = q.z;
         solve(stick(a, q, seg, 1)); if (!i) { Jx += (q.x - x0) * q.m; Jy += (q.y - y0) * q.m; Jz += (q.z - z0) * q.m; }
       }
+      for (let i = n - 2; i > 0; i--) solve(stick(this.cable[i - 1], this.cable[i], seg, 1)); for (let i = 1; i < n - 1; i++) solve(stick(this.cable[i - 1], this.cable[i], seg, 1)); /* twice more over the wire between the two ends, so it hangs taut under its load instead of trailing after it. The load itself is carried as before */
       for (const st of sticks) solve(st); for (const d of slack) Rescue.joints(d);
       { // the hook carries the load, with a little spring in the winch
         const dx = k.x - top.x, dy = k.y - top.y, dz = k.z - top.z, d = Math.hypot(dx, dy, dz) || 1e-6, e = d - this.L;
@@ -682,7 +691,9 @@ class Sim {
         if (tied) for (const st of this.harness) solve(st); for (const st of this.links) solve(st); for (const st of this.links2) solve(st);
       }
       for (const [b, l] of boatNear) for (const d of l) for (const q of d.all) this.hitHull(q, b);
-      for (const [v, l, near] of ships) { v.sub(u); for (const [d, b] of l) { const rub = d.down > 0 ? .06 : d.g ? 0 : .02; for (const q of d.all) this.hitShip(v, q, rub, b); } for (let i = 0; i < n; i++) if (this.cable[i].w && near[i]) this.hitShip(v, this.cable[i], .05, near[i]); }
+      for (const [v, l, near] of ships) { v.sub(u); for (const [d, b] of l) { const rub = d.down > 0 ? .06 : d.g ? 0 : .02; for (const q of d.all) this.hitShip(v, q, rub, b); } for (let i = 0; i < n; i++) if (this.cable[i].w && near[i]) this.hitShip(v, this.cable[i], .14, near[i]); }
+      if (wide) for (const e of ships) { const v = e[0], mid = e[3]; for (let i = 0; i < n; i++) { const q = this.cable[i], a = i ? this.cable[i - 1] : top, bx = mid[i]; if (!bx || !q.w && !a.w) continue; for (const f of fr) { const x = a.x + (q.x - a.x) * f, y = a.y + (q.y - a.y) * f, z = a.z + (q.z - a.z) * f; span.x = span.px = x; span.y = span.py = y; span.z = span.pz = z; this.hitShip(v, span, 0, bx); const dx = span.x - x, dy = span.y - y, dz = span.z - z; if (!dx && !dy && !dz) continue; const wa = a.w ? 1 - f : 0, wq = q.w ? f : 0, c = 1 / (wa * (1 - f) + wq * f); if (a.w) { a.x += dx * wa * c; a.y += dy * wa * c; a.z += dz * wa * c; a.px += dx * wa * c; a.py += dy * wa * c; a.pz += dz * wa * c; } if (q.w) { q.x += dx * wq * c; q.y += dy * wq * c; q.z += dz * wq * c; q.px += dx * wq * c; q.py += dy * wq * c; q.pz += dz * wq * c; } } } }
+      for (const [b, l] of ropeBoats) for (const q of l) this.hitHull(q, b); for (const [b, l] of ropeCrates) for (const q of l) this.hitCrate(q, b); for (const q of ropeHeli) this.hitHeli(q, hq);
       for (const [b, l] of crates) for (const d of l) for (const q of d.all) this.hitCrate(q, b);
       for (const d of heliNear) for (const q of d.all) this.hitHeli(q, hq, d.own && d.own.dive);
       for (const d of solid) for (const q of d.core) for (const j of this.junk) { if (j.on || j.stowed) continue; const dx = q.x - j.pos.x, dy = q.y - j.pos.y, dz = q.z - j.pos.z, l = Math.hypot(dx, dy, dz), r = j.r + q.r; if (l < r && l > .01) { const c = Math.min(r - l, .012) / l, sh = j.m / (j.m + q.m); q.x += dx * c * sh; q.y += dy * c * sh; q.z += dz * c * sh; const g = c * (1 - sh); j.pos.x -= dx * g; j.pos.y -= dy * g; j.pos.z -= dz * g; } }

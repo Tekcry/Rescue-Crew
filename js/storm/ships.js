@@ -2,7 +2,7 @@
 // Adds to the physics in sim.js. No drawing in here.
 (function () {
 const { Sim, WEATHER, CAST, DT, LMIN, clamp, _ } = Rescue, { V, Q, G, UP, Rigid, stick, dist, ease_, HULL } = _;
-const l1 = V(), l2 = V(), l3 = V(), l4 = V(), l5 = V(), l6 = V(), W = {}, X = V(1, 0, 0), Z = V(0, 0, 1), qa = Q(), qb = Q(), ease = (k, a, b) => { k = clamp((k - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+const l1 = V(), l2 = V(), l3 = V(), l4 = V(), l5 = V(), l6 = V(), W = {}, LINES = [.5], LINEL = [.5, .2, .8, .35, .65], X = V(1, 0, 0), Z = V(0, 0, 1), qa = Q(), qb = Q(), ease = (k, a, b) => { k = clamp((k - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 
 const STILL = 1.9; // with the hook this close above a deck, in metres, the basket under it is sitting on the deck
 
@@ -34,7 +34,7 @@ class Ship {
     if (o.kind === 'tanker') { let i = 0; for (const [bay, z] of [-66, -58.2, -34, -26.2, -2, 5.8, 35].entries()) for (const x of [-9.3, -6.2, -3.1, 3.1, 6.2, 9.3]) for (let y = 0, n = bay === 6 || (i * 7 + bay) % 3 === 0 ? 1 : 2; y < n; y++) this.cargo.push(this.crate(i++, x, y * BOX.y, z, y)); }
   }
   // Each container is lashed down until the ship lies over far enough, then it slides. The top ones go first.
-  crate(i, x, y, z, up) { const c = { i, x, y, z, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, brk: .2 + ((i * 37) % 100) / 100 * .72 - up * .06, loose: false, crate: 1 }; this.bound(c); return c; }
+  crate(i, x, y, z, up) { const c = { i, x, y, z, vx: 0, vy: 0, vz: 0, yaw: 0, spin: 0, brk: .2 + (((i - up) * 37) % 100) / 100 * .72 - up * (.09 + (i * 13) % 7 * .012), loose: false, crate: 1, tx: 0, tz: 0 }; /* the one on top is held by less, so it always goes before the one it stands on */ this.bound(c); return c; }
   bound(c) { c.x0 = c.x - BOX.x; c.x1 = c.x + BOX.x; c.y0 = c.y; c.y1 = c.y + BOX.y; c.z0 = c.z - BOX.z; c.z1 = c.z + BOX.z; }
   width(z) { const a = z + this.half; return a <= 0 ? 0 : a < this.taper ? this.hw * Math.sqrt(a / this.taper) : this.hw; }
   slope(x, z) { const r = this.ramp, a = Math.abs(x); return r && a > r.x0 && a < r.x1 && z > r.z0 && z <= r.z1 + .1 ? (z - r.z0) / (r.z1 - r.z0) * this.house.h : 0; }
@@ -67,15 +67,20 @@ class Ship {
   slide(s) {
     const g = l1.set(0, -G, 0).applyQuaternion(this.qi), l = this.cargo, gx = g.x, gy = g.y, gz = g.z;
     for (const c of l) {
-      const px = c.px || 0, pz = c.pz || 0; if (!c.loose) { if (this.k > .12) c.brk -= (Math.abs(px) + Math.abs(pz)) * .006 * DT; if (this.k > c.brk) this.snap(s, c); else continue; } c.age += DT; c.vy += gy * DT; c.vx += px * DT; c.vz += pz * DT;
+      const px = c.px || 0, pz = c.pz || 0; if (!c.loose) { if (this.k > .12) c.brk -= (Math.abs(px) + Math.abs(pz)) * .006 * DT; if (this.k > c.brk || c.y > .1 && !l.some(b => b !== c && !b.loose && Math.abs(b.y1 - c.y) < .2 && Math.abs(b.x - c.x) < BOX.x && Math.abs(b.z - c.z) < BOX.z)) this.snap(s, c); else continue; } /* nothing stays lashed to a box that has gone from under it */ c.age += DT; c.vy += gy * DT; c.vx += px * DT; c.vz += pz * DT;
       if (c.rest) { const r = c.rest === true ? 0 : c.rest, ux = c.vx - (r ? r.vx : 0), uz = c.vz - (r ? r.vz : 0), sp = Math.hypot(ux, uz), mu = .075 * -gy * DT * Math.max(.25, 1 - c.age) * (1 - (c.lift || 0)), k = sp > mu ? 1 - mu / sp : 0; c.vx += gx * DT - ux * (1 - k) - ux * .55 * DT; c.vz += gz * DT - uz * (1 - k) - uz * .55 * DT; if (sp < .02 && Math.hypot(gx, gz) < .075 * -gy) { c.vx = r ? r.vx : 0; c.vz = r ? r.vz : 0; } }
-      c.x += c.vx * DT; c.y += c.vy * DT; c.z += c.vz * DT; c.rest = null; c.yaw += (clamp((c.vx * Math.sin(c.i * 2.1)) * .05, -.16, .16) - c.yaw) * .02; if (c.y < 0) { c.y = 0; c.vy = Math.max(0, c.vy); c.rest = true; } this.bound(c);
+      c.x += c.vx * DT; c.y += c.vy * DT; c.z += c.vz * DT; c.rest = null; c.yaw += (clamp((c.vx * Math.sin(c.i * 2.1)) * .05, -.16, .16) - c.yaw) * .02; c.tx += ((c.tip ? c.tip[0] : 0) - c.tx) * (c.tip ? .1 : .2); c.tz += ((c.tip ? c.tip[1] : 0) - c.tz) * (c.tip ? .1 : .2); c.tip = null; if (c.y < 0) { c.y = 0; c.vy = Math.max(0, c.vy); c.rest = true; } this.bound(c);
     }
     for (const a of l) if (a.loose) {
       for (const b of [...this.solid, ...l]) {
         if (b === a || b.roof || a.x0 >= b.x1 || a.x1 <= b.x0 || a.z0 >= b.z1 || a.z1 <= b.z0 || a.y0 >= b.y1 || a.y1 <= b.y0) continue;
         const ax = (a.x0 + a.x1) / 2, bx = (b.x0 + b.x1) / 2, az = (a.z0 + a.z1) / 2, bz = (b.z0 + b.z1) / 2, px = ax < bx ? a.x1 - b.x0 : b.x1 - a.x0, pz = az < bz ? a.z1 - b.z0 : b.z1 - a.z0, py = a.y0 > b.y0 ? b.y1 - a.y0 : a.y1 - b.y0;
-        if (py < px && py < pz && a.y0 > b.y0) { a.y += py; if (a.vy < 0) a.vy = 0; a.rest = b.crate && b.loose ? b : a.rest || true; } else if (py < .3 && a.y0 < b.y0) continue; // the one on top deals with itself
+        if (py < px && py < pz && a.y0 > b.y0) {
+          // A box stands on another only while its middle is over it. Past that it leans out over the edge, the far end drops, and it slides off and falls
+          const ex = b.crate ? BOX.x : (b.x1 - b.x0) / 2, ez = b.crate ? BOX.z : (b.z1 - b.z0) / 2, hx = Math.abs(ax - bx) - ex, hz = Math.abs(az - bz) - ez, over = Math.max(hx / BOX.x, hz / BOX.z);
+          if (over <= 0) { a.y += py; if (a.vy < 0) a.vy = 0; a.rest = b.crate && b.loose ? b : a.rest || true; if (over > -.45) { const lean = (over + .45) * .2; a.tip = hx / BOX.x > hz / BOX.z ? [0, (ax < bx ? 1 : -1) * lean] : [(az < bz ? -1 : 1) * lean, 0]; } }
+          else { const ox = hx / BOX.x > hz / BOX.z, dir = ox ? ax < bx ? -1 : 1 : az < bz ? -1 : 1, key = ox ? 'x' : 'z', k = clamp(1 - over * 1.6, 0, 1); a.y += py * k; if (a.vy < 0) a.vy *= 1 - k; a['v' + key] += dir * (2 + 5 * over) * DT; a.tip = ox ? [0, -dir * (.1 + over * .7)] : [dir * (.1 + over * .7), 0]; if (k > .5) a.rest = b.crate && b.loose ? b : a.rest || true; }
+        } else if (py < .3 && a.y0 < b.y0) continue; // the one on top deals with itself
         else { const ox = px < pz, free = b.crate && b.loose, m = free ? .5 : 1, dir = ox ? ax < bx ? -1 : 1 : az < bz ? -1 : 1, p = Math.min(ox ? px : pz, .08), key = ox ? 'x' : 'z', vk = 'v' + key, rel = (a[vk] - (b.crate ? b[vk] : 0)) * dir; a[key] += dir * p * m; if (free) b[key] -= dir * p * .5; if (rel < 0) { if (rel < -.5) this.bang(s, a, -rel); if (b.crate && !b.loose && (b.push = (b.push || 0) - rel * DT) > 1.1 && this.k > .3) this.snap(s, b); a[vk] -= rel * dir * (free ? .6 : 1); if (free) b[vk] += rel * dir * .6; } if (free) this.bound(b); }
         this.bound(a);
       }
@@ -87,7 +92,7 @@ class Ship {
   snap(s, c) { c.loose = true; c.age = 0; const p = this.world(c.x, c.y + 1.5, c.z, l3); s.emit('snap', p, 1); }
   bang(s, c, v) { if (s.t - (this.bangT ?? -9) < .25) return; this.bangT = s.t; for (const d of s.dolls) if (d.g === this && d.sw) { const p = this.local(d.f.c, l4), n = Math.hypot(p.x - c.x, p.z - c.z), g = v * clamp(1 - n / 16, 0, 1) * .3; d.sw.vx += (d.f.c.x - this.pos.x > 0 ? 1 : -1) * g; d.sw.vz += Math.sin(s.t * 9) * g; } s.emit('bang', this.world(c.x, c.y + 1.5, c.z, l3), v); }
   overboard(s, c) {
-    c.off = true; const p = this.world(c.x, c.y + BOX.y / 2, c.z, V()), b = new Rigid(5200, V(5200 * 4.9, 5200 * 5, 5200 * 1.45), p); b.q.copy(this.q).multiply(qa.setFromAxisAngle(UP, c.yaw)); this.velAt(p, b.v).add(l3.set(c.vx, c.vy, c.vz).applyQuaternion(this.q)); b.w.set(0, 0, -Math.sign(c.x) * .8).applyQuaternion(this.q); b.i = c.i; b.t0 = s.t; b.qi = Q(); s.adrift.push(b);
+    c.off = true; const p = this.world(c.x, c.y + BOX.y / 2, c.z, V()), b = new Rigid(5200, V(5200 * 4.9, 5200 * 5, 5200 * 1.45), p); b.q.copy(this.q).multiply(qa.setFromAxisAngle(UP, c.yaw)); if (c.tx || c.tz) b.q.multiply(qa.set(Math.sin(c.tx / 2), 0, Math.sin(c.tz / 2), 1).normalize()); this.velAt(p, b.v).add(l3.set(c.vx, c.vy, c.vz).applyQuaternion(this.q)); b.w.set(0, 0, -Math.sign(c.x) * .8).applyQuaternion(this.q); b.i = c.i; b.t0 = s.t; b.qi = Q(); s.adrift.push(b);
   }
   velAt(p, o) { const x = p.x - this.pos.x, y = p.y - this.pos.y, z = p.z - this.pos.z, w = this.w; return o.set(this.v.x + w.y * z - w.z * y, this.v.y + w.z * x - w.x * z, this.v.z + w.x * y - w.y * x); }
   local(p, o) { return o.set(p.x - this.pos.x, p.y - this.pos.y, p.z - this.pos.z).applyQuaternion(this.qi); }
@@ -377,10 +382,26 @@ const extra = {
     if (l.by) { const rv = (E.vx - k.vx) * l.u[0] + (E.vy - k.vy) * l.u[1] + (E.vz - k.vz) * l.u[2]; l.F = l.e > 0 ? clamp(l.e * 170 + rv * 24, 0, 430) : 0; if (l.e < 1.35) { if (l.by.own.pull || d < 3.6) l.len = Math.max(d < 3.6 ? .4 : 1.1, l.len - 2.6 * DT); } /* comes in hand over hand only while it is being pulled; once the hook is at arm's length the slack is kept out of it */ else if (l.e > 1.8) l.len = Math.min(34, l.len + Math.min(6 * DT, l.e - 1.8)); } else l.F = 0;
     if (l.e > 3.6) { this.line = null; this.lines--; this.emit('snap', E, 1); return; }
     // the rope itself
-    const N = P.length, seg = Math.max(l.len, d) / N, w = this.wind; P.forEach((q, i) => { if (i === N - 1) return; const vx = (q.x - q.px) * .97, vy = (q.y - q.py) * .97, vz = (q.z - q.pz) * .97; q.px = q.x; q.py = q.y; q.pz = q.z; q.x += vx + w.x * .012 * DT; q.y += vy - G * DT * DT; q.z += vz + w.z * .012 * DT; });
+    const N = P.length, seg = Math.max(l.len, d) / N, w = this.wind; P.forEach((q, i) => { if (i === N - 1) return; const vx = (q.x - q.px) * .992, vy = (q.y - q.py) * .992, vz = (q.z - q.pz) * .992; q.px = q.x; q.py = q.y; q.pz = q.z; q.x += vx + (w.x * DT - vx) * .05 * DT; q.y += vy - G * DT * DT; q.z += vz + (w.z * DT - vz) * .05 * DT; }); /* a wet rope: it drops at its own weight, and the wind only leans it */
     const g = l.by ? l.by.g : l.on, e = P[N - 1]; Object.assign(e, { px: e.x, py: e.y, pz: e.z, x: E.x, y: E.y, z: E.z });
-    for (let r = 0; r < 7; r++) for (let i = 0; i < N; i++) { const a = i ? P[i - 1] : k, b = P[i], X = b.x - a.x, Y = b.y - a.y, Z = b.z - a.z, n = Math.hypot(X, Y, Z) || .001; if (n <= seg) continue; const c = (n - seg) / n, wa = i ? 1 : 0, wb = i < N - 1 ? 1 : 0, s = wa + wb; if (!s) continue; if (wa) { a.x += X * c / s; a.y += Y * c / s; a.z += Z * c / s; } if (wb) { b.x -= X * c / s; b.y -= Y * c / s; b.z -= Z * c / s; } }
+    for (let r = 0; r < 7; r++) { for (let i = 0; i < N; i++) { const a = i ? P[i - 1] : k, b = P[i], X = b.x - a.x, Y = b.y - a.y, Z = b.z - a.z, n = Math.hypot(X, Y, Z) || .001; if (n <= seg) continue; const c = (n - seg) / n, wa = i ? 1 : 0, wb = i < N - 1 ? 1 : 0, s = wa + wb; if (!s) continue; if (wa) { a.x += X * c / s; a.y += Y * c / s; a.z += Z * c / s; } if (wb) { b.x -= X * c / s; b.y -= Y * c / s; b.z -= Z * c / s; } } this.lineHit(P, k, seg, !r); } /* what is solid has the last word each time, so a line drawn tight across a corner stays outside it */
     for (let i = 0; i < N - 1; i++) { const q = P[i]; let f = this.sea.at(q.x, q.z, this.t, {}).h; if (g && !g.gone) { const p = g.local(l1.set(q.x, q.y, q.z), l1), y = g.floor(p.x, p.y + 1, p.z); if (y > -50) f = Math.max(f, g.world(p.x, y, p.z, l2).y); } if (q.y < f + .05) q.y = f + .05; }
+  },
+  // The line against everything solid near it: decks, deckhouses, containers, rails' worth of hull, the rig's steel, roofs, a wreck's hull and loose containers.
+  // Each point and the middle of each stretch is pushed out of what it has gone into, stops moving into it and drags along it, so the line lies over an edge and bends round a corner
+  lineHit(P, k, seg, first) {
+    const N = P.length; let c = this.lh;
+    if (first) { // once a step: what is near each point and the middle of each stretch
+      const vs = this.decks.filter(v => !v.gone && !v.raft && (v.rig ? v.holds(k) || v.holds(l3.set(P[N - 1].x, P[N - 1].y, P[N - 1].z)) : Math.abs(k.x - v.pos.x) + Math.abs(k.z - v.pos.z) < (v.span || v.half || 20) * 2 + 40));
+      c = this.lh = { vs, near: vs.map(v => { const o = []; for (let i = 0; i < N; i++) { const q = P[i], a = i ? P[i - 1] : k; o.push(v.close(v.local(l1.set(q.x, q.y, q.z), l1), 1.2), v.close(v.local(l1.set((a.x + q.x) / 2, (a.y + q.y) / 2, (a.z + q.z) / 2), l1), 2.4)); } return o; }), bs: this.boats.filter(b => Math.abs(k.x - b.pos.x) + Math.abs(k.z - b.pos.z) < 50), cs: this.adrift.filter(b => !b.gone && Math.abs(k.x - b.pos.x) + Math.abs(k.z - b.pos.z) < 50), mid: { x: 0, y: 0, z: 0 } }; P[N - 1].fix = true;
+    }
+    const { vs, near, bs, cs, mid } = c; if (!vs.length && !bs.length && !cs.length) return;
+    const push = (q, a, b, j) => { // q: where it is tried. a, b: the points that move for it
+      for (let e = 0; e < vs.length; e++) { const v = vs[e], p = v.local(l1.set(q.x, q.y, q.z), l1), deep = v.out(p, .05, l2, false, near[e][j]); if (deep <= 0) continue; const d = Math.min(deep, .5); l2.applyQuaternion(v.q); const u = v.velAt(l3.set(q.x, q.y, q.z), l4);
+        for (const m of [a, b]) { if (!m || m.fix) continue; const x = m.x - m.px - u.x * DT, y = m.y - m.py - u.y * DT, z = m.z - m.pz - u.z * DT, n = x * l2.x + y * l2.y + z * l2.z, into = Math.min(0, n), f = .97; m.x += l2.x * d; m.y += l2.y * d; m.z += l2.z * d; m.px = m.x - u.x * DT - (x - l2.x * n) * f - l2.x * (n - into); m.py = m.y - u.y * DT - (y - l2.y * n) * f - l2.y * (n - into); m.pz = m.z - u.z * DT - (z - l2.z * n) * f - l2.z * (n - into); } q.x += l2.x * d; q.y += l2.y * d; q.z += l2.z * d; }
+    };
+    for (let i = 0; i < N; i++) { const q = P[i], a = i ? P[i - 1] : k; if (i < N - 1) push(q, q, null, i * 2); if (seg > .7) for (const f of seg > 1.5 ? LINEL : LINES) { mid.x = a.x + (q.x - a.x) * f; mid.y = a.y + (q.y - a.y) * f; mid.z = a.z + (q.z - a.z) * f; push(mid, i ? a : null, q, i * 2 + 1); } }
+    if (first) for (let i = 0; i < N - 1; i++) { const q = P[i]; q.r = .05; q.m = .3; for (const b of bs) if (Math.abs(q.x - b.pos.x) + Math.abs(q.z - b.pos.z) < 16) this.hitHull(q, b); for (const b of cs) if (Math.abs(q.x - b.pos.x) + Math.abs(q.z - b.pos.z) < 8) this.hitCrate(q, b); }
   },
   // The bag on its own: falls, blows about, floats, lies on a deck and catches on whatever is lashed there
   bag(l, d) {

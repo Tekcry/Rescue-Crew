@@ -429,6 +429,34 @@ float a=mix(glass,cloud,vB);if(a<.02)discard;vec3 c=tint*vC*mix(.74+.3*f+hl,.9+.
   m.frustumCulled = false; m.renderOrder = 5; m.count = 0; return { m, brk, u };
 }
 // Round cartoon puffs: spray, splashes, smoke, sparks
+// The rope the crew slide down. It is thick and heavy: kicked out of the door it falls ahead of whoever follows it, hangs taut above their hands under their weight and loose below them,
+// lies where it lands on a deck or the water, swings with the helicopter and leans in the wind, and is hauled back in once they are down.
+// Only for the eye: each screen works out its own, and nothing in the rescue reads it.
+class SlideRopes {
+  constructor(scene, n = 3) {
+    this.N = 16; this.ropes = Array.from({ length: n }, () => ({ on: false, len: 0, full: 0, age: 0, rest: 0, floor: -99, P: Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0 })) }));
+    this.m = new T.InstancedMesh(rod(.03, 1, .03, 6), toon(0x7a8448), n * 15); this.m.frustumCulled = false; this.m.count = 0; scene.add(this.m); this.a = V(); this.b = V(); this.c = V(); this.q = new T.Quaternion(); this.M = new T.Matrix4(); this.s = V(1, 1, 1); this.W = {}; this.up = V(0, 1, 0);
+  }
+  update(sim, dt) {
+    const N = this.N, h = sim.heli, A = this.a, Hd = this.b, w = sim.wind; let used = 0; dt = Math.min(dt, .05);
+    this.ropes.forEach((o, n) => {
+      const d = sim.swimmers[n], r = d && d.own.rope, sliding = !!r && !!d.seat && d.mode === 'out', P = o.P; if (!d) { o.on = false; return; } const sill = sim.C.sills[d.n]; h.point(this.c.set(2.75, sill.y + 1.2, sill.z), A);
+      if (sliding && (!o.on || o.rest > 0)) { o.on = true; o.full = r.n + 2.4; o.len = .5; o.age = 0; o.rest = 0; for (const q of P) { q.x = q.px = A.x; q.y = q.py = A.y; q.z = q.pz = A.z; } }
+      if (!o.on) return; o.age += dt;
+      if (sliding) { o.len = Math.min(o.full, o.len + (7 + 9.8 * o.age) * dt); h.point(this.c.copy(d.seat), Hd); o.floor = Hd.y - 1.02; const L = d.p.aL, Rr = d.p.aR; Hd.set((L.x + Rr.x) / 2, (L.y + Rr.y) / 2, (L.z + Rr.z) / 2); }
+      else { o.rest += dt; if (o.rest > 1.3) o.len -= 7 * dt; if (o.len < .5) { o.on = false; return; } } // left hanging a moment, then hauled back to its coil by the door
+      const steps = dt > .012 ? 2 : 1, H = dt / steps, sp = o.len / (N - 1), hx = Hd.x - A.x, hy = Hd.y - A.y, hz = Hd.z - A.z, hl = Math.hypot(hx, hy, hz) || 1, taut = sliding ? Math.min(N - 1, Math.floor(hl / sp)) : 0;
+      for (let st = 0; st < steps; st++) {
+        for (let i = 1; i < N; i++) { const q = P[i], vx = (q.x - q.px) * .997, vy = (q.y - q.py) * .997, vz = (q.z - q.pz) * .997; q.px = q.x; q.py = q.y; q.pz = q.z; q.x += vx + (w.x * H - vx) * .04 * H * 60 * .1; q.y += vy - 9.81 * H * H; q.z += vz + (w.z * H - vz) * .04 * H * 60 * .1; }
+        P[0].x = A.x; P[0].y = A.y; P[0].z = A.z; for (let i = 1; i <= taut; i++) { const q = P[i], f = i * sp / hl; q.x = A.x + hx * f; q.y = A.y + hy * f; q.z = A.z + hz * f; } /* their weight draws it straight from the door to their hands */
+        for (let it = 0; it < 8; it++) for (let i = Math.max(1, taut + 1); i < N; i++) { const a = P[i - 1], b = P[i], X = b.x - a.x, Y = b.y - a.y, Z = b.z - a.z, l = Math.hypot(X, Y, Z) || .001; if (l <= sp) continue; const c = (l - sp) / l, fa = i - 1 <= taut ? 0 : .5, fb = 1 - fa; a.x += X * c * fa; a.y += Y * c * fa; a.z += Z * c * fa; b.x -= X * c * fb; b.y -= Y * c * fb; b.z -= Z * c * fb; }
+        for (let i = taut + 1; i < N; i++) { const q = P[i], f = Math.max(o.floor, sim.sea.at(q.x, q.z, sim.t, this.W).h) + .03; if (q.y < f) { q.y = f; q.py = Math.min(q.py, f); q.px += (q.x - q.px) * .35; q.pz += (q.z - q.pz) * .35; } } // what has landed lies there, and drags
+      }
+      for (let i = 1; i < N; i++) { const a = P[i - 1], b = P[i]; this.c.set(b.x - a.x, b.y - a.y, b.z - a.z); const l = this.c.length(); if (l < .01) continue; this.q.setFromUnitVectors(this.up, this.c.divideScalar(l)); this.s.set(1, l * 1.02, 1); this.c.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); this.m.setMatrixAt(used++, this.M.compose(this.c, this.q, this.s)); }
+    });
+    this.m.count = used; if (used) this.m.instanceMatrix.needsUpdate = true;
+  }
+}
 class Puffs {
   constructor(n = 700, cap = 260) {
     this.n = n; this.i = 0; this.l = Array.from({ length: n }, () => ({ a: 0 })); this.e = new Float32Array(n); this.p = new Float32Array(n * 3); this.c = new Float32Array(n * 4); this.s = new Float32Array(n); this.vv = new Float32Array(n * 3);
@@ -450,5 +478,5 @@ function shaft(r0, r1, len, col = 0xfff3cf, k = .2) {
     vertexShader: 'varying vec3 n,v;varying float l;uniform float len;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;l=-position.y/len;gl_Position=projectionMatrix*p;}',
     fragmentShader: 'uniform float o;uniform vec3 c;varying vec3 n,v;varying float l;void main(){float f=abs(dot(normalize(n),normalize(v)));f=f*f*(3.-2.*f);float a=o*f*f*exp(-l*2.6)*(1.-smoothstep(.7,1.,l))*smoothstep(.0,.03,l)*smoothstep(2.,9.,length(v));gl_FragColor=vec4(c,a);}' })); m.renderOrder = 5; m.frustumCulled = false; return m;
 }
-globalThis.Art = { seaMask, wetPatch, water, shaft, lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
+globalThis.Art = { SlideRopes, seaMask, wetPatch, water, shaft, lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
 })();

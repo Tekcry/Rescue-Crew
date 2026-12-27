@@ -15,8 +15,10 @@ Object.assign(Mate.prototype, {
   // Stays over the swimmer, goes where it is sent, holds still, drops people off or puts water on a fire. go, height and travel are the flying itself.
   flyLed(s, o, f) {
     const h = s.heli, sw = s.swimmer, O = this.order || (this.order = { kind: 'over' }), R = s.rig, b = s.base, busy = s.carry || s.hung;
+    // A full cabin is no use to anyone: it goes to drop them off without being told, taking along anyone already safe in a strop on the hook, and comes straight back
+    if (b && O.kind !== 'base' && s.aboard > 0 && !s.carry && !s.people.some(d => d.state === 'boarding') && (s.aboard >= s.cap || !s.outside && !s.loose)) { this.done(s, s.aboard >= s.cap ? 'Cabin full' : 'Taking them in', { kind: 'base' }); return this.flyLed(s, o, f); } /* and once the last one is aboard and the crew are in, there is nothing left to wait for */
     if (O.kind === 'base') {
-      if (!b) { this.ferry = false; this.done(s, 'Nowhere to land', { kind: 'over' }); return o; } const p = b.world(0, 0, b.pad, V()), far = flat(h.pos, p), gap = h.pos.y - p.y; if (busy) { this.hang(s, o, f); return o; }
+      if (!b) { this.ferry = false; this.done(s, 'Nowhere to land', { kind: 'over' }); return o; } const p = b.world(0, 0, b.pad, V()), far = flat(h.pos, p), gap = h.pos.y - p.y; if (s.carry || s.hung && s.aboard < s.cap) { this.hang(s, o, f); return o; } /* with room, whoever is on the hook comes in first; a swimmer on it is never dragged off */
       if (s.onPad && !s.aboard && !s.people.some(d => d.state === 'leaving') && s.fuel > s.fuelMax * .97 && !(R && s.tank < .97)) { this.done(s, 'Ready', s.loose ? { kind: 'over' } : { kind: 'hold', up: true }); return o; }
       if (far < 4 || gap < 11 && far < 7) { f.go(p.x, p.z, 0, .3); o.up = clamp((4.4 - gap) * .22 + ((b.v ? b.v.y : 0) - h.v.y) * .06, -.5, 1); } else f.travel(p, p.y + (far < 45 ? 13 : 18)); return o;
     }
