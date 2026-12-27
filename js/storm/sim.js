@@ -261,12 +261,13 @@ const qRoll = Q().setFromAxisAngle(V(0, 0, 1), HULL.roll), qRollI = qRoll.clone(
 const MASS = 8000, INERTIA = V(32000, 47000, 21000); // a rescue helicopter about 15 m across the rotor, but quick on the controls
 const FLY = { pitch: .36, roll: .36, ease: 3.8, loose: 2.4, push: .8, curve: v => v * (.45 + .55 * Math.abs(v)), stick: a => Math.sign(a) * (Math.sqrt(.2025 + 2.2 * Math.abs(a)) - .45) / 1.1 }; // furthest lean in radians, how quickly it gets there, how much harder than life a lean pulls it along, and how the stick maps onto it
 const HOLD = V(2.1, -.28, .6); // where a seated swimmer holds the hook
-const SILL = V(1.66, -.88, .62), SILLS = [SILL, V(1.66, -.88, -.42), V(1.66, -.88, 1.6)], OFF = V(2.92, -.5, .15); // where the swimmer sits, and where they hang after climbing off
+const SILL = V(1.66, -.88, .62), SILLS = [SILL, V(1.66, -.88, -.42), V(1.66, -.88, 1.24)], OFF = V(2.92, -.5, .15); // where the swimmer sits, and where they hang after climbing off
 const HOIST = V(2.92, 1.5, 0), LMIN = 1.0, LMAX = 58, ROPE = 16, STROP = 2, SLIDE = 22;
-const SEATS = [V(-.95, -.86, .2), V(-.95, -.86, 1.15), V(-.05, -.86, 1.15), V(-.95, -.86, -.75), V(-.05, -.86, .2), V(-.05, -.86, -.75)];
+// Six seats for the rescued: four across the back wall facing forward, filled from the far side, then two behind the pilots facing aft. The near side by the door is kept clear for the crew. Anyone beyond six sits on the floor between the rows, facing the door
+const SEATS = [V(-1.36, -.48, 1.06), V(-.65, -.48, 1.06), V(.06, -.48, 1.06), V(.77, -.48, 1.06), V(-1.33, -.48, -1.25), V(-.57, -.48, -1.25), V(.1, -.86, .1), V(.1, -.86, -.55)], FACE = [V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, 1), V(0, 0, 1), V(1, 0, 0), V(1, 0, 0)];
 
 const GUNSEAT = V(-.55, -.72, -3.1), GUNEYE = V(-.4, .12, -3.35); // the empty seat beside the pilot, and where its eyes are
-const HELI = { kind: 'heli', hoist: HOIST, hold: HOLD, sills: SILLS, off: OFF, seats: SEATS, pilot: V(.5, -.72, -3.1), crew: V(.95, -.86, -.8), home: 1.3, reeled: LMIN, near: 8 };
+const HELI = { kind: 'heli', hoist: HOIST, hold: HOLD, sills: SILLS, off: OFF, seats: SEATS, face: FACE, pilot: V(.5, -.72, -3.1), crew: V(.95, -.86, -.8), home: 1.3, reeled: LMIN, near: 8 };
 class Sim {
   constructor(weather = 'storm', o = {}) {
     const wx = this.wx = WEATHER[weather], M0 = Rescue.MISSIONS[o.mission] || Rescue.MISSIONS.trawler, M = this.M = M0.by && M0.by[weather] ? { ...M0, ...M0.by[weather] } : M0; this.weather = weather; this.C = HELI; this.hold = o.hold ?? true; this.demo = !!o.demo; this.plain = o.plights === false;
@@ -331,9 +332,9 @@ class Sim {
   // Belt a doll's hips to a point in the helicopter
   pin(d, l, dir) { d.state = d.state === 'boarding' ? d.state : 'pinned'; d.seat = l.clone(); d.seatDir = dir.clone(); d.p.hL.w = d.p.hR.w = 0; const h = this.heli; d.place(h.point(l, V()), dir.clone().applyQuaternion(h.q), a6.copy(UP).applyQuaternion(h.q).clone()); }
   seat(d, instant) { d.strop = 0;
-    const n = Math.max(0, this.C.seats.findIndex((_, i) => !this.people.some(p => p !== d && p.sit === i && (p.state === 'aboard' || p.state === 'boarding')))); d.sit = n; d.raft = null; d.seat = this.C.seats[n].clone(); d.seatDir = V(1, 0, 0);
+    const n = Math.max(0, this.C.seats.findIndex((_, i) => !this.people.some(p => p !== d && p.sit === i && (p.state === 'aboard' || p.state === 'boarding')))); d.sit = n; d.raft = null; d.seat = this.C.seats[n].clone(); d.seatDir = (this.C.face ? this.C.face[n] : V(1, 0, 0)).clone();
     if (instant) { this.pin(d, d.seat, d.seatDir); d.state = 'aboard'; return; }
-    d.state = 'boarding'; this.glide(d, d.seat, V(1, 0, 0), .9, () => { d.state = 'aboard'; });
+    d.state = 'boarding'; this.glide(d, d.seat, d.seatDir, .9, () => { d.state = 'aboard'; });
   }
   // Move a doll's hips along a path fixed to the helicopter, everything else stays loose
   glide(d, to, dir, dur, done) { d.seat = to.clone(); d.seatDir = dir; d.bt = 0; d.dur = dur; d.done = done; d.from = d.f.hip.clone().sub(this.heli.pos).applyQuaternion(r1.copy(this.heli.q).conjugate()); const p = d.p; d.v0 = this.relV(d.f.v, d.f.hip); d.fromAx = V(p.hR.x - p.hL.x, p.hR.y - p.hL.y, p.hR.z - p.hL.z).multiplyScalar(.5).applyQuaternion(r1); d.p.hL.w = d.p.hR.w = 0; }
