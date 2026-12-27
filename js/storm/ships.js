@@ -80,7 +80,7 @@ class Ship {
         this.bound(a);
       }
       const w = this.width(a.z); if (Math.abs(a.x) + BOX.x > w - .2) { const i = Math.floor((a.z - RAIL.z) / 8), k = (a.x < 0 ? -1 : 1) * (i + 1); if (this.rails && !this.broken[k] && i >= 0) { this.broken[k] = 1; this.bang(s, a, 2); } }
-      const p = this.world(a.x, a.y + BOX.y * .5, a.z, l2), wet = s.sea.at(p.x, p.z, s.t, W).h - p.y; if (Math.abs(a.x) > w - .1 || a.z < -this.half + 3 || wet > 1.2) this.overboard(s, a);
+      const p = this.world(a.x, a.y + BOX.y * .5, a.z, l2), wet = s.sea.at(p.x, p.z, s.t, W, this).h - p.y; if (Math.abs(a.x) > w - .1 || a.z < -this.half + 3 || wet > 1.2) this.overboard(s, a);
     }
     if (l.some(c => c.off)) this.cargo = l.filter(c => !c.off); for (const c of this.cargo) if (!c.loose) { const p = this.world(c.x, c.y + 1.5, c.z, l2); if (s.sea.at(p.x, p.z, s.t, W).h - p.y > 2.5) { c.loose = true; c.age = 1; } }
   }
@@ -450,7 +450,10 @@ const extra = {
   drift(t) {
     for (const b of this.adrift) {
       if (b.gone) continue; const age = t - b.t0, full = clamp(1 - age / 55, 0, 1); for (const l of CPTS) { const p = b.point(l, l1), w = this.sea.at(p.x, p.z, t, W), sub = clamp((w.h - p.y) / 1.4 + .5, 0, 1); if (!sub) continue; const v = b.velAt(p, l2), c = b.m * .22 * sub; b.push((w.vx - v.x) * c, sub * b.m * G * (.1 + .16 * full) + (w.vy - v.y) * c, (w.vz - v.z) * c, p); if (w.vy - v.y > 4 && Dice.roll() < .3) this.emit('splash', { x: p.x, y: w.h, z: p.z }, 3.5); }
-      b.f.y -= b.m * G; b.tq.addScaledVector(b.w, -b.m * .5); b.step(DT); b.qi.copy(b.q).conjugate(); if (b.pos.y < -30) b.gone = true;
+      b.f.y -= b.m * G; b.tq.addScaledVector(b.w, -b.m * .5); b.step(DT);
+      /* the ship is as solid to it as before it broke loose: on her deck it rests and slides until the water lifts it clear, and against her side it is kept out */
+      const S = this.tanker; if (S && !S.gone) { const p = S.local(b.pos, l1), w = S.width(clamp(p.z, -S.half, S.half)) + BOX.x; if (Math.abs(p.z) < S.half + BOX.z && Math.abs(p.x) < w && p.y > -S.deep - 2 && p.y < BOX.y / 2) { const top = p.y > -1.4, d = top ? BOX.y / 2 - p.y : w - Math.abs(p.x); l2.set(top ? 0 : p.x < 0 ? -1 : 1, top ? 1 : 0, 0).applyQuaternion(S.q); b.pos.addScaledVector(l2, Math.min(d, .3)); const rv = S.velAt(b.pos, l3), vn = (b.v.x - rv.x) * l2.x + (b.v.y - rv.y) * l2.y + (b.v.z - rv.z) * l2.z; if (vn < 0) b.v.addScaledVector(l2, -vn); if (top) { b.v.x += (rv.x - b.v.x) * .03; b.v.z += (rv.z - b.v.z) * .03; b.w.multiplyScalar(.9); } } }
+      b.qi.copy(b.q).conjugate(); if (b.pos.y < -30) b.gone = true;
       const h = this.heli; if (b.pos.distanceTo(h.pos) < 4.6) { h.v.y += .15; if (!this.over && t - (this.bumpT ?? -9) > .5) { this.damage(.04, 'hit'); this.bumpT = t; } }
     }
   },

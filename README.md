@@ -257,10 +257,9 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Pilot | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
 | Tilt | Left stick | W A S D | Arrows |
-| Turn | LB / RB | Q / E | U / O |
+| Turn | Look where you want to face: the helicopter turns to follow the camera | same | same |
 | More or less power | RT / LT | R / F | I / K |
-| Winch up or down | Right stick up / down (or Y / A) | T / G | Y / H |
-| Look up or down | D-pad | - | - |
+| Winch up or down | RB / LB (or Y / A) | E / Q (or T / G) | O / U (or Y / H) |
 | Guide line: let it down, or wind it in | X | X | J |
 | Water cannon on or off, on the oil rig. While it is on, the winch controls aim it up and down | B | Space | L |
 
@@ -295,7 +294,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 
 | Everyone | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
-| Look around (camera only) | Right stick (sideways only for a pilot running the winch). Press it to look straight ahead. Or drag the picture | Z / C | , / . |
+| Look around (camera only) | Right stick. Press it to look straight ahead. Or drag the picture | Z / C | , / . |
 | Pause | Start | P | P |
 
 Winch and lookout aim the light with the left stick and throw life rings with A (B for the winch). The pilot pushes the life raft out with B (Space or L on a keyboard), and swaps the hook for the rescue basket with Y (B or N on a keyboard).
