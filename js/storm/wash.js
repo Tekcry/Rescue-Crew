@@ -68,7 +68,7 @@ Rescue.Sim.prototype.blast = function () {
   for (const d of this.dolls) {
     d.blown = 0; if (d.p.hL.w === 0 || d.raft || d.state === 'safe' || d.state === 'hung' || d.mode === 'off') continue; const f = d.f.c, x = f.x - h.pos.x, z = f.z - h.pos.z, r = Math.hypot(x, z); if (r > 20) continue;
     const g = d.g, wet = d.wet > .3, dy = h.pos.y - (f.y - (wet ? 0 : 1)); if (dy > 13 || dy < 1 || !g && !wet) continue;
-    let s = clamp((13 - dy) / 7, 0, 1) * (r < 6 ? .4 + .1 * r : clamp((20 - r) / 12, 0, 1)) * k; if (g && g === this.low) s *= .3; // boarding through the door at a low hover: heads down, right under the hub, where it is calmest
+    let s = clamp((13 - dy) / 7, 0, 1) * (r < 6 ? .4 + .1 * r : clamp((20 - r) / 12, 0, 1)) * k; if (g && (g === this.low || g.helipad)) s *= .1; // on a helipad, or boarding through the door at a low hover: they see it coming, get down and hold on to the netting
     if (g && g.rig && this.rig.mods.some(m => { if (m === g || m.gone) return false; const l = m.local(f, l1); return l.y < -1.5 && Math.abs(l.x) < m.hw && Math.abs(l.z) < m.half && m.pos.y < h.pos.y; })) s = 0; // a floor overhead keeps it off
     if (s < .04) continue; d.blown = s; const n = r > .3 ? 1 / r : 0, w = s * (1 + .35 * Math.sin(t * 3.1 + d.seed * 5) * Math.sin(t * 1.7 + 1)); // it comes in gusts
     if (wet) { for (const q of d.all) { q.ax += x * n * w * .5; q.az += z * n * w * .5; } } else if (d.dog) { for (const q of d.core) { q.ax += x * n * w * 2; q.az += z * n * w * 2; } } else if (d.sw) { const P = 11 * w * (d.brace ? .35 : 1) * DT; d.sw.vx += x * n * P; d.sw.vz += z * n * P; if (s < .8 || d.brace) d.gale = 0; else if ((d.gale = (d.gale || 0) + DT) > 1.1) { d.gale = 0; this.knock(d, l2.set(x * n * 1.6, 0, z * n * 1.6), 1); } }
