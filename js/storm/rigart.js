@@ -3,7 +3,7 @@
 (function () {
 const T = THREE, { mesh, rod, rbox, toon, textPlane, V, lineMat, steps, Puffs, glow, dark, air, junk } = Art, { NOZZLE, clamp } = Rescue, AW = 64;
 const M1 = new T.Matrix4(), M2 = new T.Matrix4(), Q1 = new T.Quaternion(), Q2 = new T.Quaternion(), E1 = new T.Euler(), P1 = V(), P2 = V(), S1 = V(1, 1, 1), C1 = new T.Color(), YU = V(0, 1, 0), N3 = new T.Matrix3();
-const NOISE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float f2(vec2 p){return n2(p)*.55+n2(p*2.13+7.)*.3+n2(p*4.3+3.)*.15;}`;
+const NOISE = `float h2(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float f2(vec2 p){return n2(p)*.55+n2(p*2.13+7.)*.3+n2(p*4.3+3.)*.15;}`;
 const box = (w, h, d) => new T.BoxGeometry(w, h, d), at = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => new T.Matrix4().compose(P1.set(x, y, z), Q1.setFromEuler(E1.set(rx, ry, rz)), typeof s === 'number' ? S1.setScalar(s) : S1.set(...s));
 const beam = (a, b) => { const d = P2.copy(b).sub(a), l = d.length(); return new T.Matrix4().compose(P1.copy(a).add(b).multiplyScalar(.5), Q1.setFromUnitVectors(YU, d.divideScalar(l)), S1.set(1, l, 1)); };
 const YEL = 0xf2b91d, STEEL = 0x8f9ba2, DARK = 0x3f4a53, WHITE = 0xf1efe8, RED = 0xd23a26, GREY = 0x6b7780, NAVY = 0x21364d;

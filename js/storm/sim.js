@@ -32,7 +32,9 @@ class Sea {
     this.Q = 0.72;
     this.waves = base.map(([a, l, d], i) => {
       const k = 2 * Math.PI / l, r = (d + 200 + turn) * Math.PI / 180;
-      return { a: a * scale, k, w: Math.sqrt(G * k), dx: Math.cos(r), dz: Math.sin(r), ph: i * 1.7, lam: l };
+      // No real wave train is the same height all along its crests, or from one crest to the next: each of the three big ones swells and dies away in groups that travel at half its own speed, slantwise across it
+      const g = sets && i < 3 ? [.5, .5, .4][i] : 0, gk = k / 4.6, ga = r + (i % 2 ? 1.15 : -1.15), gx = Math.cos(ga) * gk, gz = Math.sin(ga) * gk;
+      return { a: a * scale, k, w: Math.sqrt(G * k), dx: Math.cos(r), dz: Math.sin(r), ph: i * 1.7, lam: l, g, gx, gz, go: .5 * Math.sqrt(G * k) / k * (gx * Math.cos(r) + gz * Math.sin(r)), gp: i * 2.4 + .7, gn: 1 / Math.sqrt(1 + g * g / 2) };
     });
     this.amp = this.waves.reduce((s, w) => s + w.a, 0); this.blocks = []; this.m = new Float64Array(this.waves.length);
   }
@@ -50,17 +52,19 @@ class Sea {
         else m[i] *= 1 + edge * (.3 - 1.1 * (s + D) / (2 * D)); } }
     return any;
   }
+  // how much of a wave train's height there is at a place in its groups: about a half to one and a half
+  env(w, x, z, t) { return w.g ? w.gn * (1 + w.g * Math.sin(w.gx * x + w.gz * z - w.go * t + w.gp)) : 1; }
   // Water surface at a world x,z: height, water velocity and surface slope
   at(x, z, t, o, skip) {
     let px = x, pz = z; const ws = this.waves, m = this.m, near = this.blocks.length > 0; let lee = near && this.lee(x, z, skip);
     for (let n = 0; n < 3; n++) {
       let dx = 0, dz = 0;
-      for (let i = 0; i < ws.length; i++) { const w = ws[i], c = Math.cos(w.k * (w.dx * px + w.dz * pz) - w.w * t + w.ph) * w.a * this.Q * (lee ? m[i] : 1); dx += w.dx * c; dz += w.dz * c; }
+      for (let i = 0; i < ws.length; i++) { const w = ws[i], c = Math.cos(w.k * (w.dx * px + w.dz * pz) - w.w * t + w.ph) * w.a * this.Q * (lee ? m[i] : 1) * this.env(w, px, pz, t); dx += w.dx * c; dz += w.dz * c; }
       px = x - dx; pz = z - dz; if (near) lee = this.lee(px, pz, skip);
     }
     o.h = 0; o.vx = 0; o.vy = 0; o.vz = 0; o.sx = 0; o.sz = 0;
     for (let i = 0; i < ws.length; i++) {
-      const w = ws[i], a = lee ? w.a * m[i] : w.a, th = w.k * (w.dx * px + w.dz * pz) - w.w * t + w.ph, s = Math.sin(th), c = Math.cos(th);
+      const w = ws[i], a = (lee ? w.a * m[i] : w.a) * this.env(w, px, pz, t), th = w.k * (w.dx * px + w.dz * pz) - w.w * t + w.ph, s = Math.sin(th), c = Math.cos(th);
       o.h += a * s; o.vy -= a * w.w * c;
       o.vx += this.Q * a * w.w * w.dx * s; o.vz += this.Q * a * w.w * w.dz * s;
       o.sx += a * w.k * w.dx * c; o.sz += a * w.k * w.dz * c;
