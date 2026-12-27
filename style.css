@@ -115,7 +115,7 @@ body .gripTag u.fade{animation:low .5s steps(2) infinite}
 .wheel u{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#0c161f22 28%,#0c161fb8 46%,#0c161f99 62%,#0c161f00 71%)}.wheel b{position:absolute;left:0;top:0;padding:calc(9px*var(--z,1)) calc(14px*var(--z,1));border-radius:calc(18px*var(--z,1));background:#0c161fd9}.wheel b.on{background:#ffd21f;color:#0c161f}.wheel b.no{opacity:.45}
 #orders .chip{padding:calc(8px*var(--z,1)) calc(15px*var(--z,1));border-radius:calc(18px*var(--z,1));background:#0c161fd9}#orders .chip.back{color:#ffd21f}
 .mark{width:calc(34px*var(--z,1));height:calc(34px*var(--z,1));border:calc(3px*var(--z,1)) solid #ffd21f;border-radius:50%}
-#asks b.cLB,#asks b.cD-pad{border-radius:calc(7px*var(--z,1))}.led{display:none}.lead .led{display:block}
+#asks b.cLB,#asks b.cD-pad{border-radius:calc(7px*var(--z,1))}.led,.reel{display:none}.lead .led,.reelme .reel{display:block}
 @media(max-width:900px),(max-height:460px){#orders{font-size:14px}}
 .lone:not(.single) #pane2.mine .crewline{left:calc(50% + 14px)}@media(max-height:460px){.touch.lone #dial{right:calc(150px + env(safe-area-inset-right))}}
 

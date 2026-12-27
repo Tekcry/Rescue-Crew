@@ -124,6 +124,12 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **What tires a swimmer.** Holding someone who is not clipped on, swimming, steep seas, hauling the guide line, bracing against water on deck, and being knocked down. Hanging on the hook costs nothing. Grip comes back quickly in the seat, in seconds on the float, and slowly standing still on a deck.
 
+**On the trawler.** The upturned hull is a round back of wet steel, and boots hold on it near the top. Stand still or walk along it in a Squall and you stay put; go too far down the side and you slide. Hold a hand button beside the keel to kneel and hang on to it. A sea running knee deep over the hull takes the legs from anyone who is not holding on, and in a Monster it throws you off sooner or later. Someone you let go of up there sits down and holds on.
+
+**Taking hold of someone.** People on deck turn to a rescuer in front of them and stand still with their arms up for the strop. The AI rescuer slows down, stops at arm's length, faces them, and waits with them while the strop goes on.
+
+**Winch, alone.** With nobody human flying or on the winch, the swimmers run it themselves from wherever they are (D-pad, T / G, Y / H, or Lower and Reel in on touch). The AI pilot holds the helicopter over them and leaves the winch alone, apart from winding in an empty hook it is about to fly off with, and lifting whoever is in the strop once the crew are all aboard. The Winch up and Winch down orders still work.
+
 **Flare.** One every ten seconds. It climbs, then drifts down on a parachute. The AI pilot flies to it.
 
 **Worn out.** A swimmer who runs out of grip in the water has 15 seconds to be pulled out, or they are lost. In Monster the cold and tiredness both bite harder. Being on the winch is safe: go up and rest.
@@ -301,6 +307,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Dive, sitting down | Hold X | Hold X | Hold J |
 | Flare | Y | R | I |
 | Float, in the water | B | F | K |
+| Winch up or down, when no person is flying or on the winch | D-pad up / down | T / G | Y / H |
 
 | Firefighter | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
