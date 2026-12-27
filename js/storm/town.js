@@ -15,7 +15,7 @@ const BRIDGE = 126, CATCH = BRIDGE - 4.2, PIERS = 14, EDGE = 150;
 // The water runs fastest down the middle of a street and slowly through the yards between
 function flow(x, z, t, U, o) {
   let k = .28; for (const [c, w, s] of STREETS) { const u = (x - c) / w, g = s / (1 + u * u * u * u); if (g > k) k = g; }
-  const slow = z > CATCH - 6 ? clamp((CATCH + 3 - z) / 9, .25, 1) : 1; // it backs up behind the bridge
+  const slow = clamp(.45 + Math.abs(z - CATCH - 1) / 14, .45, 1); // it backs up at the bridge and runs free again beyond it
   o.z = U * k * slow * (1 + .12 * Math.sin(t * .31 + x * .05)); o.x = U * k * slow * .16 * Math.sin(z * .045 + t * .17); return o;
 }
 
@@ -92,10 +92,10 @@ const LAMPS = [[7.8, -58, 0], [7.8, -6, 0], [7.8, 31, 1], [7.8, 72, 0], [-8.2, -
 // Who is where. roof: [which, across, along] in that roof's own metres. perch: [x, height above the water at the start, z], somewhere to sit and hold on.
 const T = (name, look, o) => ({ name, look, warm: 1, town: 1, ...o });
 const CAST = [
-  T('Driver', 'civ9', { roof: ['bus', -.2, -2.6] }), T('Nan', 'civ10', { perch: [-4.6, .42, -44], on: 'hull' }), T('Mechanic', 'civ12', { roof: ['garage', .4, .6], flare: 1 }),
+  T('Driver', 'civ9', { roof: ['bus', -.2, -2.6] }), T('Nan', 'civ10', { perch: [-4.6, .42, -44], on: 'hull', wait: 'sit' }), T('Mechanic', 'civ12', { roof: ['garage', .4, .6], flare: 1 }),
   T('Rider', 'civ2', { roof: ['bus', .25, 2.4] }), T('Gran', 'civ7', { roof: ['w2', .2, 1.2] }), T('Biscuit', 'dog', { roof: ['w2', -.2, -.6] }),
   T('Paperboy', 'civ3', { perch: [9.95, 1.5, -23.5], on: 'hull' }), T('Baker', 'civ5', { roof: ['shop', 1.5, -3] }),
-  T('Attendant', 'civ4', { roof: ['canopy', -2, .5] }), T('Jogger', 'civ8', { perch: [6.9, 1.95, 31], on: 'hull' }),
+  T('Attendant', 'civ4', { roof: ['canopy', -2, .5] }), T('Jogger', 'civ8', { perch: [6.9, 1.95, 31], on: 'hull', wait: 'sit' }),
   T('Vicar', 'civ6', { roof: ['church', .2, 4] }), T('Florist', 'civ11', { roof: ['shop', -2.5, 5] })
 ];
 MISSIONS.flood = { name: 'Flood', town: true, base: { hill: true, x: 118, z: -12 }, cap: 6, people: { squall: 8, storm: 10, monster: 12 }, cast: CAST, waves: CHOP, fuel: 1.3 }; // a town is a lot of flying: the pad is a long way from the far streets
@@ -137,10 +137,8 @@ class Town {
     for (const d of s.dolls) { const m = d.haul; if (!m) continue; if (t > m.end || d.mode === 'dead' || d.own && d.mode !== 'free') { d.haul = null; continue; } if (t < m.from) continue; // pulling themselves out on to a roof
       const r = m.d, to = r.world(m.x, r.level(m.x) + d.tall * .85, m.z, t1), c = d.f.hip, x = to.x - c.x, y = to.y - c.y, z = to.z - c.z; if (Math.hypot(x, z) < .3 && y < .25) { d.haul = null; continue; }
       const over = y < d.tall * .6; for (const q of d.core) q.ay += clamp(y * 34 - q.vy * 9, -10, 46); for (const q of over ? d.all : d.core) { const k = over ? 1 : .3; q.ax += clamp(x * 30 * k - q.vx * 8, -40, 40); q.az += clamp(z * 30 * k - q.vz * 8, -40, 40); } } // up first, then the whole of them in over the edge
-    for (const d of s.people) { if (d.state !== 'water') { d.pier = null; continue; } const c = d.f.c;
-      if (!d.pier && c.z > CATCH - 1.5 && c.z < BRIDGE + 6 && Math.abs(c.x) < 76) { d.pier = V(Math.round(c.x / PIERS) * PIERS, 0, CATCH + .9); s.emit('hold', c, 1); } // fetched up against a pier, and hanging on
-      if (d.pier) { if (d.warm > .05) { const x = d.pier.x - c.x, z = d.pier.z - c.z; for (const q of d.core) { q.ax += clamp(x * 3 - q.vx * 2, -6, 6); q.az += clamp(z * 14 - q.vz * 6, -30, 30); } const e = c.z - d.pier.z - .6; if (e > 0) for (const q of d.all) { q.z -= e; if (q.vz > 0) q.vz = 0; } } else d.pier = null; } // an arm round the pier: the water cannot take them further while they have the strength
-      else if (c.z > EDGE || Math.abs(c.x) > 150) d.warm = 0; // past the bridge there is nothing to hold on to
+    for (const d of s.people) { if (d.state !== 'water') continue; const c = d.f.c;
+      if (c.z > EDGE + 40 || Math.abs(c.x) > 150) { d.state = 'lost'; s.emit('lost', c, 1); } // the river takes them under the bridge and away
     }
   }
 }

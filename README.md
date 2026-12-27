@@ -39,6 +39,14 @@ The game never tells players what to do. Working it out is part of it. Button li
 
 **Wind.** The steady wind carries the helicopter along, harder on its flank than on its nose, so holding still means leaning into it. The nose tends to swing into the wind, gusts arrive in half a second from slightly different quarters, and the air is rough and sinking on the sheltered side of a ship, worst behind the deckhouse. Assisted trims out most of the steady wind and none of the gusts. Full control trims out nothing.
 
+The wind is never steady for long. Over a minute or so it backs and veers, by about 45 degrees in a squall and 110 in a monster storm, and it drops into lulls and rises well above its average. The seas come in sets: a run of big ones, then a quieter spell.
+
+**Drift.** Wind, waves and a tide carry everything afloat away from the wreck, each person at their own pace. Leave someone long enough and they are out of sight, and past about 280 m they are lost. `node test/drift.js` measures both.
+
+**Waiting.** People do not all wait the same way. On a capsized hull one stands and one sits astride the keel. On the tanker some keep a hand on the rail, and when a sea is coming anyone who can reach a rail takes it in both hands and gets low. That often saves them: swept off their feet, they hang on by the rail for a few seconds before it tears them away.
+
+**Being swept.** Knocked flat by water you can still push the stick to steer your slide, and hold a hand button to catch a rail as you go past. In a flood, a hand button near a roof edge, a pole or a tree holds on against the current. `node test/swept.js` checks these.
+
 **On a deck.** The swimmer can stay on the rope and grab people from it, or unhook and run around in third person. Each hand has its own button and holds on only while it is down: one person in each hand, both hands on one person, or a rail to steady yourself. Bring them to the hook and clip them on for the winch to lift. Holding on tires the arms, everywhere. The pilot has to hold the rope near them. Decks heave with the waves, tilt as they flood, and people slide off. Containers snap their lashings one by one, slide, break the rails and float for a while before they sink. One that hits you knocks you flat. The more the ship tilts, floods and shudders, the harder it is to keep your balance.
 
 **The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter seats six (five in Trawler), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
@@ -50,7 +58,7 @@ A rescue ends when everyone is safe or lost and every swimmer is back in their s
 The river is over its banks and the town is under two metres of brown water that is still coming up.
 
 - **Where people are.** On roofs, on a bus stuck in the main street, on a van, in a tree, on a traffic signal. The lowest go under first.
-- **The current.** It runs fastest down the middle of the streets and slowly through the yards. Anyone swept off is carried down to the railway bridge at the bottom of the town, where they hold on to a pier for as long as they have the strength.
+- **The current.** It runs fastest down the middle of the streets and slowly through the yards. Anyone swept off is carried down to the railway bridge at the bottom of the town, where the water backs up, then under it and away down the river. Past that they are lost.
 - **What the water brings.** Cars, tree trunks, crates and barrels come down the streets and knock into anyone in their way.
 - **Roofs.** A swimmer can pull themselves out of the water on to a roof that is low enough, walk on any roof, and dive off the edge. The helicopter can set down on a flat one.
 - **In the way.** Power lines down the main street, trees, the church spire and the water tower.
@@ -76,11 +84,11 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **In and out.** On the winch it is one at a time: go down, unhook, and the pilot reels in for the next. Two can come back up together, one holding the other. When the helicopter hovers low over a deck, the helipad or the supply ship, everyone can step straight out or climb straight in. A rescue ends once every swimmer is back in their seat.
 
-**The rescue strop.** Nobody goes on the hook without one. Hold them, get the hook in reach and hold clip for two seconds: a yellow loop goes round their chest, then they are clipped on. Two swimmers holding the same person do it in one. Stop halfway and it works loose. Once fitted it stays on until they are in the cabin, so clipping them again is instant. Lift someone without it and only your arms hold them, which tires you half as fast again in the air. Swimmers wear a harness and need no strop. `node test/strop.js` checks all of this.
+**The rescue strop.** Nobody goes on the hook without one. Hold them and hold clip for two seconds: a yellow loop goes round their chest. It can go on before the hook arrives, so a second swimmer can get people ready. With the hook in reach they are then clipped on. Two swimmers holding the same person do it in one. Stop halfway and it works loose. Once fitted it stays on until they are in the cabin, so clipping them again is instant. Lift someone without it and only your arms hold them, which tires you half as fast again in the air. Swimmers wear a harness and need no strop. `node test/strop.js` checks all of this.
 
 **Dive.** Hold clip while sitting down. It drops you close in under the door. Whoever holds the hook keeps it on, and the drum runs free behind them until the pilot touches the winch. Clip again in the water to let go of it.
 
-**Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Hold it in the right hand and it pulls the hook to you, or steadies whoever is on it. It costs grip, it takes a hand off the rail, and it runs through your glove if the pull is too hard. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more.
+**Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Take it with the right hand and hold to pull the hook to you. On your feet it then stays round your waist with both hands free for the casualty, the way a deck crew tends a hi-line, and the hook stays within reach. Hold the right hand again with nobody to grab and you pull more in. The float button lets it go, and so does being knocked down. In the water it has to stay in your hand. Pulling costs grip, and it runs out again if the pull is too hard. `node test/line.js` checks it. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more.
 
 **What tires a swimmer.** Holding someone who is not clipped on, swimming, steep seas, hauling the guide line, bracing against water on deck, and being knocked down. Hanging on the hook costs nothing. Grip comes back quickly in the seat, in seconds on the float, and slowly standing still on a deck.
 
@@ -232,8 +240,8 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Swimmer | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
 | Swim, swing, run | Left stick | W A S D | Arrows |
-| Left hand, right hand (hold). The right hand also takes the guide line | LT, RT | Q, E | U, O |
-| Hold for two seconds to fit the strop on whoever you hold and clip them to the winch. With empty hands, clip yourself. Hold it to clip on as soon as the hook is in reach | X | X | J |
+| Left hand, right hand (hold). The right hand also takes the guide line and pulls it in. On your feet it stays round your waist when you let go | LT, RT | Q, E | U, O |
+| Hold for two seconds to fit the strop on whoever you hold, then clip them to the winch once the hook is in reach. With empty hands, clip yourself. Hold it to clip on as soon as the hook is in reach | X | X | J |
 | Climb out or in, or over a ship's rail | A | Space | L |
 | Dive, sitting down | Hold X | Hold X | Hold J |
 | Flare | Y | R | I |

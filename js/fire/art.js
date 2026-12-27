@@ -272,8 +272,8 @@ function street() {
   const face = (ax, sg, at, u0, u1, y0, y1, col, kind = 0, out = .02) => { const w = at + sg * out, P = (u, y) => ax === 2 ? [u, y, w] : [w, y, u], fl = ax === 2 ? sg > 0 : sg < 0, a = fl ? u0 : u1, b = fl ? u1 : u0; s.quad(P(a, y0), P(b, y0), P(b, y1), P(a, y1), ax === 2 ? [0, 0, sg] : [sg, 0, 0], col, kind, 0); };
   // ---- ground: road, pavements, kerbs, crossings
   s.quad([-320, -.02, 140], [320, -.02, 140], [320, -.02, -150], [-320, -.02, -150], [0, 1, 0], 0x59636b, 8, 0);
-  for (const [x0, x1] of [[-320, -62], [-50, 50], [62, 320]]) { B(x0, x1, -.05, .0, -150, 9.4, PAVE); B(x0, x1, -.05, .0, 20.5, 140, PAVE); B(x0, x1, -.04, .012, 9.15, 9.4, [0xd9d5c9, 3, 0]); B(x0, x1, -.04, .012, 20.5, 20.75, [0xd9d5c9, 3, 0]); B(x0, x1, -.04, .004, -18.5, -9.5, [0x5f8f4a, 9, 0]); }
-  B(-14, 14, -.04, .005, -12, -6.4, [0x5f8f4a, 9, 0]);
+  for (const [x0, x1] of [[-320, -62], [-50, 50], [62, 320]]) { if (x0 < X0 && x1 > X1) { B(x0, x1, -.05, .0, -150, Z0, PAVE); B(x0, x1, -.05, .0, Z1, 9.4, PAVE); B(x0, X0, -.05, .0, Z0, Z1, PAVE); B(X1, x1, -.05, .0, Z0, Z1, PAVE); } else B(x0, x1, -.05, .0, -150, 9.4, PAVE); /* no pavement under the building: it lay in the same plane as the ground floor and the two flickered */ B(x0, x1, -.05, .0, 20.5, 140, PAVE); B(x0, x1, -.04, .012, 9.15, 9.4, [0xd9d5c9, 3, 0]); B(x0, x1, -.04, .012, 20.5, 20.75, [0xd9d5c9, 3, 0]); B(x0, x1, -.04, .02, -18.5, -9.5, [0x5f8f4a, 9, 0]); }
+  B(-14, 14, -.04, .02, -12, Z0 - .12, [0x5f8f4a, 9, 0]);
   const line = (x0, x1, z0, z1, c = 0xf1e7d0) => s.quad([x0, .004, z1], [x1, .004, z1], [x1, .004, z0], [x0, .004, z0], [0, 1, 0], c, 0, 0);
   for (let x = -306; x < 300; x += 6) if (!ROAD.some((r, i) => i % 2 === 0 && x + 3 > r - 4 && x < ROAD[i + 1] + 4)) line(x, x + 3, 15.02, 15.24);
   for (const sx of [-1, 1]) { const a = sx * 52, b = sx * 60, x0 = Math.min(a, b), x1 = Math.max(a, b), mid = (x0 + x1) / 2;

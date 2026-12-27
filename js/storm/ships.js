@@ -224,13 +224,29 @@ const extra = {
   get towLinks() { return [...this.armLinks.L, ...this.armLinks.R]; },
   get spent() { return this.used.L && this.used.R; }, set spent(v) { this.used.L = this.used.R = v; },
   nearHand(d, k) { const s = this.swimmer.f, q = d.f.c; return q.distanceTo(s.c) - clamp(((q.x - s.c.x) * s.right.x + (q.z - s.c.z) * s.right.z) * (k === 'L' ? -1 : 1), -.6, .6) * .5; },
-  graspable(k) { // the nearest rail, wall or container edge to a hand, in the ship's own metres
-    const s = this.swimmer, v = s.g; if (!v || !v.railed) return null; const a = v.local(s.f.c.clone().addScaledVector(s.f.right, k === 'L' ? -.3 : .3), V()), x = a.x < 0 ? -1 : 1, w = v.width(a.z) - .18, o = []; if (v.railed(a.x, a.z) && a.y < 2.6) o.push(V(x * w, 1.1, a.z)); if (v.ramp && a.y > HOUSE.h + .1) { if (a.z < HOUSE.z0 + 1.4 && Math.abs(a.x) < RAMP.x0) o.push(V(a.x, HOUSE.h + 1.1, HOUSE.z0 + .15)); if (Math.abs(a.x) > HOUSE.x - 1.4) o.push(V(x * (HOUSE.x - .15), HOUSE.h + 1.1, a.z)); }
+  // In the water: a roof edge, a pole, a tree or the rock close enough to get an arm round
+  handhold() {
+    const s = this.swimmer; if (s.g || s.wet < .25) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, {}).h; let best = null, bd = 1.3;
+    for (const d of this.decks) { if (d.gone || (d.kind !== 'roof' && d.kind !== 'rock' && d.kind !== 'hill') || Math.abs(c.x - d.pos.x) + Math.abs(c.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(c, l6), ex = Math.abs(l.x) - d.hw, ez = Math.abs(l.z) - d.half, e = Math.max(ex, ez); if (e > bd || e < -.7) continue;
+      const x = clamp(l.x, -d.hw, d.hw), z = clamp(l.z, -d.half, d.half), top = d.pos.y + d.level(x) + (d.tall || 0); if (top < lv - .2) continue; /* gone under */ bd = Math.max(e, 0); best = { v: d, p: V(ex > ez ? Math.sign(l.x) * d.hw : x, Math.min(lv + .35, top) - d.pos.y, ex > ez ? z : Math.sign(l.z) * d.half), wet: true }; }
+    return best;
+  },
+  graspable(k, reach = .95) { // the nearest rail, wall or container edge to a hand, in the ship's own metres
+    const s = this.swimmer, v = s.g; if (!v) return this.handhold(); if (!v.railed) return null; const a = v.local(s.f.c.clone().addScaledVector(s.f.right, k === 'L' ? -.3 : .3), V()), x = a.x < 0 ? -1 : 1, w = v.width(a.z) - .18, o = []; if (v.railed(a.x, a.z) && a.y < 2.6) o.push(V(x * w, 1.1, a.z)); if (v.ramp && a.y > HOUSE.h + .1) { if (a.z < HOUSE.z0 + 1.4 && Math.abs(a.x) < RAMP.x0) o.push(V(a.x, HOUSE.h + 1.1, HOUSE.z0 + .15)); if (Math.abs(a.x) > HOUSE.x - 1.4) o.push(V(x * (HOUSE.x - .15), HOUSE.h + 1.1, a.z)); }
     for (const b of v.close(a, 1.2)) if (!b.loose && a.y > b.y0 - .4 && a.y < b.y1 + .8) { const p = V(clamp(a.x, b.x0, b.x1), clamp(a.y, b.y0, b.y1), clamp(a.z, b.z0, b.z1)); if (p.distanceTo(a) > .05) o.push(p); }
-    let b = null, bd = .95; for (const p of o) { const n = p.distanceTo(a); if (n < bd) { bd = n; b = p; } } return b && { v, p: b };
+    let b = null, bd = reach; for (const p of o) { const n = p.distanceTo(a); if (n < bd) { bd = n; b = p; } } return b && { v, p: b };
   },
   braced() { // held by a rail: the arm keeps the body within reach of it
-    const s = this.swimmer; let n = 0; for (const k of ['L', 'R']) { const b = this.rail[k]; if (!b) continue; if (s.g !== b.v || b.v.gone || s.down > 0) { this.rail[k] = null; continue; } n++; const p = b.w = b.v.world(b.p.x, b.p.y, b.p.z, b.w || V()), x = p.x - s.f.c.x, z = p.z - s.f.c.z, l = Math.hypot(x, z), e = l - .72; if (e > .5) { this.rail[k] = null; continue; } if (e > 0) { const u = b.v.velAt(p, l5), r = ((s.f.v.x - u.x) * x + (s.f.v.z - u.z) * z) / l, a = clamp(e * 90 - r * 9, 0, 26); for (const q of s.all) { q.ax += x / l * a; q.az += z / l * a; } } } s.brace = n;
+    const s = this.swimmer; let n = 0; for (const k of ['L', 'R']) { const b = this.rail[k]; if (!b) continue; if ((b.wet ? !!s.g || s.wet < .12 : s.g !== b.v) || b.v.gone) { this.rail[k] = null; continue; } n++; const p = b.w = b.v.world(b.p.x, b.p.y, b.p.z, b.w || V()), x = p.x - s.f.c.x, z = p.z - s.f.c.z, l = Math.hypot(x, z), e = l - .72; if (e > (s.down > 0 || b.wet ? 1.3 : .5)) { this.rail[k] = null; continue; } if (e > 0) { const u = b.v.velAt(p, l5), r = ((s.f.v.x - u.x) * x + (s.f.v.z - u.z) * z) / l, a = clamp(e * 90 - r * 9, 0, 26); for (const q of s.all) { q.ax += x / l * a; q.az += z / l * a; } } } s.brace = n;
+  },
+  // What a held rail, pole or roof edge does to a body that is flat on the deck or in the water: the hand goes to it and the arm stops the rest being carried on
+  cling(d, v, lp) { const p = v.world(lp.x, lp.y, lp.z, l6), u = v.velAt(p, l5); for (const j of ['aL', 'aR']) { const q = d.p[j]; q.ax += clamp((p.x - q.x) * 80 - (q.vx - u.x) * 10, -110, 110); q.ay += clamp((p.y - q.y) * 80 - (q.vy - u.y) * 10, -110, 110); q.az += clamp((p.z - q.z) * 80 - (q.vz - u.z) * 10, -110, 110); }
+    const x = p.x - d.f.c.x, z = p.z - d.f.c.z, n = Math.hypot(x, z) || 1, e = n - .6; if (e > 0) { const r = ((d.f.v.x - u.x) * x + (d.f.v.z - u.z) * z) / n, a = clamp(e * 70 - r * 12, 0, 34); for (const k of d.all) { k.ax += x / n * a; k.az += z / n * a; } } },
+  railPull() {
+    const s = this.swimmer; if (s.mode !== 'free' || !(s.down > 0 || (!s.g && s.wet > .12))) return;
+    for (const [h, j] of [['L', 'aL'], ['R', 'aR']]) { const b = this.rail[h]; if (!b || !b.w || b.v.gone) continue; const p = b.w, u = b.v.velAt(p, l5), q = s.p[j];
+      q.ax += clamp((p.x - q.x) * 80 - (q.vx - u.x) * 10, -110, 110); q.ay += clamp((p.y - q.y) * 80 - (q.vy - u.y) * 10, -110, 110); q.az += clamp((p.z - q.z) * 80 - (q.vz - u.z) * 10, -110, 110);
+      const x = p.x - s.f.c.x, z = p.z - s.f.c.z, l = Math.hypot(x, z) || 1, e = l - .6; if (e > 0) { const r = ((s.f.v.x - u.x) * x + (s.f.v.z - u.z) * z) / l, a = clamp(e * 70 - r * 12, 0, 34); for (const k of s.all) { k.ax += x / l * a; k.az += z / l * a; } } }
   },
   unclip() { const s = this.swimmer; if (s.mode !== 'off' || !(s.g || s.wet > .1)) return false; s.mode = 'free'; const d = this.carry; if (d) { this.carry = null; this.straps = null; this.latched = false; this.links = []; if (d.own) d.mode = 'free'; else this.hookOn(d); } this.lead = null; this.lockT = this.t + .5; this.emit('clip', s.f.c, 1); return true; },
   clip() { const s = this.swimmer, d = this.hung; if (this.downT !== null || !this.loose || this.lead || this.tow || this.hookGap() > 2.7 || (d && d.f.c.distanceTo(s.f.c) > 2.7)) return false; s.mode = 'off'; s.own.float = false; s.own.dive = null; this.rail.L = this.rail.R = null; s.brace = 0; s.own.rise = true; this.lead = s; this.tie(s); this.freeHook(); if (d) { this.hung = null; this.hookUp(d); this.latched = true; } this.lockT = this.t + .5; this.emit('clip', s.f.c, 1); return true; },
@@ -255,22 +271,27 @@ const extra = {
   // The attach button, on foot or in the water: whoever you hold goes on the hook, or comes off it into your hand. With empty hands it is you.
   attach(inp) {
     const s = this.swimmer, w = this.want, hk = this.hookGap(), d = this.hung;
-    if (this.tow) { if (hk > 2.8 || d || (this.lead && this.lead.mode === 'off')) return false; const l = this.tows.sort((a, b) => a.f.c.distanceTo(l6.set(this.hook.x, this.hook.y, this.hook.z)) - b.f.c.distanceTo(l6)); if (l[0].own) { const m = l[0]; this.loosen(m); return this.as(m, () => this.clip()); } if (!this.fit(l[0], inp)) return false; this.hookOn(l[0]); return true; }
+    if (this.tow) { const l = this.tows.sort((a, b) => a.f.c.distanceTo(l6.set(this.hook.x, this.hook.y, this.hook.z)) - b.f.c.distanceTo(l6)); if (hk > 2.8 || d || (this.lead && this.lead.mode === 'off')) { if (!l[0].own) this.fit(l[0], inp); return false; } /* the strop can go on before the hook gets there, so whoever has it only has to hook them on */ if (l[0].own) { const m = l[0]; this.loosen(m); return this.as(m, () => this.clip()); } if (!this.fit(l[0], inp)) return false; this.hookOn(l[0]); return true; }
     if (d && (w.L || w.R) && !this.rail.L && !this.rail.R) { if (d.f.c.distanceTo(s.f.c) > 2.2 || this.grip < .08) return false; const h = w.L && (!w.R || this.nearHand(d, 'L') < this.nearHand(d, 'R')) ? 'L' : 'R'; this.take(d, h); return true; }
     return this.clip();
   },
   freeStep(inp) {
     const s = this.swimmer, w = this.want, ready = this.t > (this.lockT || 0), door = this.doorGap(s) < 3 && this.L < 5;
     for (const h of ['L', 'R']) if (!w[h]) { const d = this.open(h); if (d) this.freed(d); this.rail[h] = null; }
+    const o = s.own; if (!w.R || this.arm.R || !this.hauling) o.pull = false; if (inp.float && this.hauling && s.g) o.cast = true; /* B lets the line go */
     if (door && this.room) for (const d of this.tows) if (this.room && !d.own) { this.loosen(d); this.seat(d); this.emit('aboard', d.f.c, 1); }
-    if (s.down > 0) { this.rail.L = this.rail.R = null; s.brace = 0; return; } if (!ready) return this.braced(); if (inp.grab && door && !this.tow) { this.spent = true; return void this.climbOn(); }
+    if (s.down > 0) { // knocked flat and sliding: a hand can still catch a rail going past, at a cost in grip
+      for (const h of ['L', 'R']) if (w[h] && !this.rail[h] && !this.arm[h] && this.t > (s.caughtT || 0) && this.grip > .06) { const b = this.graspable(h, 1.6); if (b) { this.rail[h] = b; this.grip = Math.max(0, this.grip - .05); s.caughtT = this.t + .5; this.emit('hold', s.f.c, 1); } }
+      this.braced(); return; }
+    if (!ready) return this.braced(); if (inp.grab && door && !this.tow) { this.spent = true; return void this.climbOn(); }
     if (inp.grab && (this.overboard() || this.haulOut())) return;
     if ((inp.clip || inp.clipHold) && !this.clipped && this.attach(inp)) { this.clipped = true; return; }
     const auto = inp.hold && !inp.handL && !inp.handR, l = ['L', 'R'].filter(h => w[h] && !this.arm[h] && !this.used[h]); if (auto && this.tow) return;
     if (l.includes('R') && !this.rail.R && !(this.line && this.line.by) && !this.nearby()) this.takeLine();
-    let b = null, bh = 'R', bd = s.g ? 1.75 : 2; for (const h of l) if (!(h === 'R' && this.hauling)) for (const d of [...this.people, ...this.swimmers]) if (d.own ? d !== s && (d.mode === 'free' || d === this.tow) && d.own.arm.L !== s && d.own.arm.R !== s : OUT[d.state] || d === this.tow || (d.state === 'held' && d.by !== s)) { const n = this.nearHand(d, h) + (d === this.tow ? .35 : 0); if (d.f.c.distanceTo(s.f.c) < (s.g ? 1.75 : 2) && n < bd) { bd = n; b = d; bh = h; } }
+    let b = null, bh = 'R', bd = s.g ? 1.75 : 2; for (const h of l) if (!(h === 'R' && o.pull)) for (const d of [...this.people, ...this.swimmers]) if (d.own ? d !== s && (d.mode === 'free' || d === this.tow) && d.own.arm.L !== s && d.own.arm.R !== s : OUT[d.state] || d === this.tow || (d.state === 'held' && d.by !== s)) { const n = this.nearHand(d, h) + (d === this.tow ? .35 : 0); if (d.f.c.distanceTo(s.f.c) < (s.g ? 1.75 : 2) && n < bd) { bd = n; b = d; bh = h; } }
     if (b) { if (this.grip < .08) { this.used[bh] = true; this.emit('weak', s.f.c, 1); } else this.take(b, bh); }
-    else if (!auto) for (const h of l) if (!this.rail[h] && !(h === 'R' && this.hauling) && s.g && (this.rail[h] = this.graspable(h))) this.emit('hold', s.f.c, 1);
+    else if (!auto) for (const h of l) if (!this.rail[h] && !(h === 'R' && this.hauling) && (this.rail[h] = this.graspable(h))) this.emit('hold', s.f.c, 1); /* a rail on deck, or in the water a roof edge, a pole or a tree */
+    if (this.hauling && w.R && !this.arm.R && !this.used.R) o.pull = true; // the right hand with nobody to take hold of pulls the line in
     this.braced();
   },
   // ---- The guide line: a light rope with a weighted bag, let down from the hook. Whoever has the end pulls the hook in to them ----
@@ -279,21 +300,22 @@ const extra = {
   nearby() { const s = this.swimmer, r = s.g ? 1.75 : 2; return this.people.some(d => OUT[d.state] && d.f.c.distanceTo(s.f.c) < r) || this.swimmers.some(d => d !== s && d.mode === 'free' && d.f.c.distanceTo(s.f.c) < r); },
   lineNear() { const l = this.line, c = this.swimmer.f.c; if (!l || l.by || l.wind) return -1; let b = -1, bd = 1.8; this.lineP.forEach((q, i) => { const n = Math.hypot(q.x - c.x, (q.y - c.y) * .75, q.z - c.z); if (i > 1 && n < bd) { bd = n; b = i; } }); return b; },
   takeLine() {
-    const i = this.lineNear(), l = this.line, P = this.lineP, N = P.length; if (i < 0 || this.grip < .08) return false; l.by = this.swimmer; l.len = Math.max(1.2, l.len * (i + 1) / N);
+    const i = this.lineNear(), l = this.line, P = this.lineP, N = P.length; if (i < 0 || this.grip < .08) return false; l.by = this.swimmer; this.swimmer.own.cast = false; l.len = Math.max(1.2, l.len * (i + 1) / N);
     const was = [this.hook, ...P.slice(0, i + 1)].map(q => [q.x, q.y, q.z]); P.forEach((q, k) => { const u = (k + 1) / N * (was.length - 1), a = Math.min(was.length - 2, Math.floor(u)), f = u - a; q.x = q.px = was[a][0] + (was[a + 1][0] - was[a][0]) * f; q.y = q.py = was[a][1] + (was[a + 1][1] - was[a][1]) * f; q.z = q.pz = was[a][2] + (was[a + 1][2] - was[a][2]) * f; }); this.emit('hold', this.swimmer.f.c, 1); return true;
   },
   guide(inp) {
     if (this.onPad) this.lines = 3; const k = this.hook, P = this.lineP; let l = this.line; const down = this.swimmers.some(d => d.mode === 'free');
     if (inp.line) { if (l) { if (!l.by) l.wind = true; } else if (this.hookAt || !down || !this.lines) this.emit('noring', this.heli.pos, 1);
       else { l = this.line = { len: .4, by: null, wind: false, F: 0, e: 0, end: { x: k.x, y: k.y - .3, z: k.z, vx: k.vx, vy: k.vy - 2, vz: k.vz } }; for (const q of P) { q.x = q.px = q.ox = k.x; q.y = q.py = q.oy = k.y - .2; q.z = q.pz = q.oz = k.z; } this.emit('line', k, 1); } }
-    if (!l) return; if (l.by) { const m = l.by, o = m.own; if (m.mode !== 'free' || m.down > 0 || !o.want.R || o.arm.R || o.grip <= 0 || o.fade !== null) { l.by = null; const v = m.f.v, a = m.p.aR; Object.assign(l.end, { x: a.x, y: a.y, z: a.z, vx: v.x, vy: v.y, vz: v.z }); } }
+    if (!l) return; if (l.by) { const m = l.by, o = m.own, belay = !!m.g && m.wet < .3; /* feet planted: a turn of the line round the back holds it, and both hands are free for the casualty. Afloat it has to stay in the hand */
+      if (m.mode !== 'free' || m.down > 0 || (belay ? o.cast : !o.want.R || o.arm.R) || o.grip <= 0 || o.fade !== null) { l.by = null; o.pull = o.cast = false; const v = m.f.v, a = m.p.aR; Object.assign(l.end, { x: a.x, y: a.y, z: a.z, vx: v.x, vy: v.y, vz: v.z }); } }
     if (!l.by && (this.hookAt || !down)) l.wind = true;
-    const E = l.end; if (l.by) { const a = l.by.p.aR; Object.assign(E, { x: a.x, y: a.y, z: a.z, vx: l.by.f.v.x, vy: l.by.f.v.y, vz: l.by.f.v.z }); }
+    const E = l.end; if (l.by) { const a = l.by.own.pull || !l.by.g ? l.by.p.aR : l.by.f.hip; Object.assign(E, { x: a.x, y: a.y, z: a.z, vx: l.by.f.v.x, vy: l.by.f.v.y, vz: l.by.f.v.z }); }
     let x = E.x - k.x, y = E.y - k.y, z = E.z - k.z, d = Math.hypot(x, y, z) || .01;
     if (l.wind) { l.len = Math.min(l.len, d + 1) - 15 * DT; if (l.len < .8) { this.line = null; return; } const f = Math.min(1, l.len / d); E.x = k.x + x * f; E.y = k.y + y * f; E.z = k.z + z * f; }
     else if (!l.by) this.bag(l, d);
     x = E.x - k.x; y = E.y - k.y; z = E.z - k.z; d = Math.hypot(x, y, z) || .01; l.e = d - l.len; l.u = [x / d, y / d, z / d];
-    if (l.by) { const rv = (E.vx - k.vx) * l.u[0] + (E.vy - k.vy) * l.u[1] + (E.vz - k.vz) * l.u[2]; l.F = l.e > 0 ? clamp(l.e * 170 + rv * 24, 0, 430) : 0; if (l.e < 1.35) l.len = Math.max(1.1, l.len - 2.6 * DT); else if (l.e > 1.8) l.len = Math.min(34, l.len + Math.min(6 * DT, l.e - 1.8)); } else l.F = 0;
+    if (l.by) { const rv = (E.vx - k.vx) * l.u[0] + (E.vy - k.vy) * l.u[1] + (E.vz - k.vz) * l.u[2]; l.F = l.e > 0 ? clamp(l.e * 170 + rv * 24, 0, 430) : 0; if (l.e < 1.35) { if (l.by.own.pull || d < 3.6) l.len = Math.max(d < 3.6 ? .4 : 1.1, l.len - 2.6 * DT); } /* comes in hand over hand only while it is being pulled; once the hook is at arm's length the slack is kept out of it */ else if (l.e > 1.8) l.len = Math.min(34, l.len + Math.min(6 * DT, l.e - 1.8)); } else l.F = 0;
     if (l.e > 3.6) { this.line = null; this.lines--; this.emit('snap', E, 1); return; }
     // the rope itself
     const N = P.length, seg = Math.max(l.len, d) / N, w = this.wind; P.forEach((q, i) => { if (i === N - 1) return; const vx = (q.x - q.px) * .97, vy = (q.y - q.py) * .97, vz = (q.z - q.pz) * .97; q.px = q.x; q.py = q.y; q.pz = q.z; q.x += vx + w.x * .012 * DT; q.y += vy - G * DT * DT; q.z += vz + w.z * .012 * DT; });
@@ -317,11 +339,12 @@ const extra = {
   // What each button does right here for one swimmer: { key, label, at }, and dots for things a little further off
   asks(d) {
     return this.as(d, () => {
-      const l = [], dots = [], s = d, o = s.own, add = (key, label, p, up = 0, done) => l.push({ key, label, done, at: { x: p.x, y: p.y + up, z: p.z } }), out = { l, dots }; if (this.over || s.down > 0 || o.fade !== null || s.mode === 'dead' || s.mode === 'held' || o.dive || this.t < (this.lockT || 0)) return out; const k = this.hook;
+      const l = [], dots = [], s = d, o = s.own, add = (key, label, p, up = 0, done) => l.push({ key, label, done, at: { x: p.x, y: p.y + up, z: p.z } }), out = { l, dots }; if (!this.over && s.down > 0 && s.mode === 'free' && o.fade === null && !this.rail.L && !this.rail.R && this.grip > .06) { const b = this.graspable('R', 1.6) || this.graspable('L', 1.6); if (b) add('use', 'Hold on', b.v.world(b.p.x, b.p.y, b.p.z, V())); return out; } if (this.over || s.down > 0 || o.fade !== null || s.mode === 'dead' || s.mode === 'held' || o.dive || this.t < (this.lockT || 0)) return out; const k = this.hook;
       if (s.mode === 'sill') { const low = this.ledge(s); add('act', low ? 'Step out' : 'Climb out', s.f.c, .9); if (!low) add('lift', 'Hold to dive', s.f.c, .9); if (this.rig && !this.gunner) add('swap', 'Water cannon', s.f.c, .9); return out; }
       if (s.mode === 'off') { const c = this.carry; if (!c && this.canClimb) add('act', 'Climb in', s.f.c, 1); if (c) this.latched || c.own || c.strop >= 1 ? add('lift', this.latched ? 'Unclip' : 'Clip on', c.f.c, .5) : add('lift', 'Hold to fit strop', c.f.c, .5, c.strop || 0); else { const g = this.reachable(); if (g) add('use', 'Grab', g.f.c, .5); else if (s.g || s.wet > .1) add('lift', 'Unhook', s.f.c, .9); } return out; }
       if (s.mode !== 'free') return out; const door = this.doorGap(s) < 3 && this.L < 5, tow = this.tow, gap = this.hookGap(); if (door && !tow) add('act', 'Climb in', s.f.c, 1); else if (this.atRail()) add('act', tow ? 'Jump in' : 'Dive in', s.f.c, 1); else { const e = this.eaves(); if (e) add('act', 'Climb up', e.at, .2); }
-      if (tow) { if (gap <= 2.8 && !this.hung && !(this.lead && this.lead.mode === 'off')) tow.own || tow.strop >= 1 ? add('lift', 'Hook on', k, .3) : add('lift', 'Hold to fit strop', tow.f.c, .5, tow.strop || 0); } else { let b = null, bd = s.g ? 1.75 : 2; for (const m of [...this.people, ...this.swimmers]) { if (m === s || !(m.own ? m.mode === 'free' : ['water', 'hull', 'deck'].includes(m.state))) continue; const n = m.f.c.distanceTo(s.f.c); if (n < bd) { bd = n; b = m; } } if (b) add('use', 'Hold', b.f.c, .5); else { const i = this.lineNear(); if (i >= 0) add('use', 'Guide line', this.lineP[i], .2); } if (!this.lead && gap <= 2.7 && !this.hung) add('lift', 'Clip on', k, .3); }
+      if (tow) { if (gap <= 2.8 && !this.hung && !(this.lead && this.lead.mode === 'off')) tow.own || tow.strop >= 1 ? add('lift', 'Hook on', k, .3) : add('lift', 'Hold to fit strop', tow.f.c, .5, tow.strop || 0); else if (!tow.own && !(tow.strop >= 1)) add('lift', 'Hold to fit strop', tow.f.c, .5, tow.strop || 0); } else { let b = null, bd = s.g ? 1.75 : 2; for (const m of [...this.people, ...this.swimmers]) { if (m === s || !(m.own ? m.mode === 'free' : ['water', 'hull', 'deck'].includes(m.state))) continue; const n = m.f.c.distanceTo(s.f.c); if (n < bd) { bd = n; b = m; } } if (b) add('use', 'Hold', b.f.c, .5); else { const i = this.lineNear(); if (i >= 0) add('use', 'Guide line', this.lineP[i], .2); else if (!s.g && !this.rail.L && !this.rail.R) { const hh = this.handhold(); if (hh) add('use', 'Hold on', hh.v.world(hh.p.x, hh.p.y, hh.p.z, V()), .1); } } if (!this.lead && gap <= 2.7 && !this.hung) add('lift', 'Clip on', k, .3); }
+      if (this.hauling) { const at = s.f.hip; if (gap > 2.8 && !o.pull && !this.arm.R) add('use', 'Haul in', at, .25); if (s.g) add('mode', 'Let go', at, .25); }
       if (this.line && !this.line.by && this.lineNear() < 0) { const e = this.line.end; if (Math.hypot(e.x - s.f.c.x, e.y - s.f.c.y, e.z - s.f.c.z) < 18) dots.push({ x: e.x, y: e.y, z: e.z }); }
       if (gap > 2.8 && gap < 16) dots.push({ x: k.x, y: k.y, z: k.z }); return out;
     });
@@ -375,7 +398,7 @@ const extra = {
 
   // ---- How people behave on a deck, in a raft, in hand or on the hook ----
   folk(d, t, to) {
-    const sw = d.state === 'held' ? d.by : this.nearest(d.f.c), D2 = sw.own.dir2, f = d.f, wet = d.wet; if (this.fallen(d)) { if (d.state === 'deck' && wet > .35) d.state = 'water'; return; }
+    const sw = d.state === 'held' ? d.by : this.nearest(d.f.c), D2 = sw.own.dir2, f = d.f, wet = d.wet; if (this.fallen(d)) { if (d.state === 'deck' && d.grips && d.hangs && d.g === d.ves && t - (d.swept ?? -9) < 3.5) this.cling(d, d.g, d.grips); /* off their feet, but they still have the rail */ else if (d.state === 'deck' && wet > .35) d.state = 'water'; return; }
     if (d.state === 'raft') {
       const r = d.raft, a = d.place6 * 1.047, p = r.world(Math.cos(a) * 1.15, .3, Math.sin(a) * 1.15, l3).clone(), v = r.velAt(p, l4).clone(), k = d.raftT = Math.min(1, (d.raftT || 0) + DT); if (d.dog) d.orient(l5.copy(to).setY(.5).normalize(), V(0, -1, 0), 50, 10); else d.orient(UP, to, 60, 12); d.pose('sit', t);
       for (const q of [d.p.hL, d.p.hR]) { const m = 90 * k; q.ax += clamp((p.x - q.x) * 150 - (q.vx - v.x) * 17, -m, m); q.ay += clamp((p.y - q.y) * 150 - (q.vy - v.y) * 17, -60, m) + G * 2; q.az += clamp((p.z - q.z) * 150 - (q.vz - v.z) * 17, -m, m); } return;
@@ -395,7 +418,18 @@ const extra = {
     if (g.T && l.y < g.house.h - .5 && f.hip.y - d.tall - this.sea.at(f.hip.x, f.hip.z, t, W).h < 1.6 && (!d.refuge || t - d.fledT > 6) && !(d.stuck ??= !d.dog && Math.sin(d.seed * 57.3) > { squall: 1, storm: .75, monster: .45 }[this.weather])) { d.flee = true; d.fledT = t; d.refuge = this.refuge(d, g, l); } if (d.refuge) d.spot.copy(d.refuge);
     const by = this.elbow(d, g, l); // and leaves room for the next person
     const goal = l5.copy(d.spot); if (g.T && Math.hypot(goal.x - l.x, goal.z - l.z) > 1.6) { if (!d.way || (d.wayT = (d.wayT || 0) - DT) < 0) { d.way = g.route(l, d.spot, d.way || V()); d.wayT = .35; } goal.copy(d.way); }
-    const x = goal.x - l.x, z = goal.z - l.z, n = Math.hypot(x, z), top = d.state === 'safe' ? 2.6 : d.flee ? 3 : 2.2, v = n < .4 && goal.z === d.spot.z ? 0 : Math.min(top, n * 2), w = l3.set((n ? x / n * v : 0) + by.x, 0, (n ? z / n * v : 0) + by.z).applyQuaternion(g.q).clone(); this.walk(d, w.x, w.z, v > .4 ? w.clone().setY(0).normalize() : to); this.legs(d, t, d.state === 'deck' && v < .4 ? 1 : 0);
+    const x = goal.x - l.x, z = goal.z - l.z, n = Math.hypot(x, z), top = d.state === 'safe' ? 2.6 : d.flee ? 3 : 2.2, v = n < .4 && goal.z === d.spot.z ? 0 : Math.min(top, n * 2), w = l3.set((n ? x / n * v : 0) + by.x, 0, (n ? z / n * v : 0) + by.z).applyQuaternion(g.q).clone(), idle = d.state === 'deck' && v < .4, hold = idle ? this.waiting(d, t, g, l) : (d.grips = null);
+    this.walk(d, w.x, w.z, v > .4 ? w.clone().setY(0).normalize() : hold && hold.face || to); this.legs(d, t, idle && !(hold && hold.both) ? 1 : 0, hold);
+  },
+  // What someone does while they wait on a deck. Some just wave. Some keep a hand on the rail. When a sea is coming, anyone who can reach a rail takes it in both hands and gets low.
+  waiting(d, t, g, l) {
+    if (d.dog || !g.railed || !g.T) return (d.grips = null); const kind = d.wait ?? (d.wait = Math.floor((Math.sin(d.seed * 91.7) * .5 + .5) * 2.999)), wet = !!g.water && (t - (d.swept ?? -9) < 2.5 || g.water.coming(l));
+    if (kind && !d.refuge && !d.atRail) { d.atRail = true; const x = (l.x < 0 ? -1 : 1) * (g.width(l.z) - .62); if (Math.abs(x - l.x) < 2.6 && g.railed(x, l.z) && l.y < 2.6) d.spot.x = x; } // those who like something to hold stand where there is something
+    if (!kind && !wet) return (d.grips = null);
+    if ((d.gripT = (d.gripT || 0) - DT) < 0) { d.gripT = .4; const b = this.as(d, () => this.graspable('R', 1.3) || this.graspable('L', 1.3)); d.grips = b && b.v === g ? b.p : null; } if (!d.grips) return null;
+    const p = g.world(d.grips.x, d.grips.y, d.grips.z, V()), f = d.f, both = wet || kind === 2, r = f.right, side = (p.x - f.c.x) * r.x + (p.z - f.c.z) * r.z < 0 ? -1 : 1, o = {};
+    if (both) { o.both = true; o[-1] = p.clone().addScaledVector(r, -.17); o[1] = p.clone().addScaledVector(r, .17); const x = p.x - f.c.x, z = p.z - f.c.z, n = Math.hypot(x, z); if (n > .15) o.face = V(x / n, 0, z / n); if (wet) d.rise = Math.min(d.rise ?? 1, .72); } else o[side] = p;
+    return o;
   },
   // A place of their own on top of the deckhouse, on the side they came up
   refuge(d, g, l) {

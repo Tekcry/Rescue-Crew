@@ -135,7 +135,7 @@ function hill(d) {
   for (const [look, pose, x, z, yaw] of [['para', 'wave', 3.2, -1.5, 0], ['para2', 'stand', 5.4, -6.8, 2.6], ['civ7', 'cross', -3, -7.4, .3], ['civ3', 'hips', -4.2, -6.6, -.5], ['police', 'point', 9.6, 12.5, -2.2], ['civ9', 'phone', -8.6, -.6, 1.2], ['civ11', 'stand', -8.8, 5.8, 1.9], ['civ5', 'sit', -7.2, -7.6, 0]]) g.add(S.person(look, pose, { at: [x, 0, z], yaw, seed: x * 3 + z }));
   for (let i = 0; i < 9; i++) { const a = i * 2.3, x = Math.cos(a) * (hw + 2.5 + rnd(i) * 4), z = Math.sin(a) * (hf + 2 + rnd(i + 4) * 4); g.add(S.set(S.tree(i % 3 ? 'round' : 'pine', .9 + rnd(i + 2) * .5, LEAF[i % 4]), x, -1.2 - rnd(i + 7) * 2.5, z, a)); }
   S.bake(g);
-  const lamps = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * PI / 4, l = Art.glow(i % 2 ? '#9dffb0' : '#ffe08a', 1.2); l.position.set(Math.cos(a) * 8.2, .3, P + Math.sin(a) * 8.2); g.add(l); return l; }); for (const [x, z] of [[-13, 12], [13, 12], [-13, -6], [0, H.z1 + 1]]) { const l = Art.glow('#fff3c0', 5); l.position.set(x * .96, x ? 6 : 3, z); g.add(l); lamps.push(l); }
+  const lamps = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * PI / 4, l = Art.glow(i % 2 ? '#9dffb0' : '#ffe08a', 1.2); l.position.set(Math.cos(a) * 8.2, .3, P + Math.sin(a) * 8.2); g.add(l); return l; }); for (const [x, z] of [[-13, 12], [13, 12], [-13, -6], [0, H.z1 + 1]]) { const l = Art.glow('#fff3c0', 3.2); l.position.set(x * .96, x ? 6 : 3, z); g.add(l); lamps.push(l); }
   return { g, lamps, update(t) { sock.rotation.y = Math.sin(t * 1.3) * .25; } };
 }
 
