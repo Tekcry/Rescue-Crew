@@ -319,7 +319,7 @@ class Sim {
   as(d, f) { const was = this.me; this.me = d; try { return f(); } finally { this.me = was; } }
   inputOf(inp, d) { const i = inp.crew ? inp.crew[d.n] || IDLE : d.n ? IDLE : inp; if (d.mode === 'dead') return IDLE; return d.own.fade === null ? i : { swim: { x: 0, y: 0 }, clip: i.clip, clipHold: i.clipHold }; } // worn out in the water: all that is left is to clip on to a rope that comes to them
   // Who the pilot is working with: whoever is on the hook, then whoever sent up a flare, then someone in need, then anyone out there
-  get focus() { const l = this.lead, g = this.signal, all = this.swimmers.filter(d => d.mode === 'free'), low = all.find(d => d.own.fade !== null), f = all.filter(d => !d.own.crewed); if (l && l.mode !== 'sill') return l; if (low) return low; if (g && all.includes(g.by) && !this.afloat(g.by) && this.t - g.t < 30) return g.by; return f.find(d => this.as(d, () => this.tow)) || f.sort((a, b) => a.own.grip - b.own.grip)[0] || l || this.swimmers.find(d => d.mode !== 'dead') || this.swimmers[0]; }
+  get focus() { const l = this.lead, g = this.signal, all = this.swimmers.filter(d => d.mode === 'free'), low = all.find(d => d.own.fade !== null), f = all.filter(d => !d.own.crewed); if (l && l.mode !== 'sill') return l; if (low) return low; if (g && all.includes(g.by) && !(this.rib && this.afloat(g.by)) && this.t - g.t < 30) return g.by; return f.find(d => this.as(d, () => this.tow)) || f.sort((a, b) => a.own.grip - b.own.grip)[0] || l || this.swimmers.find(d => d.mode !== 'dead') || this.swimmers[0]; }
   tie(d) { const p = d.p, k = this.hook; this.harness = this.basket ? [stick(k, p.sL, .74, 1), stick(k, p.sR, .74, 1), stick(k, p.hL, 1.14, 1), stick(k, p.hR, 1.14, 1), stick(k, p.hL, 1, 2, 6e-6), stick(k, p.hR, 1, 2, 6e-6), stick(k, p.sL, .58, 2, 6e-6), stick(k, p.sR, .58, 2, 6e-6), stick(k, p.hd, .34, 2, 6e-6)] /* with the basket on the hook they ride sat on its floor under the bails, like anyone else in it */ : [stick(k, p.sL, .52, 1), stick(k, p.sR, .52, 1), stick(k, p.nk, .46, 1), stick(k, p.hd, .26, 2, 1.2e-5)]; }
   reset() {
     const h = this.heli, C = this.C, hp = h.point(C.hoist, V()), F = V(0, 0, -1);
@@ -761,7 +761,7 @@ class Sim {
     if (this.over) { this.overT += DT; return; }
     if (this.downT === null) { if (this.hull <= 0 || this.fuel <= 0) this.ditch(); } else if ((this.downT -= DT) <= 0) this.fresh();
     for (const d of this.swimmers) if (d.mode === 'dead') { d.own.back = d.own.withHeli ? this.downT : Math.max(0, d.own.back - DT); if (!d.own.withHeli && !d.own.back) this.revive(d); }
-    if (this.swimmers.every(d => this.seated(d) || d.mode === 'dead' || this.afloat(d)) && this.people.every(d => d.state === (this.base ? 'safe' : 'aboard') || d.state === 'lost')) this.end('done');
+    if (this.swimmers.every(d => this.seated(d) || d.mode === 'dead' || !!this.rib && this.afloat(d)) && this.people.every(d => d.state === (this.base ? 'safe' : 'aboard') || d.state === 'lost')) this.end('done');
     else if (this.downT !== null && this.swimmers.every(d => d.mode === 'dead')) this.end('crew'); // nobody left to carry on
   }
   // What tires a swimmer: holding someone who is not clipped on, swimming, hauling the guide line, and being knocked about. Hanging on the hook costs nothing.
