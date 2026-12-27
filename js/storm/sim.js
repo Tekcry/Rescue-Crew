@@ -244,7 +244,7 @@ const MASS = 8000, INERTIA = V(32000, 47000, 21000); // a rescue helicopter abou
 const FLY = { pitch: .36, roll: .36, ease: 3.8, loose: 2.4, push: .8, curve: v => v * (.45 + .55 * Math.abs(v)), stick: a => Math.sign(a) * (Math.sqrt(.2025 + 2.2 * Math.abs(a)) - .45) / 1.1 }; // furthest lean in radians, how quickly it gets there, how much harder than life a lean pulls it along, and how the stick maps onto it
 const HOLD = V(2.1, -.28, .6); // where a seated swimmer holds the hook
 const SILL = V(1.66, -.88, .62), SILLS = [SILL, V(1.66, -.88, -.42), V(1.66, -.88, 1.6)], OFF = V(2.92, -.5, .15); // where the swimmer sits, and where they hang after climbing off
-const HOIST = V(2.92, 1.5, 0), LMIN = 1.0, LMAX = 58, ROPE = 16, STROP = 2;
+const HOIST = V(2.92, 1.5, 0), LMIN = 1.0, LMAX = 58, ROPE = 16, STROP = 2, SLIDE = 22;
 const SEATS = [V(-.95, -.86, .2), V(-.95, -.86, 1.15), V(-.05, -.86, 1.15), V(-.95, -.86, -.75), V(-.05, -.86, .2), V(-.05, -.86, -.75)];
 
 const GUNSEAT = V(-.55, -.72, -3.1), GUNEYE = V(-.4, .12, -3.35); // the empty seat beside the pilot, and where its eyes are
@@ -332,6 +332,14 @@ class Sim {
   ledge(d) {
     const h = this.heli, c = this.C.sills[d.n], p = h.point(V(2.75, c.y, c.z), V()); if (Math.hypot(h.v.x, h.v.z) > 3.5) return null; for (const g of this.decks) { if (g.gone || g.raft || (g.bay && g.bay.fell)) continue; const l = g.local(p, V()), f = g.floor(l.x, l.y, l.z), n = l.y - f; if (f > -50 && n > .3 && n < 3.4) { const w = g.world(l.x, f + d.tall * .56, l.z, V()); return w.sub(h.pos).applyQuaternion(h.q.clone().conjugate()); } } return null;
   }
+  // The slide rope: a thick rope out of the door, for a deck or water too far below to step onto. Nobody needs the winch for it, so the hook is free for the next job.
+  // It hangs from the helicopter, so whoever is on it goes where the helicopter goes until their feet are down
+  ropeTo(d) {
+    const h = this.heli, c = this.C.sills[d.n], p = h.point(V(2.75, c.y, c.z), V()); if (Math.hypot(h.v.x, h.v.z) > 3.5 || Math.abs(h.v.y) > 3) return null; let top = this.sea.at(p.x, p.z, this.t, W).h - d.tall * .08, wet = true;
+    for (const g of this.decks) { if (g.gone || g.raft || (g.bay && g.bay.fell)) continue; const l = g.local(p, V()), f = g.floor(l.x, l.y, l.z); if (f > -50 && l.y - f > .3) { const y = g.world(l.x, f, l.z, V()).y + d.tall * .56; if (y > top) { top = y; wet = false; } } }
+    const n = p.y - top; if (n < 3.4 || n > SLIDE) return null; return { to: V(p.x, top, p.z).sub(h.pos).applyQuaternion(h.q.clone().conjugate()), n, wet };
+  }
+  slide(r) { const s = this.swimmer, T = Math.max(1, r.n / 5.5); if (this.lead === s) this.letHook(); s.mode = 'out'; s.own.rope = { n: r.n, t: this.t, T }; this.lockT = this.t + T + .2; this.emit('rope', s.f.c, 1); this.glide(s, r.to, V(1, 0, 0), T, () => { s.mode = 'free'; s.seat = null; s.down = 0; s.own.rope = null; for (const q of [s.p.hL, s.p.hR]) q.w = 1 / q.m; this.emit(r.wet ? 'splash' : 'land', s.f.c, 1); }); }
   stepOff(to) { const s = this.swimmer; if (this.lead === s) this.letHook(); s.mode = 'out'; this.lockT = this.t + 1; this.emit('climb', s.f.c, 1); this.glide(s, to, V(1, 0, 0), .8, () => { s.mode = 'free'; s.seat = null; s.down = 0; for (const q of [s.p.hL, s.p.hR]) q.w = 1 / q.m; }); }
   climbOff() { this.swimmer.own.rise = false; const s = this.swimmer, low = s.mode === 'sill' && this.ledge(s); if (low) return this.stepOff(low); if (s.mode !== 'sill' || !this.claim(s)) return; s.mode = 'out'; this.lockT = this.t + 1.3; this.emit('climb', s.f.c, 1); const C = this.C; this.holdHook(V(C.hoist.x, C.hoist.y - C.reeled - .12, C.hoist.z + .02), .9); this.glide(s, C.off, V(-1, 0, 0), .9, () => { s.mode = 'off'; this.freeHook(); s.seat = null; for (const q of [s.p.hL, s.p.hR]) q.w = 1 / q.m; }); }
   climbOn(got) { const s = this.swimmer; s.own.float = false; this.rail.L = this.rail.R = null; s.brace = 0; s.mode = 'in'; this.lockT = this.t + 1.5; this.emit('climb', s.f.c, 1); if (this.lead === s || (!got && this.claim(s))) this.holdHook(this.C.hold.clone(), .95); this.glide(s, this.C.sills[s.n], V(1, 0, 0), .95, () => { s.mode = 'sill'; }); }
@@ -486,6 +494,7 @@ class Sim {
     if (inp.clip) this.clipBy = this.t + .4; if (this.clipBy > this.t && !this.clipped) inp = { ...inp, clip: true }; if (this.clipped) this.clipBy = 0;
     if (this.swimmer.mode === 'held') { if (inp.grab && this.t > (this.lockT || 0)) this.drop('release'); for (const h of ['L', 'R']) if (!this.want[h]) { const d = this.open(h); if (d) this.freed(d); } return; } // holding on to someone who is on the hook // a quick tap still counts if the hands are busy for a moment
     const w = this.want, hold = w.L || w.R; for (const h of ['L', 'R']) if (!w[h]) this.used[h] = false; if (!inp.clip && !inp.clipHold) this.clipped = false; const sw = this.swimmer; if (inp.flare && this.rig && this.seated(sw)) return this.gunSeat(); if (this.loose) return this.freeStep(inp);
+    if (sw.mode === 'sill' && hold && this.t > (this.lockT || 0) && !this.ledge(sw)) { const r = this.ropeTo(sw); if (r) return this.slide(r); } /* a hand on the rope and out */
     if (sw.mode === 'sill') { const o = sw.own; if (inp.clipHold && this.t > (this.lockT || 0) && !this.clipped) o.wind += DT; else o.wind = Math.max(0, o.wind - DT * 3); if (o.wind > .35) return this.dive(); }
     if ((inp.clip || inp.clipHold) && !this.clipped && this.t > (this.lockT || 0)) { // on the rope: clip on or unclip whoever you hold, or yourself once there is something under you
       if (this.carry && hold) { if (this.latched || this.fit(this.carry, inp)) { this.latched = !this.latched; this.clipped = true; this.lockT = this.t + .3; this.emit('clip', this.carry.f.c, 1); return; } } else if (this.unclip()) { this.clipped = true; return; }

@@ -114,6 +114,8 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Rescue basket.** It rides folded against the cabin's back wall. With the winch wound in and nothing on the hook, the pilot swaps the hook's strop for it and back (Y on a controller, B or N on a keyboard, Basket on touch). It lifts two people at once and nobody in it needs a strop: bring someone to it and press clip. The price is that it catches the wind and swings, and nobody can be got into a basket that will not keep still. It is still when it is sitting on a deck, in a squall, or when a second rescuer with empty hands is beside it holding it. So in a storm, in the water, it takes two. Rescuers still clip themselves to the hook above it.
 
+**Slide rope.** A thick rope lies coiled by the door. Sitting in the doorway with a deck or the water between 3 and 22 metres below, put a hand out (LT or RT) and you slide down it in a couple of seconds, without the winch. Any rescuer can, one after another or together, so the hook stays free. It hangs from the helicopter: the pilot has to hold still until feet are down. Getting back up is still the winch's job. The tanker has two winching areas painted on her deck, yellow rings on the two stretches with nothing standing on them.
+
 **Float.** Every swimmer carries one. In the water it holds them up while their grip comes back, but they swim slowly. Swimming and holding people is tiring without it.
 
 The screen starts as one picture, gives swimmers their own view as they leave, and splits that again if they swim apart. It closes up when they clip on to the hook or sit back in the helicopter.
