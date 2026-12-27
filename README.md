@@ -14,7 +14,7 @@ Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline
 
 Roles are chosen for each rescue and remembered separately. **Pause > Change roles** swaps them mid-rescue. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
 
-The game never tells players what to do. Working it out is part of it. Button lists are behind **Controls** on the crew screen.
+The game never tells players what to do. Working it out is part of it. Button lists are behind **Controls** on the crew screen and on the pause menu.
 
 ## On screen
 
