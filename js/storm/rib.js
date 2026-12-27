@@ -63,15 +63,20 @@ class Wharf extends Ship {
 }
 MISSIONS.flood.wharf = { x: 91, z: -12, yaw: Math.PI / 2, berth: [85.2, -8.7, Math.PI / 2] };
 
+const d0 = d => d.tall || .8;
 const extra = {
   // ---- Setting out ----
-  ribSetup() { const w = this.M.wharf; if (!w) return; this.wharf = new Wharf(w); this.rib = new Rib(w.berth[0], .2, w.berth[1], w.berth[2]); this.cast = null; this.castP = Array.from({ length: RINGN }, () => ({ x: 0, y: -900, z: 0, px: 0, py: -900, pz: 0 })); this.decks.push(this.wharf, this.rib); },
+  ribSetup() { const w = this.M.wharf; if (!w) return; this.wharf = new Wharf(w); this.rib = new Rib(w.berth[0], .2, w.berth[1], w.berth[2]); this.cast = null; this.castP = Array.from({ length: RINGN }, () => ({ x: 0, y: -900, z: 0, px: 0, py: -900, pz: 0 })); this.decks.push(this.wharf, this.rib);
+    // what stands in the streets: cars under the water until it is over their roofs, and lamp posts
+    const post = (x, z, yaw, hw, half, top) => { const q = Q().setFromAxisAngle(UP, yaw), qi = q.clone().conjugate(), pos = V(x, 0, z); return { pos, q, hw, half, top, local: (p, o) => o.set(p.x - x, p.y, p.z - z).applyQuaternion(qi), world: (a, b, c, o) => o.set(a, b, c).applyQuaternion(q).add(pos) }; };
+    this.posts = [...this.town.stuck.map(([k, x, z, yaw]) => post(x, z, yaw, 1, 2.2, k === 'van' ? .9 : .55)), ...this.town.lamps.map(([x, z]) => post(x, z, 0, .16, .16, 99))]; },
   // Put a rescuer in the boat instead of the helicopter, each in a place of their own: the first at the wheel, the next in the bow, then one a side
   crewBoat(d) {
     const r = this.rib; if (this.lead === d) { this.lead = null; this.freeHook(); } d.own.crewed = d.own.boated = true; Object.assign(d, { mode: 'free', seat: null, done: null, down: 0, rise: 1, step: null, g: null, g0: null, airT: 0, raft: null, haul: null }); for (const q of [d.p.hL, d.p.hR]) q.w = 1 / q.m; d.state = 'pinned';
     const f = fw.set(0, 0, -1).applyQuaternion(r.q).setY(0).normalize().clone(), at = i => r.world(POSTS[i].x, POSTS[i].y + (i ? d.tall : 0), POSTS[i].z, V()), clear = i => i ? !this.swimmers.some(o => o !== d && o.mode !== 'dead' && o.f.hip.distanceTo(at(i)) < .7) : !r.helm, i = [0, 1, 2, 3].find(clear) ?? 1;
     d.place(at(i), i > 1 ? t1.set(i === 2 ? -1 : 1, 0, -.6).applyQuaternion(r.q).setY(0).normalize().clone() : f); for (const q of d.all) { q.vx = r.v.x; q.vy = r.v.y; q.vz = r.v.z; } d.own.dir2 = d.f.fwd.clone().setY(0).normalize(); if (!i) this.takeHelm(d); d.frame();
   },
+  goAcross(s) { const a = this.across(s); if (!a) return false; s.haul = { d: a.d, x: a.x, z: a.z, end: this.t + 2, from: this.t }; this.as(s, () => { this.rail.L = this.rail.R = null; this.lockT = this.t + .6; }); s.brace = 0; s.own.post = null; this.emit('climb', s.f.c, .6); return true; },
   takeHelm(d) { const r = this.rib; r.helm = d; r.thr = 0; r.want = null; d.own.helm = true; d.raft = r; d.brace = 0; d.step = null; this.as(d, () => { this.rail.L = this.rail.R = null; this.lockT = this.t + .35; }); },
   leaveHelm() { const r = this.rib, d = r.helm; if (!d) return; r.helm = null; d.own.helm = false; d.raft = null; r.thr = 0; r.want = null; r.tied = r.pos.distanceTo(r.berth) < 5 && Math.abs(r.speed) < 2; if (r.tied) r.hold.set(r.berth.x, 0, r.berth.z); else r.hold.set(r.pos.x + r.v.x * .8, 0, r.pos.z + r.v.z * .8); d.own.lockT = this.t + .35; },
   // Busy with the boat: at the wheel, standing in it, or on the wharf or the hill it is moored to. Nobody waits for them, and the helicopter does not come for them
@@ -86,10 +91,15 @@ const extra = {
   },
   // The side of the boat, for someone in the water beside it: over it and in
   gunwale() { const s = this.swimmer, r = this.rib; if (s.g || s.wet < .25 || Math.abs(r.speed) > 2 || r.gap(s.f.c) > .95) return null; const l = r.local(s.f.c, V()), z = clamp(l.z, -1.9, 2.3), x = l.x < 0 ? -1 : 1, w = r.width(z); return { d: r, rise: RIM, at: r.world(x * w, RIM, z, V()), n: V(-x, 0, 0).applyQuaternion(r.q) }; },
+  // Across the gap: into the boat from whatever they stand on beside it, or out of it on to a wharf or a roof
+  across(s) {
+    const r = this.rib; if (!s.g || s.down > 0 || Math.abs(r.speed) > 1.6) return null; if (s.g !== r) { if (r.gap(s.f.hip) > 1.7 || Math.abs(s.f.hip.y - d0(s) - r.pos.y) > 2.6) return null; const l = r.local(s.f.hip, V()), z = clamp(l.z, -2, 2.4); return { d: r, x: (l.x < 0 ? -1 : 1) * (z > .7 || z < -.7 ? .45 : .62), z, label: 'Get in' }; }
+    let b = null, bd = 1.7; for (const d of [this.wharf, ...this.town.roofs]) { if (d.gone || d.fate && d.fate.phase === 2 || Math.abs(s.f.hip.x - d.pos.x) > (d.span || 14) + 3 || Math.abs(s.f.hip.z - d.pos.z) > (d.span || 14) + 3) continue; const l = d.local(s.f.hip, V()), z1 = d === this.wharf ? -1 : d.half, z0 = d === this.wharf ? -PON : -d.half, x = clamp(l.x, -d.hw, d.hw), z = clamp(l.z, z0, z1), e = Math.hypot(l.x - x, l.z - z), up = d.pos.y + d.level(x) - r.pos.y; if (e >= bd || up > 1.9 || up < -.4) continue; bd = e; b = { d, x: clamp(l.x, -d.hw + .6, d.hw - .6), z: clamp(l.z, z0 + .6, z1 - .6), label: d === this.wharf ? 'Step off' : 'Climb up' }; } return b;
+  },
   // Their buttons in the boat. True when there is nothing else to offer
   ribAsks(s, add) {
-    const r = this.rib, c = this.cast; if (s.own.helm) { add('act', 'Leave the wheel', r.world(WHEEL.x, WHEEL.y + .25, WHEEL.z, V())); return true; } if (s.g !== r) return false;
-    const tow = this.as(s, () => this.tow), at = this.atWheel(s) && !tow; if (at) add('act', 'Drive', r.world(WHEEL.x, WHEEL.y + .2, WHEEL.z, V())); if (c && c.by === s) { if (c.wet) add('use', c.who ? 'Pull in' : 'Haul in', c.who ? c.who.f.c : s.f.hip, c.who ? .5 : .25); } else if (this.canToss(s)) add('mode', 'Throw ring', s.f.c, .75); return at;
+    const r = this.rib, c = this.cast; if (s.own.helm) { add('act', 'Leave the wheel', r.world(WHEEL.x, WHEEL.y + .25, WHEEL.z, V())); return true; } if (s.g !== r) { const a = !this.as(s, () => this.tow) && this.doorGap(s) >= 3 && this.across(s); if (a) add('act', a.label, r.world(a.x, RIM + .5, a.z, V())); return !!a; }
+    const tow = this.as(s, () => this.tow), at = this.atWheel(s) && !tow; if (at) add('act', 'Drive', r.world(WHEEL.x, WHEEL.y + .2, WHEEL.z, V())); if (c && c.by === s) { if (c.wet) add('use', c.who ? 'Pull in' : 'Haul in', c.who ? c.who.f.c : s.f.hip, c.who ? .5 : .25); } else if (this.canToss(s)) add('mode', 'Throw ring', s.f.c, .75); if (at || tow) return at; const a = this.across(s); if (a) add('act', a.label, a.d.world(a.x, a.d.level(a.x), a.z, V()), .4); return !!a;
   },
   // Could they take the wheel from where they are?
   atWheel(d) { const r = this.rib; return !!r && !r.helm && d.mode === 'free' && d.g === r && !(d.down > 0) && d.f.hip.distanceTo(r.world(HELM.x, HELM.y, HELM.z, t1)) < 1.15; },
@@ -97,7 +107,7 @@ const extra = {
   ribHands(inp) {
     const s = this.swimmer, r = this.rib; if (!r) return false;
     if (s.own.helm) { for (const h of ['L', 'R']) { const d = this.open(h); if (d) this.freed(d); this.rail[h] = null; } s.brace = 0; if (inp.grab && this.t > (this.lockT || 0)) this.leaveHelm(); return true; }
-    if (inp.grab && this.t > (this.lockT || 0) && !this.tow && this.atWheel(s)) { this.takeHelm(s); this.emit('climb', s.f.c, .5); return true; } return false;
+    if (inp.grab && this.t > (this.lockT || 0) && !this.tow && this.atWheel(s)) { this.takeHelm(s); this.emit('climb', s.f.c, .5); return true; } if (inp.grab && this.t > (this.lockT || 0) && !this.tow && !(s.g !== r && this.doorGap(s) < 3) && this.goAcross(s)) return true; return false;
   },
   // Is there a place beside the boat for someone here?
   byBoat(d, far = 1.9) { const r = this.rib; return !!r && Math.abs(r.speed) < 3 && Math.abs(d.f.c.y - r.pos.y - .7) < 2.8 && r.gap(d.f.c) < far; },
@@ -127,6 +137,7 @@ const extra = {
       if (o === this.wharf) { meet(o, 1.45, (PON + 3) / 2, 0, (3 - PON) / 2); continue; } if (o === this.base) { meet(o, o.hw + 5, o.half + 5, 0, 0); continue; } if (o.kind !== 'roof') continue;
       if (o.type === 'bridge') { meet(o, o.hw - .4, o.half, 0, 0); continue; } if (o.type === 'canopy' && o.pos.y - .45 - lv > 2.4) { for (const b of o.solid) if (b.post) meet(o, .35, .35, (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2); continue; }
       if (o.pos.y + (o.pitch ? o.hw * o.pitch : 0) < lv - .8 && !o.solid.some(b => b.y1 > 2)) continue; if (o.bare) { const h = o.type === 'tower' ? 3 : .3; meet(o, h, h, 0, 0); continue; } let hx = o.hw; if (o.pitch) hx = clamp(o.hw - (lv - o.pos.y - .55) / o.pitch, .3, o.hw); meet(o, hx, o.half, 0, 0); } // a roof going under is only as wide as what is left of it
+    for (const o of this.posts) if (lv < o.top && Math.abs(o.pos.x - r.pos.x) < 7 && Math.abs(o.pos.z - r.pos.z) < 7) meet(o, o.hw, o.half, 0, 0);
     for (const j of this.junk) { if (j.stowed || j.on) continue; const g = r.gap(j.pos); if (g > j.r || Math.abs(j.pos.y - r.pos.y) > 1.2) continue; const x = j.pos.x - r.pos.x, z = j.pos.z - r.pos.z, n = Math.hypot(x, z) || 1, nx = x / n, nz = z / n, vn = (j.v.x - r.v.x) * nx + (j.v.z - r.v.z) * nz, a = r.m / (r.m + j.m); j.pos.x += nx * .1 * a; j.pos.z += nz * .1 * a; if (vn < 0) { const J = -vn * 1.2; j.v.x += nx * J * a; j.v.z += nz * J * a; r.v.x -= nx * J * (1 - a); r.v.z -= nz * J * (1 - a); hard = Math.max(hard, -vn * (1 - a) * 1.6); } }
     if (hard > .7 && this.t - r.bumpT > .45) { r.bumpT = this.t; r.quake = Math.min(1, hard * .16); this.emit('bump', r.pos, clamp(hard / 7, .12, 1)); if (hard > 3.4) for (const m of this.swimmers) if (m.g === r && !m.own.helm && m.mode === 'free') this.knock(m, null, .5 + hard * .06); if (hard > 7.5 && r.helm) { const m = r.helm; this.leaveHelm(); this.knock(m, null, .8); } }
     const ex = Math.max(0, Math.abs(r.pos.x) - 165) * -Math.sign(r.pos.x), ez = r.pos.z < -150 ? -150 - r.pos.z : 0; r.v.x += clamp(ex, -3, 3) * DT * 3; r.v.z += clamp(ez, -3, 3) * DT * 3; // the edge of the flood: it shoals, and the boat is turned back
@@ -134,9 +145,9 @@ const extra = {
   // People come aboard: anyone let go of beside it, and anyone on a roof it is lying against. They get out again one at a time at the wharf
   ribBoard(r) {
     const crew = this.swimmers.some(m => m.g === r || m.own.helm), slow = Math.abs(r.speed) < 1.1 && Math.hypot(r.v.x, r.v.z) < 1.6; r.stepT = Math.max(0, (r.stepT || 0) - DT);
-    for (const d of this.people) { if (d.state === 'deck' && d.g === this.wharf) { this.arriveWharf(d); continue; } if (d.state !== 'deck' || d.snag || d.hurt || r.stepT > 0 || !crew || !slow || d.g === this.base) continue; if (d.g === r || this.byBoat(d, 1.5)) { r.stepT = 1.3; this.intoRib(d); } }
+    for (const d of this.people) { if (d.state === 'deck' && d.g === this.wharf) { this.arriveWharf(d); continue; } if (d.state !== 'deck' && !(d.state === 'hull' && d.boat && d.boat.perch) || d.snag || d.hurt || r.stepT > 0 || !crew || !slow || d.state === 'deck' && d.g === this.base) continue; if (d.g === r || this.byBoat(d, 1.5)) { if (this.intoRib(d)) r.stepT = 1.3; } else if (d.state === 'deck' && d.g && d.spot && d.g.kind === 'roof' && !d.g.bare && this.byBoat(d, 7) && this.people.filter(q => q.state === 'rib').length < 4) { const g = d.g, l = g.local(r.pos, t1); d.spot.set(clamp(l.x, -g.hw + .45, g.hw - .45), 0, clamp(l.z, -g.half + .45, g.half - .45)); } } // and those further off come to the edge to meet it
     if (slow && r.helm && Math.abs(r.thr) < .08) { // engine idling beside the wharf: a line goes round a bollard and brings it in alongside
-      const l = this.wharf.local(r.pos, t1), e = Math.abs(l.x) - this.wharf.hw - BEAM - .3; if (l.z > -PON - .5 && l.z < 1 && e > -.6 && e < 3.6) { const n = t2.set(-Math.sign(l.x), 0, 0).applyQuaternion(this.wharf.q), v = r.v.dot(n), f = fw.set(0, 0, -1).applyQuaternion(r.q), a = clamp((f.x * n.x + f.z * n.z) * ((f.z * n.x - f.x * n.z) < 0 ? 1 : -1), -1, 1); r.v.addScaledVector(n, clamp(e * 1.6 - v, -1, 1) * 2.4 * DT); r.v.x -= r.v.x * .6 * DT; r.v.z -= r.v.z * .6 * DT; r.w.y += (a * .7 - r.w.y) * 1.5 * DT; } }
+      const l = this.wharf.local(r.pos, t1), e = Math.abs(l.x) - this.wharf.hw - BEAM - .3; if (l.z > -PON - .5 && l.z < 1 && e > -.6 && e < 4.6) { const n = t2.set(-Math.sign(l.x), 0, 0).applyQuaternion(this.wharf.q), v = r.v.dot(n), f = fw.set(0, 0, -1).applyQuaternion(r.q), a = clamp((f.x * n.x + f.z * n.z) * ((f.z * n.x - f.x * n.z) < 0 ? 1 : -1), -1, 1); r.v.addScaledVector(n, clamp(e * 1.6 - v, -1, 1) * 2.4 * DT); r.v.x -= r.v.x * .6 * DT; r.v.z -= r.v.z * .6 * DT; r.w.y += (a * .7 - r.w.y) * 1.5 * DT; } }
     const l = this.wharf.local(r.pos, t1), by = Math.hypot(Math.max(0, Math.abs(l.x) - this.wharf.hw), Math.max(0, -PON - l.z, l.z)) < 3.4 && slow; r.landT = by ? (r.landT ?? .5) - DT : .5; if (by && r.landT <= 0) { const x = clamp(l.x, -.5, .5), z = clamp(l.z + .6, -PON + 1, -1), d = this.people.filter(d => d.state === 'rib' && d.rideT > .8).sort((a, b) => a.berth - b.berth)[0]; if (d) { r.landT = 1.1; this.arriveWharf(d); d.haul = { d: this.wharf, x, z, end: this.t + 2.6, from: this.t }; this.emit('climb', d.f.c, 1); } }
   },
   // If its crew are lost and it is lying empty somewhere, another boat is brought round to the wharf for whoever comes next

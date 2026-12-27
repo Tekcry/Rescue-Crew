@@ -411,7 +411,7 @@ class Sim {
   get rings() { return this.spare.filter(b => b.stowed).length; }
 
   // Drawing between two physics steps: remember the last step, show a blend, then put the real state back
-  remember() { const l = this.pts || (this.pts = [...this.cable, ...this.dolls.flatMap(d => d.all), ...this.lineP]), b = this.bods || (this.bods = [this.heli, ...this.boats, ...this.decks, ...this.junk]); for (const r of this.adrift) if (!b.includes(r)) b.push(r); for (const q of l) { q.ox = q.x; q.oy = q.y; q.oz = q.z; } for (const r of b) { (r.op || (r.op = V())).copy(r.pos); (r.oq || (r.oq = Q())).copy(r.q); } for (const v of this.decks) if (v.cargo) for (const c of v.cargo) { c.ox = c.x; c.oy = c.y; c.oz = c.z; } this.ot = this.t; this.oy = this.camYaw; }
+  remember() { const l = this.pts || (this.pts = [...this.cable, ...this.dolls.flatMap(d => d.all), ...this.lineP, ...(this.castP || [])]), b = this.bods || (this.bods = [this.heli, ...this.boats, ...this.decks, ...this.junk]); for (const r of this.adrift) if (!b.includes(r)) b.push(r); for (const q of l) { q.ox = q.x; q.oy = q.y; q.oz = q.z; } for (const r of b) { (r.op || (r.op = V())).copy(r.pos); (r.oq || (r.oq = Q())).copy(r.q); } for (const v of this.decks) if (v.cargo) for (const c of v.cargo) { c.ox = c.x; c.oy = c.y; c.oz = c.z; } this.ot = this.t; this.oy = this.camYaw; }
   blend(k) {
     if (!this.pts || k >= 1) return () => {}; const S = this.keep || (this.keep = new Float64Array(this.pts.length * 3)), t = this.t, y = this.camYaw, R = this.bods; let i = 0;
     for (const q of this.pts) { S[i++] = q.x; S[i++] = q.y; S[i++] = q.z; q.x = q.ox + (q.x - q.ox) * k; q.y = q.oy + (q.y - q.oy) * k; q.z = q.oz + (q.z - q.oz) * k; }
