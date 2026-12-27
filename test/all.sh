@@ -12,6 +12,8 @@ for m in trawler tanker rig flood; do node test/orders-sea.js $m || E=1; done > 
 node test/strop.js > "$T/strop.log" 2>&1 || E=1
 node test/skid.js > "$T/skid.log" 2>&1 || E=1
 node test/load.js > "$T/load.log" 2>&1 || E=1
+node test/calm.js > "$T/calm.log" 2>&1 || E=1
+node test/solo-winch.js > "$T/solo-winch.log" 2>&1 || E=1
 node test/line.js > "$T/line.log" 2>&1 || E=1
 node test/swept.js > "$T/swept.log" 2>&1 || E=1
 for m in trawler tanker; do node test/drift.js $m storm || E=1; done > "$T/drift.log" 2>&1
@@ -25,4 +27,5 @@ node test/hurt.js > "$T/hurt.log" 2>&1 || E=1
 node test/monitor.js > "$T/monitor.log" 2>&1 || E=1
 for m in rig trawler tanker flood fire; do node test/same.js $m storm 90 || E=1; done > "$T/same.log" 2>&1
 NOCRASH=1 node test/same.js flood monster 420 >> "$T/same.log" 2>&1 || E=1
+SOLO=1 NOCRASH=1 node test/same.js trawler storm 90 >> "$T/same.log" 2>&1 || E=1
 cat "$T"/*.log; rm -r "$T"; exit $E
