@@ -49,19 +49,19 @@ class Rib extends Rigid {
 for (const k of ['done', 'local', 'world', 'sub']) Rib.prototype[k] = Ship.prototype[k];
 
 // The wharf: a floating pontoon that rises with the water, and steps from it up to the top of the hill
-const PON = 11, RAMP = 13, HIGH = 7.6;
+const PON = 11, RAMP = 13, HIGH = 7.6, TOPL = 1.6; // the pontoon, the steps, the top of the hill, and the landing at the head of the steps
 class Wharf extends Ship {
-  constructor(o) { super({ kind: 'wharf', half: RAMP, hw: 1.5, deep: 1, taper: 0, free: .55, house: null, ramp: null, pipes: null, rails: false, solid: [], side: 1, ...o }); this.span = 14; this.tall = 0; this.cargo = this.cargo || []; }
+  constructor(o) { super({ kind: 'wharf', half: RAMP, hw: 1.5, deep: 1, taper: 0, free: .55, house: null, ramp: null, pipes: null, rails: false, solid: [], side: 1, ...o }); this.span = 16; this.tall = 0; this.cargo = this.cargo || []; }
   move(t, sea, still, s) { this.pp.copy(this.pos); this.pq.copy(this.q); this.pos.set(this.home.x, (s && s.town ? s.town.level(t) : 0) + .55 + .05 * Math.sin(t * .8), this.home.z); this.q.setFromAxisAngle(UP, this.yaw); this.done(); if (!t) { this.pp.copy(this.pos); this.pq.copy(this.q); } }
-  width(z) { return z < -PON || z > RAMP ? 0 : this.hw; }
+  width(z) { return z < -PON || z > RAMP + TOPL ? 0 : this.hw; }
   level(x, z = -4) { return z <= 0 ? 0 : (HIGH + .06 - this.pos.y) * Math.min(1, z / RAMP); }
   slope() { return 0; }
-  floor(x, y, z) { return Math.abs(x) > this.hw || z < -PON || z > RAMP ? -99 : this.level(x, z); }
+  floor(x, y, z) { return Math.abs(x) > this.hw || z < -PON || z > RAMP + TOPL ? -99 : this.level(x, z); }
   railed() { return false; } lee() { return false; } covered() { return false; } top() { return this.pos.y; } close() { return []; } open(l, o) { return o.set(0, 0, Math.min(l.z, -1)); } route(a, b, o) { return o.copy(b); }
   edge(l) { if (l.z > 1) return null; const x = this.hw - Math.abs(l.x), b = l.z + PON, e = Math.min(x, b); if (e > .9) return null; l.nx = e === x ? l.x < 0 ? -1 : 1 : 0; l.nz = e === x ? 0 : -1; return l; }
-  out(p, r, n) { if (p.z < -PON - r || p.z > RAMP || Math.abs(p.x) > this.hw + r) return 0; const f = this.level(p.x, p.z), up = f + r - p.y; if (up <= 0 || up > 1.3) return 0; const x = this.hw + r - Math.abs(p.x), z = p.z + PON + r; if (up < .5 || p.z > 0) { if (Math.abs(p.x) > this.hw) return 0; n.set(0, 1, 0); return up; } if (z < x) { n.set(0, 0, -1); return z; } n.set(p.x < 0 ? -1 : 1, 0, 0); return x; }
+  out(p, r, n) { if (p.z < -PON - r || p.z > RAMP + TOPL || Math.abs(p.x) > this.hw + r) return 0; const f = this.level(p.x, p.z), up = f + r - p.y; if (up <= 0 || up > 1.3) return 0; const x = this.hw + r - Math.abs(p.x), z = p.z + PON + r; if (up < .5 || p.z > 0) { if (Math.abs(p.x) > this.hw) return 0; n.set(0, 1, 0); return up; } if (z < x) { n.set(0, 0, -1); return z; } n.set(p.x < 0 ? -1 : 1, 0, 0); return x; }
 }
-MISSIONS.flood.wharf = { x: 91, z: -12, yaw: Math.PI / 2, berth: [85.2, -8.7, Math.PI / 2] };
+MISSIONS.flood.wharf = { x: 89, z: -12, yaw: Math.PI / 2, berth: [83.2, -8.7, Math.PI / 2] };
 
 const d0 = d => d.tall || .8;
 const extra = {
@@ -112,7 +112,7 @@ const extra = {
   // Is there a place beside the boat for someone here?
   byBoat(d, far = 1.9) { const r = this.rib; return !!r && Math.abs(r.speed) < 3 && Math.abs(d.f.c.y - r.pos.y - .7) < 2.8 && r.gap(d.f.c) < far; },
   intoRib(d) { const r = this.rib, n = [0, 1, 2, 3].find(i => !this.people.some(o => o !== d && o.state === 'rib' && o.berth === i)); if (n === undefined) return false; this.loosen(d); if (this.cast && this.cast.who === d) this.cast.who = null; Object.assign(d, { state: 'rib', raft: r, berth: n, rideT: 0, ves: null, spot: null, hang: undefined, wait: null, haul: null, leap: false }); if (d.ring) { d.ring.on = null; d.ring = null; } this.emit('climb', d.f.c, 1); return true; },
-  arriveWharf(d) { Object.assign(d, { state: 'safe', raft: null, ves: this.wharf, spot: V(0, 0, RAMP + 1), safeT: -9 }); this.emit('safe', d.f.c, 1); },
+  arriveWharf(d) { Object.assign(d, { state: 'safe', raft: null, ves: this.wharf, spot: V(0, 0, RAMP + 2.4), safeT: -20, landed: true }); this.emit('safe', d.f.c, 1); },
 
   // ---- Every step ----
   ribStep(inp) {
@@ -145,7 +145,7 @@ const extra = {
   // People come aboard: anyone let go of beside it, and anyone on a roof it is lying against. They get out again one at a time at the wharf
   ribBoard(r) {
     const crew = this.swimmers.some(m => m.g === r || m.own.helm), slow = Math.abs(r.speed) < 1.1 && Math.hypot(r.v.x, r.v.z) < 1.6; r.stepT = Math.max(0, (r.stepT || 0) - DT);
-    for (const d of this.people) { if (d.state === 'deck' && d.g === this.wharf) { this.arriveWharf(d); continue; } if (d.state !== 'deck' && !(d.state === 'hull' && d.boat && d.boat.perch) || d.snag || d.hurt || r.stepT > 0 || !crew || !slow || d.state === 'deck' && d.g === this.base) continue; if (d.g === r || this.byBoat(d, 1.5)) { if (this.intoRib(d)) r.stepT = 1.3; } else if (d.state === 'deck' && d.g && d.spot && d.g.kind === 'roof' && !d.g.bare && this.byBoat(d, 7) && this.people.filter(q => q.state === 'rib').length < 4) { const g = d.g, l = g.local(r.pos, t1); d.spot.set(clamp(l.x, -g.hw + .45, g.hw - .45), 0, clamp(l.z, -g.half + .45, g.half - .45)); } } // and those further off come to the edge to meet it
+    for (const d of this.people) { if (d.state === 'safe' && !d.inside && d.landed) { const h = d.g === this.base; d.ves = h ? this.base : this.wharf; if (!h) d.spot = V(0, 0, RAMP + 2.4); else d.spot = V(0, 0, this.base.house.z1 + .5); continue; } /* up the steps, then across the grass to the door */ if (d.state === 'deck' && d.g === this.wharf) { this.arriveWharf(d); continue; } if (d.state !== 'deck' && !(d.state === 'hull' && d.boat && d.boat.perch) || d.snag || d.hurt || r.stepT > 0 || !crew || !slow || d.state === 'deck' && d.g === this.base) continue; if (d.g === r || this.byBoat(d, 1.5)) { if (this.intoRib(d)) r.stepT = 1.3; } else if (d.state === 'deck' && d.g && d.spot && d.g.kind === 'roof' && !d.g.bare && this.byBoat(d, 7) && this.people.filter(q => q.state === 'rib').length < 4) { const g = d.g, l = g.local(r.pos, t1); d.spot.set(clamp(l.x, -g.hw + .45, g.hw - .45), 0, clamp(l.z, -g.half + .45, g.half - .45)); } } // and those further off come to the edge to meet it
     if (slow && r.helm && Math.abs(r.thr) < .08) { // engine idling beside the wharf: a line goes round a bollard and brings it in alongside
       const l = this.wharf.local(r.pos, t1), e = Math.abs(l.x) - this.wharf.hw - BEAM - .3; if (l.z > -PON - .5 && l.z < 1 && e > -.6 && e < 4.6) { const n = t2.set(-Math.sign(l.x), 0, 0).applyQuaternion(this.wharf.q), v = r.v.dot(n), f = fw.set(0, 0, -1).applyQuaternion(r.q), a = clamp((f.x * n.x + f.z * n.z) * ((f.z * n.x - f.x * n.z) < 0 ? 1 : -1), -1, 1); r.v.addScaledVector(n, clamp(e * 1.6 - v, -1, 1) * 2.4 * DT); r.v.x -= r.v.x * .6 * DT; r.v.z -= r.v.z * .6 * DT; r.w.y += (a * .7 - r.w.y) * 1.5 * DT; } }
     const l = this.wharf.local(r.pos, t1), by = Math.hypot(Math.max(0, Math.abs(l.x) - this.wharf.hw), Math.max(0, -PON - l.z, l.z)) < 3.4 && slow; r.landT = by ? (r.landT ?? .5) - DT : .5; if (by && r.landT <= 0) { const x = clamp(l.x, -.5, .5), z = clamp(l.z + .6, -PON + 1, -1), d = this.people.filter(d => d.state === 'rib' && d.rideT > .8).sort((a, b) => a.berth - b.berth)[0]; if (d) { r.landT = 1.1; this.arriveWharf(d); d.haul = { d: this.wharf, x, z, end: this.t + 2.6, from: this.t }; this.emit('climb', d.f.c, 1); } }
@@ -188,5 +188,5 @@ const extra = {
   }
 };
 Object.defineProperties(Sim.prototype, Object.getOwnPropertyDescriptors(extra));
-Object.assign(Rescue, { Rib, Wharf, RIB: { HALF, BEAM, TUBE, DECK, RIM, HELM, WHEEL, POSTS, SEATS, PON, RAMP, HIGH } });
+Object.assign(Rescue, { Rib, Wharf, RIB: { HALF, BEAM, TUBE, DECK, RIM, HELM, WHEEL, POSTS, SEATS, PON, RAMP, HIGH, TOPL } });
 })();

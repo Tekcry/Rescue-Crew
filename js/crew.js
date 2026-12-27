@@ -2,10 +2,10 @@
 {
 const $ = i => document.getElementById(i), COLORS = ['#ffd21f', '#5cc8ff', '#ff9fcb', '#9be564'], el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 const Crew = globalThis.Crew = {
-  rescue: 'trawler', members: new Map(), away: {}, open: false, playing: false, limit: () => 3, onGo: null, onBack: null, store: null,
+  rescue: 'trawler', members: new Map(), away: {}, open: false, playing: false, limit: () => 4, onGo: null, onBack: null, store: null,
   get roles() { return RESCUES[this.rescue].roles; },
   // Who is in which swimmer's suit. A suit stays with its player until they leave it.
-  bodies(fresh) { const l = [null, null, null], wait = []; for (const [id, m] of this.members) { const many = !!this.roles[m.role]?.max; if (!many || fresh) m.body = undefined; if (!many) continue; if (m.body !== undefined && !l[m.body]) l[m.body] = id; else wait.push([id, m]); } for (const [id, m] of wait) { m.body = l.indexOf(null); l[m.body] = id; } return l; },
+  bodies(fresh) { const l = [null, null, null, null], wait = []; for (const [id, m] of this.members) { const many = !!this.roles[m.role]?.max; if (!many || fresh) m.body = undefined; if (!many) continue; if (m.body !== undefined && !l[m.body]) l[m.body] = id; else wait.push([id, m]); } for (const [id, m] of wait) { m.body = l.indexOf(null); l[m.body] = id; } return l; },
   here() { return this.bodies().map(id => Net.mine(id) ? id : null); }, // only the suits worn at this computer
   holders(role) { return [...this.members].filter(([, m]) => m.role === role).map(([id]) => id); },
   full(role) { return this.holders(role).length >= (this.roles[role].max || 1); },

@@ -51,6 +51,8 @@ const LOOK = {
   swimmer:  { suit: 0xffcf1f, leg: 0xffcf1f, skin: 0xf0b48a, glove: 0x20242c, boot: 0xff5a1f },
   swimmer2: { suit: 0xff7a3c, leg: 0xff7a3c, skin: 0x8d5a3a, glove: 0x20242c, boot: 0xffcf1f },
   swimmer3: { suit: 0x35c3b0, leg: 0x35c3b0, skin: 0xf6c6a2, glove: 0x20242c, boot: 0xff5a1f },
+  swimmer4: { suit: 0xe86a9a, leg: 0xe86a9a, skin: 0xb8774a, glove: 0x20242c, boot: 0xffcf1f },
+  swimmer5: { suit: 0x9be564, leg: 0x9be564, skin: 0xe0a47c, glove: 0x20242c, boot: 0x20242c },
   pilot:    { suit: 0x33507d, leg: 0x33507d, skin: 0xc98a5e, glove: 0x20242c, boot: 0x20242c },
   crew:     { suit: 0x33507d, leg: 0x33507d, skin: 0xf0b48a, glove: 0x20242c, boot: 0x20242c },
   skipper:  { suit: 0xd8332a, leg: 0x2b3a55, skin: 0xf2b08c, glove: 0xf2b08c, boot: 0x222831, vest: 1 },
@@ -565,7 +567,7 @@ float a=mix(glass,cloud,vB);if(a<.02)discard;vec3 c=tint*vC*mix(.74+.3*f+hl,.9+.
 // lies where it lands on a deck or the water, swings with the helicopter and leans in the wind, and is hauled back in once they are down.
 // Only for the eye: each screen works out its own, and nothing in the rescue reads it.
 class SlideRopes {
-  constructor(scene, n = 3) {
+  constructor(scene, n = 5) {
     this.N = 16; this.ropes = Array.from({ length: n }, () => ({ on: false, len: 0, full: 0, age: 0, rest: 0, floor: -99, P: Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0 })) }));
     this.m = new T.InstancedMesh(rod(.03, 1, .03, 6), toon(0x7a8448), n * 15); this.m.frustumCulled = false; this.m.count = 0; scene.add(this.m); this.a = V(); this.b = V(); this.c = V(); this.q = new T.Quaternion(); this.M = new T.Matrix4(); this.s = V(1, 1, 1); this.W = {}; this.up = V(0, 1, 0);
   }

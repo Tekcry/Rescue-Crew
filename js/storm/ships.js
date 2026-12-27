@@ -505,7 +505,7 @@ const extra = {
       else { d.orient(d.dog ? l5.copy(to).setY(.22).normalize() : UP, d.dog ? V(0, -1, 0) : to, 24, 7); d.pose(d.dog ? 'paddle' : 'tread', t); const k = wet > .1 ? 1 : .3; for (const q of d.core) { q.ax += clamp((gx * 2 + sw.f.v.x - f.v.x) * 3, -8, 8) * k; q.az += clamp((gz * 2 + sw.f.v.z - f.v.z) * 3, -8, 8) * k; } } return;
     }
     // 'deck' or 'safe'
-    if (d.state === 'safe') { d.safeT += DT; if (d.inside || (d.g === this.base && this.base.local(f.hip, l1).z < d.spot.z + 1) || d.safeT > 9) { d.inside = true; return; } } // through the door and out of the weather
+    if (d.state === 'safe') { d.safeT += DT; if (d.inside || (d.g === this.base && d.ves === this.base && this.base.local(f.hip, l1).z < d.spot.z + 1) || d.safeT > 9) { d.inside = true; return; } } // through the door and out of the weather
     else if (wet > .35) { d.state = 'water'; d.leap = false; return; } const g = d.g; if (!g || d.leap) { if (d.airT > .15) d.pose(d.dog ? 'paddle' : 'tread', t); return; }
     if (g.rig) { d.ves = g; return this.crowd(d, t, to, g); }
     if (g !== d.ves || !d.spot) { d.ves = g; d.spot = g.local(f.hip, V()); d.refuge = null; } const l = g.local(f.hip, l1).clone();

@@ -50,7 +50,7 @@ const Orders = globalThis.Orders = {
   // Which AI this player gives orders to, if there is one
   partner(id) {
     const m = Crew.members.get(id), g = this.game, s = g.s; if (!m) return null; if (s.fire) { const l = g.stage.ids(), me = l.indexOf(id), to = s.crew.findIndex((d, i) => !l[i]); return me < 0 || to < 0 || !s.crew[me] ? null : { fire: true, me, to }; }
-    const l = Crew.bodies(); if (m.role === 'swimmer') return Crew.holder('pilot') || !s.swimmers[l.indexOf(id)] ? null : { to: 'pilot', me: l.indexOf(id) }; const to = s.swimmers.findIndex((d, k) => !l[k]); return to < 0 ? null : { to, me: 0 };
+    if (m.role === 'boat') return null; const l = Crew.bodies(); if (m.role === 'swimmer') return Crew.holder('pilot') || !s.swimmers[l.indexOf(id)] ? null : { to: 'pilot', me: l.indexOf(id) }; const to = s.swimmers.findIndex((d, k) => !l[k]); return to < 0 ? null : { to, me: 0 };
   },
   open: id => !!(seats[id] && seats[id].open),
   // Pilots, winch and lookout have their fingers full, so theirs is on the D-pad
