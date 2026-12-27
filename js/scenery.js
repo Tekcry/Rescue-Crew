@@ -11,7 +11,7 @@ function bake(g) {
   const walk = m => {
     if (m.isSprite || m.userData.keep || (m.isMesh && (m.material.map || m.material.transparent))) { keep.push(m); return; }
     if (m.isMesh && !m.isInstancedMesh) {
-      const k = m.material, plain = k.isMeshToonMaterial && k.side === T.FrontSide && (!k.vertexColors || k === paint), e = plain ? all : sets.get(k) || sets.set(k, { p: [], n: [], c: null, i: [], k, cast: k !== lineMat && !k.isMeshBasicMaterial }).get(k);
+      const k = m.material, plain = k.isMeshToonMaterial && k.side === T.FrontSide && !k.flatShading && !(k.emissive && k.emissive.getHex()) && (!k.vertexColors || k === paint), e = plain ? all : sets.get(k) || sets.set(k, { p: [], n: [], c: null, i: [], k, cast: k !== lineMat && !k.isMeshBasicMaterial }).get(k);
       const mt = inv.clone().multiply(m.matrixWorld), geo = m.geometry, P = geo.attributes.position, Q = geo.attributes.normal, s = e.p.length / 3, flip = mt.determinant() < 0, I = geo.index, col = k.color, C = k === paint && geo.attributes.color; N.getNormalMatrix(mt); /* something already merged keeps the colours it was given */
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(mt); e.p.push(v.x, v.y, v.z); v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); e.n.push(v.x, v.y, v.z); if (e.c) C ? e.c.push(C.getX(i), C.getY(i), C.getZ(i)) : e.c.push(col.r, col.g, col.b); }
       for (let i = 0; i < (I ? I.count : P.count); i += 3) { const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, c = I ? I.getX(i + 2) : i + 2; flip ? e.i.push(s + a, s + c, s + b) : e.i.push(s + a, s + b, s + c); }
@@ -40,7 +40,7 @@ const POSE = {
   wave: { L: [[.7, .5, .1], [.25, 1, .1]] }, mouth: { R: [[.15, -.9, .5], [-.5, .9, .35]] }, stop: { R: [[.1, 0, 1], [0, .5, .9]], L: [[.5, -.9, 0], [0, -1, .1]] }, carry: { R: [[.1, -.9, .3], [0, -.1, 1]], L: [[.1, -.9, .3], [0, -.1, 1]] },
   sit: { legs: 1, R: [[.2, -.9, .2], [-.1, -.5, .8]], L: [[.2, -.9, .2], [-.1, -.5, .8]] }, up: { R: [[.4, .8, .2], [.1, 1, .1]], L: [[.4, .8, .2], [.1, 1, .1]] }
 };
-function person(look, pose, o) { return lite(() => person_(look, pose, o)); }
+function person(look, pose, o) { return lite(() => person_(look, pose, o), 2); }
 function person_(look, pose = 'stand', o = {}) {
   const S = o.scale || 1.2, P = POSE[pose] || POSE.stand, sit = P.legs, hip = sit ? .52 * S : .785 * S, at = (x, y, z) => ({ x: x * S, y: hip + y * S, z: -z * S }), D = HUM, p = { hd: at(0, D.hd[1], D.hd[2] - (o.gaze || 0) * .09), nk: at(...D.nk) };
   for (const [s, k] of [[-1, 'L'], [1, 'R']]) {
@@ -118,5 +118,12 @@ const items = {
 };
 const item = {}; for (const k in items) item[k] = (...a) => lite(() => items[k](...a));
 const set = (m, x, y, z, yaw = 0, k = 1) => { m.position.set(x, y, z); m.rotation.y = yaw; if (k !== 1) m.scale.multiplyScalar(k); return m; };
-globalThis.Scenery = { bake, person, crowd, car, tree, item, set, lit, CIVS };
+// A ship or a helicopter is hundreds of small parts that never move against each other: they become a handful of meshes.
+// What the game moves, lights, hides or carries away afterwards is named in live and left as it is, with anything else that could not be merged
+function weld(g, live = []) {
+  for (const m of live) if (m) m.userData.keep = true;
+  g.traverse(o => { const k = o.material; if (o.isLight || o.isInstancedMesh || o.isPoints || o.isLine || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender || o.isMesh && (Array.isArray(k) || k.isShaderMaterial && k !== lineMat || k.vertexColors && k !== paint || !o.geometry.attributes.normal || o.renderOrder)) o.userData.keep = true; });
+  bake(g); return g;
+}
+globalThis.Scenery = { bake, weld, person, crowd, car, tree, item, set, lit, CIVS };
 })();

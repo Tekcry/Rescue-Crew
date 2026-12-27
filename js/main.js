@@ -218,16 +218,17 @@ function draw(dt, t) {
   if (sim.hull < .75 && !sim.over && Math.random() < dt * (1 - sim.hull) * 24) puffs.add(h.pos.x, h.pos.y + 2.2, h.pos.z, Math.random() - .5, 2, 1 + Math.random(), .8, 2.2, 0x4a525e, { grav: -1, grow: 3, op: .55 }); // damage shows as smoke, not a number
   shake *= Math.exp(-dt * 4); if (sim.load > 2.6 && mode === 'play' && !paused) { shake = Math.max(shake, .25); if (t > (draw.r || 0)) { draw.r = t + .3; rumble('winch', .6, .5, 160); } }
   if (mode === 'play') for (const d of sim.swimmers) { const g = d.own.grip; if (g < .3 && g > 0 && d.mode === 'off' && t > (d.buzz || 0)) { d.buzz = t + .25 + g * 2; buzz(d, 0, .5, 90); sound.cue('cloth', .5); } } // arms giving out
-  sun.target.position.copy(h.pos).lerp(sw.f.c, .5); sun.position.copy(sun.target.position).add(tmp.set(-37, 56, 31)); cameras(dt, t);
+  if (shadowDue = dt > .0105 || (shadowTick = !shadowTick)) { sun.target.position.copy(h.pos).lerp(sw.f.c, .5); sun.position.copy(sun.target.position).add(tmp.set(-37, 56, 31)); } /* above 95 frames a second the shadows are redrawn every other frame, and the light only moves when they are, so they never swim */ cameras(dt, t);
 }
 const divider = $('split'), cuts = [...document.querySelectorAll('.cut')], eye = V(), aimAt = V();
-function pass(c, x, y, w, h, who = sim.swimmers) { const eyes = c === sim.gunCam && ease > .6 ? sim.gunner : null; if (rigM) for (const m of H.chin) m.visible = !eyes; if (rigM) for (const f of figs) f.g.visible = f.d.state !== 'lost' && f.d !== eyes && f.d.f.c.distanceTo(c.position) < 125; // specks in the haze are not worth drawing
+let shadowDue = true, shadowTick = false;
+function pass(c, x, y, w, h, who = sim.swimmers) { for (const f of figs) f.far(f.d.f.c.distanceTo(c.position) > 45); const eyes = c === sim.gunCam && ease > .6 ? sim.gunner : null; if (rigM) for (const m of H.chin) m.visible = !eyes; if (rigM) for (const f of figs) f.g.visible = f.d.state !== 'lost' && f.d !== eyes && f.d.f.c.distanceTo(c.position) < 125; // specks in the haze are not worth drawing
   for (const { a } of decks) if (a.lid) a.lid.visible = !who.some(indoors);
   { const d = tmp.setFromMatrixPosition(c.matrixWorld).sub(cone.position), l = d.length() || 1, off = Math.acos(clamp(d.dot(tmp2.set(0, -1, 0).applyQuaternion(cone.quaternion)) / l, -1, 1)); cone.material.opacity = .11 * clamp((off - .2) / .16, 0, 1); } // seen from inside, the beam would only be a haze over everything
   R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.setScissorTest(true); R.clear(); R.render(scene, c); }
 function render() {
   if (sim.fire) { divider.style.opacity = 0; for (const c of cuts) c.style.opacity = 0; return stage.render(); }
-  const W = View.w, HH = View.h, pr = R.getPixelRatio(), scale = f => puffs.u.k.value = HH * pr / (2 * Math.tan(f * Math.PI / 360)); R.shadowMap.needsUpdate = true;
+  const W = View.w, HH = View.h, pr = R.getPixelRatio(), scale = f => puffs.u.k.value = HH * pr / (2 * Math.tan(f * Math.PI / 360)); R.shadowMap.needsUpdate = shadowDue;
   if (mode === 'title') { const c = cams[4].c; c.fov = W < HH ? 72 : 55; c.aspect = W / HH; c.updateProjectionMatrix(); scale(c.fov); divider.style.opacity = 0; for (const c of cuts) c.style.opacity = 0; return pass(c, 0, 0, W, HH); }
   sim.gunCam = sim.gunner ? cams[sim.gunner.n + 1].c : null; const k = ease, base = side ? 55 : 66, P0 = rects(), whole = P0.length === 1 && P0[0].w === W && P0[0].h === HH, wideFov = whole ? base : side ? (W / 2 / HH < .8 ? 70 : 55) : 92, sh = cams[5], P = rects(); scale(base + (wideFov - base) * k);
   // Each pane slides from "my slice of the shared picture" to "centred on my own player"
@@ -474,7 +475,7 @@ function advance(dt) {
 }
 function tick(now) {
   const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; controls(); Orders.update(); online(); advance(dt); sound.update(); if (!paused || Net.guest || frames < 3 || stale) { render(); if (stale) stale--; } frames++;
-  if (!paused && document.visibilityState === 'visible') { slow = slow * .95 + (dt > .024 ? 1 : 0) * .05; if (slow > .8 && quality > .7 && frames > 60) { quality *= .82; R.setPixelRatio(quality); layout(); render(); slow = .3; } } // keep it smooth on slower machines
+  if (!paused && document.visibilityState === 'visible') { slow = slow * .95 + (dt > .0195 ? 1 : 0) * .05; /* under about 50 frames a second for a while: draw fewer pixels, to hold 60 */ if (slow > .8 && quality > .7 && frames > 60) { quality *= .82; R.setPixelRatio(quality); layout(); render(); slow = .3; } } // keep it smooth on slower machines
   requestAnimationFrame(tick);
 }
 rescue(opt.mission); pick(opt.weather); hold(opt.hold); clockTo(opt.time === 'night' ? 'night' : 'day'); camera(opt.view); lookAt(opt.look); setSound(opt.sound); if (onFire()) title(); else { load(sim); showScreen('title'); } const hot = window.claude?.hot;

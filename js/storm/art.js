@@ -35,15 +35,15 @@ function mesh(g, c, o = {}) {
 }
 // Box with rounded corners
 function rbox(w, h, d, r = .08, n = 3) {
-  if (LITE && n === 3) n = 1; const g = new T.BoxGeometry(w, h, d, n * 2, n * 2, n * 2), p = g.attributes.position, nn = g.attributes.normal, a = V(), b = V(), H = [w / 2 - r, h / 2 - r, d / 2 - r];
+  if (n === 3) n = LITE ? 1 : 2; /* two steps round a corner read as round at this size; scenery gets one */ const g = new T.BoxGeometry(w, h, d, n * 2, n * 2, n * 2), p = g.attributes.position, nn = g.attributes.normal, a = V(), b = V(), H = [w / 2 - r, h / 2 - r, d / 2 - r];
   for (let i = 0; i < p.count; i++) {
     a.fromBufferAttribute(p, i); const s = [w / 2, h / 2, d / 2], v = a.toArray().map((x, k) => { const u = x / s[k]; return Math.sign(u) * (Math.abs(u) > .34 ? H[k] + (Math.abs(u) - 1 / 3) * 1.5 * r : Math.abs(u) * 3 * H[k]); });
     a.set(...v); b.set(...v.map((x, k) => Math.max(-H[k], Math.min(H[k], x)))); a.sub(b); if (a.lengthSq() < 1e-9) a.fromBufferAttribute(nn, i); a.normalize(); nn.setXYZ(i, a.x, a.y, a.z); b.addScaledVector(a, r); p.setXYZ(i, b.x, b.y, b.z);
   } return g;
 }
 // Scenery that only stands in the background is built with fewer faces: lite(() => ...) makes everything inside it that way
-let LITE = 0; const lite = f => { LITE++; try { return f(); } finally { LITE--; } };
-const ball = (r, a = 18, b = 14) => new T.SphereGeometry(r, LITE ? Math.min(a, 12) : a, LITE ? Math.min(b, 8) : b), rod = (r, l, r2 = r, n = 14) => new T.CylinderGeometry(r2, r, l, LITE ? Math.min(n, 9) : n), pill = (r, l) => new T.CapsuleGeometry(r, l, LITE ? 2 : 5, LITE ? 8 : 12);
+let LITE = 0; const lite = (f, k = 1) => { const was = LITE; LITE = Math.max(was, k); try { return f(); } finally { LITE = was; } }; // 1: scenery, 2: people who only ever stand in the background
+const ball = (r, a = 16, b = 10) => new T.SphereGeometry(r, LITE ? Math.min(a, LITE > 1 ? 10 : 12) : a, LITE ? Math.min(b, LITE > 1 ? 7 : 8) : b), rod = (r, l, r2 = r, n = 12) => new T.CylinderGeometry(r2, r, l, LITE ? Math.min(n, LITE > 1 ? 6 : 9) : n), pill = (r, l) => new T.CapsuleGeometry(r, l, LITE > 1 ? 1 : LITE ? 2 : 3, LITE > 1 ? 6 : LITE ? 8 : 10);
 
 // ---------- People ----------
 const LOOK = {
@@ -157,6 +157,8 @@ class Figure {
     else if (k === 'police') { A(rod(.27 * S, .1 * S, .25 * S, 18), 0x1b2238, 0, .22, .02); A(rod(.252 * S, .05 * S, .252 * S, 18), 0xf4f6f4, 0, .16, .02, { line: false }); A(rbox(.3 * S, .03 * S, .16 * S, .013 * S), 0x10131c, 0, .14, -.24, { rot: [.25, 0, 0] }); A(rbox(.07 * S, .06 * S, .02 * S, .008 * S), 0xffd21f, 0, .23, -.25, { line: false }); }
     else if (k === 'engineer') { A(new T.SphereGeometry(.27 * S, 18, 10, 0, 6.3, 0, 1.45), 0xffd21f, 0, .07, .02); A(rod(.3 * S, .035 * S, .3 * S, 20), 0xffd21f, 0, .1, -.03); A(rbox(.2 * S, .06 * S, .06 * S, .025 * S), 0x3b2a20, 0, -.075, -.23, { line: false }); }
   }
+  // Beyond about 45 m the outline is thinner than a pixel: leave it out, and bring it back when they come near
+  far(v) { if (v === this.isFar) return; this.isFar = v; if (!this.ink) { this.ink = []; this.g.traverse(m => { if (m.isMesh && m.material === lineMat) this.ink.push(m); }); } for (const m of this.ink) m.visible = !v; }
   update(t, look, dt) {
     const d = this.d, f = d.f, S = d.S; this.g.visible = d.state !== 'lost' && !d.inside; if (!this.g.visible) return;
     for (const [m, p, q] of this.bones) { a.set(p.x, p.y, p.z); b.set(q.x, q.y, q.z); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(YU, b.sub(a).normalize()); }
@@ -231,6 +233,7 @@ function helicopter() {
   if (globalThis.Scenery) Scenery.bake(fit); /* one mesh for all of it */
   // the pilots' seats and cabin bench are made for people, not for the scale of the machine
   const k = 1.5, big = new T.Group(); g.scale.setScalar(k); big.add(g); const seat = (x, y, z, r) => { const s = new T.Group(); s.position.set(x, y, z); s.rotation.y = r; s.add(mesh(rbox(.75, .16, .7, .06), D, { at: [0, -.14, 0] }), mesh(rbox(.75, .95, .16, .06), D, { at: [0, .4, .36] })); big.add(s); }; for (const x of [-.55, .5]) seat(x, -.78, -3.0, 0); for (const z of [-.75, .2, 1.15]) seat(-1.0, -.92, z, -Math.PI / 2);
+  if (globalThis.Scenery) Scenery.weld(g, [rotor, disc, tail, drum, lamp, cabin, ...nav, ...chin]); /* the airframe is one piece: only what turns, lights or hides stays apart */
   return { g: big, rotor, blades, disc, tail, drum, nav, lamp, chin, cabin };
 }
 

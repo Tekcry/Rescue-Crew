@@ -306,7 +306,7 @@ gl_FragColor=vec4(C,A);}` })); march.frustumCulled = false; this.sc.add(march);
 
 // ---------- The street ----------
 function street() {
-  const g = new T.Group(), s = new Shape(), B = (...a) => s.box(...a), S = Scenery, I = S.item, props = [-1, 0, 1].map(() => new T.Group()), near = x => props[x < -22 ? 0 : x > 22 ? 2 : 1], lamps = [], flash = [], glows = {};
+  const g = new T.Group(), s = new Shape(), B = (...a) => s.box(...a), S = Scenery, I = S.item, props = [0, 1, 2, 3, 4].map(() => new T.Group()), near = x => props[x < -64 ? 0 : x < -22 ? 1 : x > 64 ? 4 : x > 22 ? 3 : 2], /* five stretches of street, so what is out of sight is not drawn, and the far ends throw no shadows nobody could see */ lamps = [], flash = [], glows = {};
   const hsh = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }, PAVE = [0xb7b3a8, 3, 0], ROAD = [-60, -52, 52, 60];
   const shine = (c, size, x, y, z, own) => { const b = glows[c] || (glows[c] = glow(c, 1)), m = new T.Sprite(own ? b.material.clone() : b.material); m.scale.setScalar(size); m.position.set(x, y, z); g.add(m); lamps.push(m); return m; };
   const add = (m, x, y, z, yaw = 0, k = 1) => { near(x).add(S.set(m, x, y, z, yaw, k)); return m; }, world = (m, l) => { m.updateMatrixWorld(true); return V(l[0], l[1], l[2]).applyMatrix4(m.matrixWorld); };
@@ -398,12 +398,12 @@ function street() {
   // people who came out to look: in doorways, at the stall, on the far pavement inside the line
   [['stand', -21.5, 23.6, .2], ['point', -8.6, 23.2, -.3], ['hips', 16.5, 23.5, .1], ['stand', 28, 23.7, -.2], ['stand', 2.2, 22.3, 2.6], ['point', 34.5, 7.2, 2.4], ['hips', -30, 7, -2.5], ['stand', -38.5, 8.2, -2.2]].forEach(([p, x, z, yaw], i) => add(S.person(S.CIVS[(i * 3 + 1) % S.CIVS.length], p, { yaw: yaw + Math.PI, gaze: .7, scared: i % 2 === 0, seed: 40 + i }), x, 0, z));
   // hydrant, spare bottles, ambulance
-  const h = new T.Group(); h.add(mesh(rod(.2, .7, .17, 14), 0xffd21f, { at: [0, .35, 0] }), mesh(new T.SphereGeometry(.2, 14, 10), 0xffd21f, { at: [0, .72, 0] }), mesh(rod(.09, .52, .09, 10), 0xe0a81c, { at: [0, .5, 0], rot: [1.57, 0, 0] })); h.position.copy(HYDRANT); props[1].add(h);
-  const r = new T.Group(); r.add(mesh(rbox(1.2, .1, .5, .03), 0x5d6b75, { at: [0, .1, 0] }), mesh(rbox(1.2, .06, .06, .02), 0x5d6b75, { at: [0, .62, -.2], line: false })); for (const x of [-.42, -.14, .14, .42]) r.add(mesh(new T.CapsuleGeometry(.11, .5, 5, 12), x < .3 ? 0x3f7fe0 : 0xd8332a, { at: [x, .5, 0] })); r.position.copy(RACK); props[1].add(r);
+  const h = new T.Group(); h.add(mesh(rod(.2, .7, .17, 14), 0xffd21f, { at: [0, .35, 0] }), mesh(new T.SphereGeometry(.2, 14, 10), 0xffd21f, { at: [0, .72, 0] }), mesh(rod(.09, .52, .09, 10), 0xe0a81c, { at: [0, .5, 0], rot: [1.57, 0, 0] })); h.position.copy(HYDRANT); props[2].add(h);
+  const r = new T.Group(); r.add(mesh(rbox(1.2, .1, .5, .03), 0x5d6b75, { at: [0, .1, 0] }), mesh(rbox(1.2, .06, .06, .02), 0x5d6b75, { at: [0, .62, -.2], line: false })); for (const x of [-.42, -.14, .14, .42]) r.add(mesh(new T.CapsuleGeometry(.11, .5, 5, 12), x < .3 ? 0x3f7fe0 : 0xd8332a, { at: [x, .5, 0] })); r.position.copy(RACK); props[2].add(r);
   const a = new T.Group(), ax = (AMB.x0 + AMB.x1) / 2, az = (AMB.z0 + AMB.z1) / 2; a.add(mesh(rbox(3.7, 2.05, 2.1, .14), 0xf6f4ee, { at: [.75, 1.45, 0] }), mesh(rbox(1.6, 1.45, 2, .2), 0xf6f4ee, { at: [-1.9, 1.1, 0] }), mesh(rbox(.5, .6, 1.7, .1), 0x9fc6d6, { at: [-2.35, 1.5, 0], line: false }), mesh(rbox(5.3, .22, 2.14, .04), 0xe0312b, { at: [0, 1.05, 0], line: false }), mesh(rbox(5.3, .1, 2.15, .03), 0xffd21f, { at: [0, .82, 0], line: false }), mesh(rbox(.12, .2, 1.9, .04), 0x20242c, { at: [-2.7, .5, 0], line: false }), mesh(rbox(.9, .14, 1.2, .04), 0x20242c, { at: [-1.3, 2.52, 0], line: false }));
   for (const x of [-1.7, 1.6]) for (const z of [-.9, .9]) a.add(mesh(rod(.42, .3, .42, 18), 0x20242c, { at: [x, .42, z], rot: [1.57, 0, 0] }), mesh(rod(.2, .32, .2, 12), 0xc8ccd2, { at: [x, .42, z], rot: [1.57, 0, 0], line: false })); for (const z of [-1.07, 1.07]) { a.add(mesh(rbox(.7, .2, .03, .01), 0xe0312b, { at: [1, 1.8, z], line: false }), mesh(rbox(.2, .7, .03, .01), 0xe0312b, { at: [1, 1.8, z], line: false }), mesh(rbox(.9, .6, .03, .01), 0x9fc6d6, { at: [-1.75, 1.5, z * .945], line: false })); }
-  for (const z of [-.7, .7]) a.add(mesh(rbox(.06, .16, .34, .03), S.lit(0xfffbe6), { at: [-2.72, .95, z], line: false }), mesh(rbox(.06, .2, .3, .03), S.lit(0xff3b30), { at: [2.61, 1.0, z], line: false })); a.position.set(ax, 0, az); props[1].add(a);
-  for (const p of props) g.add(S.bake(p));
+  for (const z of [-.7, .7]) a.add(mesh(rbox(.06, .16, .34, .03), S.lit(0xfffbe6), { at: [-2.72, .95, z], line: false }), mesh(rbox(.06, .2, .3, .03), S.lit(0xff3b30), { at: [2.61, 1.0, z], line: false })); a.position.set(ax, 0, az); props[2].add(a);
+  props.forEach((p, i) => { g.add(S.bake(p)); if (i % 4 === 0) p.traverse(m => { m.castShadow = false; }); });
   return { g, lamps, flash, amb: [ax, 2.65, az] };
 }
 

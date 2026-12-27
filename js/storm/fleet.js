@@ -12,6 +12,7 @@ function hull(s, bands, deck) {
   const e = new T.LineLoop(new T.BufferGeometry().setFromPoints(pts.map(([x, z]) => V(x, .02, z))), new T.LineBasicMaterial({ color: 0x14202c })); g.add(e); return g;
 }
 const adder = g => (geo, c, x, y, z, o = {}) => { const m = mesh(geo, c, { ...o, at: [x, y, z] }); g.add(m); return m; };
+const weld = (g, live) => globalThis.Scenery ? Scenery.weld(g, live) : g;
 // Many copies of one part in a single draw call
 function many(g, geo, c, l) { const m = new T.InstancedMesh(geo, c.isMaterial ? c : toon(c), l.length), o = new T.Object3D(); l.forEach(([x, y, z, rx = 0, ry = 0, rz = 0], i) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = true; m.frustumCulled = false; g.add(m); return m; }
 const pane = 0x9fdcf0, white = 0xf6f4ee, navy = 0x22405e, orange = 0xff5a1f, grey = 0x59636e;
@@ -81,6 +82,7 @@ function tanker(s) {
   const prop = new T.Group(); prop.position.set(0, -14.8, 96.4); g.add(prop); prop.add(mesh(new T.SphereGeometry(.9, 14, 10), 0xe2a93b)); for (let i = 0; i < 5; i++) { const p = new T.Group(); p.rotation.z = i * 1.2566; p.add(mesh(rbox(1.5, 3.4, .3, .1), 0xe2a93b, { at: [0, 2.2, 0], rot: [0, .5, 0] })); prop.add(p); } add(rbox(.6, 7, 3, .2), 0x8f231c, 0, -13.6, 99); add(rod(.5, 2), grey, 0, -14.8, 95.4, { rot: [Math.PI / 2, 0, 0] });
   for (const x of [-1, 1]) { const t = textPlane('BIG BERTHA', 37, 6, '#f4f2ea'); t.position.set(x * (s.hw + .05), -4.9, -14); t.rotation.y = x * Math.PI / 2; g.add(t); } const back = textPlane('BIG BERTHA', 15, 2.4, '#f4f2ea'); back.position.set(0, -3.4, s.half + .05); g.add(back);
   const wash = washes(g, s), funnel = V(2.9, h + 6.6, 81), lamps = [[-12.6, h + 1.4, H.z0], [12.6, h + 1.4, H.z0], [0, 9.2, -89], [-9, 5, 61.6], [9, 5, 61.6]].map(([x, y, z]) => { const l = Art.glow('#fff0c0', 3.4); l.position.set(x, y, z); g.add(l); return l; });
+  weld(g, [lid, prop, bulb, alarm, ...screens, ...lamps]);
   return { g, funnel, lamps, rails, lid, prop, update(t) { wash(t); const on = Math.sin(t * 5) > 0; alarm.intensity = on ? 26 : 5; bulb.visible = on; screens.forEach((q, i) => q.visible = Math.sin(t * (3 + i) + i * 2) > -.8); } };
 }
 // The lighthouse rock: a platform on boulders, the keeper's house, the tower and the helipad
@@ -117,6 +119,7 @@ function rock(s) {
   const lamps = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4, l = Art.glow(i % 2 ? '#9dffb0' : '#ffe08a', 1.2); l.position.set(Math.cos(a) * 8.2, .3, P + Math.sin(a) * 8.2); g.add(l); return l; }), glow = Art.glow('#fff3c0', 3); glow.position.set(0, 16.3, tz); g.add(glow); lamps.push(glow, lamp, door);
   // the lens only flashes when a beam swings past whoever is looking
   const ax = new T.Vector3(), to = new T.Vector3(), at = new T.Vector3(); glow.onBeforeRender = (r, s, cam) => { lamp.updateWorldMatrix(true, false); ax.setFromMatrixColumn(lamp.matrixWorld, 2).normalize(); glow.getWorldPosition(at); to.setFromMatrixPosition(cam.matrixWorld).sub(at); const d = to.length() || 1, c = Math.abs(ax.dot(to)) / d, f = Math.pow(c, 90); glow.scale.setScalar((1.6 + f * 9) * (1 + d * .012)); glow.updateMatrixWorld(); };
+  weld(g, lamps);
   return { g, lamps, update(t) { lamp.rotation.y = t * .5; } };
 }
 function raft() {

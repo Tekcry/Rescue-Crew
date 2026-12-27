@@ -189,6 +189,7 @@ function tender(s) {
   if (globalThis.Scenery) Scenery.bake(ex);
   const P = s.pad, ringM = (r0, r1, c, y) => { const m = new T.Mesh(new T.RingGeometry(r0, r1, 56), toon(c)); m.rotation.x = -Math.PI / 2; m.position.set(0, y, P); m.receiveShadow = true; g.add(m); }; ringM(0, 8.4, 0x2b4d57, .03); ringM(8.15, 8.4, 0xf4f2ea, .04); ringM(7.5, 8, 0xffd21f, .045); const h = textPlane('H', 7, 7, '#ffffff'); h.rotation.set(-Math.PI / 2, 0, 0); h.position.set(0, .06, P); g.add(h);
   const lamps = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4, l = glow(i % 2 ? '#9dffb0' : '#ffe08a', 1.2); l.position.set(Math.cos(a) * 8.2, .3, P + Math.sin(a) * 8.2); g.add(l); return l; }); for (const [x, y, z, c, r] of [[0, 18.2, -12.5, '#ffffff', 2], [-9, 3, -8, '#ff5a4a', 1.4], [9, 3, -8, '#7dffa0', 1.4], [0, 9, -6.8, '#fff3c0', 3]]) { const l = glow(c, r); l.position.set(x, y, z); g.add(l); lamps.push(l); }
+  if (globalThis.Scenery) Scenery.weld(g, [radar, ...lamps]);
   return { g, lamps, update(t) { radar.rotation.y = t * 1.6; } };
 }
 Object.assign(Art, { rig, tender, cannon });
