@@ -125,6 +125,8 @@ The helicopter flies by its nose, in the style of Battlefield 2: tilt to move, a
 
 One player runs the truck, up to three go in as firefighters. AI fills either job. Bring people to the ambulance.
 
+**The building.** Five storeys of flats off one corridor, four to a floor, stacked the same all the way up as a real block is: kitchen, living room, bedroom and bathroom each. The ground floor gives up a kitchen to the lobby and has the laundry, and the top floor joins two flats into one. Windows sit on one grid, the same on every floor and either side of the middle. Every room is furnished for what it is, lit by ceiling lights, lamps and wall lights along the corridor, and all of it burns, falls apart and goes dark as the fire reaches it.
+
 **The fire.** Always at night. Every square metre of floor burns, runs out of fuel, gets wet and dries again. Each room tracks its heat, smoke, oxygen and unburnt gas. Smoke fills from the ceiling down. Fire spreads along ceilings, through open doors, up the stairs and through burnt floors, and comes back in rooms that were put out but left hot.
 
 **Reading it.** Walls, floors and ceilings brown, blacken and crack where it has burned, in a V that spreads out as it climbs, and the marks never fade. Doors char from the top down on the side facing the fire. Smoke hangs in a layer that thickens and drops, and pushes out under and around shut doors when there is fire behind them.
@@ -146,13 +148,17 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 | Vent, enter, isolate, search | Up the ladder, break the window, get in, shut the door, search |
 | Air | The last third of the bottle is for getting out. A low heartbeat starts then, and quickens |
 
-**Tools.** Two-handed axe for locked doors, windows and sounding floors, and a heat camera. Three hose reels wait beside the truck. Carry one in both hands to the red pipe on any landing (or to the truck) and connect it. The reel stays there and you walk off with the nozzle, up to 28 m. Disconnect it and the hose winds back to the reel, which can then be carried to another floor. The truck's ladder has a platform to ride and a water cannon. Its tank runs dry unless someone runs the supply hose to the hydrant.
+**Tools.** Two-handed axe for locked doors, windows and sounding floors, and a heat camera. Three hose reels wait beside the truck. Carry one in both hands to the red pipe on any landing (or to the truck) and connect it. The reel stays there and you walk off with the nozzle, up to 28 m. Disconnect it and the hose winds back to the reel, which can then be carried to another floor. The truck's ladder has a platform to ride and a water cannon. Whoever stands on the platform can take the cannon by its grips and aim it by looking, as crews do from the bucket of a real aerial; the truck seat aims it otherwise. Its tank runs dry unless someone runs the supply hose to the hydrant.
 
 **Falling apart.** Fire eats the floor above it. Plaster drops, boards sag and crack, then sections fall through and spread the fire below. Weak spots give way sooner under your weight. The edges of a room hold, and water stops it. Inner walls burn through too, and plaster comes away to the laths. A room that blows takes its door, and often a wall and parts of the floors above and below, with it.
 
 **Doors.** They swing away from you, push aside whoever is behind them, and move you out of the way rather than shut on you. A locked one rattles.
 
 **Carrying.** You kneel, take hold and heave them over your right shoulder. You are slower, use more air and have no hands free for tools. A firefighter who goes down can be carried out too. With one person on your shoulder you can drag a second along the floor by the wrist. That is slower still.
+
+**Getting hurt.** A room that blows kills whoever is standing in the doorway and puts anyone low there on the floor until they are carried out. Further off it only hurts. Falling through a floor hurts, and so does a ceiling coming down on you. An injured firefighter is slower and uses more air, and mends outside. Either can leave you pinned under a beam: someone has to lift it off (X), and after a minute under it you pass out. An AI partner, even the one on the truck, comes for you.
+
+**Who you find.** Not everyone waits at a window. Some have passed out in the smoke, some are asleep in bed and may wake and walk when you reach them, some hide in the far corner of a room and make no sound, some are pinned under a beam, and some can walk and will follow whoever finds them down the stairs, as long as the way is not burning or locked.
 
 **Water.** What comes out of a hose stays in the building until it drains, boils or soaks away. It pools, runs under doors and down the stairs, drips through floors and pours through holes. Deep or fast water pushes people and can take their feet away. A straight jet knocks people over.
 
@@ -253,8 +259,8 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Look and aim | Right stick | Z / C, T / G | , / ., Y / H |
 | Use axe, heat camera or hose (hold) | RT | E | O |
 | Stay low (hold) | LT | Q | U |
-| Doors, hose reels, connections, windows, ladder, air bottles | A | Space | L |
-| Lift someone, put them down | X | X | J |
+| Doors, hose reels, connections, windows, ladder, air bottles, the platform's water cannon | A | Space | L |
+| Lift someone, put them down, lift a beam off someone | X | X | J |
 | Change tool, put the reel down | Y | R | I |
 | Jet or fog | B | F | K |
 

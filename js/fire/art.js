@@ -360,13 +360,15 @@ function street() {
   // the house itself: a canopy and a number over the door, drainpipes, and what stands on its roof
   B(-2.2, 1.2, 2.74, 2.88, Z1, Z1 + 1.45, [0x2f3b45, 0, 0]); B(-2.2, 1.2, 2.5, 2.74, Z1 + 1.38, Z1 + 1.45, [0xb0533f, 6, 0]); for (const x of [-2.1, 1.02]) B(x, x + .08, 2.3, 2.74, Z1, Z1 + .08, [0x2f3b45, 0, 0]); face(2, 1, Z1, .82, 1.22, 1.55, 1.85, 0xf4f6f4, 7, .03); face(2, 1, Z1, .9, 1.14, 1.62, 1.78, 0x23304f, 0, .04); face(2, 1, Z1, -1.72, -1.5, 1.2, 1.6, 0x8f979e, 0, .03);
   for (const [px, pz] of [[X0 + .35, Z1], [X1 - .47, Z1], [X0 + .35, Z0 - .12], [X1 - .47, Z0 - .12]]) B(px, px + .12, 0, TOP, pz, pz + .12, [0x3a3f48, 0, 0]);
+  // the stairwell and the west end keep the same rhythm of windows as the flats: these ones only look like windows
+  for (let k = 0; k < FLOORS; k++) for (const [ax, sg, at, c] of [[2, -1, Z0, -9], [0, -1, X0, -5], [0, -1, X0, 0], [0, -1, X0, 5]]) { const y0 = k * F + SILL, y1 = k * F + HEAD, lit = ax === 2 || c === 0; face(ax, sg, at, c - .8, c + .8, y0, y1, lit ? 0xffe9bd : DARKW, lit ? 7 : 0, .03); for (const [u0, u1, v0, v1] of [[c - .88, c + .88, y0 - .1, y0], [c - .88, c + .88, y1, y1 + .08], [c - .88, c - .8, y0, y1], [c + .8, c + .88, y0, y1], [c - .03, c + .03, y0, y1], [c - .8, c + .8, (y0 + y1) / 2 - .03, (y0 + y1) / 2 + .03]]) face(ax, sg, at, u0, u1, v0, v1, 0xe9e2d0, 0, .05); }
   B(-11.7, -8.4, TOP + .1, TOP + 2.5, -6, -2, [0x8c8a84, 3, 0]); B(-11.9, -8.2, TOP + 2.5, TOP + 2.66, -6.2, -1.8, [TRIM, 0, 0]); face(2, 1, -2, -10.6, -9.6, TOP + .1, TOP + 2.1, 0x3b2a20, 2, .03); for (const [a, b] of [[0, 0], [1.5, 0], [0, 1.5], [1.5, 1.5]]) B(-11.3 + a, -11.15 + a, TOP + 2.66, TOP + 3.6, -5.6 + b, -5.45 + b, [0x4a4038, 2, 0]); B(-11.45, -9.5, TOP + 3.6, TOP + 5.3, -5.75, -3.8, [0x7a5a3c, 2, 0]); B(-11.55, -9.4, TOP + 5.3, TOP + 5.42, -5.85, -3.7, [0x4a4038, 2, 0]);
   g.add(put(s));
   // ---- the street's own things
   for (const [x, z, k] of [[-15.6, 7.6, 1], [16, 7.8, .9], [-22, 21.9, 1.1], [7, 22.2, 1], [24, 22, 1.15], [-9, -10, .8], [8, -10, .9], [-28, 7.5, 1], [-39, 7.6, .95], [27, 7.5, 1.05], [38.5, 7.6, .9], [-36, 22.1, 1], [37, 22, .95], [-46.5, 22.2, 1.1], [46, 7.4, 1]]) add(S.tree('round', k), x, 0, z);
   for (let x = -138; x < 140; x += 12.5) if (Math.abs(x) > 64) { add(S.tree(hsh(x, 1) > .7 ? 'tall' : 'round', .85 + hsh(x, 2) * .3), x, 0, 7.5); add(S.tree('round', .85 + hsh(x, 3) * .3), x + 5, 0, 22.1); }
   for (const z of [-60, -44, -28, 44, 60, 78]) for (const sx of [-1, 1]) add(S.tree('round', .9), sx * 51, 0, z + (sx > 0 ? 3 : 0));
-  for (let x = -130; x <= 130; x += 26) for (const fs of [0, 1]) { const px = x + fs * 13, z = fs ? 21.2 : 8.7; if (Math.abs(Math.abs(px) - 56) < 6) continue; const m = add(I.lamp(), px, 0, z, fs ? Math.PI : 0), p = world(m, m.userData.light); shine('#ffdf9a', Math.abs(px) < 45 ? 1.8 : 1.5, p.x, p.y, p.z); }
+  for (let x = -130; x <= 130; x += 26) for (const fs of [0, 1]) { const px = x + fs * 13 || -5.2, z = fs ? 21.2 : 8.7; /* not the one that would stand in the doorway */ if (Math.abs(Math.abs(px) - 56) < 6) continue; const m = add(I.lamp(), px, 0, z, fs ? Math.PI : 0), p = world(m, m.userData.light); shine('#ffdf9a', Math.abs(px) < 45 ? 1.8 : 1.5, p.x, p.y, p.z); }
   Fire.PARKED.forEach(([x, z, yaw, kind, col]) => add(S.car(kind, col), x, 0, z, yaw));
   // the police line: barriers, patrol cars with their lights going, officers, and people watching from behind it
   for (const sx of [-1, 1]) { const X = sx * Fire.CORDON;
@@ -504,11 +506,12 @@ class Hands {
   }
   // Where the two hands are, in the view: x right, y up, z towards you
   update(s, t, dt) {
-    const d = this.d, o = d.own, h = o.hose, n = o.mon ? 'mon' : o.freeing ? 'free' : o.load ? 'load' : h ? h.wet ? 'gun' : h.src ? 'end' : 'reel' : o.tool, v = d.g ? Math.hypot(d.f.v.x, d.f.v.z) : 0, k = Math.min(1, dt * 14), A = P1, B = P2; let e = k; this.pace = v; this.step += v * dt * 3.1; if (n !== this.n) { this.n = n; this.dip = .3; } this.dip *= Math.exp(-dt * 7); for (const q in this.tools) this.tools[q].visible = q === n;
+    const d = this.d, o = d.own, h = o.hose, n = d.trap ? 'trap' : o.mon ? 'mon' : o.freeing ? 'free' : o.load ? 'load' : h ? h.wet ? 'gun' : h.src ? 'end' : 'reel' : o.tool, v = d.g ? Math.hypot(d.f.v.x, d.f.v.z) : 0, k = Math.min(1, dt * 14), A = P1, B = P2; let e = k; this.pace = v; this.step += v * dt * 3.1; if (n !== this.n) { this.n = n; this.dip = .3; } this.dip *= Math.exp(-dt * 7); for (const q in this.tools) this.tools[q].visible = q === n;
     if (n === 'axe') this.chop(s, dt);
     else if (n === 'tic') { const z = this.near = (this.near || 0) + ((o.look ? 1 : 0) - (this.near || 0)) * k; A.set(.15 - .05 * z, -.2 + .1 * z, -.4 + .1 * z); B.set(-.05 - .05 * z, -.2 + .1 * z, -.4 + .1 * z); }
     else if (n === 'gun') { A.set(.19, -.25, -.44); B.set(.12, -.2, -.62); if (h.on) { A.set(.17, -.24, -.41); B.set(.1, -.19, -.59); A.x += Math.sin(t * 41) * .0022; A.y += Math.sin(t * 37) * .0022; B.x += Math.sin(t * 41 + .5) * .003; B.y += Math.sin(t * 37 + .5) * .003; } }
     else if (n === 'mon') { A.set(.2, -.27, -.5); B.set(-.2, -.27, -.5); if (s.cannon) { A.x += Math.sin(t * 43) * .003; B.x += Math.sin(t * 43 + .6) * .003; A.y += Math.sin(t * 39) * .003; B.y += Math.sin(t * 39) * .003; } } /* a grip in each hand, and it shakes when the water is on */
+    else if (n === 'trap') { A.set(.24 + Math.sin(t * 2.1) * .02, -.34, -.3); B.set(-.24, -.34 + Math.sin(t * 1.7) * .02, -.3); } /* pushing at what lies across them */
     else if (n === 'free') { const u = clamp(1 - o.busy / 1.5, 0, 1); A.set(.22, -.42 + u * .22, -.42); B.set(-.22, -.42 + u * .22, -.42); } /* both hands under the beam, and up */
     else { A.set(.2, -.3, -.4); B.set(-.2, -.3, -.4); }
     { const turn = Math.atan2(Math.sin(o.yaw - (this.yaw ?? o.yaw)), Math.cos(o.yaw - (this.yaw ?? o.yaw))), up = o.pitch - (this.look ?? o.pitch); this.yaw = o.yaw; this.look = o.pitch; this.lag = clamp((this.lag || 0) * Math.exp(-dt * 6) - turn * .55, -.5, .5); this.nod = clamp((this.nod || 0) * Math.exp(-dt * 6) - up * .4, -.25, .25); }
@@ -557,6 +560,7 @@ class Hands {
     }
     if (n === 'gun') { const l = B.clone().sub(A).normalize(), m = this.tools.gun; m.quaternion.setFromUnitVectors(V(0, 0, -1), l); m.position.copy(B).addScaledVector(l, -.12); const G0 = m.position, L1 = V(-.04, -.03, -.13).applyQuaternion(m.quaternion).add(G0), R1 = V(.012, -.09, .035).applyQuaternion(m.quaternion).add(G0); this.tail(G0, l); this.arm(0, R1.x, R1.y, R1.z, V(.1, 1, .15), V(1, .1, .5)); this.arm(1, L1.x, L1.y, L1.z, l, V(-1, .35, .25)); return; }
     if (n === 'tic') { const m = this.tools.tic; m.position.set((A.x + B.x) / 2 + .01, A.y + .1, A.z - .02); m.quaternion.identity(); m.rotation.set(-.12, .02, 0); const w = 1.3 + .5 * (this.near || 0); m.scale.setScalar(w); this.arm(0, m.position.x + .088 * w, A.y + .02, A.z + .01, V(.05, 1, 0), V(1, 0, .5)); this.arm(1, m.position.x - .088 * w, A.y + .01, A.z + .01, V(-.05, 1, 0), V(-1, 0, .5)); return; }
+    if (n === 'mon' || n === 'free' || n === 'trap') { const g = n === 'mon' ? V(0, .25, -1) : V(0, 1, -.2); this.arm(0, A.x, A.y, A.z, g, V(1, .2, .5)); this.arm(1, B.x, B.y, B.z, g, V(-1, .2, .5)); return; } /* bare hands: on the cannon's grips, under a beam, or pushing at one */
     const at = (i, p, grip, back) => { const q = see(p); if (q.z > -.05) return this.hide(i); this.arm(i, q.x, q.y, q.z, grip, back); }, up = V(0, 1, 0).applyQuaternion(inv);
     if (n === 'reel') { if (o.hose) this.haul(w); return; }
     if (n === 'end') { const p = see(o.hose.tip), l = V(0, .1, -1); this.arm(0, p.x + .05, p.y, p.z, l, V(1, .4, .1)); this.arm(1, p.x - .06, p.y, p.z + .1, l, V(-1, .4, .1)); return; }

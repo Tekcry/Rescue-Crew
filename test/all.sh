@@ -19,6 +19,7 @@ node test/reel.js > "$T/reel.log" 2>&1 || E=1
 node test/doors.js > "$T/doors.log" 2>&1 || E=1
 node test/plan.js 12 > "$T/plan.log" 2>&1 || E=1
 node test/hurt.js > "$T/hurt.log" 2>&1 || E=1
+node test/monitor.js > "$T/monitor.log" 2>&1 || E=1
 for m in rig trawler tanker flood fire; do node test/same.js $m storm 90 || E=1; done > "$T/same.log" 2>&1
 NOCRASH=1 node test/same.js flood monster 420 >> "$T/same.log" 2>&1 || E=1
 cat "$T"/*.log; rm -r "$T"; exit $E
