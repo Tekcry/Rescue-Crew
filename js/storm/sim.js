@@ -463,14 +463,15 @@ class Sim {
     const up = a2.copy(UP).applyQuaternion(h.q), s = sea_(this, h.pos.x, h.pos.z), above = h.pos.y - s.h;
     this.above = above; if (Math.abs(st.z) > .05) this.alt = clamp(h.pos.y + h.v.y * .8, 4, this.rig ? 82 : 70);
     const pow = Math.abs(st.z) > .05, vz = pow ? st.z * 8 : clamp((this.alt - h.pos.y) * 1.2, -4, 4);
-    // Hover hold trims for height. Without it the rotor only carries the weight while level, so a hard tilt sinks unless the pilot adds power.
-    const wantT = clamp(this.hold ? (G + (vz - h.v.y) * 2.2) / Math.max(.62, up.y) : (pow ? G + (vz - h.v.y) * 1.8 : G * .97 - h.v.y * .45) / Math.max(.86, up.y), 0, G * 1.75) * e;
+    // Hover hold trims for height. Without it the pilot's power setting stays where it was left and slowly trims itself to the weight carried, so it sits still in still air. A gust, a downdraught, a hard tilt or someone coming onto the wire moves it, and it does not come back by itself.
+    { const err = clamp((pow ? vz : 0) - h.v.y, -1.5, 1.5); this.trim = clamp((this.trim === undefined ? .8 : this.trim) + (this.hold || this.downT !== null || up.y < .93 ? 0 : err * .15 * DT), -1, 2.5); }
+    const wantT = clamp(this.hold ? (G + (vz - h.v.y) * 2.2) / Math.max(.62, up.y) : (G + this.trim + (pow ? (vz - h.v.y) * 1.8 : -h.v.y * .45)) / Math.max(.93, up.y), 0, G * 1.75) * e;
     this.thrust += (wantT - this.thrust) * .13; // the rotor takes a moment to bite
     const cushion = 1 + .1 * clamp(1 - (above - 2) / 6, 0, 1), power = m * this.thrust * cushion;
     h.f.addScaledVector(up, power); h.f.y -= m * G; h.f.x += up.x * power * FLY.push; h.f.z += up.z * power * FLY.push; // so a gentle lean is enough to get about
     // The wind carries it along, harder on the flank than on the nose, so holding still means leaning into it. Assistance trims out part of the steady wind but none of the gusts.
     { const w = a3.copy(this.gust).addScaledVector(this.meanWind, this.hold ? .3 : 1).multiplyScalar(.72), x = h.v.x - w.x, z = h.v.z - w.z, y = h.v.y - w.y, sp = Math.hypot(x, y, z), k = -(.042 + .0062 * sp), side = (x * cy - z * sy) * k * 1.25, nose = -(x * sy + z * cy) * k * .85, own = -(.042 + .0062 * Math.hypot(h.v.x, h.v.z)), ax = side * cy - nose * sy, az = -side * sy - nose * cy;
-      h.f.x += m * ax; h.f.y += m * (y * k - 1.7 * lee * this.wx.wind / 20); h.f.z += m * az; this.air.x += (ax - own * h.v.x - this.air.x) * .06; this.air.z += (az - own * h.v.z - this.air.z) * .06; }
+      h.f.x += m * ax; h.f.y += m * (y * k - 1.7 * lee * this.wx.wind / 20 + (this.hold ? .12 : .4) * this.gust.y); h.f.z += m * az; this.air.x += (ax - own * h.v.x - this.air.x) * .06; this.air.z += (az - own * h.v.z - this.air.z) * .06; }
     h.f.addScaledVector(up, -m * h.v.dot(up) * .34 * fast / (fast + 9)); // the spinning disc bites the air: pull the nose up at speed and it flares, trades speed for height and stops
     { const grip = -m * lat * .28 * fast / (fast + 14); h.f.x += grip * cy; h.f.z -= grip * sy; }
     // cable pulls on the hoist arm, so a swinging load tips the helicopter
