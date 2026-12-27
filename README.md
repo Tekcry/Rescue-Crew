@@ -86,6 +86,8 @@ The river is over its banks and the town is under two metres of brown water that
 
 **Water.** Nobody on foot has any. The pilot's cannon is the only way to clear a path: it wets steel for half a minute or so and drains the tank in 30 seconds. It cannot see through a deck, so the pilot has to find an angle. Any one swimmer can press flare (Y, R or I) while sitting in the doorway to take the seat beside the pilot and work the cannon in first person: either stick aims, a hand button sprays, flare goes back. The pilot's right stick then stays on the winch. Leaks light again once they dry. Whoever works the cannon sees it from their own seat in the cockpit, a hand on the joystick that aims it. The jet is one stream that thins and breaks into drops, bursts into a fan where it lands, and does not lie on the rig: it runs to the nearest edge and falls off in threads, and a deck is dry a few seconds after the jet moves on.
 
+**The helicopter** is the most detailed thing in the game and one of the cheaper ones to draw. Its rotor head has a swashplate, pitch links, dampers and aerofoil blades with swept tips; a turning rotor leaves a smear behind each blade. The instruments, radios and overhead switches are painted panels lit from behind, so they cost two triangles each. Trim too small to show a rounded corner is built square. About 30,000 triangles in 82 pieces, where it was 42,000 in 109.
+
 **The supply ship.** Lies off to the south. Hover low over its deck to set people down, refuel and fill the tank.
 
 **Where the water goes.** It lands, spreads, runs down stairs and leaning decks, drips through the catwalks and pours off the edges on to whatever is below. It puts out fire where it runs. The jet knocks people over, so aim past them.
