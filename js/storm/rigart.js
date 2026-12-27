@@ -139,8 +139,8 @@ float s=exp(-D*D*q*q*.55)*smoothstep(.6,2.2,D);gl_FragColor=vec4((c*al+vec3(1.,.
 }
 // ---------- The water cannon ----------
 class Jet {
-  constructor(n = 470) { this.n = n; this.m = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8 }), n); this.m.frustumCulled = false; this.m.renderOrder = 5; }
-  update(s, night) { let i = 0; for (const d of s.jet || []) { if (i >= this.n) break; const v = Math.hypot(d.vx, d.vy, d.vz) || 1, r = d.run ? .035 + Math.cbrt(d.L) * .03 : .1 + d.t * .24; Q1.setFromUnitVectors(YU, P2.set(d.vx / v, d.vy / v, d.vz / v)); this.m.setMatrixAt(i++, M1.compose(P1.set(d.x, d.y, d.z), Q1, S1.set(r, Math.max(r, v * .021), r))); } this.m.count = i; this.m.instanceMatrix.needsUpdate = true; this.m.material.color.setHex(night ? 0x9fc4d6 : 0xd4f3fb); }
+  constructor(n = 470) { this.n = n; this.w = Art.water(n); this.m = this.w.m; }
+  update(s, night) { let i = 0; for (const d of s.jet || []) { if (i >= this.n) break; const v = Math.hypot(d.vx, d.vy, d.vz) || 1, r = d.run ? .035 + Math.cbrt(d.L) * .03 : .09 + d.t * .3; Q1.setFromUnitVectors(YU, P2.set(d.vx / v, d.vy / v, d.vz / v)); this.w.brk.array[i] = d.run ? 0 : clamp(d.t * 1.5 - .12, 0, 1); this.m.setMatrixAt(i++, M1.compose(P1.set(d.x, d.y, d.z), Q1, S1.set(r, Math.max(r, v * (d.run ? .021 : .024)), r))); } this.m.count = i; this.m.instanceMatrix.needsUpdate = this.w.brk.needsUpdate = true; this.w.u.t.value = (s.t || 0) % 500; }
 }
 // Water lying and running on the plating: one dot of the picture for every metre and a half of floor
 class Runoff {

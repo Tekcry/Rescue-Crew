@@ -402,6 +402,32 @@ function rain(n = 5600) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('e', new T.BufferAttribute(e, 1)); const u = { t: { value: 0 }, v: { value: V(6, -26, 4) }, nt: dark, ...beams, k: { value: 1 }, l: { value: .034 } };
   const m = new T.LineSegments(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u, vertexShader: `attribute float e;uniform float t,k,l,nt;uniform vec3 v;varying float a;${BEAM}void main(){vec3 s=vec3(44.,30.,44.);vec3 p=mod(position+v*t-cameraPosition,s)-s*.5+cameraPosition+v*e*l;vec4 m=viewMatrix*vec4(p,1.);a=k*smoothstep(1.,5.,-m.z)*smoothstep(24.,12.,-m.z);vec2 g=normalize(v.xz+.001);a*=.62+.38*sin(dot(p.xz,g)*.24-t*length(v.xz)*.24+sin(p.x*.13)*1.5);if(nt>.5)a*=.16+2.6*beam(p,0);gl_Position=projectionMatrix*m;}`, fragmentShader: `varying float a;uniform float nt;void main(){gl_FragColor=vec4(vec3(.86,.96,.97)*(1.-.45*nt),a*(.42-.17*nt));}` })); m.frustumCulled = false; return { m, u, level(w) { g.setDrawRange(0, 2 * Math.round(n * [.16, .5, 1][w])); u.k.value = [.7, 1, 1.15][w]; u.l.value = [.028, .036, .046][w]; } };
 }
+// Water thrown through the air, for a hose, a cannon or what pours off a deck: each piece is a stretched bead, but it is drawn as water, not as a ball.
+// A fresh piece is glassy: you see through its middle and its edges catch the light, with the surface ragged, so pieces that overlap read as one stream.
+// brk (0 to 1) is how far it has broken up: an old piece is a soft cloud of spray, thick in the middle and gone at the edge, torn by the air.
+function water(n, tint = 0xd4f3fb) {
+  const g = new T.SphereGeometry(1, 10, 7), brk = new T.InstancedBufferAttribute(new Float32Array(n), 1); g.setAttribute('brk', brk);
+  const u = { ...T.UniformsUtils.clone(T.UniformsLib.fog), tint: { value: new T.Color(tint) }, t: { value: 0 }, nt: dark };
+  const m = new T.InstancedMesh(g, new T.ShaderMaterial({ uniforms: u, fog: true, transparent: true, depthWrite: false,
+    vertexShader: `attribute float brk;varying vec3 vN;varying vec3 vW;varying float vB;varying vec3 vC;varying vec3 vL;
+#include <fog_pars_vertex>
+void main(){mat3 im=mat3(instanceMatrix);vec3 sc=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));vN=normalize(mat3(modelMatrix)*(im*(normal/sc)));vL=position;vB=brk;vC=vec3(1.);
+#ifdef USE_INSTANCING_COLOR
+vC=instanceColor;
+#endif
+vec4 W=modelMatrix*instanceMatrix*vec4(position,1.);vW=W.xyz;vec4 mvPosition=viewMatrix*W;gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+    fragmentShader: `uniform vec3 tint;uniform float t,nt;varying vec3 vN;varying vec3 vW;varying float vB;varying vec3 vC;varying vec3 vL;
+#include <fog_pars_fragment>
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec3 v=normalize(cameraPosition-vW);float f=1.-abs(dot(normalize(vN),v)),n=n2(vec2(vW.x+vW.z,vW.y)*5.+vec2(0.,t*4.))*.6+n2(vec2(vW.x-vW.z,vW.y)*11.-vec2(t*3.,0.))*.4;
+float glass=mix(.34,.95,smoothstep(.25,.95,f+(n-.5)*.5)),hl=smoothstep(.62,.8,n+vN.y*.35)*.5,cloud=(1.-f)*(1.-f)*.55*smoothstep(.1,.5,n+.25*(1.-f));
+float a=mix(glass,cloud,vB);if(a<.02)discard;vec3 c=tint*vC*mix(.74+.3*f+hl,.9+.2*n,vB);c*=mix(1.,.62,nt);gl_FragColor=vec4(min(c,vec3(1.)),a);
+#include <fog_fragment>
+}` }), n);
+  m.frustumCulled = false; m.renderOrder = 5; m.count = 0; return { m, brk, u };
+}
 // Round cartoon puffs: spray, splashes, smoke, sparks
 class Puffs {
   constructor(n = 700, cap = 260) {
@@ -424,5 +450,5 @@ function shaft(r0, r1, len, col = 0xfff3cf, k = .2) {
     vertexShader: 'varying vec3 n,v;varying float l;uniform float len;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;l=-position.y/len;gl_Position=projectionMatrix*p;}',
     fragmentShader: 'uniform float o;uniform vec3 c;varying vec3 n,v;varying float l;void main(){float f=abs(dot(normalize(n),normalize(v)));f=f*f*(3.-2.*f);float a=o*f*f*exp(-l*2.6)*(1.-smoothstep(.7,1.,l))*smoothstep(.0,.03,l)*smoothstep(2.,9.,length(v));gl_FragColor=vec4(c,a);}' })); m.renderOrder = 5; m.frustumCulled = false; return m;
 }
-globalThis.Art = { seaMask, wetPatch, shaft, lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
+globalThis.Art = { seaMask, wetPatch, water, shaft, lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
 })();
