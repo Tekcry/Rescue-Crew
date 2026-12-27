@@ -79,16 +79,22 @@ class Figure {
     this.d = d; const S = d.S, L = LOOK[d.look], fins = d.own && !L.fire, dry = d.dry, g = this.g = new T.Group(), dog = d.dog; this.bones = [];
     const torso = this.torso = new T.Group(), head = this.head = new T.Group(); g.add(torso, head); torso.matrixAutoUpdate = head.matrixAutoUpdate = false;
     const add = (p, geo, col, o) => { const m = mesh(geo, col, o); p.add(m); return m; };
-    const bone = (x, y, r, col, l) => { const m = mesh(pill(r * S, l), col); g.add(m); this.bones.push([m, d.p[x], d.p[y]]); };
+    const bone = (x, y, r, col, l) => { const m = mesh(pill(r * S, l), col); g.add(m); this.bones.push([m, d.p[x], d.p[y]]); return m; };
+    const shade = (col, k) => new T.Color(col).multiplyScalar(k).getHex(), band = (m, r, h, col, y) => m.add(mesh(rod(r * S, h * S, r * S, 12), col, { at: [0, y * S, 0], line: false })); /* a ring round a limb: limbs spin freely about their length, so only round things can ride on them */
     const [ua, fa] = d.D.arm, [th, sh] = d.D.leg;
     for (const s of ['L', 'R']) {
       if (dog) { bone('s' + s, 'e' + s, .062, L.suit, ua * S); bone('e' + s, 'a' + s, .05, L.suit, fa * S); bone('h' + s, 'k' + s, .075, L.suit, th * S); bone('k' + s, 'f' + s, .052, L.suit, sh * S); }
-      else { bone('s' + s, 'e' + s, .078, L.suit, ua * S); bone('e' + s, 'a' + s, .068, d.look === 'cook' || d.own || L.suit === 0x33507d ? L.suit : L.suit, fa * S); bone('h' + s, 'k' + s, .1, L.leg, th * S); bone('k' + s, 'f' + s, .085, L.leg, sh * S); }
+      else { const up = bone('s' + s, 'e' + s, .078, L.suit, ua * S), fore = bone('e' + s, 'a' + s, .068, L.suit, fa * S), thigh = bone('h' + s, 'k' + s, .1, L.leg, th * S), shin = bone('k' + s, 'f' + s, .085, L.leg, sh * S);
+        if (L.fire) { band(fore, .074, .045, 0xe8ff7a, fa / 2 - .1); band(shin, .092, .05, 0xe8ff7a, sh / 2 - .13); band(up, .084, .045, 0xe8ff7a, 0); } /* reflective bands on a turnout coat and trousers */
+        else if (d.own) { band(up, .085, .05, 0xdfe6ea, -.02); band(thigh, .108, .035, d.look === 'pilot' || d.look === 'crew' ? 0x20242c : 0xe0312b, -th / 2 + .12); if (fins) band(shin, .096, .1, 0x20242c, -sh / 2 + .03); } /* arm bands, the harness leg loops, and a swimmer's knee pads */
+        else band(shin, .093, .045, shade(L.leg, .72), sh / 2 - .07); /* trouser hems */
+      }
     }
     this.ends = ['aL', 'aR', 'fL', 'fR'].map((k, i) => { const foot = i > 1, m = new T.Group(); m.matrixAutoUpdate = false; g.add(m);
-      if (dog) add(m, ball(.07 * S), L.glove); else if (!foot) add(m, ball(.092 * S), L.glove);
+      if (dog) add(m, ball(.07 * S), L.glove); else if (!foot) { add(m, ball(.092 * S), L.glove, { size: [1, 1.08, .9] }); add(m, ball(.042 * S), L.glove, { at: [(i ? -1 : 1) * .068 * S, .03 * S, -.055 * S], line: false }); add(m, rod(.083 * S, .06 * S, .083 * S, 12), L.fire ? L.suit : d.own ? 0x20242c : shade(L.suit, L.suit === 0xfafafa ? .82 : 1.22), { at: [0, .105 * S, 0], line: false }); }
       else if (fins) { add(m, rbox(.15 * S, .1 * S, .2 * S, .045 * S), 0x20242c, { at: [0, 0, -.03 * S] }); add(m, rbox(.23 * S, .035 * S, .34 * S, .016 * S), L.boot, { at: [0, -.03 * S, -.26 * S] }); }
-      else add(m, rbox(.15 * S, .13 * S, .28 * S, .055 * S), L.boot, { at: [0, 0, -.07 * S] });
+      else { add(m, rbox(.15 * S, .13 * S, .28 * S, .055 * S), L.boot, { at: [0, 0, -.07 * S] }); add(m, rbox(.165 * S, .04 * S, .3 * S, .015 * S), L.fire ? 0x15181d : 0x4a5260, { at: [0, -.062 * S, -.07 * S], line: false }); add(m, rod(.098 * S, .05 * S, .098 * S, 12), shade(L.boot, L.fire ? 1.6 : 1.45), { at: [0, .085 * S, .01 * S], line: false }); if (L.fire) add(m, rbox(.155 * S, .03 * S, .1 * S, .01 * S), 0xe8ff7a, { at: [0, .03 * S, -.175 * S], line: false }); }
+      if (!dog && globalThis.Scenery) Scenery.bake(m);
       return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot]; });
     const B = (w, h, dd, r, col, x, y, z, o) => add(torso, rbox(w * S, h * S, dd * S, r * S), col, { at: [x * S, y * S, z * S], ...o });
     if (dog) {
@@ -98,11 +104,20 @@ class Figure {
       B(.42, .36, .27, .12, L.suit, 0, .37, 0); B(.35, .3, .25, .11, L.leg, 0, .07, 0); B(.36, .06, .27, .025, 0x20242c, 0, .2, 0, { line: false }); add(torso, rod(.075 * S, .16 * S), L.skin, { at: [0, .57 * S, 0], line: false });
       if (L.fire) { // turnout coat, reflective bands, and the air set on the back
         B(.46, .1, .32, .04, L.suit, 0, .13, 0); for (const y of [.13, .33]) { B(.465, .055, .325, .02, 0xe8ff7a, 0, y, 0, { line: false }); } B(.05, .34, .3, .02, 0x20242c, .13, .4, 0, { line: false }); B(.05, .34, .3, .02, 0x20242c, -.13, .4, 0, { line: false }); add(torso, pill(.1 * S, .34 * S), 0xffd21f, { at: [0, .34 * S, .24 * S] }); B(.26, .06, .08, .02, 0x20242c, 0, .25, .16, { line: false });
-      } else if (dry) B(.44, .05, .285, .02, L.leg, 0, .24, 0, { line: false });
-      else if (L.vest) { B(.47, .38, .36, .11, 0xff6a1f, 0, .37, -.01); B(.035, .3, .02, .008, 0x20242c, 0, .37, -.195, { line: false }); B(.48, .055, .37, .02, 0xffffff, 0, .29, -.01, { line: false }); add(torso, new T.TorusGeometry(.15 * S, .055 * S, 8, 18), 0xff6a1f, { at: [0, .58 * S, -.01], rot: [Math.PI / 2, 0, 0] }); }
-      else { for (const s of [-1, 1]) B(.055, .42, .3, .02, d.own ? 0xe0312b : 0xff6a1f, s * .12, .36, 0, { line: false }); B(.44, .06, .3, .025, d.own ? 0xe0312b : 0xff6a1f, 0, .27, 0, { line: false }); add(torso, new T.TorusGeometry(.035 * S, .012 * S, 6, 12), 0xdfe6ea, { at: [0, .42 * S, -.16 * S], line: false }); }
+      } else if (dry) { B(.44, .05, .285, .02, L.leg, 0, .24, 0, { line: false }); /* a shirt: collar, buttons and a pocket */
+        for (const s of [-1, 1]) B(.11, .05, .07, .018, shade(L.suit, L.suit === 0xfafafa ? .85 : 1.25), s * .075, .545, -.105, { line: false, rot: [0, 0, s * -.45] }); for (const y of [.31, .39, .47]) add(torso, ball(.017 * S, 8, 6), shade(L.suit, .6), { at: [0, y * S, -.137 * S], line: false }); B(.1, .09, .016, .006, shade(L.suit, .86), .115, .43, -.134, { line: false }); }
+      else if (L.vest) { B(.47, .38, .36, .11, 0xff6a1f, 0, .37, -.01); B(.035, .3, .02, .008, 0x20242c, 0, .37, -.195, { line: false }); B(.48, .055, .37, .02, 0xffffff, 0, .29, -.01, { line: false }); add(torso, new T.TorusGeometry(.15 * S, .055 * S, 8, 18), 0xff6a1f, { at: [0, .58 * S, -.01], rot: [Math.PI / 2, 0, 0] });
+        for (const s of [-1, 1]) B(.1, .065, .02, .006, 0xdfe6ea, s * .125, .475, -.186, { line: false }); B(.48, .035, .37, .014, 0x20242c, 0, .395, -.01, { line: false }); B(.075, .06, .03, .01, 0x59636e, .1, .395, -.195, { line: false }); /* reflective patches, a chest strap and its buckle */
+        add(torso, pill(.014 * S, .05 * S), 0xffd21f, { at: [-.15 * S, .33 * S, -.2 * S], rot: [0, 0, .3], line: false }); B(.42, .05, .1, .02, 0xdfe6ea, 0, .5, .16, { line: false }); } /* a whistle on its cord, and a reflective strip across the back */
+      else { for (const s of [-1, 1]) B(.055, .42, .3, .02, d.own ? 0xe0312b : 0xff6a1f, s * .12, .36, 0, { line: false }); B(.44, .06, .3, .025, d.own ? 0xe0312b : 0xff6a1f, 0, .27, 0, { line: false }); add(torso, new T.TorusGeometry(.035 * S, .012 * S, 6, 12), 0xdfe6ea, { at: [0, .42 * S, -.16 * S], line: false });
+        B(.085, .11, .055, .018, 0x20242c, -.125, .46, -.155, { line: false }); add(torso, pill(.008 * S, .09 * S), 0x20242c, { at: [-.15 * S, .56 * S, -.15 * S], line: false }); add(torso, ball(.016 * S, 8, 6), new T.MeshBasicMaterial({ color: 0xff4a3a }), { at: [-.105 * S, .5 * S, -.185 * S], line: false }); /* radio */
+        B(.11, .1, .05, .015, d.own ? 0xe0312b : 0xff6a1f, .12, .14, -.14, { line: false }); B(.3, .16, .05, .02, 0x20242c, 0, .1, .15, { line: false }); } /* a pouch at the hip and a pack on the back of the belt */
     }
-    this.face(head, L, S, add); g.traverse(m => { m.frustumCulled = false; });
+    if (!dog) B(.075, .055, .02, .008, 0xc9ced6, 0, .2, -.137, { line: false }); /* belt buckle */
+    this.face(head, L, S, add);
+    // the parts that never move against each other become one mesh each, so that the detail costs nothing to draw
+    for (const m of [...this.eyes, this.mouth, ...(this.brows || []), this.tail, ...(this.ears || [])]) if (m) m.userData.keep = true; if (globalThis.Scenery) { Scenery.bake(torso); Scenery.bake(head); }
+    g.traverse(m => { m.frustumCulled = false; });
   }
   face(h, L, S, add) {
     const d = this.d, k = L.head || d.look, R = d.dog ? .19 : .235, A = (geo, col, x, y, z, o = {}) => add(h, geo, col, { ...o, at: [x * S, y * S, z * S] });
@@ -112,9 +127,9 @@ class Figure {
       this.ears = [-1, 1].map(s => A(rbox(.05 * S, .22 * S, .13 * S, .024 * S), 0x7d4520, s * .19, .02, .02, { rot: [0, 0, s * .25] })); A(rbox(.07 * S, .1 * S, .02 * S, .009 * S), 0xff7d8a, 0, -.15, -.27, { line: false });
     }
     const helmet = k === 'swimmer' || k === 'pilot' || k === 'crew';
-    this.eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .085 * S, .03 * S, -(d.dog ? .165 : .195) * S); h.add(e); e.add(mesh(ball(.056 * S, 12, 10), eyeW, { line: false })); const p = mesh(ball(.03 * S, 10, 8), black, { line: false, at: [0, 0, -.036 * S] }); e.add(p); e.pupil = p; return e; });
+    this.eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .085 * S, .03 * S, -(d.dog ? .165 : .195) * S); h.add(e); e.add(mesh(ball(.056 * S, 12, 10), eyeW, { line: false })); const p = mesh(ball(.03 * S, 10, 8), black, { line: false, at: [0, 0, -.036 * S] }); e.add(p); e.pupil = p; p.add(mesh(ball(.0095 * S, 6, 5), eyeW, { line: false, cast: false, at: [.011 * S, .012 * S, -.024 * S] })); return e; });
     if (!d.dog) {
-      A(ball(.036 * S), L.skin, 0, -.03, -.235, { line: false });
+      A(ball(.036 * S), L.skin, 0, -.03, -.235, { line: false }); if (!L.fire && !helmet) for (const s of [-1, 1]) A(ball(.058 * S, 10, 8), L.skin, s * .228, -.012, .015, { size: [.55, 1, .8] });
       this.brows = [-1, 1].map(s => A(pill(.014 * S, .055 * S), k === 'skipper' ? 0xf4f4f0 : 0x3b2a20, s * .088, .125, -.2, { line: false, rot: [0, 0, 1.57 + s * .25] }));
       this.mouth = A(ball(.05 * S, 12, 8), black, 0, -.115, -.195, { line: false, size: [1, .7, .5] });
     }
@@ -187,13 +202,33 @@ function helicopter() {
   for (const sx of [-1, 1]) { add(pill(.085, 4), D, sx * 1.2, -1.75, 0, { rot: [Math.PI / 2, 0, 0] }); add(ball(.1), D, sx * 1.2, -1.68, -2.08); for (const z of [-1.1, 1.1]) add(rod(.06, .95), D, sx * 1.02, -1.35, z, { rot: [0, 0, sx * .42] }); }
   // rotor
   add(rod(.13, .7), D, 0, 2.0, 0); const rotor = new T.Group(); rotor.position.y = 2.35; g.add(rotor); rotor.add(mesh(rod(.3, .2, .24), D)); const blades = [];
-  for (let i = 0; i < 4; i++) { const p = new T.Group(), m = mesh(rbox(.34, .05, 5.2, .02), 0x39414e, { at: [0, 0, -2.85] }), tip = mesh(rbox(.35, .055, .45, .02), 0xffd21f, { at: [0, 0, -5.3], line: false }); const y = new T.Group(); y.rotation.y = i * Math.PI / 2; p.add(m, tip); y.add(p); rotor.add(y); blades.push(p); }
+  for (let i = 0; i < 4; i++) { const p = new T.Group(), m = mesh(rbox(.34, .05, 5.2, .02), 0x39414e, { at: [0, 0, -2.85] }), tip = mesh(rbox(.35, .055, .45, .02), 0xffd21f, { at: [0, 0, -5.3], line: false }); const y = new T.Group(); y.rotation.y = i * Math.PI / 2; p.add(m, tip, mesh(rbox(.2, .11, .8, .035), D, { at: [0, 0, -.55], line: false }), mesh(rbox(.36, .056, .16, .02), 0xf6f4ee, { at: [0, 0, -4.7], line: false })); y.add(p); rotor.add(y); blades.push(p); }
+  rotor.add(mesh(ball(.2), 0x6d7680, { at: [0, .15, 0] })); tail.add(mesh(ball(.075), D, { line: false }));
   const disc = new T.Mesh(new T.RingGeometry(.6, 5.6, 48), new T.MeshBasicMaterial({ color: 0xdff3f3, transparent: true, opacity: .13, side: T.DoubleSide, depthWrite: false })); disc.rotation.x = -Math.PI / 2; disc.position.y = 2.42; g.add(disc);
   // hoist
   add(rbox(1.15, .16, .22, .05), W, 1.45, 1.27, 0); const drum = add(rod(.17, .34), 0xffd21f, 1.95, 1.2, 0, { rot: [Math.PI / 2, 0, 0] }); add(rod(.05, .6), D, 1.3, 1.02, 0, { rot: [0, 0, -.9] });
   // lights
   const nav = [[1.25, -.2, -1.2, 0x38ff7a], [-1.25, -.2, -1.2, 0xff3040], [0, 2.2, 7.3, 0xffffff]].map(([x, y, z, col]) => { const m = new T.Mesh(ball(.09, 8, 6), new T.MeshBasicMaterial({ color: col })); m.position.set(x, y, z); g.add(m); return m; });
   const lamp = add(rod(.2, .24, .13), W, .5, -1.18, -2.0); const cabin = new T.PointLight(0xffd9a0, 5, 4, 1.6); cabin.position.set(.1, .7, 0); g.add(cabin);
+  // fittings: what a working rescue helicopter is hung with
+  const N = 0x22305a, Y = 0xffd21f, lit = c2 => new T.MeshBasicMaterial({ color: c2 }), fit = new T.Group(), F = (geo, col, x, y, z, o = {}) => { const m = mesh(geo, col, { ...o, at: [x, y, z] }); fit.add(m); return m; }; g.add(fit);
+  for (const sx of [-1, 1]) {
+    F(rbox(.04, .07, 3.4, .018), N, sx * 1.2, -.7, .25, { line: false }); F(rbox(.07, .5, .5, .03), O, sx * 1.15, .68, 5.5); /* pinstripe, and end plates on the tailplane */
+    for (const z of [-1.62, 1.72]) F(pill(.15, .75), 0xd9d3c4, sx * 1.2, -1.6, z, { rot: [Math.PI / 2, 0, 0] }); /* packed emergency floats on the skids */
+    F(rbox(.5, .24, .5, .1), 0x39414e, sx * .62, 1.52, -.95); for (const z of [.1, .45, .8]) F(rbox(.02, .22, .2, .01), D, sx * .685, 1.52, z, { line: false }); /* engine intakes and cooling slats */
+    F(rod(.012, .5), D, sx * .3, -.55, -3.2, { rot: [Math.PI / 2, 0, 0], line: false }); /* pitot tubes */
+    const n = textPlane('07', .55, .5, '#fff'); n.position.set(sx * .075, 1.3, 6.78); n.rotation.y = sx * Math.PI / 2; g.add(n);
+    chin.push(add(rbox(.3, .16, .02, .008), lit(0x66e0ff), sx * .32, -.26, -2.37, { line: false }));
+  }
+  chin.push(add(rbox(.2, .13, .02, .008), lit(0xffb347), 0, -.27, -2.37, { line: false }), add(rbox(.24, .34, .9, .05), D, -.02, -.82, -2.0));
+  for (const y of [.98, -.74]) F(rbox(.03, .06, 2.32, .012), Y, 1.215, y, -.05, { line: false }); for (const z of [-1.18, 1.08]) F(rbox(.03, 1.75, .06, .012), Y, 1.215, .12, z, { line: false }); /* the way in, marked in yellow */
+  F(rbox(.07, 1.5, 1.15, .05), O, 1.27, .12, 1.72); F(rbox(.03, .5, .6, .02), 0x9fdcf0, 1.3, .42, 1.72, { line: false }); F(rbox(.05, .05, 3.3, .02), D, 1.24, 1.05, .6, { line: false }); /* the door, slid back along its rail */
+  F(rod(.03, 1.3), Y, 1.25, .15, -1.25, { line: false }); F(rbox(.3, .04, 1.4, .015), 0x59636e, 1.25, -1.64, -.05, { line: false }); /* grab rail and step */
+  F(rbox(.34, .3, .46, .08), W, 1.12, 1.36, 0); F(rbox(.36, .05, .1, .02), 0xe0312b, 1.12, 1.36, .2, { line: false }); /* winch motor */
+  F(ball(.09, 8, 6), lit(0xff3040), 0, 1.88, 1.2, { line: false }); F(rbox(.03, .3, .16, .012), D, 0, 1.95, .7, { rot: [-.35, 0, 0] }); F(rbox(.03, .22, .14, .012), D, 0, -1.2, .9, { rot: [.35, 0, 0] }); F(rod(.012, .9), D, 0, 1.2, 4.4, { rot: [-.5, 0, 0], line: false }); /* beacon and aerials */
+  F(rbox(.03, .5, .12, .012), D, 0, 1.52, -1.36, { rot: [.7, 0, 0] }); F(ball(.19), D, -.5, -1.14, -1.9); F(rod(.08, .05), lit(0x6fd3ff), -.5, -1.2, -2.07, { rot: [Math.PI / 2, 0, 0], line: false }); /* wire cutter, and a camera turret beside the searchlight */
+  F(rod(.03, .7), D, 0, .2, 6.5, { rot: [.9, 0, 0], line: false }); F(rod(.245, .25, .23, 16), N, 0, .55, 5.85, { rot: [Math.PI / 2, 0, 0], line: false }); /* tail skid and a band on the boom */
+  if (globalThis.Scenery) Scenery.bake(fit); /* one mesh for all of it */
   // the pilots' seats and cabin bench are made for people, not for the scale of the machine
   const k = 1.5, big = new T.Group(); g.scale.setScalar(k); big.add(g); const seat = (x, y, z, r) => { const s = new T.Group(); s.position.set(x, y, z); s.rotation.y = r; s.add(mesh(rbox(.75, .16, .7, .06), D, { at: [0, -.14, 0] }), mesh(rbox(.75, .95, .16, .06), D, { at: [0, .4, .36] })); big.add(s); }; for (const x of [-.55, .5]) seat(x, -.78, -3.0, 0); for (const z of [-.75, .2, 1.15]) seat(-1.0, -.92, z, -Math.PI / 2);
   return { g: big, rotor, blades, disc, tail, drum, nav, lamp, chin, cabin };
@@ -202,9 +237,9 @@ function helicopter() {
 // ---------- Wreck and debris ----------
 function wreck() {
   const g = new T.Group(), hull = new T.Group(); hull.rotation.z = HULL.roll; hull.scale.setScalar(HULL.big); g.add(hull);
-  const N = 22, M = 12, pos = [], col = [], idx = [], red = new T.Color(0xd2392f), blue = new T.Color(0x1f6fb2), white = new T.Color(0xf4f2ea);
+  const N = 44, M = 20, pos = [], col = [], idx = [], red = new T.Color(0xd2392f), blue = new T.Color(0x1f6fb2), white = new T.Color(0xf4f2ea), weed = new T.Color(0x55633a), worn = new T.Color(0xb86253), deep = new T.Color(0xa52a22), cc = new T.Color(), side = [];
   for (let i = 0; i <= N; i++) { const u = i / N, z = -7.2 + 14.4 * u, bow = Math.pow(Math.max(0, 1 - u * 2.1), 2.2), f = Math.sin(Math.PI * Math.pow(Math.min(1, u * .55 + .02), .62)) * (u < .02 ? .15 : 1), beam = 2.1 * Math.max(.04, Math.min(1, f * 1.02)), sheer = .85 + bow * .75, keel = -1.45 + bow * 1.0;
-    for (let j = 0; j <= M; j++) { const v = j / M * 2 - 1, k = Math.abs(v), x = Math.sign(v) * beam * Math.pow(k, .5) * (1 - .0 * k), y = keel + (sheer - keel) * Math.pow(k, 2.6); pos.push(x, y, z); const cc = y < -.15 ? red : y < .02 ? white : blue; col.push(cc.r, cc.g, cc.b); if (i < N && j < M) { const p = i * (M + 1) + j; idx.push(p, p + M + 1, p + 1, p + 1, p + M + 1, p + M + 2); } } }
+    for (let j = 0; j <= M; j++) { const v = j / M * 2 - 1, k = Math.abs(v), x = Math.sign(v) * beam * Math.pow(k, .5) * (1 - .0 * k), y = keel + (sheer - keel) * Math.pow(k, 2.6); pos.push(x, y, z); if (y < -.15) { const n = Math.sin(z * 1.7 + v * 5) * Math.sin(z * .6 - v * 9 + 1.3); cc.copy(y < -1.1 ? deep : red); if (n > .42) cc.copy(worn); if (y > -.45) cc.lerp(weed, Math.min(1, (y + .45) / .2) * .8); } else cc.copy(y < .02 ? white : blue); /* bottom paint: worn patches, darker along the keel, slime at the waterline */ col.push(cc.r, cc.g, cc.b); if (j === Math.round(M * .76) || j === Math.round(M * .24)) side.push([x, y, z]); if (i < N && j < M) { const p = i * (M + 1) + j; idx.push(p, p + M + 1, p + 1, p + 1, p + M + 1, p + M + 2); } } }
   { const o = pos.length / 3, st = N * (M + 1); for (let j = 0; j <= M; j++) { pos.push(...pos.slice((st + j) * 3, (st + j) * 3 + 3)); col.push(red.r * .8, red.g * .8, red.b * .8); if (j > 0 && j < M) idx.push(o, o + j + 1, o + j); } } // transom
   const hg = new T.BufferGeometry(); hg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); hg.setAttribute('color', new T.Float32BufferAttribute(col, 3)); hg.setIndex(idx); hg.computeVertexNormals();
   const hm = new T.Mesh(hg, new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps, side: T.DoubleSide })); hm.castShadow = hm.receiveShadow = true; hull.add(hm); const ol = new T.Mesh(hg, lineMat.clone()); ol.material.side = T.BackSide; hull.add(ol);
@@ -213,7 +248,13 @@ function wreck() {
   // propeller, shaft and rudder stick out of the water
   add(rod(.09, 1.4), 0x59636e, 0, -1.25, 6.9, { rot: [Math.PI / 2, 0, 0] }); add(rbox(.12, 1.25, .75, .05), 0x8f231c, 0, -1.2, 8.25);
   const prop = new T.Group(); prop.position.set(0, -1.25, 7.55); hull.add(prop); prop.add(mesh(ball(.17), 0xe2a93b)); for (let i = 0; i < 4; i++) { const p = new T.Group(); p.rotation.z = i * Math.PI / 2; p.add(mesh(rbox(.3, .72, .07, .03), 0xe2a93b, { at: [0, .45, 0], rot: [0, .5, 0] })); prop.add(p); }
-  for (const s of [-1, 1]) { const n = textPlane('MARY LOU', 2.4, .42, '#fff'); n.position.set(s * 2.08, .42, 1.5); n.rotation.y = s * Math.PI / 2; hull.add(n); }
+  for (const s of [-1, 1]) { const n = textPlane('MARY LOU', 2.4, .42, '#fff'); n.position.set(s * 2.08, .42, 1.5); n.rotation.y = s * Math.PI / 2; hull.add(n); const r = textPlane('PD 147', 1.7, .5, '#fff'); r.position.set(s * 1.86, .5, -3.4); r.rotation.y = s * (Math.PI / 2 + .2); hull.add(r); }
+  // what lives under a working boat: bilge keels, anodes, a guard round the propeller, a skeg, and barnacles
+  const under = new T.Group(); hull.add(under); const U = (geo, c2, x, y, z, o = {}) => under.add(mesh(geo, c2, { ...o, at: [x, y, z] }));
+  for (const s of [-1, 1]) { U(rbox(.07, .36, 7.2, .03), 0x8f231c, s * 1.52, -1.2, .9, { rot: [0, 0, s * .85] }); for (const z of [-2.5, .5, 3.5, 5.6]) U(rbox(.1, .08, .42, .03), 0xc9ced6, s * .32, -1.47, z, { line: false }); U(rbox(.06, .5, .1, .02), 0xf4f2ea, s * .1, -.9, 6.6, { line: false }); }
+  U(new T.TorusGeometry(.9, .07, 8, 22), 0x59636e, 0, -1.25, 7.55); U(rbox(.14, .12, 2.3, .04), 0x8f231c, 0, -1.9, 7.5); for (const y of [-.75, -1.65]) U(rbox(.2, .12, .16, .04), 0x59636e, 0, y, 7.86, { line: false });
+  side.forEach(([x, y, z], i) => { const r = Math.sin(i * 12.9898) * 43758.5453, k = r - Math.floor(r); if (k > .3 || z < -6 || z > 6.6) return; U(new T.DodecahedronGeometry(.05 + k * .3, 0), 0xd8d2c0, x * 1.01, y - .02, z, { line: false, rot: [k * 9, k * 5, 0], size: [1, .6, 1] }); });
+  if (globalThis.Scenery) Scenery.bake(under);
   return { g, prop };
 }
 function junk(kind) {

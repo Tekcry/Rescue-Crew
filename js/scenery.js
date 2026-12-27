@@ -11,9 +11,9 @@ function bake(g) {
   const walk = m => {
     if (m.isSprite || m.userData.keep || (m.isMesh && (m.material.map || m.material.transparent))) { keep.push(m); return; }
     if (m.isMesh && !m.isInstancedMesh) {
-      const k = m.material, plain = k.isMeshToonMaterial && k.side === T.FrontSide && !k.vertexColors, e = plain ? all : sets.get(k) || sets.set(k, { p: [], n: [], c: null, i: [], k, cast: k !== lineMat && !k.isMeshBasicMaterial }).get(k);
-      const mt = inv.clone().multiply(m.matrixWorld), geo = m.geometry, P = geo.attributes.position, Q = geo.attributes.normal, s = e.p.length / 3, flip = mt.determinant() < 0, I = geo.index, col = k.color; N.getNormalMatrix(mt);
-      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(mt); e.p.push(v.x, v.y, v.z); v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); e.n.push(v.x, v.y, v.z); if (e.c) e.c.push(col.r, col.g, col.b); }
+      const k = m.material, plain = k.isMeshToonMaterial && k.side === T.FrontSide && (!k.vertexColors || k === paint), e = plain ? all : sets.get(k) || sets.set(k, { p: [], n: [], c: null, i: [], k, cast: k !== lineMat && !k.isMeshBasicMaterial }).get(k);
+      const mt = inv.clone().multiply(m.matrixWorld), geo = m.geometry, P = geo.attributes.position, Q = geo.attributes.normal, s = e.p.length / 3, flip = mt.determinant() < 0, I = geo.index, col = k.color, C = k === paint && geo.attributes.color; N.getNormalMatrix(mt); /* something already merged keeps the colours it was given */
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(mt); e.p.push(v.x, v.y, v.z); v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); e.n.push(v.x, v.y, v.z); if (e.c) C ? e.c.push(C.getX(i), C.getY(i), C.getZ(i)) : e.c.push(col.r, col.g, col.b); }
       for (let i = 0; i < (I ? I.count : P.count); i += 3) { const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, c = I ? I.getX(i + 2) : i + 2; flip ? e.i.push(s + a, s + c, s + b) : e.i.push(s + a, s + b, s + c); }
     }
     for (const c of m.children) walk(c);
@@ -49,7 +49,7 @@ function person_(look, pose = 'stand', o = {}) {
     if (sit) { p['k' + k] = at(s * .13, .02, .36); p['f' + k] = at(s * .13, -.34, .4); } else { p['k' + k] = at(s * .13, -.36, .02); p['f' + k] = at(s * .13, -.72, 0); }
   }
   const d = { S, D, look, dog: false, dry: true, own: null, state: o.scared ? 'in' : o.glad ? 'safe' : 'idle', seed: o.seed || 0, warm: 1, life: 1, wet: 0, effort: 0, p, f: { hip: V(0, hip, 0), c: V(0, hip + .3 * S, 0), up: V(0, 1, 0), right: V(1, 0, 0), fwd: V(0, 0, -1), v: V(), w: V() } };
-  const f = new Figure(d); f.update(1, null, 0); const L = LOOK[look]; if (L.band) for (const y of [.26, .44]) f.torso.add(mesh(rbox(.435 * S, .05 * S, .285 * S, .02 * S), L.band, { at: [0, y * S, 0], line: false }));
+  const f = new Figure(d); f.update(1, null, 0); f.g.traverse(m => { delete m.userData.keep; }); const L = LOOK[look]; /* a bystander never blinks, so their face can be merged too */ if (L.band) for (const y of [.26, .44]) f.torso.add(mesh(rbox(.435 * S, .05 * S, .285 * S, .02 * S), L.band, { at: [0, y * S, 0], line: false }));
   const g = f.g; if (o.at) g.position.set(o.at[0], o.at[1] || 0, o.at[2]); g.rotation.y = o.yaw || 0; return g;
 }
 // A knot of people along a line, facing a point, each in their own pose
