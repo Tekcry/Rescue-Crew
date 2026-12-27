@@ -19,7 +19,7 @@ class Buddy {
     const way = this.way; while (way.length > 1 && !(way[0].port && T.shut(way[0].port)) && Math.hypot(way[0].x - p.x, way[0].z - p.z) < (way[0].stair ? .45 : .55) && Math.abs(way[0].y - me.y) < 1.2) way.shift();
     if (!way.length) return Math.hypot(to.x - p.x, to.z - p.z); const w = way[0], q = w.port;
     if (q && T.shut(q)) { this.upTo(q); return 9; }
-    if (q) { const a = q.wall.along === 'x'; const far = Math.sign(a ? w.z - q.wall.at : w.x - q.wall.at), off = (a ? p.z - q.wall.at : p.x - q.wall.at) * -far, wide = Math.abs(a ? p.x - q.c : p.z - q.c); if (off > -.3) { const u = wide < .2 + Math.max(0, off - .3) * .5 || off < .42 && wide < q.w / 2 - .22 ? .6 : -.72; this.toward(a ? { x: q.c, z: q.wall.at + far * u } : { x: q.wall.at + far * u, z: q.c }); return 9; } }
+    if (q) { const a = q.wall.along === 'x'; const far = Math.sign(a ? w.z - q.wall.at : w.x - q.wall.at), off = (a ? p.z - q.wall.at : p.x - q.wall.at) * -far, slack = Math.max(0, q.w / 2 - .55), qc = clamp(a ? p.x : p.z, q.c - slack, q.c + slack), wide = Math.abs((a ? p.x : p.z) - qc); /* a wide arch is walked through wherever you meet it, a door through its middle */ if (off > -.3) { const u = wide < .2 + Math.max(0, off - .3) * .5 || off < .42 && wide < .43 ? .6 : -.72; this.toward(a ? { x: qc, z: q.wall.at + far * u } : { x: q.wall.at + far * u, z: qc }); return 9; } }
     const last = way.length === 1 && Math.abs(to.y - me.y) < 1.2 ? Math.hypot(to.x - p.x, to.z - p.z) : 9; if (last < near) return last; this.toward(last < 9 && way.length === 1 && Math.hypot(w.x - p.x, w.z - p.z) < 1 ? to : w); return last;
   }
   // Changed their mind on the stairs: up or down, whichever is quicker from here
