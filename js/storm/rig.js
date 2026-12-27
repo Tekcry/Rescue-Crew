@@ -58,7 +58,7 @@ const START = [['H', -7, 7], ['H', 7, -7], ['QA', 0, 1], ['M1', 0, 4], ['M1', -7
 const P = (name, look, rig, o = {}) => ({ name, look, warm: 1, rig, ...o });
 MISSIONS.rig = { name: 'Oil rig', swell: 120, blow: 5.2, rig: 1, base: { x: 26, z: 104, yaw: Math.PI, tender: 1 }, cap: 8, people: { squall: 20, storm: 20, monster: 20 }, cast: [
   P('Cook', 'cook', ['H', 2, 3], { flare: 1 }), P('Medic', 'medic', ['H', -3, 5]), P('Steward', 'purser', ['H', 5, -1]), P('Radio', 'cadet', ['QR', -6, -8]), P('Manager', 'skipper', ['QC', 11.8, 4], { hurt: 1 }), P('Storeman', 'mate', ['QB', -3, -9.7]), P('Biscuit', 'dog', ['QA', 0, 9]),
-  P('Crane driver', 'bosun', ['CR', 3, 3], { flare: 1 }), P('Driller', 'driller', ['M5', -7, 6], { flare: 1 }), P('Derrickhand', 'derrick', ['M5', 7, -6], { hurt: 1 }), P('Welder', 'welder', ['M4', -4, -9]), P('Rigger', 'deckhand', ['M3n', 15, -3], { hurt: 1 }), P('Fitter', 'stoker', ['M3s', -15, -3]), P('Electrician', 'sparky', ['M2e', -5.5, -10], { hurt: 1 }), P('Operator', 'engineer', ['M1', 0, -5]), P('Painter', 'painter', ['M1', 18, 5]),
+  P('Crane driver', 'bosun', ['CR', 3, 3], { flare: 1 }), P('Driller', 'driller', ['M5', -7, 6], { flare: 1 }), P('Derrickhand', 'derrick', ['M5', 7, -6], { hurt: 1 }), P('Welder', 'welder', ['M4', -4, -9]), P('Rigger', 'deckhand', ['M3n', 15, -3], { hurt: 1 }), P('Fitter', 'stoker', ['M3s', -15, -3], { dangle: .5 }), P('Electrician', 'sparky', ['M2e', -5.5, -10], { hurt: 1 }), P('Operator', 'engineer', ['M1', 0, -5]), P('Painter', 'painter', ['M1', 18, 5], { dangle: .7 }),
   P('Roughneck', 'roughneck', ['W1', 0, 8]), P('Mechanic', 'oiler', ['W3', 6, 6]), P('Diver', 'diver', ['W2', 9, 11], { hurt: 1 }), P('Well tester', 'tester', ['F1', 8, -4.5])] };
 
 // ---------- One floor ----------

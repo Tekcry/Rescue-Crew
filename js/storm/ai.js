@@ -120,5 +120,7 @@ class Mate {
     return o;
   }
 }
+// Someone in a net or shut in a car: once alongside, the knife comes out, whatever else the swimmer was about to do
+{ const swim = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) { const o = swim.call(this, s); if (o && !s.carry && !s.tow && s.snagNear()) { o.clipHold = true; o.clip = false; o.grab = false; } return o; }; }
 Mate.meet = meet; globalThis.Mate = Mate;
 }

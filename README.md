@@ -53,6 +53,17 @@ The wind is never steady for long. Over a minute or so it backs and veers, by ab
 
 A rescue ends when everyone is safe or lost and every swimmer is back in their seat.
 
+## Not everyone is just waiting
+
+Each rescue rolls its own trouble, more of it in worse weather, so the same mission does not play the same way twice.
+
+- **Trawler (Storm, Monster):** one or two people in the water are tangled in the trawl. Nobody can take hold of them until a swimmer alongside holds **X / J** to cut them free with the knife on their chest strap.
+- **Flood:** someone may have slipped down a tree and be hugging the trunk at the water line, losing their hold. Someone else may still be in their car, afloat against a lamp post and going down: hold **X / J** beside it to break the window, then pull them out. Left too long they drown in it.
+- **Oil rig:** a worker or two may be hanging by their hands from a torn handrail off the edge of a deck. They cannot hang on for ever, and it is a long way down.
+- **Fire:** a child may be shut in a wardrobe: you hear them, and the heat camera shows them through the door, but only opening the wardrobe (**A / E**, any wardrobe opens) brings them out. Someone may be sitting out on an upper window sill: the ladder reaches them, or a firefighter at the window inside. If the room behind them goes up, they jump.
+
+An AI partner cuts, breaks and opens when it gets there.
+
 ## Flood
 
 The river is over its banks and the town is under two metres of brown water that is still coming up.

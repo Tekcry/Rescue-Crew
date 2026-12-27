@@ -108,5 +108,9 @@ class Buddy {
     const s = this.s, d = this.d, o = d.own, u = s.supply; this.eyes = false; if (o.busy) return; if (o.hose && o.hose !== u) { if (this.act) this.o.swap = true; return; } if (o.hose) { if (this.street(HYDRANT) < 1.6) this.press('hydrant'); return; } if (!s.mains && !u.by) { if (this.street(u.grab) < 1.2) this.press('supply'); return; } if (this.street(SEATAT) < .9) this.press('seat');
   }
 }
+// A child crying inside a wardrobe: whoever is beside it turns to it and opens it, whatever else they were doing
+{ const think = Buddy.prototype.think; Buddy.prototype.think = function (s) { const o = think.call(this, s), d = this.d; if (!o || !d || d.own.mode !== 'on' || d.own.load || d.own.drag || d.own.hose) return o;
+  const m = s.people.find(m => m.shut && m.state === 'in' && Math.abs(m.home.y - (d.f.hip.y - d.tall)) < 1 && flat(m.home, d.f.hip) < 2.6); if (!m) return o; const near = flat(m.home, d.f.hip);
+  this.o = o; if (near > .5) this.walk(m.home, .8); else { o.x = o.y = 0; } const ok = this.face(m.shutAt), l = s.options(d)[0]; o.pitch = 0; o.act = !!(ok && this.act && l && l.kind === 'closet'); o.use = o.spray = false; return o; }; }
 globalThis.Buddy = Buddy;
 }
