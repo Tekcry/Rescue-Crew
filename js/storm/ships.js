@@ -17,7 +17,7 @@ const MISSIONS = {
   tanker: { name: 'Tanker', swell: 120, blow: 5.2, tanker: { x: 0, z: 0, yaw: 1.25 }, base: { x: 0, z: 135 }, cap: 6, time: { squall: 215, storm: 200, monster: 190 }, people: { squall: 10, storm: 12, monster: 14 },
     cast: [P('Captain', 'skipper', { deck: [1.5, 73] }), P('Cook', 'cook', { deck: [4, 18], flare: 1 }), P('Deckhand', 'deckhand', { deck: [-5, -45] }), P('Biscuit', 'dog', { deck: [3, 24] }), P('Engineer', 'engineer', { deck: [-12.8, 35] }), P('Bosun', 'bosun', { deck: [12.8, -30] }), P('Cadet', 'cadet', { deck: [4, -49] }), P('Stoker', 'stoker', { deck: [-4, 51] }), P('Mate', 'mate', { deck: [5, -14] }), P('Medic', 'medic', { deck: [-6, 21] }), P('Purser', 'purser', { deck: [7, 90.5] }), P('Oiler', 'oiler', { deck: [-6, 90] }), P('Painter', 'painter', { deck: [-4, -76] }), P('Welder', 'welder', { deck: [-5, -12] })] }
 };
-const OUT = { water: 1, hull: 1, deck: 1, raft: 1 };
+const OUT = { water: 1, hull: 1, deck: 1, raft: 1 }, BOTH = { [-1]: 1, 1: 1 }, STAND = { x: 0, z: 0 };
 const box = (x0, x1, y0, y1, z0, z1, o) => ({ x0, x1, y0, y1, z0, z1, ...o });
 
 // The tanker, 190 m long. Deck level is local y = 0, the bow is -Z. The control room sits on top of the deckhouse and has a door each side.
@@ -138,6 +138,24 @@ class Rock extends Ship {
 }
 // An inflatable raft: floats freely, and people inside it stay warm
 const RAFT = 1.95, RPTS = [0, 1, 2, 3, 4, 5].map(i => V(Math.cos(i * 1.047) * 1.6, -.1, Math.sin(i * 1.047) * 1.6));
+// The upturned hull of a trawler, as something to stand on: a round back of wet steel, near level along the top and steeper to each side. Feet hold on it as they do on a deck, up to the slope where nobody's would
+const KC = Math.cos(HULL.roll), KS = Math.sin(HULL.roll);
+class Keel {
+  constructor(b) { this.b = b; this.keel = true; this.kind = 'keel'; this.half = HULL.half; this.hw = HULL.beam; this.home = b.home; this.nn = V(); this.nq = Q(); }
+  get gone() { return this.b.pos.y < -20; } get pos() { return this.b.pos; } get q() { return this.b.q; } get w() { return this.b.w; } get v() { return this.b.v; } get k() { return this.b.k; }
+  get tilt() { const q = this.b.q; return Math.acos(clamp(1 - 2 * (q.x * q.x + q.z * q.z), -1, 1)); }
+  local(p, o) { return o.set(p.x - this.b.pos.x, p.y - this.b.pos.y, p.z - this.b.pos.z).applyQuaternion(this.nq.copy(this.b.q).conjugate()); }
+  world(x, y, z, o) { return o.set(x, y, z).applyQuaternion(this.b.q).add(this.b.pos); }
+  velAt(p, o) { return this.b.velAt(p, o); }
+  // Height of the steel over (x, z) in the hull's own frame, and which way it faces there
+  skin(x, z) { const u = Math.abs(z) / HULL.half; if (u >= .97) return -99; const f = Math.sqrt(1 - u * u * u), a = 1 / (HULL.beam * HULL.beam * f * f), d = 1 / (HULL.deep * HULL.deep * f * f), m = KS * x + HULL.cy, A = KS * KS * a + KC * KC * d, B = 2 * (KC * x * KS * a - KC * m * d), C = KC * KC * x * x * a + m * m * d - 1, D = B * B - 4 * A * C; if (D <= 0) return -99;
+    const y = (Math.sqrt(D) - B) / (2 * A), X = KC * x + KS * y, Y = KC * y - m, gx = X * KC * a - Y * KS * d, gy = X * KS * a + Y * KC * d, l = Math.hypot(gx, gy) || 1; this.nn.set(gx / l, gy / l, 0); return y; }
+  floor(x, y, z) { const h = this.skin(x, z); return h < -50 || this.nn.y < .62 ? -99 : h; }
+  level(x, z) { return this.skin(x, z); }
+  at(p) { const l = this.local(p, l5); return this.skin(l.x, l.z) < -50 ? this.nn.copy(UP) : this.nn.applyQuaternion(this.b.q); }
+  // The keel bar itself, to kneel over and hang on to
+  bar(z) { const u = Math.min(.97, Math.abs(z) / HULL.half), y = HULL.cy - HULL.deep * Math.sqrt(1 - u * u * u) - .08; return V(-KS * y, KC * y, z); }
+}
 class Raft extends Rigid {
   constructor(x, z) { super(420, V(420, 700, 420), V(x, 0, z)); this.raft = true; this.half = 3; this.home = V(x, 0, z); this.n = V(0, 1, 0); this.qi = Q(); this.pp = V(); this.pq = Q(); this.sp = V(); this.sq = Q(); this.sqi = Q(); this.tilt = 0; this.k = 0; }
   floor(x, y, z) { return this.puff < 1 ? -99 : Math.hypot(x, z) < RAFT ? .12 : -99; }
@@ -211,6 +229,7 @@ const extra = {
   // ---- Feet: what is under a body, and the legs that hold it up ----
   footing(d) {
     const h = d.f.hip, was = d.g0; d.g = null; d.planted = false; for (const v of this.decks) { if (v.gone || Math.abs(h.x - v.pos.x) + Math.abs(h.z - v.pos.z) > (v.span ? v.span * 1.1 : v.half * 1.5) + 2 || v.rig && Math.abs(h.y - v.pos.y) > v.tall + 3) continue; const l = v.local(h, l1), f = v.floor(l.x, l.y, l.z); if (f < -50) continue; const gap = l.y - f; if (gap > -.4 && gap < d.tall + .4 && !(d.g && d.g.rig && gap > d.gap)) { d.g = v; d.gap = gap; d.airT = 0; } }
+    if (!d.g && this.boats.length && (d.own || d.state === 'held' || d.state === 'carried')) for (const b of this.boats) { if (Math.abs(h.x - b.pos.x) + Math.abs(h.z - b.pos.z) > 19) continue; const v = b.keel || (b.keel = new Keel(b)); if (v.gone) continue; const l = v.local(h, l1), f = v.floor(l.x, l.y, l.z), gap = l.y - f; if (f > -50 && gap > -.4 && gap < d.tall + .4) { d.g = v; d.gap = gap; d.airT = 0; } }
     if (!d.g) d.airT = (d.airT || 0) + DT; else if (!was) { const v = d.g.velAt(h, l2), hit = v.y - d.f.v.y; if (hit > 7.5 && d.state !== 'safe') this.knock(d, null, .7); if (d.wv) d.wv.set(d.f.v.x - v.x, 0, d.f.v.z - v.z).clampLength(0, 5); d.step = null; } d.g0 = d.g; return d.g;
   },
   // Knocked off their feet: the muscles let go, and it takes a moment to get up again
@@ -221,21 +240,23 @@ const extra = {
   // Balance: a lurching, tilting deck swings the upper body like a pole on a moving hand. The feet chase it, and past a point the runner stumbles or falls.
   walk(d, vx, vz, fwd, grip) {
     if (d.shx || d.shz) { vx += clamp(d.shx * 1.6, -4, 4); vz += clamp(d.shz * 1.6, -4, 4); const k = 1 - DT * 4; d.shx = Math.abs(d.shx) < .005 ? 0 : d.shx * k; d.shz = Math.abs(d.shz) < .005 ? 0 : d.shz * k; } // shoved by water
-    const v = d.g, n = v.n, f = d.f, S = d.S, dv = v.velAt(f.hip, l2), wv = d.wv || (d.wv = V()), ac = d.acc || (d.acc = V()), sw = d.sw || (d.sw = { x: 0, z: 0, vx: 0, vz: 0, ax: 0, az: 0, px: dv.x, pz: dv.z, py: dv.y, on: v, u: 0, side: 1 }), hold = d.brace ? .22 : 1; d.rise = Math.min(1, (d.rise ?? 1) + DT / .75); const up = d.rise * d.rise * (3 - 2 * d.rise);
+    const v = d.g, n = v.at ? v.at(d.f.hip) : v.n, f = d.f, S = d.S, dv = v.velAt(f.hip, l2), wv = d.wv || (d.wv = V()), ac = d.acc || (d.acc = V()), sw = d.sw || (d.sw = { x: 0, z: 0, vx: 0, vz: 0, ax: 0, az: 0, px: dv.x, pz: dv.z, py: dv.y, on: v, u: 0, side: 1 }), hold = d.brace ? .22 : 1; d.rise = Math.min(1, (d.rise ?? 1) + DT / .75); const up = d.rise * d.rise * (3 - 2 * d.rise);
     if (sw.on !== v) { sw.on = v; sw.px = dv.x; sw.py = dv.y; sw.pz = dv.z; }
+    if (v.keel && !d.brace && d.rise >= 1 && d.p.kL.sub + d.p.kR.sub > 1.1) { const w = this.sea.at(f.hip.x, f.hip.z, this.t, W), x = w.vx - dv.x, z = w.vz - dv.z, l = Math.hypot(x, z); if (l > 2.4) return this.knock(d, l5.set(x * .35, 0, z * .35), .6); } /* a sea over the hull, knee deep: it takes the legs from anyone not holding on */
     const jx = clamp((dv.x - sw.px) / DT, -14, 14), jy = clamp((dv.y - sw.py) / DT, -9, 9), jz = clamp((dv.z - sw.pz) / DT, -14, 14); sw.px = dv.x; sw.py = dv.y; sw.pz = dv.z; sw.ax += (jx - sw.ax) * .3; sw.az += (jz - sw.az) * .3;
     const sx = G * n.x * n.y, sz = G * n.z * n.y, slope = Math.hypot(sx, sz), pace = Math.min(1, (d.pace || 0) / 5.8), rough = clamp(slope / 3.6 + Math.hypot(sw.ax, sw.az) / 5 + Math.abs(jy) / 26 + (v.quake || 0) * .7, 0, 1.6); sw.u += (rough - sw.u) * (rough > sw.u ? .12 : .02);
     const U = sw.u * hold, T = this.t + d.seed * 7, w = .55 + pace * .75, nx = Math.sin(T * 5.3) + Math.sin(T * 3.1 + 2) * .8, nz = Math.sin(T * 4.7 + 1) + Math.sin(T * 2.7 + 4) * .8;
     if (!d.dog) { sw.vx += ((sx * .12 - sw.ax * .8) * w * hold + nx * U * 1.45 * w - sw.x * 26 - sw.vx * 2.8) * DT; sw.vz += ((sz * .12 - sw.az * .8) * w * hold + nz * U * 1.45 * w - sw.z * 26 - sw.vz * 2.8) * DT; sw.x += sw.vx * DT; sw.z += sw.vz * DT; }
     const off = Math.hypot(sw.x, sw.z), lost = off / (d.own ? 1 : 1.35); if (lost > .34 && !d.brace && d.rise >= 1) { const k = .9 / off; sw.x *= .5; sw.z *= .5; sw.vx *= .3; sw.vz *= .3; if (d.pace > 2.6 || lost > .46) return this.knock(d, l5.set(sw.x * k * 2, 0, sw.z * k * 2), .5); d.rise = .62; wv.multiplyScalar(.5); } // on their hands and knees, or caught just in time
-    { const chase = 2.4 + 3 * U; let x = (vx + sw.x * chase + sx * .1 * hold) * up - wv.x, z = (vz + sw.z * chase + sz * .1 * hold) * up - wv.z; const want = Math.hypot(vx, vz), l = Math.hypot(x, z), m = (want > .2 ? 17 : 24) * (1 - .45 * Math.min(1, U)) * DT, k = l > m ? m / l : 1; x *= k; z *= k; wv.x += x; wv.z += z; ac.x += (x / DT - ac.x) * .12; ac.z += (z / DT - ac.z) * .12; }
+    const still = !!v.at && Math.hypot(vx, vz) < .1, creep = v.at ? clamp((slope - 3.6) / 1.4, 0, 1) : 1; if (still) { const l = v.local(f.hip, l5); if (!d.stood || d.stoodOn !== v || Math.hypot(l.x - d.stood.x, l.z - d.stood.z) > .8) { d.stood = l.clone(); d.stoodOn = v; } l6.set(d.stood.x - l.x, 0, d.stood.z - l.z).applyQuaternion(v.q); vx = clamp(l6.x * 1.6, -.6, .6); vz = clamp(l6.z * 1.6, -.6, .6); } else d.stood = null; /* on a round hull, feet that are pushed off their mark step back to it */
+    { const chase = 2.4 + 3 * U; let x = (vx + sw.x * chase + sx * .1 * hold * creep) * up - wv.x, z = (vz + sw.z * chase + sz * .1 * hold * creep) * up - wv.z; const want = Math.hypot(vx, vz), l = Math.hypot(x, z), m = (want > .2 ? 17 : 24) * (1 - .45 * Math.min(1, U)) * DT, k = l > m ? m / l : 1; x *= k; z *= k; wv.x += x; wv.z += z; ac.x += (x / DT - ac.x) * .12; ac.z += (z / DT - ac.z) * .12; }
     const want = Math.hypot(wv.x, wv.z); d.pace = Math.hypot(f.v.x - dv.x, f.v.z - dv.z); const run = clamp((d.pace - 1.8) / 3, 0, 1);
     // The body rises over each planted foot at a walk, and drops into each landing at a run. Floors with steps are smoothed, so stairs do not jolt.
     const up0 = v.local(f.hip, l5).y - d.gap; if (d.gsOn !== v || Math.abs(up0 - (d.gs ?? up0)) > .6) { d.gsOn = v; d.gs = up0; } d.gs += (up0 - d.gs) * .22; let bob = 0, bv = 0, ba = 0;
     if (!d.dog && d.pace > .35 && d.stride) { const { cyc, duty } = d.stride, w = 4 * Math.PI * cyc, a = 4 * Math.PI * ((d.ph || 0) - duty / 2), A = d.S * (.016 * Math.min(1, d.pace) * (1 - run) - .032 * run); bob = A * Math.cos(a); bv = -A * w * Math.sin(a); ba = -A * w * w * Math.cos(a); }
     const tall = (d.dog ? d.tall : d.tall * (1.02 - .014 * Math.min(1, d.pace) - .055 * run) - Math.min(.09, U * .05)) * (.3 + .7 * up) + bob * up, e = tall - d.gap - (up0 - d.gs), rn = (f.v.x - dv.x) * n.x + (f.v.y - dv.y) * n.y + (f.v.z - dv.z) * n.z - bv * up;
     const lift = e < -.22 ? 0 : clamp(e * 210 - rn * 24 + ba * up, -9.5, 34) + G * n.y; if (!lift) return; const max = (grip ?? (slope < 4 ? 20 - 7 * Math.min(1, U) : want > .3 ? 11 : 5.6)) * (d.brace ? 1.7 : 1);
-    const t = l3.set((wv.x + dv.x - f.v.x) * 14, 0, (wv.z + dv.z - f.v.z) * 14); t.addScaledVector(n, -t.dot(n)); t.clampLength(0, max * (.4 + .6 * up));
+    const t = l3.set((wv.x + dv.x - f.v.x) * 14, 0, (wv.z + dv.z - f.v.z) * 14); if (v.at) t.y += G; /* boots hold on steel until the slope beats them, they do not creep down it */ t.addScaledVector(n, -t.dot(n)); t.clampLength(0, max * (.4 + .6 * up));
     for (const q of d.all) { q.ax += n.x * lift + t.x; q.ay += n.y * lift + t.y; q.az += n.z * lift + t.z; }
     d.gait = (d.gait || 0) + Math.min(d.pace, 7) * DT * 6;
     if (d.dog) d.orient(l4.copy(fwd).setY(.1).normalize(), V(0, -1, 0), 60 * up + 5, 11); else d.orient(l4.set(clamp(ac.x / G * .32, -.24, .24) + fwd.x * d.pace * .026 + sw.x, 1, clamp(ac.z / G * .32, -.24, .24) + fwd.z * d.pace * .026 + sw.z).normalize(), fwd, 90 * up + 6, 15);
@@ -278,12 +299,12 @@ const extra = {
     return best;
   },
   graspable(k, reach = .95) { // the nearest rail, wall or container edge to a hand, in the ship's own metres
-    const s = this.swimmer, v = s.g; if (!v) return this.handhold(); if (!v.railed) return null; const a = v.local(s.f.c.clone().addScaledVector(s.f.right, k === 'L' ? -.3 : .3), V()), x = a.x < 0 ? -1 : 1, w = v.width(a.z) - .18, o = []; if (v.railed(a.x, a.z) && a.y < 2.6) o.push(V(x * w, 1.1, a.z)); if (v.ramp && a.y > HOUSE.h + .1) { if (a.z < HOUSE.z0 + 1.4 && Math.abs(a.x) < RAMP.x0) o.push(V(a.x, HOUSE.h + 1.1, HOUSE.z0 + .15)); if (Math.abs(a.x) > HOUSE.x - 1.4) o.push(V(x * (HOUSE.x - .15), HOUSE.h + 1.1, a.z)); }
+    const s = this.swimmer, v = s.g; if (!v) return this.handhold(); if (v.keel) { const p = v.bar(v.local(s.f.c, l6).z), n = v.world(p.x, p.y, p.z, l6).distanceTo(s.f.c); return n < (this.swimmer.down > 0 ? 1.8 : 2.15) ? { v, p } : null; } /* down on one knee to it */ if (!v.railed) return null; const a = v.local(s.f.c.clone().addScaledVector(s.f.right, k === 'L' ? -.3 : .3), V()), x = a.x < 0 ? -1 : 1, w = v.width(a.z) - .18, o = []; if (v.railed(a.x, a.z) && a.y < 2.6) o.push(V(x * w, 1.1, a.z)); if (v.ramp && a.y > HOUSE.h + .1) { if (a.z < HOUSE.z0 + 1.4 && Math.abs(a.x) < RAMP.x0) o.push(V(a.x, HOUSE.h + 1.1, HOUSE.z0 + .15)); if (Math.abs(a.x) > HOUSE.x - 1.4) o.push(V(x * (HOUSE.x - .15), HOUSE.h + 1.1, a.z)); }
     for (const b of v.close(a, 1.2)) if (!b.loose && a.y > b.y0 - .4 && a.y < b.y1 + .8) { const p = V(clamp(a.x, b.x0, b.x1), clamp(a.y, b.y0, b.y1), clamp(a.z, b.z0, b.z1)); if (p.distanceTo(a) > .05) o.push(p); }
     let b = null, bd = reach; for (const p of o) { const n = p.distanceTo(a); if (n < bd) { bd = n; b = p; } } return b && { v, p: b };
   },
   braced() { // held by a rail: the arm keeps the body within reach of it
-    const s = this.swimmer; let n = 0; for (const k of ['L', 'R']) { const b = this.rail[k]; if (!b) continue; if ((b.wet ? !!s.g || s.wet < .12 : s.g !== b.v) || b.v.gone) { this.rail[k] = null; continue; } n++; const p = b.w = b.v.world(b.p.x, b.p.y, b.p.z, b.w || V()), x = p.x - s.f.c.x, z = p.z - s.f.c.z, l = Math.hypot(x, z), e = l - .72; if (e > (s.down > 0 || b.wet ? 1.3 : .5)) { this.rail[k] = null; continue; } if (e > 0) { const u = b.v.velAt(p, l5), r = ((s.f.v.x - u.x) * x + (s.f.v.z - u.z) * z) / l, a = clamp(e * 90 - r * 9, 0, 26); for (const q of s.all) { q.ax += x / l * a; q.az += z / l * a; } } } s.brace = n;
+    const s = this.swimmer; let n = 0; for (const k of ['L', 'R']) { const b = this.rail[k]; if (!b) continue; if ((b.wet ? !!s.g || s.wet < .12 : b.v.keel ? !!s.g && s.g !== b.v : s.g !== b.v) || b.v.gone) { this.rail[k] = null; continue; } n++; const p = b.w = b.v.world(b.p.x, b.p.y, b.p.z, b.w || V()), x = p.x - s.f.c.x, z = p.z - s.f.c.z, l = Math.hypot(x, z), e = l - .72; if (e > (s.down > 0 || b.wet ? 1.3 : .5)) { this.rail[k] = null; continue; } if (e > 0) { const u = b.v.velAt(p, l5), r = ((s.f.v.x - u.x) * x + (s.f.v.z - u.z) * z) / l, a = clamp(e * 90 - r * 9, 0, 26); for (const q of s.all) { q.ax += x / l * a; q.az += z / l * a; } } } s.brace = n; if (n && s.g && s.g.keel) s.rise = Math.min(s.rise ?? 1, .55); /* down on the knees, astride the keel */
   },
   // What a held rail, pole or roof edge does to a body that is flat on the deck or in the water: the hand goes to it and the arm stops the rest being carried on
   cling(d, v, lp) { const p = v.world(lp.x, lp.y, lp.z, l6), u = v.velAt(p, l5); for (const j of ['aL', 'aR']) { const q = d.p[j]; q.ax += clamp((p.x - q.x) * 80 - (q.vx - u.x) * 10, -110, 110); q.ay += clamp((p.y - q.y) * 80 - (q.vy - u.y) * 10, -110, 110); q.az += clamp((p.z - q.z) * 80 - (q.vz - u.z) * 10, -110, 110); }
@@ -306,7 +327,9 @@ const extra = {
   regrip(d) { const h = this.arm.L === d ? 'L' : 'R'; this.arm[h] = null; this.armLinks[h] = []; this.take(d, h); },
   loosen(d) { for (const h of ['L', 'R']) if (!d || this.arm[h] === d) { this.arm[h] = null; this.armLinks[h] = []; this.used[h] = true; } },
   freed(d) { this.lockT = this.t + .25; if (d.own) return; for (const m of this.swimmers) if (m.own.arm.L === d || m.own.arm.R === d) { d.by = m; return; } // someone else still has them
-    const r = this.rafts.find(r => !(r.puff < 1) && d.f.c.distanceTo(r.pos) < 3.4); if (r) return this.intoRaft(d, r); if (d.g && d.wet < .3) { d.state = 'deck'; d.ves = d.g; d.spot = d.g.local(d.f.hip, V()); } else d.state = 'water'; this.emit('clip', d.f.c, 1); },
+    const r = this.rafts.find(r => !(r.puff < 1) && d.f.c.distanceTo(r.pos) < 3.4); if (r) return this.intoRaft(d, r); if (this.astride(d)) return; if (d.g && d.wet < .3) { d.state = 'deck'; d.ves = d.g; d.spot = d.g.local(d.f.hip, V()); } else d.state = 'water'; this.emit('clip', d.f.c, 1); },
+  // Let go of on an upturned hull, people sit down astride it and hold on where they are
+  astride(d) { const k = d.g; if (!k || !k.keel || d.own || d.wet > .1) return false; const l = k.local(d.f.hip, V()), y = k.floor(l.x, l.y, l.z); if (y < -50 || k.at(d.f.hip).y < .8) return false; d.state = 'hull'; d.boat = k.b; d.anchor = V(l.x, y + .34, l.z); d.wait = d.dog ? 'kneel' : 'sit'; d.hang = undefined; this.emit('clip', d.f.c, 1); return true; },
   letGo() { for (const d of this.tows) { this.loosen(d); this.freed(d); } },
   // Clip someone to the cable on their own, for the winch to lift
   hookOn(d) {
@@ -424,7 +447,7 @@ const extra = {
       { const g = s.mode === 'off' || s.mode === 'free' ? this.snagNear() : null; if (g) { add('lift', { net: 'Hold to cut free', glass: 'Hold to break window', door: 'Hold to force gate', roof: 'Hold to cut through', hull: 'Hold to dive under' }[g.snag.kind], g.snag.at || g.f.c, .5, 1 - g.snag.left / g.snag.all); return out; } }
       if (s.mode === 'off') { const c = this.carry; if (!c && this.canClimb) add('act', 'Climb in', s.f.c, 1); if (c) this.latched || c.own || c.strop >= 1 ? add('lift', this.latched ? 'Unclip' : 'Clip on', c.f.c, .5) : add('lift', c.strop > 0 || this.stropFor(c, s) !== null ? 'Hold to fit strop' : 'No strop', c.f.c, .5, c.strop || 0); else { const g = !this.basket && this.reachable(); if (g) add('use', 'Grab', g.f.c, .5); else if (s.g || s.wet > .1 || this.sat > .6) add('lift', this.basket ? 'Step out' : 'Unhook', s.f.c, .9); } return out; }
       if (s.mode !== 'free') return out; const door = this.doorGap(s) < 3 && this.L < 5, tow = this.tow, gap = this.hookGap(); if (door && !tow) add('act', 'Climb in', s.f.c, 1); else if (this.atRail()) add('act', tow ? 'Jump in' : 'Dive in', s.f.c, 1); else { const e = this.eaves(); if (e) add('act', 'Climb up', e.at, .2); }
-      if (tow && this.basket && !tow.own) { if (gap <= 2.8 && !this.hung2 && !(this.lead && this.lead.mode === 'off')) add('lift', this.steady(s) ? 'Into the basket' : 'Basket swinging', k, .3); } else if (tow) { if (gap <= 2.8 && !this.hung && !(this.lead && this.lead.mode === 'off')) tow.own || tow.strop >= 1 ? add('lift', 'Hook on', k, .3) : add('lift', tow.strop > 0 || this.stropFor(tow, s) !== null ? 'Hold to fit strop' : 'No strop', tow.f.c, .5, tow.strop || 0); else if (!tow.own && !(tow.strop >= 1)) add('lift', tow.strop > 0 || this.stropFor(tow, s) !== null ? 'Hold to fit strop' : 'No strop', tow.f.c, .5, tow.strop || 0); } else { let b = null, bd = s.g ? 1.75 : 2; for (const m of [...this.people, ...this.swimmers]) { if (m === s || m.snag || !(m.own ? m.mode === 'free' : ['water', 'hull', 'deck'].includes(m.state))) continue; const n = m.f.c.distanceTo(s.f.c); if (n < bd) { bd = n; b = m; } } if (b) add('use', 'Hold', b.f.c, .5); else { const i = this.lineNear(); if (i >= 0) add('use', 'Guide line', this.lineP[i], .2); else if (!s.g && !this.rail.L && !this.rail.R) { const hh = this.handhold(); if (hh) add('use', 'Hold on', hh.v.world(hh.p.x, hh.p.y, hh.p.z, V()), .1); } } if (!this.lead && gap <= 2.7 && !this.hung) add('lift', this.basket ? 'Get in' : 'Clip on', k, .3); }
+      if (tow && this.basket && !tow.own) { if (gap <= 2.8 && !this.hung2 && !(this.lead && this.lead.mode === 'off')) add('lift', this.steady(s) ? 'Into the basket' : 'Basket swinging', k, .3); } else if (tow) { if (gap <= 2.8 && !this.hung && !(this.lead && this.lead.mode === 'off')) tow.own || tow.strop >= 1 ? add('lift', 'Hook on', k, .3) : add('lift', tow.strop > 0 || this.stropFor(tow, s) !== null ? 'Hold to fit strop' : 'No strop', tow.f.c, .5, tow.strop || 0); else if (!tow.own && !(tow.strop >= 1)) add('lift', tow.strop > 0 || this.stropFor(tow, s) !== null ? 'Hold to fit strop' : 'No strop', tow.f.c, .5, tow.strop || 0); } else { let b = null, bd = s.g ? 1.75 : 2; for (const m of [...this.people, ...this.swimmers]) { if (m === s || m.snag || !(m.own ? m.mode === 'free' : ['water', 'hull', 'deck'].includes(m.state))) continue; const n = m.f.c.distanceTo(s.f.c); if (n < bd) { bd = n; b = m; } } if (b) add('use', 'Hold', b.f.c, .5); else { const i = this.lineNear(); if (i >= 0) add('use', 'Guide line', this.lineP[i], .2); else if ((!s.g || s.g.keel) && !this.rail.L && !this.rail.R) { const hh = s.g ? this.graspable('R') : this.handhold(); if (hh) add('use', 'Hold on', hh.v.world(hh.p.x, hh.p.y, hh.p.z, V()), .1); } } if (!this.lead && gap <= 2.7 && !this.hung) add('lift', this.basket ? 'Get in' : 'Clip on', k, .3); }
       if (this.hauling) { const at = s.f.hip; if (gap > 2.8 && !o.pull && !this.arm.R) add('use', 'Haul in', at, .25); if (s.g) add('mode', 'Let go', at, .25); }
       if (this.line && !this.line.by && this.lineNear() < 0) { const e = this.line.end; if (Math.hypot(e.x - s.f.c.x, e.y - s.f.c.y, e.z - s.f.c.z) < 18) dots.push({ x: e.x, y: e.y, z: e.z }); }
       if (gap > 2.8 && gap < 16) dots.push({ x: k.x, y: k.y, z: k.z }); return out;
@@ -448,7 +471,7 @@ const extra = {
   },
   towStep() {
     for (const d of [this.swimmer, ...this.tows]) if (d.leap && (d.wet > .2 || this.t > d.leapEnd)) d.leap = false;
-    for (const s of this.towLinks) s.l += clamp((s.goal - s.l) * .08, -.03, .02);
+    for (const s of this.towLinks) s.l += clamp((s.goal - s.l) * .08, -.014, .02); /* drawn in by the hand at an easy pace */
     for (const d of this.tows) if (d.f.c.distanceTo(this.swimmer.f.c) > 3) { this.loosen(d); this.freed(d); }
   },
   hungStep() {
@@ -492,7 +515,7 @@ const extra = {
     if (d.state === 'hung') { d.orient(null, to, 12, 5); d.pose(d.dog || this.basket ? 'sit' : 'hang', t, .9); return; }
     if (d.state === 'held') {
       const hold = { [-d.side]: d.side < 0 ? sw.p.aL : sw.p.aR }, r = sw.f.right, back = d.g && sw.pace > .8 ? .45 : 0, gx = sw.f.c.x + r.x * d.side * .85 - sw.f.fwd.x * back - f.c.x, gz = sw.f.c.z + r.z * d.side * .85 - sw.f.fwd.z * back - f.c.z;
-      if (d.g && wet < .3) { const v = d.g.velAt(f.hip, l4), k = 5; let x = gx * k + sw.f.v.x - v.x, z = gz * k + sw.f.v.z - v.z; const n = Math.hypot(x, z), m = n > 6 ? 6 / n : n < .5 ? 0 : 1; const fw = n > 1 ? V(x / n, 0, z / n) : (D2 || to).clone(); this.walk(d, x * m, z * m, fw); this.legs(d, t, 0, hold); }
+      if (d.g && wet < .3) { const v = d.g.velAt(f.hip, l4), k = 5; let x = gx * k + sw.f.v.x - v.x, z = gz * k + sw.f.v.z - v.z; const n = Math.hypot(x, z), m = n > 6 ? 6 / n : n < .5 ? 0 : 1; const fw = n > 1 ? V(x / n, 0, z / n) : (D2 || to).clone(); this.walk(d, x * m, z * m, fw); this.legs(d, t, d.strop > 0 && d.strop < 1 ? BOTH : 0, hold); } /* arms up out of the way while the strop goes round */
       else { d.orient(d.dog ? l5.copy(to).setY(.22).normalize() : UP, d.dog ? V(0, -1, 0) : to, 24, 7); d.pose(d.dog ? 'paddle' : 'tread', t); const k = wet > .1 ? 1 : .3; for (const q of d.core) { q.ax += clamp((gx * 2 + sw.f.v.x - f.v.x) * 3, -8, 8) * k; q.az += clamp((gz * 2 + sw.f.v.z - f.v.z) * 3, -8, 8) * k; } } return;
     }
     // 'deck' or 'safe'
@@ -502,10 +525,10 @@ const extra = {
     if (g !== d.ves || !d.spot) { d.ves = g; d.spot = g.local(f.hip, V()); d.refuge = null; } const l = g.local(f.hip, l1).clone();
     // Each time the sea reaches them they go a little further up the ship, each their own way. Some freeze and hang on where they are.
     if (g.T && l.y < g.house.h - .5 && f.hip.y - d.tall - this.sea.at(f.hip.x, f.hip.z, t, W).h < 1.6 && (!d.refuge || t - d.fledT > 6) && !(d.stuck ??= !d.dog && Math.sin(d.seed * 57.3) > { squall: 1, storm: .75, monster: .45 }[this.weather])) { d.flee = true; d.fledT = t; d.refuge = this.refuge(d, g, l); } if (d.refuge) d.spot.copy(d.refuge);
-    const by = this.elbow(d, g, l); // and leaves room for the next person
+    const met = d.state === 'deck' && !d.dog && (sw.mode === 'free' || sw.mode === 'off') && sw.f.c.distanceTo(f.c) < 3.2 && !(g.water && g.water.coming(l)), by = met ? STAND : this.elbow(d, g, l); if (met) d.spot = V(l.x, 0, l.z); // leaves room for the next person. With a rescuer in front of them they turn to them and stand still
     const goal = l5.copy(d.spot); if (g.T && Math.hypot(goal.x - l.x, goal.z - l.z) > 1.6) { if (!d.way || (d.wayT = (d.wayT || 0) - DT) < 0) { d.way = g.route(l, d.spot, d.way || V()); d.wayT = .35; } goal.copy(d.way); }
-    const x = goal.x - l.x, z = goal.z - l.z, n = Math.hypot(x, z), top = d.state === 'safe' ? 2.6 : d.flee ? 3 : 2.2, v = n < .4 && goal.z === d.spot.z ? 0 : Math.min(top, n * 2), w = l3.set((n ? x / n * v : 0) + by.x, 0, (n ? z / n * v : 0) + by.z).applyQuaternion(g.q).clone(), idle = d.state === 'deck' && v < .4, hold = idle ? this.waiting(d, t, g, l) : (d.grips = null);
-    this.walk(d, w.x, w.z, v > .4 ? w.clone().setY(0).normalize() : hold && hold.face || to); this.legs(d, t, idle && !(hold && hold.both) ? 1 : 0, hold);
+    const x = goal.x - l.x, z = goal.z - l.z, n = Math.hypot(x, z), top = d.state === 'safe' ? 2.6 : d.flee ? 3 : 2.2, v = met || n < .4 && goal.z === d.spot.z ? 0 : Math.min(top, n * 2), w = l3.set((n ? x / n * v : 0) + by.x, 0, (n ? z / n * v : 0) + by.z).applyQuaternion(g.q).clone(), idle = d.state === 'deck' && v < .4, hold = met ? (d.grips = null) : idle ? this.waiting(d, t, g, l) : (d.grips = null);
+    this.walk(d, w.x, w.z, v > .4 ? w.clone().setY(0).normalize() : hold && hold.face || to); this.legs(d, t, met ? BOTH : idle && !(hold && hold.both) ? 1 : 0, hold);
   },
   // What someone does while they wait on a deck. Some just wave. Some keep a hand on the rail. When a sea is coming, anyone who can reach a rail takes it in both hands and gets low.
   waiting(d, t, g, l) {

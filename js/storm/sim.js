@@ -533,7 +533,7 @@ class Sim {
     if (hold && !(this.used.L && w.L || this.used.R && w.R) && !this.carry && !this.basket && sw.mode === 'off' && this.t > (this.lockT || 0)) { const g = this.reachable(); if (g) { if (this.grip < .08) { this.spent = true; this.emit('weak', sw.f.c, 1); } else this.hookUp(g); } }
     if (this.lead !== sw || sw.mode !== 'off') return; if (this.carry && !hold && !this.latched && this.L > LMIN + .7) this.drop('release');
     if (this.carry) {
-      const c = this.carry; for (const s of this.links) if (s.goal) s.l += clamp((s.goal - s.l) * .08, -.03, .012); // drawn in steadily, never yanked
+      const c = this.carry, slow = !this.latched && !(c.strop >= 1) && sw.g ? -.004 : -.014; for (const s of this.links) if (s.goal) s.l += clamp((s.goal - s.l) * .08, slow, .012); // drawn in steadily, never yanked
       if (this.home(c) && (c.own || this.room)) { this.boardT += DT; if (this.boardT > .35) { this.links = []; this.straps = null; this.carry = null; this.latched = false; if (c.own) this.as(c, () => { for (const d of this.tows) { this.loosen(d); if (this.room && !d.own) this.seat(d); else this.freed(d); } this.climbOn(true); }); else { this.seat(c); this.emit('aboard', c.f.c, 1); } } } else this.boardT = 0;
       if (this.carry && c.f.c.distanceTo(sw.f.c) > 4) this.drop('slip');
     }
@@ -556,7 +556,7 @@ class Sim {
   home(d) { return this.L <= LMIN + (d === this.lead ? .6 : .15); } // reeled right up, so whoever is on the hook can be pulled in
   // Who can the swimmer on the rope catch? A casualty, or another swimmer
   reachable() { const g = this.target(), s = this.swimmer; let b = g && g.dist < g.reach && !g.d.snag ? g.d : null, bd = b ? g.dist : 2.1; for (const d of this.swimmers) if (d !== s && d.mode === 'free') { const n = d.f.c.distanceTo(s.f.c); if (n < bd) { bd = n; b = d; } } return b; }
-  drop(why) { const d = this.carry; if (!d) return; if (this.lead) this.lead.own.used.L = this.lead.own.used.R = true; if (d.own) { this.carry = null; this.latched = false; this.links = []; this.straps = null; d.mode = 'free'; d.own.lockT = this.t + .5; this.emit(why, d.f.c, 1); return; } this.carry = null; this.latched = false; this.links = []; this.straps = null; const raft = why === 'release' && this.rafts && this.rafts.find(r => !(r.puff < 1) && d.f.c.distanceTo(r.pos) < 3.4); if (raft) { this.intoRaft(d, raft); if (d.state === 'raft') return; } /* let go beside a raft, they are pulled in */ d.state = 'water'; d.warm = Math.max(.12, d.warm - .05); this.emit(why === 'release' ? 'release' : why, d.f.c, 1); }
+  drop(why) { const d = this.carry; if (!d) return; if (this.lead) this.lead.own.used.L = this.lead.own.used.R = true; if (d.own) { this.carry = null; this.latched = false; this.links = []; this.straps = null; d.mode = 'free'; d.own.lockT = this.t + .5; this.emit(why, d.f.c, 1); return; } this.carry = null; this.latched = false; this.links = []; this.straps = null; const raft = why === 'release' && this.rafts && this.rafts.find(r => !(r.puff < 1) && d.f.c.distanceTo(r.pos) < 3.4); if (raft) { this.intoRaft(d, raft); if (d.state === 'raft') return; } /* let go beside a raft, they are pulled in */ if (this.astride(d)) return; d.state = 'water'; d.warm = Math.max(.12, d.warm - .05); this.emit(why === 'release' ? 'release' : why, d.f.c, 1); }
 
   // Water, wind and muscles for every body
   bodies(t, inp) {
@@ -615,7 +615,7 @@ class Sim {
         else if (d.snag && (d.snag.kind === 'glass' || d.snag.kind === 'roof')) { if (a.y < sea_(this, a.x, a.z).h - .45 && (d.snag.air -= DT) <= 0) { d.snag = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); } } /* shut in, with the water over their head */
         else if (a.y < sea_(this, a.x, a.z).h - .5 && d.boat.k > .3) d.state = 'water';
       } else if (d.state === 'deck' || d.state === 'safe' || d.state === 'raft' || d.state === 'held' || d.state === 'hung') this.folk(d, t, to);
-      else if (d.state === 'carried') { const l = this.lead, f = l.own.facing; d.orient(null, f ? to.copy(f).negate() : to, 22, 7); d.pose('hug', t, l); }
+      else if (d.state === 'carried') { const l = this.lead, f = l.own.facing, calm = !this.latched && !!l.g; d.orient(calm ? UP : null, f ? to.copy(f).negate() : to, calm ? 40 : 22, calm ? 10 : 7); d.pose('hug', t, l); } /* on a deck or a hull they sit up for the strop */
       else if (d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving') d.pose('sit', t);
     }
   }
@@ -629,7 +629,7 @@ class Sim {
     if (carry) { const e = this.facing || (this.facing = F.clone()); a6.copy(carry.f.c).sub(sw.f.c).setY(0); if (a6.lengthSq() > .05) e.lerp(a6.normalize(), .07).normalize(); F.copy(e); } else this.facing = null; // hold the casualty face to face, turning steadily
     if (this.fallen(sw)) { if (mag) for (const q of sw.all) { q.ax += dir.x * 3.8 * mag; q.az += dir.z * 3.8 * mag; } /* flat on the deck and sliding, but still fighting for a direction */ } else if (sw.mode === 'sill') { if (own.wind > .04) sw.pose('ready', t, own.wind / .35); else if (this.lead === sw) sw.pose('sill', t, this.hook); else sw.pose('sit', t); } else if (sw.mode === 'gun' || own.toGun) sw.pose('sit', t); else if (sw.mode !== 'off' && !this.loose) sw.pose('hang', t, 1);
     else {
-    const tow = this.tow, hold = {}, two = this.tows.length > 1, D2 = this.dir2 || (this.dir2 = V(0, 0, -1)); for (const [h, k] of [['L', -1], ['R', 1]]) { const d = this.arm[h], b = this.rail[h]; if (d) hold[k] = d.dog || (this.arm.L === this.arm.R && d.side !== k) ? d.p.nk : k < 0 ? d.p.aR : d.p.aL; else if (b && b.w) hold[k] = b.w; else if (h === 'R' && this.line && this.line.by === sw && own.pull) hold[k] = this.lineP[8]; } if (mag > .2) { D2.lerp(dir, .16); if (D2.lengthSq() < .02) D2.copy(dir); D2.normalize(); }
+    const tow = this.tow, hold = {}, two = this.tows.length > 1, D2 = this.dir2 || (this.dir2 = V(0, 0, -1)); for (const [h, k] of [['L', -1], ['R', 1]]) { const d = this.arm[h], b = this.rail[h]; if (d) hold[k] = d.dog || (this.arm.L === this.arm.R && d.side !== k) ? d.p.nk : k < 0 ? d.p.aR : d.p.aL; else if (b && b.w) hold[k] = b.w; else if (h === 'R' && this.line && this.line.by === sw && own.pull) hold[k] = this.lineP[8]; } if (mag > .2) { D2.lerp(dir, .16); if (D2.lengthSq() < .02) D2.copy(dir); D2.normalize(); } else if (!carry && !tow && (sw.g || wet > .3)) { let b = null, bd = 2.3; for (const d of this.people) if (Rescue.OUT[d.state]) { const n = d.f.c.distanceTo(sw.f.c); if (n < bd) { bd = n; b = d; } } if (b) { a5.copy(b.f.c).sub(sw.f.c).setY(0); if (a5.lengthSq() > .04) { D2.lerp(a5.normalize(), .1); if (D2.lengthSq() < .02) D2.copy(a5); D2.normalize(); if (!sw.g) F.copy(D2); } } } /* stood still beside someone: turns to face them */
     if (mag && !sw.g && t - sw.hullT < .25) for (const q of sw.core) { q.ay += 13; q.ax += dir.x * 5; q.az += dir.z * 5; } // scrambles up the steel
     if (own.float && wet > .3) { // chest up on the ring, resting
       const w = sea_(this, sw.f.c.x, sw.f.c.z), v = 3.4 * .5 * mag; for (const q of [...sw.core, sw.p.hd]) { q.ay += 9 * q.sub; q.ax += clamp((dir.x * v + w.vx - sw.f.v.x) * 3, -6, 6); q.az += clamp((dir.z * v + w.vz - sw.f.v.z) * 3, -6, 6); } sw.orient(a5.copy(D2).multiplyScalar(.45).setY(1).normalize(), D2, 34, 8); sw.pose('float', t, { hold });
@@ -718,7 +718,7 @@ class Sim {
     let nx = x / (a * a), ny = y / (d * d); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; const depth = Math.min(.02, (1 - s) * Math.min(a, d));
     a2.set(nx, ny, 0).applyQuaternion(qRoll).applyQuaternion(b.q); q.x += a2.x * depth; q.y += a2.y * depth; q.z += a2.z * depth; ease_(q, a2, depth);
     if (q.doll) q.doll.hullT = this.t;
-    const v = b.velAt(a3.set(q.x, q.y, q.z), a4), tx = q.x - q.px - v.x * H, ty = q.y - q.py - v.y * H, tz = q.z - q.pz - v.z * H, m = .12, nn = tx * a2.x + ty * a2.y + tz * a2.z; // wet-steel friction
+    const v = b.velAt(a3.set(q.x, q.y, q.z), a4), tx = q.x - q.px - v.x * H, ty = q.y - q.py - v.y * H, tz = q.z - q.pz - v.z * H, m = q.doll && q.doll.g && q.doll.g.keel && q.doll.planted ? 0 : .12, nn = tx * a2.x + ty * a2.y + tz * a2.z; // wet-steel friction
     q.x -= (tx - a2.x * nn) * m; q.y -= (ty - a2.y * nn) * m; q.z -= (tz - a2.z * nn) * m;
     const im = q.m * depth / (H * SUB) * .5; b.v.addScaledVector(a2, -im / b.m);
   }
