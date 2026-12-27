@@ -380,6 +380,11 @@ const hex = n => '#' + n.toString(16).padStart(6, '0');
 const toast = m => { $('toast').textContent = m; }; // for screen readers only, never drawn
 function event(e) {
   const d = sim.people.reduce((a, b) => b.f.c.distanceTo(e) < a.f.c.distanceTo(e) ? b : a), n = d.name;
+  if (e.type === 'creak' || e.type === 'smash') { // a house giving way: timber groaning, then the crash of it and a burst of dust and water
+    const c = sim.nearest(e).f.c, near = Math.min(Math.hypot(e.x - c.x, e.z - c.z), Math.hypot(e.x - sim.heli.pos.x, e.y - sim.heli.pos.y, e.z - sim.heli.pos.z)), k = clamp(1.05 - near / 130, .1, 1), r = () => Math.random() - .5, big = e.type === 'smash', lv = sea.u.lv.value;
+    sound.cue(big ? 'fall' : 'lurch', k * (big ? .5 + .6 * e.s : .8 * e.s), clamp(near / 160, 0, .9)); if (near < 40) { shake = Math.max(shake, (big ? .9 : .25) * k * e.s); buzz(e, .6 * k * e.s, .5, big ? 400 : 160); }
+    for (let i = 0; i < (big ? 26 : 7) * e.s; i++) puffs.add(e.x + r() * 7, Math.max(e.y, lv) + Math.random() * 1.5, e.z + r() * 7, r() * 8, 2 + Math.random() * 5, r() * 8, .07 + Math.random() * .13, 1.5, i % 3 ? 0x9a7a52 : 0xd9c7a8, { grav: 9 }); if (big) for (let i = 0; i < 9 * e.s; i++) puffs.splash(e.x + r() * 9, lv, e.z + r() * 9, 3 + 3 * e.s); return;
+  }
   if (e.type === 'noring' || e.type === 'raft') return sound.cue('cloth'); if (e.type === 'basket') { sound.cue('clip'); sound.cue('strap', .6); return; } if (e.type === 'rope') return sound.cue('line'); if (e.type === 'land') return sound.cue('back'); if (e.type === 'inflate') { sound.cue('ring'); sound.cue('splash', .6); return; } if (e.type === 'line') { sound.cue('line'); rumble('pilot', 0, .3, 90); return; } if (e.type === 'snap') { sound.cue('part'); buzz(e, .5, .8, 180); return; }
   if (sim.rig && rigEvent(e)) return;
   if (e.type === 'shot') sound.cue('shot'); else if (e.type === 'pop') sound.cue('pop'); else if (e.type === 'caught2') sound.cue('ring'); else if (e.type === 'plunge') { const g = clamp(e.s / 18, .3, 1); sound.cue('plunge', g); for (let i = 0; i < 4; i++) puffs.splash(e.x + (Math.random() - .5) * .8, e.y, e.z + (Math.random() - .5) * .8, 2 + e.s * .22); buzz(e, .5 * g, .4, 200); }
