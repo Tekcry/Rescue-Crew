@@ -24,11 +24,13 @@ class Mate {
   }
   // The winch: down to whoever is next, up with whoever is on it, and otherwise the hook waits at hand height
   aimAt(s) { return s.target(); }
+  // Someone standing on the skid: the winch gives them a moment to get their balance before it pays out, and does not send them straight down again when they have just come up
+  skidWait(s, sw) { return sw.mode === 'skid' && (!!sw.own.skidUp || s.t - sw.own.skidT < .9); }
   reel(s) {
     if (this.led) { if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d)))) return -1; return this.reelLed(s); }
     if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d)))) return -1; // nobody on it: wind it in, ready for the next to go out
     if (s.rig) return this.rigReel(s);
-    const sw = s.swimmer, h = s.heli, hp = s.hoistNow, g = this.aimAt(s); if (sw.mode === 'sill' || sw.mode === 'in' || sw.mode === 'out') return 0;
+    const sw = s.swimmer, h = s.heli, hp = s.hoistNow, g = this.aimAt(s); if (sw.mode === 'sill' || sw.mode === 'in' || sw.mode === 'out' || this.skidWait(s, sw)) return 0;
     if (s.loose) {
       const v = sw.g, at = v && v.open ? meet(v, sw.f.c) : sw.f.c; if (s.hung) return -1; if (flat(hp, at) > 14) return s.L > 6 ? -1 : 0;
       const slack = s.L - Math.hypot(hp.x - at.x, hp.y - at.y, hp.z - at.z); return slack > 2.5 ? -1 : slack < .6 ? 1 : 0;
@@ -90,6 +92,7 @@ class Mate {
       const v = g.d.state === 'deck' && g.d.ves, near = flat(v ? meet(v, g.d.f.hip) : g.d.f.c, h.point(V(HOIST.x, 0, 0), V())) < (v ? s.town ? 4.8 : 3 : 6);
       if (near && s.grip > .98 && speed < 3.5 && s.above < 52) { this.wait += 1; if (this.wait > 25) { o.grab = true; this.wait = 0; } } else this.wait = 0; return o;
     }
+    if (sw.mode === 'skid') { if (act && (sw.own.skidUp || !g || !s.room || this.spentUp(s))) { o.grab = true; this.deep = 0; } return o; } /* on the skid: in through the door when they have come up, and otherwise they wait there for the winch */
     if (s.loose) return this.afoot(s, o, toward, sound, act);
     if (sw.mode !== 'off') return o;
     this.deep = Math.max(this.deep || 0, s.L); const up = () => { if (s.canClimb && act && !s.carry) { o.grab = true; this.deep = 0; } return o; };

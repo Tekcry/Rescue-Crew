@@ -206,6 +206,9 @@ const extra = {
   stand(d, ves, x, z) { const y = ves.level(x, z) + d.tall; d.place(ves.world(x, y, z, V()), d.dog ? V(0, -1, 0) : V(0, 0, 1), d.dog ? V(0, 0, 1) : UP); d.state = 'deck'; d.spot = V(x, 0, z); d.ves = ves; },
   get room() { return this.people.filter(d => d.state === 'aboard' || d.state === 'boarding').length < this.cap; },
   get aboard() { return this.people.filter(d => d.state === 'aboard').length; },
+  // The cabin is rated for so many. It will take two more, and flies the worse for each of them: heavy is how many over it is
+  get space() { return this.people.filter(d => d.state === 'aboard' || d.state === 'boarding').length < this.cap + (this.cap < 90 ? 2 : 0); },
+  get heavy() { return this.cap < 90 && this.downT === null ? Math.max(0, this.people.filter(d => d.state === 'aboard' || d.state === 'boarding').length - this.cap) : 0; },
   get outside() { return this.people.filter(d => OUT[d.state] || d.state === 'carried' || d.state === 'held' || d.state === 'hung').length; },
 
   // ---- Feet: what is under a body, and the legs that hold it up ----
@@ -295,7 +298,7 @@ const extra = {
       const x = p.x - s.f.c.x, z = p.z - s.f.c.z, l = Math.hypot(x, z) || 1, e = l - .6; if (e > 0) { const r = ((s.f.v.x - u.x) * x + (s.f.v.z - u.z) * z) / l, a = clamp(e * 70 - r * 12, 0, 34); for (const k of s.all) { k.ax += x / l * a; k.az += z / l * a; } } }
   },
   unclip() { const s = this.swimmer; if (s.mode !== 'off' || !(s.g || s.wet > .1)) return false; s.mode = 'free'; const d = this.carry; if (d) { this.carry = null; this.straps = null; this.latched = false; this.links = []; if (d.own) d.mode = 'free'; else this.hookOn(d); } this.lead = null; this.lockT = this.t + .5; this.emit('clip', s.f.c, 1); return true; },
-  clip() { const s = this.swimmer, d = this.hung; if (this.downT !== null || !this.loose || this.lead || this.tow || this.hookGap() > 2.7 || (d && d.f.c.distanceTo(s.f.c) > 2.7)) return false; s.mode = 'off'; s.own.float = false; s.own.dive = null; this.rail.L = this.rail.R = null; s.brace = 0; s.own.rise = true; this.lead = s; this.tie(s); this.freeHook(); if (d) { this.hung = null; this.hookUp(d); this.latched = true; } this.lockT = this.t + .5; this.emit('clip', s.f.c, 1); return true; },
+  clip() { const s = this.swimmer, d = this.hung; if (this.downT !== null || !this.loose || this.lead || this.tow || this.hookGap() > 2.7 || (d && d.f.c.distanceTo(s.f.c) > 2.7)) return false; s.mode = 'off'; s.own.float = false; s.own.dive = null; s.own.left = false; this.rail.L = this.rail.R = null; s.brace = 0; s.own.rise = true; this.lead = s; this.tie(s); this.freeHook(); if (d) { this.hung = null; this.hookUp(d); this.latched = true; } this.lockT = this.t + .5; this.emit('clip', s.f.c, 1); return true; },
   doorGap(d) { if (this.downT !== null) return 99; return d.f.hip.distanceTo(this.heli.point(_.SILL, l5)); },
   take(d, h) {
     const s = this.swimmer, p = d.p, q = s.p, both = this.tow === d, k = h === 'L' ? -1 : 1, a = q['a' + h], arm = d.dog ? p.nk : both ? p.nk : k < 0 ? p.aR : p.aL; this.arm[h] = d; this.rail[h] = null; if (!both) d.side = k; if (d === this.hung) { this.hung = null; this.links = []; } d.by = s; if (!d.own) { d.state = 'held'; d.raft = null; } this.lockT = this.t + .2;
@@ -343,7 +346,7 @@ const extra = {
     const s = this.swimmer, w = this.want, ready = this.t > (this.lockT || 0), door = this.doorGap(s) < 3 && this.L < 5;
     for (const h of ['L', 'R']) if (!w[h]) { const d = this.open(h); if (d) this.freed(d); this.rail[h] = null; }
     const o = s.own; if (!w.R || this.arm.R || !this.hauling) o.pull = false; if (inp.float && this.hauling && s.g) o.cast = true; /* B lets the line go */
-    if (door && this.room) for (const d of this.tows) if (this.room && !d.own) { this.loosen(d); this.seat(d); this.emit('aboard', d.f.c, 1); }
+    if (door && this.space) for (const d of this.tows) if (this.space && !d.own) { this.loosen(d); this.seat(d); this.emit('aboard', d.f.c, 1); }
     if (s.down > 0) { // knocked flat and sliding: a hand can still catch a rail going past, at a cost in grip
       for (const h of ['L', 'R']) if (w[h] && !this.rail[h] && !this.arm[h] && this.t > (s.caughtT || 0) && this.grip > .06) { const b = this.graspable(h, 1.6); if (b) { this.rail[h] = b; this.grip = Math.max(0, this.grip - .05); s.caughtT = this.t + .5; this.emit('hold', s.f.c, 1); } }
       this.braced(); return; }
@@ -421,6 +424,7 @@ const extra = {
     return this.as(d, () => {
       const l = [], dots = [], s = d, o = s.own, add = (key, label, p, up = 0, done) => l.push({ key, label, done, at: { x: p.x, y: p.y + up, z: p.z } }), out = { l, dots }; if (!this.over && s.down > 0 && s.mode === 'free' && o.fade === null && !this.rail.L && !this.rail.R && this.grip > .06) { const b = this.graspable('R', 1.6) || this.graspable('L', 1.6); if (b) add('use', 'Hold on', b.v.world(b.p.x, b.p.y, b.p.z, V())); return out; } if (this.over || s.down > 0 || o.fade !== null || s.mode === 'dead' || s.mode === 'held' || o.dive || this.t < (this.lockT || 0)) return out; const k = this.hook;
       if (s.mode === 'sill') { const low = this.ledge(s); add('act', low ? 'Step out' : 'Climb out', s.f.c, .9); if (!low) add('lift', 'Hold to dive', s.f.c, .9); if (!low && this.ropeTo(s)) add('use', 'Slide down', this.heli.point(l5.set(2.75, this.C.sills[s.n].y + .9, this.C.sills[s.n].z), V())); if (this.canRaft()) add('mode', 'Push raft out', this.heli.point(l5.set(.78, -.3, -.95), V())); if (this.rig && !this.gunner) add('swap', 'Water cannon', s.f.c, .9); return out; }
+      if (s.mode === 'skid') { add('act', 'Climb in', s.f.c, 1); return out; }
       { const g = s.mode === 'off' || s.mode === 'free' ? this.snagNear() : null; if (g) { add('lift', { net: 'Hold to cut free', glass: 'Hold to break window', door: 'Hold to force gate', roof: 'Hold to cut through', hull: 'Hold to dive under' }[g.snag.kind], g.snag.at || g.f.c, .5, 1 - g.snag.left / g.snag.all); return out; } }
       if (s.mode === 'off') { const c = this.carry; if (!c && this.canClimb) add('act', 'Climb in', s.f.c, 1); if (c) this.latched || c.own || c.strop >= 1 ? add('lift', this.latched ? 'Unclip' : 'Clip on', c.f.c, .5) : add('lift', c.strop > 0 || this.stropFor(c, s) !== null ? 'Hold to fit strop' : 'No strop', c.f.c, .5, c.strop || 0); else { const g = this.reachable(); if (g) add('use', 'Grab', g.f.c, .5); else if (s.g || s.wet > .1) add('lift', 'Unhook', s.f.c, .9); } return out; }
       if (s.mode !== 'free') return out; const door = this.doorGap(s) < 3 && this.L < 5, tow = this.tow, gap = this.hookGap(); if (door && !tow) add('act', 'Climb in', s.f.c, 1); else if (this.atRail()) add('act', tow ? 'Jump in' : 'Dive in', s.f.c, 1); else { const e = this.eaves(); if (e) add('act', 'Climb up', e.at, .2); }
@@ -454,7 +458,7 @@ const extra = {
   hungStep() {
     if (this.hung2 && this.hung2.state !== 'hung') { this.hung2 = null; this.links2 = []; } if (!this.hung && this.hung2 && !this.carry) { this.hung = this.hung2; this.links = this.links2.slice(0, this.hung2.dog ? 4 : 7); this.hung2 = null; this.links2 = []; this.boardT = 0; } /* the second one in the basket is next out of it */
     const d = this.hung; if (!d) return; for (const s of this.links) if (s.goal) s.l += clamp((s.goal - s.l) * .08, -.03, .012); for (const s of this.links2) if (s.goal) s.l += clamp((s.goal - s.l) * .08, -.03, .012);
-    if (this.home(d) && this.room) { this.boardT += DT; if (this.boardT > .35) { this.links = []; this.hung = null; this.seat(d); this.emit('aboard', d.f.c, 1); } } else this.boardT = 0;
+    if (this.home(d) && this.space) { this.boardT += DT; if (this.boardT > .35) { this.links = []; this.hung = null; this.seat(d); this.emit('aboard', d.f.c, 1); } } else this.boardT = 0;
   },
 
   // ---- The lighthouse rock: hover low over the pad and people get out one at a time ----

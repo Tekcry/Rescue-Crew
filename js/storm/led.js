@@ -58,7 +58,7 @@ Object.assign(Mate.prototype, {
   },
   // The winch follows the swimmer: down when they climb out, up when they have someone or ask to come up, and the hook waits near them when they are off it
   reelLed(s) {
-    const sw = s.swimmer, h = s.heli, hp = s.hoistNow, R = s.rig; if (['sill', 'gun', 'in', 'out'].includes(sw.mode)) { this.rise = false; this.reelTo = 0; return 0; } const w = this.reelTo; if (w) { if (w < 0 ? s.L < LMIN + .4 || !s.lead && !s.hung && s.L < s.C.home + 1 : s.L > 50) this.reelTo = 0; return w; }
+    const sw = s.swimmer, h = s.heli, hp = s.hoistNow, R = s.rig; if (['sill', 'gun', 'in', 'out'].includes(sw.mode)) { this.rise = false; this.reelTo = 0; return 0; } const w = this.reelTo; if (w) { if (w < 0 ? s.L < LMIN + .4 || !s.lead && !s.hung && s.L < s.C.home + 1 : s.L > 50) this.reelTo = 0; return w; } if (this.skidWait(s, sw)) { this.rise = false; return 0; }
     if (s.loose) { this.rise = false; if (s.hung) return -1; const at = R ? sw.g && sw.g.rig ? R.spot(sw.f.hip, sw.g) || sw.f.c : sw.f.c : sw.g && sw.g.open ? Mate.meet(sw.g, sw.f.c) : sw.f.c; if (flat(hp, at) > 12 || this.order && this.order.kind === 'base') return s.L > 6 ? -1 : 0; if (R && sw.g && sw.g.rig && s.hook.y < sw.f.hip.y - 1.1 && s.L > 4) return -1; const k = s.L - Math.hypot(hp.x - at.x, hp.y - at.y - (R ? .9 : 0), hp.z - at.z); return k > 2.4 ? -1 : k < .55 ? 1 : 0; }
     if (s.wantUp) this.rise = true; if (s.carry || this.rise || sw.own.rise) return -1; const run = s.L - Math.hypot(hp.x - sw.f.hip.x, hp.y - sw.f.hip.y, hp.z - sw.f.hip.z), t = this.order && this.order.kind === 'there' ? this.who(s) : null, v = t && t.state === 'deck' && t.g; if (!R && !sw.g && v && v.open && Mate.meet(v, t.f.hip).y - 1.3 > sw.f.hip.y) return -1; /* came down beside the ship: back up and over the rail */ if (sw.g) return run > 9 ? -1 : run > 4 ? 0 : 1; if (sw.wet > .35) return run > 7 ? -1 : run > 3 ? 0 : 1; /* no great loops of slack */ const wh = s.sea.at(sw.f.c.x, sw.f.c.z, s.t, {}).h; return s.L < h.pos.y - wh + 3 ? 1 : 0;
   },
@@ -82,6 +82,7 @@ Object.assign(Mate.prototype, {
       if (s.loose) { if (s.tow || s.rig && own.hot > .12) return null; this.n++; const w = sw.g, l = w && w.water && w.local(sw.f.hip, V()); if (l && w.water.coming(l)) o.handL = o.handR = true; if (sw.wet > .3 && act && own.ring && !own.float) o.float = true; if (O.kind === 'down') this.done(s, '', { kind: 'stay' }); return o; }
       return o;
     }
+    if (sw.mode === 'skid') { this.n++; if (act && s.canClimb) o.grab = true; return o; } /* on the skid: in through the door */
     if (sw.mode === 'off' && !s.carry && !s.tow) { this.n++; o.up = true; if (act && s.canClimb) o.grab = true; return o; } // on the hook: asks to come up
     return null; // back: with nobody to get, the ordinary swimmer goes to the hook, clips on and climbs in
   }

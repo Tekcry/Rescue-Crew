@@ -12,6 +12,8 @@ globalThis.Rotor = class {
     const drive = x.createWaveShaper(), c = new Float32Array(257); for (let i = 0; i < 257; i++) { const v = i / 128 - 1; c[i] = Math.sign(v) * Math.max(0, Math.tanh(Math.abs(v) * 5) - .55) * 1.6; } drive.curve = c; this.slapIn = G(1.5); this.slap = G(0); this.slapIn.connect(drive).connect(F('bandpass', 620, .8)).connect(this.slap).connect(bus);
     // turbine: a thin whine that climbs with power
     this.whine = [1, 2.02].map((k, i) => { const o = x.createOscillator(), g = G(0); o.type = 'sine'; o.connect(g).connect(bus); o.start(); return { o, g, k, v: i ? .5 : 1 }; });
+    // the overweight caution from the panel: two soft notes, falling, like the chime in an airliner cabin. Quiet enough to talk over
+    this.bell = G(0); this.bell.connect(out); this.bellAt = 0; this.bellOn = 0;
     this.src = []; this.p = null; this.ready = data ? this.load(data) : Promise.resolve();
   }
   async load(D) {
@@ -24,6 +26,12 @@ globalThis.Rotor = class {
     for (const q of this.src) s(q.playbackRate, (.3 + .7 * r) * (.965 + .035 * load), .25);
     s(this.vol.gain, .47 * live * Math.min(1, r * 1.4) * (1 - far * .28), .15); s(this.g.thump.gain, .95 + .6 * load + .5 * speed + .4 * w); s(this.g.chop.gain, .5 + .35 * load + .25 * w); s(this.g.air.gain, (.28 + .3 * load + .35 * speed) * (1 - far * .5)); s(this.tone.frequency, 3200 + 3800 * speed + 1500 * load - 2400 * far); s(this.slap.gain, w * w * 1.1 + speed * .16);
     for (const n of this.whine) { s(n.o.frequency, (900 + 620 * r + 170 * load) * n.k, .5); s(n.g.gain, .006 * n.v * r * (1 - far * .7)); }
+  }
+  // level 0 nothing, 1 one over the rated load (a chime every two and a half seconds), 2 two over (twice as often). It stops the moment the load is back within limits
+  caution(level, at = this.x.currentTime) {
+    const x = this.x; if (!level) { if (this.bellOn) { this.bellOn = 0; this.bell.gain.cancelScheduledValues(at); this.bell.gain.setTargetAtTime(0, at, .015); } this.bellAt = 0; return 0; }
+    if (!this.bellOn) { this.bellOn = 1; this.bell.gain.cancelScheduledValues(at); this.bell.gain.setTargetAtTime(1, at, .01); } if (at < this.bellAt) return 0; this.bellAt = at + (level > 1 ? 1.25 : 2.5);
+    [[784, 0], [587, .2]].forEach(([f, w]) => { const t = at + w; for (const [k, v] of [[1, .05], [2, .008]]) { const o = x.createOscillator(), g = x.createGain(); o.type = 'sine'; o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(v * .01, t + .55); o.connect(g).connect(this.bell); o.start(t); o.stop(t + .6); o.onended = () => g.disconnect(); } }); return 1;
   }
   fly(sim, live) {
     const h = sim.heli, up = 1 - 2 * (h.q.x * h.q.x + h.q.z * h.q.z), c = (v, a, b) => Math.min(b, Math.max(a, v)), sp = c(h.v.length() / 24, 0, 1), f = sim.swimmer.f.c, gap = sim.seated(sim.swimmer) ? 0 : f.distanceTo(h.pos);
