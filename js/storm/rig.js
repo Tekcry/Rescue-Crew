@@ -157,8 +157,8 @@ class Rig {
   }
   passes(a, b) { return !this.cut.size || !this.cut.has(a < b ? a * 1e5 + b : b * 1e5 + a); }
   // Spreads out from cell a until test(k) says stop. Returns that cell, or -1. Then trail() reads the way there.
-  flood(a, test, fire) {
-    const { cells: C, prev, q, hot } = this; prev.fill(-1); prev[a] = a; q[0] = a; let h = 0, t = 1; while (h < t) { const k = q[h++]; if (test(k)) return k; for (const n of C[k].nb) { if (prev[n] >= 0 || !this.live(n) || (fire && hot[n] && !hot[k]) || !this.passes(k, n)) continue; prev[n] = k; q[t++] = n; } } this.seen = t; return -1;
+  flood(a, test, fire, sound = null) {
+    const { cells: C, prev, q, hot } = this; prev.fill(-1); prev[a] = a; q[0] = a; let h = 0, t = 1; while (h < t) { const k = q[h++]; if (test(k)) return k; for (const n of C[k].nb) { if (prev[n] >= 0 || !(sound ? sound[n] : this.live(n)) || (fire && hot[n] && !hot[k]) || !this.passes(k, n)) continue; prev[n] = k; q[t++] = n; } } this.seen = t; return -1;
   }
   trail(k) { const l = [k]; while (this.prev[k] !== k) l.push(k = this.prev[k]); return l.reverse(); }
   // The way from one place to another: the next point to walk to, how far it is, and the first fire in the way. Goes round fire if it can.
@@ -170,8 +170,10 @@ class Rig {
     for (let i = 2; i < Math.min(l.length, 9); i++) { if (at >= 0 && i >= at) break; const a = C[l[0]], b = C[l[i]]; if (a.m !== b.m) { if (C[l[1]].m === b.m && i < 3) n = i; break; } let ok = true; const st = Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j)) * 2; for (let s = 1; ok && s < st; s++) { const k = a.m.g0 + Math.round(a.j + (b.j - a.j) * s / st) * a.m.gx + Math.round(a.i + (b.i - a.i) * s / st); if (!this.live(k) || (clear && this.hot[k])) ok = false; } if (!ok) break; n = i; }
     const c = C[l[n]], next = c.m.world(c.x, c.y, c.z, V()); if (l.length < 3 && q) next.copy(q); return { next, far: l.length * S, block: at >= 0 ? l[at] : -1, at: at * S, clear, l };
   }
-  spot(p, m) { // cached for a moment: several people ask about the same place
-    const a = this.near(p, m); if (a < 0) return null; const M = this.memo || (this.memo = new Map()), h = M.get(a); if (h && this.t - h.t < .7) return h.w; const ok = k => this.isSpot[k] && !this.hot[k] && this.cells[k].m.bay.lean < .8; let e = this.flood(a, ok, true); if (e < 0) e = this.flood(a, ok, false); const c = e >= 0 && this.cells[e], w = c ? c.m.world(c.x, c.y, c.z, V()) : null; M.set(a, { t: this.t, w }); if (M.size > 400) M.clear(); return w;
+  // Several people ask about the same place, so the answer is kept until the heat map is next drawn. It is worked out from what was so when that was drawn, and not from the moment of asking:
+  // only the host runs the AI, and its questions must not change the answer anyone else gets
+  spot(p, m) {
+    const a = this.near(p, m); if (a < 0) return null; const M = this.memo || (this.memo = new Map()), h = M.get(a), at = e => { const c = e >= 0 && this.cells[e]; return c ? c.m.world(c.x, c.y, c.z, V()) : null; }; if (h !== undefined) return at(h); const ok = k => this.fit[k]; let e = this.flood(a, ok, true, this.sound); if (e < 0) e = this.flood(a, ok, false, this.sound); M.set(a, e); return at(e);
   }
   // ---- Fire: a grid of three metre squares on every floor. It climbs, spreads with the wind, dies when wet and comes back where something is leaking ----
   lay() {
@@ -189,7 +191,7 @@ class Rig {
   }
   mayDrop(m, c) { const x = c % m.nx, z = c / m.nx | 0; if (x < 1 || z < 1 || x > m.nx - 2 || z > m.nz - 2 || m.holes > m.f.length * .1) return false; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (m.hole[(z + j) * m.nx + x + i]) return false; const p = m.mid(c, m3); return !m.solid.some(b => p.x > b.x0 - 2.4 && p.x < b.x1 + 2.4 && p.z > b.z0 - 2.4 && p.z < b.z1 + 2.4) && !this.mods.some(o => { if (!o.rise) return false; const w = m.world(p.x, 0, p.z, m4), l = o.local(w, m4); return Math.abs(l.x) < o.hw + 3 && Math.abs(l.z) < o.half + 3; }); }
   dropPanel(m, c) { m.hole[c] = 1; m.holes++; m.f[c] = 0; const p = m.mid(c, m3); m.fresh = true; this.s.emit('panel', m.world(p.x, p.y, p.z, m3), 1); this.s.scrap.push({ p: m3.clone(), v: V(0, -1, 0), a: 0, w: V(rnd(c) - .5, 0, rnd(c + 1) - .5), s: 1.4, t: 0 }); }
-  heatmap() { const C = this.cells; for (let k = 0; k < C.length; k++) this.hot[k] = C[k].m.f[C[k].c] > .2 ? 1 : 0; for (const k in this.bays) { const b = this.bays[k]; let n = 0, f = 0; for (const m of b.mods) { n += m.f.length; for (const v of m.f) f += v; } b.burn = f / n; }
+  heatmap() { const C = this.cells, N = C.length; if (!this.fit) { this.fit = new Uint8Array(N); this.sound = new Uint8Array(N); } this.memo?.clear(); for (let k = 0; k < N; k++) { this.hot[k] = C[k].m.f[C[k].c] > .2 ? 1 : 0; this.sound[k] = this.live(k) ? 1 : 0; this.fit[k] = this.isSpot[k] && !this.hot[k] && C[k].m.bay.lean < .8 ? 1 : 0; } for (const k in this.bays) { const b = this.bays[k]; let n = 0, f = 0; for (const m of b.mods) { n += m.f.length; for (const v of m.f) f += v; } b.burn = f / n; }
     this.cut.clear(); for (const [a, b] of this.links) { const A = C[a], B = C[b]; if (A.m.bay.fell || B.m.bay.fell || A.m.world(A.x, A.y, A.z, m1).distanceTo(B.m.world(B.x, B.y, B.z, m2)) > 2.9) this.cut.add(a * 1e5 + b); } }
   wetAt(p, r, k) { let n = 0; for (const m of this.mods) { if (m.gone || !m.holds(p)) continue; const l = m.local(p, V()); if (Math.abs(l.y - m.slope(l.x, l.z)) > 3.4) continue; const X = m.hw * 2 / m.nx, Z = m.half * 2 / m.nz, i0 = Math.floor((l.x - r + m.hw) / X), i1 = Math.floor((l.x + r + m.hw) / X), j0 = Math.floor((l.z - r + m.half) / Z), j1 = Math.floor((l.z + r + m.half) / Z); for (let j = Math.max(0, j0); j <= Math.min(m.nz - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(m.nx - 1, i1); i++) { const c = j * m.nx + i, q = m.mid(c, m3), d = Math.hypot(q.x - l.x, q.z - l.z), g = clamp(1.25 - d / r, 0, 1) * k; if (!g) continue; if (m.f[c] > .1) n += g; m.f[c] = Math.max(0, m.f[c] - g * .06); m.wet_[c] = Math.min(1, m.wet_[c] + g * .075); } } return n; }
   // Is this point inside steel? Used by the water and the pilot's aim

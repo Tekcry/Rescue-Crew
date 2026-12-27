@@ -46,7 +46,7 @@ class Ship {
     for (const l of [this.solid, this.cargo]) for (const b of l) if (b.y1 > f && y > b.y1 - .9 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) f = b.y1; return f;
   }
   move(t, sea, still, s) {
-    this.pp.copy(this.pos); this.pq.copy(this.q); let hm = 0, sz = 0, sx = 0, zz = 0, xx = 0; const c = Math.cos(this.yaw), n = Math.sin(this.yaw), L = this.half * .75, B = this.hw * .6;
+    if (this.T && (this.steps = (this.steps || 0) + 1) % 24 === 1) this.chart(); this.pp.copy(this.pos); this.pq.copy(this.q); let hm = 0, sz = 0, sx = 0, zz = 0, xx = 0; const c = Math.cos(this.yaw), n = Math.sin(this.yaw), L = this.half * .75, B = this.hw * .6;
     for (let i = -2; i <= 2; i++) for (const j of [-1, 1]) { const z = i / 2 * L, x = j * B, h = sea.at(this.home.x + x * c + z * n, this.home.z - x * n + z * c, t, W, this).h; hm += h / 10; sz += z * h; zz += z * z; sx += x * h; xx += x * x; }
     const first = this.h === null; if (this.T && !still && s && s.sea) this.shudder(s, t); const e = first ? 1 : .05, k = this.k = this.T ? still ? .3 : t / this.T : 0; if (first) this.h = 0; this.h += (hm * (this.calm || .8) - this.h) * e; this.a += (sz / zz * .7 - this.a) * e; this.b += (sx / xx * .3 - this.b) * e;
     // Down by the bow and leaning to one side: slowly at first, then the stern lifts and she goes
@@ -117,11 +117,15 @@ class Ship {
   // Nearest clear spot for the rope to a local point, as another local point
   open(l, o) { let b = OPEN[0], bd = 1e9; for (const s of OPEN) { const d = Math.abs(l.z - s[0]) + (Math.abs((l.z > HOUSE.z0 - 2 && l.z < HOUSE.z1 ? HOUSE.h : 0) - s[1]) > 2 ? 9 : 0); if (d < bd) { bd = d; b = s; } } const half = b[1] ? 2 : 5; return o.set(clamp(l.x, -7, 7), b[1], clamp(l.z, b[0] - (b[0] > 88 ? 1 : half), b[0] + (b[0] > 88 ? 1 : half))); }
   covered(l) { return Math.abs(l.x) < ROOM.x + .8 && l.z > ROOM.z0 - .8 && l.z < ROOM.z1 + 4; }
+  // Where the containers are in the way. Redrawn on the ship's own clock and never because somebody asked: only the host runs the AI, and its questions must not change what anyone else sees
+  chart() {
+    const S = 1.1, cx = Math.ceil(this.hw / S), nx = cx * 2 + 1, nz = Math.ceil(this.half * 2 / S), ix = x => clamp(Math.round(x / S) + cx, 0, nx - 1), iz = z => clamp(Math.round((z + this.half) / S), 0, nz - 1), X_ = i => (i - cx) * S, Z_ = j => j * S - this.half, M = this.map || (this.map = { lv: null, bl: new Uint8Array(nx * nz) });
+    if (!M.lv) { M.lv = new Float32Array(nx * nz); M.st = new Uint8Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = X_(i), z = Z_(j), h = M.lv[j * nx + i] = this.level(x, z); M.st[j * nx + i] = Math.abs(x) > this.width(z) - .75 || this.solid.some(b => !b.roof && b.y1 > h + .5 && b.y0 < h + 1.5 && x > b.x0 - .4 && x < b.x1 + .4 && z > b.z0 - .4 && z < b.z1 + .4) ? 1 : 0; } }
+    M.bl.set(M.st); for (const c of this.cargo) if (c.y < 2) for (let j = iz(c.z0 - .5); j <= iz(c.z1 + .5); j++) for (let i = ix(c.x0 - .5); i <= ix(c.x1 + .5); i++) if (M.lv[j * nx + i] < 2) M.bl[j * nx + i] = 1; return M;
+  }
   // Way round the containers: a flood fill over a grid of the deck. Gives the next local point to head for.
   route(a, b, o) {
-    const S = 1.1, cx = Math.ceil(this.hw / S), nx = cx * 2 + 1, nz = Math.ceil(this.half * 2 / S), ix = x => clamp(Math.round(x / S) + cx, 0, nx - 1), iz = z => clamp(Math.round((z + this.half) / S), 0, nz - 1), X_ = i => (i - cx) * S, Z_ = j => j * S - this.half, M = this.map || (this.map = { t: -9, lv: null, bl: new Uint8Array(nx * nz) });
-    if (!M.lv) { M.lv = new Float32Array(nx * nz); M.st = new Uint8Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = X_(i), z = Z_(j), h = M.lv[j * nx + i] = this.level(x, z); M.st[j * nx + i] = Math.abs(x) > this.width(z) - .75 || this.solid.some(b => !b.roof && b.y1 > h + .5 && b.y0 < h + 1.5 && x > b.x0 - .4 && x < b.x1 + .4 && z > b.z0 - .4 && z < b.z1 + .4) ? 1 : 0; } }
-    if (this.k * this.T - M.t > .4 || this.k * this.T < M.t) { M.t = this.k * this.T; M.bl.set(M.st); for (const c of this.cargo) if (c.y < 2) for (let j = iz(c.z0 - .5); j <= iz(c.z1 + .5); j++) for (let i = ix(c.x0 - .5); i <= ix(c.x1 + .5); i++) if (M.lv[j * nx + i] < 2) M.bl[j * nx + i] = 1; }
+    const S = 1.1, cx = Math.ceil(this.hw / S), nx = cx * 2 + 1, nz = Math.ceil(this.half * 2 / S), ix = x => clamp(Math.round(x / S) + cx, 0, nx - 1), iz = z => clamp(Math.round((z + this.half) / S), 0, nz - 1), X_ = i => (i - cx) * S, Z_ = j => j * S - this.half, M = this.map || this.chart();
     const free = (i, j) => { if (!M.bl[j * nx + i]) return [i, j]; let best = null, bd = 99; for (let q = -4; q <= 4; q++) for (let p = -4; p <= 4; p++) { const x = i + p, z = j + q, d = p * p + q * q; if (x >= 0 && x < nx && z >= 0 && z < nz && d < bd && !M.bl[z * nx + x]) { bd = d; best = [x, z]; } } return best; };
     const from = free(ix(a.x), iz(a.z)), to = free(ix(b.x), iz(b.z)); if (!from || !to) return o.copy(b); const goal = from[1] * nx + from[0], start = to[1] * nx + to[0]; if (goal === start) return o.copy(b);
     const prev = M.prev || (M.prev = new Int32Array(nx * nz)), q = M.q || (M.q = new Int32Array(nx * nz)); prev.fill(-1); let head = 0, tail = 0; q[tail++] = start; prev[start] = start;
