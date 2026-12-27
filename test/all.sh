@@ -18,6 +18,7 @@ for m in trawler tanker; do node test/drift.js $m storm || E=1; done > "$T/drift
 for w in squall storm monster; do node test/town.js $w || E=1; done > "$T/town.log" 2>&1
 node test/roofs.js > "$T/roofs.log" 2>&1 || E=1
 node test/reel.js > "$T/reel.log" 2>&1 || E=1
+node test/hose.js > "$T/hose.log" 2>&1 || E=1
 node test/doors.js > "$T/doors.log" 2>&1 || E=1
 node test/plan.js 12 > "$T/plan.log" 2>&1 || E=1
 node test/hurt.js > "$T/hurt.log" 2>&1 || E=1
