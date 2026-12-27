@@ -22,6 +22,12 @@ Object.assign(Mate.prototype, {
     }
     if (b && h.pos.y - b.pos.y < 11 && flat(h.pos, b.pos) < 30) { o.up = 1; this.keepAt = null; return o; } // straight up off the pad first
     if (O.kind === 'jet') return this.douse(s, o, f);
+    if (O.kind === 'raft') { // over whoever asked for it, and out it goes
+      if (s.noRaft) { this.done(s, 'No raft aboard', { kind: s.loose ? 'over' : 'hold' }); return this.hang(s, o, f); } const m = s.swimmers[O.by] || sw;
+      if (busy) { if (s.canRaft()) { o.raft = true; this.done(s, 'Raft away', { kind: s.loose ? 'over' : 'hold' }); } return this.hang(s, o, f); } /* someone on the cable: it goes out here or not at all */
+      let p = s.loose && m.mode !== 'dead' && m.wet > .2 ? m.f.c : null, pn = 1e9; if (!p) for (const d of s.people) if (d.state === 'water') { const n = flat(d.f.c, h.pos); if (n < pn) { pn = n; p = d.f.c; } } if (!p) { let v = null, vn = 1e9; for (const q of s.decks) if (!q.gone && !q.raft && q !== b && q.width && q.pos) { const n = flat(q.pos, h.pos); if (n < vn) { vn = n; v = q; } } if (v) { const l = v.local(h.pos, V()); p = v.world((l.x < 0 ? -1 : 1) * (v.width(0) + 12), 0, 0, V()); } } /* nobody swimming: off the beam of the nearest wreck, ready for them */ if (!p) { this.done(s, 'Nowhere to drop it', { kind: s.loose ? 'over' : 'hold' }); return this.hang(s, o, f); }
+      const near = this.over(s, o, f, p, null, false, true); if (near < 9 && Math.hypot(h.v.x, h.v.z) < 3 && s.canRaft()) { o.raft = true; this.done(s, 'Raft away', { kind: s.loose ? 'over' : 'hold' }); } return o;
+    }
     if (O.kind === 'there') {
       const d = this.who(s); if (d && !(d.own ? d.mode === 'free' || d.mode === 'off' : OUT[d.state])) { this.done(s, '', { kind: s.loose ? 'over' : 'hold' }); return this.hang(s, o, f); }
       if (!s.loose && sw.mode !== 'sill' && sw.mode !== 'gun' && busy) return this.hang(s, o, f); const p = d ? d.f.c : V(O.at.x, O.at.y, O.at.z), v = d ? d.g : s.decks.find(v => !v.gone && !v.raft && v.open && s.holds2(v, p)) || null;
@@ -60,6 +66,14 @@ Object.assign(Mate.prototype, {
     const sw = s.swimmer, own = sw.own, O = this.order || (this.order = { kind: 'back' }), o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (this.n + 1) % 24 === 0, d = this.who(s), g0 = own.led || (own.led = {}); g0.only = null; g0.idle = true;
     if (this.wantFlare) { if (++this.wantFlare > 200) this.wantFlare = 0; if (s.loose || sw.mode === 'off') { this.wantFlare = 0; o.flare = true; this.n++; return o; } }
     if (O.kind === 'get') { if (!d || !(OUT[d.state] || ['carried', 'held', 'hung', 'boarding'].includes(d.state) || s.tow === d)) { this.done(s, d && d.state === 'aboard' ? '' : d && d.state === 'lost' ? 'Lost them' : '', { kind: s.loose ? 'stay' : 'back' }); return o; } g0.only = d; g0.idle = false; return null; }
+    if (O.kind === 'toraft') { // takes whoever is nearest to the raft and lets go of them beside it. In the water they swim them over; on the hook the pilot carries them both there
+      const full = r => s.people.filter(p => p.state === 'raft' && p.raft === r).length >= 6, to = p => { const x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = Math.min(1, l * .7); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return l; };
+      let r = null, rn = 1e9; for (const q of s.rafts) if (!(q.open < 1) && !q.gone && !full(q)) { const n = q.pos.distanceTo(sw.f.c); if (n < rn) { rn = n; r = q; } } if (!r) { this.done(s, 'No room in a raft', { kind: s.loose ? 'stay' : 'back' }); return o; }
+      const c = s.carry && !s.carry.own ? s.carry : s.tow && !s.tow.own ? s.tow : null, wet = s.loose && sw.wet > .3; g0.idle = false; this.n++;
+      if (c) { if (c.f.c.distanceTo(r.pos) < 2.9) return o; /* alongside: open the hands */ o.hold = true; if (wet) to(r.pos); return o; }
+      let b = null, bn = 1e9; for (const d of s.people) if (d.state === 'water') { const n = d.f.c.distanceTo(wet ? sw.f.c : r.pos); if (n < bn) { bn = n; b = d; } } /* from the helicopter, whoever is nearest the raft; swimming, whoever is nearest */ if (!b) { this.done(s, 'Nobody in the water', { kind: s.loose ? 'stay' : 'back' }); return o; }
+      if (wet) { if (to(b.f.c) < 2.2) o.hold = true; return o; } this.n--; g0.only = b; return null;
+    }
     if (O.kind === 'gather') { const l = s.people.filter(d => OUT[d.state]); g0.idle = !l.length; if (!l.length && !s.carry && !s.hung && !s.tow) this.done(s, 'Nobody left here', { kind: 'back' }); return null; }
     if (O.kind === 'down' || O.kind === 'stay') {
       const v = Math.hypot(s.heli.v.x, s.heli.v.z); if (sw.mode === 'sill') { if (O.kind === 'down' && v < 3.5 && s.above < (s.rig ? 58 : 40) && s.grip > .6) { if (++this.wait > 20) { o.grab = true; this.wait = 0; } } this.n++; return o; } if (sw.mode === 'off') { this.n++; if (s.carry) return null; if (sw.g && !sw.g.raft && sw.g !== s.base) { if (act) o.clip = true; } else if (O.kind === 'down' && sw.wet > .4) this.done(s, '', { kind: 'stay' }); /* in the sea they stay on the hook */ return o; }

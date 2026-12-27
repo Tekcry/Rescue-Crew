@@ -123,8 +123,8 @@ function rock(s) {
   return { g, lamps, update(t) { lamp.rotation.y = t * .5; } };
 }
 function raft() {
-  const g = new T.Group(), add = adder(g); add(new T.TorusGeometry(1.7, .3, 12, 30), 0xff6a1f, 0, .02, 0, { rot: [Math.PI / 2, 0, 0] }); add(new T.TorusGeometry(1.7, .23, 10, 30), 0xffd21f, 0, .3, 0, { rot: [Math.PI / 2, 0, 0] }); add(rod(1.6, .1, 1.6, 28), 0x2b4d57, 0, .06, 0, { line: false });
-  for (let i = 0; i < 6; i++) { const a = i * 1.047 + .52; add(rbox(.34, .16, .34, .05), 0xf4f2ea, Math.cos(a) * 1.72, .47, Math.sin(a) * 1.72, { rot: [0, -a, 0], line: false }); } const l = Art.glow('#eaffb0', 1.5); l.position.y = .9; g.add(l); return { g, lamps: [l] };
+  const g = new T.Group(), body = new T.Group(), add = adder(body); g.add(body); add(new T.TorusGeometry(1.7, .3, 12, 30), 0xff6a1f, 0, .02, 0, { rot: [Math.PI / 2, 0, 0] }); add(new T.TorusGeometry(1.7, .23, 10, 30), 0xffd21f, 0, .3, 0, { rot: [Math.PI / 2, 0, 0] }); add(rod(1.6, .1, 1.6, 28), 0x2b4d57, 0, .06, 0, { line: false });
+  for (let i = 0; i < 6; i++) { const a = i * 1.047 + .52; add(rbox(.34, .16, .34, .05), 0xf4f2ea, Math.cos(a) * 1.72, .47, Math.sin(a) * 1.72, { rot: [0, -a, 0], line: false }); } const l = Art.glow('#eaffb0', 1.5); l.position.y = .9; body.add(l); const pack = new T.Group(); pack.add(mesh(rod(.2, .74, .2, 12), 0xff6a1f, { rot: [0, 0, 1.57] })); for (const x of [-.2, .2]) pack.add(mesh(rod(.21, .09, .21, 12), 0xf4f2ea, { at: [x, 0, 0], rot: [0, 0, 1.57], line: false })); pack.visible = false; g.add(pack); /* how it leaves the helicopter: a packed canister */ return { g, lamps: [l], body, pack };
 }
 // A flare under its little parachute
 function chute() { const g = new T.Group(); const c = mesh(new T.SphereGeometry(.55, 14, 7, 0, 6.3, 0, 1.25), toon(0xf4f2ea, { side: T.DoubleSide })); c.position.y = 1.5; g.add(c); for (const a of [0, 1.57, 3.14, 4.71]) { const m = mesh(rod(.012, 1.62), 0xdfe6ea, { line: false, at: [Math.cos(a) * .26, .95, Math.sin(a) * .26] }); m.rotation.set(-Math.sin(a) * -.33, 0, Math.cos(a) * -.33); g.add(m); } g.add(mesh(rod(.06, .3), 0xd8332a, { line: false })); return { g, c }; }

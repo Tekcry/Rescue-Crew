@@ -238,8 +238,9 @@ function helicopter() {
   if (globalThis.Scenery) Scenery.bake(fit); /* one mesh for all of it */
   // the pilots' seats and cabin bench are made for people, not for the scale of the machine
   const k = 1.5, big = new T.Group(); g.scale.setScalar(k); big.add(g); const seat = (x, y, z, r) => { const s = new T.Group(); s.position.set(x, y, z); s.rotation.y = r; s.add(mesh(rbox(.75, .16, .7, .06), D, { at: [0, -.14, 0] }), mesh(rbox(.75, .95, .16, .06), D, { at: [0, .4, .36] })); big.add(s); }; for (const x of [-.55, .5]) seat(x, -.78, -3.0, 0); for (const z of [-.75, .2, 1.15]) seat(-1.0, -.92, z, -Math.PI / 2);
-  if (globalThis.Scenery) Scenery.weld(g, [rotor, disc, tail, drum, lamp, cabin, ...nav, ...chin]); /* the airframe is one piece: only what turns, lights or hides stays apart */
-  return { g: big, rotor, blades, disc, tail, drum, nav, lamp, chin, cabin };
+  const pack = new T.Group(); pack.position.set(.78, -.66, -.95); pack.rotation.z = 1.57; pack.add(mesh(rod(.2, .74, .2, 12), 0xff6a1f, { rot: [0, 0, 1.57] })); for (const x of [-.2, .2]) pack.add(mesh(rod(.21, .09, .21, 12), 0xf4f2ea, { at: [x, 0, 0], rot: [0, 0, 1.57], line: false })); pack.add(mesh(rbox(.2, .1, .02, .008), 0xf4f2ea, { at: [0, .05, -.2], line: false })); g.add(pack); /* the life raft, packed, by the door until it is pushed out */
+  if (globalThis.Scenery) Scenery.weld(g, [rotor, disc, tail, drum, lamp, cabin, pack, ...nav, ...chin]); /* the airframe is one piece: only what turns, lights or hides stays apart */
+  return { g: big, rotor, blades, disc, tail, drum, nav, lamp, chin, cabin, pack };
 }
 
 // ---------- Wreck and debris ----------
