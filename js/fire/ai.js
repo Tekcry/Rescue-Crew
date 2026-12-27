@@ -111,6 +111,6 @@ class Buddy {
 // A child crying inside a wardrobe: whoever is beside it turns to it and opens it, whatever else they were doing
 { const think = Buddy.prototype.think; Buddy.prototype.think = function (s) { const o = think.call(this, s), d = this.d; if (!o || !d || d.own.mode !== 'on' || d.own.load || d.own.drag) return o;
   const here = s.tower.zoneAt(d.f.hip.x, d.f.hip.y, d.f.hip.z), m = s.people.find(m => m.shut && m.state === 'in' && m.zone === here && flat(m.home, d.f.hip) < 3.2); /* only once in the room with it: walls are not walked through */ if (!m) return o; const near = flat(m.home, d.f.hip);
-  this.o = o; if (near > .5) this.walk(m.home, .8); else { o.x = o.y = 0; } const ok = this.face(m.shutAt), l = s.options(d)[0]; o.pitch = 0; o.act = !!(ok && this.act && l && l.kind === 'closet'); o.use = o.spray = false; return o; }; }
+  this.o = o; if (near > .5) this.walk(m.home, .8); else { o.x = o.y = 0; } const ok = this.face(m.shutAt), l = s.options(d)[0]; o.pitch = 0; o.act = !!(ok && this.act && l && (l.kind === 'closet' || l.kind === 'lift')); o.use = o.spray = false; return o; }; }
 globalThis.Buddy = Buddy;
 }
