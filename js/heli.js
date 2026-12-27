@@ -38,6 +38,19 @@ globalThis.Rotor = class {
     this.set(sim.rotor, c(sim.thrust / 9.81, 0, 1.6), c((1 - up) * 4.5, 0, 1), c(-h.v.y / 6 - sp * .4, 0, 1), sp, c((gap - 15) / 60, 0, 1), live);
   }
 };
+// The rescue boat's outboard: a small four-stroke, burbling at idle and rising to a steady drone. Made from two detuned saws through a low filter, with the exhaust chopped up at the firing rate and a hiss of water behind it
+globalThis.Outboard = class {
+  constructor(x, out) {
+    this.x = x; const G = v => { const g = x.createGain(); g.gain.value = v; return g; }, F = (t, f, q = .7) => { const n = x.createBiquadFilter(); n.type = t; n.frequency.value = f; n.Q.value = q; return n; }; this.vol = G(0); this.vol.connect(out);
+    this.low = F('lowpass', 300, .9); const beat = G(.62), body = F('peaking', 150, .9); body.gain.value = 5; this.low.connect(body).connect(beat).connect(this.vol); this.osc = [[1, .5], [1.507, .3], [.5, .45]].map(([k, v]) => { const o = x.createOscillator(), g = G(v * .5); o.type = 'sawtooth'; o.connect(g).connect(this.low); o.start(); return { o, k }; }); this.lfo = x.createOscillator(); this.lfo.type = 'triangle'; const depth = this.depth = G(.35); this.lfo.connect(depth).connect(beat.gain); this.lfo.start();
+    const n = x.sampleRate, b = x.createBuffer(1, n * 2, n), d = b.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { v = v * .7 + (Math.random() * 2 - 1) * .3; d[i] = v * Math.min(1, i / 2000, (d.length - i) / 2000); } const s = x.createBufferSource(); s.buffer = b; s.loop = true; this.wash = G(0); s.connect(F('bandpass', 900, .5)).connect(this.wash).connect(this.vol); s.start(); this.rev = 0;
+  }
+  // The engine only runs with someone at the wheel. Quiet enough to talk over
+  run(sim, live, at = this.x.currentTime) {
+    const r = sim.rib, on = live && r && r.helm ? 1 : 0, s = (p, v, T = .1) => p.setTargetAtTime(v, at, T); if (!r) { s(this.vol.gain, 0); return; } const thr = Math.abs(r.thr), sp = Math.min(1, Math.abs(r.speed) / 11); this.rev += ((on ? .16 + .5 * thr + .34 * sp * (r.thr > 0 ? 1 : .3) : 0) - this.rev) * .12; let far = 200; for (const d of sim.swimmers) if (d.own.crewed) far = Math.min(far, d.f.c.distanceTo(r.pos)); far = Math.min(far, sim.heli.pos.distanceTo(r.pos) * 1.2); const near = Math.max(0, 1 - far / 90), f = 34 + 92 * this.rev;
+    for (const o of this.osc) s(o.o.frequency, f * o.k, .08); s(this.lfo.frequency, f / 4, .08); s(this.depth.gain, .36 - .24 * this.rev, .1); s(this.low.frequency, 190 + 620 * this.rev, .1); s(this.wash.gain, sp * .5, .15); s(this.vol.gain, on * near * near * (.045 + .075 * this.rev), .15);
+  }
+};
 // A live wire: a low mains buzz that swells as you get near, and a dry crackle each time it arcs
 globalThis.Arc = class {
   constructor(x, out) {
