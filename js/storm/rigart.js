@@ -138,9 +138,21 @@ float s=exp(-D*D*q*q*.55)*smoothstep(.6,2.2,D);gl_FragColor=vec4((c*al+vec3(1.,.
   }
 }
 // ---------- The water cannon ----------
+const jetHash = (id, k) => { const a = Math.sin(id * 12.9898 + k * 78.233) * 43758.5453; return a - Math.floor(a); };
 class Jet {
-  constructor(n = 470) { this.n = n; this.w = Art.water(n); this.m = this.w.m; }
-  update(s, night) { let i = 0; for (const d of s.jet || []) { if (i >= this.n) break; const v = Math.hypot(d.vx, d.vy, d.vz) || 1, r = d.run ? .035 + Math.cbrt(d.L) * .03 : .09 + d.t * .3; Q1.setFromUnitVectors(YU, P2.set(d.vx / v, d.vy / v, d.vz / v)); this.w.brk.array[i] = d.run ? 0 : clamp(d.t * 1.5 - .12, 0, 1); this.m.setMatrixAt(i++, M1.compose(P1.set(d.x, d.y, d.z), Q1, S1.set(r, Math.max(r, v * (d.run ? .021 : .024)), r))); } this.m.count = i; this.m.instanceMatrix.needsUpdate = this.w.brk.needsUpdate = true; this.w.u.t.value = (s.t || 0) % 500; }
+  constructor(n = 1000) { this.n = n; this.i = 0; this.w = Art.water(n, 0xd4f3fb, true); this.m = this.w.m; const B = this.w.brk.array; this.put = (x, y, z, r, len, b) => { if (this.i >= this.n) return; B[this.i] = b; this.m.setMatrixAt(this.i++, M1.compose(P1.set(x, y, z), Q1, S1.set(r, Math.max(r, len), r))); }; }
+  // The stream leaves the nozzle as one solid rope of water. Further out the rope thins and tears, and what it sheds flies on beside it as drops, drawn out along the way they go.
+  // What runs off a deck falls as a thin curtain of streaks, never as lumps
+  update(s, night) {
+    this.i = 0; const put = this.put; // one function made once and a counter on the object: nothing is created while drawing
+    for (const d of s.jet || []) { const v = Math.hypot(d.vx, d.vy, d.vz) || 1, ux = d.vx / v, uy = d.vy / v, uz = d.vz / v, id = ((s.t - d.t) * 60 + .5 | 0) * .37 + d.vx * 3.17 + d.vz * 1.73, /* when it left and which way: the same every frame, so its drops keep their places */ h = jetHash; Q1.setFromUnitVectors(YU, P2.set(ux, uy, uz));
+      // two directions across the way it is going
+      let ax = -uz, az = ux; const al = Math.hypot(ax, az) || 1; ax /= al; az /= al; const bx = uy * az, by = uz * ax - ux * az, bz = -uy * ax;
+      if (d.run) { const w = Math.min(1, Math.cbrt(d.L) * .3); for (let k = 0; k < 3; k++) { const o = (h(id, k) - .5) * .9, o2 = (h(id, k + 3) - .5) * .5, lag = h(id, k + 6) * .5; put(d.x + ax * o + bx * o2 - ux * lag, d.y + by * o2 - uy * lag, d.z + az * o + bz * o2 - uz * lag, .018 + .022 * w * h(id, k + 9), Math.max(.1, v * (.03 + .03 * h(id, k + 12))), .12 + .2 * h(id, k + 15)); } continue; }
+      const t = d.t, r = .075 + Math.min(t, 1.4) * .11; put(d.x, d.y, d.z, r * (1 - .35 * clamp(t - .5, 0, 1)), v * .024, clamp(t * 1.25 - .1, 0, 1)); if (t < .22) continue;
+      const sp = (t - .15) * .42; for (let k = 0; k < 2; k++) { const an = h(id, k) * 6.283, rr = sp * (.35 + h(id, k + 2)), c = Math.cos(an) * rr, n = Math.sin(an) * rr, al2 = (h(id, k + 4) - .5) * .7; put(d.x + ax * c + bx * n + ux * al2, d.y + by * n + uy * al2 - sp * sp * .5, d.z + az * c + bz * n + uz * al2, .028 + .03 * h(id, k + 6), v * (.008 + .008 * h(id, k + 8)), .1 + .25 * h(id, k + 10)); } }
+    this.m.count = this.i; this.m.instanceMatrix.needsUpdate = this.w.brk.needsUpdate = true; this.w.u.t.value = (s.t || 0) % 500;
+  }
 }
 // Water lying and running on the plating: one dot of the picture for every metre and a half of floor
 class Runoff {

@@ -9,18 +9,22 @@ class Pour {
       for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const i = c.i + a, j = c.j + b, in_ = i >= 0 && j >= 0 && i < m.gx && j < m.gz, o = m.g0 + j * m.gx + i, d = m1.set(a, 0, b).applyQuaternion(m.q), l = Math.hypot(d.x, d.z) || 1, x = d.x / l, z = d.z / l; if (in_ && !R.shut[o]) { if (a + b > 0) f.edge(k, o, x, z); } else if (in_) f.edge(k, -1, x, z); else out.push([x, z]); }
       for (const [x, z] of out) { const to = c.nb.find(o => C[o].m !== m && (R.w[o].x - p.x) * x + (R.w[o].z - p.z) * z > .3); if (to !== undefined) { if (k < to) f.edge(k, to, x, z); } else f.edge(k, -2, x, z, .8, { x, z }); } }
     this.side = new Map(); for (const e of f.edges) if (e.b === -2) this.side.set(e.a, [e.x, e.z]);
+    // Plating is not laid dead flat: it falls a little toward the nearest open edge, so water runs off it and does not lie. cx, cz: that fall, as a push on the water
+    const cx = this.cx = new Float64Array(n), cz = this.cz = new Float64Array(n), by = new Map(); for (const k of this.side.keys()) { const m = C[k].m; if (!by.has(m)) by.set(m, []); by.get(m).push(k); }
+    for (let k = 0; k < n; k++) { if (R.shut[k]) continue; const c = C[k], m = c.m, l = by.get(m); if (!l || m.bridge || m.rise) continue; const own = this.side.get(k); if (own) { cx[k] = own[0] * G * .04; cz[k] = own[1] * G * .04; continue; } let b = -1, bd = 1e9; const p = R.w[k]; for (const o of l) { const q = R.w[o], d = (q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z); if (d < bd) { bd = d; b = o; } } if (b < 0) continue; const q = R.w[b], d = Math.sqrt(bd) || 1; cx[k] = (q.x - p.x) / d * G * .04; cz[k] = (q.z - p.z) / d * G * .04; }
   }
   at(m, x, z) { return m.g0 + clamp(Math.floor((z + m.half) / (m.half * 2) * m.gz), 0, m.gz - 1) * m.gx + clamp(Math.floor((x + m.hw) / (m.hw * 2) * m.gx), 0, m.gx - 1); }
   // Water landing on a floor, L litres of it. It keeps some of the way it was going
   land(m, p, L, vx, vz) { const l = m.local(p, m1); if (Math.abs(l.x) > m.hw + .4 || Math.abs(l.z) > m.half + .4) return; const k = this.at(m, l.x, l.z); if (!this.R.shut[k]) this.f.add(k, L / 1000 / A, clamp(vx * .3, -7, 7), clamp(vz * .3, -7, 7)); }
   step(s) {
     const f = this.f, R = this.R, C = R.cells; if (!f.live) return; const n = this.t++;
-    if (n % 30 === 0) for (let k = 0; k < C.length; k++) { const q = C[k].m.n; f.sx[k] = G * q.x * q.y; f.sz[k] = G * q.z * q.y; } // decks lean, and water knows it
+    if (n % 30 === 0) for (let k = 0; k < C.length; k++) { const q = C[k].m.n; f.sx[k] = G * q.x * q.y + this.cx[k]; f.sz[k] = G * q.z * q.y + this.cz[k]; } // decks lean, and water knows it
     if (n & 1) return; f.step(DT * 2); if (n % 6) return;
     for (let k = 0; k < C.length; k++) { const c = C[k], m = c.m; let h = f.h[k], drop = f.over[k] * A * 1000;
       if (h > 0) { if (m.bay.fell || m.gone) { f.h[k] = f.qx[k] = f.qz[k] = 0; h = 0; } else if (m.holes && m.hole[c.c]) { drop += h * A * 1000; f.over[k] += h; f.h[k] = f.qx[k] = f.qz[k] = 0; h = 0; }
         else { if ((m.bridge || m.rise) && h > .0004) { const q = Math.min(h, .0025); f.h[k] -= q; f.over[k] += q; drop += q * A * 1000; } // open grating
-          if (h > .0012) { const w = Math.min(1, h / .02); m.wet_[c.c] = Math.min(1, m.wet_[c.c] + w * .1); if (m.f[c.c] > 0) { m.f[c.c] = Math.max(0, m.f[c.c] - w * .035); f.h[k] = Math.max(0, f.h[k] - .0012 * m.f[c.c]); } else f.h[k] = Math.max(0, f.h[k] - .00001); } } }
+          if (h > .0012) { const w = Math.min(1, h / .02); m.wet_[c.c] = Math.min(1, m.wet_[c.c] + w * .1); if (m.f[c.c] > 0) { m.f[c.c] = Math.max(0, m.f[c.c] - w * .035); f.h[k] = Math.max(0, f.h[k] - .0012 * m.f[c.c]); } else f.h[k] = Math.max(0, f.h[k] - .00001); }
+          if (!(m.bridge || m.rise) && f.h[k] > 0) { const h1 = f.h[k], q = Math.min(h1, .00015 + h1 * .05), r = 1 - q / h1; f.h[k] = h1 - q; f.qx[k] *= r; f.qz[k] *= r; if (this.side.has(k)) { f.over[k] += q; drop += q * A * 1000; } } } } /* what does not reach an edge goes down the deck drains: a film is gone in a couple of seconds, and at an edge it falls */
       if (drop > 2.5 && s.jet.length < 230) { f.over[k] = 0; const q = this.side.get(k), e = q && !(m.holes && m.hole[c.c]) ? .85 : 0, w = m.world(c.x, c.y - .2, c.z, m2); if (m.bay.fell) continue; s.jet.push({ x: w.x + (q ? q[0] : 0) * e, y: w.y - (e ? 0 : m.thick), z: w.z + (q ? q[1] : 0) * e, vx: (q ? q[0] : 0) * e * 1.1, vy: -.5, vz: (q ? q[1] : 0) * e * 1.1, t: .12, L: Math.min(drop, 60), run: 1 }); } }
   }
 }
