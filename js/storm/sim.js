@@ -32,24 +32,38 @@ class Sea {
     this.Q = 0.72;
     this.waves = base.map(([a, l, d], i) => {
       const k = 2 * Math.PI / l, r = (d + 200 + turn) * Math.PI / 180;
-      return { a: a * scale, k, w: Math.sqrt(G * k), dx: Math.cos(r), dz: Math.sin(r), ph: i * 1.7 };
+      return { a: a * scale, k, w: Math.sqrt(G * k), dx: Math.cos(r), dz: Math.sin(r), ph: i * 1.7, lam: l };
     });
-    this.amp = this.waves.reduce((s, w) => s + w.a, 0);
+    this.amp = this.waves.reduce((s, w) => s + w.a, 0); this.blocks = []; this.m = new Float64Array(this.waves.length);
+  }
+  // Whatever stands in the sea changes it. A hull throws part of each wave back, so the water stands higher against the side it hits,
+  // and behind it lies a lee the waves only fill in again further off; short waves are stopped by a small hull, a long swell only by a big one.
+  // Fills m with how much of each wave train is left at a place, and says whether anything is in the way at all. The picture of the sea does these same sums.
+  lee(x, z, skip) {
+    const m = this.m, ws = this.waves; let any = false;
+    for (const B of this.blocks) { if (B.of === skip || B.k <= 0) continue; const rx = x - B.x, rz = z - B.z, r2 = rx * rx + rz * rz; if (r2 >= B.far) continue;
+      if (!any) { any = true; for (let i = 0; i < ws.length; i++) m[i] = 1; } const fd = B.k * Math.min(1, (B.far - r2) / (B.far * .35));
+      for (let i = 0; i < ws.length; i++) { const w = ws[i], s = rx * w.dx + rz * w.dz, e = rz * w.dx - rx * w.dz, cu = Math.abs(B.ux * w.dx + B.uz * w.dz), su = Math.abs(B.uz * w.dx - B.ux * w.dz), D = B.a * cu + B.b * su, Wd = B.a * su + B.b * cu;
+        const blk = fd * Math.min(1, 2.4 * Wd / w.lam), back = s - D, ew = w.lam * .2 + 1 + Math.max(0, back) * .3, g = clamp((Wd - Math.abs(e)) / ew * .5 + .5, 0, 1), edge = g * g * (3 - 2 * g) * blk; if (edge <= 0) continue;
+        if (back > 0) { const q = back / clamp(.5 * Wd * Wd / w.lam, Wd * .8, Wd * 2.5); m[i] *= 1 - .8 * edge / (1 + q * q); }
+        else if (-s - D > 0) { const q = (-s - D) / (w.lam * .3); m[i] *= 1 + .3 * edge / (1 + q * q); }
+        else m[i] *= 1 + edge * (.3 - 1.1 * (s + D) / (2 * D)); } }
+    return any;
   }
   // Water surface at a world x,z: height, water velocity and surface slope
-  at(x, z, t, o) {
-    let px = x, pz = z;
+  at(x, z, t, o, skip) {
+    let px = x, pz = z; const ws = this.waves, m = this.m, near = this.blocks.length > 0; let lee = near && this.lee(x, z, skip);
     for (let n = 0; n < 3; n++) {
       let dx = 0, dz = 0;
-      for (const w of this.waves) { const c = Math.cos(w.k * (w.dx * px + w.dz * pz) - w.w * t + w.ph) * w.a * this.Q; dx += w.dx * c; dz += w.dz * c; }
-      px = x - dx; pz = z - dz;
+      for (let i = 0; i < ws.length; i++) { const w = ws[i], c = Math.cos(w.k * (w.dx * px + w.dz * pz) - w.w * t + w.ph) * w.a * this.Q * (lee ? m[i] : 1); dx += w.dx * c; dz += w.dz * c; }
+      px = x - dx; pz = z - dz; if (near) lee = this.lee(px, pz, skip);
     }
     o.h = 0; o.vx = 0; o.vy = 0; o.vz = 0; o.sx = 0; o.sz = 0;
-    for (const w of this.waves) {
-      const th = w.k * (w.dx * px + w.dz * pz) - w.w * t + w.ph, s = Math.sin(th), c = Math.cos(th);
-      o.h += w.a * s; o.vy -= w.a * w.w * c;
-      o.vx += this.Q * w.a * w.w * w.dx * s; o.vz += this.Q * w.a * w.w * w.dz * s;
-      o.sx += w.a * w.k * w.dx * c; o.sz += w.a * w.k * w.dz * c;
+    for (let i = 0; i < ws.length; i++) {
+      const w = ws[i], a = lee ? w.a * m[i] : w.a, th = w.k * (w.dx * px + w.dz * pz) - w.w * t + w.ph, s = Math.sin(th), c = Math.cos(th);
+      o.h += a * s; o.vy -= a * w.w * c;
+      o.vx += this.Q * a * w.w * w.dx * s; o.vz += this.Q * a * w.w * w.dz * s;
+      o.sx += a * w.k * w.dx * c; o.sz += a * w.k * w.dz * c;
     }
     if (this.set) { o.vx += this.set.x; o.vz += this.set.z; } // wind and waves carry the surface along, and whatever floats in it
     if (this.more) this.more(x, z, t, o); // a flood adds its own level and current
@@ -470,11 +484,17 @@ class Sim {
   // Is someone close enough to the machine to climb or be pulled in?
   byDoor(d) { const h = this.heli; return d.f.hip.distanceTo(h.point(SILL, a6)) < 3; }
   damage(d, why) { this.hull = Math.max(0, this.hull - d); if (Dice.roll() < .2) this.emit('hit', this.heli.pos, d); }
+  // What stands in the way of the sea just now: the ship, the rock, the supply boat and each wreck, less of it the lower it lies
+  shelter() {
+    const l = this.sea.blocks; let n = 0; if (this.town) return; const put = (of, a, b, k) => { const f = a1.set(0, 0, 1).applyQuaternion(of.q), fl = Math.sqrt(f.x * f.x + f.z * f.z) || 1, B = l[n] || (l[n] = {}), r = 3.5 * Math.max(a, b) + 40; n++; B.of = of; B.x = of.pos.x; B.z = of.pos.z; B.ux = f.x / fl; B.uz = f.z / fl; B.a = a; B.b = b; B.k = k; B.far = r * r; };
+    for (const d of this.decks) if (!d.gone && (d.kind === 'tanker' || d.kind === 'rock' || d.kind === 'tender')) put(d, d.half + (d.T ? 0 : 3), d.hw + (d.T ? 0 : 4), clamp(d.pos.y / 5, 0, 1));
+    for (const b of this.boats) put(b, 9.5, 3.6, .85 * clamp(1 + (b.pos.y + 3) / 3, 0, 1)); l.length = n;
+  }
   boatStep(t) {
-    for (const d of this.decks) if (!d.gone) d.move(t, this.sea, this.demo, this); this.drift(t);
+    this.shelter(); for (const d of this.decks) if (!d.gone) d.move(t, this.sea, this.demo, this); this.drift(t);
     for (const b of this.boats) { const k = b.k = this.demo ? .1 : clamp(t / this.wx.sink / b.life, 0, 1.25);
     for (const l of this.boatPts) {
-      const p = b.point(l, a1), w = sea_(this, p.x, p.z), sub = clamp((w.h - p.y) / 3.1 + .5, 0, 1); if (!sub) continue;
+      const p = b.point(l, a1), w = this.sea.at(p.x, p.z, this.t, W, b), sub = clamp((w.h - p.y) / 3.1 + .5, 0, 1); if (!sub) continue;
       const end = (l.z / BIG + 6) / 12, flood = 1 - clamp((k * 1.55 - .25) * (.35 + end), 0, 1) * .9, v = b.velAt(p, a2), c = 5000 * sub; // the stern floods first
       b.push((w.vx - v.x) * c * .55, sub * flood * b.m * G * .19 + (w.vy - v.y) * c, (w.vz - v.z) * c * .55, p);
     }

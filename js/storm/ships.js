@@ -47,7 +47,7 @@ class Ship {
   }
   move(t, sea, still, s) {
     this.pp.copy(this.pos); this.pq.copy(this.q); let hm = 0, sz = 0, sx = 0, zz = 0, xx = 0; const c = Math.cos(this.yaw), n = Math.sin(this.yaw), L = this.half * .75, B = this.hw * .6;
-    for (let i = -2; i <= 2; i++) for (const j of [-1, 1]) { const z = i / 2 * L, x = j * B, h = sea.at(this.home.x + x * c + z * n, this.home.z - x * n + z * c, t, W).h; hm += h / 10; sz += z * h; zz += z * z; sx += x * h; xx += x * x; }
+    for (let i = -2; i <= 2; i++) for (const j of [-1, 1]) { const z = i / 2 * L, x = j * B, h = sea.at(this.home.x + x * c + z * n, this.home.z - x * n + z * c, t, W, this).h; hm += h / 10; sz += z * h; zz += z * z; sx += x * h; xx += x * x; }
     const first = this.h === null; if (this.T && !still && s && s.sea) this.shudder(s, t); const e = first ? 1 : .05, k = this.k = this.T ? still ? .3 : t / this.T : 0; if (first) this.h = 0; this.h += (hm * (this.calm || .8) - this.h) * e; this.a += (sz / zz * .7 - this.a) * e; this.b += (sx / xx * .3 - this.b) * e;
     // Down by the bow and leaning to one side: slowly at first, then the stern lifts and she goes
     const u = clamp((k - .6) / .4, 0, 1), past = Math.max(0, k - 1) * this.T, dip = .012 + clamp(k / .6, 0, 1) * .085 + u * u * .3 + Math.min(.25, past * .012), drop = clamp(k / .6, 0, 1) * 2.4 + u * u * 20 + past * 1.1 + past * past * .06, list = this.side * (.03 + ease(k, .1, .75) * .16 + ease(k, .75, 1.1) * .12);

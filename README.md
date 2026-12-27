@@ -200,6 +200,9 @@ Effects follow the conditions, so they only show when they would in real life.
 
 Thunder arrives after the flash by the distance to the strike.
 
+**The sea and what stands in it.** A hull, a rock or a wreck changes the water round it, in the physics as well as the picture. Waves pile up against the side they hit and throw spray up it. Behind a big hull the water lies in its lee, far calmer, and the waves only fill in again a few hundred metres on, so the sheltered side of the tanker is the place to work from. A small wreck stops the short chop but the long swell rolls round it. As the tanker goes under she shelters less and less.
+Wherever the sea meets something (a hull, a rock, a rig leg, a house in the flood, a raft) the water breaks white along its true outline, climbs as it runs in and falls away as it runs out.
+
 ## Physics notes
 
 Ships ride the same waves as everything else. The tanker floods on a clock, so the bow goes under first and the stern lifts. Feet are planted and pushed off one at a time by a jointed body with momentum, so runners lean into turns, take time to stop, stumble, fall and get back up, and slide when it gets too steep. Each container is its own sliding weight with friction. There are two kinds of boat, the 25 m trawler and the 190 m tanker, drawn to scale with the people and the helicopter.
@@ -309,6 +312,7 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/sim.js` | Physics: sea, helicopter, cable, people |
 | `js/storm/limp.js` | Joints for people who have gone limp |
 | `js/storm/wash.js` | Seas breaking over the tanker's deck |
+| `test/lee.js` | Checks the lee and the pile-up round the tanker, the wrecks and the supply boat |
 | `js/storm/pour.js` | The cannon's water running over the oil rig |
 | `js/storm/ships.js` | Rescues, ships, rafts, running on deck, hooking people on, drop-offs |
 | `js/storm/ai.js` | AI pilot and AI swimmer |
