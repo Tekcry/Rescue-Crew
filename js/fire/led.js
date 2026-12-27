@@ -10,7 +10,8 @@ Object.assign(Buddy.prototype, {
   boss() { const s = this.s, l = s.crew, b = l[this.order.by]; if (b && b.own.mode !== 'dead') return b; return l.find(m => m.human && m.own.mode !== 'dead') || null; },
   obey() {
     const s = this.s, d = this.d, o = d.own, T = s.tower, p = d.f.c, home = s.inHouse(d), O = this.order || (this.tell({ kind: 'follow', by: s.crew.findIndex(m => m.human) }), this.order); this.eyes = false; this.water = !!(o.hose && o.hose.wet); this.n0++;
-    if (o.mode === 'seat') { if (TRUCK[O.kind]) return this.driver(); if (!s.crew.some(m => m.g === s.lift) && this.act) this.o.act = true; return; }
+    if (!o.load && O.crew === undefined) { const m = s.crew.find(m => m !== d && (m.own.mode === 'down' || m.trap) && !m.by && s.inHouse(m)); if (m) { this.note = { t: s.t, text: 'Coming' }; this.tell({ kind: 'person', crew: s.crew.indexOf(m), by: O.by, back: O.kind === 'follow' ? undefined : O }); return; } } /* one of their own is down or trapped: nobody has to ask */
+    if (o.mode === 'seat') { if (TRUCK[O.kind]) return this.driver(); if ((O.crew !== undefined || !s.crew.some(m => m.g === s.lift)) && this.act) this.o.act = true; return; }
     const still = O.kind === 'wait' || O.kind === 'follow' || O.kind === 'ride'; if (still || !this.was || o.use || o.busy || o.mode !== 'on' || this.water || this.was.distanceTo(p) > .8) { this.was = (this.was || p.clone()).copy(p); this.wait = 0; } else if (++this.wait > 420) { this.wait = 0; this.way = null; this.jig = 50; this.jams = (this.jams || 0) + 1; if (this.jams > 2) { this.jams = 0; return this.done("Can't get there"); } }
     if (this.jig > 0) { this.jig--; this.o.y = Math.sin(this.n * .11) > 0 ? 1 : -1; this.o.x = .5; return; } this.o.low = !o.load && (o.smoke > .35 || o.hot > 130);
     if (d.g === s.lift) return this.perch(O); if (o.busy) return;
@@ -18,6 +19,7 @@ Object.assign(Buddy.prototype, {
     if (home && !o.load && (o.heat > .6 || !this.water && o.heat > .3 && o.hot > 330 || this.cool && o.heat > .2)) { if (!this.cool && s.t > (this.hotT || 0)) { this.hotT = s.t + 20; this.note = { t: s.t, text: 'Too hot in there' }; } this.cool = true; if (this.water && t) this.fight(t); const back = T.storey(p.y - .5), core = T.cores[back]; this.go(core.T > 90 && back ? { x: -9.6, y: (back - 1) * F, z: .2 } : { x: -9.6, y: back * F, z: .4 }); return; } this.cool = false;
     if (!o.load && (o.air < .3 || this.swap && o.air < .95)) { if (!this.swap) this.note = { t: s.t, text: 'Low on air' }; this.swap = true; if (o.hose) { if (this.act) this.o.swap = true; return; } if (home) this.go(OUT); else if (this.street(RACK) < .7) this.press('rack'); return; } this.swap = false;
     if (o.load && (o.air < .25 || !['follow', 'wait', 'person'].includes(O.kind))) return this.carryOut(); // hands full: they come first
+    if (this.force) { const { q, till } = this.force; if (q.locked && T.shut(q) && this.n < till && !o.hose && home && flat(q, d.f.hip) < 3 && T.storey(p.y - .5) === q.k) { this.upTo(q); return; } this.force = null; } /* hose down, axe out: see the door through before picking it up again */
     return this['do' + O.kind[0].toUpperCase() + O.kind.slice(1)](O, t, bad, home);
   },
   // ---------- Staying close ----------
@@ -53,7 +55,7 @@ Object.assign(Buddy.prototype, {
   },
   doPerson(O, t, bad) {
     const s = this.s, d = this.d, o = d.own, T = s.tower, g = O.crew !== undefined ? s.crew[O.crew] : s.people[O.who]; if (o.load) { if (O.then === 'follow') { const by = O.by; this.tell({ kind: 'follow', by }); return; } this.tell({ kind: 'out', by: O.by, back: O.back }); return this.carryOut(); }
-    if (!g || g.by || !(g.state === 'in' || g.state === 'out' || g.own && g.own.mode === 'down')) return this.done(); const k = T.storey(g.f.c.y - .4), at = { x: g.f.hip.x, y: k * F, z: g.f.hip.z }; if (this.safely(k, at, t, bad)) return;
+    if (!g || g.by || !(g.state === 'in' || g.state === 'out' || g.own && (g.own.mode === 'down' || g.trap))) return this.done(); const k = T.storey(g.f.c.y - .4), at = { x: g.f.hip.x, y: k * F, z: g.f.hip.z }; if (this.safely(k, at, t, bad)) return;
     if (g.f.c.distanceTo(d.f.c) < 1.55 && T.zoneAt(d.f.c.x, d.f.c.y, d.f.c.z) === T.zoneAt(g.f.c.x, g.f.c.y, g.f.c.z)) { this.o.x = this.o.y = 0; if (this.act) this.o.lift = true; return; } this.reachable(T.inside(at.x, at.y + .3, at.z) ? this.go(at, 1) : s.inHouse(d) ? this.go(OUT) : this.street(at));
   },
   doOut() { if (!this.d.own.load) this.done(); },
