@@ -568,7 +568,10 @@ class Sim {
         if (d.hang !== undefined) { // hanging on by the hands, in the current or off the edge of a deck: nobody can do that for ever
           if (d.boat.afloat) a.y = sea_(this, a.x, a.z).h + .15; d.hang -= DT; const m = d.boat.mod;
           if (d.hang <= 0 || m && (m.gone || m.bay && m.bay.life <= 0)) { d.state = 'water'; d.hang = undefined; d.wait = null; d.home = V(d.f.c.x, 0, d.f.c.z); this.emit('slip', d.f.c, 1); } }
-        if (d.snag && d.snag.kind === 'glass') { if (a.y < sea_(this, a.x, a.z).h - .45 && (d.snag.air -= DT) <= 0) { d.state = 'lost'; this.emit('lost', d.f.c, 1); } } /* shut in, with the water over their head */
+        if (d.snag && d.snag.hid && (d.tapT = (d.tapT || 1.5 + d.seed % 2) - DT) < 0) { d.tapT = 3.2 + d.seed % 2; this.emit(d.snag.kind === 'hull' ? 'tapHull' : 'tapRoof', d.snag.at || a, 1); } /* nobody can see them. They can be heard */
+        if (d.boat.cage && (d.boat.mod.gone || d.boat.mod.bay && d.boat.mod.bay.life <= 0)) { d.snag = null; d.state = 'water'; d.wait = null; d.home = V(d.f.c.x, 0, d.f.c.z); this.emit('slip', d.f.c, 1); } /* the crane has gone over, and they have gone with it */
+        else if (d.snag && d.snag.kind === 'hull') { if (this.t - (d.snag.held || -9) > .3) d.snag.left = d.snag.all; /* one breath, or start again */ if ((d.snag.air -= DT) <= 0) { d.snag = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); } }
+        else if (d.snag && (d.snag.kind === 'glass' || d.snag.kind === 'roof')) { if (a.y < sea_(this, a.x, a.z).h - .45 && (d.snag.air -= DT) <= 0) { d.snag = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); } } /* shut in, with the water over their head */
         else if (a.y < sea_(this, a.x, a.z).h - .5 && d.boat.k > .3) d.state = 'water';
       } else if (d.state === 'deck' || d.state === 'safe' || d.state === 'raft' || d.state === 'held' || d.state === 'hung') this.folk(d, t, to);
       else if (d.state === 'carried') { const l = this.lead, f = l.own.facing; d.orient(null, f ? to.copy(f).negate() : to, 22, 7); d.pose('hug', t, l); }
@@ -662,7 +665,7 @@ class Sim {
     if (!this.pull) this.pull = V(); a1.set(-Jx * inv * sc, -Jy * inv * sc, -Jz * inv * sc); this.pull.lerp(a1, .25);
     this.tension = this.pull.length(); this.load = this.tension / (hung * G);
   }
-  hitHull(q, b) {
+  hitHull(q, b) { if (q.doll && q.doll.snag && q.doll.snag.hid) return; /* somebody inside it */
     a1.set(q.x, q.y, q.z).sub(b.pos).applyQuaternion(r1.copy(b.q).conjugate()).applyQuaternion(qRollI);
     const z = Math.abs(a1.z) / HULL.half; if (z >= 1) return; const f = Math.sqrt(1 - z * z * z), a = HULL.beam * f + q.r, d = HULL.deep * f + q.r, x = a1.x, y = a1.y - HULL.cy, s = Math.sqrt(x * x / (a * a) + y * y / (d * d)); if (s >= 1) return;
     let nx = x / (a * a), ny = y / (d * d); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; const depth = Math.min(.02, (1 - s) * Math.min(a, d));

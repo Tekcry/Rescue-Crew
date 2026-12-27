@@ -118,6 +118,7 @@ class Figure {
       this.spare = [-.075, .045].map(z => add(torso, new T.TorusGeometry(.062 * S, .014 * S, 6, 14), 0xffd21f, { at: [-.235 * S, .085 * S, z * S], rot: [0, 1.57, 0], size: [1, 1.55, 1], line: false }));
       B(.045, .13, .11, .015, 0x20242c, .232, .1, 0, { line: false }); this.pistol = add(torso, rbox(.034 * S, .05 * S, .15 * S, .01 * S), 0xff6a1f, { at: [.24 * S, .185 * S, -.015 * S], line: false });
       B(.034, .13, .026, .008, 0x20242c, -.1, .43, -.165, { line: false }); B(.03, .055, .03, .008, 0xf2c230, -.1, .52, -.165, { line: false }); /* a rescue knife, handle down on the chest strap: it cuts line and netting, and its butt breaks glass */
+      if (d.axe) { B(.03, .32, .034, .012, 0x8a5a2b, .255, -.02, .1, { line: false }); B(.034, .09, .11, .008, 0xd6332a, .255, .12, .13, { line: false }); B(.03, .09, .02, .004, 0xc9ced3, .255, .12, .19, { line: false }); } /* the aircraft's crash axe, in a loop behind the right hip, head up: for roofs */
       this.inHand = mesh(rbox(.034 * S, .05 * S, .15 * S, .01 * S), 0xff6a1f, { line: false }); this.inHand.visible = false; g.add(this.inHand); for (const m of [...this.spare, this.pistol]) m.userData.keep = true; }
     this.face(head, L, S, add);
     // the parts that never move against each other become one mesh each, so that the detail costs nothing to draw
