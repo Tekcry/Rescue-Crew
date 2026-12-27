@@ -353,7 +353,7 @@ class Sim {
   // Nearest person still out there, and where they are from the helicopter's point of view
   target() {
     const s = this.swimmer.f.c, out = d => Rescue.OUT[d.state]; let best = null, bd = 1e9;
-    for (const d of this.people) if (out(d)) { const n = d.f.c.distanceTo(s) - (d.state === 'hull' && d.hang < 100 ? 70 : 0); /* whoever is about to lose their hold comes first */ if (n < bd) { bd = n; best = d; } }
+    for (const d of this.people) if (out(d)) { const n = d.f.c.distanceTo(s) - (d.state === 'hull' && (d.hang < 100 || d.snag && d.snag.hid) ? 70 : 0); /* whoever is about to lose their hold, or is shut in and knocking, comes first */ if (n < bd) { bd = n; best = d; } }
     if (!best) return null;
     const c = Math.cos(this.camYaw), n = Math.sin(this.camYaw), dx = best.f.c.x - s.x, dz = best.f.c.z - s.z;
     return { d: best, dist: bd, reach: best.state === 'hull' ? 2.9 : 2.1, right: dx * c - dz * n, ahead: -(dx * n + dz * c) };

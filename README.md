@@ -57,12 +57,12 @@ A rescue ends when everyone is safe or lost and every swimmer is back in their s
 
 Each rescue rolls its own trouble, more of it in worse weather, so the same mission does not play the same way twice.
 
-- **Trawler (Storm, Monster):** one or two people in the water are tangled in the trawl. Nobody can take hold of them until a swimmer alongside holds **X / J** to cut them free with the knife on their chest strap.
-- **Flood:** someone may have slipped down a tree and be hugging the trunk at the water line, losing their hold. Someone else may still be in their car, afloat against a lamp post and going down: hold **X / J** beside it to break the window, then pull them out. Left too long they drown in it.
-- **Oil rig:** a worker or two may be hanging by their hands from a torn handrail off the edge of a deck. They cannot hang on for ever, and it is a long way down.
-- **Fire:** a child may be shut in a wardrobe: you hear them, and the heat camera shows them through the door, but only opening the wardrobe (**A / E**, any wardrobe opens) brings them out. Someone may be sitting out on an upper window sill: the ladder reaches them, or a firefighter at the window inside. If the room behind them goes up, they jump.
+- **Trawler (Storm, Monster):** one or two people in the water are tangled in the trawl. Nobody can take hold of them until a swimmer alongside holds **X / J** to cut them free with the knife on their chest strap. The cook may still be inside the second hull, in the air that went over with it, tapping on the steel. In the water alongside, hold **X / J** to dive under for them: it takes one long breath and most of your grip, letting go half way means starting again, and their air does not last.
+- **Flood:** someone may have slipped down a tree and be hugging the trunk at the water line, losing their hold. Someone else may still be in their car, afloat against a lamp post and going down: hold **X / J** beside it to break the window, then pull them out. Left too long they drown in it. And gran and the dog may never have got out onto the roof: they are in the attic under it, knocking, with a rag pushed out between the slates. Hold **X / J** on the roof above them to cut through with the crash axe at your hip. The water reaches the attic in the end.
+- **Oil rig:** a worker or two may be hanging by their hands from a torn handrail off the edge of a deck. They cannot hang on for ever, and it is a long way down. The crane driver may be shut in the access cage outside the cab, nearly sixty metres up beside the boom, with the gate jammed: from the winch, hold **X / J** to force it. If the crane goes over first, they go with it.
+- **Fire:** a child may be shut in a wardrobe: you hear them, and the heat camera shows them through the door, but only opening the wardrobe (**A / E**, any wardrobe opens) brings them out. Someone may be sitting out on an upper window sill: the ladder reaches them, or a firefighter at the window inside. If the room behind them goes up, they jump. On Blaze and Inferno one of the first crew in may be down somewhere inside, the alarm on their air set sounding every few seconds. In full kit they are too heavy for one: alone you can only drag them (**B / F**), and it takes a second firefighter beside you to get them up onto a shoulder.
 
-An AI partner cuts, breaks and opens when it gets there.
+An AI partner cuts, breaks, forces and opens when it gets there, and comes to help lift if you tell it to follow you. Left to work alone it gets a downed firefighter up slowly by itself.
 
 ## Flood
 
