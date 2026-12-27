@@ -63,20 +63,23 @@ const PLAN = [
   ['garage', 'flat', -16, -52, 0, 3.2, 3.8, .75, { col: 0xb9b2a2, door: 1 }],
   ['w2', 'house', -32, -50, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe8d9b5, tile: 0x9a4a3a, solid: [chimney(1.6, -3, 2.9)] }],
   ['w1', 'house', -21, -74, 0, 5, 7, 4.1, { pitch: .42, col: 0xb9cfd6, tile: 0x4a5560, floors: 2, solid: [chimney(-1.8, 3.5, 3.1)] }],
-  ['shop', 'flat', -16.5, -10, 0, 7, 10, 2.5, { col: 0xc9a27a, shop: 1, sign: 'BAKERY', solid: [unit(-3, -6), unit(3.5, 4)] }],
+  ['shop', 'flat', -16.5, -10, 0, 7, 10, 2.5, { col: 0xc9a27a, shop: 1, sign: 'BAKERY', sign2: 'POST OFFICE', solid: [unit(-3, -6), unit(3.5, 4)] }],
   ['flats', 'flat', -18, 15.5, 0, 7.5, 9.5, 8.2, { col: 0xb0624c, floors: 3, solid: [hut(-3.5, 4.5), unit(3, -5), unit(3, -2.6)] }],
   ['w6', 'house', -38, -2, 0, 4.6, 7, 1.1, { pitch: .42, col: 0xd6c9e0, tile: 0x6a4a5a, solid: [chimney(1.5, 3.2, 2.9)] }],
   ['church', 'church', -24, 58, 0, 6, 12, 5.2, { pitch: .6, col: 0xd9d3c4, tile: 0x56606a, solid: [box(-2.4, 2.4, -8, 9.5, -16.8, -12, { tower: 1 }), box(-.7, .7, 9.5, 16.5, -15.1, -13.7, { spire: 1, air: 1 })] }],
   ['w8', 'house', -38, 82, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xcfe0c4, tile: 0x8a5a3c, solid: [chimney(-1.6, 2.5, 2.9)] }],
   ['canopy', 'canopy', 22, -64, 0, 8, 5.5, 3, { deep: .45, col: 0xf4f6f4, solid: [-5.5, 5.5].flatMap(x => [-3, 3].map(z => box(x - .3, x + .3, -5.6, -.45, z - .3, z + .3, { post: 1 }))) }],
   ['m2', 'house', 31, -46, 0, 5, 7, 4.1, { pitch: .42, col: 0xe6c9a8, tile: 0x7a3f36, floors: 2, solid: [chimney(1.8, -3.5, 3.1)] }],
-  ['row', 'flat', 17.5, -3, 0, 7.5, 13, 2.5, { col: 0x9fb4c4, shop: 1, sign: 'HARDWARE', solid: [unit(-3.5, -8), unit(-3.5, 2), hut(3.2, 8)] }],
+  ['row', 'flat', 17.5, -3, 0, 7.5, 13, 2.5, { col: 0x9fb4c4, shop: 1, sign: 'HARDWARE', sign2: 'RIVER INN', solid: [unit(-3.5, -8), unit(-3.5, 2), hut(3.2, 8)] }],
   ['m4', 'house', 34, 16, P90, 5, 7, 4.1, { pitch: .42, col: 0xd9b6a2, tile: 0x4a5560, floors: 2, solid: [chimney(-1.8, -3.5, 3.1)] }],
   ['ware', 'flat', 26, 62, 0, 11, 14, 4.4, { col: 0x8f989e, door: 1, solid: [unit(-6, -8), unit(-6, -5.4), unit(6, 9), hut(6.5, -9.5)] }],
   ['m7', 'house', 17, 90, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe8d9b5, tile: 0x9a4a3a, solid: [chimney(1.6, 3, 2.9)] }],
   ['e1', 'house', 64, -22, 0, 5, 7, 4.1, { pitch: .42, col: 0xc4d6c9, tile: 0x7a3f36, floors: 2, solid: [chimney(-1.8, -3.5, 3.1)] }],
   ['e2', 'house', 66, 28, 0, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe0c9c9, tile: 0x56606a, solid: [chimney(1.5, -3, 2.9)] }],
   ['tank', 'tower', 68, 66, 0, 3.4, 3.4, 12, { bare: true, deep: .3, solid: [box(-3.4, 3.4, 0, 5.4, -3.4, 3.4, { tank: 1 }), ...[-2.6, 2.6].flatMap(x => [-2.6, 2.6].map(z => box(x - .25, x + .25, -14, -.3, z - .25, z + .25, { post: 1 })))] }],
+  // what else a town this size has: a school with its sports ground, and a fire station
+  ['school', 'flat', -98, 10, 0, 8, 13, 5.2, { col: 0xc9b28a, floors: 2, civic: 'school', sign: 'RIVERTON SCHOOL', solid: [unit(-4, -8), unit(-4, -5.4), hut(4, 8.5)] }],
+  ['fire', 'flat', 88, 40, 0, 6.5, 9, 4.6, { col: 0xd9c7b0, floors: 2, civic: 'fire', sign: 'FIRE STATION', solid: [box(2.6, 5.4, 0, 6.5, -7.6, -4.8, { hose: 1 }), unit(-3, 4)] }],
   // the railway bridge, across the bottom of the town. The water goes under it; what the water carries stops against its piers.
   ['bridge', 'bridge', 0, BRIDGE, P90, 3, 77, 4.9, { deep: 1.3, solid: [-70, -56, -42, -28, -14, 0, 14, 28, 42, 56, 70].map(z => box(-2.4, 2.4, -7.5, -1.3, z - 1, z + 1, { pier: 1 })) }]
 ];

@@ -80,6 +80,9 @@ The river is over its banks and the town is under two metres of brown water that
 - **In the way.** Power lines down the main street, trees, the church spire and the water tower.
 - **Houses that go.** Two to four timber houses give way in every rescue, different ones at different times. One creaks and shifts for a few seconds, tears off its footings, swings out into the street and rides down it, grinding along whatever it meets, with anyone on its roof still up there. A hard knock can take the next house with it. It comes to bits as it goes, or on the piers of the railway bridge.
 - **Drop-off.** The helicopter is rated for six. The relief centre is on the hill to the east, with a lit pad.
+- **The town.** Houses, two rows of shops (hardware, bakery, post office, inn), flats, a church, a garage, a warehouse, a water tower, a school with its sports ground and a fire station.
+- **The valley.** The town lies on the floor of a mountain valley that bends out of sight up and down the river. Hedged fields, farms and houses climb both sides along two roads that go under the water, with forest above them and three ranks of mountains behind, the highest with snow. By night only the lit windows show. All of it is scenery: the physics treats the valley outside the town as open water.
+- **The railway.** The line crosses the river on the bridge, runs on a bank to each side of the valley and goes into a tunnel at both ends. The station is on the east side, with a train held at the platform.
 
 ## Oil rig
 
@@ -342,7 +345,7 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/town.js` | The flooded town: its buildings, rising water, current, drifting wreckage |
 | `js/storm/rig-ai.js` | How the AI crew works the oil rig |
 | `js/storm/rigart.js` | Oil rig models, flames, smoke and water |
-| `js/storm/townart.js` | Flooded town models and the relief hill |
+| `js/storm/townart.js` | Flooded town models, the relief hill, and the valley and mountains round them |
 | `js/storm/art.js` | People, helicopter, sea, sky and particles |
 | `js/scenery.js` | Cars, bystanders, trees and street furniture, shared by the town maps |
 | `js/storm/fleet.js` | Tanker, containers, lighthouse and raft models |
