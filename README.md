@@ -14,7 +14,7 @@ Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline
 
 Roles are chosen for each rescue and remembered separately. **Pause > Change roles** swaps them mid-rescue. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
 
-The game never tells players what to do. Working it out is part of it. Button lists are behind **Controls** on the crew screen and on the pause menu.
+The game never tells players what to do. Working it out is part of it. The buttons are behind **Controls** on the crew screen and on the pause menu: one drawing of the controller, keyboard or touch screen in your hands, with a few words on each button. Tabs split it into Helicopter and On foot (Firefighter and Truck for the fire). LB and RB turn the page.
 
 ## On screen
 
@@ -308,7 +308,8 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 
 | File | What it does |
 |---|---|
-| `js/rescues.js` | Roles and controls text for each rescue |
+| `js/rescues.js` | Roles for each rescue |
+| `js/keys.js` | The Controls panel: a drawing of each device and what every button does. Keep it in step with `js/input.js` |
 | `js/input.js` | Controllers, keyboard halves and touch as interchangeable devices |
 | `js/crew.js` | Joining, roles and the crew screen |
 | `js/water.js` | Shallow water: spreads, flows, falls over edges, pushes people. Used by every mission |

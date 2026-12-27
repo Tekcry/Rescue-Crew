@@ -69,12 +69,12 @@ const Crew = globalThis.Crew = {
     for (const [k, r] of Object.entries(this.roles)) {
       const ids = this.holders(k), id = ids[0], m = id && this.members.get(id), b = el('button', 'role' + (m ? ' held' : '') + (m && ids.every(i => this.members.get(i).ready) ? ' ready' : '')); b.dataset.role = k; if (m) b.style.setProperty('--p', COLORS[m.n]);
       const who = el('span', 'who'); if (m) for (const i of ids) { const e = el('span', 'one'); e.append(this.badge(k, i), el('span', '', this.members.get(i).ready ? 'Ready' : Input.short(i))); who.append(e); } else if (r.ai) { who.append(el('span', 'chip', 'AI')); }
-      b.append(el('b', '', r.name), who, ...(this.help ? [el('span', 'job', (r.help)[id ? Input.kind(id) : 'pad'])] : [])); b.onclick = e => { this.tap(k, e.pointerType === 'touch'); document.querySelector(`[data-role=${k}]`)?.focus(); }; box.append(b);
+      b.append(el('b', '', r.name), who); b.onclick = e => { this.tap(k, e.pointerType === 'touch'); document.querySelector(`[data-role=${k}]`)?.focus(); }; box.append(b);
     }
     if (had) box.querySelector(`[data-role=${had}]`)?.focus();
     const touch = document.body.classList.contains('touch') && !Input.pads.length, n = this.members.size;
     const loc = [...this.members.keys()].some(Net.mine); $('crewP').textContent = Net.guest && loc && [...this.members].every(([id, m]) => !Net.mine(id) || m.ready) ? 'Waiting for the host' : Input.blocked && !Input.pads.length && !touch ? 'Controllers blocked by this browser. Space or L to join' : touch ? 'Controller: press any button' : loc ? '' : 'A to join. Keyboard: Space or L';
-    $('crewHelp').setAttribute('aria-pressed', !!this.help); $('crewGo').textContent = Net.guest ? 'Ready' : this.playing ? 'Resume' : 'Start';
+    $('crewGo').textContent = Net.guest ? 'Ready' : this.playing ? 'Resume' : 'Start';
   }
 };
 }
