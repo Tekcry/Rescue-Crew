@@ -6,7 +6,7 @@ const { DT, clamp, _ } = Rescue, { V, G } = _, { F } = Fire, FLIGHT = Fire.FLIGH
 const SEG = .3, LEAD = 1.25, TURN = .85, RAD = .05, LONG = { hose: 18, supply: 13 }; // a length of the chain, the free span from the floor up to the holder's side, the most it turns from one length to the next (it bends, it does not fold), half its thickness, and how much is on each spool
 
 class Reel {
-  constructor(sim, id, kind, at) { Object.assign(this, { sim, id, reel: kind, max: LONG[kind], src: null, on: false, fog: false, by: null, fixed: false, loose: false, hung: false, seat: null, len: 0, taut: false, tug: 0, over: 0, ox: 0, oz: 0, spin: 0, turn: 0, yaw: id * .7, face: 0, drop: 0, r: kind === 'supply' ? .36 : .29, n: [], still: 0, wind: 0, wait: 0, tr: new Float32Array(48), tn: 0, cx: 0, cz: 0, seen: false, pay: false, held: false, rad: kind === 'supply' ? .075 : RAD }); this.arm = V(); this.p = V(at.x, at.y + this.r, at.z); this.tip = this.p.clone(); this.home = this.p.clone(); this.arm.copy(this.p); } // arm: where it passes the holder, at the waist under the right arm. From there it goes forward to the nozzle and down to the floor behind
+  constructor(sim, id, kind, at) { Object.assign(this, { sim, id, reel: kind, max: LONG[kind], src: null, on: false, fog: false, by: null, fixed: false, loose: false, hung: false, seat: null, len: 0, taut: false, tug: 0, over: 0, ox: 0, oz: 0, spin: 0, turn: 0, yaw: id * .7, face: 0, drop: 0, r: kind === 'supply' ? .36 : .29, n: [], still: 0, wind: 0, wait: 0, tr: new Float32Array(48), tn: 0, cx: 0, cz: 0, seen: false, caught: false, lost: false, pay: false, held: false, rad: kind === 'supply' ? .075 : RAD }); this.arm = V(); this.mark = V(); this.p = V(at.x, at.y + this.r, at.z); this.tip = this.p.clone(); this.home = this.p.clone(); this.arm.copy(this.p); } // arm: where it passes the holder, at the waist under the right arm. From there it goes forward to the nozzle and down to the floor behind
   get half() { return (this.reel === 'supply' ? .3 : .2) / 2 + .1; } // from the middle out to a grip
   // What it is good for right now: dry until it is coupled to something
   get kind() { return this.reel === 'supply' ? 'supply' : !this.src ? 'dry' : this.src.startsWith('pipe') ? 'pipe' : 'truck'; }
@@ -16,11 +16,11 @@ class Reel {
   get ready() { return !this.by && !this.fixed && (!!this.src || this.full); }
   get left() { return Math.max(0, this.max - this.len); } // how much is still on the spool
   couple(src, seat, face = 0) { this.src = src; this.seat = V(seat.x, seat.y, seat.z); this.face = face; this.hung = true; this.n = [this.node(this.by ? this.seat : this.p)]; this.n[0].fix = true; this.tip.copy(this.p); this.still = 0; if (!this.by) this.slack(); }
-  uncouple() { if (this.by) { this.by.own.hose = null; this.by = null; } this.src = null; this.on = false; this.loop = undefined; this.fixed = false; this.still = 0; this.wind = .3; this.taut = false; this.tug = this.over = 0; if (!this.loose) this.slack(); } // the spring takes it all back
+  uncouple() { if (this.by) { this.by.own.hose = null; this.by = null; } this.src = null; this.on = false; this.fixed = false; this.still = 0; this.wind = .3; this.taut = false; this.tug = this.over = 0; if (!this.loose) this.slack(); } // the spring takes it all back
   // The loose end: in someone's hands, or lying where it was dropped
   slack() { if (this.loose) return; this.loose = true; this.n.push(this.node(this.tip)); }
-  take(d) { if (this.loose && this.src) { this.loose = false; if (this.n.length > 1) this.n.pop(); } this.by = d; this.on = false; this.still = 0; this.tn = 0; this.seen = false; }
-  release() { this.by = null; this.on = false; this.drop = 0; this.still = 0; this.loop = undefined; this.taut = false; this.tug = this.over = 0; if (this.src) { const n = this.n; if (this.held && n.length && !this.sight(this.sim.tower, n[n.length - 1], this.tip)) this.tip.copy(this.arm); this.slack(); } this.held = false; }
+  take(d) { if (this.loose && this.src) { this.loose = false; if (this.n.length > 1) this.n.pop(); } this.by = d; this.on = false; this.still = 0; this.tn = 0; this.seen = this.caught = false; }
+  release() { this.by = null; this.on = false; this.drop = 0; this.still = 0; this.taut = false; this.tug = this.over = 0; if (this.src) { const n = this.n; if (this.held && n.length && !this.sight(this.sim.tower, n[n.length - 1], this.tip)) this.tip.copy(this.arm); this.slack(); } this.held = false; }
   node(q) { return { x: q.x, y: q.y, z: q.z, px: q.x, py: q.y, pz: q.z, sx: q.sx ?? q.x, sz: q.sz ?? q.z, hit: false }; }
   // Does it run through this doorway? Then the door cannot shut on it
   through(p) { const n = this.n, X = p.wall.along === 'x', at = p.wall.at, y = p.k * F, N = n.length + (this.loose || !n.length ? 0 : 1); for (let i = 1; i < N; i++) { const a = n[i - 1], b = i < n.length ? n[i] : this.tip, u = (X ? a.z : a.x) - at, v = (X ? b.z : b.x) - at; if (u * v > 0 && Math.abs(u) > .14 && Math.abs(v) > .14) continue; const k = Math.abs(u - v) < 1e-6 ? .5 : clamp(u / (u - v), 0, 1), w = (X ? a.x + (b.x - a.x) * k : a.z + (b.z - a.z) * k) - p.c, h = a.y + (b.y - a.y) * k - y; if (Math.abs(w) < p.w / 2 && h > -.2 && h < p.y1 + .1) return true; } return false; }
@@ -38,7 +38,6 @@ class Reel {
     if (this.still < 45) {
       const room = (n.length - 1) * SEG + LEAD < this.max;
       if (!this.src) { if ((this.wind -= DT) <= 0) { this.wind = .03; n.pop(); feed = -1; if (n.length < 2) { n.length = 0; this.loose = false; this.len = 0; t.copy(p); S.emit('couple', p, .6); return; } } }
-      else if (this.loop !== undefined) { this.wind -= DT; const l = n[n.length - 1], far = Math.hypot(l.x - g.x, l.y - g.y, l.z - g.z); this.snag = far > LEAD + .35 ? (this.snag || 0) + DT : 0; if (n.length <= this.loop + 1 || this.snag > 1.2 || far > 5) { this.loop = undefined; this.wait = this.snag > 1 ? 3 : .3; this.snag = 0; } else if (this.wind <= 0 && far < LEAD + .25) { this.wind = .035; n.pop(); feed = -1; } } // pulled in only as fast as it will come
       else if (d && !this.fixed) {
         // The hose is laid where you walked, not in a line from where it was to where you are: your last few steps are remembered, and each new
         // length goes down on them. So it goes through the doorway you went through and round the corner you went round
@@ -47,23 +46,31 @@ class Reel {
         if (q && this.wind <= 0 && Math.abs(l.y - ry) < 1.2) { const N = n.length, dl = Math.hypot(l.x - rx, l.z - rz); if (dl < 1.3) for (let j = N - 2; j >= 0 && j >= N - 6; j--) { const a = n[j], da = Math.hypot(a.x - rx, a.z - rz); if (da < .55 && da < dl + .05 && Math.abs(a.y - ry) < 1.2) { n.pop(); this.wind = .04; feed = -1; this.tn = 0; l = n[n.length - 1]; break; } } } this.wind -= DT;
         { if (Math.hypot(rx - l.x, rz - l.z) < .1) this.tn = 0; else for (let i = 0; i < this.tn - 1; i++) if (Math.hypot(rx - tr[i * 3], rz - tr[i * 3 + 2]) < .1) { this.tn = i + 1; break; } /* back where you have just been: that was no step taken, only shifting about */
           const k = this.tn * 3, ax = k ? tr[k - 3] : l.x, az = k ? tr[k - 1] : l.z; if (Math.hypot(rx - ax, rz - az) > .08) { if (this.tn === 16) { tr.copyWithin(0, 3, 48); this.tn = 15; } const j = this.tn * 3; tr[j] = rx; tr[j + 1] = ry; tr[j + 2] = rz; this.tn++; } }
-        this.seen = this.sight(T, l, g); if (this.seen) { this.cx = rx; this.cz = rz; }
+        this.seen = this.sight(T, l, g); if (this.seen) { this.cx = rx; this.cz = rz; this.caught = false; }
+        // swept somewhere that none of your steps lead to, such as in at a doorway you passed: it is drawn back out along its own line
+        if (this.caught && this.lost && feed >= 0 && n.length > 3 && this.wind <= 0) { n.pop(); this.wind = .04; feed = -1; }
         // gone on from it, and a new length is laid on the floor behind you. Not for shifting about where you stand: only once you are a good step
         // away from the end of it, or it is drawn up short, or a corner has come between. Then it is laid until it has caught you up
         { const sd = Math.hypot(rx - l.x, rz - l.z); if (sd > .75 || !this.seen || Math.hypot(l.x - g.x, l.y - g.y, l.z - g.z) > LEAD - .12) this.pay = true; else if (sd < SEG + .16) this.pay = false; }
         if (room && feed >= 0 && this.tn && this.pay) { let far = 0, at = -1, ax = l.x, az = l.z; for (let i = 0; i < this.tn; i++) { const x = tr[i * 3], z = tr[i * 3 + 2]; far += Math.hypot(x - ax, z - az); ax = x; az = z; if (at < 0 && far >= SEG - .03) at = i; }
           if (at >= 0) { const b = this.node(l), x = tr[at * 3], y = tr[at * 3 + 1], z = tr[at * 3 + 2], w = Math.hypot(x - l.x, z - l.z) || 1, m = Math.min(SEG, w); let vx = (x - l.x) / w, vz = (z - l.z) / w, bent = false;
             if (q) { let ux = l.x - q.x, uz = l.z - q.z; const ul = Math.hypot(ux, uz); if (ul > .05) { ux /= ul; uz /= ul; const c = ux * vx + uz * vz, sn = ux * vz - uz * vx; if (c < Math.cos(TURN)) { const e = sn < 0 ? -TURN : TURN, co = Math.cos(e), si = Math.sin(e); vx = ux * co - uz * si; vz = uz * co + ux * si; bent = true; } } } // no sharper than a hose will bend: it comes round to you over a few lengths
-            b.x = l.x + vx * m; b.z = l.z + vz * m; b.y = clamp(y, l.y - SEG, l.y + SEG); b.px = b.x; b.py = b.y; b.pz = b.z; if (bent) { b.sx = l.sx; b.sz = l.sz; } else { b.sx = x; b.sz = z; } n.push(b); feed = 1; tr.copyWithin(0, (at + 1) * 3, this.tn * 3); this.tn -= at + 1; } }
-        if (!this.wait && n.length > 10) for (let j = 1; j < n.length - 7; j++) { const a = n[j]; if (Math.hypot(a.x - rx, a.z - rz) < .6 && Math.abs(a.y - ry) < 1.2 && T.sees({ x: rx, y: ry + .9, z: rz }, { x: a.x, y: ry + .9, z: a.z })) { this.loop = j; break; } } // crossed its own line: the spare loop winds in
+            b.x = l.x + vx * m; b.z = l.z + vz * m; b.y = clamp(y, l.y - SEG, l.y + SEG); if (bent && !this.sight(T, l, b)) { b.x = l.x + (x - l.x) / w * m; b.z = l.z + (z - l.z) / w * m; } b.px = b.x; b.py = b.y; b.pz = b.z; if (bent) { b.sx = l.sx; b.sz = l.sz; } else { b.sx = x; b.sz = z; } n.push(b); feed = 1; tr.copyWithin(0, (at + 1) * 3, this.tn * 3); this.tn -= at + 1; } }
+      }
+      // Doubled back on itself, or crossed by whoever holds it: a loop with nothing solid inside it is only slack, and the spool draws it in, from
+      // the far bend. With a wall or a post in the loop it stays, and the way out is back the way you came
+      if (feed >= 0 && this.src && !this.fixed) {
+        const E = n.length - (this.loose ? 2 : 1); let cut = 0, many = 1; for (let m = 8; m > 1 && !cut; m--) for (let j = E - m; j >= 0; j--) { const a = n[j], b = n[j + m], x = b.x - a.x, y = b.y - a.y, z = b.z - a.z; if (x * x + y * y + z * z < SEG * SEG * (m === 2 ? 2.4 : 1.96) && this.sight(T, a, b)) { cut = j + 1; many = m - 1; break; } } // a small coil comes out all at once: drawn in slowly it would only pull into a kink
+        if (!cut && d && E > 8 && (this.look = (this.look || 0) + 1) % 3 === 0) { const H = d.f.hip, y = H.y - d.tall; for (let j = 0; j < E - 8; j++) { const a = n[j]; if (Math.hypot(a.x - H.x, a.z - H.z) < 1.5 && Math.abs(a.y - y) < .6 && this.empty(T, j, E)) { cut = j + E >> 1; break; } } }
+        if (cut) { n.splice(cut, many); feed = -1; }
       }
       this.solve(T, was); let far = 0; for (let i = 0; i < n.length; i++) { const q = n[i]; far = Math.max(far, Math.abs(q.x - q.px) + Math.abs(q.y - q.py) + Math.abs(q.z - q.pz)); } this.still = far < .0012 && !moved ? this.still + 1 : 0;
       // All of it out and pulled straight: it will not come further. Whoever has the nozzle is stopped dead, and can only go where it lets them.
       // The same when the last of it would have to go through a wall to reach their hands: it has caught on the corner, and holds them at it
-      if (d && this.src && this.loop === undefined && !this.fixed) {
+      if (d && this.src && !this.fixed && (n.length - 1) * SEG + LEAD >= this.max) {
         const e = n[n.length - 1], x = g.x - e.x, y = g.y - e.y, z = g.z - e.z, s = Math.hypot(x, y, z), l = Math.hypot(x, z); let ox = 0, oz = 0, over = 0;
         if (s > LEAD + .015 && l > .2) { ox = x / l; oz = z / l; over = s - LEAD; }
-        else if (!this.seen && !this.sight(T, e, g)) { const H = d.f.hip, bx = H.x - this.cx, bz = H.z - this.cz, m = Math.hypot(bx, bz); if (m > .03) { ox = bx / m; oz = bz / m; over = Math.min(.3, m); } }
+        else if (!this.seen && !this.sight(T, e, g)) { const H = d.f.hip, bx = H.x - this.cx, bz = H.z - this.cz, m = Math.hypot(bx, bz); this.caught = true; if (m > .03) { ox = bx / m; oz = bz / m; over = Math.min(.3, m); } }
         if (over) { const back = Math.min(.8, over * 5), all = d.all; this.tug = .3; this.over = over; this.ox = ox; this.oz = oz; for (let i = 0; i < all.length; i++) { const q = all[i], v = q.vx * ox + q.vz * oz + back; if (v > 0) { q.vx -= ox * v; q.vz -= oz * v; } const a = q.ax * ox + q.az * oz; if (a > 0) { q.ax -= ox * a; q.az -= oz * a; } } if (!was && this.wait <= 0) { S.emit('taut', t, Math.min(1, .4 + d.f.v.length() * .25)); } }
       }
     }
@@ -71,18 +78,25 @@ class Reel {
   }
   // What it lies on. People walk the stairs as a slope, but the steps stand up out of that slope, and a hose lies across their edges
   ground(T, x, y, z) { const f = T.floor(x, y, z); if (x < -8 && z < FLIGHT.z0 && z > FLIGHT.z1 && f > -50 && T.inside(x, y, z)) return Math.min(f + STEP, (Math.floor(f / FLIGHT.rise + 1e-4) + 1) * FLIGHT.rise); return f; }
+  // Is there nothing solid between the two sides of the loop from joint i to joint j?
+  empty(T, i, j) { const n = this.n, see = (a, b) => Math.abs(n[a].y - n[b].y) < .6 && this.sight(T, n[a], n[b]); if (!see(i, j)) return false; while (j - i > 2) { if (see(i + 1, j - 1)) { i++; j--; } else if (see(i + 1, j)) i++; else if (see(i, j - 1)) j--; else return false; } return true; }
   // Can the last of it reach the hands without going through a wall, a shut door or the middle of the stairs?
   sight(T, a, b) { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, c = Math.max(1, Math.ceil(Math.hypot(x, y, z) / .12)); for (let i = 1; i < c; i++) { const u = i / c, o = T.blocked(a.x + x * u, a.y + y * u + .03, a.z + z * u); if (o && (o.wall || o.core) && !(o.port && (o.port.chock || o.port.kind !== 'door' && o.port.kind !== 'window'))) return false; } return true; }
   // The hose itself: a chain of short lengths that will not stretch. Whatever pulls on the far end drags each length after the next, and the
   // spool holds the near end, so slack is taken up from the hands back and round whatever is in the way. It has weight, rubs on the floor,
   // will not fold tighter than a hose can, and nothing solid lets it through: not at a joint and not between two
   solve(T, was) {
-    const n = this.n, p = this.arm, N = n.length, tail = this.loose && this.src ? N - 1 : -1, pull = !this.loose && !n[N - 1].fix, wide = SEG * 2 * Math.cos(TURN / 2) * .97, rounds = was || this.loop !== undefined || !this.src ? 4 : 2;
-    for (let i = 0; i < N; i++) { const q = n[i]; if (q.fix) { q.px = q.x; q.py = q.y; q.pz = q.z; continue; } const g = q.hit ? this.loop !== undefined || !this.src ? .9 : .7 : .98, vx = (q.x - q.px) * g, vy = (q.y - q.py) * .98, vz = (q.z - q.pz) * g; q.px = q.x; q.py = q.y; q.pz = q.z; q.x += clamp(vx, -.1, .1); q.y += clamp(vy - G * DT * DT, -.16, .1); q.z += clamp(vz, -.1, .1); q.hit = false; }
+    const n = this.n, p = this.arm, N = n.length, tail = this.loose && this.src ? N - 1 : -1, pull = !this.loose && !n[N - 1].fix, wide = SEG * 2 * Math.cos(TURN / 2) * .97, rounds = was || !this.src ? 4 : 2;
+    for (let i = 0; i < N; i++) { const q = n[i]; if (q.fix) { q.px = q.x; q.py = q.y; q.pz = q.z; continue; } const g = q.hit ? this.src ? .7 : .9 : .98, vx = (q.x - q.px) * g, vy = (q.y - q.py) * .98, vz = (q.z - q.pz) * g; q.px = q.x; q.py = q.y; q.pz = q.z; q.x += clamp(vx, -.1, .1); q.y += clamp(vy - G * DT * DT, -.16, .1); q.z += clamp(vz, -.1, .1); q.hit = false; }
+    // Caught round a corner from whoever is pulling: it comes back the way they went, towards the furthest of their steps it has a clear run to
+    if (pull && this.caught) { const e = n[N - 1], g = this.mark, tr = this.tr; this.lost = this.tn > 0; for (let i = this.tn - 1; i >= 0; i--) { g.set(tr[i * 3], e.y, tr[i * 3 + 2]); if (!this.sight(T, e, g)) continue; this.lost = false; const x = g.x - e.x, z = g.z - e.z, l = Math.hypot(x, z); if (l > .02) { const k = Math.min(.09, l) / l; e.x += x * k; e.z += z * k; } break; } }
     for (let c = 0; c < rounds; c++) {
       if (pull) { const e = n[N - 1], x = p.x - e.x, y = p.y - e.y, z = p.z - e.z, l = Math.hypot(x, y, z); if (l > LEAD) { const k = (l - LEAD) / l; e.x += x * k; e.y += y * k; e.z += z * k; } }
       for (let i = N - 1; i > 0; i--) { const a = n[i - 1], b = n[i]; if (a.fix) continue; const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.hypot(x, y, z), m = i === tail ? LEAD : SEG; if (l <= m) continue; const k = (l - m) / l; a.x += x * k; a.y += y * k; a.z += z * k; } // dragged from the far end
-      for (let i = 2; i < N; i++) { if (i === tail) continue; const a = n[i - 2], b = n[i], x = b.x - a.x, z = b.z - a.z, l = Math.hypot(x, b.y - a.y, z); if (l >= wide || l < 1e-5) continue; const k = (wide - l) / l * .25; if (!a.fix) { a.x -= x * k; a.z -= z * k; } if (!b.fix) { b.x += x * k; b.z += z * k; } } // it bends, but it does not kink
+      for (let i = 1; i < N - 1; i++) { const q = n[i], m = (n[i - 1].y + n[i + 1].y) / 2; if (!q.fix && q.y > m + .02) q.y -= (q.y - m) * .5; } // too heavy to stand up in an arch: a hump sags to the line between its neighbours, or to what is under it
+      if (was) for (let i = 1; i < N - 1; i++) { const a = n[i - 1], q = n[i], b = n[i + 1]; if (q.fix) continue; q.x += ((a.x + b.x) / 2 - q.x) * .16; q.z += ((a.z + b.z) / 2 - q.z) * .16; } // pulled on, every bend in it is drawn in towards straight, until something is in the way
+      for (let i = 1; i < N; i++) { if (i === tail) continue; const a = n[i - 1], b = n[i], x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.hypot(x, y, z); if (l >= SEG * .97 || l < 1e-4) continue; const k = (SEG * .97 - l) / l * (a.fix ? .9 : .45); if (!a.fix) { a.x -= x * k; a.z -= z * k; } b.x += x * k; b.z += z * k; } // nor does it squash up
+      for (let i = 2; i < N; i++) { if (i === tail) continue; const a = n[i - 2], b = n[i], x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.hypot(x, y, z); if (l >= wide || l < 1e-5) continue; const k = (wide - l) / l * (a.fix ? .8 : .4); if (!a.fix) { a.x -= x * k; a.z -= z * k; } b.x += x * k; b.z += z * k; if (i < 5 && y < 0) b.y += y * k; } // it bends, but it does not kink
       this.hits(T);
       for (let i = 1; i < N; i++) { const a = n[i - 1], b = n[i]; if (b.fix) continue; const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.hypot(x, y, z), m = i === tail ? LEAD : SEG; if (l <= m) continue; const k = (l - m) / l; b.x -= x * k; b.y -= y * k; b.z -= z * k; } // held at the spool
       this.hits(T, true);
@@ -92,8 +106,9 @@ class Reel {
   // was clear of everything, and what it runs into puts it back out on that side, so it can be pulled against a corner but never through one
   hits(T, fine) {
     const n = this.n, N = n.length;
-    for (let i = 1; i < N; i++) { const a = n[i - 1], q = n[i], A = a.fix ? null : a, Q = q.fix ? null : q; if (fine) { this.push(T, a.x * .72 + q.x * .28, a.y * .72 + q.y * .28 + .02, a.z * .72 + q.z * .28, a.sx * .72 + q.sx * .28, a.sz * .72 + q.sz * .28, A, Q); this.push(T, a.x * .28 + q.x * .72, a.y * .28 + q.y * .72 + .02, a.z * .28 + q.z * .72, a.sx * .28 + q.sx * .72, a.sz * .28 + q.sz * .72, A, Q); } else this.push(T, (a.x + q.x) / 2, (a.y + q.y) / 2 + .02, (a.z + q.z) / 2, (a.sx + q.sx) / 2, (a.sz + q.sz) / 2, A, Q); }
-    for (let i = 0; i < N; i++) { const q = n[i]; if (q.fix) { q.sx = q.x; q.sz = q.z; continue; } const f = this.ground(T, q.x, q.y + .12, q.z) + this.rad; if (q.y < f) { q.y = f; q.hit = true; } if (!this.push(T, q.x, q.y, q.z, q.sx, q.sz, q, null)) { q.sx = q.x; q.sz = q.z; } }
+    for (let i = 1; i < N; i++) { const a = n[i - 1], q = n[i], A = a.fix ? null : a, Q = q.fix ? null : q; this.p1 = a; this.p2 = q; if (fine) { this.push(T, a.x * .72 + q.x * .28, a.y * .72 + q.y * .28 + .02, a.z * .72 + q.z * .28, a.sx * .72 + q.sx * .28, a.sz * .72 + q.sz * .28, A, Q); this.push(T, a.x * .28 + q.x * .72, a.y * .28 + q.y * .72 + .02, a.z * .28 + q.z * .72, a.sx * .28 + q.sx * .72, a.sz * .28 + q.sz * .72, A, Q); } else this.push(T, (a.x + q.x) / 2, (a.y + q.y) / 2 + .02, (a.z + q.z) / 2, (a.sx + q.sx) / 2, (a.sz + q.sz) / 2, A, Q); } this.p1 = this.p2 = null;
+    for (let i = 0; i < N; i++) { const q = n[i]; if (q.fix) { q.sx = q.x; q.sz = q.z; continue; } const f = this.ground(T, q.x, q.y + .12, q.z) + this.rad; if (q.y < f) { q.y = f; q.hit = true; } const x = q.x - q.sx, z = q.z - q.sz, far = Math.hypot(x, z); if (far > .1) { const c = Math.ceil(far / .08); for (let k = 1; k < c; k++) { const o = T.blocked(q.sx + x * k / c, q.y + .02, q.sz + z * k / c); if (o && (o.wall || o.core) && !(o.port && (o.port.chock || o.port.kind !== 'door' && o.port.kind !== 'window'))) { q.x = q.sx; q.z = q.sz; q.hit = true; break; } } } /* pulled clean through something thin: back to the side it was on */
+      if (!this.push(T, q.x, q.y, q.z, q.sx, q.sz, q, null)) { q.sx = q.x; q.sz = q.z; } }
   }
   // One point of it against whatever is solid nearby. True if it is still inside something afterwards
   push(T, x, y, z, fx, fz, a, b) {
@@ -101,6 +116,7 @@ class Reel {
       hit = 0; for (let j = 0; j < l.length; j++) {
         const o = l[j]; if (o.port && (o.port.chock || o.port.kind !== 'door' && o.port.kind !== 'window')) continue; const x0 = o.x0 - w, x1 = o.x1 + w, z0 = o.z0 - w, z1 = o.z1 + w; if (x <= x0 || x >= x1 || y <= o.y0 - w || y >= o.y1 || z <= z0 || z >= z1) continue;
         let dx = 0, dz = 0, m = 9; if (fx <= x0 + .004) { m = x - x0; dx = -m; } if (fx >= x1 - .004 && x1 - x < m) { m = x1 - x; dx = m; } if (fz <= z0 + .004 && z - z0 < m) { m = z - z0; dx = 0; dz = -m; } if (fz >= z1 - .004 && z1 - z < m) { m = z1 - z; dx = 0; dz = m; }
+        const p = this.p1, q = this.p2, over = p && q && o.wall; if (over && (p.x <= o.x0 && q.x >= o.x1 || q.x <= o.x0 && p.x >= o.x1)) { const C = z - z0, D = z1 - z; m = 0; dx = 0; dz = C < D ? -C : D; } else if (over && (p.z <= o.z0 && q.z >= o.z1 || q.z <= o.z0 && p.z >= o.z1)) { const A = x - x0, B = x1 - x; m = 0; dz = 0; dx = A < B ? -A : B; } // one end each side of a wall: along it and off its end, for there is no way out through it
         if (m === 9) { const A = x - x0, B = x1 - x, C = z - z0, D = z1 - z; m = Math.min(A, B, C, D); if (m === A) dx = -A; else if (m === B) dx = B; else if (m === C) dz = -C; else dz = D; } // it started inside: the nearest way out
         if (a) { a.x += dx; a.z += dz; a.hit = true; } if (b) { b.x += dx; b.z += dz; b.hit = true; } x += dx; z += dz; hit++;
       } if (hit < 2) return false; // one thing, and it is out of it. Two things meeting in a corner want another look
@@ -134,5 +150,5 @@ class Rubble {
     }
   }
 }
-Object.assign(Fire, { Reel, Rubble, SEG, LONG }); void F;
+Object.assign(Fire, { Reel, Rubble, SEG, TURN, LONG }); void F;
 })();
