@@ -291,20 +291,21 @@ const pend = {}, sightV = V(); let aiming = false, spray = false; // spray: the 
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; const busy = Crew.open || (mode === 'play' && !paused);
   if (busy && (Input.owns(e.code) || (e.code === 'Enter' && !Crew.open))) e.preventDefault();
-  if (e.code === 'Escape' && Crew.open) back(); else if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'play' && !Crew.open) pause(!paused); } if (e.code === 'KeyM') setSound(!opt.sound); if (e.code === 'F11') { e.preventDefault(); full(); }
-  if (e.code !== 'Enter') Input.last = 'keys'; else if (Crew.open && document.activeElement === document.body) Crew.go();
+  if (e.code === 'Escape' && Keys.open) Keys.close(); else if (e.code === 'Escape' && Crew.open) back(); else if (e.code === 'KeyP' || e.code === 'Escape') { if (mode === 'play' && !Crew.open) pause(!paused); } if (e.code === 'KeyM') setSound(!opt.sound); if (e.code === 'F11') { e.preventDefault(); full(); }
+  if (e.code !== 'Enter') Input.last = 'keys'; else if (Crew.open && !Keys.open && document.activeElement === document.body) Crew.go();
   if (busy) Input.key(e.code, true, e.repeat);
   else { const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' }[e.code]; if (k) { e.preventDefault(); menuNav(k); } }
 });
 addEventListener('keyup', e => Input.key(e.code, false)); addEventListener('blur', () => { Input.clear(); if (mode === 'play' && !paused) pause(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !paused) pause(true); });
 let padSeen = false;
 function controls() {
-  const { gone, came } = Input.poll(); for (const id of came) Crew.came(id);
+  const { gone, came } = Input.poll(); for (const id of came) Crew.came(id); Keys.tick();
   for (const id of gone) if (Crew.gone(id) && mode === 'play') { if (!paused) pause(true); $('pauseP').textContent = `${Input.name(id)} disconnected`; }
   document.body.classList.toggle('asleep', Input.wait); if (mode === 'title' && !Crew.open && Input.pads.length && !padSeen) { padSeen = true; Menu.focus($('go')); } if (!Input.pads.length) padSeen = false;
   if (mode === 'title') { const n = Input.pads.length, t = n ? n + (n > 1 ? ' controllers' : ' controller') : boxed() ? 'For controllers and full screen: tekcry.github.io/Rescue-Crew' : ''; if ($('padP').textContent !== t) $('padP').textContent = t; }
   for (const h of Input.hits.splice(0)) {
-    if (Crew.open) Crew.hit(h);
+    Keys.by = h.id; if (Keys.open) { if (Keys.hit(h)) $('resume').click(); } /* Start in the controls goes straight back to the rescue */
+    else if (Crew.open) Crew.hit(h);
     else if (mode === 'play' && !paused) { if (h.k === 'menu') pause(true); else if (h.id.startsWith('pad') && !Crew.members.has(h.id) && !Net.on) { if (Crew.drop(h.id)) badges(); } else if (['act', 'back', 'clip', 'center', 'top', 'flare', 'float'].includes(h.k) && Crew.members.has(h.id)) (pend[h.id] || (pend[h.id] = {}))[h.k] = true; }
     else if (h.id.startsWith('pad')) menuNav(h.k.replace('stick-', ''));
   }
@@ -315,6 +316,7 @@ function full() { if (boxed()) return void window.open(HOME, '_blank', 'noopener
 { const v = $('ver'), name = v.textContent; v.onclick = () => { v.textContent = v.textContent === name ? `${name}. ${View.facts}` : name; }; } // tap the version for what the screen reports
 $('full').onclick = $('full2').onclick = full; if (!document.fullscreenEnabled && !boxed()) $('full').hidden = $('full2').hidden = true;
 function menuNav(k) {
+  if (Keys.open) return Keys.nav(k);
   if (k === 'menu' && mode === 'play') return pause(false); if (k === 'back' && mode === 'play') return pause(false);
   const box = !$('net').hidden ? $('net') : mode === 'play' ? $('pause') : mode === 'title' ? $('title') : $('end'), b = Menu.buttons(box), at = b.indexOf(Menu.at(b)); if (box === $('net') && k === 'back') return $('netBack').click(); if (b[at] === codeBox) return spelling(k); if (box === $('net') && ['up', 'down', 'left', 'right'].includes(k)) { Menu.move(box, k); if (Menu.at(b) === codeBox) { if (!codeBox.value) codeBox.value = 'AAAA'; codeBox.setSelectionRange(spell, spell + 1); } return; }
   const on = b[at]; if ((k === 'left' || k === 'right') && on?.classList.contains('opt')) { turnRow(on, k === 'left' ? -1 : 1); return Menu.focus(on); }
@@ -436,7 +438,7 @@ function marks() { stage?.tags.forEach(e => e.style.display = 'none'); stage?.cu
 function showScreen(m) { mode = m; Ask.clear(); document.body.dataset.mode = m; layout(); }
 function start(o = {}) { if (Net.guest && !o.net) return; Crew.show(false); spray = false; apart = ease = 0; wide = false; for (const c of cams) { c.pit = c.pitE = 0; c.c.userData.pit = false; } sound.start(); paused = false; $('pause').hidden = true; mate = new Mate(); mates = [0, 1, 2].map(() => new Mate()); const net = o.net; delete o.net; const n = net ? net.n : Crew.bodies(true).filter(Boolean).length, seed = net ? net.seed : Math.random() * 4294967296 >>> 0; Input.hits.length = 0; for (const k in pend) delete pend[k]; if (Net.host) Net.begin({ seed, n }); Dice.seed(seed); acc = 0; ticks = 0; slip(false); if (onFire()) { load(new Fire.FireSim(opt.weather, { crew: ['truck', ...Array(Math.max(1, n)).fill('firefighter')], ...o })); badges(); showScreen('play'); canvas.focus(); toast('Fire'); return; } load(new Sim(opt.weather, { hold: opt.hold, mission: opt.mission, swimmers: Math.max(1, n), ...o })); view = fresh4(); turnTo = fresh4(); badges(); showScreen('play'); canvas.focus(); toast('Mayday. ' + RESCUES[opt.mission].name); }
 function title() { Orders.clear(); if (Net.host && Net.busy) { Net.busy = false; for (const c of Net.peers.values()) c.live = false; Net.all({ t: 'back' }); Net.lobby(false); for (const m of Crew.members.values()) m.ready = false; } $('held').hidden = true; cornerOn = false; $('corner').hidden = true; document.body.classList.remove('nopilot', 'single', 'cornered'); seen = null; Crew.show(false); paused = false; $('pause').hidden = true; load(onFire() ? Object.assign(new Fire.FireSim(opt.weather, { front: true }), { demo: true }) : new Sim(opt.weather, { demo: true, hold: true, mission: opt.mission })); showScreen('title'); }
-function pause(v) { paused = v; Orders.clear(); Net.freeze(v); $('pauseP').textContent = ''; $('pause').hidden = !v; if (v) (Input.last === 'pad' ? Menu.focus($('resume')) : $('resume').focus()); }
+function pause(v) { Keys.shut(); paused = v; Orders.clear(); Net.freeze(v); $('pauseP').textContent = ''; $('pause').hidden = !v; if (v) (Input.last === 'pad' ? Menu.focus($('resume')) : $('resume').focus()); }
 function crew() { room(); $('mute').hidden = !!sound.x && sound.x.state === 'running'; Crew.show(true, mode === 'play'); $('pause').hidden = true; }
 function back() { Crew.show(false); if (mode === 'play') pause(true); else if (mode === 'title') { if (Net.guest) Net.leave(); $('go').focus(); } }
 Crew.onBack = back; Crew.onGo = () => { badges(); if (Crew.playing && mode === 'play') { pause(false); canvas.focus(); } else start(); };
@@ -466,7 +468,7 @@ function hold(v) { opt.hold = v; store.set('opt', opt); rows(); }
 const TURN = { slow: .65, normal: 1, fast: 1.5 }; function lookAt(v) { opt.look = TURN[v] ? v : 'normal'; store.set('opt', opt); $('lookB').textContent = 'Look speed: ' + opt.look; if (stage) stage.turn = TURN[opt.look]; }
 $('lookB').onclick = () => { const l = Object.keys(TURN); lookAt(l[(l.indexOf(opt.look) + 1) % 3]); };
 function camera() { opt.view = 'free'; delete opt.cam; } // the camera is the pilot's own, and the helicopter turns to face it
-$('mus').onclick = () => { const l = ['low', 'medium', 'off']; opt.music = l[(l.indexOf(opt.music) + 1) % 3]; store.set('opt', opt); music(); }; $('go').onclick = crew; $('crewGo').onclick = e => Crew.go(e.pointerType === 'touch'); $('crewBack').onclick = back; $('crewHelp').onclick = () => { Crew.help = !Crew.help; Crew.draw(); }; $('keys2').onclick = () => { Crew.help = true; crew(); }; $('swap').onclick = $('swap2').onclick = () => { if (mode === 'end') title(); crew(); }; $('again').onclick = () => start(); $('home').onclick = $('home2').onclick = () => { if (Net.guest) Net.leave(); else title(); }; $('resume').onclick = () => { pause(false); canvas.focus(); }; $('restart').onclick = () => start(); $('pz').onclick = () => pause(true); $('snd2').onclick = () => { sound.start(); setSound(!opt.sound); };
+$('mus').onclick = () => { const l = ['low', 'medium', 'off']; opt.music = l[(l.indexOf(opt.music) + 1) % 3]; store.set('opt', opt); music(); }; $('go').onclick = crew; $('crewGo').onclick = e => Crew.go(e.pointerType === 'touch'); $('crewBack').onclick = back; $('crewHelp').onclick = () => Keys.show('crew', () => Crew.open); $('keys2').onclick = () => Keys.show('pause', () => mode === 'play' && paused && !Crew.open); $('ctlBack').onclick = () => Keys.close(); $('swap').onclick = $('swap2').onclick = () => { if (mode === 'end') title(); crew(); }; $('again').onclick = () => start(); $('home').onclick = $('home2').onclick = () => { if (Net.guest) Net.leave(); else title(); }; $('resume').onclick = () => { pause(false); canvas.focus(); }; $('restart').onclick = () => start(); $('pz').onclick = () => pause(true); $('snd2').onclick = () => { sound.start(); setSound(!opt.sound); };
 
 // ---------- Online ----------
 // The host's steps: everyone's controls together, sent on exactly as they are used here
