@@ -133,14 +133,14 @@ class Rock extends Ship {
 const RAFT = 1.95, RPTS = [0, 1, 2, 3, 4, 5].map(i => V(Math.cos(i * 1.047) * 1.6, -.1, Math.sin(i * 1.047) * 1.6));
 class Raft extends Rigid {
   constructor(x, z) { super(420, V(420, 700, 420), V(x, 0, z)); this.raft = true; this.half = 3; this.home = V(x, 0, z); this.n = V(0, 1, 0); this.qi = Q(); this.pp = V(); this.pq = Q(); this.sp = V(); this.sq = Q(); this.sqi = Q(); this.tilt = 0; this.k = 0; }
-  floor(x, y, z) { return this.open < 1 ? -99 : Math.hypot(x, z) < RAFT ? .12 : -99; }
+  floor(x, y, z) { return this.puff < 1 ? -99 : Math.hypot(x, z) < RAFT ? .12 : -99; }
   close() { return []; }
   move(t, sea, still, s) {
     this.pp.copy(this.pos); this.pq.copy(this.q); const n = s.people.filter(d => d.raft === this).length, m = this.m;
     for (const l of RPTS) { const p = this.point(l, l1), w = sea.at(p.x, p.z, t, W), b = clamp((w.h - p.y) / .5 + .5, 0, 1); if (!b) continue; const v = this.velAt(p, l2), c = m * .9 * b; this.push((w.vx - v.x) * c * .5, b * m * G * .36 + (w.vy - v.y) * c, (w.vz - v.z) * c * .5, p); }
     this.f.y -= (m + n * 20) * G; this.f.x -= (this.pos.x - this.home.x) * 45; this.f.z -= (this.pos.z - this.home.z) * 45; this.tq.addScaledVector(this.w, -260); this.step(DT); this.done();
   }
-  out(p, r, n) { if (this.open < 1) return 0; const d = Math.hypot(p.x, p.z); if (d > RAFT + r || p.y > .3 + r || p.y < -.6) return 0; const tube = d > RAFT - .45, up = (tube ? .3 : .12) + r - p.y; if (up <= 0) return 0; if (p.y > -.12 || !tube) { n.set(0, 1, 0); return up; } n.set(p.x / d, 0, p.z / d); return RAFT + r - d; }
+  out(p, r, n) { if (this.puff < 1) return 0; const d = Math.hypot(p.x, p.z); if (d > RAFT + r || p.y > .3 + r || p.y < -.6) return 0; const tube = d > RAFT - .45, up = (tube ? .3 : .12) + r - p.y; if (up <= 0) return 0; if (p.y > -.12 || !tube) { n.set(0, 1, 0); return up; } n.set(p.x / d, 0, p.z / d); return RAFT + r - d; }
 }
 for (const k of ['done', 'local', 'world', 'sub']) Raft.prototype[k] = Ship.prototype[k];
 const CPTS = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) CPTS.push(V(x * BOX.x, y * BOX.y / 2, z * BOX.z));
@@ -260,7 +260,7 @@ const extra = {
   regrip(d) { const h = this.arm.L === d ? 'L' : 'R'; this.arm[h] = null; this.armLinks[h] = []; this.take(d, h); },
   loosen(d) { for (const h of ['L', 'R']) if (!d || this.arm[h] === d) { this.arm[h] = null; this.armLinks[h] = []; this.used[h] = true; } },
   freed(d) { this.lockT = this.t + .25; if (d.own) return; for (const m of this.swimmers) if (m.own.arm.L === d || m.own.arm.R === d) { d.by = m; return; } // someone else still has them
-    const r = this.rafts.find(r => !(r.open < 1) && d.f.c.distanceTo(r.pos) < 3.4); if (r) return this.intoRaft(d, r); if (d.g && d.wet < .3) { d.state = 'deck'; d.ves = d.g; d.spot = d.g.local(d.f.hip, V()); } else d.state = 'water'; this.emit('clip', d.f.c, 1); },
+    const r = this.rafts.find(r => !(r.puff < 1) && d.f.c.distanceTo(r.pos) < 3.4); if (r) return this.intoRaft(d, r); if (d.g && d.wet < .3) { d.state = 'deck'; d.ves = d.g; d.spot = d.g.local(d.f.hip, V()); } else d.state = 'water'; this.emit('clip', d.f.c, 1); },
   letGo() { for (const d of this.tows) { this.loosen(d); this.freed(d); } },
   // Clip someone to the cable on their own, for the winch to lift
   hookOn(d) {
@@ -270,9 +270,9 @@ const extra = {
   // The crew push a packed raft out of the door. It falls, opens on the water and holds six, who stay warm in it. One is aboard at a time: landing on the pad puts on another
   canRaft() { if (this.noRaft || this.rig || this.onPad || this.over) return false; const p = this.heli.point(l1.set(3, -1.3, .3), l2), w = this.sea.at(p.x, p.z, this.t, W); if (p.y - w.h < 3) return false; for (const v of this.decks) { if (v.gone || v.raft || !v.local || !v.floor) continue; const q = v.local(p, l3), f = v.floor(q.x, q.y, q.z); if (f > -50 && v.world(q.x, f, q.z, l4).y > w.h + .3) return false; } return true; },
   raftStep(inp) {
-    if (this.onPad) this.noRaft = false; for (const r of this.rafts) if (r.open < 1) { const wh = this.sea.at(r.pos.x, r.pos.z, this.t, W).h; if (r.open > 0 || r.pos.y < wh + .7) { if (!r.open) { this.emit('inflate', r.pos, 1); r.v.multiplyScalar(.25); } r.open = Math.min(1, r.open + DT / 1.6); if (r.pos.y < wh - .25) { r.pos.y = wh - .25; if (r.v.y < 0) r.v.y = 0; } /* a canister full of air does not dive */ } }
+    if (this.onPad) this.noRaft = false; for (const r of this.rafts) if (r.puff < 1) { const wh = this.sea.at(r.pos.x, r.pos.z, this.t, W).h; if (r.puff > 0 || r.pos.y < wh + .7) { if (!r.puff) { this.emit('inflate', r.pos, 1); r.v.multiplyScalar(.25); } r.puff = Math.min(1, r.puff + DT / 1.6); if (r.pos.y < wh - .25) { r.pos.y = wh - .25; if (r.v.y < 0) r.v.y = 0; } /* a canister full of air does not dive */ } }
     const want = inp.raft || this.wantRaft; this.wantRaft = false; if (!want) return; if (!this.canRaft()) { this.emit('noring', this.heli.pos, 1); return; }
-    const p = this.heli.point(l1.set(3, -1.3, .3), l2), r = new Raft(p.x, p.z); r.pos.copy(p); r.v.copy(this.heli.v); r.open = 0; r.dropped = true; this.rafts.push(r); this.decks.push(r); this.noRaft = true; this.emit('raft', p, 1);
+    const p = this.heli.point(l1.set(3, -1.3, .3), l2), r = new Raft(p.x, p.z); r.pos.copy(p); r.v.copy(this.heli.v); r.puff = 0; r.dropped = true; this.rafts.push(r); this.decks.push(r); this.noRaft = true; this.emit('raft', p, 1);
   },
   intoRaft(d, r) { this.loosen(d); const n = [0, 1, 2, 3, 4, 5].find(i => !this.people.some(o => o.raft === r && o.place6 === i)); if (n === undefined) { d.state = 'water'; return; } d.state = 'raft'; d.raft = r; d.place6 = n; d.raftT = 0; this.lockT = this.t + .4; this.emit('climb', d.f.c, 1); },
   // The attach button, on foot or in the water: whoever you hold goes on the hook, or comes off it into your hand. With empty hands it is you.

@@ -98,6 +98,8 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Life ring.** The same float can be given to someone in the water, which keeps them going longer. Sitting in the helicopter gets you a new one.
 
+**Life raft.** Outside the oil rig, the helicopter carries one packed raft, standing in the doorway. The pilot pushes it out over open water (B on a controller, Space or L on a keyboard, Raft on touch), or a swimmer sitting in the doorway does (B, F or K). It falls as a canister, opens on the water in a couple of seconds and holds six, who stop getting colder in it. Let go of someone beside it and they climb in. The helicopter lifts them from it later, in the same way as from the trawler's own rafts. Landing on the pad puts another raft aboard. An AI pilot drops it on the order Drop raft, and an AI swimmer fills it on Into the raft: on the hook they let go once the pilot has carried them alongside, and loose in the water they swim people over.
+
 **Float.** Every swimmer carries one. In the water it holds them up while their grip comes back, but they swim slowly. Swimming and holding people is tiring without it.
 
 The screen starts as one picture, gives swimmers their own view as they leave, and splits that again if they swim apart. It closes up when they clip on to the hook or sit back in the helicopter.
@@ -277,7 +279,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Look around (camera only) | Right stick (sideways only for a pilot running the winch). Press it to look straight ahead. Or drag the picture | Z / C | , / . |
 | Pause | Start | P | P |
 
-Winch and lookout aim the light with the left stick and throw life rings with A (B for the winch).
+Winch and lookout aim the light with the left stick and throw life rings with A (B for the winch). The pilot pushes the life raft out with B (Space or L on a keyboard).
 
 ## Code
 
