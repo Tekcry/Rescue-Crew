@@ -423,7 +423,7 @@ class Sim {
 
   step(inp) {
     const t = this.t += DT, h = this.heli, wx = this.wx, sea = this.sea, live = !this.over; this.solo = !!inp.solo;
-    if (inp.solo && inp.crew) { let v = 0; for (const d of this.swimmers) if (d.mode !== 'dead') v += +(inp.crew[d.n] && inp.crew[d.n].winch) || 0; if (v) this.handT = t; if (v || t - (this.handT ?? -9) < 5) inp = { ...inp, winch: clamp(v, -1, 1) }; } /* nobody human in the pilot's or the winch seat: the rescuers run the winch themselves, and while they do nobody else touches it */
+    if (inp.solo && inp.crew) { let v = 0; for (const d of this.swimmers) if (d.mode !== 'dead' && !d.own.crewed) v += +(inp.crew[d.n] && inp.crew[d.n].winch) || 0; if (v) this.handT = t; if (v || t - (this.handT ?? -9) < 5) inp = { ...inp, winch: clamp(v, -1, 1) }; } /* nobody human in the pilot's or the winch seat: the rescuers run the winch themselves, and while they do nobody else touches it */
     for (const m of this.swimmers) this.as(m, () => { const i = this.inputOf(inp, m), w = this.want, d = this.tow; w.L = !!i.handL; w.R = !!i.handR; if (i.hold && !w.L && !w.R) { const k = d ? this.arm.L ? 'L' : 'R' : (d => d && this.nearHand(d.d, 'L') < this.nearHand(d.d, 'R'))(this.target()) ? 'L' : 'R'; w[k] = true; } this.wantUp = !!i.up; });
     this.weatherStep(t);
     const up = this.downT === null; this.heliStep(live && up ? inp.pilot : { x: 0, y: 0, yaw: 0, up: up ? .5 : 0 }, t);
