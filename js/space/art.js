@@ -87,7 +87,8 @@ function rooms(st) {
     // The end walls and the doorway through each of them, in the colour of where it leads
     const O = (h, c) => [[c - h, h], [h, c - h], [h, h - c], [c - h, -h], [h - c, -h], [-h, h - c], [-h, c - h], [h - c, h]], W = O(HALF, CUT), D = O(DOOR, DCUT);
     for (const [a, n] of [[m.a, 1], [m.b, -1]]) { const h = st.hatches.find(h => h.ax === m.ax && (h.a === mi || h.b === mi) && Math.abs(h.c[m.ax] - a) < 1); if (!h && st.port.m === mi && st.port.n[m.ax] === -n) { const G = O(Rp, Rp * 1.55), yo = st.port.p[m.ax]; for (let i = 0; i < 8; i++) { const j = (i + 1) % 8, Q = (p, k = 1, d = a) => P(d, p[0] * k, p[1] * k); s.quad(Q(W[i]), Q(W[j]), Q(G[j], 1.14), Q(G[i], 1.14), A(n), i % 2 ? 0xc9d2d9 : 0xd8dfe4); s.quad(Q(G[i], 1.14), Q(G[j], 1.14), Q(G[j]), Q(G[i]), A(n), i % 2 ? 0xffd21f : 0x2a333d); s.quad(Q(G[i]), Q(G[j]), Q(G[j], 1, yo), Q(G[i], 1, yo), N(-(G[i][0] + G[j][0]), -(G[i][1] + G[j][1])).normalize(), i % 2 ? 0x8a97a2 : 0x9aa7b1); } continue; } for (let i = 0; i < 8; i++) { const j = (i + 1) % 8, Q = (p, k = 1, d = 0) => P(a + n * d, p[0] * k, p[1] * k); if (!h) { s.quad(Q(W[i]), Q(W[j]), Q(D[j]), Q(D[i]), A(n), i % 2 ? 0xc9d2d9 : 0xd8dfe4); s.quad(Q(D[i]), Q(D[j]), Q([0, 0]), Q([0, 0]), A(n), 0xbcc7cf); } else s.quad(Q(W[i]), Q(W[j]), Q(D[j]), Q(D[i]), A(n), i % 2 ? 0xc9d2d9 : 0xd8dfe4); } }
-    const M = s.mesh(cabin), B = l.mesh(lamp, false); M.castShadow = false; out[mi] = { g: new T.Group(), lights: B }; out[mi].g.add(M, B);
+    for (let i = 0; i < bays; i += 2) for (const t of [-1, 1]) { const a = m.a + (i + .5) * w, f = t * (HALF - .012); if (gate(t) && Math.abs(gate(t).t - a) < 1.3) continue; l.quad(P(a - .2, f, E - .09), P(a + .2, f, E - .09), P(a + .2, f, E - .04), P(a - .2, f, E - .04), N(-t, 0), 0xff2a18); } // red lamps high on the walls, for when the others are out
+    const M = s.mesh(cabin.clone()), light = strips(), B = l.mesh(light, false); { const n = l.p.length / 3, a = new Float32Array(n); for (let q = 0; q < n; q += 4) { const red = l.c[q] > .9 && l.c[q + 1] < .1, k = red ? -1 : rnd1(q, mi + 3); a[q] = a[q + 1] = a[q + 2] = a[q + 3] = k; } B.geometry.setAttribute('strip', new T.Float32BufferAttribute(a, 1)); } M.castShadow = false; out[mi] = { g: new T.Group(), lights: B, skin: M, u: light.u }; out[mi].g.add(M, B);
   });
   // The rails of each room
   { const st0 = st; MODS.forEach((m, i) => { const g = new T.Group(), bar = (a, b, r, c, n, line) => { const d = V().copy(b).sub(a), l = d.length(), q = mesh(rod(r, l, r, n), c); q.position.copy(a).add(b).multiplyScalar(.5); q.quaternion.setFromUnitVectors(YU, d.divideScalar(l)); if (!line) q.children.length = 0; g.add(q); };
@@ -101,6 +102,8 @@ function rooms(st) {
 }
 // Rooms are lit by their own lamps, whichever way the sun stands: each keeps its own brightness, red when the power is off
 const cabin = new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps });
+// The lamps of a room. k: how much power they have. bad: how many of the strips flicker or are out. red: the emergency lamps are on. Every strip has a number of its own, so that they fail unevenly
+function strips() { const u = { k: { value: 1 }, bad: { value: 0 }, red: { value: 0 }, t: { value: 0 } }, m = new T.MeshBasicMaterial({ vertexColors: true }); m.u = u; m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = 'attribute float strip;varying float vs;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvs=strip;'); s.fragmentShader = 'uniform float k,bad,red,t;varying float vs;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(vs<-.5)diffuseColor.rgb*=.04+.96*red;else{float w=floor(vs*97.+.5)/97.,n=fract(sin(w*91.7+floor(t*(7.+w*9.))*12.99)*4375.5),q=step(fract(w*7.31),bad),o=mix(1.,step(red>.5?.84:.55,w)*step(.5,n),q);if(red>.5)o*=q;diffuseColor.rgb*=max(.03,k*o*(1.-.35*bad*fract(w*3.7)));}'); }; return m; }
 
 // ---------- Things that move ----------
 class Hatches {
@@ -157,10 +160,10 @@ class Drift {
 }
 // What each of the crew has with them: the lamp on the helmet and the plate on their back
 class Gear {
-  constructor(d) { this.d = d; const g = this.g = new T.Group(); this.lamp = glow('#fff3cf', .3); g.add(this.lamp); this.plate = plate(); this.plate.scale.setScalar(.82); this.tool = torch(); this.arc = glow('#cfeaff', .5); this.job = new T.Group(); this.job.add(this.tool, this.arc); this.job.visible = false; g.add(this.plate, this.job); }
+  constructor(d) { this.d = d; const g = this.g = new T.Group(); this.lamp = glow('#fff3cf', .3); g.add(this.lamp); this.plate = plate(); this.plate.scale.setScalar(.82); this.tool = torch(); this.arc = glow('#cfeaff', .5); this.job = new T.Group(); this.job.add(this.tool, this.arc); this.job.visible = false; this.hip = torch(); this.hip.scale.setScalar(1.35); g.add(this.plate, this.job, this.hip); }
   // The tool in use is there for everybody, its owner too
   work(t) { const w = this.d.own.weld, on = !!w && !this.d.gone; this.job.visible = on; if (!on) return; this.job.position.copy(w.q); M4.makeBasis(w.h.seam.ex, w.h.seam.ey, w.h.seam.n); this.job.quaternion.setFromRotationMatrix(M4); this.tool.rotation.x = -.35; this.tool.position.z = w.on ? .02 : .06; this.arc.visible = w.on > 0; this.arc.position.z = .05; this.arc.scale.setScalar((.2 + .4 * w.on) * (.75 + .25 * Math.sin(t * 61) * Math.sin(t * 37))); }
-  update(head) { const d = this.d, f = d.f, o = d.own; this.lamp.visible = d.z.room === OUT; this.lamp.position.set(d.p.hd.x, d.p.hd.y, d.p.hd.z).addScaledVector(P1.setFromMatrixColumn(head.matrix, 2), -.14).addScaledVector(P1.setFromMatrixColumn(head.matrix, 0), .37).addScaledVector(P1.setFromMatrixColumn(head.matrix, 1), .14); this.plate.visible = !!o.plate; if (o.plate) { M4.makeBasis(f.right, f.up, P1.copy(f.fwd).negate()); this.plate.quaternion.setFromRotationMatrix(M4); this.plate.position.copy(f.hip).addScaledVector(f.fwd, -.6).addScaledVector(f.up, .3); } }
+  update(head) { const d = this.d, f = d.f, o = d.own; this.lamp.visible = d.z.room === OUT; this.lamp.position.set(d.p.hd.x, d.p.hd.y, d.p.hd.z).addScaledVector(P1.setFromMatrixColumn(head.matrix, 2), -.14).addScaledVector(P1.setFromMatrixColumn(head.matrix, 0), .37).addScaledVector(P1.setFromMatrixColumn(head.matrix, 1), .14); this.hip.visible = !!o.tool && !o.weld; if (this.hip.visible) { M4.makeBasis(P2.copy(f.fwd).negate(), f.right, P1.copy(f.up)); this.hip.quaternion.setFromRotationMatrix(M4); this.hip.position.copy(f.hip).addScaledVector(f.right, .27).addScaledVector(f.up, -.12).addScaledVector(f.fwd, .02); } this.plate.visible = !!o.plate; if (o.plate) { M4.makeBasis(f.right, f.up, P1.copy(f.fwd).negate()); this.plate.quaternion.setFromRotationMatrix(M4); this.plate.position.copy(f.hip).addScaledVector(f.fwd, -.6).addScaledVector(f.up, .3); } }
 }
 // Your own two arms, as you see them. Each is a sleeve and a glove that goes quietly after what the real hand has hold of, and is kept low and out of the way of what you are looking at
 class Arms {
@@ -202,6 +205,8 @@ void main(){float y=l.y/5.5,a=atan(l.z,l.x)*2.8648;/* nine threads round it */fl
 }
 // Where the sun stands: once round in 160 seconds, and for sixty of those the Earth is in the way
 const ORBIT = 160; function sunAt(t, o) { const a = .75 + t * Math.PI * 2 / ORBIT; return o.set(Math.cos(a), Math.sin(a) * .93, Math.sin(a) * .368); }
-globalThis.SpaceArt = { wreckage, sight, lid, Bead, vent, hull, rooms, Hatches, Ropes, Drift, Gear, Arms, Chart, plate, rackBox, sky, sunAt, ORBIT, cabin, HUE, Skin, torn, petals, flat, ink };
+// A welder hanging in its bracket
+function welder() { const g = new T.Group(), t = torch(); t.scale.setScalar(1.7); t.rotation.set(0, Math.PI / 2, 0); t.position.set(-.28, 0, .09); g.add(mesh(rbox(.56, .3, .04, .02), 0x3a4652), t); return g; }
+globalThis.SpaceArt = { welder, wreckage, sight, lid, Bead, vent, hull, rooms, Hatches, Ropes, Drift, Gear, Arms, Chart, plate, rackBox, sky, sunAt, ORBIT, cabin, HUE, Skin, torn, petals, flat, ink };
 void LAB; void HAB; void SIDES; void P3; void lineMat;
 })();
