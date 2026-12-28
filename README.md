@@ -249,6 +249,23 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 
 **The hose.** Each reel holds 18 m, and that is all there is. From the pipe on a landing it covers about two thirds of a floor, so the far rooms take another way in: the ladder, or a hose from the truck. It lies where you walked, round every corner and door frame and over the steps, and it does not stretch. When the reel is empty it draws tight round whatever it passes and stops you. Go back the way you came and it lets go, and the slack winds in behind you. A hose through a doorway keeps that door from shutting: it rests ajar on it, and air gets through.
 
+**The nozzle.** Water leaving it pushes back. The jet comes out at 31 m/s, fog at 17 and the truck's cannon at 40. Opening it takes about half a second to build to full pressure, and the line jumps as it does. It uses the same water as a gentler hose would: 6.5 litres a second from a pipe on a landing, 8 from the truck, 24 from the cannon.
+
+| | On your own | With somebody behind you |
+|---|---|---|
+| Holding it | It climbs and wanders, by six or seven degrees. Crouching more than halves that | Nearly still |
+| Moving with the water on | A creep, a little over 1 m/s | About 3 m/s |
+| Moving with it shut | 3.7 m/s | 3.7 m/s |
+| Opened at a run | It gets away from you, whips about for a second or two and knocks down whoever is next to it | It holds |
+
+To help, come up behind whoever has the nozzle and press **A / Space**: the button says **Back up**, and under it **Hose**. You take the weight of the line, keep up by yourself while your stick is still, and let go by walking off or pressing **Y / R**. An AI partner that is following you does it without being asked. Fog kicks less than half as hard as the jet.
+
+The jet throws chairs and lamps over, washes loose debris along the floor, drives people back, bursts open a door that is not latched and only rattles one that is locked. The cannon pushes the whole basket back by up to a hand's width at full reach, and it swings to rest when the water stops. `node test/nozzle.js` checks all of this.
+
+**How the AI works a hose.** In arcs, not at one flame after another: short bursts at the hot gas first, then the base of the fire from side to side, then it shuts the nozzle, lets the steam clear, looks, and goes back over what still glows. Alone it shuts the nozzle to move.
+
+**How the AI searches.** It knows the plan of the block, since every floor is the same, and nothing else. All the rest it has to see (through smoke only as far as anybody could), hear (a cry gives a rough place, not a room), feel with the back of a hand on a shut door, or be told by the other AI over the radio a few seconds later. It goes to the floor that is burning, then the ones above, then below, finishes one flat before the next, and looks round each room until it has seen the floor of it. A room it cannot get to is left and tried again later. With no way on by the stairs it asks for the platform and goes in at a window. Cut off inside, it goes to a window on the street side and waits for the platform there.
+
 **Water.** What comes out of a hose stays in the building until it drains, boils or soaks away. It pools, runs under doors and down the stairs, drips through floors and pours through holes. Deep or fast water pushes people and can take their feet away. A straight jet knocks people over.
 
 **Doors.** The axe cuts where it lands. Hack out the lock and the door opens. Hack out enough of the middle and you can climb through.
@@ -514,7 +531,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/fire/flee.js` | People who run out by themselves |
 | `js/fire/basket.js` | The basket's water cannon and drive panel |
 | `js/fire/medic.js`, `medart.js` | Ambulances and their crews, and how they look |
-| `js/fire/reel.js` | Hose reels and falling rubble |
+| `js/fire/reel.js` | Hose reels, the nozzle and the people on it, and falling rubble |
 | `js/prompt.js` | Button badges on things you can use |
 | `js/radio.js`, `js/radio-data.js` | The radio, and its recordings made by `tools/radio.py`. Voices: [LibriTTS](http://www.openslr.org/60/) (CC BY 4.0), spoken by [Piper](https://github.com/rhasspy/piper) |
 | `js/fire/ai.js` | AI firefighter and truck |
@@ -548,6 +565,6 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points, `node test/seats.js`, `node test/parked.js` and `node test/scan.js` the seats, the parked helicopter and the camera. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions, `node test/blaze.js` the stairs, tools, lift, people running out, basket, ambulances, smoke and carried bodies. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ship.js` the ship and joining on, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points, `node test/seats.js`, `node test/parked.js` and `node test/scan.js` the seats, the parked helicopter and the camera. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/nozzle.js` the nozzle, backing somebody up, what the jet does and the cannon, `node test/doors.js` doors, lifting, the axe and explosions, `node test/blaze.js` the stairs, tools, lift, people running out, basket, ambulances, smoke and carried bodies. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ship.js` the ship and joining on, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.
