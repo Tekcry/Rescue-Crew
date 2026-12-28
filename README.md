@@ -371,7 +371,9 @@ With that mended, and air and heating on, life support is a place to stay: whoev
 
 js/dead/hulk.js is the station and its air, power.js its power and everything that comes of it, sim.js the rescue, ai.js the partner, outside.js, inside.js and works.js how it looks, stage.js the light and what is drawn. Everything about bodies, hands, lines and the ship is shared with the space station (js/space). Hatches are named after the room behind them ("Power room hatch"), the two ends of the join "Ship hatch" and "Station hatch", the airlock's outer door "Outer hatch".
 
-`node handover/tools/dead-pics.js FOLDER run|faults|four|black|caption [squall|storm|monster] [seed]` takes the pictures and makes the checks that need a browser: a whole rescue stage by stage, every fault and last trouble set up by hand, four players with triangles and draw calls, and a measurement that no view with the lamp on is black.
+Outside, the two lanyards of the space station are worked by hand here too (js/space/lanyard.js). The way from the outer door to the box is one yellow rail: up the end of the airlock, over its edge, along its top, up the step and along the suit room's roof as far as the box. A hook put on at the door slides the whole of it, so the job takes one press out and one back; everywhere else outside there are only rungs, and a hook goes from one to the next. `atEdge` and `zone` in js/dead/sim.js say where this station's airlock is, since it is not where the small station has its own: somebody past the door frame and off to one side of it is out of the doorway, and somebody squarely in front of the open door and close is in it. All the outside rails are drawn (js/dead/outside.js).
+
+`node handover/tools/dead-pics.js FOLDER run|faults|four|black|caption [squall|storm|monster] [seed]` takes the pictures and makes the checks that need a browser: a whole rescue stage by stage, every fault and last trouble set up by hand, one, two or four players (`PADS=`) with triangles and draw calls, and a measurement that no view with the lamp on is black.
 
 ## Weather and air
 

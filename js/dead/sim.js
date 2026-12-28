@@ -48,7 +48,7 @@ class DeadSim extends SpaceSim {
   seatHands(d) { const k = Space.SPOTS[d.own.spot], l = super.seatHands(d).filter(q => q[1] !== 'Undock'); if (this.ship.held && k && k.role === 'pilot' && !d.own.glide) { l.push(['reel2', 'Turn station']); const T = this.grid && this.grid.threat; if (T && T.kind === 'orbit' && !T.over) l.push(['zoom', 'Push up']); } return l; }
   // In and out: the airlock's mouth is where inside ends
   zone(z) {
-    if (z.afloat) { z.inn = true; return; } if (z.room !== OUT) { z.inn = true; return; } const h = this.st.outer1, u = z.c.z, x = z.c.x - h.t, y = z.c.y, r = Math.hypot(x, y), m = h.s1; if (z.inn) { if (u > m + .62 || u < m - .4 && r > h.half + .6) z.inn = false; return; } if (h.k > .6 && u < m + 1.9 && u > m && r < .95) { if (z.by) { z.inn = z.by.z.inn; return; } const a = z.mag > .1 || z.v.z < -.12 ? (z.way.z * (m - .8 - u) - z.way.x * x - z.way.y * y) / Math.hypot(m - .8 - u, r) : 0; if (a > .75) z.inn = true; }
+    if (z.afloat) { z.inn = true; return; } if (z.room !== OUT) { z.inn = true; return; } const h = this.st.outer1, u = z.c.z, x = z.c.x - h.t, y = z.c.y, r = Math.hypot(x, y), m = h.s1; if (z.inn) { if (u > m + .62 || u > m + .2 && r > h.half + .02 || u < m - .4 && r > h.half + .6) z.inn = false; /* out past the frame and off to one side of it is out of the doorway too: nobody is held under its edge */ return; } if (h.k > .6 && u < m + 1.9 && u > m && r < .95) { if (z.by) { z.inn = z.by.z.inn; return; } if (u < m + .62 && r < h.half - .15) { z.inn = true; return; } /* squarely in front of it and close: in it, whichever way they came */ const a = z.mag > .1 || z.v.z < -.12 ? (z.way.z * (m - .8 - u) - z.way.x * x - z.way.y * y) / Math.hypot(m - .8 - u, r) : 0; if (a > .75) z.inn = true; }
   }
   can(d, far) {
     const l = super.can(d, far), z = d.z, o = d.own, c = z.c, S = this.st, R = far || Space.REACH, add = (kind, ref, label, p, n, take, more) => { const x = near(p, c); if (x > R) return; const f = ((p.x - c.x) * z.look.x + (p.y - c.y) * z.look.y + (p.z - c.z) * z.look.z) / (x || 1); if (f < .3) return; l.push({ kind, ref, label, p, n, take, n0: x - f * .35, x, ...more }); }, out = p => a1.copy(c).sub(p).normalize().clone();
@@ -93,6 +93,9 @@ class DeadSim extends SpaceSim {
   home2(d) { if (!d.inBoat) return super.home2(d); if (d.out && this.t - d.safeT > 4) this.wake(d); const z = d.z, M = LIST[d.inBoat], k = this.people.filter(p => p.inBoat === d.inBoat && p.state === 'safe').indexOf(d); if (d.stowed) { z.v.multiplyScalar(.95); return; } const to = a2.set(M.t + (k % 2 ? .5 : -.5), k > 1 ? .5 : -.3, (M.a + M.b) / 2 + (M.a < 0 ? -.8 : .8)); if (near(z.c, to) < .35 || this.t - d.safeT > 20) { d.stowed = true; z.held = true; return; } return this.move(d, this.steer(d.nav2 || (d.nav2 = {}), d, d.inBoat, V().copy(to), .6)); }
   rules() { const S = this.st; if (this.ship.held) this.rackUp(); this.swimmer.mode = this.crew.some(d => d.z.room !== ID.hall && d.z.room !== BOAT) ? 'off' : 'sill'; if (this.leaving && this.leaving()) return; void S; if (!this.left.length) this.end(this.saved ? 'done' : 'lost'); else if (!this.crew.some(d => d.own.mode !== 'dead')) this.end('crew'); }
   bare() { return false; } mended() { return false; }
+  // The way out to the rails is this station's own airlock, wherever the draw has put it
+  atEdge(d) { return d.z.room === OUT || d.z.room === ID.lock && this.st.outer1.k > .9; }
+  threaded() { return this.crew.some(d => !d.gone && d.z.room >= 0 && (d.line && d.line.on || d.z.room === ID.lock && this.hooked(d))); }
 }
 Object.assign(Space.Dead, { DeadSim, LEVELS, SEATS, BERTHS, FAN, FLASK, BAR }); void Line; void SHIP; void sgn; void FULL;
 })();
