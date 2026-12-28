@@ -278,7 +278,7 @@ const GUNSEAT = V(-.55, -.72, -3.1), GUNEYE = V(-.4, .12, -3.35); // the empty s
 const HELI = { kind: 'heli', hoist: HOIST, hold: HOLD, sills: SILLS, off: OFF, skid: SKID, seats: SEATS, face: FACE, pilot: V(.5, -.72, -3.1), crew: V(.95, -.86, -.8), home: 1.3, reeled: LMIN, near: 8 };
 class Sim {
   constructor(weather = 'storm', o = {}) {
-    const wx = this.wx = WEATHER[weather], M0 = Rescue.MISSIONS[o.mission] || Rescue.MISSIONS.trawler, M = this.M = M0.by && M0.by[weather] ? { ...M0, ...M0.by[weather] } : M0; this.weather = weather; this.C = HELI; this.hold = o.hold ?? true; this.demo = !!o.demo; this.plain = o.plights === false;
+    const wx = this.wx = WEATHER[weather], M0 = Rescue.MISSIONS[o.mission] || Rescue.MISSIONS.trawler, M = this.M = M0.by && M0.by[weather] ? { ...M0, ...M0.by[weather] } : M0; this.allScan = !!o.scanner; this.weather = weather; this.C = HELI; this.hold = o.hold ?? true; this.demo = !!o.demo; this.plain = o.plights === false;
     this.t = 0; this.sea = M.waves ? new Sea(Rescue.FLOOD[weather].chop, M.waves, 0, false) : new Sea(wx.sea, wx.base, M.swell || 0); this.events = []; this.over = null; this.overT = 0;
     this.downT = null; this.fuel = this.fuelMax = wx.fuel; this.hull = 1; this.tension = 0; this.load = 0; this.sat = 0; this.boardT = 0; this.warn = false; this.slamT = -9; this.n = 0;
     this.swimmers = []; this.shells = []; this.signal = null; this.wind = V(); this.meanWind = V(Math.cos(M.blow ?? 2.4), 0, Math.sin(M.blow ?? 2.4)).multiplyScalar(wx.wind); this.air = V(); this.rough = 0; this.squall = { t: 5 + Dice.roll() * 5, a: 0, k: 0, x: 0, z: 0 }; this.gust = V(); this.wind0 = this.meanWind.clone(); this.veer = [Dice.roll() * 6.28, Dice.roll() * 6.28, Dice.roll() * 6.28]; this.set = V();

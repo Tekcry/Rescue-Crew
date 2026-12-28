@@ -23,7 +23,7 @@ The game never tells players what to do. Working it out is part of it. The butto
 - **Count** at the top and at the end: people rescued out of the total.
 - **Compass**, along the top of each picture, a quarter of the horizon wide. Degrees and points, centred on the way that player looks. On it: the wind (a small arrow, where it comes from), home base, people the camera has found (yellow), pings and team mates in their own colours. The one nearest the middle shows how far off it is, in metres.
 - **Fuel** is the fine line under the pilot's compass, with the water tank above it on the oil rig. It colours when it runs low. The small dot on it is how fast the helicopter is slipping sideways.
-- **Button labels.** On foot or in the water they float beside the thing they are for, on the end of a fine line, brightest for whatever is nearest the middle of your view. In the helicopter they are a short list at the outer edge of your picture, which fades back when nothing changes.
+- **Button labels.** Whatever you can use has a round picture on the middle of it, with your button on its corner and a word beside it, on doors, people, hatches and the helicopter's own seats, door and rope. One picture for each kind of action. When several of you share one view, each label says whose it is. What your hands can do stands along the bottom as a button and a word, and stays there.
 - **Ping.** Everyone has a button that marks the spot they are looking at, or the person or helicopter nearest the middle of their view: a pin in their colour for the whole crew, in the world and on every compass. It holds for five seconds, and there is no other until it has faded.
 - **Bar beside the swimmer**: grip.
 - Damage shows as smoke.
@@ -164,7 +164,11 @@ The helicopter has a pilot's seat, a camera seat beside it and three places in t
 
 **The camera seat** looks through a stabilised camera in a ball under the nose, and the searchlight goes wherever it looks. Zoom is one to ten times. It keeps to the place it is pointing at while the helicopter moves. By night the picture is thermal: people and engines white, sea and ground dark, dimmed by heavy rain and spray. A button swaps it for the plain picture and back.
 
-**The scanner** watches that picture, as the search systems on real rescue aircraft do, and draws a box round anything warm and the size of a person. It needs them in the picture, in line of sight and big enough: closer or zoomed in, in clearer weather, and not behind a wave, a wall or a hull. After about a second of steady view the box firms up, and that person is marked on everyone's compass and in the world until 25 seconds after they were last seen. Now and then it looks twice at a bit of warm wreckage. `node test/scan.js` measures it.
+**Squall only:** **The scanner** watches that picture, as the search systems on real rescue aircraft do, and draws a box round anything warm and the size of a person. It needs them in the picture, in line of sight and big enough: closer or zoomed in, in clearer weather, and not behind a wave, a wall or a hull. After about a second of steady view the box firms up, and that person is marked on everyone's compass and in the world until 25 seconds after they were last seen. Now and then it looks twice at a bit of warm wreckage. `node test/scan.js` measures it.
+
+**Taking the camera seat does not change what you see.** X opens the camera (on the rig, the water cannon; spraying opens it too) and A looks up again.
+
+**The laser** (hold X, keyboard X or J, touch Laser): a green line from the camera turret to whatever it is on, with a bright spot there, seen by the whole crew. In a Storm or Monster nobody is found or marked by the machine: the person at the camera spots them, and says where or points. An AI pilot flies to where it points.
 
 On the oil rig the same seat works the water cannon from the cockpit, and zooming in goes over to the camera. `node test/seats.js` and `node test/parked.js` check the seats and the parking.
 
@@ -241,15 +245,29 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 
 ## Space station
 
-Up to four astronauts, all in the same suit with the same abilities. Who goes out and who stays in is up to the team. One player gets an AI partner, who follows, brings in anyone of the crew who has passed out, and takes orders. Bring people to the Hub.
+A pilot and up to three astronauts, all in the same suit with the same abilities on foot. One player on their own gets an AI partner, who follows, brings in anyone of the crew who has passed out, and takes orders. Two or more have no AI with them. Bring people to the ship.
 
-**The start.** Everyone floats in the airlock in a ring, facing one another, beside a lit map of the station. White is air, dark is vacuum, a red burst is a hole, small figures are people, and each hatch shows green or red. The same map hangs in every module.
+**The way in.** Everyone starts seated in the rescue ship, about 90 metres out, and everyone seated shares one picture: the ship from behind. One flies, the others have a camera each: A opens it, and then they have a picture of their own. Y changes to the next free seat, and while nobody is flying the ship keeps its place by itself. In front of the port the view holds the station in sight while the ship is turned round to back in, and the left stick always goes the way it does in the picture. The station turns slowly. The Settings row *Flying* chooses between a helper that stops and levels the ship when the sticks are let go, and none. Hard knocks dent it, harder ones hole it, and a crash ends the rescue.
 
-**Moving.** You hold on by yourself. The left stick takes you along hand over hand, the way you look, round corners and through doorways. Hold A and let go to push off; you drift until something is in reach and take hold of it by yourself. LT and RT take hold of a person or a line, one hand each. Outside, a 26 metre safety line hooks on and comes off by itself: Y winds you in, or whoever is on the line you hold. B is a short burst of jet, six in all, refilled indoors. Speeds are 0.6 m/s outside and 0.9 inside.
+**Night.** The rescue begins just after sunset. It stays dark for a minute and a half to two and a half, and the sun comes up a few seconds after the first of the crew is out on the hull. After that every orbit has 100 seconds of light and 60 of dark. Each camera carries a searchlight that shines where it looks, the ship has lamps in its nose and round the ring, and a fault can be logged in the plain picture only while something lights it. The heat picture needs no light.
 
-**The Lab** is already open to space. Its hatch, and any other, cannot be moved while the pressure on its two sides differs. Take a plate from beside the outer door, put it over the hole from outside, tack the four corners, then run the tool round the edge. RT is the tool's power and the left stick walks it. Too fast or too weak leaves a dull gap, too slow burns through, and both have to be gone over again. Somebody holding you makes it steadier, and a second person can start from the other side. Once the plate is tacked the tanks begin to fill the Lab, as far as the seam holds.
+**The list.** Hold a fault in the middle of a camera's picture for a second and it goes on the crew's list. People inside show only in the heat picture. Going close to something on foot finds it too. Hold down on the D-pad to see the list. The maps on the walls show only what has been found.
 
-**The Habitat** has air for 6, 5 or 4 minutes by difficulty. Without a suit a person in a vacuum passes out in 12 seconds and dies in 90. Those who can walk go to the Hub by themselves once there is air all the way. Others have to be led, and one is behind a rack that must be worked loose. One more is adrift outside.
+**The visor.** The helmet glass marks what the crew have found, and only that: a hole, a plate to fetch for it, people, somebody adrift, and the ship when you have somebody to bring home. While it is in another room the mark stands on the next door on the way: on its lever while it is shut, in the middle of it once it is open. One mark is bright, with its name and how far it is. The others are faint, and fainter still when nobody can get there yet. A mark out of sight waits at the rim of the glass and points the way. The picture from behind the ship marks the port, or the shaft when that is what is wanted next, and the cameras mark whatever has been logged.
+
+**Joining on.** The port is at the end of the Hub, and the shaft is in the ship's tail, so the pilot backs in. Within about 15 metres of the port the view flies over to the camera on the ring by itself (A changes back and forth). While it does, the sticks act as seen in that picture. Its brackets draw together the faster you close, and turn amber when that is too fast to be caught. Bring the ring to within a couple of metres, slowly and square. Somebody at the shaft (Y again, once it is near) runs it out and slides its ring over the middle. The petals catch, the ship swings to rest, and winding the left stick round closes the twelve hooks. When the pressures match the hatch can be opened. One person can do all of it, a step at a time. After that everybody can get up (RB) and float through. People are safe once they are aboard the ship.
+
+**The ship** has four rooms in a line: the cockpit, the rescue bay with the tools, the bay for people and the airlock. A hard knock lets air out through a small hole in its side, which any suit can patch (hold Use). It goes on the list and the maps by itself. While the ship is joined on, the hole drinks from the station's tanks.
+
+**Moving.** Hand over hand, and no other way. Push the left stick and a hand leaves its hold, reaches for the next one that way, closes on it and draws you past; then the other follows. Short handrails, door frames, seat backs and the rails outside are holds. A bare wall is not: a flat hand stops you there and pushes you off. With nothing to climb by the way you press, a soft shove takes you straight across to whatever is there, and a hand comes up and catches. Hold A and let go for a harder push. Let go of everything and you drift as you were going: the stick does nothing. LT and RT take hold of a person or a line, one hand each, and the other hand climbs on alone.
+
+**Two lines outside.** The long one hooks itself to each yellow ring you pass, so it always leads back to the last one: Y winds you in to it, or whoever is on the line you hold. The short one at your waist goes from rail to rail with your hand and holds you if you are knocked off. Pushing off lets it go. B is a short burst of jet, six in all, refilled indoors.
+
+**Lights.** A room with no air or no power is dark but for red lamps and a strip or two that flicker, and the lamp on your helmet comes on. The rest of the station is dim and uneven until what is wrong has been mended.
+
+**The Lab** is already open to space. Its hatch, and any other, cannot be moved while the pressure on its two sides differs. Take a plate and a welder from beside the outer door or from the ship's rack (one press takes both), put the plate over the hole from outside, tack the four corners, then run the tool round the edge. Nobody can weld without a welder on their hip. RT is the tool's power and the left stick walks it. Too fast or too weak leaves a dull gap, too slow burns through, and both have to be gone over again. Somebody holding you makes it steadier, and a second person can start from the other side. Once the plate is tacked the tanks begin to fill the Lab, as far as the seam holds.
+
+**The Habitat** has air for 6, 5 or 4 minutes by difficulty. Without a suit a person in a vacuum passes out in 12 seconds and dies in 90. Those who can walk go to the ship by themselves once there is air all the way. Others have to be led, and one is behind a rack that must be worked loose. One more is adrift outside.
 
 **The second shower** comes soon after the Habitat is opened and makes a small new hole, two in Monster. Hold Use on it from inside for three seconds, or shut a hatch.
 
@@ -257,7 +275,7 @@ Up to four astronauts, all in the same suit with the same abilities. Who goes ou
 |---|---|
 | Lever beside a hatch | Hold Use: opens or shuts it |
 | Outer and inner door | Each shuts the other first, then lets the air out or in |
-| Plates beside the outer door | Hold Use to take one |
+| Plates and welders, beside the outer door and in the ship | Hold Use to take one, or the two together |
 
 ## Weather and air
 
@@ -301,7 +319,7 @@ Nobody is out for good. Thirty seconds after a crash a new helicopter is over th
 
 ## Sound
 
-There are three scores, all original and all played by a recorded orchestra. **Settings > Sound > Score** switches between them, mid-rescue too: the new one fades in on the level the music is already at. **Driving** (the default) and **Clock** are the same piece, in B minor at one steady tempo, with no drum kit and nothing synthesised: a ticking clock and a soft heartbeat, a held bass in basses, cellos, low piano and timpani, and a three-note chord whose voices take turns stepping up. In Driving the spiccato sixteenths carry it from the moment you fly out; in Clock they wait for the swimmer. **Original** is the action piece in D minor with strings, brass and drums. Each is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. All are mixed to sit under conversation, are matched in loudness level for level, and never react to waves or grip. **Pause > Music** sets the volume to low, medium or off. Only the chosen score is downloaded; another is fetched when you pick it.
+There are three scores, all original and all played by a recorded orchestra. **Settings > Sound > Score** switches between them, mid-rescue too: the new one fades in on the level the music is already at. **Driving** (the default) and **Clock** are the same piece, in B minor at one steady tempo, with no drum kit and nothing synthesised: a ticking clock and a soft heartbeat, a held bass in basses, cellos, low piano and timpani, and a three-note chord whose voices take turns stepping up. In Driving the spiccato sixteenths carry it from the moment you fly out; in Clock they wait for the swimmer. **Original** is the action piece in D minor with strings, brass and drums. Each is cut into layers that run in time and build as the rescue does: flying out, swimmer on the cable, carrying someone, last person. The space station always has Clock, whatever is picked: only its first, quiet part, until somebody floats with no hold, or debris, a leak, thin air or a wall coming up too fast is near. All are mixed to sit under conversation, are matched in loudness level for level, and never react to waves or grip. **Pause > Music** sets the volume to low, medium or off. Only the chosen score is downloaded; another is fetched when you pick it.
 
 `tools/score_clock.py` holds the notes of Driving and Clock and renders them to `js/score-clock.js` (one set of layers, two mixes); `tools/score.py` does the same for Original, to `js/score-data.js`. `tools/score_check.py` checks all three from the data files: whole-bar loops, layers that line up, no click at the loop seam, no clipping, and each level as loud in one score as in the others. The players are Versilian Studios' [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and the hi-hat from [VCSL](https://github.com/sgossner/VCSL), both CC0.
 
@@ -377,6 +395,20 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Change tool, put the reel down | Y | R | I |
 | Jet or fog | B | F | K |
 
+| Rescue ship | Controller | Keyboard left | Keyboard right |
+|---|---|---|---|
+| Slide sideways | Left stick | A / D | Left / right |
+| Ahead, back | RT / LT | W / S | Up / down |
+| Up, down | RB / LB, or left stick | R / F | I / K |
+| Turn, aim a camera | Right stick | Z / C, T / G | , / ., Y / H |
+| Change seat | Y | B | N |
+| Camera on, off. Heat picture | A. B | Space. F | L. K |
+| Pilot: the picture from the ring, on, off | A | Space | L |
+| Zoom, or the shaft out and in | RT / LT | E / Q | O / U |
+| Slide the ring, then wind the hooks | Left stick | W A S D | Arrows |
+| Get up, once joined on | RB | R | I |
+| The list (hold) | D-pad down | X | J |
+
 | Space station | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
 | Along what you hold | Left stick | W A S D | Arrows |
@@ -443,6 +475,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/fire/art.js` | Building, flames, smoke, truck and street |
 | `js/fire/stage.js` | Cameras, controls and sound for the fire |
 | `js/feedback.js` | The Feedback panel: notes with a photo, kept on the device, copied out as text and one sheet of photos |
+| `js/space/ship.js` | The rescue ship: flight, seats, cameras, what has been found, joining on |
 | `js/space/station.js` | The space station: walls, rails, hatches, air |
 | `js/space/move.js` | Holding on, hand over hand, pushing off, and where arms and legs go: how a body moves with no weight |
 | `js/space/sim.js` | Bodies, safety lines and loose racks on the station |
@@ -450,9 +483,13 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/space/tool.js` | Work at a spot with a tool: the seam round a plate, and room for others of the kind |
 | `js/space/ai.js` | AI astronaut |
 | `js/space/sky.js` | The Earth, the sun, the stars, and the light they throw on everything |
+| `js/space/visor.js` | The marks on the helmet glass, the canopy and the cameras: what needs doing, and the way there |
 | `js/space/art.js` | How the station looks |
-| `js/space/shipart.js` | Rescue 11: its measurements for the game, and how it looks |
+| `js/space/fixart.js` | How torn cables, a jammed wing and life support look |
+| `js/space/faults.js` | What is wrong this time, and how each thing is put right |
+| `js/space/shipart.js` | Rescue 11: its rooms, doors, seats, tools and measurements for the game, and how it looks |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
+| `js/space/view.js` | The ship seen from behind, its lamps, the station's windows at night, and how tense the music is |
 | `js/music.js` | Plays the chosen score's layers, fetches a score when it is picked |
 | `js/score-clock.js` | The rendered Driving and Clock scores |
 | `js/score-data.js` | The rendered Original score |
@@ -461,6 +498,6 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points, `node test/seats.js`, `node test/parked.js` and `node test/scan.js` the seats, the parked helicopter and the camera. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points, `node test/seats.js`, `node test/parked.js` and `node test/scan.js` the seats, the parked helicopter and the camera. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ship.js` the ship and joining on, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.

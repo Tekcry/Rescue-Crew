@@ -48,7 +48,7 @@ class FireStage {
   // Everyone has their own, from the first moment.
   sort(dt) {
     const s = this.s, H = s.crew.map((d, i) => i).filter(i => this.who && this.who[i]), l = H.length ? H : [Math.min(1, s.crew.length - 1)];
-    const g = l.map(i => [i]); if (this.groups) { this.hold = (this.hold || 0) - dt; if (JSON.stringify(g) === JSON.stringify(this.groups) || this.hold > 0) return this.slide(dt); } this.hold = 1.3; const first = !this.groups; this.groups = g;
+    const g = this.sets ? this.sets(l) : l.map(i => [i]); if (this.groups) { this.hold = (this.hold || 0) - dt; if (JSON.stringify(g) === JSON.stringify(this.groups) || this.hold > 0) return this.slide(dt); } this.hold = this.sets ? .5 : 1.3; const first = !this.groups; this.groups = g;
     const wide = View.w > View.h * 1.05, n = g.length, L = n === 1 ? [[0, 0, 1, 1]] : n === 2 ? wide ? [[0, 0, .5, 1], [.5, 0, .5, 1]] : [[0, 0, 1, .5], [0, .5, 1, .5]] : n === 3 ? wide ? [[0, 0, .5, 1], [.5, 0, .5, .5], [.5, .5, .5, .5]] : [[0, 0, 1, 1 / 3], [0, 1 / 3, 1, 1 / 3], [0, 2 / 3, 1, 1 / 3]] : [[0, 0, .5, .5], [.5, 0, .5, .5], [.5, .5, .5, .5], [0, .5, .5, .5]], old = this.panes.filter(p => !p.gone), next = [];
     g.forEach((m, k) => { const [x, y, w, h] = L[k], to = { x, y, w, h }; let p = old.find(p => !next.includes(p) && m.includes(p.lead)); if (!p) { const from = old.find(p => p.all.some(i => m.includes(i))); p = { r: first ? { ...to } : y > 0 ? { x, y: 1, w, h: 0 } : { x: 1, y, w: 0, h }, yaw: from ? from.yaw : 0 }; const c = this.cams[m[0]]; if (from) { const o = this.cams[from.lead]; c.f.copy(o.f); c.pull = o.pull; c.yaw = o.yaw; c.pitch = o.pitch; c.smoke = o.smoke; c.fresh = false; c.back = o.back; c.lift = o.lift; } else c.fresh = true; } p.lead = m[0]; p.all = m; p.from = { ...p.r }; p.to = to; p.t = first ? 1 : 0; next.push(p); });
     this.panes = [...old.filter(p => !next.includes(p)).map(p => { p.gone = 1.1; return p; }), ...next]; this.slide(dt);
@@ -119,7 +119,7 @@ class FireStage {
 
   // Buttons on doors, people, reels and the rest, for each player's own device
   asks() {
-    const s = this.s; Ask.begin(); if (!this.title && !s.over) s.crew.forEach((d, i) => { const id = this.who && this.who[i], p = id && this.paneOf(i); if (!p || p.t < 1) return; const c = this.cams[p.lead].c, r = { x: p.r.x * View.w, y: p.r.y * View.h, w: p.r.w * View.w, h: p.r.h * View.h }; Ask.show(id, s.asks(d), r, a => { const m = Math.max(.4, p1.set(a.x, a.y, a.z).distanceTo(c.position)); p1.project(c); return p1.z > 1 ? null : [p1.x * .5 + .5, .5 - p1.y * .5, c.projectionMatrix.elements[5] * r.h / 2 / m]; }); if (d.own.mode === 'on' || d.own.mode === 'seat') Ask.hands(id, Orders.partner(id) ? [...s.hands(d), [Orders.key(id), 'Orders']] : s.hands(d), r, this.now); }); Ask.end();
+    const s = this.s; Ask.begin(); if (!this.title && !s.over) s.crew.forEach((d, i) => { const id = this.who && this.who[i], p = id && this.paneOf(i); if (!p || p.t < 1) return; const c = this.cams[p.lead].c, r = { x: p.r.x * View.w, y: p.r.y * View.h, w: p.r.w * View.w, h: p.r.h * View.h }; c.updateMatrixWorld(); Ask.show(id, s.asks(d), r, a => { const m = Math.max(.4, p1.set(a.x, a.y, a.z).distanceTo(c.position)); p1.project(c); return p1.z > 1 ? null : [p1.x * .5 + .5, .5 - p1.y * .5, c.projectionMatrix.elements[5] * r.h / 2 / m]; }); if (d.own.mode === 'on' || d.own.mode === 'seat') Ask.hands(id, Orders.partner(id) ? [...s.hands(d), [Orders.key(id), 'Orders']] : s.hands(d), r, this.now); }); Ask.end();
   }
 
   // ---------- Sound and what happens ----------

@@ -3,7 +3,7 @@
 //   tile  noise that repeats, for fine detail    land  a strip of the Earth under the orbit    deck  the weather over that strip, and its towns    band  the Milky Way
 (function () {
 const T = THREE, { V } = Art;
-const DIP = .342, ORBIT = 160; // the Earth's edge stands 20 degrees below level, and the sun goes once round in this many seconds
+const DIP = .342, ORBIT = 900; // the Earth's edge stands 20 degrees below level, and the sun goes once round in this many seconds
 const STRIP = .76; // how much of the Earth the strip is wide, as an angle at its middle: a little more than can ever be seen
 
 // ---------- Painted once ----------
@@ -72,18 +72,18 @@ function paint(R) {
 }
 
 // ---------- Every frame ----------
-const VERT = `uniform vec3 sun;uniform float lit;varying vec3 p;varying float ex;
-void main(){vec2 n=position.xy;p=vec3((n.x+projectionMatrix[2][0])/projectionMatrix[0][0],(n.y+projectionMatrix[2][1])/projectionMatrix[1][1],-1.)*mat3(viewMatrix);
-vec3 f=-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);float w=atan(1./projectionMatrix[1][1]);ex=1.-lit*(.6+.25*smoothstep(cos(w*2.2),cos(w*.7),dot(f,sun))+.12*smoothstep(.35,-.3,f.y)); /* the eye closes against the sun and the bright Earth, and opens in the dark */
+const VERT = `uniform vec3 sun;uniform vec2 turn;uniform float lit;varying vec3 p;varying float ex;
+void main(){vec2 n=position.xy;p=vec3((n.x+projectionMatrix[2][0])/projectionMatrix[0][0],(n.y+projectionMatrix[2][1])/projectionMatrix[1][1],-1.)*mat3(viewMatrix);p.xz=vec2(turn.x*p.x+turn.y*p.z,turn.x*p.z-turn.y*p.x); /* the station turns, so everything out there goes round it */
+vec3 f=-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);f.xz=vec2(turn.x*f.x+turn.y*f.z,turn.x*f.z-turn.y*f.x);float w=atan(1./projectionMatrix[1][1]);ex=1.-lit*(.6+.25*smoothstep(cos(w*2.2),cos(w*.7),dot(f,sun))+.12*smoothstep(.35,-.3,f.y)); /* the eye closes against the sun and the bright Earth, and opens in the dark */
 gl_Position=vec4(n,1.,1.);}`;
-const FRAG = `uniform float t,lit,calm;uniform vec3 sun;uniform sampler2D tile,land,deck,band;varying vec3 p;varying float ex;const float C=1.0642;${HASH}
+const FRAG = `uniform float t,lit,calm;uniform vec2 turn;uniform vec3 sun;uniform sampler2D tile,land,deck,band;varying vec3 p;varying float ex;const float C=1.0642;${HASH}
 // Light scattered by the air along a line whose lowest point is h up, over ground where the sun stands mu high. Low light has come a long way through thick air and lost its blue: that is all a sunset is
 vec3 air(float h,float mu){float m=mu+sqrt(h*2.)*.95+.02,dn=exp(-h*125.),lo=exp(-h*300.);vec3 T=exp(-(dn*.5+lo)/(.04+max(m,0.))*vec3(.013,.062,.17));return T*smoothstep(-.03,.07,m)*(vec3(.1,.33,.95)*dn*.6+vec3(.72,.8,.92)*lo*.6);}
 vec3 stars(vec3 d,float N,float px,float many,float size,float seed){vec3 a=abs(d);float k=a.x>a.y?(a.x>a.z?0.:2.):(a.y>a.z?1.:2.);vec3 q=k<.5?d.xyz:k<1.5?d.yzx:d.zxy;float s=sign(q.x);vec2 f=q.yz/a[int(k)],i=floor(f*N);vec3 h=h3(vec3(i,k*7.+s*3.+seed));if(h.z>many)return vec3(0.);
 vec2 g=(i+.22+.56*h.xy)/N;vec3 e=normalize(vec3(s,g)),c=h3(vec3(i+.5,seed+k-s*5.));float l=length((k<.5?e:k<1.5?e.zxy:e.yzx)-d),m=pow(c.x,5.),w=max(px*.62,size*(.45+m)),z=l/w;
 return mix(mix(vec3(1.,.72,.5),vec3(1.,.96,.9),smoothstep(.0,.35,c.y)),vec3(.62,.77,1.),smoothstep(.5,.95,c.y))*(.16+.9*m+.2*c.z)*(exp(-z*z*1.4)+m*.09/(1.+z*z*.35));}
 void main(){vec3 d=normalize(p);float b=-d.y*C,q=b*b-(C*C-1.),e=sqrt(max(0.,C*C-b*b)),px=length(fwidth(d))*.7,ns=max(0.,dot(d,sun)),grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-vec3 c=vec3(0.),n=d*(b-sqrt(max(q,0.)))+vec3(0.,C,0.);vec2 s=vec2(atan(n.z,n.y)+t*.0062+.35,asin(clamp(n.x,-1.,1.))),sc=s-vec2(t*.00035,0.); /* where on the strip this is, the cloud sliding slowly over the land */
+vec3 c=vec3(0.),n=d*(b-sqrt(max(q,0.)))+vec3(0.,C,0.);vec2 s=vec2(atan(n.z,n.y)+t*.0012+.35,asin(clamp(n.x,-1.,1.))),sc=s-vec2(t*.00007,0.); /* where on the strip this is, the cloud sliding slowly over the land */
 bool hit=q>0.&&b>0.;const vec2 K=vec2(.15915494,${(1 / STRIP).toFixed(5)}),O=vec2(0.,.5);
 if(hit){float mu=dot(n,sun),nv=max(0.,-dot(n,d)),day=smoothstep(-.09,.16,mu),dark=1.-smoothstep(-.16,.02,mu),veil=(1.-exp(-.05/(nv+.045)))/.6709;
 vec4 k=texture2D(deck,sc*K+O),t1=texture2D(tile,sc*4.6),t2=texture2D(tile,vec2(sc.x*.8-sc.y*.6,sc.x*.6+sc.y*.8)*17.);float D=k.r+(t1.r-.5)*.24+(t1.g-.5)*.2+(t2.g-.52)*.19+(t2.r-.5)*.1+.12*smoothstep(.64,.86,t2.g+(t1.r-.5)*.9)*smoothstep(.37,.45,k.r)*smoothstep(.6,.5,k.r),cl=smoothstep(.565,.64,D),deep=smoothstep(.6,.86,D),thin=k.g*smoothstep(.2,.8,t1.r*.7+t2.g*.3)*.5;
@@ -110,11 +110,11 @@ float gap=smoothstep(.4,.62,textureLod(tile,vec2(az*.21+t*.0021+fi*.41,.27+fi*.2
 float ray=textureLod(tile,vec2(az*(3.1-.6*fi)+(f2-.5)*.5+t*.004,.2+fi*.3+t*.0012+k*.012),1.5).r,fold=smoothstep(.34,.74,textureLod(tile,vec2(az*.4-t*.0023+fi*.6,.45+fi*.17),1.).r),I=smoothstep(-.1,.08,k)*smoothstep(4.,2.,k)*exp(-max(k,0.)*mix(2.5,.85,smoothstep(.35,.7,ray)))*(.3+1.1*smoothstep(.3,.78,ray))*(.25+.9*fold);
 c+=mix(vec3(.3,.78,.5),mix(vec3(.3,.56,.62),vec3(.56,.34,.78),smoothstep(.7,2.,k)),smoothstep(.25,1.2,k))*I*gap*ed*au*(.78-.12*fi);}}
 // The sun: a small hard light, and what it does to a lens: a halo, a streak along the picture, and a flare as it breaks over the edge
-{vec3 v=mat3(viewMatrix)*(d-sun);float l=length(d-sun),up=smoothstep(-.03,.03,sun.y+${DIP}),br=exp(-pow((sun.y+${DIP}-.012)*17.,2.));if(l<1.3&&up>0.){float core=hit?0.:min(1.,exp(-l*l*9000.)*1.5);vec3 w=mix(vec3(1.,.95,.86),vec3(1.,.66,.32),br*.6);
+{vec3 v=d-sun;v.xz=vec2(turn.x*v.x-turn.y*v.z,turn.x*v.z+turn.y*v.x);v=mat3(viewMatrix)*v;float l=length(d-sun),up=smoothstep(-.03,.03,sun.y+${DIP}),br=exp(-pow((sun.y+${DIP}-.012)*17.,2.));if(l<1.3&&up>0.){float core=hit?0.:min(1.,exp(-l*l*9000.)*1.5);vec3 w=mix(vec3(1.,.95,.86),vec3(1.,.66,.32),br*.6);
 c+=up*(vec3(1.,.98,.94)*core*3.+w*(.0005/(l*l+.0005)*1.+.012/(l+.05)*(1.-l/1.3)*.5+exp(-abs(v.y)*330.)*exp(-abs(v.x)*mix(9.,4.,br))*(.3+.5*br)+exp(-abs(v.x)*420.)*exp(-abs(v.y)*16.)*.16+br*exp(-l*8.)*.2));}}
 c=mix(c,.62+.38*(1.-exp(-(c-.62)/.38)),step(.62,c));c+=(grain-.5)/200.;gl_FragColor=vec4(c,1.);}`;
 function sky() {
-  const u = { t: { value: 0 }, sun: { value: V(0, 1, 0) }, lit: { value: 1 }, calm: { value: matchMedia('(prefers-reduced-motion: reduce)').matches ? .25 : 1 }, ...tex }, g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+  const u = { t: { value: 0 }, sun: { value: V(0, 1, 0) }, lit: { value: 1 }, turn: { value: new T.Vector2(1, 0) }, calm: { value: matchMedia('(prefers-reduced-motion: reduce)').matches ? .25 : 1 }, ...tex }, g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const m = new T.Mesh(g, new T.ShaderMaterial({ depthWrite: false, depthTest: false, uniforms: u, vertexShader: VERT, fragmentShader: FRAG })); m.frustumCulled = false; m.renderOrder = -10; m.onBeforeRender = R => paint(R); return { m, u };
 }
 // ---------- What it does to everything else ----------
@@ -123,6 +123,6 @@ const wash = (o, a, b, k) => o.setRGB(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a
 function light(sun, o = {}) { const y = sun.y + DIP; o.up = Math.max(0, Math.min(1, y / .13 + .5)); o.low = 1 - ease(.0, .3, y); o.earth = ease(-.1, .75, sun.y); o.col = wash(o.col || new T.Color(), [1, .965, .9], [1, .36, .1], o.low); o.k = 3.05 * o.up * (1 - .42 * o.low) /* less of it as it reddens, or the colour would wash out */; return o; }
 // Light for whatever is out in the open: a hard key from the sun, blue from the Earth on every underside, a last warm glow along the edge as the sun goes, and very little at night but the lamps. Give it the two lights and the direction of the sun
 const L0 = {};
-function shine(sunL, hemi, sun) { const l = light(sun, L0), dusk = l.low * ease(-.62, -.3, sun.y); sunL.color.copy(l.col); sunL.intensity = l.k; sunL.visible = l.up > .01; hemi.intensity = 1; wash(hemi.color, [.016, .024, .05], [.1, .12, .17], l.earth); wash(hemi.groundColor, [.02, .034, .07], [.42, .66, 1.02], l.earth); hemi.groundColor.r += .2 * dusk; hemi.groundColor.g += .075 * dusk; hemi.groundColor.b += .06 * dusk; return l; }
+function shine(sunL, hemi, sun) { const l = light(sun, L0), dusk = l.low * ease(-.62, -.3, sun.y); sunL.color.copy(l.col); sunL.intensity = l.up > .01 ? l.k : 0; hemi.intensity = 1; wash(hemi.color, [.016, .024, .05], [.1, .12, .17], l.earth); wash(hemi.groundColor, [.02, .034, .07], [.42, .66, 1.02], l.earth); hemi.groundColor.r += .2 * dusk; hemi.groundColor.g += .075 * dusk; hemi.groundColor.b += .06 * dusk; return l; }
 globalThis.SpaceSky = { sky, paint, tex, rts, light, shine, DIP, ORBIT };
 })();
