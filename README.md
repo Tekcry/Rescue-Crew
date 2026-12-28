@@ -333,7 +333,7 @@ A second rescue in space. A station of a hundred and fifty metres has been silen
 
 Air clears the haze, heating melts the ice off hatches and brings people round, the lifeboat takes three once it has charged, and the radio brings in one call. But the thaw makes water, and water creeps over the sockets: mop it up, or there is a bang and a floating fire. Fires want an extinguisher, or the main switch off.
 
-About a minute later it all goes dark again: whatever broke it in the first place is still broken. It is there to be seen from the start: a wet plug, two crossed plugs, a torn cable or a burnt fuse. Then comes the last trouble, one of four: debris that holes a room, a tank in life support that has to be let down at its valve, the station losing height until somebody pushes it up from the pilot's seat (the views shake and the top of the air glows orange underneath her), or bad air at the far end. Each of them is announced by one call on the radio, shown and spoken (what is said is one plain sentence, in `LINES` in js/radio.js). Nothing else is said: mission control, which talks a crew through the small station, keeps quiet here.
+About a minute later it all goes dark again: whatever broke it in the first place is still broken. It is there to be seen from the start: a wet plug, two crossed plugs, a torn cable or a burnt fuse. Then comes the last trouble, one of four: debris that holes a room, a tank in life support that has to be let down at its valve, the station losing height until somebody pushes it up from the pilot's seat (the views shake and the top of the air glows orange underneath her), or bad air at the far end. Each of them is announced by one call on the radio: one plain sentence (in `LINES` in js/radio.js), whose words stand in the picture only for as long as the voice takes to say them, and for the same time with the radio switched off. Nothing stays on screen that says what to do. Nothing else is said: mission control, which talks a crew through the small station, keeps quiet here.
 
 With that mended, and air and heating on, life support is a place to stay: whoever gets there is saved, and those who are awake make their own way.
 
@@ -347,7 +347,7 @@ With that mended, and air and heating on, life support is a place to stay: whoev
 
 js/dead/hulk.js is the station and its air, power.js its power and everything that comes of it, sim.js the rescue, ai.js the partner, outside.js, inside.js and works.js how it looks, stage.js the light and what is drawn. Everything about bodies, hands, lines and the ship is shared with the space station (js/space). Hatches are named after the room behind them ("Power room hatch"), the two ends of the join "Ship hatch" and "Station hatch", the airlock's outer door "Outer hatch".
 
-`node handover/tools/dead-pics.js FOLDER run|faults|four|black [squall|storm|monster] [seed]` takes the pictures: a whole rescue stage by stage, every fault and last trouble set up by hand, four players with triangles and draw calls, and a measurement that no view with the lamp on is black.
+`node handover/tools/dead-pics.js FOLDER run|faults|four|black|caption [squall|storm|monster] [seed]` takes the pictures and makes the checks that need a browser: a whole rescue stage by stage, every fault and last trouble set up by hand, four players with triangles and draw calls, and a measurement that no view with the lamp on is black.
 
 ## Weather and air
 
