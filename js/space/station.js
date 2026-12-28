@@ -113,11 +113,12 @@ class Station {
 // Where the crew begins and comes back to, where their lines are hooked, where the plates and the maps hang and where people are safe: all in one place, because the crew's own base may one day be a ship
 const PLAN = {
   room: LOCK, ring: RING,
-  start(i, n) { const [x, z] = (n < 3 ? [[.55, 1.45], [.55, -1.45]] : [[.95, .62], [.95, -.62], [-.05, 1.6], [-.05, -1.6]])[i % 4]; return [V(LX + x, -.1, DZ + z), V(-.9 - x, 0, -z).normalize()]; },
+  // [where, looking which way] from the middle of the airlock. The first sees the door to outside, the map on the end wall and whoever is opposite in one look; the others see them and the map on the side wall
+  start(i, n) { const [x, z, u, w] = [[-1, -1.35, 1, 1.05], [.5, .95, -1, -.75], [.8, -.95, -1, .55], [-1.05, .85, 1, -.55]][i % 4]; return [V(LX + x, -.1, DZ + z), V(u, 0, w).normalize()]; },
   back: i => [V(-1 + i * .5, -.2, -.9 + .55 * i), V(1, 0, 0)],
   safe: { room: HUB, p: V(-3.7, 0, 0) },
   plates: [[LOCK, LX + 1.36, DZ - 1.65, -1, 0], [LOCK, LX + 1.36, DZ - 2.2, -1, 0]].map(([m, x, z, nx, nz]) => ({ m, p: V(x, -.05, z), n: V(nx, 0, nz) })),
-  maps: [[LOCK, LX - 1.5, .05, DZ, 1, 0, 2.3], [HUB, 3.3, .1, 1.5, 0, -1, 1.3], [LAB, 7, .1, -1.5, 0, 1, 1.3], [HAB, 19.7, .1, -1.5, 0, 1, 1.3]].map(([m, x, y, z, nx, nz, w]) => ({ m, p: V(x, y, z), n: V(nx, 0, nz), w }))
+  maps: [[LOCK, LX - 1.5, .05, DZ, 1, 0, 2.3], [LOCK, LX - .1, .1, 6.9, 0, -1, 1.9], [HUB, 3.3, .1, 1.5, 0, -1, 1.3], [LAB, 7, .1, -1.5, 0, 1, 1.3], [HAB, 19.7, .1, -1.5, 0, 1, 1.3]].map(([m, x, y, z, nx, nz, w]) => ({ m, p: V(x, y, z), n: V(nx, 0, nz), w }))
 };
 const O = SOLID.map(() => ({ x: 0, y: 0, z: 0, d: 0 }));
 globalThis.Space = { Station, PLAN, MODS, SOLID, HALF, CUT, HULL, DOOR, DCUT, LX, DZ, SILL, HOVER, BODY, RING, TOP, WING, HUB, LOCK, LAB, HAB, OUT };
