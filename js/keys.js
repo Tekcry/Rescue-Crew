@@ -1,6 +1,6 @@
 // Controls: one drawing of the device in your hands, a few words on each button, and nothing else.
 // solo: nobody human is flying or on the winch, so the swimmers run it themselves.
-// Every label here is read off Input.sense (js/input.js), input() in js/main.js and input() in js/fire/stage.js. Change a button there, change it here.
+// Every label here is read off Input.sense (js/input.js), input() in js/main.js and input() in js/fire/stage.js and js/space/stage.js. Change a button there, change it here.
 {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -11,6 +11,8 @@ const PADS = {
   swimmer: (rig, solo) => ({ ...(solo ? { dv: ['Winch', 'Up and down'] } : {}), ls: ['Swim / run'], rs: ['Look'], lt: ['Left hand', 'Hold'], rt: ['Right hand', 'Hold. Pulls the guide line'], lb: ['Orders'], x: ['Clip on / off', 'Hold: fit strop, dive'], y: ['Flare', rig ? 'In the doorway: cannon seat' : ''], b: ['Life ring', 'Lets the guide line go'], a: ['Climb'], start: ['Pause'] }),
   boat: () => ({ ls: ['Steer', 'Standing: walk'], rs: ['Look'], lt: ['Reverse', 'Standing: left hand'], rt: ['Go', 'Standing: right hand, haul'], y: ['Flare'], b: ['Throw ring'], a: ['Wheel', 'Take or leave it'], x: ['Free someone', 'Hold'], start: ['Pause'] }),
   firefighter: () => ({ ls: ['Move'], rs: ['Look / aim', 'Press: level'], lt: ['Stay low', 'Hold'], rt: ['Use tool', 'Hold'], lb: ['Orders'], x: ['Lift person', 'Or a beam off them'], y: ['Change tool', 'Puts the reel down'], b: ['Jet / fog'], a: ['Interact', 'Doors, hose, windows, ladder'], start: ['Pause'] }),
+  spacewalker: () => ({ ls: ['Move along', 'Hand over hand'], rs: ['Look', 'Press: level'], lt: ['Left hand', 'Hold'], rt: ['Right hand', 'Hold'], lb: ['Orders'], rb: ['Use', 'Hold: hatch, patch'], x: ['Clip tether', 'Feet in the loops'], y: ['Reel in', 'Hold'], b: ['Jet'], a: ['Push off', 'Hold, let go'], start: ['Pause'] }),
+  engineer: () => ({ ls: ['Move along', 'Hand over hand'], rs: ['Look', 'Press: level'], lt: ['Left hand', 'Hold'], rt: ['Right hand', 'Hold'], lb: ['Orders'], rb: ['Use', 'Hold: hatch, patch'], x: ['Clip tether', 'Feet in the loops'], a: ['Push off', 'Hold, let go'], start: ['Pause'] }),
   truck: () => ({ ls: ['Turn / raise ladder'], rs: ['Aim water'], lt: ['Retract'], rt: ['Extend'], lb: ['Orders'], rb: ['Spray', 'Hold'], a: ['Get on / off', 'On foot: as a firefighter'], start: ['Pause'] })
 };
 // Keyboard half. move: W A S D or the arrows. tn tp: Q E or U O. lp ln: R F or I K. kn kp: Z C or , . wp wn: T G or Y H. act: Space or L. top: B or N. clip: X or J. order: V or /.
@@ -19,6 +21,8 @@ const KEYS = {
   swimmer: (rig, solo) => ({ ...(solo ? { wp: 'Winch up', wn: 'Winch down' } : {}), move: ['Swim / run'], tn: 'Left hand', tp: 'Right hand', lp: 'Flare', ln: 'Life ring', kn: 'Look left', kp: 'Look right', clip: 'Clip|on / off', act: 'Climb', order: 'Orders', mouse: 'Drag: look' }),
   boat: () => ({ move: ['Steer'], tn: 'Reverse', tp: 'Go / haul', lp: 'Flare', ln: 'Throw|ring', kn: 'Look left', kp: 'Look right', clip: 'Free|someone', act: 'Take or leave the wheel', mouse: 'Drag: look' }),
   firefighter: () => ({ move: ['Move'], tn: 'Stay low', tp: 'Use tool', lp: 'Change|tool', ln: 'Jet / fog', kn: 'Turn left', kp: 'Turn right', wp: 'Look up', wn: 'Look down', clip: 'Lift|person', act: 'Interact', order: 'Orders', mouse: 'Drag: look' }),
+  spacewalker: () => ({ move: ['Move along'], tn: 'Left hand', tp: 'Right hand', lp: 'Use|(hold)', ln: 'Jet', kn: 'Look left', kp: 'Look right', wp: 'Look up', wn: 'Look down', clip: 'Clip|tether', top: 'Reel in', act: 'Push off', order: 'Orders', mouse: 'Drag: look' }),
+  engineer: () => ({ move: ['Move along'], tn: 'Left hand', tp: 'Right hand', lp: 'Use|(hold)', kn: 'Look left', kp: 'Look right', wp: 'Look up', wn: 'Look down', clip: 'Clip|tether', act: 'Push off', order: 'Orders', mouse: 'Drag: look' }),
   truck: () => ({ move: ['Raise', 'Turn', 'Lower', 'Turn'], tp: 'Spray', lp: 'Extend', ln: 'Retract', kn: 'Aim left', kp: 'Aim right', wp: 'Aim up', wn: 'Aim down', act: 'Get|on / off', order: 'Orders', mouse: 'Drag: aim' })
 };
 // Touch: the buttons as they sit on the screen, two to a row, and what the stick and a drag do.
@@ -27,9 +31,11 @@ const TOUCH = {
   swimmer: (rig, solo) => ({ stick: ['Swim / run'], drag: 'Drag: look', rows: [['Left', 'Left hand'], ['Right', 'Right hand'], ['Clip', 'Clip on / off'], ['Climb', 'Climb'], ['Flare', 'Flare'], ['Float', 'Life ring'], ...(solo ? [['Lower', 'Winch down'], ['Reel in', 'Winch up']] : []), ['Orders', 'Orders']] }),
   boat: () => ({ stick: ['Steer'], drag: 'Drag: look', rows: [['Left', 'Reverse'], ['Right', 'Go, haul'], ['Clip', 'Free someone'], ['Climb', 'Wheel'], ['Flare', 'Flare'], ['Float', 'Throw ring']] }),
   firefighter: () => ({ stick: ['Move'], drag: 'Drag: look / aim', rows: [['Low', 'Stay low'], ['Use', 'Use tool'], ['Open', 'Interact'], ['Lift', 'Lift person'], ['Tool', 'Change tool'], ['Fog', 'Jet / fog'], ['Orders', 'Orders']] }),
+  spacewalker: () => ({ stick: ['Move along'], drag: 'Drag: look', rows: [['Left', 'Left hand'], ['Right', 'Right hand'], ['Push off', 'Hold, let go'], ['Clip', 'Tether, loops'], ['Use', 'Hatch, patch'], ['Reel in', 'Hold'], ['Jet', 'Short push'], ['Orders', 'Orders']] }),
+  engineer: () => ({ stick: ['Move along'], drag: 'Drag: look', rows: [['Left', 'Left hand'], ['Right', 'Right hand'], ['Push off', 'Hold, let go'], ['Clip', 'Tether, loops'], ['Use', 'Hatch, patch'], ['Orders', 'Orders']] }),
   truck: () => ({ stick: ['Turn / raise ladder'], drag: 'Drag: aim water', rows: [['Extend', 'Extend'], ['Retract', 'Retract'], ['Water', 'Spray'], ['On / off', 'Get on / off'], ['Orders', 'Orders']] })
 };
-const TABS = { sea: [['Helicopter', 'pilot'], ['On foot', 'swimmer']], flood: [['Helicopter', 'pilot'], ['On foot', 'swimmer'], ['Boat', 'boat']], fire: [['Firefighter', 'firefighter'], ['Truck', 'truck']] }, NAMES = { pad: 'Controller', keysL: 'W A S D', keysR: 'Arrows', touch: 'Touch' };
+const TABS = { sea: [['Helicopter', 'pilot'], ['On foot', 'swimmer']], flood: [['Helicopter', 'pilot'], ['On foot', 'swimmer'], ['Boat', 'boat']], fire: [['Firefighter', 'firefighter'], ['Truck', 'truck']], space: [['Spacewalk', 'spacewalker'], ['Inside', 'engineer']] }, NAMES = { pad: 'Controller', keysL: 'W A S D', keysR: 'Arrows', touch: 'Touch' };
 
 // ---------- Drawing ----------
 const W = 900, H = 270;
@@ -85,8 +91,8 @@ function touch(d) {
 // ---------- The panel ----------
 const Keys = globalThis.Keys = {
   open: false, from: '', tab: 0, dev: 'pad', by: '', alive: null, was: {},
-  get fire() { return !!RESCUES[Crew.rescue].fire; }, get rig() { return Crew.rescue === 'rig'; },
-  get tabs() { return TABS[this.fire ? 'fire' : Crew.roles.boat ? 'flood' : 'sea']; },
+  get stage() { return RESCUES[Crew.rescue].stage; }, get rig() { return Crew.rescue === 'rig'; },
+  get tabs() { return TABS[this.stage || (Crew.roles.boat ? 'flood' : 'sea')]; },
   // Whoever opened it: the device that pressed the button, or else the first player at this screen
   viewer() { const mine = [...Crew.members.keys()].filter(id => Net.mine(id)), fits = id => !Input.last || Input.kind(id).startsWith(Input.last === 'keys' ? 'keys' : Input.last); return mine.includes(this.by) && fits(this.by) ? this.by : mine.find(fits) || mine[0] || null; },
   devs() { const l = [], finger = document.body.classList.contains('touch'); if (Input.pads.length) l.push('pad'); if (!finger || Input.last.startsWith('keys') || [...Crew.members.keys()].some(id => id.startsWith('keys'))) l.push('keysL', 'keysR'); if (finger) l.push('touch'); if (!l.includes(this.dev)) l.push(this.dev); return l; },

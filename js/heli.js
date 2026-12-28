@@ -51,12 +51,20 @@ globalThis.Outboard = class {
     for (const o of this.osc) s(o.o.frequency, f * o.k, .08); s(this.lfo.frequency, f / 4, .08); s(this.depth.gain, .36 - .24 * this.rev, .1); s(this.low.frequency, 190 + 620 * this.rev, .1); s(this.wash.gain, sp * .5, .15); s(this.vol.gain, on * near * near * (.045 + .075 * this.rev), .15);
   }
 };
-// A live wire: a low mains buzz that swells as you get near, and a dry crackle each time it arcs
+// A live wire: the soft, slightly ragged buzz of a transformer, only heard close by, and now and then a longer bzzt as it arcs. All of it is low and rounded off: nothing sharp, nothing that beeps.
+// The buzz is breathy noise let through a hundred times a second, as mains current does it, over a quiet hum: no bare tones
 globalThis.Arc = class {
   constructor(x, out) {
-    this.x = x; this.out = out; const g = this.g = x.createGain(), f = x.createBiquadFilter(); g.gain.value = 0; f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .5; f.connect(g).connect(out); for (const [k, v] of [[100, .5], [200, .3], [301, .22], [702, .08]]) { const o = x.createOscillator(), a = x.createGain(); o.type = 'sawtooth'; o.frequency.value = k; a.gain.value = v; o.connect(a).connect(f); o.start(); }
-    const n = x.sampleRate * .5 | 0, b = this.b = x.createBuffer(1, n, x.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { if (Math.random() < .012) v = 1; v *= .985; d[i] = (Math.random() * 2 - 1) * v * (1 - i / n); } // snaps, not hiss
+    this.x = x; this.next = this.jolt = 0; const r = x.sampleRate, n = r * 3, b = this.b = x.createBuffer(1, n, r), d = b.getChannelData(0); let lo = 0, wob = 0, to = 0;
+    for (let i = 0; i < n; i++) { const t = i / r; if (i % 900 === 0) to = Math.random(); wob += (to - wob) * .0012; lo += (Math.random() * 2 - 1 - lo) * .16; const h = Math.abs(Math.sin(Math.PI * 50 * t)), gate = h * h * h; d[i] = (lo * gate * 1.5 + .16 * Math.sin(Math.PI * 200 * t) + .07 * Math.sin(Math.PI * 400 * t)) * (.55 + .45 * wob); }
+    const m = r * .05 | 0; for (let i = 0; i < m; i++) { const k = i / m; d[i] = d[i] * k + d[n - m + i] * (1 - k); } this.end = 3 - .05; // the end runs into the start without a click
+    const f = this.f = x.createBiquadFilter(), g = this.g = x.createGain(), s = x.createBufferSource(); f.type = 'lowpass'; f.frequency.value = 900; f.Q.value = .3; f.connect(out); g.gain.value = 0; s.buffer = b; s.loop = true; s.loopEnd = this.end; s.connect(g).connect(f); s.start();
   }
-  hum(near, k) { this.g.gain.setTargetAtTime(near * near * (.05 + .09 * k), this.x.currentTime, .03); }
-  crackle(v, far) { if (v < .02) return; const s = this.x.createBufferSource(), g = this.x.createGain(), f = this.x.createBiquadFilter(); s.buffer = this.b; s.playbackRate.value = .85 + Math.random() * .4; f.type = 'highpass'; f.frequency.value = 1500 - 900 * Math.min(1, far); g.gain.value = v * .5; s.connect(f).connect(g).connect(this.out); s.start(); }
+  hum(near) { this.g.gain.setTargetAtTime(near * near * .1, this.x.currentTime, .25); }
+  // it arcs every second or so, but is only heard doing it every six to eleven; hit marks a jolt someone felt, which always sounds
+  crackle(v, far, hit) {
+    const x = this.x, t = x.currentTime; if (v < .05 || (hit ? t < this.jolt : t < this.next)) return; if (hit) this.jolt = t + 1.2; this.next = t + 6 + Math.random() * 5;
+    const s = x.createBufferSource(), g = x.createGain(), len = hit ? .35 : .45 + Math.random() * .4, top = v * (hit ? .28 : .21) * (1 - .5 * Math.min(1, far)); s.buffer = this.b; s.playbackRate.value = .97 + Math.random() * .06;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(top, t + .05); g.gain.linearRampToValueAtTime(top * .45, t + len * .45); g.gain.linearRampToValueAtTime(top * .8, t + len * .6); g.gain.linearRampToValueAtTime(0, t + len + .18); s.connect(g).connect(this.f); s.start(t, Math.random() * 2); s.stop(t + len + .25);
+  }
 };

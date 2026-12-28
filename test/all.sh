@@ -10,6 +10,7 @@ node test/step.js > "$T/step.log" 2>&1 || E=1
 node test/orders-fire.js > "$T/orders-fire.log" 2>&1 || E=1
 for m in trawler tanker rig flood; do node test/orders-sea.js $m || E=1; done > "$T/orders-sea.log" 2>&1
 node test/strop.js > "$T/strop.log" 2>&1 || E=1
+node test/grab.js > "$T/grab.log" 2>&1 || E=1
 node test/skid.js > "$T/skid.log" 2>&1 || E=1
 node test/load.js > "$T/load.log" 2>&1 || E=1
 node test/calm.js > "$T/calm.log" 2>&1 || E=1
@@ -26,7 +27,11 @@ node test/doors.js > "$T/doors.log" 2>&1 || E=1
 node test/plan.js 12 > "$T/plan.log" 2>&1 || E=1
 node test/hurt.js > "$T/hurt.log" 2>&1 || E=1
 node test/monitor.js > "$T/monitor.log" 2>&1 || E=1
+node test/space.js > "$T/space.log" 2>&1 || E=1
+node test/space-rescue.js > "$T/space-rescue.log" 2>&1 || E=1
+seq 1 4 | sed 's/.*/squall &\nstorm &\nmonster &/' | xargs -P "$N" -I{} sh -c 'set -- {}; node test/space-ai.js $1 $2 > '"$T"'/space-ai-$1-$2.log 2>&1' || E=1
 for m in rig trawler tanker flood fire; do node test/same.js $m storm 90 || E=1; done > "$T/same.log" 2>&1
+for w in storm monster; do node test/same.js space $w 180 || E=1; done >> "$T/same.log" 2>&1
 NOCRASH=1 node test/same.js flood monster 420 >> "$T/same.log" 2>&1 || E=1
 SOLO=1 NOCRASH=1 node test/same.js trawler storm 90 >> "$T/same.log" 2>&1 || E=1
 cat "$T"/*.log; rm -r "$T"; exit $E

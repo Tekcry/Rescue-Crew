@@ -79,22 +79,23 @@ const LOOK = {
 const eyeW = toon(0xffffff), black = new T.MeshBasicMaterial({ color: 0x14161c }), M4 = new T.Matrix4(), a = V(), b = V(), c = V(), YU = V(0, 1, 0);
 class Figure {
   constructor(d) {
-    this.d = d; const S = d.S, L = LOOK[d.look], fins = d.own && !L.fire, dry = d.dry, g = this.g = new T.Group(), dog = d.dog; this.bones = [];
+    this.d = d; const S = d.S, L = LOOK[d.look], fins = d.own && !L.fire && !L.space, fat = L.space === 2 ? 1.27 : 1, dry = d.dry, g = this.g = new T.Group(), dog = d.dog; this.bones = [];
     const torso = this.torso = new T.Group(), head = this.head = new T.Group(); g.add(torso, head); torso.matrixAutoUpdate = head.matrixAutoUpdate = false;
     const add = (p, geo, col, o) => { const m = mesh(geo, col, o); p.add(m); return m; };
-    const bone = (x, y, r, col, l) => { const m = mesh(pill(r * S, l), col); g.add(m); this.bones.push([m, d.p[x], d.p[y]]); return m; };
-    const shade = (col, k) => new T.Color(col).multiplyScalar(k).getHex(), band = (m, r, h, col, y) => m.add(mesh(rod(r * S, h * S, r * S, 12), col, { at: [0, y * S, 0], line: false })); /* a ring round a limb: limbs spin freely about their length, so only round things can ride on them */
+    const bone = (x, y, r, col, l) => { const m = mesh(pill(r * fat * S, l), col); g.add(m); this.bones.push([m, d.p[x], d.p[y]]); return m; };
+    const shade = (col, k) => new T.Color(col).multiplyScalar(k).getHex(), band = (m, r, h, col, y) => m.add(mesh(rod(r * fat * S, h * S, r * fat * S, 12), col, { at: [0, y * S, 0], line: false })); /* a ring round a limb: limbs spin freely about their length, so only round things can ride on them */
     const [ua, fa] = d.D.arm, [th, sh] = d.D.leg;
     for (const s of ['L', 'R']) {
       if (dog) { bone('s' + s, 'e' + s, .062, L.suit, ua * S); bone('e' + s, 'a' + s, .05, L.suit, fa * S); bone('h' + s, 'k' + s, .075, L.suit, th * S); bone('k' + s, 'f' + s, .052, L.suit, sh * S); }
       else { const up = bone('s' + s, 'e' + s, .078, L.suit, ua * S), fore = bone('e' + s, 'a' + s, .068, L.suit, fa * S), thigh = bone('h' + s, 'k' + s, .1, L.leg, th * S), shin = bone('k' + s, 'f' + s, .085, L.leg, sh * S);
         if (L.fire) { band(fore, .074, .045, 0xe8ff7a, fa / 2 - .1); band(shin, .092, .05, 0xe8ff7a, sh / 2 - .13); band(up, .084, .045, 0xe8ff7a, 0); } /* reflective bands on a turnout coat and trousers */
-        else if (d.own) { band(up, .085, .05, 0xdfe6ea, -.02); band(thigh, .108, .035, d.look === 'pilot' || d.look === 'crew' ? 0x20242c : 0xe0312b, -th / 2 + .12); if (fins) band(shin, .096, .1, 0x20242c, -sh / 2 + .03); } /* arm bands, the harness leg loops, and a swimmer's knee pads */
+        else if (L.space === 2) { band(up, .084, .06, L.band, 0); band(fore, .073, .03, 0xb9c4cc, .02); band(thigh, .106, .06, L.band, -.04); band(shin, .09, .03, 0xb9c4cc, .02); } /* a pressure suit: the colour of whoever is in it, and the rings of its joints */
+        else if (d.own && !L.space) { band(up, .085, .05, 0xdfe6ea, -.02); band(thigh, .108, .035, d.look === 'pilot' || d.look === 'crew' ? 0x20242c : 0xe0312b, -th / 2 + .12); if (fins) band(shin, .096, .1, 0x20242c, -sh / 2 + .03); } /* arm bands, the harness leg loops, and a swimmer's knee pads */
         else band(shin, .093, .045, shade(L.leg, .72), sh / 2 - .07); /* trouser hems */
       }
     }
     this.ends = ['aL', 'aR', 'fL', 'fR'].map((k, i) => { const foot = i > 1, m = new T.Group(); m.matrixAutoUpdate = false; g.add(m);
-      if (dog) add(m, ball(.07 * S), L.glove); else if (!foot) { add(m, ball(.092 * S), L.glove, { size: [1, 1.08, .9] }); add(m, ball(.042 * S), L.glove, { at: [(i ? -1 : 1) * .068 * S, .03 * S, -.055 * S], line: false }); add(m, rod(.083 * S, .06 * S, .083 * S, 12), L.fire ? L.suit : d.own ? 0x20242c : shade(L.suit, L.suit === 0xfafafa ? .82 : 1.22), { at: [0, .105 * S, 0], line: false }); }
+      if (dog) add(m, ball(.07 * S), L.glove); else if (!foot) { add(m, ball(.092 * S), L.glove, { size: [1, 1.08, .9] }); add(m, ball(.042 * S), L.glove, { at: [(i ? -1 : 1) * .068 * S, .03 * S, -.055 * S], line: false }); add(m, rod(.083 * S, .06 * S, .083 * S, 12), L.fire ? L.suit : L.space === 2 ? L.band : d.own && !L.space ? 0x20242c : shade(L.suit, L.suit === 0xfafafa ? .82 : 1.22), { at: [0, .105 * S, 0], line: false }); }
       else if (fins) { add(m, rbox(.15 * S, .1 * S, .2 * S, .045 * S), 0x20242c, { at: [0, 0, -.03 * S] }); add(m, rbox(.23 * S, .035 * S, .34 * S, .016 * S), L.boot, { at: [0, -.03 * S, -.26 * S] }); }
       else { add(m, rbox(.15 * S, .13 * S, .28 * S, .055 * S), L.boot, { at: [0, 0, -.07 * S] }); add(m, rbox(.165 * S, .04 * S, .3 * S, .015 * S), L.fire ? 0x15181d : 0x4a5260, { at: [0, -.062 * S, -.07 * S], line: false }); add(m, rod(.098 * S, .05 * S, .098 * S, 12), shade(L.boot, L.fire ? 1.6 : 1.45), { at: [0, .085 * S, .01 * S], line: false }); if (L.fire) add(m, rbox(.155 * S, .03 * S, .1 * S, .01 * S), 0xe8ff7a, { at: [0, .03 * S, -.175 * S], line: false }); }
       if (!dog && globalThis.Scenery) Scenery.bake(m);
@@ -107,6 +108,8 @@ class Figure {
       B(.42, .36, .27, .12, L.suit, 0, .37, 0); B(.35, .3, .25, .11, L.leg, 0, .07, 0); B(.36, .06, .27, .025, 0x20242c, 0, .2, 0, { line: false }); add(torso, rod(.075 * S, .16 * S), L.skin, { at: [0, .57 * S, 0], line: false });
       if (L.fire) { // turnout coat, reflective bands, and the air set on the back
         B(.46, .1, .32, .04, L.suit, 0, .13, 0); for (const y of [.13, .33]) { B(.465, .055, .325, .02, 0xe8ff7a, 0, y, 0, { line: false }); } B(.05, .34, .3, .02, 0x20242c, .13, .4, 0, { line: false }); B(.05, .34, .3, .02, 0x20242c, -.13, .4, 0, { line: false }); add(torso, pill(.1 * S, .34 * S), 0xffd21f, { at: [0, .34 * S, .24 * S] }); B(.26, .06, .08, .02, 0x20242c, 0, .25, .16, { line: false });
+      } else if (L.space === 2) { // the hard top of the suit, the box on the chest that runs it, and the pack that keeps them alive
+        B(.5, .4, .34, .13, L.suit, 0, .36, 0); B(.42, .12, .3, .05, 0xb9c4cc, 0, .1, 0, { line: false }); B(.42, .5, .2, .06, L.suit, 0, .36, .24); B(.3, .1, .03, .012, L.band, 0, .5, .345, { line: false }); B(.36, .06, .03, .012, 0x9aa6af, 0, .2, .345, { line: false }); B(.2, .13, .08, .02, 0x3a4652, 0, .3, -.18, { line: false }); for (const x of [-.055, 0, .055]) B(.03, .03, .02, .006, x ? 0xdfe6ea : 0xff6a3a, x, .32, -.225, { line: false }); add(torso, new T.TorusGeometry(.17 * S, .03 * S, 6, 18), 0xb9c4cc, { at: [0, .6 * S, 0], rot: [Math.PI / 2, 0, 0], line: false });
       } else if (dry) { B(.44, .05, .285, .02, L.leg, 0, .24, 0, { line: false }); /* a shirt: collar, buttons and a pocket */
         for (const s of [-1, 1]) B(.11, .05, .07, .018, shade(L.suit, L.suit === 0xfafafa ? .85 : 1.25), s * .075, .545, -.105, { line: false, rot: [0, 0, s * -.45] }); for (const y of [.31, .39, .47]) add(torso, ball(.017 * S, 8, 6), shade(L.suit, .6), { at: [0, y * S, -.137 * S], line: false }); B(.1, .09, .016, .006, shade(L.suit, .86), .115, .43, -.134, { line: false }); }
       else if (L.vest) { B(.47, .38, .36, .11, 0xff6a1f, 0, .37, -.01); B(.035, .3, .02, .008, 0x20242c, 0, .37, -.195, { line: false }); B(.48, .055, .37, .02, 0xffffff, 0, .29, -.01, { line: false }); add(torso, new T.TorusGeometry(.15 * S, .055 * S, 8, 18), 0xff6a1f, { at: [0, .58 * S, -.01], rot: [Math.PI / 2, 0, 0] });
@@ -138,13 +141,16 @@ class Figure {
     const helmet = k === 'swimmer' || k === 'pilot' || k === 'crew';
     this.eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .085 * S, .03 * S, -(d.dog ? .165 : .195) * S); h.add(e); e.add(mesh(ball(.056 * S, 12, 10), eyeW, { line: false })); const p = mesh(ball(.03 * S, 10, 8), black, { line: false, at: [0, 0, -.036 * S] }); e.add(p); e.pupil = p; p.add(mesh(ball(.0095 * S, 6, 5), eyeW, { line: false, cast: false, at: [.011 * S, .012 * S, -.024 * S] })); return e; });
     if (!d.dog) {
-      A(ball(.036 * S), L.skin, 0, -.03, -.235, { line: false }); if (!L.fire && !helmet) for (const s of [-1, 1]) A(ball(.058 * S, 10, 8), L.skin, s * .228, -.012, .015, { size: [.55, 1, .8] });
+      A(ball(.036 * S), L.skin, 0, -.03, -.235, { line: false }); if (!L.fire && !helmet && L.space !== 2) for (const s of [-1, 1]) A(ball(.058 * S, 10, 8), L.skin, s * .228, -.012, .015, { size: [.55, 1, .8] });
       this.brows = [-1, 1].map(s => A(pill(.014 * S, .055 * S), k === 'skipper' ? 0xf4f4f0 : 0x3b2a20, s * .088, .125, -.2, { line: false, rot: [0, 0, 1.57 + s * .25] }));
       this.mouth = A(ball(.05 * S, 12, 8), black, 0, -.115, -.195, { line: false, size: [1, .7, .5] });
     }
     if (L.fire) { // brimmed helmet, face mask and its hose
       A(new T.SphereGeometry(.28 * S, 20, 12, 0, Math.PI * 2, 0, 1.6), toon(L.hat, { side: T.DoubleSide }), 0, .07, .03); A(rod(.34 * S, .03 * S, .37 * S, 22), L.hat, 0, .09, .05, { size: [1, 1, 1.12] }); A(rbox(.06 * S, .07 * S, .5 * S, .02 * S), L.hat, 0, .34, .04, { line: false }); A(rbox(.15 * S, .15 * S, .04 * S, .015 * S), 0xfff3cf, 0, .2, -.27, { line: false, rot: [-.25, 0, 0] });
       const m = A(rbox(.36 * S, .24 * S, .1 * S, .05 * S), new T.MeshToonMaterial({ color: 0x9fe6ff, transparent: true, opacity: .3, gradientMap: steps }), 0, .0, -.215, { line: false }); m.castShadow = false; A(rbox(.16 * S, .13 * S, .13 * S, .05 * S), 0x20242c, 0, -.14, -.22, { line: false });
+    } else if (L.space === 2) { // a big round helmet, open at the front behind a gold visor, with a lamp each side
+      A(new T.SphereGeometry(.32 * S, 20, 14, 0, Math.PI * 2, 0, 2.3), toon(L.suit, { side: T.DoubleSide }), 0, .02, .04, { rot: [1.3, 0, 0] }); const m = A(new T.SphereGeometry(.3 * S, 18, 10, Math.PI * .5 - 1.15, 2.3, .85, 1.35), new T.MeshToonMaterial({ color: 0xffd98a, transparent: true, opacity: .3, gradientMap: steps, side: T.DoubleSide, depthWrite: false }), 0, .02, .0, { line: false, rot: [0, Math.PI, 0] }); m.castShadow = false;
+      for (const s of [-1, 1]) { A(rbox(.08 * S, .09 * S, .13 * S, .02 * S), 0x3a4652, s * .31, .12, -.02, { line: false }); A(rod(.03 * S, .02 * S, .03 * S, 10), new T.MeshBasicMaterial({ color: 0xfff6d8 }), s * .31, .12, -.092, { line: false, rot: [1.57, 0, 0] }); }
     } else if (helmet) {
       const col = k === 'swimmer' ? 0xf4f6f4 : 0xf4f6f4, dome = new T.SphereGeometry(.275 * S, 20, 12, 0, Math.PI * 2, 0, 1.75); A(dome, toon(col, { side: T.DoubleSide }), 0, .035, .03, { rot: [.42, 0, 0] });
       A(rbox(.09 * S, .05 * S, .5 * S, .02 * S), k === 'swimmer' ? 0xe0312b : 0xff6a1f, 0, .29, .06, { line: false, rot: [.2, 0, 0] });

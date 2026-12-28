@@ -575,7 +575,8 @@ class Sim {
   }
   home(d) { return this.L <= LMIN + (d === this.lead ? .6 : .15); } // reeled right up, so whoever is on the hook can be pulled in
   // Who can the swimmer on the rope catch? A casualty, or another swimmer
-  reachable() { const g = this.target(), s = this.swimmer; let b = g && g.dist < g.reach && !g.d.snag ? g.d : null, bd = b ? g.dist : 2.1; for (const d of this.swimmers) if (d !== s && d.mode === 'free') { const n = d.f.c.distanceTo(s.f.c); if (n < bd) { bd = n; b = d; } } return b; }
+  // Whoever is really nearest and within arm's reach. Not target(): that names the most urgent person on the whole map, who may be trapped streets away
+  reachable() { const s = this.swimmer; let b = null, bd = 1e9; for (const d of this.people) if (Rescue.OUT[d.state] && !d.snag) { const n = d.f.c.distanceTo(s.f.c); if (n < bd && n < (d.state === 'hull' ? 2.9 : 2.1)) { bd = n; b = d; } } if (!b) bd = 2.1; for (const d of this.swimmers) if (d !== s && d.mode === 'free') { const n = d.f.c.distanceTo(s.f.c); if (n < bd) { bd = n; b = d; } } return b; }
   drop(why) { const d = this.carry; if (!d) return; if (this.lead) this.lead.own.used.L = this.lead.own.used.R = true; if (d.own) { this.carry = null; this.latched = false; this.links = []; this.straps = null; d.mode = 'free'; d.own.lockT = this.t + .5; this.emit(why, d.f.c, 1); return; } this.carry = null; this.latched = false; this.links = []; this.straps = null; const raft = why === 'release' && this.rafts && this.rafts.find(r => !(r.puff < 1) && d.f.c.distanceTo(r.pos) < 3.4); if (raft) { this.intoRaft(d, raft); if (d.state === 'raft') return; } /* let go beside a raft, they are pulled in */ if (this.astride(d)) return; d.state = 'water'; d.warm = Math.max(.12, d.warm - .05); this.emit(why === 'release' ? 'release' : why, d.f.c, 1); }
 
   // Water, wind and muscles for every body

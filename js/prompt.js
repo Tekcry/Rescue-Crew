@@ -1,9 +1,9 @@
 // Buttons on things. Whatever a player can use right now carries a small badge with the button for their own controller, keyboard or screen.
 // Things a step further off show a dot. What the hands can do appears along the bottom for a few seconds when it changes.
 (function () {
-const PAD = { act: 'A', lift: 'X', swap: 'Y', mode: 'B', use: 'RT', low: 'LT', left: 'LT', spray: 'RB', out: 'RT', in: 'LT', order: 'LB', order2: 'D-pad right', reel: 'D-pad' }, SONY = { A: '✕', B: '○', X: '□', Y: '△', RT: 'R2', LT: 'L2', RB: 'R1', LB: 'L1' };
-const KEYS = { keysL: { act: 'Space', lift: 'X', swap: 'R', mode: 'F', use: 'E', low: 'Q', left: 'Q', spray: 'E', out: 'R', in: 'F', order: 'V', order2: 'V', reel: 'T / G' }, keysR: { act: 'L', lift: 'J', swap: 'I', mode: 'K', use: 'O', low: 'U', left: 'U', spray: 'O', out: 'I', in: 'K', order: '/', order2: '/', reel: 'Y / H' } };
-const TOUCH = { act: 'touchS act', lift: 'touchS clip', swap: 'touchS flare', mode: 'touchS float', use: 'touchS handR 1' }, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const PAD = { act: 'A', lift: 'X', swap: 'Y', mode: 'B', use: 'RT', low: 'LT', left: 'LT', spray: 'RB', out: 'RT', in: 'LT', order: 'LB', order2: 'D-pad right', reel: 'D-pad', fix: 'RB', haul: 'Y' }, SONY = { A: '✕', B: '○', X: '□', Y: '△', RT: 'R2', LT: 'L2', RB: 'R1', LB: 'L1' };
+const KEYS = { keysL: { act: 'Space', lift: 'X', swap: 'R', mode: 'F', use: 'E', low: 'Q', left: 'Q', spray: 'E', out: 'R', in: 'F', order: 'V', order2: 'V', reel: 'T / G', fix: 'R', haul: 'B' }, keysR: { act: 'L', lift: 'J', swap: 'I', mode: 'K', use: 'O', low: 'U', left: 'U', spray: 'O', out: 'I', in: 'K', order: '/', order2: '/', reel: 'Y / H', fix: 'I', haul: 'N' } };
+const TOUCH = { act: 'touchS act', lift: 'touchS clip', swap: 'touchS flare', mode: 'touchS float', use: 'touchS handR 1', left: 'touchS handL 1', fix: 'touchS use 1', haul: 'touchS top 1' }, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const box = document.createElement('div'); box.id = 'asks'; box.setAttribute('aria-hidden', 'true'); document.getElementById('play').append(box);
 const pool = [], strips = {}, used = []; let n = 0; const base = new Map();
 const cap = (id, key) => { if (!key) return null; if (id.startsWith('pad')) { const k = PAD[key], p = Input.pads.find(p => p.id === id); return [p && p.sony && SONY[k] || k, 'c' + k.split(' ')[0]]; } return [KEYS[id] ? KEYS[id][key] : '', 'key']; };
@@ -24,7 +24,7 @@ const Ask = globalThis.Ask = {
     if (on) { const h = id + key; if (s.made !== h) { s.made = h; e.replaceChildren(...list.map(([k, l]) => { const d = document.createElement('i'), b = document.createElement('b'), [c, g] = cap(id, k); b.textContent = c; b.className = g; d.append(b, l); return d; })); } e.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h - 16}px) translate(-50%,-100%)`; } s.seen = true;
   },
   // Touch buttons change their own names
-  tap(k, label) { if (!TOUCH[k]) return; const e = document.querySelector(`.fire .fireB [data-b="${TOUCH[k]}"]`); if (!e) return; if (!base.has(e)) base.set(e, e.textContent); if (e.textContent !== label) this.name(e, label); e.told = true; },
+  tap(k, label) { if (!TOUCH[k]) return; const e = document.querySelector(`.fire .fireB [data-b^="${TOUCH[k]}"],.space .spaceB [data-b^="${TOUCH[k]}"]`); if (!e) return; if (!base.has(e)) base.set(e, e.textContent); if (e.textContent !== label) this.name(e, label); e.told = true; },
   name(e, text) { e.textContent = text; e.classList.toggle('long', text.length > 8); },
   end() { for (let i = n; i < pool.length; i++) pool[i].style.display = 'none'; for (const k in strips) { const s = strips[k]; if (!s.seen && s.e) { s.e.style.opacity = 0; s.on = false; s.key = ''; } s.seen = false; } for (const [e, t] of base) { if (!e.told && e.textContent !== t) Ask.name(e, t); e.told = false; } },
   clear() { this.begin(); this.end(); }

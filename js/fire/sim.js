@@ -47,7 +47,7 @@ class Lift {
 
 class FireSim {
   constructor(level = 'storm', o = {}) {
-    const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Dice.roll; Object.assign(this, { fire: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], drops: [], tank: 1, mains: false, cannon: false, aimC: V(), pens: {} });
+    const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Dice.roll; Object.assign(this, { fire: true, staged: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], drops: [], tank: 1, mains: false, cannon: false, aimC: V(), pens: {} });
     const T = this.tower = new Tower(L, rnd); T.yard = [TRUCK.body, AMB, box(HYDRANT.x - .2, HYDRANT.x + .2, 0, .9, HYDRANT.z - .2, HYDRANT.z + .2, { hydrant: 1 }), ...BLOCKS.slice(0, 14).map(b => box(b[0], b[1], 0, b[2], b[3], b[4], { block: 1 })), ...[-1, 1].map(s => box(s * CORDON - .3, s * CORDON + .3, 0, 1.2, 6, 24.4, { line: 1 })), ...FENCES.map(f => box(f[0], f[1], 0, 2.1, f[2], f[3], { fence: 1 })), ...PARKED.map(c => box(c[0] - 2.2, c[0] + 2.2, 0, 1.5, c[1] - .9, c[1] + .9, { car: 1 }))]; this.pool = new Fire.Pool(T); this.lift = new Lift(); this.rubble = new Rubble(this); this.hoses = REELS.map((p, i) => new Reel(this, i, 'hose', p)); this.supply = new Reel(this, 9, 'supply', SUPPLY); this.supply.couple('inlet', V(5.84, .78, 13.2), 0); this.supply.n[0].x = 5.84; this.hoses.push(this.supply); this.decks = [T, this.lift]; this.alight(o);
     this.crew = []; (o.crew || ['truck', 'firefighter']).forEach(r => this.recruit(r));
     this.dolls = [...this.crew, ...this.people]; for (const d of this.dolls) d.std = d.tall; this.swimmers = this.crew; this.remember();
