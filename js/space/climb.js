@@ -9,7 +9,6 @@ const PULL = 1.25, HAUL = 2.5, LADEN = .78, BARE = .7, STOP = 2.6, ARM = 1.22, S
 // The parts of a body that knock against things: how far up the spine from the chest, and how big
 // SHO: how far above the chest a hold is kept as it goes by (shoulder height, where whoever looks out of the helmet can see their hand on it). END: how far past it a pull goes. OFF: how far to the side it is kept. FAIR: the share of full pace at which they are under way. SEE: how far off the middle of the picture a hand can be seen, up and down and to the side, as slopes
 const SHO = .3, END = [.3, .52], OFF = .36, FAIR = .75, SEE = [.78, .84];
-const HEAD = .2; // a head, in body lengths: as it is drawn
 const PARTS = [[.6, .19], [.14, .27], [-.3, .23], [-.66, .16]];
 
 const auto = Move.move;
@@ -69,7 +68,7 @@ Object.assign(Move, {
     if (!z.afloat) for (const b of this.crates) { if (near(b.p, c) > b.R + 1.1) continue; for (const [a, r0] of PARTS) { const r = r0 * S, p = c5.copy(c).addScaledVector(up1, a * S), v = c6.copy(p).sub(b.p), l = [dot(v, b.X), dot(v, b.Y), dot(v, b.Z)], H = [b.h.x, b.h.y, b.h.z], q = l.map((e, j) => clamp(e, -H[j], H[j])), g = Math.hypot(l[0] - q[0], l[1] - q[1], l[2] - q[2]); if (g >= r) continue; const N = c2.set(0, 0, 0), ax = [b.X, b.Y, b.Z]; let e; if (g > .001) { for (let j = 0; j < 3; j++) N.addScaledVector(ax[j], (l[j] - q[j]) / g); e = r - g; } else { let j = 0; for (let k = 1; k < 3; k++) if (H[k] - Math.abs(l[k]) < H[j] - Math.abs(l[j])) j = k; N.copy(ax[j]).multiplyScalar(l[j] < 0 ? -1 : 1); e = r + H[j] - Math.abs(l[j]); }
       const m = b.moor ? 1 : .7, u = dot(z.v, N) - dot(b.v, N); c.addScaledVector(N, Math.min(e, .03) * m); if (!b.moor) b.p.addScaledVector(N, -Math.min(e, .03) * .3); if (u < 0) { const f = Math.min(-u, 2.4 * DT); z.v.addScaledVector(N, f * m); if (!b.moor) b.v.addScaledVector(N, -f * .4); } } }
     // head and knees against the walls, as well as the chest
-    const by = z.within > this.t - DT * 2.5 /* set a step ago, in turn() */ ? z.wax : null; for (const k of [0, 3]) { const p = this.part(z, S, k, c5), r = k ? PARTS[k][1] * S * .9 : HEAD * S, g = z.inn ? this.st.room(p.x, p.y, p.z, r, this.st.open, nn) : this.st.off(p, nn) - r; if (by && Math.abs(by === 'x' ? nn.x : by === 'y' ? nn.y : nn.z) > .6) continue; /* by a doorway the wall it is in does not count, or nobody would get through who was not in line with it: floor, ceiling and the sides still do */ if (g < 0 && g > -.5) { c.addScaledVector(nn, Math.min(-g, .012)); const u = dot(z.v, nn); if (u < 0) z.v.addScaledVector(nn, Math.min(-u * .5, 1.4 * DT)); } }
+    const by = z.within > this.t - DT * 2.5 /* set a step ago, in turn() */ ? z.wax : null; for (const k of [0, 3]) { const p = this.part(z, S, k, c5), r = PARTS[k][1] * S * .9, g = z.inn ? this.st.room(p.x, p.y, p.z, r, this.st.open, nn) : this.st.off(p, nn) - r; if (by && Math.abs(by === 'x' ? nn.x : by === 'y' ? nn.y : nn.z) > .6) continue; /* by a doorway the wall it is in does not count, or nobody would get through who was not in line with it: floor, ceiling and the sides still do */ if (g < 0 && g > -.5) { c.addScaledVector(nn, Math.min(-g, .012)); const u = dot(z.v, nn); if (u < 0) z.v.addScaledVector(nn, Math.min(-u * .5, 1.4 * DT)); } }
   },
 
   // ---------- Tied to a waist ----------
