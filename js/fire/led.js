@@ -37,7 +37,7 @@ Object.assign(Buddy.prototype, {
   wet(k, at) {
     const s = this.s, d = this.d, o = d.own, p = d.f.c, T = s.tower; if (o.hose && o.hose.kind === 'supply') { if (this.act) this.o.swap = true; return true; }
     if (this.shift && o.hose && o.hose.wet && o.hose.kind === 'pipe') { const j = +o.hose.src.slice(4), q = PIPE(j); this.go({ x: q.x - .3, y: j * F, z: q.z - .3 }, .45); this.pick = [k, k, at.x | 0]; if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === j) { this.face(q); this.press('uncouple'); } return true; } this.shift = false;
-    if (this.water) { if (o.hose.taut && T.storey(p.y - .5) >= k) this.tight = (this.tight || 0) + 1; else this.tight = 0; if (this.tight > 50) { this.tight = 0; if (+o.hose.src.slice(4) !== k && o.hose.kind === 'pipe') this.shift = true; else { this.done('Hose too short'); return true; } } return false; }
+    if (this.water) { if (o.hose.taut) this.tight = (this.tight || 0) + 1; else this.tight = 0; if (this.tight > 50) { this.tight = 0; if (+o.hose.src.slice(4) !== k && o.hose.kind === 'pipe') this.shift = true; else { this.done('Hose too short'); return true; } } return false; }
     if (!o.hose) { const h = this.line(); if (h) { this.fetch(h); return true; } return false; } const j = this.floorFor(k, at), q = PIPE(j); this.go({ x: q.x - .3, y: j * F, z: q.z - .3 }, .45); if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === j) { this.face(q); this.press(s.hoses.some(h => h.src === 'pipe' + j) ? 'uncouple' : 'couple'); } return true;
   },
   // Is there fire on the way? Then water first
