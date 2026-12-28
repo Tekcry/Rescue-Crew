@@ -11,9 +11,9 @@ function bend(j, p, c, ang) {
 }
 function turn(j, p, c, from, k) { ax.crossVectors(from, to); const n = ax.length(); if (n < 1e-4) return; ax.divideScalar(n); bend(j, p, c, Math.min(.05, Math.atan2(n, from.dot(to)) * k)); }
 const line = (o, a, b) => o.set(b.x - a.x, b.y - a.y, b.z - a.z).normalize();
-// fold: how far the hips may bend. Over a shoulder they bend right round; on the floor a body lies out.
-function joints(d, fold = 1.15) {
-  const p = d.p, n0 = d.gone0 = (d.gone0 || 0) + 1, go = n0 < 300 && fold < 2, tone = go ? .12 : .02, w1 = (d.seed * 1.7) % 1, w2 = (d.seed * 2.9) % 1; // the legs give way first, one before the other
+// fold: how far the hips may bend. Over a shoulder they bend right round; on the floor a body lies out. hang: held up by somebody, so there is next to no tone left in the legs and they swing.
+function joints(d, fold = 1.15, hang) {
+  const p = d.p, n0 = d.gone0 = (d.gone0 || 0) + 1, go = n0 < 300 && fold < 2, tone = hang ? .0002 : go ? .12 : .02, w1 = (d.seed * 1.7) % 1, w2 = (d.seed * 2.9) % 1; // the legs give way first, one before the other
   up.set(p.sL.x + p.sR.x - p.hL.x - p.hR.x, p.sL.y + p.sR.y - p.hL.y - p.hR.y, p.sL.z + p.sR.z - p.hL.z - p.hR.z).normalize(); rt.set(p.sR.x - p.sL.x, p.sR.y - p.sL.y, p.sR.z - p.sL.z); rt.addScaledVector(up, -rt.dot(up)).normalize(); fw.crossVectors(up, rt); if (d.dog) return;
   for (const [q, k] of [[-1, 'L'], [1, 'R']]) {
     const S = p['s' + k], Hp = p['h' + k], K = p['k' + k], Ft = p['f' + k], E = p['e' + k];
