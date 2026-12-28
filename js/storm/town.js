@@ -225,5 +225,5 @@ class Town {
     }
   }
 }
-Object.assign(Rescue, { Town, Roof, Hill, FLOOD });
+Object.assign(Rescue, { Town, Roof, Hill, FLOOD, valley });
 })();

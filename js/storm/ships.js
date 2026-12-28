@@ -496,9 +496,9 @@ const extra = {
   },
 
   // ---- The lighthouse rock: hover low over the pad and people get out one at a time ----
-  unload(inp) {
+  unload() {
     const b = this.base; if (!b) return; const h = this.heli, l = b.local(h.pos, l1); this.onPad = Math.abs(l.x) < 5.5 && Math.abs(l.z - b.pad) < 7 && l.y < (this.wx.base ? 7.6 : 6.6) && Math.hypot(h.v.x, h.v.z) < 4;
-    if (this.onPad) { this.fuel = Math.min(this.fuelMax, this.fuel + 14 * DT); this.padT += DT; const d = this.people.find(d => d.state === 'aboard'); if (d && (this.padT > 1 || (inp.help && this.padT > .25))) { this.padT = 0; this.getOut(d); } } else this.padT = .6;
+    if (this.onPad) { this.fuel = Math.min(this.fuelMax, this.fuel + 14 * DT); this.padT += DT; const d = this.people.find(d => d.state === 'aboard'); if (d && this.padT > 1) { this.padT = 0; this.getOut(d); } } else this.padT = .6;
     for (const d of [this.carry, this.hung]) if (d && d.g === b && d.wet < .1) { if (d === this.carry) { this.carry = null; this.straps = null; } else this.hung = null; this.links = []; this.arrive(d); } // or lower them straight onto the deck
     if (this.hung2 && this.hung2.g === b && this.hung2.wet < .1) { const d = this.hung2; this.hung2 = null; this.links2 = []; this.arrive(d); }
   },

@@ -291,9 +291,8 @@ class Sim {
     // floating debris
     this.junk = [['crate', 5, 4], ['crate', -6, -7], ['barrel', 9, 1], ['ring', -5, 9], ['barrel', -11, 0], ['crate', 13, -9], ['ring', 3, -11]].map(([kind, x, z]) => { x *= 1.5; z *= 1.5;
       const m = kind === 'ring' ? 12 : 55, b = new Rigid(m, V(1, 1, 1).multiplyScalar(m * .16), V(x, 0, z)); b.kind = kind; b.r = .52; b.home = this.boat ? V() : V(-12, 0, 40); b.roam = this.boat ? 28 : 9; if (!this.boat) b.pos.multiplyScalar(.6).add(b.home); return b; });
-    this.spare = [0, 1, 2].map(() => { const b = new Rigid(12, V(2, 2, 2), V(0, -900, 0)); b.kind = 'ring'; b.r = .52; b.stowed = true; b.home = this.site; b.roam = 60; this.junk.push(b); return b; }); // life rings the crew can throw
     this.buoys = [0, 1, 2, 3, 4, 5].map(() => { const b = new Rigid(12, V(2, 2, 2), V(0, -900, 0)); b.kind = 'ring'; b.r = .52; b.stowed = true; b.home = this.site; b.roam = 90; this.junk.push(b); return b; }); // the rings swimmers carry, once given away
-    this.aim = null; this.light = V(6, 0, -10); this.easy = weather === 'squall';
+    this.aim = null; /* where the camera is looking, and the searchlight with it, while somebody has the camera seat: see scout.js */ this.dark = !!o.night; this.easy = weather === 'squall';
     // cable and people
     this.L = LMIN; this.reel = 0; this.dolls = []; this.cable = []; this.links = []; this.links2 = [];
     for (let i = 1; i <= ROPE; i++) this.cable.push(part(i === ROPE ? 14 : .7, .05, i === ROPE ? .4 : .5));
@@ -395,21 +394,12 @@ class Sim {
   // Nearest person still out there, and where they are from the helicopter's point of view
   target() {
     const g = this.signal, by = g && this.t - g.t < 40 && g.by.own.crewed && !this.swimmer.own.crewed && this.swimmer.mode === 'sill' ? g.by : null, s = by ? by.f.c : this.swimmer.f.c, out = d => Rescue.OUT[d.state]; let best = null, bd = 1e9; // a flare from the boat: whoever is nearest to it comes first
-    for (const d of this.people) if (out(d)) { const n = d.f.c.distanceTo(s) - (d.state === 'hull' && (d.hang < 100 || d.snag && d.snag.hid) ? 70 : 0); /* whoever is about to lose their hold, or is shut in and knocking, comes first */ if (n < bd) { bd = n; best = d; } }
+    for (const d of this.people) if (out(d)) { const n = d.f.c.distanceTo(s) - (d.state === 'hull' && (d.hang < 100 || d.snag && d.snag.hid) ? 70 : 0) - (this.pings && this.pinged(d) ? 60 : 0); /* somebody has just been pointed out, or whoever is about to lose their hold, or is shut in and knocking, comes first */ if (n < bd) { bd = n; best = d; } }
     if (!best) return null;
     const c = Math.cos(this.camYaw), n = Math.sin(this.camYaw), dx = best.f.c.x - s.x, dz = best.f.c.z - s.z;
     return { d: best, dist: bd, reach: best.state === 'hull' ? 2.9 : 2.1, right: dx * c - dz * n, ahead: -(dx * n + dz * c) };
   }
 
-  // Searchlight steered by hand, in metres to the side and ahead of the helicopter. Life rings go where it points.
-  deck(inp) {
-    if (!inp.light) { this.aim = null; return; } const h = this.heli.pos, c = Math.cos(this.camYaw), n = Math.sin(this.camYaw), l = this.light; if (!this.aim) { const s = this.swimmer.f.c, dx = s.x - h.x, dz = s.z - h.z; l.set(dx * c - dz * n, 0, dx * n + dz * c - 4); }
-    l.x += inp.light.x * 15 * DT; l.z -= inp.light.y * 15 * DT; if (this.easy && this.aim && Math.abs(inp.light.x) + Math.abs(inp.light.y) < .05) { let b = null, bn = 9; for (const d of this.people) if (Rescue.OUT[d.state]) { const n = Math.hypot(d.f.c.x - this.aim.x, d.f.c.z - this.aim.z); if (n < bn) { bn = n; b = d.f.c; } } if (b) { const dx = b.x - h.x, dz = b.z - h.z, k = Math.min(1, 6 * DT / Math.max(.1, bn), 2.5 * DT); l.x += (dx * c - dz * n - l.x) * k; l.z += (dx * n + dz * c - l.z) * k; } } // Squall only: hand off the stick near someone and it settles onto them. In anything worse the light stays where it is put
-    const r = Math.hypot(l.x, l.z); if (r > 40) l.multiplyScalar(40 / r);
-    const a = this.aim || (this.aim = V()); a.set(h.x + l.x * c + l.z * n, 0, h.z - l.x * n + l.z * c); a.y = this.sea.at(a.x, a.z, this.t, W).h;
-    if (inp.ring) { const b = this.spare.find(b => b.stowed); if (!b) this.emit('noring', h, 1); else { b.stowed = false; this.heli.point(V(1.9, -.2, -.6), b.pos); const t = Math.sqrt(Math.max(1, 2 * (b.pos.y - a.y) / G)); b.v.set((a.x - b.pos.x) / t, 0, (a.z - b.pos.z) / t); const sp = Math.hypot(b.v.x, b.v.z); if (sp > 14) b.v.multiplyScalar(14 / sp); b.w.set(0, 6, 0); this.emit('ring', b.pos, 1); } }
-  }
-  get rings() { return this.spare.filter(b => b.stowed).length; }
 
   // Drawing between two physics steps: remember the last step, show a blend, then put the real state back
   remember() { const l = this.pts || (this.pts = [...this.cable, ...this.dolls.flatMap(d => d.all), ...this.lineP, ...(this.castP || [])]), b = this.bods || (this.bods = [this.heli, ...this.boats, ...this.decks, ...this.junk]); for (const r of this.adrift) if (!b.includes(r)) b.push(r); for (const q of l) { q.ox = q.x; q.oy = q.y; q.oz = q.z; } for (const r of b) { (r.op || (r.op = V())).copy(r.pos); (r.oq || (r.oq = Q())).copy(r.q); } for (const v of this.decks) if (v.cargo) for (const c of v.cargo) { c.ox = c.x; c.oy = c.y; c.oz = c.z; } this.ot = this.t; this.oy = this.camYaw; }
@@ -427,13 +417,13 @@ class Sim {
     for (const m of this.swimmers) this.as(m, () => { const i = this.inputOf(inp, m), w = this.want, d = this.tow; w.L = !!i.handL; w.R = !!i.handR; if (i.hold && !w.L && !w.R) { const k = d ? this.arm.L ? 'L' : 'R' : (d => d && this.nearHand(d.d, 'L') < this.nearHand(d.d, 'R'))(this.target()) ? 'L' : 'R'; w[k] = true; } this.wantUp = !!i.up; });
     this.weatherStep(t);
     const up = this.downT === null; this.heliStep(live && up ? inp.pilot : { x: 0, y: 0, yaw: 0, up: up ? .5 : 0 }, t);
-    this.boatStep(t); if (this.parked) this.ride(); if (this.rib) this.ribStep(inp); if (live) { this.blast(); this.unload(inp); } if (this.rig) this.rigStep(live ? inp : {}); if (this.town && live) this.town.step(this, t);
+    this.boatStep(t); if (this.parked) this.ride(); if (this.rib) this.ribStep(inp); if (live) { this.blast(); this.unload(); } if (this.rig) this.rigStep(live ? inp : {}); if (this.town && live) this.town.step(this, t);
     // winch motor ramps up and down
     if (live && this.lead && this.lead.mode === 'sill' && inp.winch > .3 && this.swimmers.some(d => d.mode === 'free' && !d.own.crewed)) this.letHook(); if (live && up && this.lead && this.lead.mode === 'skid' && inp.winch > .3 && this.t > (this.lead.own.lockT || 0)) this.as(this.lead, () => this.skidOff()); /* the winch pays out: off the skid and onto the wire */ const lead = this.lead, seated = !!lead && lead.mode !== 'off'; if (lead && lead.own.left && this.L > OFFL + .75) lead.own.left = false;
     const want = live && up && !seated ? clamp(inp.winch || 0, -1, 1) * (!lead && !this.hung ? 6 : 4.2) * (inp.winch < 0 ? clamp((this.L - (LMIN)) / 2.6, .3, 1) : 1) : 0; this.reel += clamp(want - this.reel, -.14, .09);
     const L0 = this.L; this.L = clamp(this.L + this.reel * DT, LMIN, LMAX); if (this.L === L0) this.reel *= .7; if (this.spool) { const hk = this.hook, hp = this.hoistNow, d = Math.hypot(hk.x - hp.x, hk.y - hp.y, hk.z - hp.z), fly = lead && lead.own.dive; if (!lead || lead.mode !== 'off' || (!fly && Math.abs(inp.winch || 0) > .2)) this.spool = false; else { this.reel = 0; this.L = clamp(fly ? Math.max(this.L, d + 1 + lead.f.v.distanceTo(h.v) * DT * 3) : this.L + clamp(d + 1.6 - this.L, -2 * DT, 9 * DT), LMIN, LMAX); } } if (seated) { this.reel = 0; this.L += (this.restL(lead) - this.L) * .06; }
     this.hoistPrev.copy(this.hoistNow); h.point(this.C.hoist, this.hoistNow);
-    if (live) { for (const d of this.swimmers) this.as(d, () => { const i = this.inputOf(inp, d); this.grabStep(i); this.towStep(); this.kit(i); }); this.raftStep(inp); this.basketStep(inp); this.hungStep(); this.deck(inp); this.guide(inp); } this.shellStep();
+    if (live) { for (const d of this.swimmers) this.as(d, () => { const i = this.inputOf(inp, d); this.grabStep(i); this.towStep(); this.kit(i); }); this.raftStep(inp); this.basketStep(inp); this.hungStep(); if (this.scoutStep) this.scoutStep(inp); this.guide(inp); } this.shellStep();
     this.bodies(t, live ? inp : { swim: { x: 0, y: 0 }, pilot: { x: 0, y: 0, up: 0 } });
     this.solveAll();
     this.rules(live); for (const d of this.dolls) d.frame(); h.point(this.C.hoist, this.hoistNow); // left as drawing would leave it, so a step never depends on whether it was drawn
@@ -759,7 +749,6 @@ class Sim {
     for (const m of this.swimmers) this.as(m, () => this.gripStep(live));
     if (live) for (const d of this.people) {
       if (d.state === 'water' || d.state === 'hull') { d.lit = !!this.aim && Math.hypot(d.f.c.x - this.aim.x, d.f.c.z - this.aim.z) < 4.5;
-        if (!d.ring && d.state === 'water') for (const j of this.spare) if (!j.stowed && !j.on && Math.abs(j.pos.y - d.f.c.y) < 2 && Math.hypot(j.pos.x - d.f.c.x, j.pos.z - d.f.c.z) < 2.2) { j.on = d; d.ring = j; this.emit('caught', d.f.c, 1); break; }
         d.warm = Math.max(0, d.warm - DT / wx.cold * (d.state === 'hull' ? .55 : 1) * (d.lit ? .5 : 1) * (d.ring ? .4 : 1)); if (d.warm === 0 && d.f.c.y < sea_(this, d.f.c.x, d.f.c.z).h - 3.5) { d.state = 'lost'; this.emit('lost', d.f.c, 1); } }
       else if (d.state === 'aboard' || d.state === 'rib') d.warm = Math.min(1, d.warm + DT * .05);
     }
@@ -812,7 +801,7 @@ class Sim {
     for (const d of this.swimmers) if (this.seated(d) || d.mode === 'in' || d.mode === 'out' || d.mode === 'skid') { this.die(d); d.own.withHeli = true; } if (this.lead) { this.lead = null; this.freeHook(); }
   }
   fresh() {
-    const h = this.heli, b = this.base; h.pos.copy(b ? b.world(0, 10, b.pad, V()) : V(0, this.wx.base ? 27 : 24, 112)); h.q.identity(); for (const v of [h.v, h.w, h.f, h.tq, this.air]) v.set(0, 0, 0); this.yaw = this.yawR = 0; this.tip?.set(0, 0, 0); this.stick.set(0, 0, 0); this.alt = h.pos.y; this.holdAt.copy(h.pos); this.thrust = G; this.engine = this.rotor = this.hull = 1; this.wetT = 0; this.fuel = this.fuelMax; this.lines = 3; if (this.rig) this.tank = 1; for (const s of this.spare) if (!s.on) s.stowed = true;
+    const h = this.heli, b = this.base; h.pos.copy(b ? b.world(0, 10, b.pad, V()) : V(0, this.wx.base ? 27 : 24, 112)); h.q.identity(); for (const v of [h.v, h.w, h.f, h.tq, this.air]) v.set(0, 0, 0); this.yaw = this.yawR = 0; this.tip?.set(0, 0, 0); this.stick.set(0, 0, 0); this.alt = h.pos.y; this.holdAt.copy(h.pos); this.thrust = G; this.engine = this.rotor = this.hull = 1; this.wetT = 0; this.fuel = this.fuelMax; this.lines = 3; if (this.rig) this.tank = 1;
     this.downT = null; h.point(this.C.hoist, this.hoistNow); this.hoistPrev.copy(this.hoistNow); const p = this.hoistNow; this.L = this.C.home; this.reel = 0; this.pull = null; this.cable.forEach((c, i) => { c.x = c.px = p.x; c.y = c.py = p.y - this.L * (i + 1) / ROPE; c.z = c.pz = p.z; c.vx = c.vy = c.vz = 0; }); if (!this.lead) this.freeHook();
     this.pin(this.pilot, this.C.pilot, V(0, 0, -1)); this.pin(this.crew, this.C.crew, V(1, 0, 0)); for (const d of this.swimmers) if (d.mode === 'dead' && d.own.withHeli) this.revive(d); this.emit('back', h.pos, 1);
   }
