@@ -161,3 +161,4 @@ body:not(.own) #waits{bottom:62px}
 .vmark u{position:absolute;left:50%;top:calc(12px*var(--a,1));width:0;height:0;visibility:hidden}.vmark.first u{top:calc(25px*var(--a,1))}.vmark.off u{visibility:visible}.vmark u::after{content:"";position:absolute;left:calc(20px*var(--a,1));top:calc(-5px*var(--a,1));width:calc(8px*var(--a,1));height:calc(8px*var(--a,1));border:solid currentColor;border-width:calc(2px*var(--a,1)) calc(2px*var(--a,1)) 0 0;transform:rotate(45deg)}.vmark.first u::after{left:calc(37px*var(--a,1));top:calc(-7px*var(--a,1));width:calc(11px*var(--a,1));height:calc(11px*var(--a,1))}
 .scope.lz::before,.scope.lz::after{background:#4dff7a;box-shadow:0 0 6px #35ff6a,0 0 2px #35ff6a}.scope.lz.on::before{height:3px}.scope.lz.on::after{width:3px}
 .pane:not(.peer) .seaB .in.cam,.pane.peer .seaB .enter.cam{display:none!important}
+#veil{position:fixed;inset:0;background:#0b1824;opacity:0;pointer-events:none;transition:opacity .22s ease}#veil.on{opacity:1}

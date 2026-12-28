@@ -561,7 +561,7 @@ Feedback.game = { play: () => mode === 'play', resume: () => pause(false), shot(
   },
   where() { const v = $('ver').textContent.split('. ')[0]; if (mode === 'title') return `${v}, main menu`; const n = Crew.members.size; return `${v}, ${RESCUES[opt.mission].name}, ${(own()?.levels || WEATHER)[opt.weather].name}, ${night ? 'night' : 'day'}, ${n} ${n === 1 ? 'player' : 'players'} (${[...Crew.members.values()].map(m => m.role).join(', ')})${Net.on ? ', online' : ''}, ${Math.floor(sim.t / 60)}:${String(Math.floor(sim.t % 60)).padStart(2, '0')} in`; } };
 function pause(v) { Keys.shut(); Settings.shut(); Feedback.shut(); paused = v; Orders.clear(); Net.freeze(v); $('pauseP').textContent = ''; $('pause').hidden = !v; if (v) (Input.last === 'pad' ? Menu.focus($('resume')) : $('resume').focus()); if (v) Feedback.paused(); }
-function crew() { room(); $('mute').hidden = !!sound.x && sound.x.state === 'running'; Crew.show(true); }
+function crew() { settle(); room(); $('mute').hidden = !!sound.x && sound.x.state === 'running'; Crew.show(true); }
 // Someone picks up a controller or a keyboard mid-rescue: they choose from the seats that are free. Everyone else keeps theirs until the rescue is over
 function dropIn(id) { const n = Crew.drop(id); if (n > 1) { paused = true; Orders.clear(); room(); Crew.show(true, id); } else if (n) badges(); }
 function back() { if (Crew.playing) { Crew.off(); Crew.show(false); return pause(false); } Crew.show(false); if (mode === 'title') { if (Net.guest) Net.leave(); $('go').focus(); } }
@@ -576,9 +576,9 @@ for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { sound.st
 // The title menu: one setting a row, left and right change it. Rows that do not apply to the rescue are left out.
 const level = w => (own()?.levels || WEATHER)[w].name.replace(' storm', ''), ORDER = Object.keys(WEATHER);
 const ROWS = {
-  mission: { all: () => Object.keys(RESCUES), say: v => RESCUES[v].name, set: v => { rescue(v); title(); } },
-  weather: { all: () => ORDER, say: v => level(v), pips: v => ORDER.indexOf(v) + 1, set: v => { pick(v); title(); } },
-  time: { all: () => ['day', 'night'], say: v => v === 'night' ? 'Night' : 'Day', on: () => !own(), set: v => clockTo(v) },
+  mission: { all: () => Object.keys(RESCUES), say: v => RESCUES[v].name, set: v => { opt.mission = v; change('scene'); } },
+  weather: { all: () => ORDER, say: v => level(v), pips: v => ORDER.indexOf(v) + 1, set: v => { opt.weather = v; change('scene'); } },
+  time: { all: () => ['day', 'night'], say: v => v === 'night' ? 'Night' : 'Day', on: () => !RESCUES[opt.mission].stage, set: v => { opt.time = v; change('time'); } },
   hold: { all: () => [true, false], say: v => v ? 'Assisted' : 'Full control', on: () => !own(), set: v => hold(v) },
   // and the rows on the settings panel
   sound: { all: () => [true, false], say: v => v ? 'On' : 'Off', set: v => { sound.start(); setSound(v); } },
@@ -587,6 +587,14 @@ const ROWS = {
   look: { all: () => Object.keys(TURN), say: v => v[0].toUpperCase() + v.slice(1), set: v => lookAt(v) }
 };
 function rows() { for (const e of document.querySelectorAll('.opt')) { const r = ROWS[e.dataset.o], v = opt[e.dataset.o], n = r.pips?.(v); e.hidden = !!r.on && !r.on(); e.children[2].firstElementChild.textContent = r.say(v); if (n) [...e.querySelectorAll('u')].forEach((u, i) => u.className = i < n ? 'on' : ''); e.setAttribute('aria-label', `${e.firstElementChild.textContent}: ${r.say(v)}`); } }
+// Another mission, weather or time of day is another picture behind the menu, and the first time each is wanted it takes a moment to make. The words change at once.
+// The picture fades out, is changed once they have stopped turning the row, and fades in again when everything in it is ready to be drawn
+let due = null, hush = 0; const veil = $('veil'), nextFrame = () => new Promise(f => requestAnimationFrame(f));
+function change(what) { if (due) { clearTimeout(due.t); if (due.what === 'scene') what = 'scene'; } veil.classList.add('on'); due = { what, t: setTimeout(() => settle(true), 260) }; }
+async function settle(wait) {
+  if (!due) return; clearTimeout(due.t); const what = due.what; due = null; hush++; try { if (what === 'scene') { rescue(opt.mission); title(); } else clockTo(opt.time); if (wait) { await nextFrame(); await nextFrame(); const s = sim.staged ? stage.scene : scene, c = sim.staged ? stage.titleCam : cams[0].c; if (s && c && R.compileAsync) await Promise.race([R.compileAsync(s, c), new Promise(f => setTimeout(f, 2500))]); } } catch (e) { console.error(e); } hush--;
+  if (due) return; await nextFrame(); await nextFrame(); if (!due) veil.classList.remove('on');
+}
 function turnRow(e, s) { const r = ROWS[e.dataset.o], l = r.all(); r.set(l[(l.indexOf(opt[e.dataset.o]) + s + l.length) % l.length]); rows(); }
 document.querySelectorAll('.opt').forEach(e => e.onclick = v => { const b = e.getBoundingClientRect(), a = e.children[1].getBoundingClientRect(); turnRow(e, v.detail && v.clientX < (a.right + b.left + b.width * .5) / 2 && v.clientX > a.left - 12 ? -1 : 1); });
 function pick(w) { opt.weather = w; store.set('opt', opt); setTime(hour()); rows(); }
@@ -632,7 +640,7 @@ Orders.game = {
 };
 Net.onOrder = (to, o) => Orders.obey(to, o); Net.onSay = (to, text) => Orders.reply(to, text);
 const codeBox = $('code'); codeBox.oninput = () => { codeBox.value = codeBox.value.toUpperCase().replace(/[^A-Z]/g, ''); }; codeBox.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('netJoin').click(); }; codeBox.onkeyup = e => e.stopPropagation();
-const goJoin = () => { sound.start(); Net.join(codeBox.value); }; $('goNet').onclick = () => { room(); $('netP').textContent = ''; $('net').hidden = false; Menu.focus($(Net.up ? 'netBack' : 'netHost')); }; $('netHost').onclick = () => Net.open(); $('netJoin').onclick = goJoin; $('netBack').onclick = () => { if (Net.on && !Net.up) Net.leave(); $('net').hidden = true; Menu.focus($('goNet')); }; $('netLeave').onclick = () => { Net.leave(); $('net').hidden = true; room(); }; addEventListener('pagehide', () => { if (Net.on) Net.peer?.destroy(); });
+const goJoin = () => { sound.start(); Net.join(codeBox.value); }; $('goNet').onclick = () => { settle(); room(); $('netP').textContent = ''; $('net').hidden = false; Menu.focus($(Net.up ? 'netBack' : 'netHost')); }; $('netHost').onclick = () => Net.open(); $('netJoin').onclick = goJoin; $('netBack').onclick = () => { if (Net.on && !Net.up) Net.leave(); $('net').hidden = true; Menu.focus($('goNet')); }; $('netLeave').onclick = () => { Net.leave(); $('net').hidden = true; room(); }; addEventListener('pagehide', () => { if (Net.on) Net.peer?.destroy(); });
 // A controller spells the code: up and down change a letter, left and right move along
 let spell = 0; function spelling(k) { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ', c = codeBox.value.padEnd(4, 'A').split(''); if (k === 'up' || k === 'down') { c[spell] = L[(L.indexOf(c[spell]) + (k === 'up' ? 1 : L.length - 1)) % L.length]; codeBox.value = c.join(''); } else if (k === 'left' || k === 'right') { if (k === 'left' && !spell) return Menu.focus($('netHost')); if (k === 'right' && spell === 3) return Menu.focus($('netJoin')); spell += k === 'left' ? -1 : 1; codeBox.value = c.join(''); } else return goJoin(); codeBox.setSelectionRange(spell, spell + 1); }
 
@@ -643,7 +651,7 @@ function advance(dt) {
   const live = !paused || Net.guest; if (live && mode === 'play' && Net.guest) follow(dt); else if (live && mode === 'play' && Net.host) lead(dt); else if (live) { acc = Math.min(acc + dt, DT * 5); while (acc >= DT) { let i; if (sim.staged) { i = stage.input(pend); if (mode === 'title' && sim.over && sim.overT > 5) return title(); } else if (mode === 'play') { i = input(); } else i = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 }, winch: mode === 'title' ? clamp((sim.tanker ? 6 : sim.wx.base ? 6 : 9) - sim.L, -1, 1) : 0 }; if (globalThis.__bot && mode === 'play' && !sim.staged) i = globalThis.__bot(sim); sim.remember(); sim.step(i); acc -= DT; } } if (live) { clock += dt; mix = clamp(acc / DT, 0, 1); const undo = sim.blend(mix); sim.staged ? stage.draw(dt, clock) : draw(dt, clock); if (mode === 'play') { hud(); Orders.draw(); } undo(); if (mode === 'play') { if (sim.over && sim.overT > (sim.over === 'crash' ? 3.5 : 1.8)) finish(); } }
 }
 function tick(now) {
-  const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; controls(); Orders.update(); online(); advance(dt); sound.update(); if (!paused || Net.guest || frames < 3 || stale) { render(); if (stale) stale--; } frames++;
+  const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; controls(); Orders.update(); online(); advance(dt); sound.update(); if (!paused || Net.guest || frames < 3 || stale) { if (!hush) render(); if (stale) stale--; } frames++;
   if (!paused && document.visibilityState === 'visible') { slow = slow * .95 + (dt > .0195 ? 1 : 0) * .05; /* under about 50 frames a second for a while: draw fewer pixels, to hold 60 */ if (slow > .8 && quality > .7 && frames > 60) { quality *= .82; R.setPixelRatio(quality); layout(); render(); slow = .3; } } // keep it smooth on slower machines
   requestAnimationFrame(tick);
 }
