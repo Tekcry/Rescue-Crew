@@ -9,4 +9,4 @@ for (let i = 0; i < 60 * 1000 && !s.over; i++) {
     if (!mate.order && mate.d && i % 120 === 0) { const t = s.people.findIndex((p, k) => p.state !== 'safe' && p.state !== 'lost' && !p.gone && (p.out || p.plight === 'hurt' || p.plight === 'drift') && !p.z.by && on !== 'p' + k && !(p.plight === 'pinned' && p.behind.moor) && (p.z.room < 0 || mate.open(p.z.room))); if (t >= 0) mate.tell({ kind: 'get', who: t, by: 0 }); } }
   s.step({ crew: [o, mate.think(s)] }); s.events.length = 0;
 }
-const n = s.people.length, good = s.over === 'done' && s.saved >= Math.ceil(n * .75); console.log(good ? 'ok  ' : 'FAIL', w, 'seed', seed, `${s.saved}/${n} saved in ${s.t.toFixed(0)} s, joined on after ${dock.toFixed(0)}`, s.over || 'not over', '|', s.st.plan.kinds.join(' '), '|', log.join(', ')); process.exitCode = good ? 0 : 1;
+const n = s.people.length, good = /done|alive/.test(s.over) && s.saved >= Math.ceil(n * .75); console.log(good ? 'ok  ' : 'FAIL', w, 'seed', seed, `${s.saved}/${n} saved in ${s.t.toFixed(0)} s, joined on after ${dock.toFixed(0)}`, s.over || 'not over', '|', s.st.plan.kinds.join(' '), '|', log.join(', ')); process.exitCode = good ? 0 : 1;

@@ -9,7 +9,7 @@ const LEVELS = {
   monster: { name: 'Debris storm', people: 7, pod: 320, tank: 500, use: .4, bat: 260, foul: 180, thin: 160, wide: .2, air: 240, last: 60, soon: 3, rack: 9, holes: 2, late: 205, hot: 1.4, drift: .1, wave: .55, dark: 40 }
 };
 // One person on their own has one fewer to bring home, and more air, power and time to do it in; three or four have a little less of each
-const sized = (L, o) => { const n = o.n || (o.crew || [1, 2]).length, k = n === 1 ? 1.35 : n > 2 ? .92 : 1; if (k === 1 || o.empty || !(Space.FULL || o.faults)) return L; const q = { ...L, solo: n === 1, people: L.people - (n === 1 ? 1 : 0) }; for (const w of ['tank', 'bat', 'foul', 'air', 'last', 'thin', 'late', 'pod']) q[w] = L[w] * k; return q; };
+const sized = (L, o) => { const n = o.n || (o.crew || [1, 2]).length, k = n === 1 ? 1.35 : n > 2 ? .92 : 1; if (k === 1 || o.empty || !(Space.FULL || o.faults)) return L; const q = { ...L, solo: n === 1, people: L.people - (n === 1 ? 1 : 0), holes: L.holes - (n === 1 ? 1 : 0) }; for (const w of ['tank', 'bat', 'foul', 'air', 'last', 'thin', 'late', 'pod']) q[w] = L[w] * k; return q; };
 // A rack torn off its wall, turning slowly on the end of a cable
 class Crate {
   constructor(p, h, kind) { this.h = h; this.kind = kind; this.p = V().copy(p); this.v = V(); this.q = Q(); this.spin = V(.05, .09, .03); this.R = h.length(); this.X = V(); this.Y = V(); this.Z = V(); this.moor = null; this.frame(); }

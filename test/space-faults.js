@@ -22,4 +22,7 @@ for (const [kind, seeds] of [['cable', [3, 4, 5]], ['wing', [3, 4]], ['life', [3
 { // the valve in a hatch
   const s = make(['small'], 5), S = s.st, h = S.hatches[2]; for (const q of S.hatches) if (q.id !== 'port') q.k = q.to = 0; S.sort(); for (const q of S.holes) q.open = false; S.p[2] = .5; ok('it is held shut', !S.free(h) && S.vents(h)); h.vent = true; const t = s.run(30, null, () => h.k > .9); ok('let the air through and it opens', h.k > .9, `${t.toFixed(0)} s, ${S.p.map(v => v.toFixed(2))}`); h.k = h.to = 0; S.sort(); S.p[2] = .1; ok('but not on to nothing', !S.vents(h));
 }
+{ // hoods
+  const s = make(['small'], 6), d = s.crew[0], p = s.people.find(p => p.plight === 'faint'), t = s.tools.find(t => t.kind === 'hoods'); ok('the ship has hoods', !!t && t.left === 4); s.arm(d, t); s.put(d, p.z.c.clone().add(V(-1, 0, 0)), V(1, 0, 0)); const at = i => { const g = s.toward(d.z, V(p.z.c.x - d.p.hd.x, p.z.c.y - d.p.hd.y, p.z.c.z - d.p.hd.z)); return { use: true, yaw: g.yaw, pitch: g.pitch }; }; s.run(5, at, () => p.hood); ok('one goes on somebody who has passed out', p.hood > 0 && t.left === 3); s.st.p[p.z.room] = .2; s.run(16); ok('and they come round in it, even in thin air', !p.out && p.plight === 'walk', `low ${p.low.toFixed(2)}`);
+}
 process.exitCode = bad ? 1 : 0;
