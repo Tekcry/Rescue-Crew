@@ -589,14 +589,14 @@ class Sim {
     { // A wire under load does not ripple: each joint is carried along with its neighbours, which kills the waves in it and leaves the swing of the whole. An empty hook loses its swing to the winch it hangs from
       const cb = this.cable, n = cb.length, tx = (this.hoistNow.x - this.hoistPrev.x) / DT, ty = (this.hoistNow.y - this.hoistPrev.y) / DT, tz = (this.hoistNow.z - this.hoistPrev.z) / DT;
       for (let i = 0; i < n - 1; i++) { const q = cb[i], b = cb[i + 1], ux = i ? cb[i - 1].vx : tx, uy = i ? cb[i - 1].vy : ty, uz = i ? cb[i - 1].vz : tz; q.ax += ((ux + b.vx) / 2 - q.vx) * 9; q.ay += ((uy + b.vy) / 2 - q.vy) * 9; q.az += ((uz + b.vz) / 2 - q.vz) * 9; }
-      const k = this.hook; if (k.w && !this.lead && !this.carry && !this.hung && !this.basket && !k.sub) { k.ax += (tx - k.vx) * .22; k.az += (tz - k.vz) * .22; }
+      const k = this.hook; if (k.w && !this.lead && !this.carry && !this.hung && !this.basket && !k.sub) { const c = .22 + 1.5 * clamp(1 - this.L / 9, 0, 1); k.ax += (tx - k.vx) * c; k.az += (tz - k.vz) * c; }
     } /* a basket catches the wind */
     for (const d of this.dolls) {
       const inHeli = d.p.hL.w === 0;
       for (const q of d.all) { q.ax = q.az = 0; q.ay = -G; if (!inHeli) { float(q); if (!q.sub) air(q, d.own || d === this.carry ? .045 : .03); } }
       d.frame(); if (!inHeli) { this.wash(d.f.c, a1); if (this.tanker) this.deluge(d); const wx = a1.x, wz = a1.z, k = d.wet > .1 ? 1 : .25; for (const q of d.all) { q.ax += wx * k; q.az += wz * k; } }
     }
-    this.guidePull(); for (const m of this.swimmers) this.as(m, () => this.railPull()); if (this.town) this.town.pull(this, this.t); if (this.rib) this.ribPull();
+    this.crush(); this.guidePull(); for (const m of this.swimmers) this.as(m, () => this.railPull()); if (this.town) this.town.pull(this, this.t); if (this.rib) this.ribPull();
     // nobody stays trapped under the hull: anyone below it is squeezed out sideways and up
     for (const b of this.boats) { const bp = b.pos, ba = a5.set(0, 0, -1).applyQuaternion(b.q), al = Math.hypot(ba.x, ba.z) || 1, bx = ba.x / al, bz = ba.z / al;
     for (const d of this.dolls) if (d.p.hL.w && d.state !== 'hull') { const x = d.f.c.x - bp.x, z = d.f.c.z - bp.z, along = x * bx + z * bz, across = -x * bz + z * bx; if (Math.abs(along) < 13 && Math.abs(across) < 4.6 && d.f.c.y < bp.y - .1 && bp.y > -9) { const k = (across < 0 ? -1 : 1) * 13; for (const q of d.core) { q.ax -= bz * k; q.az += bx * k; } } } }
@@ -696,6 +696,7 @@ class Sim {
     const ropeBoats = this.boats.map(b => [b, this.cable.filter(q => q.w && Math.abs(q.x - b.pos.x) + Math.abs(q.z - b.pos.z) < 16 && q.y - b.pos.y < 8)]).filter(c => c[1].length), ropeCrates = this.adrift.filter(b => !b.gone).map(b => [b, this.cable.filter(q => q.w && Math.abs(q.x - b.pos.x) + Math.abs(q.y - b.pos.y) + Math.abs(q.z - b.pos.z) < 9)]).filter(c => c[1].length), ropeHeli = this.cable.filter(q => q.w && q !== k && h.pos.y - q.y < 4);
     const boatNear = this.boats.map(b => [b, solid.filter(d => (d.state !== 'hull' || this.t > 1.2) && d.f.c.distanceTo(b.pos) < 17)]), heliNear = solid.filter(d => d.f.c.distanceTo(h.pos) < this.C.near), crates = this.adrift.filter(b => !b.gone).map(b => [b, solid.filter(d => d.f.c.distanceTo(b.pos) < 6)]).filter(c => c[1].length), hq = r2.copy(h.q).conjugate();
     const slack = solid.filter(d => { const l = (d.down > 0 || d.mode === 'dead' || d.warm === 0 && !d.own) && d !== this.carry && d !== this.hung && d !== this.hung2; if (!l) d.gone0 = 0; return l; });
+    const guide = V(0, -1, 0).applyQuaternion(h.q);
     for (let s = 1; s <= SUB; s++) {
       const u = s / SUB; top.x = this.hoistPrev.x + (this.hoistNow.x - this.hoistPrev.x) * u; top.y = this.hoistPrev.y + (this.hoistNow.y - this.hoistPrev.y) * u; top.z = this.hoistPrev.z + (this.hoistNow.z - this.hoistPrev.z) * u;
       for (const q of parts) { q.px = q.x; q.py = q.y; q.pz = q.z; if (!q.w) continue; q.vx += q.ax * H; q.vy += q.ay * H; q.vz += q.az * H; q.x += q.vx * H; q.y += q.vy * H; q.z += q.vz * H; }
@@ -708,6 +709,11 @@ class Sim {
       }
       for (let i = n - 2; i > 0; i--) solve(stick(this.cable[i - 1], this.cable[i], seg, 1)); for (let i = 1; i < n - 1; i++) solve(stick(this.cable[i - 1], this.cable[i], seg, 1)); /* twice more over the wire between the two ends, so it hangs taut under its load instead of trailing after it. The load itself is carried as before */
       for (const st of sticks) solve(st); for (const d of slack) Rescue.joints(d);
+      { // The wire leaves the winch between rollers, under the arm: it can lean away from there, but never swing up and round it. As it is wound in there is less and less of it to swing, and right up the hook is drawn snug against the housing and stays there
+        const c = clamp((this.L - LMIN - .06) / 2.4, 0, 1), lim = .04 + 1.9 * c * c * (3 - 2 * c), D = guide; for (let i = 0; i < n && (i + 1) * seg < 3.5; i++) {
+          const q = this.cable[i]; if (!q.w) continue; const x = q.x - top.x, y = q.y - top.y, z = q.z - top.z, down = Math.max(.02, x * D.x + y * D.y + z * D.z), X = x - D.x * down, Y = y - D.y * down, Z = z - D.z * down, side = Math.sqrt(X * X + Y * Y + Z * Z), most = down * lim + .01; if (side <= most) continue; const f = most / side; q.x = top.x + D.x * down + X * f; q.y = top.y + D.y * down + Y * f; q.z = top.z + D.z * down + Z * f;
+        }
+      }
       { // the hook carries the load, with a little spring in the winch
         const dx = k.x - top.x, dy = k.y - top.y, dz = k.z - top.z, d = Math.hypot(dx, dy, dz) || 1e-6, e = d - this.L;
         if (e > 0 && k.w) { const c = e / d * Math.min(1, .06 + Math.max(0, e - .15) * .5); k.x -= dx * c; k.y -= dy * c; k.z -= dz * c; Jx -= dx * c * k.m; Jy -= dy * c * k.m; Jz -= dz * c * k.m; }

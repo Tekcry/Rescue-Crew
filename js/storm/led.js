@@ -64,11 +64,42 @@ Object.assign(Mate.prototype, {
     if (s.loose) { this.rise = false; if (s.hung) return -1; const at = R ? sw.g && sw.g.rig ? R.spot(sw.f.hip, sw.g) || sw.f.c : sw.f.c : sw.g && sw.g.open ? Mate.meet(sw.g, sw.f.c) : sw.f.c; if (flat(hp, at) > 12 || this.order && this.order.kind === 'base') return s.L > 6 ? -1 : 0; if (R && sw.g && sw.g.rig && s.hook.y < sw.f.hip.y - 1.1 && s.L > 4) return -1; const k = s.L - Math.hypot(hp.x - at.x, hp.y - at.y - (R ? .9 : 0), hp.z - at.z); return k > 2.4 ? -1 : k < .55 ? 1 : 0; }
     if (s.wantUp) this.rise = true; if (this.fitting(s)) return 0; if (s.carry || this.rise || sw.own.rise) return -1; const run = s.L - Math.hypot(hp.x - sw.f.hip.x, hp.y - sw.f.hip.y, hp.z - sw.f.hip.z), t = this.order && this.order.kind === 'there' ? this.who(s) : null, v = t && t.state === 'deck' && t.g; if (!R && !sw.g && v && v.open && Mate.meet(v, t.f.hip).y - 1.3 > sw.f.hip.y) return -1; /* came down beside the ship: back up and over the rail */ if (sw.g) return run > 9 ? -1 : run > 4 ? 0 : 1; if (sw.wet > .35) return run > 7 ? -1 : run > 3 ? 0 : 1; /* no great loops of slack */ const wh = s.sea.at(sw.f.c.x, sw.f.c.z, s.t, {}).h; return s.L < h.pos.y - wh + 3 ? 1 : 0;
   },
+  // ---------- The winch button ----------
+  // A person in the pilot's seat needs no order to send them down: paying out the winch does it. Out of the door, on to the step, and down as the cable goes. Whoever is near where they land is their work: they
+  // unhook, put a strop on one, hook them on and have the next one ready while the pilot lifts the first, and come up themselves with the last
+  calledOut(s, sw) {
+    if (!this.call || sw.mode !== 'sill' || s.loose || s.parked || s.onPad || s.above < 4 || s.lead && s.lead !== sw) return false; if (!s.lead && s.swimmers.find(d => d.mode === 'sill') !== sw) return false;
+    if (!s.room) { if (!(this.note && this.note.text === 'Cabin full' && s.t - this.note.t < 8)) this.note = { t: s.t, text: 'Cabin full' }; return false; } this.tell({ kind: 'work', by: s.flyer ? s.flyer.n : 0 }); this.last = this.pick = null; return true;
+  },
+  // Who there is to see to round here: on the same deck, or in the water within a short swim
+  round(s, sw) { const v = sw.g, wet = sw.wet > .2 && !v, c = sw.f.c; return s.people.filter(d => OUT[d.state] && !d.snag && (v && !v.raft ? d.state === 'deck' && d.ves === v && Math.abs(d.f.c.y - c.y) < 3.4 && flat(d.f.c, c) < 26 : wet && (d.state === 'water' || d.state === 'hull') && flat(d.f.c, c) < 15)).sort((a, b) => a.f.c.distanceTo(c) - b.f.c.distanceTo(c)); },
+  workLed(s, o, act) {
+    const sw = s.swimmer, own = sw.own, g0 = own.led, O = this.order, say = text => { if (!(this.note && this.note.text === text && s.t - this.note.t < 4)) this.note = { t: s.t, text }; }, to = (p, stop = 0, top = 3.4) => { const x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = clamp((l - stop) * 1.5 / top, 0, 1); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return l; };
+    if (s.hung !== this.sent) { this.sent = s.hung; if (s.hung && s.loose && !s.hung.own) say('Take them up'); }
+    if (sw.mode === 'sill') { this.n++; if (O.went) { this.done(s, '', { kind: 'back' }); return o; } if (++this.wait > 8 && s.grip > .3) { o.grab = true; this.wait = 0; } return o; }
+    if (sw.mode === 'skid') { this.n++; if (own.skidUp && act && s.canClimb) o.grab = true; return o; } // out there until the cable goes, and in again when they have come up
+    if (sw.mode === 'in' || sw.mode === 'out') return o; O.went = true; const l = this.round(s, sw), v = sw.g, wet = sw.wet > .2 && !v, rough = s.wx.swim > 1.3;
+    if (sw.mode === 'off') {
+      if (s.carry) { if (s.latched && this.last !== 'said') { this.last = 'said'; say('Bring us up'); } g0.only = s.carry; g0.idle = false; return null; } // somebody in hand: clipped on, and up
+      this.n++; const d = this.last && this.last !== 'said' && OUT[this.last.state] ? this.last : null; if (d) { to(d.f.c, 1.05, v ? 5 : 3.4); if (this.gentle(s, d, 1.95)) o.hold = !s.spent; if (d.f.c.distanceTo(sw.f.c) > 6) this.last = null; return o; } if (this.last !== 'said') this.last = null;
+      if (!l.length) { if (s.L < LMIN + 2 && act && s.canClimb) o.grab = true; return o; } // nobody here: on their feet and still on the hook, ready to be moved on
+      if (v ? !v.keel : wet && l.length > 1 && !rough && s.grip > .55) { if (act) o.clip = true; return o; } g0.only = l[0]; g0.idle = false; this.n--; return null; // one in the water, or a sea nobody lets go of a rope in: straight to them, still on the hook
+    }
+    if (!s.loose) return o; const gap = s.hookGap(), mine = s.tow && !s.tow.own ? s.tow : null, rest = l.filter(d => d !== mine), hk = s.hook; if (own.fade !== null) return null;
+    if (this.last && this.last !== 'said') { this.n++; if (!OUT[this.last.state] || s.hung) this.last = null; else { if (gap > 1.3) to(hk, .5, v ? 5 : 3.4); if (act && gap < 2.5) o.clip = true; if (gap > 7) this.last = null; return o; } } // the last one stands ready: on to the hook, and then they take them by the harness
+    if (!(this.pick && OUT[this.pick.state] && l.includes(this.pick))) this.pick = l[0] || null; const d = mine || this.pick; if (!d) { g0.idle = true; return null; } // all seen to: back to the hook
+    if (mine && !rest.length && !s.hung && gap < 2.3 && (mine.strop >= 1 || s.stropFor(mine, sw) === null) && s.aboard < s.cap) { this.last = mine; this.n++; return o; } // nobody after this one
+    if (!wet) { g0.only = d; g0.idle = false; return null; }
+    // Swimming, off the hook: to the nearest, strop on, over to the hook and on it, then the next
+    this.n++; if (s.grip < .3) { o.hold = false; if (gap > 1.3) to(hk); if (act && gap < 2.5 && !s.hung) o.clip = true; return o; } if (!mine) { to(d.f.c, 1.15); if (this.gentle(s, d, 1.9)) o.hold = !s.spent; return o; }
+    o.hold = true; if (mine.strop < 1 && (mine.strop > 0 || s.stropFor(mine, sw) !== null)) { o.clipHold = true; return o; } if (gap > 1.6) to(hk, .8); if (gap < 2.4 && !s.hung && s.aboard < s.cap) { o.clipHold = true; if (act) o.clip = true; } return o;
+  },
   // ---------- The swimmer ----------
   // Works out what this order lets the swimmer do, then the ordinary swimmer does it
   swimLed(s) {
     const sw = s.swimmer, own = sw.own, O = this.order || (this.order = { kind: 'back' }), o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (this.n + 1) % 24 === 0, d = this.who(s), g0 = own.led || (own.led = {}); g0.only = null; g0.idle = true;
     if (this.wantFlare) { if (++this.wantFlare > 200) this.wantFlare = 0; if (s.loose || sw.mode === 'off') { this.wantFlare = 0; o.flare = true; this.n++; return o; } }
+    if (O.kind === 'work' || this.calledOut(s, sw)) return this.workLed(s, o, act);
     if (O.kind === 'get') { if (d && s.rig && d.state === 'hull' && d.wait === 'dangle') { this.done(s, 'Out of reach', { kind: s.loose ? 'stay' : 'back' }); return o; } /* hanging off the side of a deck: nobody on foot gets to them */ if (!d || !(OUT[d.state] || ['carried', 'held', 'hung', 'boarding'].includes(d.state) || s.tow === d)) { this.done(s, d && d.state === 'aboard' ? '' : d && d.state === 'lost' ? 'Lost them' : '', { kind: s.loose ? 'stay' : 'back' }); return o; } g0.only = d; g0.idle = false; return null; }
     if (O.kind === 'toraft') { // takes whoever is nearest to the raft and lets go of them beside it. In the water they swim them over; on the hook the pilot carries them both there
       const full = r => s.people.filter(p => p.state === 'raft' && p.raft === r).length >= 6, to = p => { const x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = Math.min(1, l * .7); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return l; };

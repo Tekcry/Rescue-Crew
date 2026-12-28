@@ -59,6 +59,16 @@ Sim.prototype.deluge = function (d) {
   if (!firm && deep > .3) for (const p of d.all) if (p.y < y1) p.ay += p.b * G * .85;
   if (d.state === 'safe') return; if (pull > limit && deep > .16) { if (d.down > 0) d.down = Math.max(d.down, .45); else this.knock(d, null, .8 + Math.min(1.1, pull * .09)); if (d.down > 0) d.rolled = this.t; } else if (d.sw) { d.sw.vx += u.x * DT * .5 * Math.min(1, deep * 2); d.sw.vz += u.z * DT * .5 * Math.min(1, deep * 2); }
 };
+// ---- Bodies ----
+// People in the water, or lying where they fell, are solid to each other: wherever two would overlap they are pushed apart, firmly but without a jolt. Whoever is being held is kept at arm's length by the hold itself.
+const FREE = { water: 1, hull: 1, deck: 1, held: 1, hung: 1 }, loose = d => d.p.hL.w !== 0 && !d.raft && (d.own ? d.mode === 'free' || d.mode === 'off' : !!FREE[d.state]);
+Rescue.Sim.prototype.crush = function () {
+  const D = this.dolls; for (let i = 0; i < D.length; i++) { const a = D[i]; if (!loose(a)) continue; const la = a.wet > .15 || a.down > 0; for (let j = i + 1; j < D.length; j++) {
+    const b = D[j]; if (!la && !(b.wet > .15 || b.down > 0) || !loose(b)) continue; const f = a.f.c, g = b.f.c, X = g.x - f.x, Y = g.y - f.y, Z = g.z - f.z; if (X * X + Y * Y + Z * Z > 4.4) continue; if (a.by === b || b.by === a || a.own && a.own.arm && (a.own.arm.L === b || a.own.arm.R === b) || b.own && b.own.arm && (b.own.arm.L === a || b.own.arm.R === a) || this.hung === a && this.hung2 === b || this.hung === b && this.hung2 === a) continue;
+    const A = a.shell || (a.shell = [...a.core, a.p.hd]), B = b.shell || (b.shell = [...b.core, b.p.hd]); for (const p of A) for (const q of B) { let x = q.x - p.x, y = q.y - p.y, z = q.z - p.z, n = Math.sqrt(x * x + y * y + z * z); const w = p.r + q.r + .1; if (n >= w) continue; if (n < .02) { x = .6 + a.seed % 1; y = 0; z = .8; n = Math.hypot(x, z); } x /= n; y = y / n * .35; z /= n; const v = (q.vx - p.vx) * x + (q.vz - p.vz) * z, k = v > 1 ? 0 : Math.min(14, (w - Math.min(n, w)) * 110 + Math.max(0, -v) * 7); p.ax -= x * k; p.ay -= y * k; p.az -= z * k; q.ax += x * k; q.ay += y * k; q.az += z * k; }
+  } }
+};
+
 // ---- The rotor's own wind ----
 // A hovering helicopter holds itself up by throwing air down. Where that air meets the ground it turns and runs outwards, hardest in a ring a few metres
 // from the middle, and it drops away with height: from about thirteen metres up it is a breeze, from nine it makes people step about, from seven it has them on their knees, and lower than that it bowls them over.

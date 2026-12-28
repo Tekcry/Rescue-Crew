@@ -1,0 +1,11 @@
+// The wire and its hook: wound right in they stay snug under the winch in any wind and however the helicopter is thrown about; paid out they swing, but never up and round it.  node test/hoist.js
+const fs = require('fs'), R = __dirname + '/../'; console.warn = () => {}; require(R + 'js/math.js'); require(R + 'js/water.js'); globalThis.THREE = require(R + 'vendor/three.min.js');
+for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'town', 'rib', 'scout', 'pour', 'ai', 'rig-ai', 'led']) if (fs.existsSync(R + 'js/storm/' + f + '.js')) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
+const V = (x, y, z) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, t, n = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, n); };
+const lean = s => { const h = s.heli, p = s.hoistNow, d = V(0, -1, 0).applyQuaternion(h.q), m = q => V(q.x - p.x, q.y - p.y, q.z - p.z).angleTo(d) * 57.3; return [m(s.hook), Math.max(...s.cable.slice(0, 3).map(m))]; };
+for (const w of ['storm', 'monster']) for (const L of [1, 3, 12]) { // flown hard, with nobody on it
+  Dice.seed(3); const s = new Rescue.Sim(w, { mission: 'tanker', hold: true, swimmers: 1 }); let a = 0, b = 0, spin = 0, was = null, load = 0; s.letHook(); s.heli.pos.y += 25;
+  for (let i = 0; i < 60 * 18; i++) { const t = i / 60, k = Math.floor(t / 1.7) % 4; s.step({ pilot: { x: [1, -1, 0, .7][k], y: [0, 1, -1, -.7][k], yaw: k === 2 ? 1 : 0, up: k === 1 ? .8 : k === 3 ? -.4 : 0 }, winch: Math.max(-1, Math.min(1, (L - s.L) * 2)), crew: [] }); s.events.length = 0; s.fuel = 400; s.heli.pos.y = Math.max(s.heli.pos.y, 40); if (i < 300 || Math.abs(s.L - L) > .5) continue; const [x, y] = lean(s); a = Math.max(a, x); b = Math.max(b, y); const h = s.hook, p = s.hoistNow, g = Math.atan2(h.z - p.z, h.x - p.x); if (was !== null) spin += Math.atan2(Math.sin(g - was), Math.cos(g - was)); was = g; load = Math.max(load, s.load || 0); }
+  if (L === 1) say(a < 7, `${w}: wound right in, the hook stays put`, a.toFixed(1) + ' degrees at most'); else say(b < 80 && a < (L < 5 ? 75 : 130), `${w}: ${L} m out, the wire leaves the winch downwards`, `${b.toFixed(0)} degrees at the winch, hook ${a.toFixed(0)}`); if (L === 1) say(isFinite(s.hook.x) && load < 4, `${w}: ${L} m out, no snatching`, load.toFixed(1));
+}
+process.exit(bad ? 1 : 0);

@@ -527,6 +527,9 @@ const extra = {
       const r = d.raft, a = d.place6 * 1.047, p = r.world(Math.cos(a) * 1.15, .3, Math.sin(a) * 1.15, l3).clone(), v = r.velAt(p, l4).clone(), k = d.raftT = Math.min(1, (d.raftT || 0) + DT); if (d.dog) d.orient(l5.copy(to).setY(.5).normalize(), V(0, -1, 0), 50, 10); else d.orient(UP, to, 60, 12); d.pose('sit', t);
       for (const q of [d.p.hL, d.p.hR]) { const m = 90 * k; q.ax += clamp((p.x - q.x) * 150 - (q.vx - v.x) * 17, -m, m); q.ay += clamp((p.y - q.y) * 150 - (q.vy - v.y) * 17, -60, m) + G * 2; q.az += clamp((p.z - q.z) * 150 - (q.vz - v.z) * 17, -m, m); } return;
     }
+    if (d.state === 'hung' && d.g && wet < .3 && !d.hurt && !this.basket && d.gap < d.tall + .1 && !(d.g.keel)) { // on the hook, with their feet still on the deck: they stand, hands on the strop, and step along if the cable draws them aside. It has to lift them, or be snatched, to take them off their feet
+      const k = this.hook, x = k.x - f.c.x, z = k.z - f.c.z, n = Math.hypot(x, z), v = n > .45 ? Math.min(2.2, (n - .3) * 1.6) : 0; this.walk(d, n ? x / n * v : 0, n ? z / n * v : 0, to); this.legs(d, t, 0, d.dog ? undefined : { [-1]: V(k.x, Math.min(k.y, f.c.y + .75) - .1, k.z).addScaledVector(f.right, -.07), [1]: V(k.x, Math.min(k.y, f.c.y + .75) - .16, k.z).addScaledVector(f.right, .07) }); return;
+    }
     if (d.state === 'hung') { d.orient(null, to, 12, 5); d.pose(d.dog || this.basket ? 'sit' : 'hang', t, .9); return; }
     if (d.state === 'held') {
       const hold = { [-d.side]: d.side < 0 ? sw.p.aL : sw.p.aR }, r = sw.f.right, back = d.g && sw.pace > .8 ? .45 : 0, gx = sw.f.c.x + r.x * d.side * .85 - sw.f.fwd.x * back - f.c.x, gz = sw.f.c.z + r.z * d.side * .85 - sw.f.fwd.z * back - f.c.z;

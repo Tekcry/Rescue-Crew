@@ -403,7 +403,7 @@ function input() {
   const led = [...Crew.members.values()].some(m => m.role !== 'boat'); /* a crew that is all on the boat leaves the helicopter to get on with it, and calls it with flares */ for (const c of cams) c.zoomTo = 0;
   const point = (id, d) => { if (!at(id).ping && !(at(id).top && !pad(id)) || sim.pings && sim.pings[d.n]) return null; const n = shown(d.n), c = cams[n].c, o = sim.pointAt(c.position, c.getWorldDirection(V()), d), f = v => +v.toFixed(2); return { x: f(o.x), y: f(o.y), z: f(o.z), ...(o.on === undefined ? {} : { on: o.on }) }; };
   const crew = sw.map((d, k) => {
-    const id = who[k], seat = sim.seatOf(d); if (!id && (full[k] || Net.guest || d.own.crewed && sim.afloat(d))) return still(); if (!id) { mates[k].led = led; const a = sim.as(d, () => mates[k].swimmer(sim)); return { ...a, swim: { x: a.x, y: a.y } }; }
+    const id = who[k], seat = sim.seatOf(d); if (!id && (full[k] || Net.guest || d.own.crewed && sim.afloat(d))) return still(); if (!id) { mates[k].led = led; mates[k].call = !!p && p.winch < -.3; /* the pilot pays out the winch: that is all the word they need */ const a = sim.as(d, () => mates[k].swimmer(sim)); return { ...a, swim: { x: a.x, y: a.y } }; }
     const s = Input.read(id), q = at(id), P2 = pad(id), T2 = id.startsWith('touch'), n = paneOf[k], o = { ...still(), seat: seat ? !!seatKey(id, q, seat === 'fly') : false }, mark = point(id, d); if (mark) o.ping = mark;
     if (seat === 'fly') { o.grab = !!q.act && !!sim.parked; return o; }
     if (seat === 'gun' && !cams[k + 1].want) { if (q.clip || sim.rig && s.handR) { cams[k + 1].want = true; q.clip = false; } else { o.grab = !!q.act && !!sim.parked; if (n || !seen.f) looks[n].push(s); } return o; }
