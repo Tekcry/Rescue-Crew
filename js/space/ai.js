@@ -40,8 +40,8 @@ class SpaceMate {
   fix(h) { const out = h === this.s.st.holes[0], { d } = this; if (out && d.z.room !== OUT) return this.to(OUT); return this.use(h, out ? OUT : h.m, out ? h.out : h.in, out ? h.n : V(0, 0, -h.s)); }
   // Tacks the corners, then walks the tool round the edge: well enough, and in no hurry
   weld() { /* a steady hand, but no quick one */
-    const w = this.d.own.weld, B = w.h.seam, l = this.look(w.q), N = B.seal.length; if (!B.pinned) return { ...l, pow: .9 }; if (w.u === null) return l; const i = Math.floor(w.u) % N; let best = null; for (let k = 0; k < N; k++) for (const g of [1, -1]) { const j = (i + g * k + N * 2) % N; if (!B.seal[j] && B.burnt[j] !== 1) { best = { k, g }; k = N; break; } } if (!best) return l; const need = !B.seal[i] && B.burnt[i] !== 1, g = best.k ? best.g : this.way || 1; if (best.k) this.way = best.g;
-    const t = B.along(w.u + g * .6, V()).multiplyScalar(g), v = need ? .4 : best.k ? .8 : 0; return { ...l, x: t.dot(B.ex) * v, y: t.dot(B.ey) * v, pow: need ? .8 : 0 };
+    const w = this.d.own.weld, B = w.h.seam, l = this.look(w.q), N = B.seal.length; if (!B.pinned) return { ...l, pow: .42 }; if (w.u === null) return l; const i = Math.floor(w.u) % N; let best = null; for (let k = 0; k < N; k++) for (const g of [1, -1]) { const j = (i + g * k + N * 2) % N; if (!B.seal[j] && B.burnt[j] !== 1) { best = { k, g }; k = N; break; } } if (!best) return l; const need = !B.seal[i] && B.burnt[i] !== 1, g = best.k ? best.g : this.way || 1; if (best.k) this.way = best.g;
+    const t = B.along(w.u + g * .6, V()).multiplyScalar(g), v = need ? .176 : best.k ? .352 : 0; /* the computer works at a steady, unhurried pace: half a person's */ return { ...l, x: t.dot(B.ex) * v, y: t.dot(B.ey) * v, pow: need ? .31 : 0 };
   }
   unpin(p) { const b = p.behind, { d } = this, o = this.to(HAB); if (o) return o; const n = V(d.z.c.x - b.p.x, 0, d.z.c.z - b.p.z).normalize(); if (near(d.z.c, b.p) > 1.5) return this.go(HAB, V(b.p.x - 1, 0, b.p.z + .5)); return this.use(b, HAB, b.p, n); }
   // Somebody drifting away: climb to wherever is nearest to where they will be, push off so as to meet them, take hold, and be wound in
