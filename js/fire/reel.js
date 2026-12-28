@@ -165,7 +165,7 @@ const Nozzle = {
       if (h.whip <= 0) { h.whip = h.psi = 0; this.emit('twist', h.tip); } }
   },
   // ---------- Backing somebody up ----------
-  backAsk(d, add, foot) { const o = d.own; if (o.load || o.drag || o.hose || o.rear) return; for (const h of this.hoses) { const m = h.by; if (!m || m === d || !h.held || !h.wet || h.mate || m.own.mode !== 'on') continue; const f = m.face2 || m.f.fwd, q = { x: h.arm.x - f.x * .6, y: foot, z: h.arm.z - f.z * .6 }; if (Math.abs(m.f.hip.y - d.f.hip.y) < .9) add('backup', q, 1.6, () => this.backUp(d, h), .1, 'Back up', { x: q.x, y: h.arm.y + .05, z: q.z }); } },
+  backAsk(d, add, foot) { const o = d.own; if (o.load || o.drag || o.hose || o.rear) return; for (const h of this.hoses) { const m = h.by; if (!m || m === d || !h.held || !h.wet || h.mate || m.own.mode !== 'on') continue; const f = m.face2 || m.f.fwd, q = { x: h.arm.x - f.x * .6, y: foot, z: h.arm.z - f.z * .6 }; if (Math.abs(m.f.hip.y - d.f.hip.y) < .9) add('backup', q, 1.6, () => this.backUp(d, h), .1, 'Back up', { x: h.arm.x - f.x * .1, y: m.f.c.y + .12, z: h.arm.z - f.z * .1 }); } },
   backUp(d, h) { d.own.rear = h; h.mate = d; d.own.off = 0; this.emit('take', d.f.c); },
   unback(d) { const h = d.own.rear; if (!h) return; d.own.rear = null; if (h.mate === d) h.mate = null; },
   // The line between the two of them: where whoever is behind has hold of it, and which way it runs from there to the one in front
@@ -173,7 +173,7 @@ const Nozzle = {
   // Behind them: leaning in, feeding hose, drawn along by the line when they go on. Gives back how to walk, or nothing once they have let go
   tending(d, mag) {
     const o = d.own, h = o.rear; if (!h) return null; const m = h.by; if (!m || h.mate !== d || m.own.mode !== 'on' || !h.wet || o.load || o.hose || o.drag || d.down > 0) { this.unback(d); return null; } const x = m.f.hip.x - d.f.hip.x, z = m.f.hip.z - d.f.hip.z, n = Math.hypot(x, z); o.off = n > 2.7 || Math.abs(m.f.hip.y - d.f.hip.y) > 1.3 ? o.off + DT : 0; if (o.off > .5) { this.unback(d); this.emit('take', d.f.c, .4); return null; }
-    const f = m.face2 || m.f.fwd, tx = m.f.hip.x - f.x * 1.05 + m.f.right.x * .14 - d.f.hip.x, tz = m.f.hip.z - f.z * 1.05 + m.f.right.z * .14 - d.f.hip.z, tn = Math.hypot(tx, tz), v = mag > .2 ? n > 1.5 ? (n - 1.5) * 3 : 0 : tn > .25 ? Math.min(3, (tn - .15) * 3.4) : 0, w = mag > .2 ? n > 1.5 ? .6 : 0 : Math.min(1, m.pace || 0); return tn > .01 ? [tx / tn * v + m.f.v.x * w, tz / tn * v + m.f.v.z * w] : [0, 0];
+    const f = m.face2 || m.f.fwd, tx = m.f.hip.x - f.x * 1.1 - f.z * .36 - d.f.hip.x, tz = m.f.hip.z - f.z * 1.1 + f.x * .36 - d.f.hip.z, tn = Math.hypot(tx, tz), v = mag > .2 ? n > 1.5 ? (n - 1.5) * 3 : 0 : tn > .25 ? Math.min(3, (tn - .15) * 3.4) : 0, w = mag > .2 ? n > 1.5 ? .6 : 0 : Math.min(1, m.pace || 0); return tn > .01 ? [tx / tn * v + m.f.v.x * w, tz / tn * v + m.f.v.z * w] : [0, 0];
   }
 };
 
