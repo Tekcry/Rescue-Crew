@@ -16,7 +16,7 @@ const LIST = [
   { id: 'engine', name: 'Engine room', ax: 'x', a: -72, b: -58.2, t: 0, h: 3.4, hy: 2.9, c: 5, vol: 430, kind: 'engine' },
   { id: 'boatE', name: 'Lifeboat', ax: 'z', a: -9.6, b: -4.7, t: 67.6, h: 1.25, hy: 1.25, c: 1.95, vol: 18, kind: 'boat' }, { id: 'boatW', name: 'Lifeboat', ax: 'z', a: 14.8, b: 19.7, t: -38.5, h: 1.25, hy: 1.25, c: 1.95, vol: 18, kind: 'boat' }
 ]; LIST.forEach((m, i) => { if (m) m.i = i; }); const ID = Object.fromEntries(LIST.filter(Boolean).map(m => [m.id, m.i]));
-const PX = 67.4, PORT = { id: 'south', m: ID.hall, p: V(PX, 0, 4.5), n: V(0, 0, 1) } /* in the side of the hall, so that the rooms, the beam and the wings all lie across the ship's windows */, SKIN = { spine: 2.15, side: 2.95, end: 3.95, crawl: 1.08, boat: 1.6 };
+const PX = 67.4, PORT = { id: 'south', m: ID.hall, p: V(PX, 0, 4.5), n: V(0, 0, 1) } /* in the side of the hall, so that the rooms, the beam and the wings all lie across the ship's windows */, SKIN = { spine: 2.15, side: 2.95, end: 3.95, crawl: 1.25, boat: 1.6 };
 
 // ---------- The draw ----------
 // Always a way from the docking hall to the power room, the suit room beside it, one of the two life support rooms and one of the two lifeboats. Then two or three rooms more, each with somebody in it. The rest is sealed, and nothing behind it
@@ -31,7 +31,7 @@ function draw(level, n, r, want = {}) {
 
 class Hulk {
   constructor(L, rnd, plan) {
-    this.L = L; this.plan = plan; this.mods = LIST; this.port = PORT; this.boat = null; this.arches = []; this.fixed = []; this.holes = []; this.events = []; this.dark = 0; this.lock = null; this.life = this.wing = false; this.sw = [false, false, false]; this.torn = [false, false, false]; this.bat = 0; this.tank = 1e9; this.flick = 0; this.plates = [];
+    this.L = L; this.plan = plan; this.mods = LIST; this.port = PORT; this.boat = null; this.arches = []; this.fixed = []; this.holes = []; this.events = []; this.lit = LIST.map(() => 0); this.wet = LIST.map(() => 0); this.dark = 0; this.lock = null; this.life = this.wing = false; this.sw = [false, false, false]; this.torn = [false, false, false]; this.bat = 0; this.tank = 1e9; this.flick = 0; this.plates = [];
     this.isOpen = LIST.map(m => !!m && plan.open.includes(m.id)); this.isOpen[BOAT] = true; const N = LIST.length; this.p = Array.from({ length: N }, (_, i) => this.isOpen[i] ? 1 : 0); this.stale = LIST.map((m, i) => !m ? 0 : this.isOpen[i] ? m.kind === 'spine' || m.kind === 'hall' ? .22 + rnd() * .1 : m.kind === 'crawl' ? .3 : .36 + rnd() * .16 : 0); this.fans = []; this.middle = V(); this.span = 125; this.round = [[PX, 0, 32], [30, 0, 36], [96, 0, 22], [96, 0, -22], [60, 0, -36], [PX, 16, 24], [PX, -16, 24], [20, -26, 0]]; /* places well clear of it, for a ship to go round by */ this.cold = LIST.map((m, i) => m ? .55 + .4 * rnd() : 0);
     this.hatches = []; this.join(rnd); this.solid = this.skins(); this.rails = []; this.rig(); this.sort(); this.anchors = [{ p: V(-9.4, 1.2, 9), n: V(1, 0, 0) }]; this.outer = []; this.net = []; this.chain(); this.count = this.rails.length;
   }

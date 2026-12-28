@@ -1,7 +1,20 @@
 // Puts "Dead Air" on screen: the space rescue's own stage (js/space/stage.js, view.js) with another station in it, one that has no light but what the crew bring.
 (function () {
 const T = THREE, { V, glow } = Art, { OUT, BOAT, DOOR } = Space, { LIST, ID } = Space.Dead, A = Space.Dead.Art, p1 = V(), p2 = V(), p3 = V(), M4 = new T.Matrix4(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const LIT = 0x2b4157, LOW = 0x0c141c; // what little there is to see by where no lamp points
+// Where each room keeps its level among the twenty-seven numbers of the light probe (js/space/stage.js tells the same of the smaller station): north rooms from the engines on, then south, then the halls and ways. The last number says which of the two stations this is
+const SLOT = LIST.map((m, i) => !m ? 0 : m.s ? (m.t < 0 ? Math.floor((m.t + 58) / 13) : 4 + Math.floor((m.t - 6) / 13)) + (m.s > 0 ? 8 : 0) : { hall: 16, east: 17, mid: 18, west: 19, crawl: 20, link: 20, engine: 21, boatE: 22, boatW: 23 }[m.id]);
+{ const C = T.ShaderChunk, a = 'irradiance = mix( irradiance, roomLight * ( .74 + .26 * up.y ), max( row, lock ) ); }'; if (C.lights_fragment_begin.includes(a)) C.lights_fragment_begin = C.lights_fragment_begin.replace(a, `if ( lightProbe[ 8 ].z < .5 ) irradiance = mix( irradiance, roomLight * ( .74 + .26 * up.y ), max( row, lock ) ); else {
+		#define LV( n ) lightProbe[ ( n ) / 3 ][ ( n ) % 3 ]
+		float az = abs( q.z ), h = - 1.0, inn = 0.0;
+		if ( q.x > 58.6 && az < 3.45 ) { h = mix( LV( 17 ), LV( 16 ), smoothstep( 58.7, 59.4, q.x ) ); inn = step( length( q.yz ), 3.86 ) * step( q.x, 72.35 ); }
+		else if ( q.x > 60.0 && q.z > 0.0 ) { h = LV( 16 ); inn = step( length( vec2( q.x - 67.4, q.y ) ), 1.3 ) * step( q.z, 5.0 ); }
+		else if ( az < 1.76 && q.x > - 58.6 ) { h = q.x > 4.8 ? LV( 17 ) : q.x < - 4.8 ? LV( 19 ) : LV( 18 ); inn = step( length( q.yz ), 2.06 ); }
+		else if ( q.x > 58.6 && q.z < 0.0 && q.x < 63.0 || q.z < - 13.84 && q.z > - 16.2 ) { h = LV( 20 ); inn = 1.0 - step( 1.18, q.z < - 13.84 && q.x < 59.4 ? length( vec2( q.y, q.z + 14.75 ) ) : length( vec2( q.y, q.x - 60.65 ) ) ); }
+		else if ( q.x > 64.0 && q.z < 0.0 ) { h = LV( 22 ); inn = step( length( vec2( q.x - 67.6, q.y ) ), 1.52 ); }
+		else if ( q.x < - 58.4 ) { h = LV( 21 ); inn = step( length( q.yz ), 3.86 ); }
+		else if ( q.z > 13.9 ) { h = LV( 23 ); inn = step( length( vec2( q.x + 38.5, q.y ) ), 1.52 ); }
+		else { int n = q.x < 0.0 ? int( floor( ( q.x + 58.0 ) / 13.0 ) ) : 4 + int( floor( ( q.x - 6.0 ) / 13.0 ) ); n = clamp( n, 0, 7 ); float xc = n < 4 ? - 51.5 + 13.0 * float( n ) : 12.5 + 13.0 * float( n - 4 ); if ( q.z > 0.0 ) n += 8; h = mix( q.x > 4.8 ? LV( 17 ) : LV( 19 ), LV( n ), smoothstep( 1.9, 2.9, az ) ); inn = step( length( vec2( q.x - xc, q.y ) ), az < 2.98 ? 1.6 : 2.76 ); }
+		irradiance = mix( irradiance, ( vec3( .019, .043, .075 ) + vec3( 1.0, .95, .85 ) * h * 1.55 ) * ( .74 + .26 * up.y ), inn ); } }`); }
 
 class DeadStage extends SpaceStage {
   make(s) {
@@ -18,7 +31,7 @@ class DeadStage extends SpaceStage {
   }
   shine2(t) { const W = this.ports; if (!W || !W.warm) return; for (const q of W.warm) { const k = .55 + .45 * Math.sin(t * .7 + q.k * 2.1) * Math.sin(t * .23 + q.k); q.w.material.color.setRGB(k, k * .72, k * .36); q.h.material.opacity = k * .5; } }
   // How well a room is lit: not at all, until there is power in it
-  glow(m) { const st = this.s.st, k = st.lit ? st.lit[m] || 0 : 0; return [.1 + .9 * k, 0]; }
+  glow(m) { const st = this.s.st, k = st.lit ? st.lit[m] || 0 : 0; return [.21 + .79 * k, 0]; }
   titled(c, t, W) { const a = .62 + Math.sin(t * .03) * .22; c.position.set(30 + Math.sin(a) * 92, 26 + Math.sin(t * .04) * 4, Math.cos(a) * 92); c.lookAt(W > 860 ? 12 : 30, 0, 0); }
   // Only what can be seen from here: through every open hatch in the picture to the room behind it, and on through that one's
   seen(m, eye, cam) {
@@ -32,11 +45,12 @@ class DeadStage extends SpaceStage {
   behind(d) { const w = this.rect && this.rect.get(d.z.room); if (!w || w === 1 || d.z.room < 0 || d.z.room === BOAT) return false; const q = M4.elements, c = d.z.c, k = q[3] * c.x + q[7] * c.y + q[11] * c.z + q[15]; if (k < 1.2) return k < -1; const u = (q[0] * c.x + q[4] * c.y + q[8] * c.z + q[12]) / k, v = (q[1] * c.x + q[5] * c.y + q[9] * c.z + q[13]) / k, m = 1.7 / k; return u < w[0] - m || u > w[1] + m || v < w[2] - m * 1.5 || v > w[3] + m * 1.5; }
   // Far hatches do without their outlines, and further off without their wheels
   spare(c) { const eye = c.position; for (const q of this.hatches.l) { const n = q.h.c.distanceTo(eye), k = n < 7 ? 0 : n < 17 ? 1 : 2; if (q.lod === k) continue; q.lod = k; q.g.traverse(m => { if (m.isMesh && m.material === Art.lineMat) m.visible = !k; }); for (const w of q.wheels) w.b.visible = k < 2; } }
-  // Light. The ship's own shows in the docking hall, so that the way home can be told from the others; the rest is what each of them carries on the helmet
+  // Light. How well each room is lit is one list (st.lit), and it goes to every surface by where that is, never by where the viewer is: through an open hatch a room looks as it does from inside. The ship's own light shows in the docking hall, and the rest is what each of them carries on the helmet
   glim(cam, c, at, out) {
-    const s = this.s, st = s.st, F = this.scene.fog, day = this.day; this.spare(c); this.hull.userData.ink.visible = out; /* its outline is a shell round it all, and from inside that would stand across every side door */ if (cam && cam.scope) this.hemi.intensity = Math.max(this.hemi.intensity, .3); if (out) { this.hemi.intensity = Math.max(this.hemi.intensity, at === BOAT ? .22 : .34); F.density = 0; if (at === BOAT) this.lend(cam, c, at); return; } const lit = this.glow(at)[0], dim = 1 - clamp((lit - .1) / .6, 0, 1); if (dim > .02) { this.hemi.color.lerp(p1c.setHex(LIT), dim); this.hemi.groundColor.lerp(p1c.setHex(LOW), dim); this.hemi.intensity = this.hemi.intensity * (1 - dim) + .8 * dim; } const e = cam ? .03 : 1, f0 = clamp((st.stale[at] - .45) * 1.6, 0, 1), foul = cam ? cam.foul = (cam.foul ?? f0) + (f0 - (cam.foul ?? f0)) * e : f0; /* going through a hatch changes nothing at once: neither the haze nor the light */ F.density = .016 + .035 * foul; F.color.setHex(0x0a1118).lerp(p1c.setHex(0x1b1c14), foul * dim); if (dim < .5) F.color.setHex(0x55524a); this.R.setClearColor(0x05080c); this.rooms.l.forEach((r, i) => { const k = this.glow(i)[0]; r.lamps.color.setScalar(k < .12 ? .045 : k); });
-    if (this.head.intensity > 0 && cam && !cam.scope) { const g = cam.d.z.look, p = c.position; let u = .4; for (let i = 0; i < 14 && u < 12; i++) { const n = st.room(p.x + g.x * u, p.y + g.y * u, p.z + g.z * u, 0, st.open, p3); if (n < .1) break; u += Math.max(.18, n); } cam.ahead = (cam.ahead ?? u) + (u - (cam.ahead ?? u)) * .12; Object.assign(this.head, { angle: .72, penumbra: 1, decay: .55, distance: 32, intensity: 4 * clamp(.3 + cam.ahead / 11, .3, 1) * (LIST[at] && LIST[at].kind === 'crawl' ? .5 : 1) * clamp(dim + .1, 0, 1) }); } this.lone(cam, c, dim);
-    void day; this.lend(cam, c, at);
+    const s = this.s, st = s.st, F = this.scene.fog, P = this.probe.sh.coefficients; this.spare(c); this.hull.userData.ink.visible = out; /* its outline is a shell round it all, and from inside that would stand across every side door */ for (const v of P) v.set(0, 0, 0); P[8].z = 1; LIST.forEach((m, i) => { if (m) P[SLOT[i] / 3 | 0].setComponent(SLOT[i] % 3, st.lit ? st.lit[i] : 0); }); if (cam && cam.scope) this.hemi.intensity = Math.max(this.hemi.intensity, .3); this.hemi.intensity = Math.max(this.hemi.intensity, .34); this.rooms.l.forEach((r, i) => { const k = st.lit ? st.lit[i] : 0; r.lamps.color.setScalar(k < .02 ? .045 : k); r.mat.u.ice.value = st.cold[i]; r.mat.u.wet.value = st.wet ? st.wet[i] : 0; });
+    if (out) { F.density = 0; this.room.intensity = at === BOAT ? this.room.intensity : 0; if (at === BOAT) this.lend(cam, c, at); return; } const lit = st.lit ? st.lit[at] || 0 : 0, f0 = clamp((st.stale[at] - .45) * 1.6, 0, 1), ease = (k, to) => cam ? cam[k] = (cam[k] ?? to) + (to - (cam[k] ?? to)) * .03 : to, dim = 1 - clamp(ease('litE', lit) / .6, 0, 1), foul = ease('foulE', f0); /* going through a hatch changes nothing at once: neither the haze nor the light */ F.density = .016 + .035 * foul; F.color.setHex(0x0a1118).lerp(p1c.setHex(0x1b1c14), foul).lerp(p1c.setHex(0x55564c), .8 * (1 - dim)); this.R.setClearColor(0x05080c);
+    if (cam && !cam.scope && cam.d.own.mode !== 'dead') { const g = cam.d.z.look, p = c.position; let u = .4; for (let i = 0; i < 14 && u < 12; i++) { const n = st.room(p.x + g.x * u, p.y + g.y * u, p.z + g.z * u, 0, st.open, p3); if (n < .1) break; u += Math.max(.18, n); } cam.ahead = (cam.ahead ?? u) + (u - (cam.ahead ?? u)) * .12; Object.assign(this.head, { angle: .72, penumbra: 1, decay: .55, distance: 32, intensity: 4 * clamp(.3 + cam.ahead / 11, .3, 1) * (.12 + .88 * dim) }); this.head.color.setHex(0xfff3dc); this.head.position.copy(p).addScaledVector(p1.set(0, 1, 0), .12).addScaledVector(g, .1); this.head.target.position.copy(this.head.position).add(g); this.head.target.updateMatrixWorld(); }
+    this.lone(cam, c, .25 + .75 * dim); this.lend(cam, c, at);
   }
   // One light stands by itself in each picture: a torch that somebody left on, or the open hatch of the ship. Whichever is near and in sight, the same from the next room as from its own, and it changes only while it is out
   lone(cam, c, dim) {

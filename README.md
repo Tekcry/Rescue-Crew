@@ -38,7 +38,7 @@ The game never tells players what to do. Working it out is part of it. The butto
 |---|---|
 | Trawler | A capsized boat in a squall: lift everyone straight into the helicopter. In a storm there are two wrecks, and in a monster storm three, spread out and sinking one after another, each with a life raft |
 | Tanker | Up to 14 people on a 190 m ship going down by the bow, with about 60 containers working loose and one person up in the control room. She lies side-on to the seas and lasts about three and a half minutes, then it is a water rescue |
-| Oil rig | 20 workers scattered over a burning rig that is coming down. See **Oil rig** below |
+| Oil rig | 12 workers, different ones each time, scattered over a burning rig that is coming down. See **Oil rig** below |
 | Flood | 8 to 12 people in a town the river has taken: on roofs, a stuck bus, a van, up a tree. The water keeps rising and runs fast down the streets. See **Flood** below |
 | Fire | A burning five-storey building with up to 8 people inside. See **Fire** below |
 | Space station | Debris has holed the Lab. 5 to 7 people: some inside with the air running out, one adrift outside with their line cut. See **Space station** below |
@@ -257,9 +257,9 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 
 ## Space station
 
-A pilot and up to three astronauts, all in the same suit with the same abilities on foot. One player on their own gets an AI partner, who follows, brings in anyone of the crew who has passed out, and takes orders. Two or more have no AI with them. Bring people to the ship.
+Up to four astronauts, all in the same suit. One player on their own gets an AI partner, who follows, helps at the hatch, brings in anyone of the crew who has passed out, and takes orders. Two or more have no AI with them. Bring people to the ship: they strap themselves into its seats.
 
-**The way in.** The rescue begins fifteen metres from the port, tail first, in the dark and already closing. The pilot brings it in. The second person works the shaft and winds the hooks, the third opens the air valve and the fourth loosens the bolts of the hatch, so that it opens the moment the pressures match. A pilot alone does the first two one after the other: the ship keeps its place while they do. About half a minute, and it is held fast. Once a crew has joined on, playing again (until the page is loaded afresh) begins at the hatch. The view from the pilot's seat is of the ship from behind; in front of the port it holds the station in sight, and the left stick always goes the way it does in the picture. The camera seats are for later, when the ship flies again.
+**The way in.** The rescue begins aboard the ship, already joined on to the station, in the dark. Everybody takes a helmet from the suit rack (the visor lights up when it goes on) and whatever tools they want. At the hatch, let the air through at the valve and loosen the bolts, then crank it open. The hatch says what it is still waiting for. Playing again (until the page is loaded afresh) starts at the hatch with that done.
 
 **Night.** The rescue begins just after sunset. It stays dark for a minute and a half to two and a half, and the sun comes up a few seconds after the first of the crew is out on the hull. After that every orbit has 100 seconds of light and 60 of dark. Each camera carries a searchlight that shines where it looks, the ship has lamps in its nose and round the ring, and a fault can be logged in the plain picture only while something lights it. The heat picture needs no light.
 
@@ -275,11 +275,15 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 
 **The ship** has four rooms in a line: the cockpit, the rescue bay with the tools, the bay for people and the airlock. A hard knock lets air out through a small hole in its side, which any suit can patch (hold Use). It goes on the list and the maps by itself. While the ship is joined on, the hole drinks from the station's tanks.
 
-**Moving.** Hand over hand, and no other way. Push the left stick and a hand leaves its hold, reaches for the next one that way, closes on it and draws you past; then the other follows. Short handrails, door frames, seat backs and the rails outside are holds. A bare wall is not: a flat hand stops you there and pushes you off. With nothing to climb by the way you press, a soft shove takes you straight across to whatever is there, and a hand comes up and catches. Hold A and let go for a harder push. Let go of everything and you drift as you were going: the stick does nothing. LT and RT take hold of a person or a line, one hand each, and the other hand climbs on alone.
+**Moving.** LT and RT (Q and E, U and O) are your left and right hand. Squeeze one and it reaches for the best hold ahead, closes on it and draws you past. Let go and you glide on as you were going. So: left, right, left, right. Both together stop you and hold you still. You go where you look, or the way the left stick says. A hold beside or behind you is something to push off from. Held on to for too long, the arm runs out and stops you. Hold A and let go for a push with the legs. Settings > Controls > **In space** has an automatic way instead, which is also how the touch screen and the AI climb.
+
+**Solid.** Nobody goes through anybody, through a loose rack or through a wall. Two pass easily in a room and in a wide hatch, but not in the shaft or the ship's own doorways: those are taken head first, one at a time. AI crew give way there, first to people playing, then to whoever is bringing somebody.
+
+**Bringing people.** Hold Use on somebody who cannot move and they are tied to your waist, two at most. They trail behind on a short line and both your hands stay free. Hold Use on them again to untie them. A hand squeezed while looking straight at somebody close by takes hold of them instead.
 
 **Two lines outside.** The long one hooks itself to each yellow ring you pass, so it always leads back to the last one: Y winds you in to it, or whoever is on the line you hold. The short one at your waist goes from rail to rail with your hand and holds you if you are knocked off. Pushing off lets it go. B is a short burst of jet, six in all, refilled indoors.
 
-**Lights.** A room with no air or no power is dark but for red lamps and a strip or two that flicker, and the lamp on your helmet comes on. The rest of the station is dim and uneven until what is wrong has been mended.
+**Lights.** Each room has its own light, the same seen from inside it or from next door. A room with no air or no power is dark but for red lamps and a strip or two that flicker, and the lamp on your helmet comes on. The rest of the station is dim and uneven until what is wrong has been mended.
 
 **No two rescues are alike.** The dice draw what is wrong and where: two or three faults for one person, more for a bigger crew and in worse weather. One of them is always a great hole or dead life support. Somebody on their own also gets more air, more power, one person fewer to bring home, and work that lies nearer to the airlock.
 
@@ -289,7 +293,7 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 | A small hole | A patch, from inside |
 | A torn power cable | Switch that line off at the board in the Hub, clip one end to the bracket, bring the other to it, join them with the cable tool, switch it on again. A live end throws you off and tears the suit. The rooms on a line that is off have no light and no fan |
 | A jammed solar wing | Cut the strap at its foot with a welder, then crank it out. Winding the left stick is quicker, too fast and it slips |
-| Life support | Start the pump, the scrubber and the fan, each in a room of its own, in the order the lit pipe shows. One that gets nothing chokes and has to rest |
+| Life support | Start the pump, the scrubber and the fan, each in a room of its own, in the order the lit pipe shows. One that is waiting for another says which |
 | A leaking propellant module | Two tanks that go off if they meet, sooner in worse weather. Shut its valve on the wall inside, let go of its four clamps outside, always the one with the green lamp, and shove it off with the left stick keeping it straight. Leaning too far it swings back. Left alone it groans, glows and takes the wall with it |
 | A fire | Balls of flame that drift with the air and split in two. Switch that line off and they shrink away in still air, or put them out one by one with an extinguisher, which pushes you backwards |
 
@@ -531,6 +535,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/feedback.js` | The Feedback panel: notes with a photo, kept on the device, copied out as text and one sheet of photos |
 | `js/space/ship.js` | The rescue ship: flight, seats, cameras, what has been found, joining on |
 | `js/space/station.js` | The space station: walls, rails, hatches, air |
+| `js/space/climb.js` | Hands on LT and RT, what is solid, and the line to a waist |
 | `js/space/move.js` | Holding on, hand over hand, pushing off, and where arms and legs go: how a body moves with no weight |
 | `js/space/sim.js` | Bodies, safety lines and loose racks on the station |
 | `js/space/rescue.js` | People, the leak, patches, the shower, going down and coming back |

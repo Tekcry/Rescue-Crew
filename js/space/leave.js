@@ -7,7 +7,7 @@ Object.assign(Ship.prototype, {
   loosen() { const S = this.sim, st = S.st, h = st.hatch; return this.held && !!h && h.k === 0 && h.to === 0 && !S.over && !S.dolls.some(d => !d.gone && !d.z.base && Math.abs(st.along(h, d.z.c)) < (h.s1 - h.s0) / 2 + .1 && st.aside(h, d.z.c) < 1); },
   undock() {
     const S = this.sim, st = S.st, n = st.port.n; if (!this.loosen()) return false; S.emit('undock', this.ring(a1), 1, { solid: 1, ship: 1 }); this.air = st.p[BOAT];
-    for (const d of S.dolls) if (!d.gone && d.z.room === BOAT && !(d.own && d.own.spot >= 0)) { if (d.z.by) S.loose(d.z.by, d); if (d.own) { S.letAll(d); d.own.job = d.own.via = d.own.weld = null; d.z.task = null; } S.float(d); }
+    for (const d of S.dolls) if (!d.gone && d.z.room === BOAT && !d.strapped && !d.buckle && !(d.own && d.own.spot >= 0)) { if (d.z.by) S.loose(d.z.by, d); if (d.own) { S.letAll(d); d.own.job = d.own.via = d.own.weld = null; d.z.task = null; } S.float(d); }
     st.holes = st.holes.filter(h => !h.ship); for (const h of this.leaks) { h.in.copy(h.loc.in); h.out.copy(h.loc.out); h.q.copy(h.loc.q); h.n.copy(h.loc.n); h.x = h.in.x; } st.undock(SHIP); this.mode = 'free'; this.pose = null; this.far = 0; this.hooks = this.calm = 0; this.crank = null; this.said = false; this.touched = true; this.freeT = S.t + 8; this.v.copy(n).multiplyScalar(.45); this.w.set(0, 0, 0); S.pts = null; for (const d of S.crew) if (d.own.spot >= 0) { d.own.scope = 0; d.own.close = true; } return true;
   },
   // Somebody with nothing to hold on to, near enough for the petals to close on; and the module, once its clamps are off

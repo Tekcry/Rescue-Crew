@@ -64,10 +64,14 @@ const LEAKS = [['M1', 8, -6], ['M1', -5, 14], ['M2w', 4, 2], ['M2e', -5, 9], ['M
 const START = [['H', -7, 7], ['H', 7, -7], ['QA', 0, 1], ['M1', 0, 4], ['M1', -7, 13], ['M2w', 5, 9], ['M3n', 14, 4], ['M4', 10, 2], ['W1', -9, -9], ['W2', -10, 0], ['M5', 7, 6], ['F1', -4, 2]];
 // Who is out there: [deck, across, along]. Some are hurt and only move with a hand to hold.
 const P = (name, look, rig, o = {}) => ({ name, look, warm: 1, rig, ...o });
-MISSIONS.rig = { name: 'Oil rig', swell: 120, blow: 5.2, rig: 1, base: { x: 26, z: 104, yaw: Math.PI, tender: 1 }, cap: 8, people: { squall: 20, storm: 20, monster: 20 }, cast: [
+MISSIONS.rig = { name: 'Oil rig', swell: 120, blow: 5.2, rig: 1, base: { x: 26, z: 104, yaw: Math.PI, tender: 1 }, cap: 8, people: { squall: 12, storm: 12, monster: 12 }, draw: o => crew(o), cast: [
   P('Cook', 'cook', ['H', 2, 3], { flare: 1 }), P('Medic', 'medic', ['H', -3, 5]), P('Steward', 'purser', ['H', 5, -1]), P('Radio', 'cadet', ['QR', -6, -8]), P('Manager', 'skipper', ['QC', 11.8, 4], { hurt: 1 }), P('Storeman', 'mate', ['QB', -3, -9.7]), P('Biscuit', 'dog', ['QA', 0, 9]),
   P('Crane driver', 'bosun', ['CR', 3, 3], { flare: 1, cab: .6 }), P('Driller', 'driller', ['M5', -7, 6], { flare: 1 }), P('Derrickhand', 'derrick', ['M5', 7, -6], { hurt: 1 }), P('Welder', 'welder', ['M4', -4, -9]), P('Rigger', 'deckhand', ['M3n', 15, -3], { hurt: 1 }), P('Fitter', 'stoker', ['M3s', -15, -3], { dangle: .5 }), P('Electrician', 'sparky', ['M2e', -5.5, -10], { hurt: 1 }), P('Operator', 'engineer', ['M1', 0, -5]), P('Painter', 'painter', ['M1', 18, 5], { dangle: .7 }),
   P('Roughneck', 'roughneck', ['W1', 0, 8]), P('Mechanic', 'oiler', ['W3', 6, 6]), P('Diver', 'diver', ['W2', 9, 11], { hurt: 1 }), P('Well tester', 'tester', ['F1', 8, -4.5])] };
+
+// Twelve of the twenty are on shift, different ones each time: some from the quarters, some from the middle, some from the wells and the flare. A test can have them all, or name them
+const AREA = c => /^[HQ]/.test(c.rig[0]) ? 0 : /^[WF]/.test(c.rig[0]) ? 2 : 1, SHIFT = [4, 5, 3];
+function crew(o) { const all = MISSIONS.rig.cast; if (o.demo || o.everyone) return all; const got = new Set(); SHIFT.forEach((n, k) => { const l = all.filter(c => AREA(c) === k); while (n-- > 0 && l.length) got.add(l.splice(Dice.roll() * l.length | 0, 1)[0]); }); for (const c of all) if (got.size < 12) got.add(c); return all.filter(c => got.has(c)); }
 
 // ---------- One floor ----------
 class Mod extends Ship {
@@ -132,7 +136,7 @@ class Bay {
 // ---------- The whole rig ----------
 class Rig {
   constructor(s) {
-    this.s = s; this.pos = V(0, 0, -30); this.half = 90; this.gone = false; const w = s.weather; this.last = { squall: 1.3, storm: 1, monster: .86 }[w]; this.T = 640 * this.last; this.rate = { squall: .0055, storm: .0078, monster: .0105 }[w]; this.t = 0; this.blast = 24; this.leaks = [];
+    this.s = s; this.pos = V(0, 0, -30); this.half = 90; this.gone = false; const w = s.weather; this.last = { squall: 1, storm: .8, monster: .7 }[w]; this.T = 640 * this.last; this.rate = { squall: .0062, storm: .009, monster: .012 }[w]; this.t = 0; this.blast = 24; this.leaks = [];
     this.bays = {}; { const n = lives(); for (const k in BAYS) this.bays[k] = new Bay(k, { ...BAYS[k], life: n[k] }); } this.by = {}; this.mods = PLAN.map(p => { const m = new Mod(p, this.bays[p.bay]); m.set = this; return this.by[p.id] = m; }); for (const k in this.bays) this.bays[k].settle();
     this.fences(); this.grid(); this.lay(); if (Rescue.Pour) this.pour = new Rescue.Pour(this);
     for (const [id, x, z] of START) this.light(this.by[id], x, z, .75); for (const [id, x, z] of LEAKS) { const m = this.by[id], c = m.cell(x, z); this.leaks.push([m, c]); m.fuel[c] = 1; m.f[c] = .8; m.leak = m.leak || new Set(); m.leak.add(c); }

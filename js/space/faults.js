@@ -109,12 +109,12 @@ class Wing extends Job {
 }
 
 // ---------- Life support ----------
-// Three machines in three rooms, one feeding the next through a pipe that glows as far as the air gets. Started with nothing coming in, a machine only chokes, and has to rest before it will try again
+// Three machines in three rooms, one feeding the next through a pipe that glows as far as the air gets. One that has nothing to work on says which machine it is waiting for
 class Life extends Job {
   constructor(sim, l) { super(sim, 'life', 'Life support'); sim.st.life = false; this.u = l.map((f, i) => ({ ...f, i, run: false, rest: 0, spin: 0, spot: this.spot(f.name, 'Start ' + f.name, f.m, V(f.p.x, .03, f.p.z), f.n, 2.2, { i }) })); }
   fed(i) { return i === 0 || this.u[i - 1].run; }
   open(q) { const u = this.u[q.i]; return !this.done && !u.run && u.rest <= 0; }
-  dead(q) { return this.u[q.i].rest > 0 ? 'Choked' : null; }
+  dead(q) { const u = this.u[q.i], w = u.i && this.u[u.i - 1]; return !this.s.st.feed(u.m) ? 'No power' : w && !w.run ? 'Needs the ' + w.name + ' first' : null; }
   did(q) { const u = this.u[q.i], s = this.s; if (!s.st.feed(u.m)) { u.rest = 1; s.emit('dull', q.p, 1, { m: u.m, solid: 1 }); return; } if (!this.fed(u.i)) { u.rest = 9; s.emit('choke', q.p, 1, { m: u.m, solid: 1 }); return; } u.run = true; s.emit('start', q.p, 1, { m: u.m, solid: 1 }); }
   step() { let ok = true; for (const u of this.u) { if (u.rest > 0) u.rest -= DT; if (!this.done && u.run && (!this.s.st.feed(u.m) || !this.fed(u.i))) u.run = false; u.spin += ((u.run ? 1 : u.rest > 8 ? .4 : 0) - u.spin) * DT * .8; if (!u.run) ok = false; } if (ok && !this.done) { this.done = true; this.s.st.life = true; this.s.emit('couple', this.u[2].p, .6, { m: this.u[2].m, solid: 1 }); } }
   next() { const u = this.u.find(u => !u.run), S = this.s.st, i = u && (u.m === LAB ? 0 : 1); return !u ? null : S.feed(u.m) ? u.spot : S.dead || S.torn[i] || this.s.jobs.some(j => j.kind === 'fire' && !j.done && j.line === i && j.big > 0) ? null : this.s.panel.l[i]; } // with no power for it, that comes first

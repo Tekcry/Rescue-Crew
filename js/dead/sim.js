@@ -12,7 +12,7 @@ const NAMES = [['Mara', 'astro1'], ['Idris', 'astro2'], ['Lena', 'astro5'], ['To
 const BAR = 'crowbar', FAN = 'fan', FLASK = 'air flask';
 
 class DeadSim extends SpaceSim {
-  constructor(level, o = {}) { super(level, o.demo || o.front ? o : { ...o, atHatch: true }); } // it begins aboard, already joined on to the dark station, with its hatch still shut
+  constructor(level, o = {}) { super(level, o.demo || o.front ? o : { atHatch: 'first', ...o }); } // it begins aboard, already joined on to the dark station, with its hatch still shut
   get levels() { return LEVELS; } get stride() { return 1.35; } /* it is a long way from one end to the other */ get scene() { return 'dead'; } get Brain() { return Space.Dead.Mate; }
   chosen(level, n, r, o) { return draw(level, n, r, o.plan); }
   built(L, r, P) { return new Hulk(L, r, P); }
@@ -25,7 +25,7 @@ class DeadSim extends SpaceSim {
     pocket.slice(0, sizes.length).forEach((m, k) => { const l = spots(m), g = { m, who: [] }; for (let i = 0; i < sizes[k]; i++) g.who.push(add(m, i === 0 ? 'faint' : i === 1 && r() < .5 ? 'hide' : 'still', l[i])); this.groups.push(g); }); while (this.people.length < PEOPLE) { const m = r() < .5 || (o.n || 2) === 1 ? I.crawl : I.west, l = m === I.crawl ? [V(-12.5 + r() * 40, 0, -14.75)] : [V(-20 - r() * 12, .3, .6)], d = add(m, 'stray', l[0]); some.push(d); this.groups.push({ m, who: [d] }); }
     // What lies ready: crowbars, fans and flasks of air in the hall, and in one or two of the rooms
     const hang = (kind, m, s, t, y = -.1) => { const M = LIST[m], X = M.ax === 'x', w = M.h - .14, p = X ? V(s, y, M.t + t * w) : V(M.t + t * w, y, s), n = X ? V(0, 0, -t) : V(-t, 0, 0); this.tools.push({ i: this.tools.length, kind, m, p, n, at: 'rack', home: p.clone() }); }; [BAR, BAR, FAN, FAN, FLASK, FLASK].forEach((k, i) => hang(k, I.hall, 60.2 + i * .82, 1)); hang(BAR, I.mid, -1.5, 1); hang(FLASK, I.mid, 1.5, 1); hang(FAN, I.power, -5.2, 1); if (P.more.length) hang(FLASK, I[P.more[0]], LIST[I[P.more[0]]].s < 0 ? -11.8 : 11.8, 1);
-    S.p[I.hall] = .8; if (this.ship.held) this.rackUp(); /* thinner in there than in the ship: it has to be let through by hand first */ this.list(); if (o.safe) for (const d of this.people) if (o.safe.includes(d.name)) this.free(d, true);
+    if (this.ship.held) this.rackUp(); this.list(); if (o.safe) for (const d of this.people) if (o.safe.includes(d.name)) this.free(d, true);
   }
   list() {
     const S = this.st; for (const g of this.groups) { const c = V(), l = g.who, M = LIST[g.m]; this.fault('people', M.name, () => { c.set(0, 0, 0); let n = 0; for (const d of l) if (d.state === 'in') { c.add(d.z.c); n++; } return n ? c.divideScalar(n) : c.copy(l[0].z.c); }, 1.6, { heat: true, room: g.m, who: l, near: g.m === ID.hall || M.t > 30 || g.m === ID[S.plan.more[0]], count: () => l.filter(d => d.state === 'in').length, over: () => !l.some(d => d.state === 'in') }); }
