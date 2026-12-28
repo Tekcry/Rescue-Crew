@@ -5,7 +5,7 @@ const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', ROOM = 'rc-coop-', $ = i => document
 const VERSION = $('ver').textContent.replace(/^v/, '');
 const plain = v => JSON.parse(JSON.stringify(v));
 const Net = globalThis.Net = {
-  role: null, code: '', me: '', peers: new Map(), queue: [], parts: {}, batch: [], frozen: false, sums: {}, slipped: false, spot: null, note: '', opt: null, // opt: the settings, supplied by the game
+  role: null, code: '', me: '', owner: null, /* whose computer the controls and the cannon belong to just now, by its letter: js/main.js says */ peers: new Map(), queue: [], parts: {}, batch: [], frozen: false, sums: {}, slipped: false, spot: null, note: '', opt: null, // opt: the settings, supplied by the game
   get on() { return !!this.role; }, get host() { return this.role === 'host'; }, get guest() { return this.role === 'guest'; }, get up() { return this.on && !!this.me; },
   mine: id => !!id && !id.includes('/'), server: null, // server: another introducer, for tests
   async load() { if (globalThis.Peer) return; await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/peerjs.min.js'; s.onload = ok; s.onerror = () => no(Error('load')); document.head.append(s); }); },
@@ -43,7 +43,7 @@ const Net = globalThis.Net = {
   freeze(v) { if (this.host && this.busy) this.all({ t: 'p', v }); },
   // Lay the guests' controls over the host's own. Presses are kept until a step has used them.
   merge(i) {
-    for (const p of Object.values(this.parts)) { const n = p.now, h = p.hits; p.hits = {}; for (const k of ['pilot', 'winch', 'light', 'jet']) if (n[k] !== undefined && n[k] !== null && !(k === 'jet' && i.jet?.on && !n.jet.on)) i[k] = n[k]; for (const k of ['line', 'help', 'ring', 'raft', 'basket']) if (h.x?.[k]) i[k] = true; if (n.crew) for (const k in n.crew) i.crew[k] = { ...n.crew[k], ...h[k] }; } return plain(i);
+    for (const [key, p] of Object.entries(this.parts)) { const n = p.now, h = p.hits; p.hits = {}; for (const k of ['pilot', 'winch', 'jet']) if ((!this.owner || this.owner[k === 'jet' ? k : 'pilot'] === key) && n[k] !== undefined && n[k] !== null && !(k === 'jet' && i.jet?.on && !n.jet.on)) i[k] = n[k]; for (const k of ['line', 'raft', 'basket']) if (h.x?.[k]) i[k] = true; if (n.crew) for (const k in n.crew) i.crew[k] = { ...n.crew[k], ...h[k] }; } return plain(i);
   },
   // ---- Guest ----
   order(to, o) { if (this.link && this.link.open) this.link.send({ t: 'order', to, o }); },

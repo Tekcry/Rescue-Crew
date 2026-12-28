@@ -5,20 +5,22 @@
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // ---------- What each control does: [words, smaller words] ----------
-// Controller. lt rt lb rb: triggers and shoulders. ls rs: sticks. dr: D-pad right. a b x y, start.
+// Controller. lt rt lb rb: triggers and shoulders. ls rs: sticks. dr dl du: D-pad right, left and up. dv: D-pad up and down. a b x y, start.
 const PADS = {
-  pilot: rig => ({ ls: ['Tilt'], rs: ['Look, and turn', 'Press: look ahead'], lt: ['Power down'], rt: ['Power up'], lb: ['Winch down'], rb: ['Winch up'], x: ['Guide line'], y: ['Rescue basket', 'Winch wound in'], b: rig ? ['Water cannon', 'On / off'] : ['Life raft'], dr: ['Orders'], start: ['Pause'] }),
-  swimmer: (rig, solo) => ({ ...(solo ? { dv: ['Winch', 'Up and down'] } : {}), ls: ['Swim / run'], rs: ['Look'], lt: ['Left hand', 'Hold'], rt: ['Right hand', 'Hold. Pulls the guide line'], lb: ['Orders'], x: ['Clip on / off', 'Hold: fit strop, dive'], y: ['Flare', rig ? 'In the doorway: cannon seat' : ''], b: ['Life ring', 'Lets the guide line go'], a: ['Climb'], start: ['Pause'] }),
+  pilot: rig => ({ ls: ['Tilt'], rs: ['Look, and turn', 'Press: look ahead'], lt: ['Power down'], rt: ['Power up'], lb: ['Winch down'], rb: ['Winch up'], x: ['Guide line'], y: ['Change seat'], b: rig ? ['Water cannon', 'On / off'] : ['Life raft'], a: ['Step out', 'Once it is parked'], dr: ['Orders'], du: ['Rescue basket', 'Winch wound in'], dl: ['Ping'], start: ['Pause'] }),
+  swimmer: (rig, solo) => ({ ...(solo ? { dv: ['Winch', 'Up and down'] } : {}), ls: ['Swim / run'], rs: ['Look'], lt: ['Left hand', 'Hold'], rt: ['Right hand', 'Hold. Pulls the guide line'], lb: ['Orders'], x: ['Clip on / off', 'Hold: fit strop, dive'], y: ['Flare', 'In the doorway: change seat'], b: ['Life ring', 'Lets the guide line go'], a: ['Climb'], dl: ['Ping'], start: ['Pause'] }),
+  camera: rig => ({ ls: ['Aim'], rs: ['Aim', 'Press: look ahead'], ...(rig ? { rt: ['Water cannon', 'Hold'], lb: ['Zoom out'], rb: ['Zoom in'] } : { lt: ['Zoom out'], rt: ['Zoom in'] }), y: ['Change seat'], b: ['Heat picture', 'On / off'], a: ['Step out', 'Once it is parked'], dr: ['Orders'], dl: ['Ping'], start: ['Pause'] }),
   boat: () => ({ ls: ['Steer', 'Standing: walk'], rs: ['Look'], lt: ['Reverse', 'Standing: left hand'], rt: ['Go', 'Standing: right hand, haul'], y: ['Flare'], b: ['Throw ring'], a: ['Wheel', 'Take or leave it'], x: ['Free someone', 'Hold'], start: ['Pause'] }),
   firefighter: () => ({ ls: ['Move'], rs: ['Look / aim', 'Press: level'], lt: ['Stay low', 'Hold'], rt: ['Use tool', 'Hold'], lb: ['Orders'], x: ['Lift person', 'Or a beam off them'], y: ['Change tool', 'Puts the reel down'], b: ['Jet / fog'], a: ['Interact', 'Doors, hose, windows, ladder'], start: ['Pause'] }),
   spacewalker: () => ({ ls: ['Move along', 'Hand over hand'], rs: ['Look', 'Press: level'], lt: ['Left hand', 'Hold'], rt: ['Right hand', 'Hold'], lb: ['Orders'], rb: ['Use', 'Hold: hatch, patch'], x: ['Clip tether', 'Feet in the loops'], y: ['Reel in', 'Hold'], b: ['Jet'], a: ['Push off', 'Hold, let go'], start: ['Pause'] }),
   engineer: () => ({ ls: ['Move along', 'Hand over hand'], rs: ['Look', 'Press: level'], lt: ['Left hand', 'Hold'], rt: ['Right hand', 'Hold'], lb: ['Orders'], rb: ['Use', 'Hold: hatch, patch'], x: ['Clip tether', 'Feet in the loops'], a: ['Push off', 'Hold, let go'], start: ['Pause'] }),
   truck: () => ({ ls: ['Turn / raise ladder'], rs: ['Aim water'], lt: ['Retract'], rt: ['Extend'], lb: ['Orders'], rb: ['Spray', 'Hold'], a: ['Get on / off', 'On foot: as a firefighter'], start: ['Pause'] })
 };
-// Keyboard half. move: W A S D or the arrows. tn tp: Q E or U O. lp ln: R F or I K. kn kp: Z C or , . wp wn: T G or Y H. act: Space or L. top: B or N. clip: X or J. order: V or /.
+// Keyboard half. move: W A S D or the arrows. tn tp: Q E or U O. lp ln: R F or I K. kn kp: Z C or , . wp wn: T G or Y H. act: Space or L. top: B or N. clip: X or J. order: V or /. Two words split by | go on two lines.
 const KEYS = {
-  pilot: rig => ({ move: ['Tilt'], tn: 'Winch down', tp: 'Winch up', lp: 'Power up', ln: 'Power down', kn: 'Look left', kp: 'Look right', ...(rig ? { wp: 'Cannon up', wn: 'Cannon down' } : {}), clip: 'Guide line', top: 'Rescue|basket', act: rig ? 'Water cannon' : 'Life raft', order: 'Orders', mouse: 'Drag: look' }),
-  swimmer: (rig, solo) => ({ ...(solo ? { wp: 'Winch up', wn: 'Winch down' } : {}), move: ['Swim / run'], tn: 'Left hand', tp: 'Right hand', lp: 'Flare', ln: 'Life ring', kn: 'Look left', kp: 'Look right', clip: 'Clip|on / off', act: 'Climb', order: 'Orders', mouse: 'Drag: look' }),
+  pilot: rig => ({ move: ['Tilt'], tn: 'Winch down', tp: 'Winch up', lp: 'Power up', ln: 'Power down', kn: 'Look left', kp: 'Look right', wp: 'Change|seat', wn: 'Rescue|basket', top: 'Ping', clip: 'Guide line', act: rig ? 'Cannon /|step out' : 'Life raft /|step out', order: 'Orders', mouse: 'Drag: look' }),
+  swimmer: (rig, solo) => ({ ...(solo ? { wp: 'Winch up', wn: 'Winch down' } : {}), move: ['Swim / run'], tn: 'Left hand', tp: 'Right hand', lp: 'Flare /|seat', ln: 'Life ring', kn: 'Look left', kp: 'Look right', top: 'Ping', clip: 'Clip|on / off', act: 'Climb', order: 'Orders', mouse: 'Drag: look' }),
+  camera: rig => ({ move: ['Aim'], ...(rig ? { tp: 'Water|cannon', wp: 'Zoom in', wn: 'Zoom out' } : { tn: 'Zoom out', tp: 'Zoom in' }), lp: 'Change|seat', ln: 'Heat|picture', kn: 'Aim left', kp: 'Aim right', top: 'Ping', act: 'Step out', order: 'Orders', mouse: 'Drag: aim' }),
   boat: () => ({ move: ['Steer'], tn: 'Reverse', tp: 'Go / haul', lp: 'Flare', ln: 'Throw|ring', kn: 'Look left', kp: 'Look right', clip: 'Free|someone', act: 'Take or leave the wheel', mouse: 'Drag: look' }),
   firefighter: () => ({ move: ['Move'], tn: 'Stay low', tp: 'Use tool', lp: 'Change|tool', ln: 'Jet / fog', kn: 'Turn left', kp: 'Turn right', wp: 'Look up', wn: 'Look down', clip: 'Lift|person', act: 'Interact', order: 'Orders', mouse: 'Drag: look' }),
   spacewalker: () => ({ move: ['Move along'], tn: 'Left hand', tp: 'Right hand', lp: 'Use|(hold)', ln: 'Jet', kn: 'Look left', kp: 'Look right', wp: 'Look up', wn: 'Look down', clip: 'Clip|tether', top: 'Reel in', act: 'Push off', order: 'Orders', mouse: 'Drag: look' }),
@@ -27,21 +29,16 @@ const KEYS = {
 };
 // Touch: the buttons as they sit on the screen, two to a row, and what the stick and a drag do.
 const TOUCH = {
-  pilot: rig => ({ stick: ['Tilt'], drag: 'Drag: look', rows: [['Down', 'Power down'], ['Up', 'Power up'], ['Lower', 'Winch down'], ['Reel in', 'Winch up'], ['Line', 'Guide line'], ...(rig ? [['Basket', 'Rescue basket'], ['Orders', 'Orders'], ['Water', 'Water cannon']] : [['Raft', 'Life raft'], ['Basket', 'Rescue basket'], ['Orders', 'Orders']])] }),
-  swimmer: (rig, solo) => ({ stick: ['Swim / run'], drag: 'Drag: look', rows: [['Left', 'Left hand'], ['Right', 'Right hand'], ['Clip', 'Clip on / off'], ['Climb', 'Climb'], ['Flare', 'Flare'], ['Float', 'Life ring'], ...(solo ? [['Lower', 'Winch down'], ['Reel in', 'Winch up']] : []), ['Orders', 'Orders']] }),
+  pilot: rig => ({ stick: ['Tilt'], drag: 'Drag: look', wide: ['Down', 'Up', 'Seat', 'Lower', 'Reel in', 'Ping', 'Line', rig ? 'Water' : 'Raft', 'Basket', 'Orders', 'Step out'] }),
+  swimmer: (rig, solo) => ({ stick: ['Swim / run'], drag: 'Drag: look', wide: ['Left', 'Right', 'Ping', 'Clip', 'Climb', 'Flare', 'Float', ...(solo ? ['Lower', 'Reel in'] : []), 'Orders'] }),
+  camera: rig => ({ stick: ['Aim'], drag: 'Drag: aim', wide: ['Zoom out', 'Zoom in', 'Seat', 'Heat', ...(rig ? ['Spray'] : []), 'Ping', 'Orders', 'Step out'] }),
   boat: () => ({ stick: ['Steer'], drag: 'Drag: look', rows: [['Left', 'Reverse'], ['Right', 'Go, haul'], ['Clip', 'Free someone'], ['Climb', 'Wheel'], ['Flare', 'Flare'], ['Float', 'Throw ring']] }),
   firefighter: () => ({ stick: ['Move'], drag: 'Drag: look / aim', rows: [['Low', 'Stay low'], ['Use', 'Use tool'], ['Open', 'Interact'], ['Lift', 'Lift person'], ['Tool', 'Change tool'], ['Fog', 'Jet / fog'], ['Orders', 'Orders']] }),
   spacewalker: () => ({ stick: ['Move along'], drag: 'Drag: look', rows: [['Left', 'Left hand'], ['Right', 'Right hand'], ['Push off', 'Hold, let go'], ['Clip', 'Tether, loops'], ['Use', 'Hatch, patch'], ['Reel in', 'Hold'], ['Jet', 'Short push'], ['Orders', 'Orders']] }),
   engineer: () => ({ stick: ['Move along'], drag: 'Drag: look', rows: [['Left', 'Left hand'], ['Right', 'Right hand'], ['Push off', 'Hold, let go'], ['Clip', 'Tether, loops'], ['Use', 'Hatch, patch'], ['Orders', 'Orders']] }),
   truck: () => ({ stick: ['Turn / raise ladder'], drag: 'Drag: aim water', rows: [['Extend', 'Extend'], ['Retract', 'Retract'], ['Water', 'Spray'], ['On / off', 'Get on / off'], ['Orders', 'Orders']] })
 };
-// The other two helicopter seats, as one line under the drawing: [button, words]
-const SEATS = {
-  pad: rig => [['Winch seat', [['Y', 'Up'], ['A', 'Down'], ['X', 'Guide line'], ['B', 'Life ring'], ...(rig ? [] : [['L stick', 'Light']])]], ['Lookout', rig ? [['R stick', 'Aim cannon'], ['RT', 'Spray'], ['A', 'Life ring']] : [['L stick', 'Light'], ['A', 'Life ring']]]],
-  keysL: rig => [['Winch seat', [['T', 'Up'], ['G', 'Down'], ['X', 'Guide line'], ['Space', 'Life ring'], ...(rig ? [] : [['W A S D', 'Light']])]], ['Lookout', rig ? [['Z C T G', 'Aim cannon'], ['E', 'Spray'], ['Space', 'Life ring']] : [['W A S D', 'Light'], ['Space', 'Life ring']]]],
-  keysR: rig => [['Winch seat', [['Y', 'Up'], ['H', 'Down'], ['J', 'Guide line'], ['L', 'Life ring'], ...(rig ? [] : [['Arrows', 'Light']])]], ['Lookout', rig ? [[', . Y H', 'Aim cannon'], ['O', 'Spray'], ['L', 'Life ring']] : [['Arrows', 'Light'], ['L', 'Life ring']]]]
-};
-const TABS = { sea: [['Helicopter', 'pilot'], ['On foot', 'swimmer']], flood: [['Helicopter', 'pilot'], ['On foot', 'swimmer'], ['Boat', 'boat']], fire: [['Firefighter', 'firefighter'], ['Truck', 'truck']], space: [['Spacewalk', 'spacewalker'], ['Inside', 'engineer']] }, NAMES = { pad: 'Controller', keysL: 'W A S D', keysR: 'Arrows', touch: 'Touch' };
+const TABS = { sea: [['Pilot', 'pilot'], ['Swimmer', 'swimmer'], ['Camera seat', 'camera']], flood: [['Pilot', 'pilot'], ['Swimmer', 'swimmer'], ['Camera seat', 'camera'], ['Boat', 'boat']], fire: [['Firefighter', 'firefighter'], ['Truck', 'truck']], space: [['Spacewalk', 'spacewalker'], ['Inside', 'engineer']] }, NAMES = { pad: 'Controller', keysL: 'W A S D', keysR: 'Arrows', touch: 'Touch' };
 
 // ---------- Drawing ----------
 const W = 900, H = 270;
@@ -58,10 +55,10 @@ function pad(d) {
   o.push(`<path class="body" d="M345 92C390 84 510 84 555 92C590 98 606 150 614 200C620 240 588 250 570 226C556 206 540 192 520 192L380 192C360 192 344 206 330 226C312 250 280 240 286 200C294 150 310 98 345 92Z"/>`);
   o.push(`<rect class="c${on('lt')}" x="346" y="50" width="54" height="20" rx="8"/><rect class="c${on('rt')}" x="500" y="50" width="54" height="20" rx="8"/><rect class="c${on('lb')}" x="338" y="75" width="70" height="12" rx="6"/><rect class="c${on('rb')}" x="492" y="75" width="70" height="12" rx="6"/>`);
   o.push(`<circle class="c${on('ls')}" cx="372" cy="128" r="20"/><circle class="c${on('ls')}" cx="372" cy="128" r="10"/><circle class="c${on('rs')}" cx="490" cy="168" r="20"/><circle class="c${on('rs')}" cx="490" cy="168" r="10"/>`);
-  o.push(`<path class="c" d="M405 154h10v9h9v10h-9v9h-10v-9h-9v-10h9Z"/>${d.dr ? '<rect class="c on fill" x="415" y="163" width="9" height="10"/>' : ''}${d.dv ? '<rect class="c on fill" x="405" y="154" width="10" height="9"/><rect class="c on fill" x="405" y="173" width="10" height="9"/>' : ''}<rect class="c" x="424" y="112" width="16" height="8" rx="4"/><rect class="c${on('start')}" x="460" y="112" width="16" height="8" rx="4"/>`);
+  o.push(`<path class="c" d="M405 154h10v9h9v10h-9v9h-10v-9h-9v-10h9Z"/>${d.dr ? '<rect class="c on fill" x="415" y="163" width="9" height="10"/>' : ''}${d.dl ? '<rect class="c on fill" x="396" y="163" width="9" height="10"/>' : ''}${d.du ? '<rect class="c on fill" x="405" y="154" width="10" height="9"/>' : ''}${d.dv ? '<rect class="c on fill" x="405" y="154" width="10" height="9"/><rect class="c on fill" x="405" y="173" width="10" height="9"/>' : ''}<rect class="c" x="424" y="112" width="16" height="8" rx="4"/><rect class="c${on('start')}" x="460" y="112" width="16" height="8" rx="4"/>`);
   for (const [k, x, y] of [['y', 528, 110], ['b', 546, 128], ['a', 528, 146], ['x', 510, 128]]) o.push(`<circle class="c${on(k)}" cx="${x}" cy="${y}" r="9"/><text class="b${on(k)}" x="${x}" y="${y + 3.6}" text-anchor="middle">${k.toUpperCase()}</text>`);
   for (const [k, x, y, t] of [['lt', 373, 64, 'LT'], ['rt', 527, 64, 'RT'], ['lb', 373, 84.5, 'LB'], ['rb', 527, 84.5, 'RB']]) o.push(`<text class="b${on(k)}" x="${x}" y="${y}" text-anchor="middle">${t}</text>`);
-  const at = { lt: [[[346, 60], [300, 40], [258, 40]], 'l'], lb: [[[338, 81], [258, 81]], 'l'], ls: [[[352, 128], [258, 128]], 'l'], rt: [[[554, 60], [600, 40], [642, 40]], 'r'], rb: [[[562, 81], [600, 74], [642, 74]], 'r'], y: [[[537, 108], [642, 108]], 'r'], b: [[[555, 130], [600, 142], [642, 142]], 'r'], a: [[[535, 151], [590, 176], [642, 176]], 'r'], rs: [[[508, 177], [556, 210], [642, 210]], 'r'], x: [[[505, 120], [478, 48]], 'up'], dr: [[[420, 173], [420, 214]], 'dl'], dv: [[[405, 178], [346, 178], [320, 210], [258, 210]], 'l'], start: [[[468, 120], [450, 142], [450, 214]], d.dr ? 'dr' : 'dn'] };
+  const at = { lt: [[[346, 60], [300, 40], [258, 40]], 'l'], lb: [[[338, 81], [258, 81]], 'l'], ls: [[[352, 128], [258, 128]], 'l'], rt: [[[554, 60], [600, 40], [642, 40]], 'r'], rb: [[[562, 81], [600, 74], [642, 74]], 'r'], y: [[[537, 108], [642, 108]], 'r'], b: [[[555, 130], [600, 142], [642, 142]], 'r'], a: [[[535, 151], [590, 176], [642, 176]], 'r'], rs: [[[508, 177], [556, 210], [642, 210]], 'r'], x: [[[505, 120], [478, 48]], 'up'], dr: [[[420, 173], [420, 214]], 'dl'], dv: [[[405, 158], [352, 158], [322, 170], [258, 170]], 'l'], du: [[[405, 158], [352, 158], [322, 170], [258, 170]], 'l'], dl: [[[396, 168], [350, 180], [318, 212], [258, 212]], 'l'], start: [[[468, 120], [450, 142], [450, 214]], d.dr ? 'dr' : 'dn'] };
   for (const k in at) if (d[k]) tag(o, at[k][0], d[k], at[k][1]);
   return o;
 }
@@ -84,10 +81,11 @@ function board(d, right) {
 }
 // The screen, with the stick and the buttons where the game puts them
 function touch(d) {
-  const o = [], bw = 50, bh = 24, gx = 5, gy = 5, x1 = 648 - 2 * bw - gx - 8, n = Math.ceil(d.rows.length / 2), top = 242 - n * (bh + gy); o.said = [];
+  const o = [], bw = 50, bh = 24, gx = 5, gy = 5, x1 = 648 - 2 * bw - gx - 8, n = Math.ceil((d.rows || []).length / 2), top = 242 - n * (bh + gy); o.said = [];
   o.push(`<rect class="body" x="250" y="24" width="400" height="226" rx="16"/><circle class="c on" cx="298" cy="204" r="26"/><circle class="c on" cx="298" cy="204" r="11"/><path class="c on" d="M623 38v12M630 38v12"/>`);
   tag(o, [[272, 204], [240, 204]], d.stick, 'l'); tag(o, [[636, 44], [662, 44]], ['Pause'], 'r');
   o.push(`<circle class="c on" cx="372" cy="62" r="8"/><path class="c on" d="M346 62h-14m5 -5l-5 5l5 5M398 62h14m-5 -5l5 5l-5 5"/><text class="m" x="372" y="94" text-anchor="middle">${esc(d.drag)}</text>`); o.said.push(d.drag);
+  if (d.wide) { const w = 62, h = 32, g = 6, rows = Math.ceil(d.wide.length / 3), y0 = 242 - rows * (h + g); d.wide.forEach((cap, i) => { const x = 640 - 3 * (w + g) + (i % 3) * (w + g), y = y0 + (i / 3 | 0) * (h + g); o.push(`<rect class="c on" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><text class="w" x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle">${esc(cap)}</text>`); o.said.push(cap); }); return o; } /* their names say what they do */
   d.rows.forEach(([cap, words], i) => { const c = i % 2, r = i >> 1, x = x1 + c * (bw + gx), y = top + r * (bh + gy), cy = y + bh / 2;
     o.push(`<rect class="c on" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="7"/><text class="b on" x="${x + bw / 2}" y="${cy + 3.4}" text-anchor="middle">${esc(cap)}</text>`);
     if (c) tag(o, [[x + bw, cy], [662, cy]], [words], 'r'); else tag(o, [[x, cy], [x - 16, cy]], [words], 'l'); });
@@ -97,14 +95,14 @@ function touch(d) {
 // ---------- The panel ----------
 const Keys = globalThis.Keys = {
   open: false, from: '', tab: 0, dev: 'pad', by: '', alive: null, was: {},
-  get stage() { return RESCUES[Crew.rescue].stage; }, get rig() { return Crew.rescue === 'rig'; },
+  get stage() { return RESCUES[Crew.rescue].stage; }, get rig() { return Crew.rescue === 'rig'; }, seat: null, /* where a player is just now, which can be another page than the role they started in: js/main.js knows */
   get tabs() { return TABS[this.stage || (Crew.roles.boat ? 'flood' : 'sea')]; },
   // Whoever opened it: the device that pressed the button, or else the first player at this screen
   viewer() { const mine = [...Crew.members.keys()].filter(id => Net.mine(id)), fits = id => !Input.last || Input.kind(id).startsWith(Input.last === 'keys' ? 'keys' : Input.last); return mine.includes(this.by) && fits(this.by) ? this.by : mine.find(fits) || mine[0] || null; },
   devs() { const l = [], finger = document.body.classList.contains('touch'); if (Input.pads.length) l.push('pad'); if (!finger || Input.last.startsWith('keys') || [...Crew.members.keys()].some(id => id.startsWith('keys'))) l.push('keysL', 'keysR'); if (finger) l.push('touch'); if (!l.includes(this.dev)) l.push(this.dev); return l; },
   show(from, alive) {
     const id = this.viewer(), role = id && Crew.members.get(id).role, finger = document.body.classList.contains('touch');
-    this.from = from; this.alive = alive; this.open = true; this.tab = Math.max(0, this.tabs.findIndex(t => t[1] === role)); if (role === 'winch' || role === 'lookout') this.tab = 0;
+    this.from = from; this.alive = alive; this.open = true; this.tab = Math.max(0, this.tabs.findIndex(t => t[1] === (this.seat?.(id) || role)));
     this.dev = id ? Input.kind(id) : Input.pads.length && (Input.last === 'pad' || !Input.last.startsWith('keys') && !finger) ? 'pad' : finger && !Input.last.startsWith('keys') ? 'touch' : Input.last === 'keysR' ? 'keysR' : 'keysL';
     $(from).hidden = true; $('ctl').hidden = false; for (const p of Input.pads) this.was[p.id] = [p.b(4) > .5, p.b(5) > .5]; this.draw(); if (Input.last === 'pad') Menu.focus($('ctlBack')); else $('ctlBack').focus({ preventScroll: true });
   },
@@ -117,13 +115,11 @@ const Keys = globalThis.Keys = {
   nav(k) { const box = $('ctl'), b = Menu.buttons(box), at = Menu.at(b); if (['up', 'down', 'left', 'right'].includes(k)) { if (at) { const to = Menu.next(at, b, k); if (to) Menu.focus(to); } else Menu.focus($('ctlBack')); } else if (k === 'act') (at || $('ctlBack')).click(); else if (k === 'back') this.close(); },
   hit({ id, k }) { k = k.replace('stick-', ''); if (k === 'menu') { this.close(); return true; } this.nav(k); return false; },
   draw() {
-    if (!this.open) return; const role = this.tabs[this.tab][1], rig = this.rig, solo = !Crew.holder('pilot') && !Crew.holder('winch'), kind = this.dev === 'pad' ? 'pad' : this.dev === 'touch' ? 'touch' : 'keys';
+    if (!this.open) return; const role = this.tabs[this.tab][1], rig = this.rig, solo = this.solo ? this.solo() : !Crew.holder('pilot'), kind = this.dev === 'pad' ? 'pad' : this.dev === 'touch' ? 'touch' : 'keys';
     const o = kind === 'pad' ? pad(PADS[role](rig, solo)) : kind === 'touch' ? touch(TOUCH[role](rig, solo)) : board(KEYS[role](rig, solo), this.dev === 'keysR');
     $('ctlPic').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(NAMES[this.dev] + ', ' + this.tabs[this.tab][0] + '. ' + o.said.join('. '))}">${o.join('')}</svg>`;
     const had = document.activeElement, mk = (box, l, on, go) => { const keep = [...box.children].indexOf(had), sel = [...box.children].indexOf(Menu.sel); box.replaceChildren(...l.map((t, i) => { const b = document.createElement('button'); b.className = 'tab'; b.textContent = t; b.setAttribute('aria-pressed', i === on); b.onclick = () => go(i); return b; })); if (sel >= 0) Menu.focus(box.children[sel]); else if (keep >= 0) box.children[keep]?.focus({ preventScroll: true }); };
     mk($('ctlTabs'), this.tabs.map(t => t[0]), this.tab, i => this.pick(i)); const l = this.devs(); $('ctlDevs').hidden = l.length < 2; mk($('ctlDevs'), l.map(k => NAMES[k]), l.indexOf(this.dev), i => { this.dev = l[i]; this.draw(); });
-    const seats = !this.stage && this.tab === 0 && SEATS[this.dev], row = $('ctlSeats'); row.hidden = !seats; row.replaceChildren();
-    if (seats) for (const [name, l] of seats(rig)) { const s = document.createElement('span'), b = document.createElement('b'); b.textContent = name; s.append(b); for (const [key, words] of l) { const k = document.createElement('kbd'); k.textContent = key; s.append(k, words); } row.append(s); }
   }
 };
 }

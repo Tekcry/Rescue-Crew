@@ -2,10 +2,12 @@
 {
 const $ = i => document.getElementById(i), COLORS = ['#ffd21f', '#5cc8ff', '#ff9fcb', '#9be564'], el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 const Crew = globalThis.Crew = {
-  rescue: 'trawler', members: new Map(), away: {}, open: false, playing: false, limit: () => 4, onGo: null, onBack: null, store: null,
+  COLORS, rescue: 'trawler', members: new Map(), away: {}, open: false, playing: false, limit: () => 4, onGo: null, onBack: null, store: null,
   get roles() { return RESCUES[this.rescue].roles; },
-  // Who is in which swimmer's suit. A suit stays with its player until they leave it.
-  bodies(fresh) { const l = [null, null, null, null], wait = []; for (const [id, m] of this.members) { const many = !!this.roles[m.role]?.max; if (!many || fresh) m.body = undefined; if (!many) continue; if (m.body !== undefined && !l[m.body]) l[m.body] = id; else wait.push([id, m]); } for (const [id, m] of wait) { m.body = l.indexOf(null); l[m.body] = id; } return l; },
+  // Who has which body. It stays with its player until they leave. suit: which one a newcomer in this role gets, once the rescue is running
+  suit: null,
+  bodies(fresh) { const l = [null, null, null, null], wait = []; for (const [id, m] of this.members) { const many = !!(this.roles[m.role]?.max || this.roles[m.role]?.body); if (!many || fresh) m.body = undefined; if (!many) continue; if (m.body !== undefined && !l[m.body]) l[m.body] = id; else wait.push([id, m]); }
+    if (fresh) wait.sort(([, a], [, b]) => (a.role === 'pilot') - (b.role === 'pilot')); /* the pilot comes last, and never first: with nobody else in the crew the first is the AI's */ for (const [id, m] of wait) { const n = fresh ? m.role === 'pilot' && !l[0] ? 1 : l.indexOf(null) : this.suit ? this.suit(m.role, l) : l.indexOf(null); m.body = n < 0 || l[n] ? l.indexOf(null) : n; l[m.body] = id; } return l; },
   here() { return this.bodies().map(id => Net.mine(id) ? id : null); }, // only the suits worn at this computer
   holders(role) { return [...this.members].filter(([, m]) => m.role === role).map(([id]) => id); },
   full(role) { return this.holders(role).length >= (this.roles[role].max || 1); },
@@ -70,11 +72,11 @@ const Crew = globalThis.Crew = {
   show(v, newcomer) { this.open = v; this.playing = !!(v && newcomer); $('crew').hidden = !v; document.body.classList.toggle('crewing', v); if (v) { for (const [id, m] of this.members) { m.kept = this.playing && id !== newcomer; m.ready = m.kept; m.low = false; } this.draw(); if (Input.last !== 'pad') $('crewGo').focus({ preventScroll: true }); else Menu.clear(); } },
   badge(role, id = this.holder(role)) { const m = id && this.members.get(id); if (!m) return null; const b = el('span', 'chip', 'P' + (m.n + 1)); b.style.background = COLORS[m.n]; return b; },
   draw() {
-    if (!this.open) return; const box = $('roles'), had = box.contains(document.activeElement) ? document.activeElement.dataset.role : null; box.replaceChildren();
+    if (!this.open) return; const box = $('roles'); box.classList.toggle('two', Object.values(this.roles).every(r => r.body) && Object.keys(this.roles).length < 3); const had = box.contains(document.activeElement) ? document.activeElement.dataset.role : null; box.replaceChildren();
     for (const [k, r] of Object.entries(this.roles)) {
       const ids = this.holders(k), id = ids[0], m = id && this.members.get(id), b = el('button', 'role' + (m ? ' held' : '') + (m && ids.every(i => this.members.get(i).ready) ? ids.every(i => this.members.get(i).kept) ? ' kept' : ' ready' : '')); b.dataset.role = k; if (m) b.style.setProperty('--p', COLORS[m.n]);
       const who = el('span', 'who'); if (m) for (const i of ids) { const e = el('span', 'one'); e.append(this.badge(k, i), el('span', '', this.members.get(i).ready && !this.members.get(i).kept ? 'Ready' : Input.short(i))); who.append(e); } else if (r.ai) { who.append(el('span', 'chip', 'AI')); }
-      b.append(el('b', '', r.name), who); b.onclick = e => { this.tap(k, e.pointerType === 'touch'); document.querySelector(`[data-role=${k}]`)?.focus(); }; box.append(b);
+      b.append(el('b', '', r.many || r.name), who); if (r.body) b.append(el('span', 'places', `${ids.length}/${r.max || 1}`)); b.onclick = e => { this.tap(k, e.pointerType === 'touch'); document.querySelector(`[data-role=${k}]`)?.focus(); }; box.append(b);
     }
     if (had) box.querySelector(`[data-role=${had}]`)?.focus();
     const touch = document.body.classList.contains('touch') && !Input.pads.length, n = this.members.size;
