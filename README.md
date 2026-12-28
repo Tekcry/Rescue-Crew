@@ -247,6 +247,8 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 
 **The list.** Hold a fault in the middle of a camera's picture for a second and it goes on the crew's list. People inside show only in the heat picture. Going close to something on foot finds it too. Hold down on the D-pad to see the list. The maps on the walls show only what has been found.
 
+**The visor.** The helmet glass marks what the crew have found, and only that: a hole, a plate to fetch for it, people, somebody adrift, and the ship when you have somebody to bring home. While it is in another room the mark stands on the next door on the way: on its lever while it is shut, in the middle of it once it is open. One mark is bright, with its name and how far it is. The others are faint, and fainter still when nobody can get there yet. A mark out of sight waits at the rim of the glass and points the way. The pilot's canopy marks the port, or the shaft when that is what is wanted next, and the cameras mark whatever has been logged.
+
 **Joining on.** The port is under the Hub. Fly the ring to within a couple of metres, slowly and square, by the picture over the window. Somebody at the shaft (Y again, once it is near) runs it out and slides its ring over the middle. The petals catch, the ship swings to rest, and winding the left stick round closes the twelve hooks. When the pressures match the hatch can be opened. One person can do all of it, a step at a time. After that everybody can get up (RB). *Go through* takes you along the shaft. People are safe once they are aboard the ship.
 
 **Moving.** You hold on by yourself. The left stick takes you along hand over hand, the way you look, round corners and through doorways. Hold A and let go to push off; you drift until something is in reach and take hold of it by yourself. LT and RT take hold of a person or a line, one hand each. Outside, a 26 metre safety line hooks on and comes off by itself: Y winds you in, or whoever is on the line you hold. B is a short burst of jet, six in all, refilled indoors. Speeds are 0.6 m/s outside and 0.9 inside.
@@ -468,6 +470,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/space/tool.js` | Work at a spot with a tool: the seam round a plate, and room for others of the kind |
 | `js/space/ai.js` | AI astronaut |
 | `js/space/sky.js` | The Earth, the sun, the stars, and the light they throw on everything |
+| `js/space/visor.js` | The marks on the helmet glass, the canopy and the cameras: what needs doing, and the way there |
 | `js/space/art.js` | How the station looks |
 | `js/space/shipart.js` | Rescue 11: its measurements for the game, and how it looks |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
