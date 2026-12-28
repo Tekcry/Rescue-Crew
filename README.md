@@ -1,6 +1,6 @@
 # Rescue Crew
 
-Couch co-op rescues at sea, on a burning oil rig and in a burning building, for one to four players on one screen. Cartoon 3D, physics-driven, built around teamwork and talking to each other.
+Couch co-op rescues at sea, on a burning oil rig, in a burning building and on a holed space station, for one to four players on one screen. Cartoon 3D, physics-driven, built around teamwork and talking to each other.
 
 ## Play
 
@@ -34,6 +34,7 @@ The game never tells players what to do. Working it out is part of it. The butto
 | Oil rig | 20 workers scattered over a burning rig that is coming down. See **Oil rig** below |
 | Flood | 8 to 12 people in a town the river has taken: on roofs, a stuck bus, a van, up a tree. The water keeps rising and runs fast down the streets. See **Flood** below |
 | Fire | A burning five-storey building with up to 8 people inside. See **Fire** below |
+| Space station | Debris has holed the Lab. 5 to 7 people: some inside with the air running out, one adrift outside with their line cut. See **Space station** below |
 
 **Seas on deck.** Where a real crest stands up against the tanker's weather side it runs over the edge and across the deck. Ankle deep only pushes. Knee deep and up takes your feet away, makes you drop whoever you hold, and carries you towards the far rail, or through it once the rail has gone. Holding a rail with both hands, or standing behind a container or the deckhouse, saves you, and hanging on costs grip. Big seas break containers loose and climb over the top of the deckhouse. The deeper she sits, the more come aboard. In a Squall they are only splashes. Containers break loose from the top of a stack down, lean out over an edge and tip off it, and nothing stays up once what it stood on has gone.
 
@@ -229,6 +230,28 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 
 **On screen.** Firefighters see through their own eyes and always have their own picture. The truck seat stands back so you can see the ladder. Doors, people, reels and anything else in reach show the button to press, for whichever controller, keyboard or screen you are on. Dots mark things a step further off. The bars at the lower left are air and heat.
 
+## Space station
+
+Up to three spacewalkers start in suits beside the airlock's open outer door, and one engineer starts in the Hub in overalls. AI fills either job. Bring people to the Hub.
+
+**The station.** About 45 metres: 1 Hub (yellow, with the capsule on its end), 2 Airlock (red), 3 Lab (green), 4 Habitat (blue), and a truss with solar wings. Colours, numbers and names are on the outside, over every doorway and along the floor.
+
+**Moving.** There is no weight. Hold LT or RT and that hand takes hold of whatever is in reach: a rail, a person, a line, a rack. While you hold, the left stick takes you along hand over hand the way you look. Let go and you carry on exactly as you were going. Nobody can turn or push themselves along with nothing to push on: only the head turns, and the body follows it slowly. Hold A and let go to push off where you look. Spacewalkers have six small bursts of jet. Inside, with nothing further on to hold, the last pull sends you gliding.
+
+**Lines.** Outside, a 26 metre safety line runs from the reel by the door. It drags a little, brakes over the last few metres and winds you gently back. Hold Y to be reeled in, or hold someone else's line and Y brings them to you. X fastens your short tether to whoever you hold, or to a rail.
+
+**Air.** Open hatches share it. Left alone the leak empties the Lab in about 4 minutes, 3 or 2.2 by difficulty, and everything joined to it. Whatever is shut tight fills up again from the tanks, while they last. In thin air anyone without a helmet passes out, and dies later. Suits hold six minutes and fill up in the airlock. The engineer's mask holds two. Moving air pulls people and loose things towards the hole.
+
+| | |
+|---|---|
+| The leak | Take a plate from the rack in the airlock (X). At the hole, from either side, hold RB to fix it: about seven seconds, but only with your feet in the loops (X) or with somebody holding you. Otherwise driving the bolts pushes you away |
+| Hatches | Hold RB at the red crank, three seconds each way. With the pressures apart a hatch will not open: the crank lets air through first, which takes about ten seconds. Shutting one saves the air behind you, and leaves whoever is in front |
+| Airlock | Neither door lets air through while that would open the Hub to space |
+| People | Those who can move come by themselves while there is air all the way, or beside you where it is thin. One is out cold, one is shut in behind a rack that has to be hauled off its cable, and one is drifting away outside, trailing the cut end of a line you can catch |
+| Second shower | Once, after two and a half to four minutes. Flashes and pings come first. In the open it hurts, or cuts lines. Behind the hull you are safe. At its worst it makes a second hole and puts out the lights |
+
+The station goes round into the Earth's shadow and out again: about 100 seconds of sun, 60 of dark. It ends when everyone is safe or lost, or when the Hub loses its air.
+
 ## Weather and air
 
 Effects follow the conditions, so they only show when they would in real life.
@@ -259,7 +282,7 @@ Ships ride the same waves as everything else. The tanker floods on a clock, so t
 - The free public PeerJS server only introduces the computers. After that they talk directly, or through its free relay when a home router blocks that.
 - Every computer runs the whole rescue itself from the same controls (`js/net.js`, `js/math.js`), so only button presses are sent: about 20 KB a second to each player.
 - Everyone needs the same version. If the host leaves, the rescue ends. If anyone else leaves, AI takes over a core role.
-- `node test/same.js [mission|fire] [weather] [seconds]` proves two copies stay identical.
+- `node test/same.js [mission|fire|space] [weather] [seconds]` proves two copies stay identical.
 
 ## Views
 
@@ -292,7 +315,7 @@ With a person in the crew, the AI does what it is told. Otherwise it stays close
 - **Hold** it for a wheel of six, and point with the right stick, the movement keys or a finger. Letting go in the middle gives no order.
 - An AI pilot does not wait to be told when the cabin is full, or when the last person is aboard and the crew are in: it goes and drops them off, taking along anyone already in a strop on the hook, and comes back.
 
-`js/orders.js` works out the order and draws the wheel. `js/fire/led.js` and `js/storm/led.js` carry orders out.
+`js/orders.js` works out the order and draws the wheel. `js/fire/led.js`, `js/storm/led.js` and `js/space/ai.js` carry orders out.
 
 ## Controls
 
@@ -330,6 +353,17 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Lift someone, put them down, lift a beam off someone | X | X | J |
 | Change tool, put the reel down | Y | R | I |
 | Jet or fog | B | F | K |
+
+| Space station | Controller | Keyboard left | Keyboard right |
+|---|---|---|---|
+| Along what you hold | Left stick | W A S D | Arrows |
+| Look | Right stick | Z / C, T / G | , / ., Y / H |
+| Left hand, right hand (hold) | LT, RT | Q, E | U, O |
+| Push off (hold, let go) | A | Space | L |
+| Work a hatch, fix the patch (hold) | RB | R | I |
+| Tether, plate, feet in the loops | X | X | J |
+| Reel in (hold) | Y | B | N |
+| Jet | B | F | K |
 
 | Truck | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
@@ -383,6 +417,13 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/fire/ai.js` | AI firefighter and truck |
 | `js/fire/art.js` | Building, flames, smoke, truck and street |
 | `js/fire/stage.js` | Cameras, controls and sound for the fire |
+| `js/space/station.js` | The space station: walls, rails, hatches, air |
+| `js/space/move.js` | Holding on, hand over hand, pushing off: how a body moves with no weight |
+| `js/space/sim.js` | Bodies, safety lines and loose racks on the station |
+| `js/space/rescue.js` | People, the leak, patches, the shower, going down and coming back |
+| `js/space/ai.js` | AI engineer and spacewalker |
+| `js/space/art.js` | How the station, the Earth and the sky look |
+| `js/space/stage.js` | Cameras, light, controls and sound on the station |
 | `js/music.js` | Plays the chosen score's layers, fetches a score when it is picked |
 | `js/score-clock.js` | The rendered Driving and Clock scores |
 | `js/score-data.js` | The rendered Original score |
@@ -391,6 +432,6 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, and `node test/space-ai.js storm 1` plays it with the AI in both seats.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.

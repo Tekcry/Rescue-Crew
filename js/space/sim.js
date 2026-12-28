@@ -7,7 +7,7 @@ const LINE = 26, NODES = 27, RESPAWN = 30;
 const LEVELS = {
   squall: { name: 'Slow leak', people: 5, leak: 1.2, tank: 210, fill: 2.2, drift: .1, wave: .35 },
   storm: { name: 'Breach', people: 6, leak: 1.5, tank: 170, fill: 2, drift: .12, wave: .5 },
-  monster: { name: 'Shower', people: 7, leak: 1.95, tank: 150, fill: 2, drift: .13, wave: .7, second: true }
+  monster: { name: 'Debris storm', people: 7, leak: 1.95, tank: 150, fill: 2, drift: .13, wave: .7, second: true }
 };
 
 // A heavy thing adrift. Four weights at the corners of a tetrahedron inside it, which turn and stop exactly as the box would.
