@@ -265,11 +265,25 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 
 **Lights.** A room with no air or no power is dark but for red lamps and a strip or two that flicker, and the lamp on your helmet comes on. The rest of the station is dim and uneven until what is wrong has been mended.
 
-**The Lab** is already open to space. Its hatch, and any other, cannot be moved while the pressure on its two sides differs. Take a plate and a welder from beside the outer door or from the ship's rack (one press takes both), put the plate over the hole from outside, tack the four corners, then run the tool round the edge. Nobody can weld without a welder on their hip. RT is the tool's power and the left stick walks it. Too fast or too weak leaves a dull gap, too slow burns through, and both have to be gone over again. Somebody holding you makes it steadier, and a second person can start from the other side. Once the plate is tacked the tanks begin to fill the Lab, as far as the seam holds.
+**No two rescues are alike.** The dice draw what is wrong and where: two or three faults for one person, more for a bigger crew and in worse weather. One of them is always a great hole or dead life support. Somebody on their own also gets more air, more power, one person fewer to bring home, and work that lies nearer to the airlock.
+
+| Fault | What puts it right |
+|---|---|
+| A great hole | A plate welded on from outside |
+| A small hole | A patch, from inside |
+| A torn power cable | Switch that line off at the board in the Hub, clip one end to the bracket, bring the other to it, join them with the cable tool, switch it on again. A live end throws you off and tears the suit. The rooms on a line that is off have no light and no fan |
+| A jammed solar wing | Cut the strap at its foot with a welder, then crank it out. Winding the left stick is quicker, too fast and it slips |
+| Life support | Start the pump, the scrubber and the fan, each in a room of its own, in the order the lit pipe shows. One that gets nothing chokes and has to rest |
+
+The tanks fill whatever is sound, and every leak drinks from them. Without the wing the battery runs down, and with it the lights and fans. Air that nobody moves goes foul. The maps on the walls show what is left in the tanks and in the battery.
+
+**Hatches** cannot be moved while the pressure on their two sides differs. Where there is air on both sides, hold Use on the lever to let it through, and the hatch opens when they match.
+
+**A great hole.** Take a plate and a welder from beside the outer door or from the ship's rack (one press takes both, and one tool hangs on your hip at a time), put the plate over the hole from outside, tack the four corners, then run the tool round the edge. Nobody can weld without a welder on their hip. RT is the tool's power and the left stick walks it. Too fast or too weak leaves a dull gap, too slow burns through, and both have to be gone over again. Somebody holding you makes it steadier, and a second person can start from the other side. Once the plate is tacked the tanks begin to fill the Lab, as far as the seam holds.
 
 **The Habitat** has air for 6, 5 or 4 minutes by difficulty. Without a suit a person in a vacuum passes out in 12 seconds and dies in 90. Those who can walk go to the ship by themselves once there is air all the way. Others have to be led, and one is behind a rack that must be worked loose. One more is adrift outside.
 
-**The second shower** comes soon after the Habitat is opened and makes a small new hole, two in Monster. Hold Use on it from inside for three seconds, or shut a hatch.
+**The second shower** comes soon after the Habitat is opened and makes a small new hole, two in Monster. Hold Use on it for three seconds, or shut a hatch.
 
 | Place | Use |
 |---|---|
