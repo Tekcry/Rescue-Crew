@@ -1,0 +1,4 @@
+// Several pictures on one sheet, to look through them quickly.   node handover/tools/sheet.js OUT.jpg COLUMNS picture...
+const { chromium } = require('playwright'), path = require('path'), [, , out, cols, ...l] = process.argv;
+(async () => { const b = await chromium.launch(), n = +cols, w = 640, h = 360, rows = Math.ceil(l.length / n), p = await b.newPage({ viewport: { width: w * n, height: (h + 22) * rows } });
+  await p.setContent(`<body style="margin:0;background:#111;display:grid;grid-template-columns:repeat(${n},${w}px);font:14px sans-serif;color:#eee">` + l.map(f => `<div style="height:${h + 22}px"><img src="data:image/jpeg;base64,${require('fs').readFileSync(f).toString('base64')}" width="${w}" height="${h}"><div style="text-align:center">${path.basename(f)}</div></div>`).join('') + '</body>'); await p.waitForTimeout(600); await p.screenshot({ path: out, type: 'jpeg', quality: 85 }); await b.close(); })();
