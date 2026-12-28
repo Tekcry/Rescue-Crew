@@ -38,7 +38,7 @@ The game never tells players what to do. Working it out is part of it. The butto
 |---|---|
 | Trawler | A capsized boat in a squall: lift everyone straight into the helicopter. In a storm there are two wrecks, and in a monster storm three, spread out and sinking one after another, each with a life raft |
 | Tanker | Up to 14 people on a 190 m ship going down by the bow, with about 60 containers working loose and one person up in the control room. She lies side-on to the seas and lasts about three and a half minutes, then it is a water rescue |
-| Oil rig | 20 workers scattered over a burning rig that is coming down. See **Oil rig** below |
+| Oil rig | 12 workers, different ones each time, scattered over a burning rig that is coming down. See **Oil rig** below |
 | Flood | 8 to 12 people in a town the river has taken: on roofs, a stuck bus, a van, up a tree. The water keeps rising and runs fast down the streets. See **Flood** below |
 | Fire | A burning five-storey building with up to 8 people inside. See **Fire** below |
 | Space station | Debris has holed the Lab. 5 to 7 people: some inside with the air running out, one adrift outside with their line cut. See **Space station** below |
