@@ -67,7 +67,7 @@ class SpaceSim {
   }
   // The short one at their waist: it goes on whatever their hand has hold of out there, from rail to rail, and holds them there if they are knocked off. Pushing off lets it go
   lanyard(d) {
-    const z = d.z; if (z.room !== OUT || z.by || d.own.mode === 'dead') { z.clip = null; return; } const h = z.lead && !z.bare[z.lead] && z.at[z.lead]; if (h && z.sw !== z.lead) { z.clip = h; return; } const c = z.clip; if (!c || z.held) return; a1.copy(c).sub(z.c); const l = a1.length(); if (l < .95) return; a1.divideScalar(l); const v = -(z.v.x * a1.x + z.v.y * a1.y + z.v.z * a1.z); if (v > -.25) z.v.addScaledVector(a1, Math.min(v + .25, 1.6 * DT)); if (l > 1.25) z.c.addScaledVector(a1, Math.min(.02, l - 1.25));
+    const z = d.z; if (z.room !== OUT || z.by || d.own.mode === 'dead') { z.clip = null; return; } const h = z.lead && !z.bare[z.lead] && z.at[z.lead]; if (h && z.sw !== z.lead) { z.clip = h; return; } const c = z.clip; if (!c) return; if (near(c, z.c) > 1.6) { z.clip = null; return; } if (z.held) return; a1.copy(c).sub(z.c); const l = a1.length(); if (l < .95) return; a1.divideScalar(l); const v = -(z.v.x * a1.x + z.v.y * a1.y + z.v.z * a1.z); if (v > -.25) z.v.addScaledVector(a1, Math.min(v + .25, 1.6 * DT));
   }
   unline(d) { const L = d.line; if (!L) return; L.on = false; d.line = null; this.lines = this.lines.filter(l => l !== L); this.pts = null; }
   untail(d) { const L = d.tail; if (!L) return; L.on = false; d.tail = null; this.lines = this.lines.filter(l => l !== L); this.pts = null; }
