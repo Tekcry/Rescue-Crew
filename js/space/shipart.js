@@ -87,7 +87,7 @@ for (const s of [-1, 1]) {
 const r3 = (a, b, n, i, kind) => rail(V(...a), V(...b), V(...n), i, kind); const side = (x, y, i, ...zs) => { for (const z of zs) r3([x, y, z - .36], [x, y, z + .36], [-Math.sign(x), 0, 0], i); }, over = (i, ...zs) => { for (const z of zs) for (const s of [-1, 1]) r3([s * .62, MODS[i].h - .13, z - .33], [s * .62, MODS[i].h - .13, z + .33], [0, -1, 0], i); };
 // Short ones, an arm's length apart: on the backs of the seats, on the fronts of the racks, along the walls between the berths, and a pair overhead in every room
 for (const [x, z] of [[-.95, -6.32], [.95, -6.32], [-.98, -4.8], [.98, -4.8]]) r3([x - .24, .34, z], [x + .24, .34, z], [0, 0, 1], 0, 'back'); over(0, -5.6); over(1, -2.9, -.2); over(2, 3.1, 4.7); over(3, 7.1);
-side(-1.1, -.08, 1, -3.1, -1.75, -.4, .85); side(1, -.1, 1, -3.4, -2.1); side(1.42, -.52, 1, -.45, .8); for (const s of [-1, 1]) side(s * 1.47, -.2, 2, 2.1, 3.4, 4.6); side(-1.17, -.2, 3, 6.45, 7.7); r3([1.17, -.45, 6.2], [1.17, .15, 6.2], [-1, 0, 0], 3);
+side(-1.1, -.08, 1, -3.1, -1.75, -.4, .85); side(1, -.1, 1, -3.4, -2.1); side(1.42, -.52, 1, -.45, .8); for (const s of [-1, 1]) side(s * 1.47, .1, 2, 2.1, 3.4, 4.6); side(-1.17, .1, 3, 6.45, 7.7); r3([1.17, -.45, 6.2], [1.17, .15, 6.2], [-1, 0, 0], 3);
 for (const g of GATES) if (g.ax === 'z' && !g.round) for (const e of [0, 1]) { const z = e ? g.s1 + .1 : g.s0 - .1, q = g.half + .15; for (const [x0, y0, x1, y1] of [[-.5, q, .5, q], [-.5, -q, .5, -q], [q, -.5, q, .5], [-q, -.5, -q, .5]]) r3([x0, y0, z], [x1, y1, z], [0, 0, e ? 1 : -1], g.sides[e], 'rim'); }
 for (const s of [-1, 1]) r3([s * .6, 0, 8.4], [s * .6, 0, 8.95], [-s, 0, 0], 3, 'shaft');
 (globalThis.Space || (globalThis.Space = {})).SHIP = SHIP;
