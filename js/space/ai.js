@@ -33,15 +33,15 @@ class SpaceMate {
     const hurt = s.crew.find(c => c !== d && c.own.mode === 'down'); if (hurt && !hurt.z.by) return hurt.z.room === OUT ? this.after(hurt) : this.fetch(hurt);
     if (o.weld) return this.weld(); if (big.open && first) { if (!o.plate && !big.seam) { const q = s.plates.find(q => q.at === 'rack'); if (q) return this.use(q, q.m, q.p, q.n); } else return this.fix(big); }
     if (drift && (!first || !big.open) && !s.crew.some(c => c !== d && c.buddy && c.buddy.jump !== undefined)) return this.after(drift); this.jump = undefined; if (big.open) return z.room === LOCK || z.room === OUT ? this.to(HUB) : REST;
-    const small = S.holes.find(h => h !== big && h.open); if (small && !s.crew.some(c => c !== d && (c.own.job && c.own.job.ref === small || near(c.z.c, small.in) < near(z.c, small.in)))) return this.fix(small);
+    const small = S.holes.find(h => h !== big && h.open); if (small && S.p[small.m] < .4 && !m && !s.crew.some(c => c !== d && (c.own.job && c.own.job.ref === small || near(c.z.c, small.in) < near(z.c, small.in)))) return this.fix(small);
     if (!s.left.some(p => p.state === 'in')) return this.to(HUB); if (z.room === OUT || z.room === LOCK) return this.to(HUB); if (z.room === HUB && S.p[LAB] < .85 && S.hatches[2].k < .1) return this.go(HUB, V(3, 0, first ? -.6 : .5)); if (S.hatches[2].k < .95) return this.crank(S.hatches[2], 1); if (S.hatches[3].k < .95) return this.to(HAB);
     const p = s.people.find(p => p.state === 'in' && p.plight === 'pinned' && p.behind.moor); if (p && first) return this.unpin(p); const w = this.waiting(); if (w) return this.fetch(w); if (p) return this.unpin(p); return REST;
   }
   fix(h) { const out = h === this.s.st.holes[0], { d } = this; if (out && d.z.room !== OUT) return this.to(OUT); return this.use(h, out ? OUT : h.m, out ? h.out : h.in, out ? h.n : V(0, 0, -h.s)); }
   // Tacks the corners, then walks the tool round the edge: well enough, and in no hurry
-  weld() {
+  weld() { /* a steady hand, but no quick one */
     const w = this.d.own.weld, B = w.h.seam, l = this.look(w.q), N = B.seal.length; if (!B.pinned) return { ...l, pow: .9 }; if (w.u === null) return l; const i = Math.floor(w.u) % N; let best = null; for (let k = 0; k < N; k++) for (const g of [1, -1]) { const j = (i + g * k + N * 2) % N; if (!B.seal[j] && B.burnt[j] !== 1) { best = { k, g }; k = N; break; } } if (!best) return l; const need = !B.seal[i] && B.burnt[i] !== 1, g = best.k ? best.g : this.way || 1; if (best.k) this.way = best.g;
-    const t = B.along(w.u + g * .6, V()).multiplyScalar(g), v = need ? .47 : best.k ? .9 : 0; return { ...l, x: t.dot(B.ex) * v, y: t.dot(B.ey) * v, pow: need ? .95 : 0 };
+    const t = B.along(w.u + g * .6, V()).multiplyScalar(g), v = need ? .4 : best.k ? .8 : 0; return { ...l, x: t.dot(B.ex) * v, y: t.dot(B.ey) * v, pow: need ? .8 : 0 };
   }
   unpin(p) { const b = p.behind, { d } = this, o = this.to(HAB); if (o) return o; const n = V(d.z.c.x - b.p.x, 0, d.z.c.z - b.p.z).normalize(); if (near(d.z.c, b.p) > 1.5) return this.go(HAB, V(b.p.x - 1, 0, b.p.z + .5)); return this.use(b, HAB, b.p, n); }
   // Somebody drifting away: climb to wherever is nearest to where they will be, push off so as to meet them, take hold, and be wound in
