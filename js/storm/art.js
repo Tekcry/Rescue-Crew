@@ -186,7 +186,7 @@ class Figure {
     const h = d.p.hd, n = d.p.nk; a.set(h.x - n.x, h.y - n.y, h.z - n.z).normalize(); const fw = c.copy(f.fwd); if (d.dog || (d.wet > .3 && f.up.y < .5)) { fw.copy(f.up); a.copy(f.fwd).negate(); }
     if (look) { b.set(look.x - h.x, look.y - h.y, look.z - h.z).normalize(); const k = b.dot(fw); if (k > -.3) { this.gz = this.gz || fw.clone(); this.gz.lerp(b, Math.min(1, dt * 5)); fw.lerp(this.gz, .6); } }
     fw.normalize(); b.crossVectors(fw, a).normalize(); a.crossVectors(b, fw); this.head.matrix.makeBasis(b, a, c.copy(fw).negate()).setPosition(h.x, h.y, h.z);
-    const blink = (t * .9 + d.seed * 3) % 3.1 < .12 || d.warm < .1 || d.dry && d.life <= .55, scared = ['water', 'hull', 'carried', 'deck', 'held', 'hung', 'in'].includes(d.state), happy = d.state === 'aboard' || d.state === 'safe' || d.state === 'leaving';
+    const blink = (t * .9 + d.seed * 3) % 3.1 < .12 || d.warm < .1 || d.dry && d.life <= .55 || d.z && d.out, scared = !(d.z && d.out) && ['water', 'hull', 'carried', 'deck', 'held', 'hung', 'in'].includes(d.state), happy = d.state === 'aboard' || d.state === 'safe' || d.state === 'leaving';
     for (const e of this.eyes) { e.scale.set(1, blink ? .12 : scared ? 1.18 : 1, 1); e.pupil.scale.setScalar(scared ? .75 : 1.05); }
     if (this.mouth) { if (happy) this.mouth.scale.set(1.35, .5, .5); else if (scared) this.mouth.scale.set(.85, .75 + .5 * Math.abs(Math.sin(t * 5 + d.seed)), .5); else this.mouth.scale.set(.9, .22, .5); }
     if (this.brows) this.brows.forEach((m, i) => m.rotation.z = 1.57 + (i ? 1 : -1) * (scared ? -.35 : .15));

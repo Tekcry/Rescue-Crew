@@ -4,7 +4,7 @@
 const { DT, clamp, _ } = Rescue, { V } = _;
 // Inside, every module is a square room with its corners cut off. Outside, the hull is a cylinder. The main row lies along x: Hub, Lab, Habitat. The Airlock stands out from the Hub along z,
 // and its outer door is in its side, facing along the row, so that whoever opens it is looking at the Lab.
-const HALF = 1.6, CUT = 2.5, HULL = 2.25, DOOR = .9, DCUT = 1.5, LX = -1.5, DZ = 4.9, R2 = Math.SQRT1_2, OFF = .12, HOVER = .74, BODY = .52; // HOVER: how far off the hull a chest floats. BODY: how close it comes to a wall
+const HALF = 1.6, CUT = 2.5, HULL = 2.25, DOOR = .9, DCUT = 1.5, LX = -1.5, DZ = 4.9, R2 = Math.SQRT1_2, OFF = .12, HOVER = .66, BODY = .52; // HOVER: how far off the hull a chest floats. BODY: how close it comes to a wall
 const HUB = 0, LOCK = 1, LAB = 2, HAB = 3, OUT = -1;
 const MODS = [
   { id: 'hub', n: 1, name: 'Hub', ax: 'x', a: -4.5, b: 4.5, t: 0, vol: 80 },
@@ -100,9 +100,9 @@ class Station {
     // the airlock: the other door shuts first, then the air goes out or comes in, and only then does the one that was asked for move
     if (this.lock === 'outer') { inn.to = 0; out.hold = !(inn.k === 0 && p[LOCK] < .02); if (inn.k === 0 && !blocked) go(LOCK, 0, 4); if (out.k >= 1) this.lock = null; } else if (this.lock === 'inner') { out.to = 0; inn.hold = !(out.k === 0 && p[LOCK] > .97); if (out.k === 0) go(LOCK, 1, 6); if (inn.k >= 1) this.lock = null; } else { inn.hold = out.hold = false; if (out.k > .05) go(LOCK, 0, 1); else if (inn.k > .05) p[LOCK] = p[HUB]; else if (out.to === 0) go(LOCK, 1, 10); }
     let moved = false; for (const h of H) { const was = h.k; if (h.k !== h.to && !h.hold && !(h.to === 0 && h.stuck > 0)) { h.k = clamp(h.k + (h.to ? 1 : -1) * dt / 2, 0, 1); if (was === 0 || was === 1) this.events.push({ type: h.to ? 'opening' : 'closing', x: h.c.x, y: h.c.y, z: h.c.z, s: 1, m: h.a, solid: 1 }); if (h.k === h.to) this.events.push({ type: h.to ? 'opened' : 'closed', x: h.c.x, y: h.c.y, z: h.c.z, s: 1, m: h.a, solid: 1 }); if (was > .6 !== h.k > .6) moved = true; } if (h.stuck > 0) h.stuck -= dt; } if (moved) this.sort();
-    const done = [false, false, false, false]; for (const m of [HUB, LAB, HAB]) { if (done[m]) continue; const l = this.joined(m).filter(k => k >= 0); let v = 0, a = 0, big = null, small = null; for (const k of l) { done[k] = true; v += MODS[k].vol; a += p[k] * MODS[k].vol; const h = this.leaking(k); if (h) h.r > .16 ? big = h : small = h; } a /= v; for (const k of l) p[k] += (a - p[k]) * Math.min(1, dt * 1.5); // open hatches share
-      for (const k of l) if (big) go(k, 0, 6 * v / 108); else if (small) go(k, 0, L.last * v / 145); else if (l.length === 1 && k === HAB) go(k, 0, L.air / .7); else go(k, 1, 25 * v / 108); } // a big hole takes it all in seconds, a small one in about a minute, the crack in the Habitat over several. What is sound fills up from the tanks
-    const h = H[3]; if (h.k < .1 && p[LAB] > .35 && p[HAB] > .35) { const d = clamp((p[LAB] - p[HAB]) * .5, -dt * .1, dt * .1); p[HAB] += d; p[LAB] -= d * .5; } // a valve in the hatch lets the two sides find each other
+    const done = [false, false, false, false]; for (const m of [HUB, LAB, HAB]) { if (done[m]) continue; const l = this.joined(m).filter(k => k >= 0); let v = 0, a = 0, big = null, small = null, thin = null; for (const k of l) { done[k] = true; v += MODS[k].vol; a += p[k] * MODS[k].vol; const h = this.leaking(k); if (h) h.r <= .16 ? small = h : h.seam && h.seam.pinned ? thin = h : big = h; } a /= v; for (const k of l) p[k] += (a - p[k]) * Math.min(1, dt * 1.5); // open hatches share
+      for (const k of l) if (big) go(k, 0, 6 * v / 108); else if (small) go(k, 0, L.last * v / 145); else if (thin) p[k] = clamp(p[k] + dt * 108 / v * (.04 - p[k] * .6 * (1 - thin.seam.done)), 0, 1); /* a plate that is tacked on lets out only what its seam does not hold */ else if (l.length === 1 && k === HAB) go(k, 0, L.air / .7); else go(k, 1, 25 * v / 108); } // a big hole takes it all in seconds, a small one in about a minute, the crack in the Habitat over several. What is sound fills up from the tanks
+    const h = H[3]; if (h.k < .1 && p[LAB] > p[HAB]) { const d = Math.min((p[LAB] - p[HAB]) * .5, dt * .1); p[HAB] += d; p[LAB] -= d * .5; } // a valve in the hatch lets air through to them once there is more of it on this side
   }
   // How moving air pulls at something here, as an acceleration
   wind(q, m, o) { o.set(0, 0, 0); if (m < 0 || this.p[m] < .05) return o; for (const h of this.holes) if (h.open && h.m === m) { const x = h.in.x - q.x, y = h.in.y - q.y, z = h.in.z - q.z, l2 = x * x + y * y + z * z, l = Math.sqrt(l2) || .01, a = Math.min(.5, .5 * this.p[m] * (h.r / .13) * (1 - h.patch) / (l2 + .4)) / l; o.x += x * a; o.y += y * a; o.z += z * a; } return o; }
@@ -113,7 +113,7 @@ const PLAN = {
   start(i, n) { const [x, z] = (n < 3 ? [[.45, 1.15], [.45, -1.15]] : [[.95, .62], [.95, -.62], [-.05, 1.6], [-.05, -1.6]])[i % 4]; return [V(LX + x, -.1, DZ + z), V(-.9 - x, 0, -z).normalize()]; },
   back: i => [V(-1 + i * .5, -.2, -.9 + .55 * i), V(1, 0, 0)],
   safe: { room: HUB, p: V(-3.7, 0, 0) },
-  plates: [[LOCK, LX + 1.36, DZ - 1.65, -1, 0], [LOCK, LX + 1.36, DZ - 2.2, -1, 0], [HUB, 3.1, -1.36, 0, 1], [HUB, 2.3, -1.36, 0, 1]].map(([m, x, z, nx, nz]) => ({ m, p: V(x, -.05, z), n: V(nx, 0, nz) })),
+  plates: [[LOCK, LX + 1.36, DZ - 1.65, -1, 0], [LOCK, LX + 1.36, DZ - 2.2, -1, 0]].map(([m, x, z, nx, nz]) => ({ m, p: V(x, -.05, z), n: V(nx, 0, nz) })),
   maps: [[LOCK, LX - 1.5, .05, DZ, 1, 0, 2.3], [HUB, 3.3, .1, 1.5, 0, -1, 1.3], [LAB, 7, .1, -1.5, 0, 1, 1.3], [HAB, 19.7, .1, -1.5, 0, 1, 1.3]].map(([m, x, y, z, nx, nz, w]) => ({ m, p: V(x, y, z), n: V(nx, 0, nz), w }))
 };
 const O = SOLID.map(() => ({ x: 0, y: 0, z: 0, d: 0 }));
