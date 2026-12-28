@@ -31,7 +31,7 @@ class SpaceMate {
   // What it does in its seat: as it is told, or, with nobody playing, whatever the way in still wants
   aboard() {
     const { s, d } = this, S = s.ship, o = d.own, k = o.spot, at = q => k === q ? null : s.vacant(q, d) ? this.seat(q) : REST; if (S.held) { this.order = this.order && ['circle', 'hold', 'port', 'look', 'shaft'].includes(this.order.kind) ? null : this.order; return { use: !o.spent && s.t % 1 > .3 }; } let job = this.order && this.order.kind; if (!job && this.led) return null;
-    if (!job) { const other = s.crew.find(c => c !== d && c.own.mode === 'on'), fly = k === PILOT || !other || other.own.spot !== PILOT; job = fly ? s.faults && s.faults.some(f => !f.found && !f.done) && S.sim.t < 75 && S.mode === 'free' && !this.wentIn ? 'circle' : 'port' : S.portGap() < 7 || S.mode === 'soft' ? 'shaft' : 'look'; }
+    if (!job) { const fly = k === PILOT || s.vacant(PILOT, d) && !s.crew.some((c, i) => i < this.i && c.own.mode === 'on' && c.own.spot !== TUNNEL); job = fly ? s.faults && s.faults.some(f => !f.found && !f.done) && S.sim.t < 75 && S.mode === 'free' && !this.wentIn ? 'circle' : 'port' : S.portGap() < 7 || S.mode === 'soft' ? 'shaft' : 'look'; }
     if (job === 'follow' || job === 'wait') return null; if (job === 'look') return this.seekSeat() || this.scan(); if (job === 'shaft') return at(TUNNEL) || this.shaft(); if (!['circle', 'hold', 'port'].includes(job)) { this.order = null; return null; } const w = at(PILOT); if (w) return w; if (job === 'hold') return { help: true }; return job === 'circle' ? this.circle() : this.berthing();
   }
   seat(k) { const o = this.d.own; if (o.glide || this.t < (this.seatT || 0)) return REST; this.seatT = this.t + .25; return { seat: true, k }; }
