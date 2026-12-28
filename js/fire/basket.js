@@ -16,7 +16,7 @@ Object.assign(FireSim.prototype, {
   lever(k, o) { const s = this.lift.stick, P = CAGE.panel; return this.lift.world(P[0] + k * .12 + (k < 0 ? s.x * .035 : 0), P[1] + .13, P[2] + (k < 0 ? -s.y : -s.len) * .045 + .02, o); },
   stationAsk(d, add, look) {
     const L = this.lift, o = d.own, p = d.f.hip, foot = p.y - d.tall; if (o.load || o.hose) return false; const go = k => () => { o.mon = o.steer = false; o[k] = true; o.still = 0; this.emit('take', d.f.c, .5); };
-    if (o.mon || o.steer) { const k = o.mon ? 'steer' : 'mon', free = !this.at(k), c = o.mon ? CAGE.panel : CAGE.mount; add(free ? k === 'mon' ? 'monitor' : 'panel' : 'release', { x: p.x, y: foot, z: p.z }, 3, free ? go(k) : () => { o.mon = o.steer = false; }, -9, free ? k === 'mon' ? 'Water cannon' : 'Controls' : 'Let go', L.world(c[0], c[1] - .1, c[2], V())); return true; }
+    if (o.mon || o.steer) { const k = o.mon ? 'steer' : 'mon', free = !this.at(k), c = o.mon ? CAGE.panel : CAGE.mount; add(free ? k === 'mon' ? 'monitor' : 'panel' : 'leave', { x: p.x, y: foot, z: p.z }, 3, free ? go(k) : () => { o.mon = o.steer = false; }, -9, free ? k === 'mon' ? 'Water cannon' : 'Controls' : 'Let go', L.world(c[0], c[1] - .1, c[2], V())); return true; }
     for (const [k, kind, c, label] of [['mon', 'monitor', CAGE.mount, 'Water cannon'], ['steer', 'panel', CAGE.panel, 'Controls']]) { if (this.at(k)) continue; const m = L.world(c[0], 0, c[2], V()), n = Math.hypot(m.x - p.x, m.z - p.z) || 1, dot = ((m.x - p.x) * look.x + (m.z - p.z) * look.z) / n; add(kind, m, 3, go(k), dot > .55 ? (o.pitch < -.12 ? -3 : -.1) - dot : dot > .2 ? .3 : 1.4, label, L.world(c[0], c[1] - .1, c[2], V())); }
     return false;
   },

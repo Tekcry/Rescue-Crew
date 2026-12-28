@@ -259,7 +259,7 @@ if((cc.x>.01&&dot(o.xyz-ce,cd)<cc.x-.2)||(fa.w>.5&&D>11.)){gl_Position=vec4(9.);
 if(kind>.5)vP=o.xyz+vec3(position.x*sz.x,0.,(position.y-.5)*sz.y);
 else{vec3 r=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])),up=normalize(mix(vec3(0.,1.,0.),vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]),.3));float y=position.y,w=(sin(t*2.3+ph*40.)+.5*sin(t*5.1+ph*70.))*.13*y*y;vP=o.xyz+r*(position.x*sz.x+w*sz.y*.6)+up*(y*sz.y*(.9+.1*sin(t*6.7+ph*50.)));}
 float k=clamp(floor((o.y+.02)/${F.toFixed(1)}),0.,${FLOORS - 1}.);vec2 c=vec2(clamp(o.x-(${X0.toFixed(1)}),.5,${NX}.-.5),clamp(o.z-(${Z0.toFixed(1)}),.5,${NZ}.-.5));vec4 q=texture2D(rooms,vec2(c.x/${NX}.,(k*${NZ}.+c.y)/${NZ * FLOORS}.));float S=q.g,my=mix(eye.y,vP.y,.65)-k*${F.toFixed(1)},lay=max(.7,${(F - .3).toFixed(1)}-${(F - .85).toFixed(2)}*S);
-see=exp(-(S*(.15+2.2*S*S)*smoothstep(lay-.3,lay+.35,my)+S*S*.07)*max(0.,D-near)*.55);if(abs(o.x)>12.05||abs(o.z)>6.55)see=1.;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+see=exp(-(S*(.15+2.2*S*S)*smoothstep(lay-.3,lay+.35,my)+S*S*.07)*max(0.,D-near)*.55);if((abs(o.x)>12.05||abs(o.z)>6.55)&&(abs(eye.x)>12.||abs(eye.z)>6.5))see=1.;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
       fragmentShader: `precision highp float;uniform sampler2D noise,deep;uniform mat4 inv;uniform vec3 eye;uniform vec4 box;uniform float t;varying vec2 v,sz;varying vec3 vP;varying float ph,hot,kind,see;
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(noise,(i+f+.5)/128.).r;}
 void main(){float x=(v.x-.5)*2.,y=v.y,f;
