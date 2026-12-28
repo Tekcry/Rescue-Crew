@@ -4,7 +4,7 @@
 const { F, Z1, RACK, SEATAT, PIPE, HYDRANT } = Fire, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), OUT = { x: -.5, y: 0, z: 9.4 }, TRUCK = { ladder: 1, spray: 1, wait: 1 };
 Object.assign(Buddy.prototype, {
   // o: { kind, by: who gave it, at, who, port, hose, zone, want, then, back }
-  tell(o) { this.order = o; this.way = null; this.n0 = 0; this.need = undefined; this.sure = this.without = this.barred = this.tight = this.lostT = 0; this.shift = false; this.reach = this.pick = null; },
+  tell(o) { this.order = o; this.way = null; this.n0 = 0; this.need = undefined; this.sure = this.without = this.barred = this.tight = this.lostT = 0; this.shift = false; this.reach = this.pick = this.room = null; },
   // Finished, or cannot: back to whatever it was doing before, and then to following
   done(note) { const o = this.order, b = o.back; if (note) this.note = { t: this.s.t, text: note }; this.tell(b ? { ...b, by: o.by } : { kind: 'follow', by: o.by }); },
   boss() { const s = this.s, l = s.crew, b = l[this.order.by]; if (b && b.own.mode !== 'dead') return b; return l.find(m => m.human && m.own.mode !== 'dead') || null; },
@@ -41,9 +41,9 @@ Object.assign(Buddy.prototype, {
   // Fetches a reel and couples it up. True while there is still something to do about it.
   wet(k, at) {
     const s = this.s, d = this.d, o = d.own, p = d.f.c, T = s.tower; if (o.hose && o.hose.kind === 'supply') { if (this.act) this.o.swap = true; return true; }
-    if (this.shift && o.hose && o.hose.wet && o.hose.kind === 'pipe' && +o.hose.src.slice(4) !== k) { const j = +o.hose.src.slice(4), q = PIPE(j); this.go({ x: q.x - .3, y: j * F, z: q.z - .3 }, .45); this.pick = [k, k, at.x | 0]; if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === j) { this.face(q); this.press('uncouple'); } return true; } this.shift = false;
-    if (this.water) { if (o.hose.taut) this.tight = (this.tight || 0) + 1; else this.tight = 0; if (this.tight > 50) { this.tight = 0; if (+o.hose.src.slice(4) !== k && o.hose.kind === 'pipe') this.shift = true; else { this.done('Hose too short'); return true; } } return false; }
-    if (!o.hose) { const h = this.line(); if (h) { this.fetch(h); return true; } return false; } const j = this.floorFor(k, at), q = PIPE(j); this.go({ x: q.x - .3, y: j * F, z: q.z - .3 }, .45); if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === j) { this.face(q); this.press(s.hoses.some(h => h.src === 'pipe' + j) ? 'uncouple' : 'couple'); } return true;
+    if (this.shift && o.hose && o.hose.wet && o.hose.kind === 'pipe' && +o.hose.src.slice(4) !== k && !this.taken('pipe' + k)) { const j = +o.hose.src.slice(4), q = PIPE(j); this.go({ x: q.x - .3, y: j * F, z: q.z - .3 }, .45); this.pick = [k, k, at.x | 0]; if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === j) { this.face(q); this.press('uncouple'); } return true; } this.shift = false;
+    if (this.water) { if (o.hose.taut) this.tight = (this.tight || 0) + 1; else this.tight = 0; if (this.tight > 50) { this.tight = 0; if (+o.hose.src.slice(4) !== k && o.hose.kind === 'pipe' && !this.taken('pipe' + k)) this.shift = true; else { if (this.order.kind !== 'fire' || !this.nextFire(this.order, 9)) this.done('Hose too short'); return true; } } return false; }
+    if (!o.hose) { const h = this.spool(k, at); if (h) { this.fetch(h); return true; } if (this.line()) { this.done('Pipe in use'); return true; } return false; } if (!this.hookUp(k, at)) this.done('Pipe in use'); return true;
   },
   // Is there fire on the way? Then water first
   safely(k, at, t, bad) {
@@ -53,10 +53,22 @@ Object.assign(Buddy.prototype, {
   },
   reachable(far) { if (far === 99 && !this.way) { if (++this.lostT > 120) { this.done("Can't get there"); return false; } } else this.lostT = 0; return true; },
   // ---------- Jobs ----------
+  // Fire they know of on a floor, room by room: what they have seen, what came over the radio, and what glows under a shut door
+  blazes(k) {
+    const M = this.mind, T = this.s.tower, n = new Map(); for (const z of T.zones) { if (z.k !== k) continue; let v = M.zb[z.id] > 2 ? M.zb[z.id] : 0, l = 0; for (const c of T.cellsOf(z)) if (M.b[c] > .1) l++; v = Math.max(v, l); if (!v && z.n) for (const q of z.ports) { const e = q.kind === 'door' && M.doors.get(q); if (e && e.shut && e.hot > 1) v = 3; } if (v) n.set(z.id, v); } return n;
+  },
+  // The next room of it, the nearest first. tries: how much this one counts as tried by now. False if there is no other
+  nextFire(O, tries = 1) {
+    const T = this.s.tower, p = this.d.f.hip, z = T.zones[O.zone], n = O.tried || (O.tried = {}); n[z.id] = (n[z.id] || 0) + tries; let b = null, bs = 1e9; for (const [i] of this.blazes(z.k)) { if (i === z.id || (n[i] || 0) > 2) continue; const q = T.zones[i], w = this.route({ x: p.x, y: p.y - this.d.tall + .1, z: p.z }, { x: q.x, y: q.k * F, z: q.z }), s = w ? w.cost + (n[i] || 0) * 40 : 1e9; if (s < bs) { bs = s; b = i; } } if (b === null) return false;
+    O.zone = b; O.since = this.n0; O.least = 1e9; this.at = this.way = null; this.calm = this.lostT = this.tight = 0; this.need = undefined; return true;
+  },
+  // The room they were sent to first, then whatever else they know to be burning on that floor: a corridor is no sooner out than the rooms along it light it again
   doFire(O, t, bad) {
-    const T = this.s.tower, p = this.d.f.c, z = T.zones[O.zone]; if (!O.told) { O.told = 1; const M = this.mind; if (M) M.zone(z, z.T, z.S, Math.max(3, z.burning), this.s.t - 1); } if (!z.burning) { if (++this.calm > 90) { this.calm = 0; this.done('Fire out'); } if (this.water && t) this.fight(t); return; } this.calm = 0;
-    if (this.n0 % 20 === 1 || !this.at) { let b = null, bs = 1e9; for (const c of T.cellsOf(z)) if (this.mind.b[c] > .1) { const [x, y, zz] = T.centre(c), n = Math.hypot(x - p.x, zz - p.z); if (n < bs) { bs = n; b = { x, y, z: zz }; } } if (b) this.at = b; } const at = this.at || { x: z.x, y: z.k * F, z: z.z };
-    if (!this.water && !this.d.own.hose && !this.line()) return this.done('No hose'); if (this.wet(z.k, at) || !this.water) return; if (t && (t.fire || t.hot) && this.fight(t) === true) return; this.reachable(this.go(at, 2.4));
+    const T = this.s.tower, p = this.d.f.c, M = this.mind; let z = T.zones[O.zone]; if (!O.told) { O.told = 1; O.since = this.n0; M.zone(z, z.T, z.S, Math.max(3, z.burning), this.s.t - 1); }
+    if (O.peek !== undefined) { const q = T.zones[O.peek]; this.tight = this.water && this.d.own.hose.taut ? (this.tight || 0) + 1 : 0; if (T.zoneAt(p.x, p.y, p.z) === q || ++O.peekN > 900 || this.tight > 50 || this.blazes(z.k).size) O.peek = undefined; else { this.room = q; if (bad && this.water && this.fight(t) === true) return; if (this.go({ x: q.x, y: q.k * F, z: q.z }, 1) === 99 && !this.way) O.peek = undefined; return; } } // a look back into a room they have done
+    if (this.n0 % 10 === 1) { this.left = this.blazes(z.k).get(z.id) || 0; if (this.left < (O.least ?? 1e9)) { O.least = this.left; O.since = this.n0; } } /* still getting smaller: stay with it */ if (this.left > 2) this.calm = 0; else if ((this.calm = (this.calm || 0) + 1) > 90) { if (this.nextFire(O, 0)) return; if (!this.left) { const l = O.looked || (O.looked = []), i = Object.keys(O.tried || {}).map(Number).find(i => T.zones[i].n && i !== z.id && !l.includes(i) && M.zt[i] < this.s.t - 12); if (i !== undefined) { l.push(i); O.peek = i; O.peekN = 0; this.way = null; return; } /* embers take again behind their back: look in once more before calling it out */ this.calm = 0; return this.done(Object.values(O.tried || {}).some(v => v > 2) ? "Can't get to the rest" : 'Fire out'); } } else if (!this.left) { if (this.water && t) this.fight(t); return; } if (this.n0 - O.since > 2700 && this.nextFire(O)) return; z = T.zones[O.zone]; this.room = z;
+    if (this.n0 % 20 === 1 || !this.at) { let b = null, bs = 1e9; for (const c of T.cellsOf(z)) if (M.b[c] > .1) { const [x, y, zz] = T.centre(c), n = Math.hypot(x - p.x, zz - p.z); if (n < bs) { bs = n; b = { x, y, z: zz }; } } if (b) this.at = b; } const at = this.at || { x: z.x, y: z.k * F, z: z.z };
+    if (!this.water && !this.d.own.hose && !this.line()) return this.done('No hose'); if (this.wet(z.k, at) || !this.water) return; const f = t && t.fire, here = t && t.zone === z || f && T.zones[T.zi[f.c]] === z; if (t && (f || t.hot) && (here || !f || f.l < 3 || f.l < 6 && this.inWay(f)) && this.fight(t) === true) return; const far = this.go(at, 2.4); if (far === 99 && !this.way && this.lostT > 119) { if (this.nextFire(O, 9)) return; } this.reachable(far);
   },
   doPerson(O, t, bad) {
     const s = this.s, d = this.d, o = d.own, T = s.tower, g = O.crew !== undefined ? s.crew[O.crew] : s.people[O.who]; if (o.load) { if (O.then === 'follow') { const by = O.by; this.tell({ kind: 'follow', by }); return; } this.tell({ kind: 'out', by: O.by, back: O.back }); return this.carryOut(); }
@@ -69,7 +81,7 @@ Object.assign(Buddy.prototype, {
   // Our own side of a door
   beside(q) { const p = this.d.f.hip, b = this.boss(), a = q.wall.along === 'x', by = b && this.s.inHouse(b) && this.s.tower.storey(b.f.hip.y - .5) === q.k ? b.f.hip : p, side = Math.sign(a ? by.z - q.wall.at : by.x - q.wall.at) || 1; return a ? { x: q.c, y: q.k * F, z: q.wall.at + side * 1.1 } : { x: q.wall.at + side * 1.1, y: q.k * F, z: q.c }; },
   doHose(O) { const s = this.s, o = this.d.own, h = O.hose === undefined ? this.line() : s.hoses[O.hose]; if (o.hose && (O.hose === undefined || o.hose === h)) return this.done(); if (!h || h.by) return this.done('No hose'); if (o.hose) { if (this.act) this.o.swap = true; return; } this.fetch(h); },
-  doPipe(O) { const s = this.s, o = this.d.own, p = this.d.f.c, q = PIPE(O.k), T = s.tower; if (this.water && o.hose.src === 'pipe' + O.k) return this.done(); if (!o.hose || o.hose.kind === 'supply') { const h = this.line(); if (o.hose) { if (this.act) this.o.swap = true; } else if (h) this.fetch(h); else this.done('No hose'); return; } if (this.water) { if (this.act) this.o.swap = true; return; } this.go({ x: q.x - .3, y: O.k * F, z: q.z - .3 }, .45); if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === O.k) { this.face(q); this.press(s.hoses.some(h => h.src === 'pipe' + O.k) ? 'uncouple' : 'couple'); } },
+  doPipe(O) { const s = this.s, o = this.d.own, p = this.d.f.c, q = PIPE(O.k), T = s.tower; if (this.water && o.hose.src === 'pipe' + O.k) return this.done(); if (this.taken('pipe' + O.k)) return this.done('Pipe in use'); if (!o.hose || o.hose.kind === 'supply') { const h = this.line(); if (o.hose) { if (this.act) this.o.swap = true; } else if (h) this.fetch(h); else this.done('No hose'); return; } if (this.water) { if (this.act) this.o.swap = true; return; } this.go({ x: q.x - .3, y: O.k * F, z: q.z - .3 }, .45); if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === O.k) { this.face(q); this.press('couple'); } },
   doTool(O, t, bad, home) { void home; if (!this.bring(O.want)) this.done(); },
   doLift(O) { const q = this.s.tower.ports[O.port]; if (!q || !this.lever(q)) this.done(); },
   doMains(O, t, bad, home) { if (this.s.mains) return this.done(); if (home) this.go(OUT); else this.water1(); },
