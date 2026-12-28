@@ -39,7 +39,9 @@ Object.assign(Mate.prototype, {
     return this.hang(s, o, f);
   },
   // Holds this very spot
-  hang(s, o, f) { const h = s.heli, k = this.keepAt || (this.keepAt = h.pos.clone()); if (flat(k, h.pos) > 25) k.copy(h.pos); f.height(s.warn ? Math.max(k.y, h.pos.y + 5) : k.y); f.go(k.x, k.z, 0, .22); if (s.hold && flat(k, h.pos) < 1.2) o.x = o.y = 0; return o; },
+  // With nothing to do and no order to stay, it goes and has a look where somebody is pointing
+  hang(s, o, f) { const O = this.order; if (O && (O.idle || O.kind === 'over') && !s.loose && !s.carry && !s.hung) { const q = s.pings && s.pings.reduce((a, b) => b && b.on !== -1 && (!a || b.t > a.t) ? b : a, null); if (q) this.heed = q.p.clone(); } else this.heed = null; if (this.heed) { if (f.travel(this.heed, s.heli.pos.y, HOIST.x) > 9) { this.keepAt = null; return o; } this.heed = null; this.keepAt = null; }
+    const h = s.heli, k = this.keepAt || (this.keepAt = h.pos.clone()); if (flat(k, h.pos) > 25) k.copy(h.pos); f.height(s.warn ? Math.max(k.y, h.pos.y + 5) : k.y); f.go(k.x, k.z, 0, .22); if (s.hold && flat(k, h.pos) < 1.2) o.x = o.y = 0; return o; },
   // Puts the hook over a point. v: what the point is on. Returns how far there is to go.
   over(s, o, f, p, v, land, steer) {
     this.keepAt = null; const h = s.heli, R = s.rig; let at = p, y;

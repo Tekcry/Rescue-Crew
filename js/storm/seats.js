@@ -16,7 +16,7 @@ const extra = {
   // The next one round that is free, or null
   nextSeat(d) { const at = this.seatOf(d), i = ORDER.indexOf(at); if (i < 0) return null; for (let k = 1; k < 3; k++) { const s = ORDER[(i + k) % 3]; if (this.vacant(s, d)) return s; } return null; },
   // Straight into a seat, at the start or after a crash
-  seatAt(d, kind) { if (kind === 'sill') return this.sit(d); this.pin(d, PLACE[kind], F); d.mode = kind; d.own.to = null; if (this.lead === d) this.letHook(); if (kind === 'fly') this.given = this.t; },
+  seatAt(d, kind) { if (kind === 'sill') return this.sit(d); d.done = d.bow = null; this.pin(d, PLACE[kind], F); d.mode = kind; d.own.to = null; if (this.lead === d) this.letHook(); if (kind === 'fly') this.given = this.t; },
   // Through the cabin into another seat. Out of the pilot's the controls are let go of at once; into it, they are taken on arrival
   takeSeat(kind) {
     const s = this.swimmer, was = this.seatOf(s); if (!IN[s.mode] || kind === was || !IN[kind] || this.downT !== null || this.t < (this.lockT || 0) || !this.vacant(kind, s)) return false;
