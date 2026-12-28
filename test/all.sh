@@ -28,6 +28,7 @@ node test/roofs.js > "$T/roofs.log" 2>&1 || E=1
 node test/reel.js > "$T/reel.log" 2>&1 || E=1
 node test/hose.js > "$T/hose.log" 2>&1 || E=1
 node test/shaft.js > "$T/shaft.log" 2>&1 || E=1
+node test/ruin.js > "$T/ruin.log" 2>&1 || E=1
 node test/doors.js > "$T/doors.log" 2>&1 || E=1
 node test/blaze.js > "$T/blaze.log" 2>&1 || E=1
 node test/plan.js 12 > "$T/plan.log" 2>&1 || E=1

@@ -177,31 +177,5 @@ const Nozzle = {
   }
 };
 
-// Bits of the building coming down: ceiling board, joists, planks. They tumble, knock people over and stay where they land.
-class Rubble {
-  constructor(sim) { this.sim = sim; this.l = []; }
-  add(x, y, z, s, hot, v = 1) { const R = this.sim.rnd, l = this.l; if (l.length >= 170) { const i = l.findIndex(c => c.rest && !c.trap); l.splice(i < 0 ? l.findIndex(c => !c.trap) : i, 1); } l.push({ x, y, z, vx: (R() - .5) * 1.2 * v, vy: -R() * .6, vz: (R() - .5) * 1.2 * v, a: [R() * 6, R() * 6, R() * 6], w: [(R() - .5) * 5 * v, (R() - .5) * 3, (R() - .5) * 5 * v], s, hot, c: R(), rest: false, hit: false, t: 0 }); }
-  plaster(e) { const R = this.sim.rnd; for (let i = 0; i < 2; i++) this.add(e.x + (R() - .5) * .5, e.y, e.z + (R() - .5) * .5, [.35 + R() * .35, .04, .3 + R() * .3], .12); }
-  cave(e) { const R = this.sim.rnd; for (let i = 0; i < 4; i++) this.add(e.x + (R() - .5) * .7, e.y - .1, e.z + (i - 1.5) * .24, [.7 + R() * .5, .05, .2], .5 + R() * .4); this.add(e.x, e.y - .2, e.z + (R() - .5) * .4, [1.05, .16, .09], .9); if (e.items) for (let i = 0; i < 5; i++) this.add(e.x + (R() - .5), e.y + .3 + R() * .5, e.z + (R() - .5), [.3 + R() * .4, .2 + R() * .2, .25 + R() * .3], .7); }
-  // What is left of a sofa or a table once it has burnt through, and things coming off the wall
-  wreck(e) { const R = this.sim.rnd, b = e.item, n = b.light ? 2 : 5; for (let i = 0; i < n; i++) { this.add(b.x0 + R() * (b.x1 - b.x0), b.y0 + .15 + R() * (b.y1 - b.y0) * .6, b.z0 + R() * (b.z1 - b.z0), [.25 + R() * .45, .05 + R() * .1, .2 + R() * .3], .5 + R() * .4, e.s); this.l[this.l.length - 1].tint = 0x241a14; } }
-  drop(e) { this.add(e.x, e.y, e.z, e.size || [.6, .04, .45], e.hot || .15, .4); this.l[this.l.length - 1].tint = e.tint || 0x4a3a2a; }
-  // Splinters off a door, boards that have come away from it, and what is left when it goes
-  timber(e) {
-    const R = this.sim.rnd, p = e.port, X = p.wall.along === 'x', out = Math.sign(R() - .5), put = (dx, y, s, v) => { this.add(X ? e.x + dx : e.x, y, X ? e.z : e.z + dx, s, 0, v); const c = this.l[this.l.length - 1]; c.tint = e.tint || 0x6a4a30; c[X ? 'vz' : 'vx'] += out * (.8 + R() * 1.6) * v; c.a = X ? [Math.PI / 2, 0, 0] : [Math.PI / 2, 0, Math.PI / 2]; return c; };
-    if (e.type === 'knob') { for (const s of [-1, 1]) { this.add(e.x, e.y, e.z, [.1, .055, .055], 0, .6); const c = this.l[this.l.length - 1]; c.tint = 0xffd98a; c[X ? 'vz' : 'vx'] = s * (.7 + R() * .6); } return; }
-    if (e.type === 'board') { put(0, e.y, [e.size[0], .05, e.size[1]], .5); return; } const n = e.type === 'chop' ? 1 + (e.chips || 0) : 7; for (let i = 0; i < n; i++) put((R() - .5) * (n > 6 ? p.w : .3), e.y + (R() - .5) * (n > 6 ? 1.6 : .3), n > 6 ? [.14 + R() * .3, .05, .4 + R() * .8] : [.04 + R() * .09, .035, .12 + R() * .2], n > 6 ? .8 : 1);
-  }
-  // Blown out of a room: the door in pieces, plaster, framing, whatever was standing there
-  blast(e) { const R = this.sim.rnd, z = e.zone, p = e.port, l = this.l, far = (x, z0) => { const c = l[l.length - 1]; c.vx = x * (3 + R() * 6) + (R() - .5) * 3; c.vz = z0 * (3 + R() * 6) + (R() - .5) * 3; c.vy = 1 + R() * 3.5; }; const dx = p.x - z.x, dz = p.z - z.z, n = Math.hypot(dx, dz) || 1; for (let i = 0; i < 7; i++) { this.add(p.x + (R() - .5), e.y - .4 + R() * 1.4, p.z + (R() - .5), [.16 + R() * .3, .06, .5 + R() * .9], .8, 3); far(dx / n, dz / n); } for (let i = 0; i < 12; i++) { const a = R() * 6.283; this.add(z.x + Math.cos(a), e.y + R(), z.z + Math.sin(a), R() < .5 ? [.2 + R() * .4, .04, .2 + R() * .4] : [.08 + R() * .1, .07, .4 + R() * .8], .5 + R() * .5, 3); far(Math.cos(a), Math.sin(a)); } }
-  step() {
-    const S = this.sim, T = S.tower, dt = DT; for (const c of this.l) {
-      c.t += dt; c.hot = Math.max(0, c.hot - dt * .02); if (c.trap) continue; if (c.rest) { if (T.version !== c.ver) { c.ver = T.version; if (T.floor(c.x, c.y, c.z) < c.y - .5) { c.rest = false; c.hit = true; } } continue; }
-      c.vy -= G * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; for (let i = 0; i < 3; i++) c.a[i] += c.w[i] * dt; const b = T.blocked(c.x, c.y, c.z); if (b) { c.x -= c.vx * dt * 2; c.z -= c.vz * dt * 2; c.vx *= -.3; c.vz *= -.3; }
-      if (!c.hit && c.vy < -2.5) for (const d of S.dolls) { if (d.state === 'safe' || d.state === 'lost' || Math.hypot(d.f.c.x - c.x, d.f.c.z - c.z) > .5 || c.y > d.p.hd.y + .2 || c.y < d.f.c.y - .4) continue; c.hit = true; const big = c.s[0] > .68; if (d.own) { if (big) { S.knock(d, { x: c.vx, y: -1, z: c.vz }, .8); S.hurt(d, .22); } d.own.heat = Math.min(1, d.own.heat + c.hot * .1); S.emit('thud', d.f.c, big ? 1 : .4); } else { d.life -= big ? .06 : .02; S.emit('thud', d.f.c, .5); } c.vx *= -.4; c.vz *= -.4; c.vy *= .3; break; }
-      const f = T.floor(c.x, c.y + .1, c.z) + c.s[1] / 2 + .02; if (c.y < f) { c.y = f; if (c.vy < -2 && c.t > .1 && c.s[0] > .5) S.emit('crash', c, Math.min(1, -c.vy / 9)); if (c.vy > -1.2) { c.rest = true; c.ver = T.version; } c.vy *= -.22; c.vx *= .5; c.vz *= .5; c.w = c.w.map(w => w * .35); for (const i of [0, 2]) c.a[i] += (Math.round(c.a[i] / Math.PI) * Math.PI - c.a[i]) * .8; } // lies flat
-    }
-  }
-}
-Object.assign(Fire, { Nozzle, JET, PACE, KICK, surge, Reel, Rubble, SEG, TURN, LONG }); void F;
+Object.assign(Fire, { Nozzle, JET, PACE, KICK, surge, Reel, SEG, TURN, LONG }); void F;
 })();

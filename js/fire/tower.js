@@ -61,7 +61,7 @@ class Tower {
   inWell(x, z, g = 0) { return x > LIFT.x0 - g && x < LIFT.x1 + g && z > LIFT.z0 - g && z < LIFT.z1 + g; }
   inCar(p) { const c = this.car; return Math.abs(p.x) < LIFT.half && p.z > LIFT.back && p.z < LIFT.front + .1 && p.y > c.y - .1 && p.y < c.y + LIFT.tall - .3; }
   weaken(dt) {
-    this.crumble(dt); if ((this.sagT = (this.sagT || 0) + dt) >= .5) { this.sag(this.sagT); this.sagT = 0; this.topple(); }
+    this.crumble(dt); if ((this.sagT = (this.sagT || 0) + dt) >= .5) { this.sag(this.sagT); this.sagT = 0; this.topple(); this.letDown(); }
     const { slab, b, wet, zi, zones: Z } = this, rate = dt / (this.level.stand || 170);
     for (let c = PER; c < slab.length; c++) {
       if (!this.timber(c)) continue; const d = c - PER, v = b[d] * clamp((Z[zi[d]].T - 160) / 340, 0, 1) + b[c] * .45; if (v < .05) continue; const was = slab[c], dry = 1 - Math.min(1, (wet[c] + wet[d]) * 1.6); this.wear(c, rate * v * dry);
@@ -72,11 +72,11 @@ class Tower {
   wear(c, n) { if (!n || !this.timber(c)) return; this.slab[c] = Math.max(this.ledge[c] ? .15 : 0, this.slab[c] - n); if (this.slab[c] <= 0) this.cave(c); }
   // A person standing on a floor that is nearly through finishes it off
   tread(x, y, z, dt, weight = 1) { const c = this.cell(x, y + .1, z); if (c < 0 || !this.timber(c) || this.ledge[c] || this.slab[c] > .3) return false; this.wear(c, dt * .11 * weight); return true; }
-  cave(c) {
-    if (!this.timber(c)) return; const d = c - PER, k = c / PER | 0, [x, y, z] = this.centre(c), hot = this.b[c] > .1 || this.b[d] > .1 || this.char[c] > .5; this.holes[c] = 1; this.slab[c] = 0; this.b[c] = this.h[c] = this.f[c] = 0; this.caves++;
+  cave(c, bulk) { // bulk: one patch of a bigger piece, whose storeys are gone over once at the end
+    if (!this.timber(c)) return; const d = c - PER, k = c / PER | 0; if (!bulk) this.shaky(k); const [x, y, z] = this.centre(c), hot = this.b[c] > .1 || this.b[d] > .1 || this.char[c] > .5; this.holes[c] = 1; this.slab[c] = 0; this.b[c] = this.h[c] = this.f[c] = 0; this.caves++;
     if (hot && this.wet[d] < .3) { this.f[d] = Math.max(this.f[d], .5); this.b[d] = Math.max(this.b[d], .35); } const drop = this.items.filter(b => b.zone.k === k && x + .5 > b.x0 && x - .5 < b.x1 && z + .5 > b.z0 && z - .5 < b.z1); if (drop.length) this.items = this.items.filter(b => !drop.includes(b));
     const id = this.zi[c], p = this.pits[id] || (this.pits[id] = (() => { const a = this.zones[this.zi[d]], b = this.zones[id], p = { kind: 'shaft', pit: true, za: a, zb: b, open: 1, area: 0, up: true, id: this.ports.length, k: k - 1 }; this.ports.push(p); a.ports.push(p); b.ports.push(p); return p; })()); p.area += .8;
-    this.remap(k); this.remap(k - 1); this.wm = null; this.emit('cave', x, y, z, 1, { cell: c, items: drop.length });
+    if (!bulk) { this.remap(k); this.remap(k - 1); } this.wm = null; this.emit('cave', x, y, z, 1, { cell: c, items: drop.length, things: drop, bulk }); this.strip(c, x, z);
     const r = c % PER, i = r % NX, j = r / NX | 0; for (const [n, ok] of [[c - 1, i > 0], [c + 1, i < NX - 1], [c - NX, j > 0], [c + NX, j < NZ - 1]]) if (ok && this.zi[n] === id && this.slab[n] < .8) this.slab[n] = Math.max(.02, this.slab[n] - .12); // it pulls at whatever is next to it
   }
   breach(w, c, s = 1) { if (w.ports.some(q => Math.abs(q.c - c) < (q.w + 1.4) / 2 + .1)) return null; const q = this.port(w, 'breach', c, 1.4, 0, 2.2, { open: 1 }); w.dent = null; this.pairs = null; this.remap(w.k); this.emit('burst', q.x, w.k * F + 1, q.z, s); return q; }
