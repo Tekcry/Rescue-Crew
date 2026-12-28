@@ -1,12 +1,12 @@
 // Stands in for an empty seat. With people playing it keeps to simple things: it goes where they go, brings back anyone of the crew who has passed out, and does as it is told.
 // With nobody playing at all the two of them do the whole job. Everything it remembers is its own: it may only press buttons, never touch the rescue.
 (function () {
-const { HUB, LOCK, LAB, HAB, OUT, LX, DZ, SIDES, PLAN } = Space, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), REST = {};
+const { HUB, LOCK, LAB, HAB, OUT, BOAT, LX, DZ, SIDES, PLAN, SHIP, SPOTS, PILOT, TUNNEL, SKIN } = Space, SPAN = Math.max(...SKIN.map(p => p.length())), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), REST = {};
 class SpaceMate {
   constructor(i) { this.i = i; this.nav = {}; this.led = false; this.lead = 0; this.order = null; this.note = null; this.t = 0; }
   tell(o) { this.order = o; this.jump = undefined; }
   done(text) { this.order = null; if (text) this.note = { text }; }
-  think(s) { const d = this.d = s.crew[this.i]; this.s = s; this.t = s.t; if (d.own.mode !== 'on' || s.over) return REST; return (this.order ? this.obey(this.order) : this.led ? this.beside() : this.alone()) || this.rest(); }
+  think(s) { const d = this.d = s.crew[this.i]; this.s = s; this.t = s.t; if (d.own.mode !== 'on' || s.over) return REST; if (d.own.spot >= 0) return this.aboard() || REST; return (this.order ? this.obey(this.order) : this.led ? this.beside() : this.alone()) || this.rest(); }
 
   // ---------- Things it can do. Each gives what to press this step ----------
   rest() { const m = this.towing(); return m ? { ...this.look(m.z.c), ...this.keep } : REST; }
@@ -18,14 +18,49 @@ class SpaceMate {
   crank(h, want) { const { s, d } = this, z = d.z, S = s.st, e = z.room === h.sides[0] ? 0 : z.room === h.sides[1] ? 1 : this.side(h), n = h.ax === 'x' ? V(e ? 1 : -1, 0, 0) : V(0, 0, e ? 1 : -1); if (h.k === want) return null; const door = h.id === 'inner' || h.id === 'outer', other = door && S.hatches.find(q => q !== h && (q.id === 'inner' || q.id === 'outer')); /* not in the face of somebody on their way through the other door */ if (h.to === want || door && S.lock || z.room !== LOCK && other && other.k > 0 && s.crew.some(c => c !== d && c.own.mode === 'on' && c.z.room === LOCK && !c.z.by) || want && !S.free(h) || s.crew.some(c => c !== d && c.own.job && c.own.job.ref === h)) { const p = h.lev[e]; return near(z.c, p) > 2 ? this.go(h.sides[e], V(p.x + n.x, p.y, p.z + n.z)) : this.rest(); } return this.use(h, h.sides[e], h.lev[e], n); }
   side(h) { const r = this.s.st.route(this.d.z.room, h.a), q = this.s.st.route(this.d.z.room, h.b); return r.length <= q.length ? 0 : 1; }
   // On to a room, opening whatever is shut on the way. Nothing back means it is there
-  to(room) { const { s, d } = this, S = s.st, r = d.z.room; if (r === room) return null; const w = S.route(r, room), h = S.between(r, w[1]); if (h.k < .95) return this.crank(h, 1); return this.go(room, room === OUT ? V(3, .1, 2.95) : room === LOCK ? V(LX, 0, DZ) : V(room === HUB ? 1 : room === LAB ? 9 : 21, 0, 0)); }
+  to(room) { const { s, d } = this, S = s.st, r = d.z.room; if (r === room) return null; const w = S.route(r, room), h = S.between(r, w[1]); if (h.k < .95) return this.crank(h, 1); return this.go(room, room === OUT ? V(3, .1, 2.95) : room === LOCK ? V(LX, 0, DZ) : room === BOAT ? this.s.berth(5) : V(room === HUB ? .4 : room === LAB ? 9 : 21, 0, 0)); }
   towing() { const { d } = this; for (const k of SIDES) if (d.z.g[k] && d.z.g[k].k === 'doll') return d.z.g[k].d; return null; }
   get keep() { return this.towing() || this.s.hauls(this.d) ? { L: true } : {}; }
   // Takes hold of somebody
   fetch(m) { const { s, d } = this, z = d.z; if (this.towing() === m) return null; const o = this.to(m.z.room); if (o) return o; if (near(m.z.c, z.c) > 1.4) return this.go(m.z.room, m.z.c); const l = this.look(m.z.c), g = s.grasp(d); return { ...l, L: l.off < .9 && !!g && g.d === m && !(this.t % 1 < .05) }; }
-  // Brings whoever is in hand to the Hub
-  bring() { return this.to(HUB) || this.go(HUB, V(-2.4, 0, 0)); }
+  // Brings whoever is in hand to the ship
+  bring() { return this.to(BOAT) || this.go(BOAT, this.s.berth(0)); }
   waiting() { const { s, d } = this; let b = null, bn = 1e9; for (const p of s.people) { if (p.state !== 'in' || p.plight === 'pinned' || p.z.by && p.z.by !== d || !p.out || s.crew.some((c, i) => c !== d && c.buddy && c.buddy.after1 === p && i < this.i)) continue; const n = near(p.z.c, d.z.c); if (n < bn) { bn = n; b = p; } } return this.after1 = b; }
+
+  // ---------- In the ship ----------
+  // What it does in its seat: as it is told, or, with nobody playing, whatever the way in still wants
+  aboard() {
+    const { s, d } = this, S = s.ship, o = d.own, k = o.spot, at = q => k === q ? null : s.vacant(q, d) ? this.seat(q) : REST; if (S.held) { this.order = this.order && ['circle', 'hold', 'port', 'look', 'shaft'].includes(this.order.kind) ? null : this.order; return { use: !o.spent && s.t % 1 > .3 }; } let job = this.order && this.order.kind; if (!job && this.led) return null;
+    if (!job) { const other = s.crew.find(c => c !== d && c.own.mode === 'on'), fly = k === PILOT || !other || other.own.spot !== PILOT; job = fly ? s.faults && s.faults.some(f => !f.found && !f.done) && S.sim.t < 75 && S.mode === 'free' && !this.wentIn ? 'circle' : 'port' : S.portGap() < 7 || S.mode === 'soft' ? 'shaft' : 'look'; }
+    if (job === 'follow' || job === 'wait') return null; if (job === 'look') return this.seekSeat() || this.scan(); if (job === 'shaft') return at(TUNNEL) || this.shaft(); if (!['circle', 'hold', 'port'].includes(job)) { this.order = null; return null; } const w = at(PILOT); if (w) return w; if (job === 'hold') return { help: true }; return job === 'circle' ? this.circle() : this.berthing();
+  }
+  seat(k) { const o = this.d.own; if (o.glide || this.t < (this.seatT || 0)) return REST; this.seatT = this.t + .25; return { seat: true, k }; }
+  seekSeat() { const { s, d } = this; if (SPOTS[d.own.spot].cam !== undefined) return null; const k = SPOTS.findIndex((q, i) => q.cam !== undefined && s.vacant(i, d)); return k < 0 ? REST : this.seat(k); }
+  // Steers the ship to a place, looking along f. p: where its middle is to go
+  steerShip(p, f, top) {
+    const S = this.s.ship, F = SHIP.fly, v = V(p.x - S.P.x, p.y - S.P.y, p.z - S.P.z), l = v.length(), m = Math.min(top || 9, Math.sqrt(Math.max(0, l - .02) * F.push.side * .9), S.pace || .3), q = S.Q.clone().conjugate(); v.multiplyScalar(l > .01 ? m / l : 0).applyQuaternion(q); const g = f.clone().applyQuaternion(q), side = Math.min(S.pace || .3, F.top * .55); this.left = l; const yaw = Math.atan2(-g.x, -g.z), pitch = Math.atan2(g.y, Math.hypot(g.x, g.z)); this.off = Math.abs(yaw);
+    return { help: true, x: clamp(v.x / side, -1, 1), y: clamp(v.y / side, -1, 1), lift: clamp(-v.z / (S.pace || .3), -1, 1), up: 0, u: clamp(-yaw * 1.5, -1, 1), v: Math.abs(pitch) > .02 && S.gap > 16 ? clamp(pitch * 1.2, -1, 1) : 0 };
+  }
+  // A way for a ship round the outside, by a ring of places well clear of everything. Gives the next place to make for
+  wayTo(p) {
+    const S = this.s.ship, st = this.s.st, B = this.ringOf || (this.ringOf = [[-18, 0, 16], [-2, -4, 26], [14, 5, 25], [32, 0, 20], [42, 0, 0], [30, 3, -20], [12, -5, -24], [-6, 4, -24], [-22, 0, -8], [2.9, -17, 3], [20, -16, 0], [2.9, 27, 0]].map(q => V(...q))), clear = (a, b) => { const n = Math.ceil(near(a, b) / 2); for (let i = 0; i <= n; i++) { const u = i / n; if (st.clear(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u) < SPAN + .8) return false; } return true; };
+    if (this.goal && near(this.goal, p) < 1.5 && this.via && this.t < this.viaT) { if (this.via !== p && near(this.via, S.P) < 5) this.viaT = 0; else return this.via; } this.goal = p.clone(); this.viaT = this.t + 5; if (clear(S.P, p)) return this.via = p; const N = [S.P, ...B, p], D = N.map(() => 1e9), P = N.map(() => -1), done = N.map(() => false); D[0] = 0; for (;;) { let k = -1; N.forEach((_, i) => { if (!done[i] && D[i] < 1e9 && (k < 0 || D[i] < D[k])) k = i; }); if (k < 0 || k === N.length - 1) break; done[k] = true; N.forEach((q, i) => { if (done[i] || i === k) return; const l = D[k] + near(N[k], q); if (l < D[i] && clear(N[k], q)) { D[i] = l; P[i] = k; } }); } let k = N.length - 1; if (P[k] < 0) return this.via = B.reduce((a, b) => near(b, S.P) < near(a, S.P) ? b : a); while (P[k] > 0) k = P[k]; return this.via = N[k];
+  }
+  circle() { const S = this.s.ship, B = (this.wayTo(this.ringAt || S.P), this.ringOf); if (this.lap === undefined) { this.lap = 0; let b = 0; for (let i = 0; i < 9; i++) if (near(B[i], S.P) < near(B[b], S.P)) b = i; this.leg = b; } this.ringAt = B[this.leg]; if (near(S.P, this.ringAt) < 6) { this.leg = (this.leg + 1) % 9; this.lap++; } return this.steerShip(this.wayTo(this.ringAt), V(10 - S.P.x, (3 - S.P.y) * .6, -S.P.z), 2.6); }
+  // In to the port: first to a place straight out from it, then turned square, then slowly along the line. Whoever works the shaft reaches for the last of it
+  berthing() {
+    const { s } = this, S = s.ship, p = s.st.port; this.wentIn = true; if (S.mode === 'soft') return { help: true }; const R = S.ring(V()), D = V(R.x - p.p.x, R.y - p.p.y, R.z - p.p.z), out = D.dot(p.n), side = D.addScaledVector(p.n, -out).length(), sq = S.square(), f = SHIP.tunnel.axis.y ? V(0, 0, -1).applyQuaternion(sq.q) : p.n.clone().negate(), hand = s.crew.some(c => c.own.spot === TUNNEL); const stand = 5 + SPAN * .6; if (out < 0 || side > 4 || out > stand + 4) return this.steerShip(this.wayTo(p.p.clone().addScaledVector(p.n, stand + SHIP.tunnel.at.dot(SHIP.tunnel.axis))), S.gap > 22 ? V(10 - S.P.x, 0, -S.P.z) : f);
+    const ok = side < .12 + out * .06 && Math.abs(sq.off) < .12, to = ok ? hand ? Math.min(out, 1) : -.05 : Math.max(out, 2.2), g = p.p.clone().addScaledVector(p.n, to); return this.steerShip(V(S.P.x + g.x - R.x, S.P.y + g.y - R.y, S.P.z + g.z - R.z), f, ok && out < 1.5 ? .1 : .5);
+  }
+  // At the shaft: runs it out when the port is close, brings its ring over the middle, and winds the hooks
+  shaft() {
+    const { s } = this, S = s.ship, p = s.st.port, T = SHIP.tunnel, t = this.t * 5; if (S.mode === 'soft') return { x: Math.cos(t), y: Math.sin(t), help: true }; const R = S.ring(V()), q = S.Q.clone().conjugate(), D = V(p.p.x - R.x, p.p.y - R.y, p.p.z - R.z).applyQuaternion(q), right = V().crossVectors(T.fwd, T.axis), a = D.dot(right), b = D.dot(T.fwd), out = D.dot(T.axis); return { help: true, x: clamp(a * 6, -1, 1), y: clamp(b * 6, -1, 1), lift: out < 2.4 && Math.hypot(a, b) < .3 ? clamp(out * 2 + .1, .2, 1) : out > 4 ? -1 : 0 };
+  }
+  // At a camera: turns it towards whatever has not been found yet and can be seen from here
+  scan() {
+    const { s, d } = this, S = s.ship, k = SPOTS[d.own.spot].cam, c = S.cams[k], q = SHIP.cams[k], o = V(), n = V(); if (!d.own.scope) return { act: this.t % .5 < .02, cam: { y: 0, p: 0, z: 1 } }; s.eyeOf(k, o, n); let b = null, bn = 1e9; const inv = S.Q.clone().conjugate(), rt = V().crossVectors(q.n, q.up); for (const f of s.faults || []) { if (f.found || f.done) continue; const p = f.p(), l = near(p, o); if (l > 60 || l > bn) continue; const v = V(p.x - o.x, p.y - o.y, p.z - o.z).applyQuaternion(inv).normalize(), y = Math.atan2(-v.dot(rt), v.dot(q.n)), e = Math.asin(clamp(v.dot(q.up), -1, 1)); if (y < q.yaw[0] || y > q.yaw[1] || e < q.pitch[0] || e > q.pitch[1] || !s.sees(o, p, f.heat ? 2.6 : f.r)) continue; bn = l; b = { y, e, l, f }; }
+    const w = this.cam || (this.cam = { y: c.y, p: c.p, z: 1, ir: 0 }), r = .5 / 60; if (b) { w.y += clamp(b.y - w.y, -r, r); w.p += clamp(b.e - w.p, -r, r); w.z += clamp(clamp(b.l * .12, 1, 5) - w.z, -.02, .02); w.ir = b.f.heat ? 1 : 0; } else { w.y += clamp(Math.sin(this.t * .25) * .9 - w.y, -r, r); w.p += clamp(-w.p, -r, r); w.z += clamp(1.5 - w.z, -.02, .02); } return { cam: { ...w } };
+  }
 
   // ---------- With nobody playing ----------
   alone() {

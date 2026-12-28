@@ -7,6 +7,8 @@ const FLOOR = -1.3, HEAD = 1.47, SIDE = 1.65; // the cabin inside: floor, ceilin
 const seat = (id, role, x, y, z, yaw, o) => { const s = Math.sin(yaw), c = Math.cos(yaw), at = (r, u, b) => V(x + r * c + b * s, y + u, z - r * s + b * c); return { id, role, p: V(x, y, z), yaw, eye: at(0, 1.03, -.04), L: at(-.35, .3, -.42), R: at(.35, .3, -.42), look: at(...o.look), cam: o.cam, exit: at(0, .1, o.out || -1), n: V(-s, 0, -c) }; };
 const SHIP = {
   name: 'Rescue 11', length: 9, width: 4.6, mass: 9200, person: 1.2,
+  // How it handles. push: what its thrusters give each way (m/s2), turn: and round (rad/s2), rate: how fast it will turn with the stick right over, top: how fast it will go with the pilot's helper on. dent, hole, wreck: how hard a knock does each (m/s)
+  fly: { push: { side: .36, up: .36, ahead: .55, back: .42 }, turn: .2, rate: .3, top: 4.5, dent: .35, hole: 1.1, wreck: 3.4 },
   seats: [ // the pilot flies; every other seat has a camera of its own outside
     seat('pilot', 'pilot', -.66, -.68, -2, 0, { look: [.6, .22, -.92] }), seat('front', 'camera', .66, -.68, -2, 0, { look: [.02, .1, -.8], cam: 1 }),
     seat('port', 'camera', -1.12, -.68, -.45, -Math.PI / 2, { look: [.36, .45, -.6], cam: 0 }), seat('starboard', 'camera', 1.12, -.68, -.45, Math.PI / 2, { look: [-.36, .45, -.6], cam: 2 })
@@ -29,6 +31,7 @@ const SHIP = {
   arms: [-1, 1].map(s => ({ s, shoulder: V(s * .62, -1.78, -2.55), upper: 1.45, fore: 1.4, hand: .52, yaw: [-1, 1], pitch: [-3.1, 1.2], elbow: [-1, 3], wrist: [-2, 2], opens: .55 })),
   nozzles: [], engines: [V(-.52, .02, 4.62), V(.52, .02, 4.62)].map(p => ({ p, d: V(0, 0, 1), r: .4 })),
   lamps: { search: [-1, 1].map(s => ({ p: V(s * 1.02, 1.72, -2.6), n: V(0, -.12, -1).normalize(), yaw: [-1.4, 1.4], pitch: [-1.1, .6], cone: .32, reach: 45 })), hatch: { p: V(1.95, 1.45, 1.86), n: V(.5, -.6, .4).normalize() }, dock: { p: V(0, 1.95, -.5), n: V(0, .9, .3).normalize() }, cabin: { p: V(0, .75, -.6), color: 0xffe2b8, power: 3, reach: 9 }, nav: [{ p: V(-1.76, .2, -2.5), c: 0xff3040 }, { p: V(1.76, .2, -2.5), c: 0x38ff7a }, { p: V(0, 1.75, 2.9), c: 0xffffff }] },
+  rack: { p: V(-1.36, .28, .56), n: V(1, 0, 0), count: 4 }, // where the spare plates stand, inside
   // What is solid, as boxes. The first is the cabin with its walls, which is hollow; open the hatch, the lid or the inner door and there is a way through
   boxes: [f(-1.76, 1.76, -1.56, 1.61, -2.6, 3.06), f(-1.45, 1.45, -1.3, 1.2, -3.5, -2.6), f(-.98, .98, -.92, .64, -4.44, -3.5), f(-1.62, 1.62, -1.48, 1.48, 3.06, 3.95), f(-.95, .95, -.42, .42, 3.95, 4.62), f(-.92, .92, 1.6, 1.8, -.55, 1.25), f(-2.3, -1.7, -.3, .3, -2.55, -1.97), f(1.7, 2.3, -.3, .3, -2.55, -1.97), f(-2.3, -1.6, -.3, .3, 3.2, 3.8), f(1.6, 2.3, -.3, .3, 3.2, 3.8), f(-1, 1, -2.05, -1.56, -2.9, -1.1)],
   // Where eight rescued people can float or be strapped, out of the way of the seats
@@ -45,7 +48,7 @@ for (const s of [-1, 1]) {
 rail([1.89, -.95, 1.88], [1.89, .95, 1.88], [1, 0, 0]); rail([1.89, -.95, 3.02], [1.89, .95, 3.02], [1, 0, 0]); rail([1.78, -1.31, 1.95], [1.78, -1.31, 2.95], [.8, -.6, 0]); rail([1.72, 1.36, 1.95], [1.72, 1.36, 2.95], [.8, .6, 0]); /* all round the hatch */
 rail([-1.89, -.95, 2.2], [-1.89, .95, 2.2], [-1, 0, 0]); rail([-1.69, 1.36, 1.35], [-1.69, 1.36, 2.9], [-.62, .78, 0]); rail([-.8, 1.6, -2.75], [.8, 1.6, -2.75], [0, .9, -.4]); rail([-1.1, 1.76, 1.3], [1.1, 1.76, 1.3], [0, 1, 0]); rail([-1.1, 1.76, -.6], [1.1, 1.76, -.6], [0, 1, 0]);
 for (const s of [-1, 1]) { rail([s * 1.3, 1.36, -1.7], [s * 1.3, 1.36, 1.5], [-s * .5, -.86, 0], 0); rail([s * .62, -.75, 1.6], [s * .62, .8, 1.6], [0, 0, -1], 0); } rail([-1.31, .64, .34], [-1.31, .64, 1.52], [1, 0, 0], 0); rail([1.52, -.8, 1.92], [1.52, .8, 1.92], [-1, 0, 0], 1); rail([-.9, .3, 2.92], [1.2, .3, 2.92], [0, 0, -1], 1); // inside: the cabin is room 0, the airlock 1
-Space.SHIP = SHIP;
+(globalThis.Space || (globalThis.Space = {})).SHIP = SHIP;
 })();
 
 // ---------- How it looks ----------
