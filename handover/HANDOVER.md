@@ -28,7 +28,7 @@ Rescue Crew is my co-op rescue game for 1-4 players: cartoon 3D, heavily physics
 - Cloud sessions are often told by default to push their work to a `claude/...` branch. That does not apply here: my instruction overrides it. Put this rule at the top of every brief you write.
 - Separate sessions are welcome. Separate branches on GitHub are not. Local branches and worktrees on a session's own disk are fine: they are never pushed.
 - Every push goes to `main` by name: `git push origin main`. Never `git push` alone, never `--all`, never `--force`.
-- Old branches from earlier work may still be listed there. Everything in them is already in `main` or in the file below. Do not use them, and do not delete them unless I say so.
+- The old branches have been deleted. If you ever see another branch there, a session broke this rule: tell me.
 
 Unfinished work is in the repository as one file, `handover/work.bundle`, holding four local branches. Set up:
 
@@ -69,9 +69,9 @@ Never release on a failing test you have not explained. Never force-push.
 ### 1st: Oil rig collapse (branch `collapse`)
 Read `handover/rig-notes.md` first: it is newer than this section.
 
-Built (js/storm/collapse.js, wreck.js, crashart.js; README "Coming down" and "In the sea"): every floor, tank, leg and length of crane boom is a solid block that can tear loose, fall, hit and float. Sections groan and lean for half a minute or more, topple about the legs that still hold, break up on what they hit, throw up a crown and column of water and a ring wave that lifts boats and swimmers. Wreckage floats, can be held and climbed on, then sinks. v4.54 is merged in. The spray was just changed from round white puffs to torn streaks, and I have not reviewed the new pictures. Progress picture: `handover/pictures/rig-collapse.jpg`.
+Built (js/storm/collapse.js, wreck.js, crashart.js; README "Coming down" and "In the sea"): every floor, tank, leg and length of crane boom is a solid block that can tear loose, fall, hit and float. Sections groan and lean for half a minute or more, topple about the legs that still hold, break up on what they hit, throw up a crown and column of water and a ring wave that lifts boats and swimmers. Wreckage floats, can be held and climbed on, then sinks. v4.54 is merged in. The spray now tears into streaks. Progress picture: `handover/pictures/rig-collapse.jpg`.
 
-Results on the merged code: basket, cable, calm, lee, monitor, parked, plights, pour, respawn rig, roofs, seats, snag, step, and `same.js` for rig and tanker all pass. test/collapse.js passes 19 checks and fails one, step cost.
+Results on the merged code: basket, cable, calm, lee, monitor, parked, plights, pour, respawn rig, roofs, seats, snag, step, and `same.js` for rig and tanker all pass. Two checks fail: test/collapse.js (97 loose blocks, limit 90) and test/shed.js ("a beam knocks down whoever it lands on", which passes on `main`).
 
 AI rescues of 12 people, taken shortly before the merge:
 

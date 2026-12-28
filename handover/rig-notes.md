@@ -1,7 +1,7 @@
 # Oil rig collapse: the builder's closing notes
 These came in after the handover was written. Give them to whoever takes over the `collapse` branch, with its section of HANDOVER.md. Where the two differ, this is newer.
 
-**The latest rig work is in `handover/work.bundle` (411cc4f).** The `collapse` branch still listed on GitHub is older: do not use it.
+**The latest rig work is in `handover/work.bundle` (411cc4f).**
 
 ## Results
 AI rescues of 12, AI only. Before is the v4.52 rig; v4.54 did not change it.
