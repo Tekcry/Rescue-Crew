@@ -249,7 +249,9 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 
 **The visor.** The helmet glass marks what the crew have found, and only that: a hole, a plate to fetch for it, people, somebody adrift, and the ship when you have somebody to bring home. While it is in another room the mark stands on the next door on the way: on its lever while it is shut, in the middle of it once it is open. One mark is bright, with its name and how far it is. The others are faint, and fainter still when nobody can get there yet. A mark out of sight waits at the rim of the glass and points the way. The pilot's canopy marks the port, or the shaft when that is what is wanted next, and the cameras mark whatever has been logged.
 
-**Joining on.** The port is under the Hub. Fly the ring to within a couple of metres, slowly and square, by the picture over the window. Somebody at the shaft (Y again, once it is near) runs it out and slides its ring over the middle. The petals catch, the ship swings to rest, and winding the left stick round closes the twelve hooks. When the pressures match the hatch can be opened. One person can do all of it, a step at a time. After that everybody can get up (RB). *Go through* takes you along the shaft. People are safe once they are aboard the ship.
+**Joining on.** The port is at the end of the Hub, and the shaft is in the ship's tail, so the pilot backs in. A screen with the picture from the ring comes down in front of the window near the port, and within about 15 metres it fills the view by itself (A changes back and forth). While it does, the sticks act as seen in that picture. Its brackets draw together the faster you close, and turn amber when that is too fast to be caught. Bring the ring to within a couple of metres, slowly and square. Somebody at the shaft (Y again, once it is near) runs it out and slides its ring over the middle. The petals catch, the ship swings to rest, and winding the left stick round closes the twelve hooks. When the pressures match the hatch can be opened. One person can do all of it, a step at a time. After that everybody can get up (RB) and float through. People are safe once they are aboard the ship.
+
+**The ship** has four rooms in a line: the cockpit, the rescue bay with the tools, the bay for people and the airlock. A hard knock lets air out through a small hole in its side, which any suit can patch (hold Use). It goes on the list and the maps by itself. While the ship is joined on, the hole drinks from the station's tanks.
 
 **Moving.** You hold on by yourself. The left stick takes you along hand over hand, the way you look, round corners and through doorways. Hold A and let go to push off; you drift until something is in reach and take hold of it by yourself. LT and RT take hold of a person or a line, one hand each. Outside, a 26 metre safety line hooks on and comes off by itself: Y winds you in, or whoever is on the line you hold. B is a short burst of jet, six in all, refilled indoors. Speeds are 0.6 m/s outside and 0.9 inside.
 
@@ -391,6 +393,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Turn, aim a camera | Right stick | Z / C, T / G | , / ., Y / H |
 | Change seat | Y | B | N |
 | Camera on, off. Heat picture | A. B | Space. F | L. K |
+| Pilot: the picture from the ring, on, off | A | Space | L |
 | Zoom, or the shaft out and in | RT / LT | E / Q | O / U |
 | Slide the ring, then wind the hooks | Left stick | W A S D | Arrows |
 | Get up, once joined on | RB | R | I |

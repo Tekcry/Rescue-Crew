@@ -115,7 +115,7 @@ Object.assign(SpaceSim.prototype, {
 });
 Object.assign(SpaceSim.prototype, {
   // What the buttons do in a seat: [button, words]
-  seatHands(d) { const S = this.ship, o = d.own, k = Space.SPOTS[o.spot], l = []; if (o.glide) return l; if (S.held || k.role === 'camera') l.push(['fix', 'Get up']); if (k.role === 'tunnel' && !S.held) { if (S.mode === 'free') l.push(['zoom', 'Shaft out / in']); else if (S.calm >= 1) l.push(['reel2', 'Wind the hooks']); } if (k.cam !== undefined) { l.push(['act', o.scope ? 'Look up' : 'Camera']); if (o.scope) l.push(['zoom', 'Zoom'], ['mode', S.cams[k.cam].ir ? 'Plain' : 'Heat']); } if (this.nextSpot(d) >= 0) l.push(['haul', 'Seat']); return l; }
+  seatHands(d) { const S = this.ship, o = d.own, k = Space.SPOTS[o.spot], l = []; if (o.glide) return l; if (S.held || k.role === 'camera') l.push(['fix', 'Get up']); if (k.role === 'pilot' && !S.held && S.far < 60) l.push(['act', o.scope ? 'Look up' : 'Ring camera']); if (k.role === 'tunnel' && !S.held) { if (S.mode === 'free') l.push(['zoom', 'Shaft out / in']); else if (S.calm >= 1) l.push(['reel2', 'Wind the hooks']); } if (k.cam !== undefined) { l.push(['act', o.scope ? 'Look up' : 'Camera']); if (o.scope) l.push(['zoom', 'Zoom'], ['mode', S.cams[k.cam].ir ? 'Plain' : 'Heat']); } if (this.nextSpot(d) >= 0) l.push(['haul', 'Seat']); return l; }
 });
 Object.assign(Space, { FOLK, THIN, GOOD, AIR, REACH }); void HUB;
 })();

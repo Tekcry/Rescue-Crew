@@ -17,7 +17,7 @@ const face = (s, d, p) => { const a = s.toward(d.z, V(p.x - d.z.c.x, p.y - d.z.c
   s.put(d, V(4.9, 0, 0), V(1, 0, 0)); s.st.turn(h, false); s.run(3); ok('never on somebody in the doorway', h.k > .9); s.put(d, V(2, 0, 0), V(1, 0, 0)); s.run(4); ok('and then it shuts', h.k === 0);
 }
 { // people and vacuum
-  const s = make('squall', { seed: 3 }), p = s.people[0]; s.put(p, V(11, 0, 0), V(1, 0, 0)); s.run(8); ok('eight seconds of vacuum, still awake', !p.out); s.run(6); ok('fourteen, and not', p.out); s.run(70); ok('alive after 84', p.state !== 'lost'); s.run(10); ok('and dead by 94', p.state === 'lost'); const q = s.people[1]; s.put(q, V(11, 0, .5), V(1, 0, 0)); s.run(20); s.st.holes[0].open = false; s.run(45); ok('somebody given air in time comes round', !q.out && q.state !== 'lost', q.life.toFixed(2));
+  const s = make('squall', { seed: 3 }), W = s.people.slice(0, 2).map(q => { q.plight = 'walk'; q.out = false; q.behind = null; return q; }), p = W[0]; s.put(p, V(11, 0, 0), V(1, 0, 0)); s.run(8); ok('eight seconds of vacuum, still awake', !p.out); s.run(6); ok('fourteen, and not', p.out); s.run(70); ok('alive after 84', p.state !== 'lost'); s.run(10); ok('and dead by 94', p.state === 'lost'); const q = W[1]; s.put(q, V(11, 0, .5), V(1, 0, 0)); s.run(20); s.st.holes[0].open = false; s.run(45); ok('somebody given air in time comes round', !q.out && q.state !== 'lost', q.life.toFixed(2));
 }
 for (const [w, t] of [['squall', 360], ['storm', 300], ['monster', 240]]) { const s = make(w); s.wave.from = true; s.wave.t = 1e9; let n = 0; while (s.st.p[HAB] > .3 && n < 600) { s.run(1); n++; } ok(`the Habitat holds for its time, ${w}`, Math.abs(n - t) < 5, `${n} s`); }
 { // the plate, the tacks, the seam
