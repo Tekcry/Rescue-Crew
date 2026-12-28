@@ -1,7 +1,7 @@
 // Orders for an AI partner. Tap the button and they see to whatever you are looking at. Hold it for a wheel of six.
 // Works out what the order is and who gets it, and draws the wheel. js/fire/led.js, js/storm/led.js and js/space/ai.js carry orders out.
 (function () {
-const HOLD = .22, KINDS = { follow: 1, wait: 1, fire: 1, person: 1, out: 1, door: 1, hose: 1, pipe: 1, mains: 1, search: 1, ride: 1, ladder: 1, spray: 1, over: 1, there: 1, hold: 1, base: 1, jet: 1, winch: 1, line: 1, back: 1, get: 1, gather: 1, down: 1, stay: 1, flare: 1, raft: 1, toraft: 1, reel: 1, shut: 1, open: 1 };
+const HOLD = .22, KINDS = { follow: 1, wait: 1, fire: 1, person: 1, out: 1, door: 1, hose: 1, pipe: 1, mains: 1, search: 1, ride: 1, ladder: 1, spray: 1, over: 1, there: 1, hold: 1, base: 1, jet: 1, winch: 1, line: 1, back: 1, get: 1, gather: 1, down: 1, stay: 1, flare: 1, raft: 1, toraft: 1, reel: 1, shut: 1, open: 1, look: 1, circle: 1, port: 1, shaft: 1 };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), plain = p => ({ x: p.x, y: p.y, z: p.z }), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), now = () => performance.now() / 1000;
 const box = document.createElement('div'); box.id = 'orders'; box.setAttribute('aria-hidden', 'true'); document.getElementById('play').append(box); const el = c => { const e = document.createElement('div'); e.className = c; e.style.display = 'none'; box.append(e); return e; };
 const seats = {}, seat = id => seats[id] || (seats[id] = { on: false, t: 0, pick: -1, gone: 0 });
@@ -33,10 +33,13 @@ function fireWheel(g, me, to, c) {
 // The space station: hatches, and people to fetch
 const folkIn = (s, d) => s.people.filter(m => (m.state === 'in' || m.state === 'drift') && !m.gone), hatchName = (h, want) => (want ? 'Open ' : 'Shut ') + (h.id === 'outer' ? 'outer door' : h.id === 'inner' ? 'airlock' : 'that hatch');
 function spaceLook(g, me, to, c) {
-  const s = g.s, d = s.crew[me], l = folkIn(s, d).filter(m => m.z.room === d.z.room).map(m => ({ p: m.z.c, r: .9, far: 45, bias: -.05, label: 'Get them', o: { kind: 'get', who: s.people.indexOf(m) } })); for (const h of s.st.hatches) for (const e of [0, 1]) { if (h.sides[e] !== d.z.room) continue; const want = h.k > .5 ? 0 : 1, o = { kind: want ? 'open' : 'shut', hatch: h.id }; l.push({ p: h.lev[e], r: .5, far: 14, label: hatchName(h, want), o }, { p: V(h.c.x, h.c.y, h.c.z), r: .8, far: 14, label: hatchName(h, want), o }); }
+  if (!g.s.ship.held) return shipWheel(g, me, to).find(q => q && q.o); const s = g.s, d = s.crew[me], l = folkIn(s, d).filter(m => m.z.room === d.z.room).map(m => ({ p: m.z.c, r: .9, far: 45, bias: -.05, label: 'Get them', o: { kind: 'get', who: s.people.indexOf(m) } })); for (const h of s.st.hatches) for (const e of [0, 1]) { if (h.sides[e] !== d.z.room) continue; const want = h.k > .5 ? 0 : 1, o = { kind: want ? 'open' : 'shut', hatch: h.id }; l.push({ p: h.lev[e], r: .5, far: 14, label: hatchName(h, want), o }, { p: V(h.c.x, h.c.y, h.c.z), r: .8, far: 14, label: hatchName(h, want), o }); }
   return middle(c, l) || { label: 'Follow me', o: { kind: 'follow' } };
 }
+// On the way in: what to do with the ship, its cameras and its shaft
+function shipWheel(g, me, to) { const s = g.s, S = s.ship, fly = s.crew[me].own.spot === Space.PILOT; return [S.mode === 'soft' || S.portGap() < 12 ? { label: 'Work the shaft', o: { kind: 'shaft' } } : { label: 'Look for damage', o: { kind: 'look' } }, { label: 'Fly round it', none: 'You have the ship', o: !fly && { kind: 'circle' } }, { label: 'Take us in', none: 'You have the ship', o: !fly && { kind: 'port' } }, { label: 'Hold here', none: 'You have the ship', o: !fly && { kind: 'hold' } }, { label: 'Look for damage', o: { kind: 'look' } }, { label: 'Wait', o: { kind: 'wait' } }]; }
 function spaceWheel(g, me, to) {
+  if (!g.s.ship.held) return shipWheel(g, me, to);
   const s = g.s, d = s.crew[me], S = s.st, h = best(S.hatches.filter(h => h.sides.includes(d.z.room)), h => d.z.c.distanceTo(h.c)) || S.hatches[1], m = best(folkIn(s, d), m => m.z.c.distanceTo(d.z.c) + (m.z.room === d.z.room ? 0 : 12)); return [{ label: 'Follow me', o: { kind: 'follow' } }, { label: 'Shut hatch', none: 'It is shut', o: h.k > .02 && { kind: 'shut', hatch: h.id } }, { label: 'Get them', none: 'Nobody left', o: m && { kind: 'get', who: s.people.indexOf(m) } }, { label: 'Wait', o: { kind: 'wait' } }, { label: 'Open hatch', none: 'It is open', o: h.k < .98 && { kind: 'open', hatch: h.id } }, { label: 'Reel me in', none: 'Not on a line', o: d.line && { kind: 'reel' } }];
 }
 // People out there who could be pointed at: at night, only those close by or with a light on
@@ -66,7 +69,7 @@ const Orders = globalThis.Orders = {
   },
   open: id => !!(seats[id] && seats[id].open),
   // At the controls and at the camera the shoulder buttons are taken, so theirs is on the D-pad
-  key(id) { const m = Crew.members.get(id), s = this.game.s, d = m && !s.staged && s.swimmers[m.body]; return d && ['gun', 'fly'].includes(s.seatOf(d)) ? 'order2' : 'order'; },
+  key(id) { const m = Crew.members.get(id), s = this.game.s, d = m && !s.staged && s.swimmers[m.body]; if (m && s.space && s.crew[m.body] && s.crew[m.body].own.spot >= 0) return 'order2'; return d && ['gun', 'fly'].includes(s.seatOf(d)) ? 'order2' : 'order'; },
   look(id, w, c) { const g = this.game; return w.space ? spaceLook(g, w.me, w.to, c) : w.fire ? fireLook(g, w.me, w.to, c) : w.to === 'pilot' ? pilotLook(g, w.me, c, w.aft) : swimLook(g, w.to, c); },
   wheel(id, w, c) { const g = this.game; return w.space ? spaceWheel(g, w.me, w.to) : w.fire ? fireWheel(g, w.me, w.to, c) : w.to === 'pilot' ? pilotWheel(g, w.me, c, w.aft) : swimWheel(g, w.to); },
   // Once a frame, before the controls are read

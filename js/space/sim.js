@@ -66,7 +66,7 @@ class SpaceSim {
   }
   unline(d) { const L = d.line; if (!L) return; L.on = false; d.line = null; this.lines = this.lines.filter(l => l !== L); this.pts = null; }
   untail(d) { const L = d.tail; if (!L) return; L.on = false; d.tail = null; this.lines = this.lines.filter(l => l !== L); this.pts = null; }
-  doorway(h) { for (const d of this.dolls) { if (d.gone) continue; if (d.z.base) continue; if (Math.abs(this.st.along(h, d.z.c)) < .62 && this.st.aside(h, d.z.c) < h.half + .4) return d; } return null; }
+  doorway(h) { for (const d of this.dolls) { if (d.gone) continue; if (d.z.base) continue; if (Math.abs(this.st.along(h, d.z.c) + h.mid - (h.at ?? h.mid)) < .62 && this.st.aside(h, d.z.c) < h.half + .4) return d; } return null; }
   get saved() { return this.people.filter(d => d.state === 'safe').length; }
   get left() { return this.people.filter(d => d.state !== 'safe' && d.state !== 'lost'); }
   get outside() { return this.left.length; } get swimmer() { return this.cue || (this.cue = { mode: 'sill' }); } get swimmers() { return this.crew; } get carry() { return this.crew.some(d => SIDES.some(s => d.z.g[s] && d.z.g[s].k === 'doll')); } // what the music listens to
