@@ -1,81 +1,71 @@
-// Stands in for an empty seat. With people playing it keeps to simple things and does as it is told: the engineer minds the hatches, the spacewalker minds the lines at the airlock.
+// Stands in for an empty seat. With people playing it keeps to simple things: it goes where they go, brings back anyone of the crew who has passed out, and does as it is told.
 // With nobody playing at all the two of them do the whole job. Everything it remembers is its own: it may only press buttons, never touch the rescue.
 (function () {
-const { MODS, HUB, LOCK, LAB, HAB, OUT, LX, RING, SIDES, THIN } = Space, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), REST = { L: true, R: true, rail: true };
+const { HUB, LOCK, LAB, HAB, OUT, LX, DZ, SIDES, PLAN } = Space, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), REST = {};
 class SpaceMate {
-  constructor(i) { this.i = i; this.nav = {}; this.led = false; this.order = null; this.note = null; this.n = 0; this.t = 0; this.did = {}; }
-  tell(o) { this.order = o; this.step = 0; this.t0 = this.t; }
+  constructor(i) { this.i = i; this.nav = {}; this.led = false; this.lead = 0; this.order = null; this.note = null; this.t = 0; }
+  tell(o) { this.order = o; this.jump = undefined; }
   done(text) { this.order = null; if (text) this.note = { text }; }
-  think(s) {
-    const d = this.d = s.crew[this.i], z = d.z; this.s = s; this.t = s.t; if (d.own.mode !== 'on' || s.over) return {}; const o = this.order ? this.obey(this.order) : this.led ? d.role === 'engineer' ? this.mind() : this.watch() : d.role === 'engineer' ? this.inside() : this.outside(); return o || REST;
-  }
+  think(s) { const d = this.d = s.crew[this.i]; this.s = s; this.t = s.t; if (d.own.mode !== 'on' || s.over) return REST; return (this.order ? this.obey(this.order) : this.led ? this.beside() : this.alone()) || this.rest(); }
+
   // ---------- Things it can do. Each gives what to press this step ----------
-  go(room, p, slow) { return this.s.steer(this.nav, this.d, room, p, slow); }
-  tap(k, gap = .7) { if (this.t - (this.did[k] ?? -9) < gap) return false; this.did[k] = this.t; return true; }
-  // Stands at the crank on this side of a hatch and works it
-  crank(h, want) { const { s, d } = this, z = d.z, e = z.room === h.sides[0] ? 0 : z.room === h.sides[1] ? 1 : this.side(h), p = h.lev[e], n = Math.min(near(p, d.f.c), near(p, d.p.hd)); if (h.k === want) return null; if (h.sides[e] === z.room && n < (this.at === h ? 1.7 : 1.3)) { this.at = h; if (d.own.job && d.own.job.h === h && d.own.job.want !== want) return REST; return { use: true }; } this.at = null; const X = h.ax === 'x', u = e ? .6 : -.6; return this.go(h.sides[e], V(p.x + (X ? u : 0), p.y, p.z + (X ? 0 : u))); }
+  rest() { const m = this.towing(); return m ? { ...this.look(m.z.c), ...this.keep } : REST; }
+  look(p) { const { s, d } = this, z = d.z, a = s.toward(z, V(p.x - z.c.x, p.y - z.c.y, p.z - z.c.z)), e = Math.atan2(Math.sin(a.yaw - z.yaw), Math.cos(a.yaw - z.yaw)), q = 1.2 / 60; return { yaw: z.yaw + Math.max(-q, Math.min(q, e)), pitch: z.pitch + Math.max(-q, Math.min(q, a.pitch - z.pitch)), off: Math.abs(e) }; }
+  go(room, p, slow) { return { ...this.keep, ...this.s.steer(this.nav, this.d, room, p, slow) }; }
+  // Goes up to a thing and holds Use on it until it is done
+  use(ref, room, p, n) { const { s, d } = this, z = d.z, o = d.own, at = V(p.x + n.x * .85, p.y + n.y * .85, p.z + n.z * .85); if (o.job && o.job.ref === ref) return { ...this.keep, use: true, ...this.look(p) }; if (z.room !== room || near(z.c, p) > 1.35) return this.go(room, at); const l = this.look(p); if (o.job || o.spent || l.off > .5) return { ...this.keep, ...l }; const q = s.can(d).find(e => !e.dead); return q && q.ref === ref ? { ...this.keep, use: true, ...l } : near(z.c, at) > .15 ? this.go(room, at) : { ...this.keep, ...l }; }
+  // Works the lever on this side of a hatch. Nothing back means it is as it should be
+  crank(h, want) { const { s, d } = this, z = d.z, S = s.st, e = z.room === h.sides[0] ? 0 : z.room === h.sides[1] ? 1 : this.side(h), n = h.ax === 'x' ? V(e ? 1 : -1, 0, 0) : V(0, 0, e ? 1 : -1); if (h.k === want) return null; const door = h.id === 'inner' || h.id === 'outer', other = door && S.hatches.find(q => q !== h && (q.id === 'inner' || q.id === 'outer')); /* not in the face of somebody on their way through the other door */ if (h.to === want || door && S.lock || other && other.k > 0 && s.crew.some(c => c !== d && c.own.mode === 'on' && c.z.room === LOCK && !c.z.by) || want && !S.free(h) || s.crew.some(c => c !== d && c.own.job && c.own.job.ref === h)) { const p = h.lev[e]; return near(z.c, p) > 2 ? this.go(h.sides[e], V(p.x + n.x, p.y, p.z + n.z)) : this.rest(); } return this.use(h, h.sides[e], h.lev[e], n); }
   side(h) { const r = this.s.st.route(this.d.z.room, h.a), q = this.s.st.route(this.d.z.room, h.b); return r.length <= q.length ? 0 : 1; }
-  // Every hatch between here and a room has to be open, the nearest first
-  open(room) { const { s, d } = this, S = s.st, w = S.route(d.z.room, room); for (let i = 1; i < w.length; i++) { const h = S.between(w[i - 1], w[i]); if (h.k < 1 && i === 1) return this.crank(h, 1); if (h.k < .95) return i > 1 ? this.go(w[i - 1], h.c) : this.crank(h, 1); } return null; }
-  towing() { const { s, d } = this; for (const k of SIDES) if (d.z.g[k] && d.z.g[k].k === 'doll') return d.z.g[k].d; return d.z.clip && d.z.clip.d || null; }
-  // Gets hold of somebody and fastens them on
-  fetch(m) {
-    const { s, d } = this, z = d.z, c = m.f.c; if (z.clip && z.clip.d === m) return null; if (this.towing() === m) return { ...REST, lift: this.tap('clip', 1) }; const n = near(c, d.p.hd); if (m.z.room !== z.room) { const o = this.open(m.z.room); if (o) return o; } if (n > 1.35 || near(c, d.f.c) > 1.7) { const o = this.go(m.z.room, c); this.reach = 0; return o; }
-    const a = s.toward(z, V(c.x - d.p.hd.x, c.y - d.p.hd.y, c.z - d.p.hd.z)), k = z.g.L && z.g.L.k === 'rail' ? 'R' : 'L', turn = Math.abs(Math.atan2(Math.sin(a.yaw - z.yaw), Math.cos(a.yaw - z.yaw))) < .5; this.reach = (this.reach || 0) + 1; const other = k === 'R' ? 'L' : 'R'; return { [other]: !!z.g[other], [k]: turn && this.reach % 30 > 4, ...a };
+  // On to a room, opening whatever is shut on the way. Nothing back means it is there
+  to(room) { const { s, d } = this, S = s.st, r = d.z.room; if (r === room) return null; const w = S.route(r, room), h = S.between(r, w[1]); if (h.k < .95) return this.crank(h, 1); return this.go(room, room === OUT ? V(3, .1, 2.95) : room === LOCK ? V(LX, 0, DZ) : V(room === HUB ? 1 : room === LAB ? 9 : 21, 0, 0)); }
+  towing() { const { d } = this; for (const k of SIDES) if (d.z.g[k] && d.z.g[k].k === 'doll') return d.z.g[k].d; return null; }
+  get keep() { return this.towing() || this.s.hauls(this.d) ? { L: true } : {}; }
+  // Takes hold of somebody
+  fetch(m) { const { s, d } = this, z = d.z; if (this.towing() === m) return null; const o = this.to(m.z.room); if (o) return o; if (near(m.z.c, z.c) > 1.4) return this.go(m.z.room, m.z.c); const l = this.look(m.z.c), g = s.grasp(d); return { ...l, L: l.off < .9 && !!g && g.d === m && !(this.t % 1 < .05) }; }
+  // Brings whoever is in hand to the Hub
+  bring() { return this.to(HUB) || this.go(HUB, V(-2.4, 0, 0)); }
+  waiting() { const { s, d } = this; let b = null, bn = 1e9; for (const p of s.people) { if (p.state !== 'in' || p.plight === 'pinned' || p.z.by && p.z.by !== d || !p.out || s.crew.some((c, i) => c !== d && c.buddy && c.buddy.after1 === p && i < this.i)) continue; const n = near(p.z.c, d.z.c); if (n < bn) { bn = n; b = p; } } return this.after1 = b; }
+
+  // ---------- With nobody playing ----------
+  alone() {
+    const { s, d } = this, z = d.z, S = s.st, o = d.own, m = this.towing(), first = !s.crew.some((c, i) => i < this.i && c.own.mode === 'on'), big = S.holes[0], drift = s.people.find(p => p.plight === 'drift' && p.state === 'drift' && !(p.z.by && p.z.by !== d)); if (m && m.state !== 'safe' && m.state !== 'lost' && (!m.own || m.own.mode === 'down')) return z.held || z.room !== OUT ? this.bring() : this.home();
+    const hurt = s.crew.find(c => c !== d && c.own.mode === 'down'); if (hurt && !hurt.z.by) return hurt.z.room === OUT ? this.after(hurt) : this.fetch(hurt);
+    if (big.open && first) { if (!o.plate && !big.patch) { const q = s.plates.find(q => q.at === 'rack' && q.m === z.room) || s.plates.find(q => q.at === 'rack'); if (q) return this.use(q, q.m, q.p, q.n); } else return this.fix(big); }
+    if (drift && (!first || !big.open) && !s.crew.some(c => c !== d && c.buddy && c.buddy.jump !== undefined)) return this.after(drift); this.jump = undefined; if (big.open) return z.room === LOCK || z.room === OUT ? this.to(HUB) : REST;
+    const small = S.holes.find(h => h !== big && h.open); if (small && (o.plate || small.patch) && (first || !s.crew.some(c => c !== d && c.own.plate))) return this.fix(small); const rack = !o.plate && z.room === HUB && s.plates.find(q => q.at === 'rack' && q.m === HUB); if (rack && !s.crew.some(c => c !== d && c.own.job && c.own.job.ref === rack)) return this.use(rack, HUB, rack.p, rack.n); // one plate each, for whatever comes
+    if (!s.left.some(p => p.state === 'in')) return this.to(HUB); if (z.room === OUT || z.room === LOCK) return this.to(HUB); if (z.room === HUB && S.p[LAB] < .85 && S.hatches[2].k < .1) return this.go(HUB, V(3, 0, first ? -.6 : .5)); if (S.hatches[2].k < .95) return this.crank(S.hatches[2], 1); if (S.hatches[3].k < .95) return this.to(HAB);
+    const p = s.people.find(p => p.state === 'in' && p.plight === 'pinned' && p.behind.moor); if (p && first) return this.unpin(p); const w = this.waiting(); if (w) return this.fetch(w); if (p) return this.unpin(p); return REST;
   }
-  // Brings whoever is in tow to the Hub, through whatever is shut
-  bring() {
-    const { s, d } = this, z = d.z, S = s.st; if (!z.clip && SIDES.some(k => z.g[k] && z.g[k].k === 'doll') && this.tap('clip', 1)) return { ...REST, lift: true }; /* fastened on: now both hands are free for the rails */ if (z.clip && SIDES.some(k => z.g[k] && z.g[k].k === 'doll')) return {}; if (z.room === HUB) return this.go(HUB, V(0, 0, 0)); if (z.room === OUT) { const o = this.go(LOCK, V(LX, 0, 4.4)); return near(d.f.c, V(LX, 0, 8)) > 6 && !s.fixed(d) ? { ...o, reel: true } : o; }
-    if (z.room === LOCK) { const m = this.towing(), q = S.hatches[1], n = S.hatches[0]; if (q.k > 0) { if (m && m.f.c.z > 6.5) return this.go(LOCK, V(LX, 0, 3.6)); return this.crank(q, 0); } if (n.k < 1) return this.crank(n, 1); } return this.open(HUB) || this.go(HUB, V(0, 0, 0));
-  }
-  // ---------- On its own ----------
-  outside() {
-    const { s, d } = this, z = d.z, S = s.st, o = d.own, m = this.towing(), h = S.holes.find(h => h.open && h.m === LAB), adrift = s.people.find(p => p.plight === 'drift' && p.state === 'drift' && !s.holder(p)); if (m && (m.own || m.state !== 'lost' && m.state !== 'safe')) return this.bring();
-    if (h && (o.plate || h.patch > 0 || s.plates.some(q => q.at === 'rack'))) { // the leak first
-      if (!o.plate && !h.patch) { const q = s.plates.find(q => q.at === 'rack'); if (z.room !== LOCK) return this.bringSelf(LOCK); if (near(q.p, d.p.hd) < 1.4) return { ...REST, lift: this.tap('plate') }; return this.go(LOCK, V(q.p.x + .9, q.p.y, q.p.z)); }
-      if (z.room !== OUT) return S.hatches[1].k < 1 ? this.crank(S.hatches[1], 1) : this.go(OUT, h.out); const l = S.loops[1]; if (z.loop) return { use: true, ...s.toward(z, V(h.out.x - d.p.hd.x, h.out.y - d.p.hd.y, h.out.z - d.p.hd.z)) }; if (s.loopBy(d) === l) return { ...REST, lift: this.tap('loop') }; const g = this.go(OUT, V(h.x + .7, -.5, h.out.z + .6)); return g;
-    } if (z.loop) return { lift: this.tap('loop') };
-    if (adrift) return this.after(adrift); if (z.room === OUT) return this.go(LOCK, V(LX, 0, 5)); const w = this.waiting(p => p.z.room === LAB || p.z.room === HAB); if (w && S.p[LAB] > THIN) return this.fetch(w); if (z.room === LOCK && S.hatches[1].k > 0 && S.hatches[0].k < .05) return this.crank(S.hatches[1], 0); return REST;
-  }
-  bringSelf(room) { const S = this.s.st; return this.open(room) || this.go(room, V(LX, 0, 4)); void S; }
-  // Somebody drifting away: climb to wherever is nearest to where they will be, jump so as to meet them, take hold, and be reeled in
+  fix(h) { const out = h === this.s.st.holes[0], { d } = this; if (out && d.z.room !== OUT) return this.to(OUT); return this.use(h, out ? OUT : h.m, out ? h.out : h.in, out ? h.n : V(0, 0, -h.s)); }
+  unpin(p) { const b = p.behind, { d } = this, o = this.to(HAB); if (o) return o; const n = V(d.z.c.x - b.p.x, 0, d.z.c.z - b.p.z).normalize(); if (near(d.z.c, b.p) > 1.5) return this.go(HAB, V(b.p.x - 1, 0, b.p.z + .5)); return this.use(b, HAB, b.p, n); }
+  // Somebody drifting away: climb to wherever is nearest to where they will be, push off so as to meet them, take hold, and be wound in
   after(m) {
-    const { s, d } = this, z = d.z, S = s.st, c = m.f.c; if (z.room !== OUT) return S.hatches[1].k < 1 ? this.crank(S.hatches[1], 1) : this.go(OUT, V(LX, 3, 1)); const n = near(c, d.p.hd); if (s.fixed(d)) {
-      const from = this.spot || (this.spot = V(LX, Math.min(13, Math.max(7, c.y - 1)), 1)); if (this.jump === undefined || this.t - this.jump > 60) { if (near(from, d.p.hd) > 1.5) { this.aim = 0; return this.go(OUT, from); } } else if (this.t - this.jump > 3) { this.spot = null; this.jump = undefined; }
-      const v = 1.9, t = n / v, at = V(c.x + m.f.v.x * t, c.y + m.f.v.y * t, c.z + m.f.v.z * t), a = s.toward(z, V(at.x - d.p.hd.x, at.y - d.p.hd.y, at.z - d.p.hd.z)); this.aim = (this.aim || 0) + 1; if (this.aim < 25) return { ...REST, ...a }; if (this.aim < 25 + 60 * .56) return { ...REST, push: true, ...a }; this.jump = this.t; return a; }
-    if (z.kick) return { yaw: z.yaw, pitch: z.pitch }; const a = s.toward(z, V(c.x - d.p.hd.x, c.y - d.p.hd.y, c.z - d.p.hd.z)); if (n < 1.5) { this.reach = (this.reach || 0) + 1; const h = this.reach % 30 > 3; return { ...a, L: h, R: h }; } if (n < 2.4 || this.lineNear(m)) return { ...a, L: true, R: true, reel: !!s.hauls(d) }; if (this.t - (this.jump ?? 0) > 22) return { ...REST, reel: true };
-    const v = d.f.v.clone().sub(m.f.v), dir = V(c.x - d.f.c.x, c.y - d.f.c.y, c.z - d.f.c.z).normalize(), on = v.dot(dir), need = dir.clone().multiplyScalar(Math.max(1.1, on)).sub(v), miss = v.addScaledVector(dir, -on).length() * n / Math.max(.6, on); // the jets are for putting a jump right that is going to go wide
-    if (d.own.jets >= 1 && (miss > .7 || on < .5) && need.length() > .25) { const b = s.toward(z, need), e = z.look.dot(need.normalize()); return { ...b, mode: e > .93 && this.tap('jet', .8) }; } return a;
+    const { s, d } = this, z = d.z, c = m.z.c; if (z.room !== OUT) return this.to(OUT); const n = near(c, z.c), v = 1.15, on = V(); if (z.held || z.wind) {
+      const from = this.spot || (this.spot = V(LX + .2, Math.min(13.4, Math.max(5, c.y - .3)), 1.2)); if (n < 1.6) return this.fetch(m); if (this.jump !== undefined && this.t - this.jump > 6) { this.jump = this.spot = undefined; this.aim = 0; return null; } if (!z.wind && this.jump === undefined && near(from, z.c) > 1.3) { this.aim = 0; return this.go(OUT, from); }
+      let t = n / v; for (let k = 0; k < 4; k++) { on.copy(c).addScaledVector(m.z.v, t + .7); t = near(on, z.c) / v; } const l = this.look(on); this.aim = (this.aim || 0) + 1; if (l.off > .03 || this.aim < 40) return l; if (z.wind < 1) return { ...l, push: true }; this.jump = this.t; return l; }
+    const l = this.look(c); if (this.towing() === m) return this.home(); if (n < 1.7) return { ...l, L: true }; if (s.hauls(d)) return { ...l, L: true, reel: true }; if (this.t - (this.jump ?? this.t - 99) > 40) return { reel: true };
+    const r = V(c.x - z.c.x, c.y - z.c.y, c.z - z.c.z).normalize(), w = z.v.clone().sub(m.z.v), go = w.dot(r), miss = w.addScaledVector(r, -go), need = r.clone().multiplyScalar(Math.max(0, .7 - go)).addScaledVector(miss, -1); if (d.own.jets >= 1 && !z.push && !z.jet && need.length() > .12 && (miss.length() * n / Math.max(.4, go) > .9 || go < .3)) { const b = this.look(V(z.c.x + need.x * 9, z.c.y + need.y * 9, z.c.z + need.z * 9)); return { ...b, mode: b.off < .15 && Math.abs(z.pitch - s.toward(z, need).pitch) < .15 && this.t % .5 < .02 }; } return l; // the jets put right a push that is going wide
   }
-  lineNear(m) { const L = m.tail; if (!L) return false; for (const q of L.n) if (near(q, this.d.p.hd) < 1.4) return true; return false; }
-  waiting(f) { const { s, d } = this; let b = null, bn = 1e9; for (const p of s.people) { if (p.state !== 'in' || p.plight === 'pinned' || s.holder(p) && s.holder(p) !== d || s.crew.some(c => c !== d && c.z.clip && c.z.clip.d === p) || !f(p) || !(p.out || p.plight === 'faint')) continue; const n = near(p.f.c, d.f.c); if (n < bn) { bn = n; b = p; } } return b; }
-  inside() {
-    const { s, d } = this, z = d.z, S = s.st, H = S.hatches, leak = S.leaking(LAB), m = this.towing(), labby = s.people.some(p => p.state === 'in' && p.z.room === LAB && (!p.out || s.holder(p))); if (m && m.state !== 'safe' && m.state !== 'lost') return this.bring();
-    if (H[0].k < .05 && H[1].k === 0 && s.dolls.some(p => p !== d && p.z.room === LOCK && !p.gone && p.state !== 'safe') && z.room === HUB && !s.crew.some(c => c.own.job && c.own.job.h === H[0])) return this.crank(H[0], 1); // somebody is waiting in the airlock
-    if (leak && S.p[HUB] > .8) { const w = this.waiting(p => p.z.room === LAB); if (w && H[2].k > .9) return this.fetch(w); } if (leak && S.p[HUB] < .66 && z.room === HUB && H[2].k > 0 && !(labby && S.p[HUB] > .5)) return this.crank(H[2], 0); if (z.room === LAB && leak && S.p[LAB] < .5) return this.go(HUB, V(2, 0, 0));
-    if (leak) return z.room === HUB ? this.go(HUB, V(3.4, -.3, -.8)) : this.go(HUB, V(2, 0, 0)); if (H[2].k < 1) return S.p[LAB] > .5 || H[2].valve ? this.crank(H[2], 1) : REST; const far = s.people.some(p => p.state === 'in' && p.z.room === HAB); if (far && H[3].k < 1) return z.room === LAB || z.room === HUB ? z.room === HUB ? this.go(LAB, V(15.5, 0, 0)) : this.crank(H[3], 1) : null;
-    const w = this.waiting(() => true); if (w) return this.fetch(w); const p = s.people.find(p => p.state === 'in' && p.plight === 'pinned'); if (p) return this.unpin(p); return z.room === HUB ? REST : this.go(HUB, V(1, 0, 0));
-  }
-  // Takes hold of the rack and hauls it back until the cable goes
-  unpin(p) { const { s, d } = this, z = d.z, b = p.behind; if (z.room !== HAB) return this.open(HAB) || this.go(HAB, b.p); const has = SIDES.find(k => z.g[k] && z.g[k].k === 'crate'); if (has) return { ...this.go(HAB, V(21, 0, 0)), [has]: true }; const n = near(b.p, d.p.hd); if (n > 1.5) return this.go(HAB, V(b.p.x - .9, b.p.y, b.p.z)); this.reach = (this.reach || 0) + 1; return { L: !!z.g.L, R: this.reach % 40 > 5, ...s.toward(z, V(b.p.x - d.p.hd.x, b.p.y - d.p.hd.y, b.p.z - d.p.hd.z)) }; }
+  home() { return { L: true, reel: true, yaw: this.d.z.yaw, pitch: this.d.z.pitch }; }
+
   // ---------- With people playing ----------
-  // The engineer: opens up for anybody who is waiting at a hatch, and saves the Hub if nobody else does
-  mind() {
-    const { s, d } = this, z = d.z, S = s.st, H = S.hatches; if (this.towing()) return this.bring(); if (z.room !== HUB) return this.go(HUB, V(2.5, -.3, -.6)); if (H[0].k < .05 && H[1].k === 0 && s.dolls.some(p => p !== d && p.z.room === LOCK && !p.gone) && !s.crew.some(c => c !== d && c.own.job && c.own.job.h === H[0])) return this.crank(H[0], 1);
-    if (S.leaking(LAB) && S.p[HUB] < .6 && H[2].k > 0 && !s.dolls.some(p => p !== d && !p.gone && p.state !== 'lost' && p.z.room === LAB && p.f.c.x < 8.5 && !p.out)) return this.crank(H[2], 0); if (H[2].k < 1 && !S.leaking(LAB) && S.p[LAB] > .45 && s.dolls.some(p => p !== d && !p.gone && p.z.room === LAB)) return this.crank(H[2], 1); return this.go(HUB, V(3.4, -.3, -.8));
+  // Goes where they go, a little behind, and out of the way of whatever they are working at. Anyone of the crew who has passed out it brings in
+  beside() {
+    const { s, d } = this, z = d.z, m = this.towing(), by = s.crew[this.lead]; if (m && m.own && m.own.mode === 'down') return z.held || z.room !== OUT ? this.bring() : this.home(); if (m) return this.follow(by); const hurt = s.crew.find(c => c !== d && c.own.mode === 'down' && !c.z.by); if (hurt) return hurt.z.room === OUT && near(hurt.z.c, z.c) > 3 && !hurt.z.held ? this.wind(hurt) : this.fetch(hurt); return this.follow(by);
   }
-  // The spacewalker: by the ring outside the door, and winds in anyone on a line who has gone limp
-  watch() { const { s, d } = this, z = d.z; if (this.towing()) return this.bring(); const m = s.crew.find(c => c !== d && c.own.mode === 'down' && c.z.room === OUT); if (m) return this.wind(m); if (z.room === OUT) return this.go(OUT, V(LX + .9, .9, 8.3)); if (s.st.hatches[1].k > .9) return this.go(OUT, V(LX + .9, .9, 8.3)); return REST; }
-  wind(m) { const { s, d } = this, L = m.line; if (near(m.f.c, d.f.c) < 2.2 || !L) return this.fetch(m); const g = s.hauls(d); if (g && g.line === L) return { ...REST, reel: true }; const q = L.n[2]; if (near(q, d.p.hd) > 1.2) return this.go(OUT, V(RING.x, RING.y - .4, RING.z + .5)); this.reach = (this.reach || 0) + 1; return { L: !!d.z.g.L, R: this.reach % 30 > 4, ...s.toward(d.z, V(q.x - d.p.hd.x, q.y - d.p.hd.y, q.z - d.p.hd.z)) }; }
+  follow(by) { const { s, d } = this, z = d.z; if (!by || by === d || by.own.mode !== 'on') return null; if (by.z.room === OUT && !by.z.held && z.room !== OUT) return this.rest(); if (by.z.room !== z.room) { const S = s.st, w = S.route(z.room, by.z.room), h = S.between(z.room, w[1]); if (h.k > .9) return near(by.z.c, z.c) > 2.1 ? this.go(by.z.room, by.z.c) : this.rest(); return this.crank(h, 1); } const n = near(by.z.c, z.c), far = by.own.job ? 1.7 : 2.3; return n > far ? this.go(by.z.room, by.z.c) : { ...this.look(by.z.c), ...this.keep }; }
+  // Winds in somebody on a line, from beside the ring it runs out of
+  wind(m) { const { s, d } = this, L = m.line || m.tail, z = d.z; if (z.room !== OUT) return this.to(OUT); if (!L || near(m.z.c, z.c) < 2) return this.fetch(m); const g = s.hauls(d); if (g && g.line === L) return { L: true, reel: true, ...this.look(m.z.c) }; const q = m.line ? L.n[2] : L.n[0]; if (near(q, z.c) > 1.2) return this.go(OUT, V(PLAN.ring.x + .7, PLAN.ring.y, PLAN.ring.z)); return { ...this.look(q), L: this.t % 1 > .1 }; }
   obey(o) {
     const { s, d } = this, z = d.z, S = s.st, by = s.crew[o.by]; switch (o.kind) {
-      case 'wait': case 'stay': return this.towing() ? { ...REST } : REST;
-      case 'follow': if (!by || by.own.mode === 'dead') return this.done(); if (by.z.room !== z.room) { const q = this.open(by.z.room); if (q) return q; } return near(by.f.c, d.f.c) > 2.4 ? this.go(by.z.room, by.f.c) : REST;
-      case 'reel': { const m = by; if (!m || m.z.room !== OUT) return this.done('Not on a line'); return this.wind(m); }
-      case 'shut': case 'open': { const h = S.hatches.find(h => h.id === o.hatch); if (!h) return this.done(); const r = this.crank(h, o.kind === 'open' ? 1 : 0); if (!r) return this.done(o.kind === 'open' ? 'It is open' : 'Shut'); return r; }
-      case 'get': { const m = s.people[o.who]; if (!m || m.state === 'safe' || m.state === 'lost') { if (this.towing()) return this.bring(); return this.done(); } if (this.towing() === m && z.clip && z.clip.d === m || s.hauls(d) && this.towing()) return this.bring(); if (m.z.room === OUT) return d.suit ? this.after(m) : this.done('No suit'); if (m.plight === 'pinned') return this.unpin(m); return this.fetch(m); }
+      case 'wait': case 'stay': return this.rest();
+      case 'follow': this.order = null; this.lead = o.by; return null;
+      case 'reel': if (!by || by.z.room !== OUT) return this.done('Not on a line'); if (by.z.held) return this.done(); return this.wind(by);
+      case 'shut': case 'open': { const h = S.hatches.find(h => h.id === o.hatch); if (!h) return this.done(); if (o.kind === 'open' && !S.free(h)) return this.done('It will not move'); const r = this.crank(h, o.kind === 'open' ? 1 : 0); return r || this.done(o.kind === 'open' ? 'It is open' : 'Shut'); }
+      case 'get': { const m = s.people[o.who]; if (!m || m.state === 'safe' || m.state === 'lost') return this.done(); if (this.towing() === m) return z.held || z.room !== OUT ? this.bring() : this.home(); if (m.z.by && m.z.by !== d) return this.done(); if (m.plight === 'pinned' && m.behind.moor) return this.unpin(m); if (m.z.room === OUT) return this.after(m); return this.fetch(m); }
     } return this.done();
   }
 }
-globalThis.SpaceMate = SpaceMate; void MODS;
+globalThis.SpaceMate = SpaceMate;
 })();
