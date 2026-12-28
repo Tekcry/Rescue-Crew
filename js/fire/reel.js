@@ -6,7 +6,7 @@ const { DT, clamp, _ } = Rescue, { V, G } = _, { F } = Fire, FLIGHT = Fire.FLIGH
 const SEG = .3, LEAD = 1.25, TURN = .85, RAD = .05, LONG = { hose: 18, supply: 13 }; // a length of the chain, the free span from the floor up to the holder's side, the most it turns from one length to the next (it bends, it does not fold), half its thickness, and how much is on each spool
 
 class Reel {
-  constructor(sim, id, kind, at) { Object.assign(this, { sim, id, reel: kind, max: LONG[kind], src: null, on: false, fog: false, by: null, fixed: false, loose: false, hung: false, seat: null, len: 0, taut: false, tug: 0, over: 0, ox: 0, oz: 0, spin: 0, turn: 0, yaw: id * .7, face: 0, drop: 0, r: kind === 'supply' ? .36 : .29, n: [], still: 0, wind: 0, wait: 0, tr: new Float32Array(48), tn: 0, cx: 0, cz: 0, seen: false, caught: false, lost: false, pay: false, held: false, rad: kind === 'supply' ? .075 : RAD }); this.arm = V(); this.mark = V(); this.p = V(at.x, at.y + this.r, at.z); this.tip = this.p.clone(); this.home = this.p.clone(); this.arm.copy(this.p); } // arm: where it passes the holder, at the waist under the right arm. From there it goes forward to the nozzle and down to the floor behind
+  constructor(sim, id, kind, at) { Object.assign(this, { sim, id, reel: kind, max: LONG[kind], src: null, on: false, fog: false, by: null, fixed: false, loose: false, hung: false, seat: null, len: 0, taut: false, tug: 0, over: 0, ox: 0, oz: 0, spin: 0, turn: 0, yaw: id * .7, face: 0, drop: 0, r: kind === 'supply' ? .36 : .29, n: [], still: 0, wind: 0, wait: 0, tr: new Float32Array(48), tn: 0, cx: 0, cz: 0, seen: false, caught: false, lost: false, pay: false, held: false, psi: 0, whip: 0, jerk: 0, ran: false, mate: null, hurtBy: null, rad: kind === 'supply' ? .075 : RAD }); this.arm = V(); this.mark = V(); this.p = V(at.x, at.y + this.r, at.z); this.tip = this.p.clone(); this.home = this.p.clone(); this.arm.copy(this.p); } // arm: where it passes the holder, at the waist under the right arm. From there it goes forward to the nozzle and down to the floor behind
   get half() { return (this.reel === 'supply' ? .3 : .2) / 2 + .1; } // from the middle out to a grip
   // What it is good for right now: dry until it is coupled to something
   get kind() { return this.reel === 'supply' ? 'supply' : !this.src ? 'dry' : this.src.startsWith('pipe') ? 'pipe' : 'truck'; }
@@ -16,11 +16,11 @@ class Reel {
   get ready() { return !this.by && !this.fixed && (!!this.src || this.full); }
   get left() { return Math.max(0, this.max - this.len); } // how much is still on the spool
   couple(src, seat, face = 0) { this.src = src; this.seat = V(seat.x, seat.y, seat.z); this.face = face; this.hung = true; this.n = [this.node(this.by ? this.seat : this.p)]; this.n[0].fix = true; this.tip.copy(this.p); this.still = 0; if (!this.by) this.slack(); }
-  uncouple() { if (this.by) { this.by.own.hose = null; this.by = null; } this.src = null; this.on = false; this.fixed = false; this.still = 0; this.wind = .3; this.taut = false; this.tug = this.over = 0; if (!this.loose) this.slack(); } // the spring takes it all back
+  uncouple() { if (this.by) { this.by.own.hose = null; this.by = null; } this.src = null; this.on = false; this.psi = this.whip = 0; this.fixed = false; this.still = 0; this.wind = .3; this.taut = false; this.tug = this.over = 0; if (!this.loose) this.slack(); } // the spring takes it all back
   // The loose end: in someone's hands, or lying where it was dropped
   slack() { if (this.loose) return; this.loose = true; this.n.push(this.node(this.tip)); }
-  take(d) { if (this.loose && this.src) { this.loose = false; if (this.n.length > 1) this.n.pop(); } this.by = d; this.on = false; this.still = 0; this.tn = 0; this.seen = this.caught = false; }
-  release() { this.by = null; this.on = false; this.drop = 0; this.still = 0; this.taut = false; this.tug = this.over = 0; if (this.src) { const n = this.n; if (this.held && n.length && !this.sight(this.sim.tower, n[n.length - 1], this.tip)) this.tip.copy(this.arm); this.slack(); } this.held = false; }
+  take(d) { this.whip = this.psi = 0; if (this.loose && this.src) { this.loose = false; if (this.n.length > 1) this.n.pop(); } this.by = d; this.on = false; this.still = 0; this.tn = 0; this.seen = this.caught = false; }
+  release() { this.by = this.mate = null; this.on = false; if (!this.whip) this.psi = 0; this.drop = 0; this.still = 0; this.taut = false; this.tug = this.over = 0; if (this.src) { const n = this.n; if (this.held && n.length && !this.sight(this.sim.tower, n[n.length - 1], this.tip)) this.tip.copy(this.arm); this.slack(); } this.held = false; }
   node(q) { return { x: q.x, y: q.y, z: q.z, px: q.x, py: q.y, pz: q.z, sx: q.sx ?? q.x, sz: q.sz ?? q.z, hit: false }; }
   // Does it run through this doorway? Then the door cannot shut on it
   through(p) { const n = this.n, X = p.wall.along === 'x', at = p.wall.at, y = p.k * F, N = n.length + (this.loose || !n.length ? 0 : 1); for (let i = 1; i < N; i++) { const a = n[i - 1], b = i < n.length ? n[i] : this.tip, u = (X ? a.z : a.x) - at, v = (X ? b.z : b.x) - at; if (u * v > 0 && Math.abs(u) > .14 && Math.abs(v) > .14) continue; const k = Math.abs(u - v) < 1e-6 ? .5 : clamp(u / (u - v), 0, 1), w = (X ? a.x + (b.x - a.x) * k : a.z + (b.z - a.z) * k) - p.c, h = a.y + (b.y - a.y) * k - y; if (Math.abs(w) < p.w / 2 && h > -.2 && h < p.y1 + .1) return true; } return false; }
@@ -32,9 +32,9 @@ class Reel {
     } else if (!this.hung) { const y = T.floor(p.x, p.y, p.z) + this.r; if (p.y > y + .002) { this.drop -= G * DT; p.y = Math.max(y, p.y + this.drop * DT); if (p.y === y) { if (this.drop < -2.5) S.emit('down', p, .6); this.drop = 0; } } else p.y = y; }
     if (!n.length) { t.copy(p); g.copy(p); this.held = false; this.len = 0; this.taut = false; this.tug = this.over = 0; this.turn *= .9; this.spin += this.turn * DT; return; }
     if (n[0].fix) { n[0].x = p.x; n[0].y = p.y - this.r * .8; n[0].z = p.z; }
-    this.held = false; if (d && this.src) { const o = d.own, f = d.f; if (o.mode === 'on') { t.copy(o.nozzle).addScaledVector(this.on ? o.aim : f.fwd, -.16); g.copy(f.hip).addScaledVector(f.right, .25).addScaledVector(f.fwd, -.1); g.y += .06; this.held = true; } else { t.copy(f.c); g.copy(t); } } else { if (this.loose) { const e = n[n.length - 1]; t.set(e.x, e.y, e.z); } g.copy(t); }
+    this.held = false; if (d && this.src) { const o = d.own, f = d.f; if (o.mode === 'on') { t.copy(o.nozzle).addScaledVector(this.psi > .02 ? o.jet : f.fwd, -.16); g.copy(f.hip).addScaledVector(f.right, .25).addScaledVector(f.fwd, -.1); g.y += .06; this.held = true; } else { t.copy(f.c); g.copy(t); } } else { if (this.loose) { const e = n[n.length - 1]; t.set(e.x, e.y, e.z); } g.copy(t); }
     moved = Math.hypot(t.x - x0, t.y - y0, t.z - z0) > .004; this.wait = Math.max(0, this.wait - DT); const was = this.tug > 0; this.tug = Math.max(0, this.tug - DT); this.over = 0;
-    if (moved || this.ver !== T.version || !this.src || this.on !== this.was) this.still = 0; this.ver = T.version; this.was = this.on; let feed = 0;
+    if (moved || this.ver !== T.version || !this.src || this.on !== this.was || this.whip > 0) this.still = 0; this.ver = T.version; this.was = this.on; if (this.jerk > 0) this.stiffen(T); if (this.whip > 0) this.thrash(); let feed = 0;
     if (this.still < 45) {
       const room = (n.length - 1) * SEG + LEAD < this.max;
       if (!this.src) { if ((this.wind -= DT) <= 0) { this.wind = .03; n.pop(); feed = -1; if (n.length < 2) { n.length = 0; this.loose = false; this.len = 0; t.copy(p); S.emit('couple', p, .6); return; } } }
@@ -76,6 +76,12 @@ class Reel {
     }
     this.taut = this.tug > 0; { const e = n[n.length - 1]; this.len = Math.min(this.max, Math.max(0, n.length - (this.loose ? 2 : 1)) * SEG + Math.min(LEAD, Math.hypot(e.x - g.x, e.y - g.y, e.z - g.z))); } this.turn += (feed * 16 - this.turn) * .16; this.spin += this.turn * DT;
   }
+  // The water gets to the nozzle: the line jumps and goes stiff, most of all the last few metres of it
+  stiffen(T) { this.jerk -= DT; this.still = 0; const n = this.n, N = n.length - (this.loose ? 1 : 0), k = this.jerk > 0 ? this.jerk * .03 : 0; for (let i = Math.max(1, N - 12); i < N - 1; i++) { const q = n[i], a = n[i - 1], b = n[i + 1], x = b.x - a.x, z = b.z - a.z, l = Math.hypot(x, z) || 1, s = Math.sin(this.jerk * 40 + i * 1.9) * k; if (q.fix) continue; q.px += z / l * s; q.pz -= x / l * s; q.py -= Math.abs(s) * .5; } void T; }
+  // Out of everyone's hands with the water on: the end is driven backwards by its own jet and flails about until it is shut off
+  thrash() { const n = this.n, N = n.length, e = n[N - 1], q = n[N - 2]; if (!this.loose || !q) return; const w = this.wild(V()), s = Math.sin(this.whip * 23) + Math.sin(this.whip * 37 + 1) * .7, k = .016 * this.psi, low = e.y < this.ground(this.sim.tower, e.x, e.y + .1, e.z) + .5; e.px += (w.x + w.z * s * 1.6) * k; e.pz += (w.z - w.x * s * 1.6) * k; e.py -= low ? (.35 + Math.abs(s) * .5) * k * 1.7 : 0; }
+  // Which way the end points when nobody holds it: on from the last of the hose, and a little up
+  wild(o) { const n = this.n, e = n[n.length - 1], q = n[n.length - 2] || this.p; o.set(e.x - q.x, 0, e.z - q.z); if (o.lengthSq() < 1e-4) o.set(0, 0, 1); o.normalize(); o.y = .22 + .2 * Math.sin(this.whip * 17); return o.normalize(); }
   // What it lies on. People walk the stairs as a slope, but the steps stand up out of that slope, and a hose lies across their edges
   ground(T, x, y, z) { const f = T.floor(x, y, z); if (x < -8 && z < FLIGHT.z0 && z > FLIGHT.z1 && f > -50 && T.inside(x, y, z)) return Math.min(f + STEP, (Math.floor(f / FLIGHT.rise + 1e-4) + 1) * FLIGHT.rise); return f; }
   // Is there nothing solid between the two sides of the loop from joint i to joint j?
@@ -124,6 +130,53 @@ class Reel {
   }
 }
 
+// ---------- The nozzle, and the people on it ----------
+// Water leaving a nozzle pushes back as hard as it is thrown: eight litres a second at thirty metres a second is a steady 250 newtons, about what one person can just hold.
+// Alone you brace, creep, and keep correcting a stream that climbs and wanders. With somebody behind you on the line it is steady, and the two of you can walk it forward.
+// JET: how fast the water leaves, in metres a second. OPEN and SHUT: how long the pressure takes to build and to fall away. KICK: how hard the body is pushed back
+const JET = { straight: 31, fog: 17, cannon: 40 }, OPEN = .55, SHUT = .35, KICK = { straight: 5.6, fog: 2.4 }, PACE = { alone: 1.75, two: 3.3, dry: 3.7 }, NEAR = 2.2, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), n1 = V(), n2 = V(), n3 = V();
+const surge = p => p * p * (3 - 2 * p); // how much is really coming out, 0 to 1, with the valve part way
+const Nozzle = {
+  // Somebody has hold of the line close behind whoever has the nozzle, and takes the weight of it
+  backed(d) { const h = d.own.hose, m = h && h.mate; return !!m && m.own.rear === h && m.own.mode === 'on' && !(m.down > 0) && !!m.g && flat(m.f.hip, d.f.hip) < NEAR && Math.abs(m.f.hip.y - d.f.hip.y) < .9; },
+  // Where the nozzle points. It goes where the eyes go, but it has weight, and with the water on it does not want to
+  swing(d) {
+    const o = d.own, h = o.hose, k = surge(h.psi), two = this.backed(d), N = o.noz || (o.noz = { yaw: o.yaw, pitch: o.pitch, up: 0, climb: 0 }), low = o.low, calm = k * (two ? .1 : 1 - .6 * low) * (h.fog ? .45 : 1) * (1 + .35 * Math.min(1, (d.pace || 0) / 1.2)), t = this.t + d.seed * 9;
+    N.up += (Math.max(h.on ? 1 : 0, k) - N.up) * .15; N.climb += (calm * .1 - N.climb) * DT * (k > .1 ? 1.1 : 5); const y = o.yaw + calm * (.055 * Math.sin(t * 1.55) + .035 * Math.sin(t * 2.7 + 1) + .008 * Math.sin(t * 19)), p = o.pitch + N.climb + calm * (.024 * Math.sin(t * 1.9 + 2) + .016 * Math.sin(t * 3.3) + .008 * Math.sin(t * 23));
+    const v = (k < .05 ? 11 : two ? 3.6 : 1.5 + .5 * low + (1 - k) * 4) * DT, go = e => clamp(e * .3, -v, v); N.yaw += go(wrap(y - N.yaw)); N.pitch += go(p - N.pitch); const lag = wrap(N.yaw - o.yaw); if (Math.abs(lag) > .55) N.yaw = o.yaw + Math.sign(lag) * .55; N.pitch = clamp(N.pitch, o.pitch - .45, o.pitch + .45);
+    const c = Math.cos(N.pitch); o.jet.set(-Math.sin(N.yaw) * c, Math.sin(N.pitch), -Math.cos(N.yaw) * c); return N;
+  },
+  // The valve: opening it takes half a second to come up to full pressure, with a jump as it does, and it tails off when it is shut
+  valve(d, want) {
+    const o = d.own, h = o.hose, was = h.psi; h.on = want; h.psi = want ? Math.min(1, was + DT / OPEN) : Math.max(0, was - DT / SHUT);
+    if (want && was <= 0) { h.jerk = .5; h.ran = (d.pace || 0) > 3 && !this.backed(d); this.emit('gush', o.nozzle, h.fog ? .6 : 1); } if (!want && was > 0 && h.psi === 0) this.emit('twist', o.nozzle);
+    // Opened flat out at a run, or with nothing under your feet: it is stronger than you are
+    if (h.psi > .55 && !h.fog && !this.backed(d) && (h.ran && (d.pace || 0) > 1.9 || !d.g && (d.airT || 0) > .3)) { h.ran = false; this.letGo(d, true); d.rise = Math.min(d.rise ?? 1, .55); return false; } if (h.psi > .8) h.ran = false; return h.psi > 0;
+  },
+  // What comes out: as many drops as ever, but slower and lighter until the pressure is up
+  stream(h, from, dir, v, who) {
+    const k = surge(h.psi), F0 = Fire.FLOW, q = h.fog ? F0.fog : h.kind === 'pipe' ? F0.pipe : F0.straight; if (k < .01) return; if (h.kind !== 'pipe') { this.tank = Math.max(0, this.tank - q * k / Fire.TANK * DT); if (this.tank <= 0) return; }
+    h.fog ? this.spray(from, dir, JET.fog * (.45 + .55 * k), .2, q * k, 'fog', v, 50, who) : this.spray(from, dir, JET.straight * (.3 + .7 * k), .012 + .03 * (1 - k), q * k, 'straight', v, 32, who);
+  },
+  // Lines nobody holds with the water still on
+  wild() {
+    for (const h of this.hoses) { if (!(h.whip > 0)) continue; h.whip -= DT; if (h.by || !h.wet || !h.loose) { h.whip = h.psi = 0; continue; } h.psi = h.whip > .3 ? Math.min(1, h.psi + DT * 2) : Math.min(h.psi, Math.max(0, h.whip / .3)); const a = h.wild(n1); this.stream(h, n2.copy(h.tip).addScaledVector(a, .15).setY(h.tip.y + .08), a, n3.set(0, 0, 0), null);
+      for (const d of this.dolls) { if (d.state === 'safe' || d.state === 'lost' || d.by || d.down > 0 || h.hurtBy.includes(d) || flat(d.f.hip, h.tip) > .55 || Math.abs(h.tip.y - d.f.hip.y + d.tall * .6) > 1) continue; h.hurtBy.push(d); this.knock(d, n2.set(d.f.c.x - h.tip.x, .3, d.f.c.z - h.tip.z).normalize().multiplyScalar(1.8), .9); this.hurt(d, .1); this.emit('thud', d.f.c, .8); }
+      if (h.whip <= 0) { h.whip = h.psi = 0; this.emit('twist', h.tip); } }
+  },
+  // ---------- Backing somebody up ----------
+  backAsk(d, add, foot) { const o = d.own; if (o.load || o.drag || o.hose || o.rear) return; for (const h of this.hoses) { const m = h.by; if (!m || m === d || !h.held || !h.wet || h.mate || m.own.mode !== 'on') continue; const f = m.face2 || m.f.fwd, q = { x: h.arm.x - f.x * .6, y: foot, z: h.arm.z - f.z * .6 }; if (Math.abs(m.f.hip.y - d.f.hip.y) < .9) add('backup', q, 1.6, () => this.backUp(d, h), .1, 'Back up', { x: q.x, y: h.arm.y + .05, z: q.z }); } },
+  backUp(d, h) { d.own.rear = h; h.mate = d; d.own.off = 0; this.emit('take', d.f.c); },
+  unback(d) { const h = d.own.rear; if (!h) return; d.own.rear = null; if (h.mate === d) h.mate = null; },
+  // The line between the two of them: where whoever is behind has hold of it, and which way it runs from there to the one in front
+  rearLine(d, h, a, l) { const f = d.f, m = h.by; a.copy(f.hip).addScaledVector(f.fwd, .2).addScaledVector(f.right, .17); a.y += .13; const g = m.f; l.set(g.hip.x + g.right.x * .25 - g.fwd.x * .1 - a.x, g.hip.y + .06 - a.y, g.hip.z + g.right.z * .25 - g.fwd.z * .1 - a.z); const n = l.length(); if (n > .01) l.divideScalar(n); else l.copy(f.fwd); return n; },
+  // Behind them: leaning in, feeding hose, drawn along by the line when they go on. Gives back how to walk, or nothing once they have let go
+  tending(d, mag) {
+    const o = d.own, h = o.rear; if (!h) return null; const m = h.by; if (!m || h.mate !== d || m.own.mode !== 'on' || !h.wet || o.load || o.hose || o.drag || d.down > 0) { this.unback(d); return null; } const x = m.f.hip.x - d.f.hip.x, z = m.f.hip.z - d.f.hip.z, n = Math.hypot(x, z); o.off = n > 2.7 || Math.abs(m.f.hip.y - d.f.hip.y) > 1.3 ? o.off + DT : 0; if (o.off > .5) { this.unback(d); this.emit('take', d.f.c, .4); return null; }
+    const f = m.face2 || m.f.fwd, tx = m.f.hip.x - f.x * 1.05 + m.f.right.x * .14 - d.f.hip.x, tz = m.f.hip.z - f.z * 1.05 + m.f.right.z * .14 - d.f.hip.z, tn = Math.hypot(tx, tz), v = mag > .2 ? n > 1.5 ? (n - 1.5) * 3 : 0 : tn > .25 ? Math.min(3, (tn - .15) * 3.4) : 0, w = mag > .2 ? n > 1.5 ? .6 : 0 : Math.min(1, m.pace || 0); return tn > .01 ? [tx / tn * v + m.f.v.x * w, tz / tn * v + m.f.v.z * w] : [0, 0];
+  }
+};
+
 // Bits of the building coming down: ceiling board, joists, planks. They tumble, knock people over and stay where they land.
 class Rubble {
   constructor(sim) { this.sim = sim; this.l = []; }
@@ -150,5 +203,5 @@ class Rubble {
     }
   }
 }
-Object.assign(Fire, { Reel, Rubble, SEG, TURN, LONG }); void F;
+Object.assign(Fire, { Nozzle, JET, PACE, KICK, surge, Reel, Rubble, SEG, TURN, LONG }); void F;
 })();
