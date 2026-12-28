@@ -21,11 +21,15 @@ def speak(text, spk, pace):
     x = np.concatenate([c.audio_float_array for c in voice.synthesize(text, SynthesisConfig(speaker_id=spk, length_scale=pace, noise_scale=.6, noise_w_scale=.7))]); sr = voice.config.sample_rate
     e = np.convolve(np.abs(x), np.ones(400) / 400, 'same'); on = np.where(e > e.max() * .035)[0]; x = x[max(0, on[0] - 400):on[-1] + 1600]; n = int(len(x) * SR / sr); return np.interp(np.arange(n) * sr / SR, np.arange(len(x)), x)
 
+def spoken(text):
+    """What the voice is given: a list of sentences with no marks in them but apostrophes and the full stop or question mark at the end. The screen keeps the rest."""
+    return [re.sub(r"[^\w\s']", '', re.sub(r'[-\u2013\u2014]', ' ', p)).strip() + ('?' if p.endswith('?') else '.') for p in re.split(r'(?<=[.!?])\s+', text.strip())]
+
 def say(text, spk, pace):
     """One sentence at a time, with nothing inside it for the voice to stumble over, and a breath between them: left to itself it runs straight on past a full stop and stalls at a comma."""
-    parts = [re.sub(r'[,;:]', '', p) for p in re.split(r'(?<=[.!?])\s+', text)]; a = []
+    parts = spoken(text); a = []
     for i, p in enumerate(parts):
-        if i: a.append(np.zeros(int(SR * rng.uniform(.32, .46))))
+        if i: a.append(np.zeros(int(SR * rng.uniform(.25, .4))))
         a.append(speak(p, spk, pace))
     return np.concatenate(a)
 
@@ -57,4 +61,4 @@ for name, (kind, spk) in VOICES.items():
     with tempfile.TemporaryDirectory() as d:
         w = wave.open(d + '/a.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.concatenate(a) * 32767).astype('<i2').tobytes()); w.close(); subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', d + '/a.wav', '-ac', '1', '-ar', str(SR), '-b:a', '24k', d + '/a.mp3'], check=True); raw = open(d + '/a.mp3', 'rb').read()
     out[name] = {'at': at, 'audio': base64.b64encode(raw).decode()}; print(name, round(t), 's', len(raw) // 1000, 'KB', flush=True)
-open(os.path.join(ROOT, 'js/space/control-data.js'), 'w', encoding='utf-8', newline='\n').write('// Made by tools/control.py. Do not edit. Voices: LibriTTS (CC BY 4.0), http://www.openslr.org/60/, spoken by Piper.\nglobalThis.CONTROL_DATA=' + json.dumps({'mark': MARK, 'words': LINES, 'voices': out}, separators=(',', ':')) + ';\n')
+open(os.path.join(ROOT, 'js/space/control-data.js'), 'w', encoding='utf-8', newline='\n').write('// Made by tools/control.py. Do not edit. Voices: LibriTTS (CC BY 4.0), http://www.openslr.org/60/, spoken by Piper.\nglobalThis.CONTROL_DATA=' + json.dumps({'mark': MARK, 'words': LINES, 'spoken': {s: {k: spoken(t) for k, t in l.items()} for s, l in LINES.items()}, 'voices': out}, separators=(',', ':')) + ';\n')
