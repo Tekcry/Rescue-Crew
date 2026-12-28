@@ -3,7 +3,7 @@
 const { Sim, WEATHER, DT, LMIN, clamp } = Rescue, { Figure, V, PAL } = Art, $ = i => document.getElementById(i), T = THREE;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rescue-crew.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rescue-crew.' + k, JSON.stringify(v)); } catch {} } };
-let opt = { weather: 'storm', hold: true, sound: true, music: 'low', score: 'drive', look: 'normal', time: 'day', view: 'free', mission: 'trawler', edgeX: 'auto', edgeY: 0, ...store.get('opt', {}) }; View.side = opt.edgeX; View.top = opt.edgeY; if (!WEATHER[opt.weather]) opt.weather = 'storm'; if (!RESCUES[opt.mission]) opt.mission = 'trawler'; if (!Score.NAMES[opt.score]) opt.score = 'drive'; Score.fetch(opt.score).catch(() => 0); // only the chosen score is downloaded
+let opt = { weather: 'storm', hold: true, sound: true, music: 'low', score: 'drive', look: 'normal', time: 'day', radio: true, view: 'free', mission: 'trawler', edgeX: 'auto', edgeY: 0, ...store.get('opt', {}) }; View.side = opt.edgeX; View.top = opt.edgeY; Radio.on = opt.radio !== false; if (!WEATHER[opt.weather]) opt.weather = 'storm'; if (!RESCUES[opt.mission]) opt.mission = 'trawler'; if (!Score.NAMES[opt.score]) opt.score = 'drive'; Score.fetch(opt.score).catch(() => 0); // only the chosen score is downloaded
 let sim, mode = 'title', paused = false, figs = [], mate = new Mate(), mates = [new Mate(), new Mate(), new Mate()]; Crew.store = store;
 
 // ---------- Scene ----------
@@ -432,7 +432,7 @@ if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch'
 
 // ---------- Sound: real recordings throughout, bar the turbine's thin whine ----------
 const sound = {
-  start() { if (this.x) { this.x.resume(); return; } try { const x = this.x = new (window.AudioContext || webkitAudioContext)(), o = this.out = x.createGain(); o.gain.value = opt.sound ? .5 : 0; o.connect(x.destination); this.s = new Sounds(x, o); this.heli = new Rotor(x, o); this.arc = new Arc(x, o); this.boat = new Outboard(x, o); this.score = new Score(x, o, opt.score); this.score.volume(opt.music); } catch { this.x = null; } },
+  start() { if (this.x) { this.x.resume(); return; } try { const x = this.x = new (window.AudioContext || webkitAudioContext)(), o = this.out = x.createGain(); o.gain.value = opt.sound ? .5 : 0; o.connect(x.destination); this.s = new Sounds(x, o); this.heli = new Rotor(x, o); this.arc = new Arc(x, o); this.boat = new Outboard(x, o); Radio.start(x, o).catch(() => 0); this.score = new Score(x, o, opt.score); this.score.volume(opt.music); } catch { this.x = null; } },
   cue(k, g = 1, far = 0) { if (this.x && opt.sound) this.s.cue(k, g * (sim.staged ? 1 : 1.5), far); }, // louder at sea, over the helicopter
   thunder(k = .7) { if (this.x && opt.sound) this.s.thunder(k); },
   update() {
@@ -531,13 +531,13 @@ function seaAsks() {
   Ask.begin(); const now = performance.now() / 1000, seen = new Map(); for (const [i, k] of [['pane1', 'touchP'], ['pane2', 'touchS']]) { const m = Crew.members.get(k), d = m && sim.swimmers[m.body]; if (d) { const s = sim.seatOf(d), P = $(i); P.dataset.seat = s === 'fly' ? 'fly' : s === 'gun' ? 'cam' : 'foot'; P.classList.toggle('sat', s === 'sill'); P.classList.toggle('peer', s === 'gun' && !!cams[d.n + 1].want); P.classList.toggle('parked', !!sim.parked); P.classList.toggle('reelme', !!sim.solo); if (s === 'fly') { P.classList.toggle('noLine', !sim.line && !sim.swimmers.some(m => m !== d && m.mode === 'free')); P.classList.toggle('noRaft', !sim.canRaft()); P.classList.toggle('noBask', sim.L > 2.6 || !!sim.hung || !!sim.carry || !!sim.lead && sim.lead.mode !== 'sill'); } } }
   if (!sim.over) Crew.here().forEach((id, k) => { const d = sim.swimmers[k]; if (id && d && d.mode !== 'dead') { const n = shown(k); if (!seen.has(n)) seen.set(n, []); seen.get(n).push(id); } });
   if (!sim.over) Crew.here().forEach((id, k) => {
-    const d = sim.swimmers[k]; if (!id || !d || d.mode === 'dead') return; const n = shown(k), c = cams[n].c, r = n === SHARED ? { x: 0, y: 0, w: View.w, h: View.h } : pane(n); if (r.w < 60 || r.h < 60) return; const seat = sim.seatOf(d), a = sim.asks(d), door = seat || ['in', 'out', 'skid'].includes(d.mode) || d.mode === 'off' && !d.g && sim.L < 3.4 && sim.as(d, () => sim.byDoor(d)), mate2 = !!Orders.partner(id);
+    const d = sim.swimmers[k]; if (!id || !d || d.mode === 'dead') return; const n = shown(k), c = cams[n].c, r = n === SHARED ? { x: 0, y: 0, w: View.w, h: View.h } : pane(n); if (r.w < 60 || r.h < 60) return; const seat = sim.seatOf(d), a = sim.asks(d), door = seat || ['in', 'out', 'skid'].includes(d.mode) || d.mode === 'off' && !d.g && sim.L < 3.4 && sim.as(d, () => sim.byDoor(d)), mate2 = Orders.word(id);
     // What they can reach has its button on the thing itself. What their own hands, eyes and voice can do stands along the bottom. On board the helicopter everything they can do is one list at the right-hand edge
     const cam = cams[k + 1], look = seat === 'gun' && cam.want, next = seat && sim.nextSeat(d), mates = seen.get(n), who = mates.length > 1 ? id : null, f = c.projectionMatrix.elements[5] * r.h / 2, l = look ? a.l.filter(q => q.key !== 'act').map(q => [q.key, q.label]) : []; if (look) { a.l = []; a.dots = []; } c.updateMatrixWorld();
     if (!look) { for (const q of a.l) if (q.row) l.push([q.key, q.label]); a.l = a.l.filter(q => !q.row); } if (next && !look) l.push([seat === 'fly' ? 'seat' : 'swap', 'Change seat']);
     Ask.show(id, a, r, p => { const m = Math.max(.5, Math.hypot(p.x - c.position.x, p.y - c.position.y, p.z - c.position.z)); tmp.set(p.x, p.y, p.z).project(c); return tmp.z > 1 ? null : [tmp.x * .5 + .5, .5 - tmp.y * .5, f / m]; }, who);
     if (look) { l.push(['act', 'Look up']); if (sim.rig) l.push(['use', 'Spray'], ['zoom2', 'Zoom']); else l.push(['zoom', 'Zoom']); if (cam.on) l.push(['lift', 'Laser'], ['mode', cam.ir ? 'Daylight picture' : 'Heat picture']); } else if (seat === 'gun') l.push(['lift', sim.rig ? 'Water cannon' : 'Camera']);
-    if (seat === 'fly' && sim.rig && sim.tank && !sim.gunner && !sim.parked) l.push([id.startsWith('keys') ? 'act' : 'mode', spray ? 'Cannon off' : 'Water cannon']); if (!door && d.mode === 'free' && !d.g && d.wet > .3 && d.own.fade === null) l.push(['mode', 'Rest on float'], ['swap', 'Flare']); else if (mate2) l.push([Orders.key(id), 'Orders']);
+    if (seat === 'fly' && sim.rig && sim.tank && !sim.gunner && !sim.parked) l.push([id.startsWith('keys') ? 'act' : 'mode', spray ? 'Cannon off' : 'Water cannon']); if (!door && d.mode === 'free' && !d.g && d.wet > .3 && d.own.fade === null) l.push(['mode', 'Rest on float'], ['swap', 'Flare']); else if (mate2) l.push([Orders.key(id), mate2]);
     if (seat === 'fly') l.unshift(['zoom2', 'Winch']); if (door) { Ask.stack(id, l, r, who); return; } const part = mates.length > 1 ? { ...r, x: r.x + r.w * mates.indexOf(id) / mates.length, w: r.w / mates.length } : r; Ask.hands(id, l, part, now, who);
   }); Ask.end();
 }
@@ -588,6 +588,7 @@ const ROWS = {
   // and the rows on the settings panel
   sound: { all: () => [true, false], say: v => v ? 'On' : 'Off', set: v => { sound.start(); setSound(v); } },
   music: { all: () => ['off', 'low', 'medium'], say: v => v[0].toUpperCase() + v.slice(1), set: v => { opt.music = v; store.set('opt', opt); sound.start(); sound.score?.volume(v); } },
+  radio: { all: () => [true, false], say: v => v ? 'On' : 'Off', set: v => { opt.radio = Radio.on = v; store.set('opt', opt); sound.start(); if (v) Radio.say('Standing by', 3); } },
   score: { all: () => Object.keys(Score.NAMES), say: v => Score.NAMES[v], set: v => { opt.score = v; store.set('opt', opt); sound.start(); sound.score?.use(v); } },
   edgeX: { all: () => ['auto', 0, 5, 10, 15, 20, 25, 30], say: v => v === 'auto' ? 'Auto' : v + '%', set: v => margins(v, opt.edgeY) },
   edgeY: { all: () => [0, 2, 4, 6, 8, 10, 12], say: v => v + '%', set: v => margins(opt.edgeX, v) },
@@ -645,7 +646,7 @@ Orders.game = {
   get s() { return sim; }, get stage() { return stage; }, get night() { return night; }, get live() { return mode === 'play' && !paused && !Crew.open && !sim.over; }, hand: to => sim.staged ? stage.ai[to] : to === 'pilot' ? mate : mates[to],
   eye(id) { if (sim.staged) { const p = stage.paneOf(stage.ids().indexOf(id)); return p ? { c: stage.cams[p.lead].c, r: { x: p.r.x * View.w, y: p.r.y * View.h, w: p.r.w * View.w, h: p.r.h * View.h } } : null; } const m = Crew.members.get(id); if (!m) return null; const n = m.body !== undefined ? shown(m.body) : ease < .001 ? SHARED : 0; return { c: cams[n].c, r: n === SHARED ? { x: 0, y: 0, w: View.w, h: View.h } : pane(n) }; }
 };
-Net.onOrder = (to, o) => Orders.obey(to, o); Net.onSay = (to, text) => Orders.reply(to, text);
+Net.onOrder = (to, o) => Orders.obey(to, o); Net.onSay = (to, text) => Orders.reply(to, text); Net.onTalk = m => Orders.talk(m);
 const codeBox = $('code'); codeBox.oninput = () => { codeBox.value = codeBox.value.toUpperCase().replace(/[^A-Z]/g, ''); }; codeBox.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('netJoin').click(); }; codeBox.onkeyup = e => e.stopPropagation();
 const goJoin = () => { sound.start(); Net.join(codeBox.value); }; $('goNet').onclick = () => { settle(); room(); $('netP').textContent = ''; $('net').hidden = false; Menu.focus($(Net.up ? 'netBack' : 'netHost')); }; $('netHost').onclick = () => Net.open(); $('netJoin').onclick = goJoin; $('netBack').onclick = () => { if (Net.on && !Net.up) Net.leave(); $('net').hidden = true; Menu.focus($('goNet')); }; $('netLeave').onclick = () => { Net.leave(); $('net').hidden = true; room(); }; addEventListener('pagehide', () => { if (Net.on) Net.peer?.destroy(); });
 // A controller spells the code: up and down change a letter, left and right move along
