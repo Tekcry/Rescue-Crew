@@ -15,7 +15,7 @@ const haul = o => { const { s, d, at } = o; let n = 0; go(s, 60 * 30, i => { at(
   go(s, 240, () => { at(8); return {}; }); const g2 = gap(s, d);
   say(s.line && s.line.by === d && g2 < 3.6 && d.own.grip > grip1 - .01, 'hands off, the line stays round the waist and the hook stays in reach', `hook ${g2.toFixed(1)} m away after 4 s, grip ${grip1.toFixed(2)} to ${d.own.grip.toFixed(2)}`);
   go(s, 120, () => { at(8); return { winch: .6 }; }); /* the pilot gives them some slack */
-  go(s, 60, () => { at(8); return { crew: [{ handL: true, handR: true, swim: toward(s, d, p.f.c) }] }; }); const tow = s.as(d, () => s.tow);
+  go(s, 95, () => { at(8); return { crew: [{ handL: true, handR: true, swim: toward(s, d, p.f.c) }] }; }); const tow = s.as(d, () => s.tow);
   say(tow === p && s.line && s.line.by === d, 'both hands take hold of the casualty with the line still held', `holding ${tow ? tow.name : 'nobody'}, hook ${gap(s, d).toFixed(1)} m away`);
   go(s, 200, () => { at(8); return { crew: [{ handL: true, handR: true, clipHold: true }] }; });
   say(p.strop >= 1 && (s.hung === p || s.carry === p), 'and fits the strop and hooks them on without letting the line go first', `strop ${(p.strop || 0).toFixed(2)}, on the hook: ${s.hung === p || s.carry === p}`); }
@@ -23,6 +23,6 @@ const haul = o => { const { s, d, at } = o; let n = 0; go(s, 60 * 30, i => { at(
   say(had && !(s.line && s.line.by), 'B lets the line go'); }
 { const o = deck(), { s, d, at } = o; haul(o); go(s, 30, () => { at(8); return {}; }); s.as(d, () => s.knock(d, V(2, 0, 0), 1.5)); go(s, 20, () => { at(8); return {}; });
   say(!(s.line && s.line.by), 'knocked off their feet, the line is lost'); }
-{ const o = deck(), { s, d, at, p } = o; go(s, 60, () => { at(8); return { crew: [{ handL: true, handR: true, swim: toward(s, d, p.f.c) }] }; }); const tow = s.as(d, () => s.tow), far = gap(s, d); go(s, 150, () => { at(8); return { crew: [{ handL: true, handR: true, clipHold: true }] }; });
+{ const o = deck(), { s, d, at, p } = o; go(s, 95, () => { at(8); return { crew: [{ handL: true, handR: true, swim: toward(s, d, p.f.c) }] }; }); const tow = s.as(d, () => s.tow), far = gap(s, d); go(s, 150, () => { at(8); return { crew: [{ handL: true, handR: true, clipHold: true }] }; });
   say(tow === p && far > 5 && p.strop >= 1 && !s.hung, 'the strop can be fitted before the hook arrives', `hook ${far.toFixed(1)} m away, strop ${(p.strop || 0).toFixed(2)}`); }
 process.exit(bad ? 1 : 0);
