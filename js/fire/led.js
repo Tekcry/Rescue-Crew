@@ -16,8 +16,9 @@ Object.assign(Buddy.prototype, {
     if (this.jig > 0) { this.jig--; this.o.y = Math.sin(this.n * .11) > 0 ? 1 : -1; this.o.x = .5; return; } this.o.low = !o.load && (o.smoke > .35 || o.hot > 130);
     if (d.g === s.lift) return this.perch(O); if (o.busy) return;
     if (this.n % 6 === 0 || !home) this.seen = home ? this.threat(12) : null; const t = this.seen, bad = t && (t.fire && t.fire.l < 6 || t.hot && t.hot.T > 330);
+    if (!o.load && home && this.trapped > this.n && this.exit()) return; // cut off, and the platform is there
     if (home && !o.load && (o.heat > .6 || !this.water && o.heat > .3 && o.hot > 330 || this.cool && o.heat > .2)) { if (!this.cool && s.t > (this.hotT || 0)) { this.hotT = s.t + 20; this.note = { t: s.t, text: 'Too hot in there' }; } this.cool = true; if (this.water && t) this.fight(t); const back = T.storey(p.y - .5), core = T.cores[back]; this.go(core.T > 90 && back ? { x: -9.6, y: (back - 1) * F, z: .2 } : { x: -9.6, y: back * F, z: .4 }); return; } this.cool = false;
-    if (!o.load && (o.air < .3 || this.swap && o.air < .95)) { if (!this.swap) this.note = { t: s.t, text: 'Low on air' }; this.swap = true; if (o.hose) { if (this.act) this.o.swap = true; return; } if (home) this.go(OUT); else if (this.street(RACK) < .7) this.press('rack'); return; } this.swap = false;
+    if (!o.load && (o.air < .3 || this.swap && o.air < .95)) { if (!this.swap) this.note = { t: s.t, text: 'Low on air' }; this.swap = true; if (o.hose) { if (this.act) this.o.swap = true; return; } if (home) this.out1(); else if (this.street(RACK) < .7) this.press('rack'); return; } this.swap = false;
     if (o.load && (o.air < .25 || !['follow', 'wait', 'person'].includes(O.kind))) return this.carryOut(); // hands full: they come first
     if (this.force) { const { q, till } = this.force; if (q.locked && T.shut(q) && this.n < till && !o.hose && home && flat(q, d.f.hip) < 3 && T.storey(p.y - .5) === q.k) { this.upTo(q); return; } this.force = null; } /* hose down, axe out: see the door through before picking it up again */
     return this['do' + O.kind[0].toUpperCase() + O.kind.slice(1)](O, t, bad, home);
@@ -32,7 +33,7 @@ Object.assign(Buddy.prototype, {
     { const b = this.boss(); if (b && this.second(b)) return; } if (this.guard(t, bad)) return; const s = this.s, d = this.d, p = d.f.hip, b = this.boss(); if (!b) return; const T = s.tower, up = b.own.mode === 'seat' || b.g === s.lift; let q = b.f.hip, n = flat(q, p); const inn = !up && s.inHouse(b);
     if (up) { q = { x: s.lift.base.x - 2.4, y: 0, z: s.lift.base.z - 1.2 }; n = flat(q, p); } const near = Math.abs(q.y - p.y) < 1.3 || up && !home;
     if (near && n < (this.close ? 2.7 : 1.9)) { this.close = true; if (n < 1 && !up && (b.pace || 0) > .3) { const v = b.f.v, k = (p.x - q.x) * v.z - (p.z - q.z) * v.x > 0 ? 1 : -1; this.walk({ x: p.x + v.z * k, z: p.z - v.x * k }, .7); } else if (!this.eyes) this.face(up ? s.lift.base : q); return; } // steps out of the way if walked into
-    this.close = false; if (inn) this.go({ x: q.x, y: T.storey(q.y - d.std + .4) * F, z: q.z }, 1.2); else if (home) this.go(OUT); else this.street(q);
+    this.close = false; const h = d.own.hose; if (h && h.taut) this.tight = (this.tight || 0) + 1; else this.tight = Math.max(0, (this.tight || 0) - 2); if (this.tight > 50) { this.tight = 0; this.o.swap = true; return; } /* at the end of the hose, and the boss is further on: put it down and come */ if (inn) this.go({ x: q.x, y: T.storey(q.y - d.std + .4) * F, z: q.z }, 1.2); else if (home) this.go(OUT); else this.street(q);
   },
   doWait(O, t, bad, home) { if (this.guard(t, bad)) return; const p = this.d.f.hip; if (flat(O.at, p) > 1 || Math.abs(O.at.y - p.y) > 1.6) { if (!home && !this.s.tower.inside(O.at.x, 1, O.at.z)) this.street(O.at); else this.go({ x: O.at.x, y: this.s.tower.storey(O.at.y - .5) * F, z: O.at.z }, .8); } },
   // With a live hose in hand it keeps the fire off whoever it is with
