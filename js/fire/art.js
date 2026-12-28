@@ -32,6 +32,9 @@ const U = { cells: { value: stateTex() }, rooms: { value: stateTex() }, burns: {
 const CUTV = 'uniform vec3 ce,cd;uniform vec2 cc;', CUT = p => `if(cc.x>.01&&dot(${p}-ce,cd)<cc.x&&${p}.y>cc.y)discard;`;
 const cutaway = (m, extra) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, { ce: U.ce, cd: U.cd, cc: U.cc }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvCut=(modelMatrix*q).xyz;}'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;' + CUTV).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + CUT('vCut')); if (extra) extra(s); }; return m; };
 const LOOKUP = `vec4 look(sampler2D t,vec3 p){float k=clamp(floor((p.y+.25)/${F.toFixed(1)}),0.,${FLOORS - 1}.);vec2 g=vec2(clamp(p.x-(${X0.toFixed(1)}),.5,${NX}.-.5),clamp(p.z-(${Z0.toFixed(1)}),.5,${NZ}.-.5));return texture2D(t,vec2(g.x/${NX}.,(k*${NZ}.+g.y)/${NZ * FLOORS}.));}`;
+// The lift shaft is one column from the pit to the top: whatever is read there is taken from the middle of it, and runs smoothly from storey to storey
+const WELL = `bool inwell(vec3 p,float g){return abs(p.x)<1.+g&&p.z>-3.5-g&&p.z<-1.5+g;}
+vec4 column(sampler2D t,float y){float s=clamp(y/${F.toFixed(1)}-.5,0.,${FLOORS - 1}.),k=min(floor(s),${FLOORS - 2}.),f=smoothstep(0.,1.,s-k);vec2 a=vec2(${(1 - X0 - 1).toFixed(1)}/${NX}.,(k*${NZ}.+${(-2.5 - Z0).toFixed(1)})/${NZ * FLOORS}.);return mix(texture2D(t,a),texture2D(t,a+vec2(0.,1./${FLOORS}.)),f);}`;
 const wall = new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps });
 wall.onBeforeCompile = s => {
   Object.assign(s.uniforms, U);
@@ -42,6 +45,7 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 float n21(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 vec3 blocks(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,k=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float q=h21(i+g);vec2 o=g+.5+(vec2(q,h21(i+g+19.7))-.5)*.8-f;float d=dot(o,o);if(d<a){b=a;a=d;k=q;}else if(d<b)b=d;}return vec3(sqrt(b)-sqrt(a),k,0.);}
 ${LOOKUP}
+${WELL}
 vec3 ember=vec3(0.);
 // What is left of a floor here: 1 sound, 0 gone. Noise at three sizes eats into it, so no two holes have the same edge.
 float left(vec3 p){return (look(cells,p).b-.42)/.58;}
@@ -61,8 +65,8 @@ float rim=0.;{float kq=floor(vK.x+.5);if(vK.y>.5&&(kq==2.||kq==4.||kq==5.||kq==1
  else if(kd==9.){c*=.84+.32*step(.5,n21(vW.xz*2.3+vW.y));}
  if(kd==7.){float on=step(.52,h21(floor(vec2(u/1.3,y/1.5))+floor(vW.zx/9.)));ember+=c*nt*on*.95;c*=mix(1.,.35,nt);}
  bool home=vW.x>${(X0 - .4).toFixed(1)}&&vW.x<${(X1 + .4).toFixed(1)}&&vW.z>${(Z0 - .4).toFixed(1)}&&vW.z<${(Z1 + .4).toFixed(1)}&&y<${(TOP + .1).toFixed(1)}&&kd!=8.;
- if(home){ if(vK.y>.5){vec3 q=vW+o*vec3(.45,.0,.45);if(o.y<-.5)q.y-=.4;if(o.y>.5)q.y+=.1;vec4 s=look(cells,q),r=look(rooms,q);float hi=clamp(mod(y+.001,${F.toFixed(1)})/${F.toFixed(1)},0.,1.),ns=n21(vec2(u,y)*1.7+vW.xz*1.3);
-   vec4 bn=look(burns,q);float ns2=n21(vec2(u,y)*5.3+vW.zx*4.1);
+ if(home){ if(vK.y>.5){vec3 q=vW+o*vec3(.45,.0,.45);if(o.y<-.5)q.y-=.4;if(o.y>.5)q.y+=.1;bool well=(kd==6.||kd==3.||kd==7.)&&inwell(vW,-.02);vec4 s=look(cells,q),r=look(rooms,q);if(well){s=column(cells,y);r=column(rooms,y);}float hi=well?.6:clamp(mod(y+.001,${F.toFixed(1)})/${F.toFixed(1)},0.,1.),ns=n21(vec2(u,y)*1.7+vW.xz*1.3);
+   vec4 bn=well?vec4(0.):look(burns,q);float ns2=n21(vec2(u,y)*5.3+vW.zx*4.1);
    // Smoke stains from the ceiling down to where the layer hung. Char starts where it burned and spreads out as it climbs, which leaves a V on the wall.
    float line=1.-r.r*.9,soot=o.y<-.5?smoothstep(.05,.7,r.r):side?smoothstep(line-.1,line+.22,hi+(ns-.5)*.22)*min(1.,r.r*1.5):0.;
    float ch=o.y>.5?bn.r:o.y<-.5?max(bn.b*1.15,bn.g):mix(mix(bn.r,bn.g,smoothstep(.0,.45,hi)),bn.b*1.1,smoothstep(.45,1.,hi));ch+=(ns-.5)*.2*smoothstep(.02,.2,ch)+(ns2-.5)*.09*step(.05,ch);
@@ -132,7 +136,7 @@ function floorShape(t, k) {
   for (const d of t.decor) if (d.zone.k === k && !d.gone) trim(s, d, y);
   // frames round every opening, and what fills the wall outside
   for (const w of t.walls) if (w.k === k) for (const p of w.ports) { if (p.full) continue; if (p.kind === 'breach') { gap(s, w, p, y, w.along === 'x' ? [paper(at(p.c, w.at - .4)), paper(at(p.c, w.at + .4))] : [paper(at(w.at - .4, p.c)), paper(at(w.at + .4, p.c))]); continue; } if (p.kind === 'shaft') continue; if (p.kind === 'door' && p.burnt) stub(s, w, p, y); const g = .07, d = WT + .045, a0 = p.c - p.w / 2, a1 = p.c + p.w / 2, y0 = y + p.y0, y1 = y + p.y1, col = p.kind === 'window' ? TRIM : p.kind === 'lift' ? 0x9aa4aa : p.stair ? 0x5d6b75 : 0x7d5a3a, B = (a, b, c, e, dd = d) => w.along === 'x' ? s.box(a, b, c, e, w.at - dd, w.at + dd, [col, 0, 1]) : s.box(w.at - dd, w.at + dd, c, e, a, b, [col, 0, 1]);
-    B(a0 - g, a0 + .02, y0, y1); B(a1 - .02, a1 + g, y0, y1); B(a0 - g, a1 + g, y1 - .02, y1 + g); if (p.kind === 'lift') { s.box(a0 - .2, a1 + .2, y - .004, y + .012, w.at - .02, w.at + .16, [0xd9a520, 6, 1]); s.box(a1 + .2, a1 + .32, y + 1, y + 1.24, w.at + WT, w.at + WT + .025, [0x2a2f33, 6, 1]); s.box(a1 + .24, a1 + .28, y + 1.14, y + 1.18, w.at + WT + .025, w.at + WT + .035, [0xd6332a, 6, 1]); s.box(a0 - g, a1 + g, y0 - .001, y0 + .008, w.at - .16, w.at - .02, [0x6b7378, 6, 1]); } /* a warning strip on the floor, the call button, the sill */ if (p.kind === 'window') { B(a0 - .14, a1 + .14, y0 - .1, y0 + .02, WT + .13); if (!p.open) { B(p.c - .03, p.c + .03, y0, y1, .035); B(a0, a1, y0 + .72, y0 + .77, .035); } } }
+    B(a0 - g, a0 + .02, y0, y1); B(a1 - .02, a1 + g, y0, y1); B(a0 - g, a1 + g, y1 - .02, y1 + g); if (p.kind === 'lift') { s.box(a0 - .2, a1 + .2, y - .004, y + .012, w.at - .02, w.at + .16, [0xd9a520, 6, 1]); s.box(a1 + .2, a1 + .32, y + 1, y + 1.24, w.at + WT, w.at + WT + .025, [0x2a2f33, 6, 1]); s.box(a1 + .24, a1 + .28, y + 1.14, y + 1.18, w.at + WT + .025, w.at + WT + .035, [0xd6332a, 6, 1]); s.box(a0 - g, a1 + g, y0 - .07, y0 + .008, w.at - .16, w.at - .02, [0x6b7378, 6, 1]); } /* a warning strip on the floor, the call button, the sill */ if (p.kind === 'window') { B(a0 - .14, a1 + .14, y0 - .1, y0 + .02, WT + .13); if (!p.open) { B(p.c - .03, p.c + .03, y0, y1, .035); B(a0, a1, y0 + .72, y0 + .77, .035); } } }
   if (k) for (const [a, b, c, d] of [[X0 - .2, X1 + .2, Z1, Z1 + .2], [X0 - .2, X1 + .2, Z0 - .2, Z0], [X1, X1 + .2, Z0, Z1], [X0 - .2, X0, Z0, Z1]]) s.box(a, b, y - .16, y + .04, c, d, [TRIM, 0, 0]); return s;
 }
 // A hole through a partition. Round the way through, the wall is cut back to a ragged line, different every time, with studs and laths left sticking out.
@@ -216,7 +220,9 @@ class House {
       else if (d.kind === 'sconce') { l.push({ d, p: [d.x, d.y + .1, d.z + (d.face === 0 ? -.012 : .012)], r: 1.9, up: 0, a: .95 }); l.push({ d, p: [d.x, y0 + .035, d.z * .6], r: 2.8, up: 1, a: .32 }); }
       else { const h = d.kind === 'floorlamp' ? d.y - .1 : d.y + .3; l.push({ d, p: [d.x, y0 + .035, d.z], r: 3.2, up: 1, a: .42 }); l.push({ d, p: [d.x, h, d.z], r: .8, up: 1, a: 1 }); } }
     if (!House.pool) { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.62)'); g.addColorStop(.6, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); House.pool = new T.CanvasTexture(cv); }
-    const m = this.pools = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: House.pool, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), Math.max(1, l.length)); m.frustumCulled = false; m.renderOrder = 2; this.g.add(m);
+    const pm = new T.MeshBasicMaterial({ map: House.pool, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }); pm.onBeforeCompile = s => { s.uniforms.cells = U.cells; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;').replace('#include <project_vertex>', '#include <project_vertex>\nvQ=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ;uniform sampler2D cells;' + LOOKUP + WELL).replace('#include <map_fragment>', `#include <map_fragment>
+if(inwell(vQ,.12)||vQ.x<-7.9&&vQ.z<-1.4||vQ.x<${X0.toFixed(1)}||vQ.x>${X1.toFixed(1)}||vQ.z<${Z0.toFixed(1)}||vQ.z>${Z1.toFixed(1)})discard;if(vQ.y>1.&&look(cells,vQ+vec3(0.,fract(vQ.y/${F.toFixed(1)})>.8?.5:.05,0.)).b<.42)discard;`); };
+    const m = this.pools = new T.InstancedMesh(new T.PlaneGeometry(1, 1), pm, Math.max(1, l.length)); m.frustumCulled = false; m.renderOrder = 2; this.g.add(m);
     l.forEach((e, i) => { Q1.setFromEuler(E1.set(e.up ? -Math.PI / 2 : 0, 0, 0)); M4.compose(P1.set(...e.p), Q1, S1.setScalar(e.r)); m.setMatrixAt(i, M4); m.setColorAt(i, C1.setRGB(0, 0, 0)); }); m.instanceMatrix.needsUpdate = true;
   }
   glowing(night, time) { const m = this.pools; if (!m) return; this.lit.forEach((e, i) => { const d = e.d, z = d.zone, on = d.on && !d.gone ? 1 : 0, hot = clamp((z.T - 90) / 100, 0, 1), fl = hot > 0 ? (Math.sin(time * 31 + d.id * 5) > 1 - hot * 1.6 ? .25 : 1) : 1, k = on * fl * (1 - z.S * .8) * e.a * (night ? 1 : .35); m.setColorAt(i, C1.setRGB(k, k * .8, k * .5)); }); m.instanceColor.needsUpdate = true; }
@@ -266,7 +272,7 @@ void main(){float x=(v.x-.5)*2.,y=v.y,f;
 if(kind>.5){vec2 p=vP.xz,q=vec2(n(p*.9+vec2(t*.5,3.)),n(p*.9+vec2(9.,-t*.45)))-.5;p+=q*1.5;float a=n(p*1.5+vec2(-t*.7,t*.35))*.55+n(p*3.4+vec2(t*1.1,-t*.9))*.3+n(p*7.5+vec2(-t*1.9,t*1.4))*.15;vec2 e=1.-abs(vec2(x,y*2.-1.));f=(a-.9+hot*.72)*1.7*smoothstep(0.,.55,e.x)*smoothstep(0.,.55,e.y);}
 else{vec2 m=vec2(x*sz.x*.5,y*sz.y);float w=n(vec2(m.x*1.2+ph*91.,m.y*.9-t*1.25+ph*37.))-.5,w2=n(vec2(m.x*2.7+ph*17.,m.y*2.1-t*2.4))-.5;m.x+=(w*.75+w2*.3)*(.15+y);
 float a=n(vec2(m.x*3.+ph*53.,m.y*1.5-t*2.7+ph*11.))*.52+n(vec2(m.x*6.4-ph*23.,m.y*3.1-t*4.3))*.31+n(vec2(m.x*13.+ph*7.,m.y*6.3-t*6.6))*.17,xx=x+(w*.9+w2*.3)*y,b=1.-xx*xx;f=a*1.5+b*.42-y*(1.02+.35*sin(ph*60.))-.62;float foot=y*sz.y-(.05+xx*xx*.34+a*.16)*min(1.,sz.y*.8);f*=smoothstep(0.,.5,b)*smoothstep(0.,.25,1.-abs(x))*smoothstep(0.,.12,1.-y);f=min(f,foot*3.2);}
-float glow=kind>.5?0.:max(0.,1.-x*x)*(1.-x*x)*(1.-y)*(1.-y)*smoothstep(0.,.1,y)*.1*hot;if(f<=0.&&glow<.004)discard;
+float glow=kind>.5?0.:max(0.,1.-x*x)*(1.-x*x)*(1.-y)*(1.-y)*smoothstep(0.,.1,y)*.1*hot;if(f<=0.&&glow<.004||abs(vP.x)<.98&&vP.z>-3.48&&vP.z<-1.52)discard;
 float k=smoothstep(0.,.62,f)*mix(.72,1.,hot),al=smoothstep(0.,.2,k);vec3 c=mix(vec3(.5,.055,.008),vec3(.96,.27,.03),smoothstep(.02,.32,k));c=mix(c,vec3(1.,.58,.12),smoothstep(.3,.62,k));c=mix(c,vec3(1.,.87,.5),smoothstep(.62,1.,k));
 vec4 q=inv*vec4((gl_FragCoord.xy-box.xy)/box.zw*2.-1.,texture2D(deep,(gl_FragCoord.xy-box.xy)/box.zw).r*2.-1.,1.);float D=distance(vP,eye),gap=distance(q.xyz/q.w,eye)-D;
 float s=see*smoothstep(-.12,.22,gap)*smoothstep(.5,1.5,D);gl_FragColor=vec4((c*al+vec3(1.,.36,.06)*glow)*s,al*.8*s);}` }), n); this.m.frustumCulled = false; this.m.renderOrder = 6;
@@ -299,13 +305,14 @@ class Smoke {
 uniform sampler2D rooms,cells,noise,deep;uniform mat4 inv;uniform vec3 eye,lp,ld;uniform vec4 box;uniform float tm,nt,near,lk;
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 v=texture2D(noise,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/${N}.).rg;return mix(v.x,v.y,f.z);}
 vec2 spot(vec3 p,float k){vec2 g=vec2(clamp(p.x-(${X0.toFixed(1)}),.5,${NX}.-.5),clamp(p.z-(${Z0.toFixed(1)}),.5,${NZ}.-.5))-.5,f=fract(g);g=floor(g)+clamp((f-.5)*3.+.5,0.,1.)+.5;return vec2(g.x/${NX}.,(k*${NZ}.+g.y)/${NZ * FLOORS}.);}
+${WELL}
 void main(){vec2 uv=(gl_FragCoord.xy-box.xy)/box.zw;float z=texture2D(deep,uv).r;vec4 q=inv*vec4(vec3(uv,z)*2.-1.,1.);vec3 to=q.xyz/q.w-eye;float L=length(to);vec3 d=to/L;
 vec3 a=(vec3(${X0.toFixed(1)},0.,${Z0.toFixed(1)})-eye)/d,b=(vec3(${X1.toFixed(1)},${TOP.toFixed(1)},${Z1.toFixed(1)})-eye)/d,lo=min(a,b),hi=max(a,b);float t0=max(0.,max(lo.x,max(lo.y,lo.z))),t1=min(L,min(hi.x,min(hi.y,hi.z)));if(t1<=t0){gl_FragColor=vec4(0.);return;}t1=min(t1,t0+17.);
 float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),A=0.;vec3 C=vec3(0.);float was=t0;
-for(int i=0;i<18;i++){float u=(float(i)+j)/18.,t=t0+(t1-t0)*u*(.35+.65*u),dt=t-was;was=t;if(i==17)dt+=t1-t;vec3 p=eye+d*t;float k=clamp(floor((p.y+.02)/${F.toFixed(1)}),0.,${FLOORS - 1}.);vec2 at=spot(p,k);vec4 r=texture2D(rooms,at);float S=r.g,M=texture2D(cells,at).a;if(S+M<.015)continue;
+for(int i=0;i<18;i++){float u=(float(i)+j)/18.,t=t0+(t1-t0)*u*(.35+.65*u),dt=t-was;was=t;if(i==17)dt+=t1-t;vec3 p=eye+d*t;float k=clamp(floor((p.y+.02)/${F.toFixed(1)}),0.,${FLOORS - 1}.);vec2 at=spot(p,k);bool well=inwell(p,0.);vec4 r=well?column(rooms,p.y):texture2D(rooms,at);float S=r.g,M=well?column(cells,p.y).a:texture2D(cells,at).a;if(S+M<.015)continue;
  float y=p.y-k*${F.toFixed(1)},lay=max(.7,${(F - .3).toFixed(1)}-${(F - .85).toFixed(2)}*S);vec3 w=p*vec3(.8,1.5,.8)+vec3(tm*.16,-tm*.1,tm*.09);float n=n3(w)*.6+n3(p*vec3(2.1,3.,2.1)+vec3(-tm*.3,-tm*.35,tm*.22))*.4;n=smoothstep(.24,.76,n);
- float m=smoothstep(lay-.3,lay+.35,y+(n-.5)*.9),veil=mix(.16,1.,smoothstep(near*.55,near+.5,t)),wet=M*1.5*(.2+1.6*n)*(.55+.45*smoothstep(.2,2.,y))*veil,den=(S*(.15+2.2*S*S)*m*(.4+1.25*n)+S*S*.07*(.4+1.2*n))*veil+wet;float e=1.-exp(-den*dt);
- vec3 c=mix(mix(vec3(.31,.29,.27),vec3(.085,.075,.07),clamp(S*.75+r.b*.6,0.,1.)),vec3(.62,.65,.67),clamp(wet/(den+.001),0.,1.))*(.45+1.1*n)*mix(1.,.7,nt);float fl=.85+.15*sin(tm*8.+p.x)*sin(tm*11.+p.z);c+=vec3(1.,.34,.06)*r.a*r.a*fl*(1.15-.22*y)*(.18+.5*n)+vec3(.8,.2,.03)*max(0.,r.b-.7)*n*n*1.1;
+ float m=well?1.:smoothstep(lay-.3,lay+.35,y+(n-.5)*.9),veil=mix(.16,1.,smoothstep(near*.55,near+.5,t)),wet=M*1.5*(.2+1.6*n)*(well?1.:.55+.45*smoothstep(.2,2.,y))*veil,den=(S*(.15+2.2*S*S)*m*(.4+1.25*n)+S*S*.07*(.4+1.2*n))*veil+wet;float e=1.-exp(-den*dt);
+ vec3 c=mix(mix(vec3(.31,.29,.27),vec3(.085,.075,.07),clamp(S*.75+r.b*.6,0.,1.)),vec3(.62,.65,.67),clamp(wet/(den+.001),0.,1.))*(.45+1.1*n)*mix(1.,.7,nt);float fl=.85+.15*sin(tm*8.+p.x)*sin(tm*11.+p.z);c+=vec3(1.,.34,.06)*r.a*r.a*fl*(1.15-.22*(well?1.8:y))*(.18+.5*n)+vec3(.8,.2,.03)*max(0.,r.b-.7)*n*n*1.1;
  vec3 v=p-lp;float ln=length(v),cone=smoothstep(.8,.97,dot(v/ln,ld));c+=vec3(1.,.93,.78)*cone*lk*(.13+.42*n)/(1.+ln*ln*.16);C+=c*e*(1.-A);A+=e*(1.-A);if(A>.985)break;}
 gl_FragColor=vec4(C,A);}` })); march.frustumCulled = false; this.sc.add(march);
   }
