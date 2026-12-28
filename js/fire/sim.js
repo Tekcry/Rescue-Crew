@@ -96,7 +96,7 @@ class FireSim {
     }
     const lx = L.pos.x - p.x, lz = L.pos.z - p.z; if (Math.hypot(lx, lz) < 2.3 && Math.abs(L.pos.y - foot) < 1.4 && !this.inHouse(d)) add('platform', { x: L.pos.x, y: foot, z: L.pos.z }, 2.3, () => this.vault(d, () => L.world(0, d.std, 0, a3), .9, L.pos.y + 1.9), 0, 'Ride ladder');
     if (!o.load && !o.drag) for (const b of (this.closets || (this.closets = T.items.filter(b => b.kind === 'wardrobe')))) { if (b.opened || Math.abs(b.y0 - foot) > 1 || Math.abs((b.x0 + b.x1) / 2 - p.x) > 2.5) continue; const fd = DIR[b.face], q = { x: (b.x0 + b.x1) / 2 + fd[0] * ((b.x1 - b.x0) / 2 + .05), y: foot, z: (b.z0 + b.z1) / 2 + fd[1] * ((b.z1 - b.z0) / 2 + .05) }; add('closet', q, 1.45, () => this.unshut(b, d), .2, 'Open', { x: q.x, y: b.y0 + 1.15, z: q.z }); }
-    this.liftAsk(d, add, foot); if (this.bays && !this.inHouse(d)) this.bayAsk(d, add);
+    this.liftAsk(d, add, foot); this.sendAsk(d, add, foot); if (this.bays && !this.inHouse(d)) this.bayAsk(d, add);
     for (const q of T.ports) { if (q.k !== T.storey(p.y - .5) || flat(q, p) > 2.4) continue;
       if (q.kind === 'door' && !q.burnt && !q.front) add('door', { x: q.x, y: foot, z: q.z, port: q }, 1.75, () => this.door(q, d), T.shut(q) ? 0 : .35, q.wood && q.wood.knob && T.shut(q) ? 'Push' : q.tried && q.locked ? 'Locked' : q.closing ? 'Hold open' : !T.shut(q) ? 'Shut' : d.human && o.low > .5 ? q.open > 0 ? 'Shut' : 'Open a crack' : 'Open');
       if (q.kind === 'window' && q.open) { const s = this.inward(q), inside = this.inHouse(d), out = V(q.x - s.x * 1.9, 0, q.z - s.z * 1.9); const lift = flat(L.pos, out) < 2.4 && Math.abs(L.pos.y - q.k * F - .6) < 1.5; if (inside && lift) add('window', { x: q.x, y: foot, z: q.z }, 1.7, () => this.vault(d, () => L.world(0, d.std, 0, a3), 1.1, q.k * F + 1.8), -.5, 'Onto ladder'); else if (q.k === 0) add('window', { x: q.x, y: foot, z: q.z }, 1.6, () => this.vault(d, () => a3.set(q.x + s.x * (inside ? -.9 : .9), d.std, q.z + s.z * (inside ? -.9 : .9)), 1, 1.75), 0, inside ? 'Climb out' : 'Climb in'); } }
@@ -222,7 +222,7 @@ class FireSim {
     if (this.fallen(d)) { if (o.hose && d.down > .3) this.letGo(d); return; }
     if (o.freeing) { const b = o.freeing; if (!b.trap || b.f.c.distanceTo(f.c) > 2.4) o.freeing = null; else if (o.busy <= 0) { this.untrap(b); o.freeing = null; } } // getting a beam off someone takes a moment and both hands
     // buttons
-    if (inp.act && !o.busy) { const l = this.options(d); if (l.length) l[0].go(); if (o.mode === 'vault') return; } if (inp.lift && !o.busy) this.lift1(d); if (inp.swap) { if (o.hose) this.letGo(d); else if (!o.load && !o.pry) { o.tool = o.tool === 'tic' ? o.has : 'tic'; this.emit('take', f.c, .5); } } this.prying(d); if (o.help && !o.busy) o.help = null; if (inp.mode && o.hose) { o.hose.fog = !o.hose.fog; this.emit('twist', f.c); }
+    if (inp.act && !o.busy) { const l = this.options(d), e = inp.want && l.find(e => e.kind === inp.want) || l[0]; if (e) e.go(); if (o.mode === 'vault') return; } if (inp.lift && !o.busy) this.lift1(d); if (inp.swap) { if (o.hose) this.letGo(d); else if (!o.load && !o.pry) { o.tool = o.tool === 'tic' ? o.has : 'tic'; this.emit('take', f.c, .5); } } this.prying(d); if (o.help && !o.busy) o.help = null; if (inp.mode && o.hose) { o.hose.fog = !o.hose.fog; this.emit('twist', f.c); }
     o.look = !!inp.use && o.tool === 'tic' && !o.hose && !o.load; if (o.fresh && !o.busy) { o.fresh = false; o.air = 1; }
     if (o.mon) { const L = this.lift; if (d.g !== L && (d.g || (d.airT || 0) > .3) || o.load || o.hose || Math.hypot(inp.x || 0, inp.y || 0) > .7) o.mon = false; else if (d.g !== L) { /* jolted off its feet for a moment */ } else { L.aim.yaw = -L.yaw + clamp(wrap(o.yaw + L.yaw), -1.9, 1.9); L.aim.pitch = clamp(o.pitch, -1.1, .9); this.monUse = !!inp.use; inp = { ...inp, x: 0, y: 0 }; } } // both hands on the monitor at the front of the platform: it points where they look
     const h = o.hose, use = !!inp.use && !o.busy && !o.load && !o.mon, water = h && h.wet, head = V(-Math.sin(o.yaw), 0, -Math.cos(o.yaw)); let push = 0;
@@ -296,7 +296,7 @@ class FireSim {
     if (!inside && d.g && d.g !== this.lift && f.hip.z > Z1 + 1.2) return this.free(d); if (!awake || this.fallen(d) || !d.g) return;
     if (d.trap) { if ((d.call = (d.call || 2 + d.seed) - dt) < 0) { d.call = 4 + d.seed % 3; this.emit('cough', f.c, d.life); } return; }
     if (d.asleep) { if (!(d.seed * 10 % 2 < 1) && this.crew.some(m => m.own.mode === 'on' && m.f.c.distanceTo(f.c) < 2.2)) { d.asleep = false; d.plight = 'walk'; d.down = 0; d.rise = 0; } return; } // half of them wake when someone reaches the bed, and can walk
-    if (d.plight === 'walk' && this.lead(d, dt)) return;
+    if (d.sent) return this.runOut(d); if (d.plight === 'walk' && this.lead(d, dt)) return;
     if (d.plight === 'hide') { if (!d.dog) d.tall = d.std * .46; this.walk(d, 0, 0, V(f.fwd.x, 0, f.fwd.z).normalize()); if (d.dog) d.pose('trot', t, { k: 0 }); else this.legs(d, t, 0); return; } // crouched in the far corner, saying nothing
     let near = null, nd = 5; for (const m of this.crew) { const n = m.f.c.distanceTo(f.c); if (n < nd && m.own.mode === 'on') { nd = n; near = m; } } const z = d.zone, win = z && z.ports.find(q => q.kind === 'window'), to = near ? a2.copy(near.f.c).sub(f.c).setY(0).normalize().clone() : win ? a2.set(win.x - f.c.x, 0, win.z - f.c.z).normalize().clone() : V(0, 0, 1), smoky = T.smokeAt(a3.set(f.c.x, f.c.y + .6, f.c.z)); d.tall = d.std * (1 - .3 * clamp(smoky * 2, 0, 1));
     this.walk(d, 0, 0, to); if (d.dog) d.pose('trot', t, { k: 0 }); else this.legs(d, t, 1); if ((d.call = (d.call || 2 + d.seed) - dt) < 0) { d.call = 5 + d.seed % 4; this.emit(d.dog ? 'bark' : 'cough', f.c, d.life); }
@@ -309,10 +309,14 @@ class FireSim {
     d.tall = d.std * (1 - .3 * clamp(T.smokeAt(a3.set(f.c.x, f.c.y + .6, f.c.z)) * 2, 0, 1)); if (!this.inHouse(d)) { d.way = null; this.walk(d, 0, 2.2, V(0, 0, 1)); this.legs(d, this.t, 0); return true; }
     if (!out && Math.hypot(goal.x - h.x, goal.z - h.z) < 1.9 && Math.abs(goal.y - feet) < 1.2) return stand();
     if (!stairs && (!d.way || (d.wayT -= dt) < 0 || d.ver !== T.version)) { d.wayT = 1.2; d.ver = T.version; const w = T.route({ x: h.x, y: feet, z: h.z }, goal, c => T.b[c] > .12 ? 1e7 : T.zones[T.zi[c]].T > 260 ? 1e7 : 0, q => q.kind === 'door' && q.locked && T.shut(q) ? 1e7 : 0); if (w) w.shift(); d.way = w; } // never through flame, a room about to go, or a locked door
-    const w = d.way; if (!w) return stand(); while (w.length > 1 && !(w[0].port && T.shut(w[0].port)) && Math.hypot(w[0].x - h.x, w[0].z - h.z) < (w[0].stair ? .45 : .55) && Math.abs(w[0].y - feet) < 1.2) w.shift(); if (!w.length) return stand();
+    if (!d.way || !d.way.length) return stand(); return this.onward(d, d.tall < d.std * .9 ? 2 : 2.8) || stand();
+  }
+  // One step along the way they have worked out: round the corners, through the middle of doorways, opening doors as they come to them
+  onward(d, v) {
+    const T = this.tower, h = d.f.hip, feet = h.y - d.tall + .1, w = d.way; while (w.length > 1 && !(w[0].port && T.shut(w[0].port)) && Math.hypot(w[0].x - h.x, w[0].z - h.z) < (w[0].stair ? .45 : .55) && Math.abs(w[0].y - feet) < 1.2) w.shift(); if (!w.length) return false;
     const n = w[0], q = n.port; let x = n.x, z = n.z; if (q && q.kind === 'door' && T.shut(q)) T.set(q, 1);
     if (q) { const al = q.wall.along === 'x', far = Math.sign(al ? n.z - q.wall.at : n.x - q.wall.at), off = (al ? h.z - q.wall.at : h.x - q.wall.at) * -far, slack = Math.max(0, q.w / 2 - .55), qc = clamp(al ? h.x : h.z, q.c - slack, q.c + slack), wide = Math.abs((al ? h.x : h.z) - qc); if (off > -.3) { const u = wide < .2 + Math.max(0, off - .3) * .5 || off < .42 && wide < .43 ? .6 : -.72; if (al) { x = qc; z = q.wall.at + far * u; } else { x = q.wall.at + far * u; z = qc; } } }
-    const dx = x - h.x, dz = z - h.z, l = Math.hypot(dx, dz) || 1, v = d.tall < d.std * .9 ? 2 : 2.8; this.walk(d, dx / l * v, dz / l * v, a2.set(dx / l, 0, dz / l).clone()); this.legs(d, this.t, 0); return true;
+    const dx = x - h.x, dz = z - h.z, l = Math.hypot(dx, dz) || 1; this.walk(d, dx / l * v, dz / l * v, a2.set(dx / l, 0, dz / l).clone()); this.legs(d, this.t, 0); return true;
   }
   // ---------- Water ----------
   spray(from, dir, speed, spread, flow, kind, v, rate) {

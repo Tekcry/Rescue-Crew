@@ -273,6 +273,8 @@ class Tower {
   }
   layer(z) { return Math.max(.3, F - .3 - (F - .5) * z.S); } // height of the bottom of the smoke
   smokeAt(p) { const z = this.zoneAt(p.x, p.y, p.z); if (!z) return 0; const y = p.y - z.k * F, l = this.layer(z); return z.S * clamp(.12 + (y - l + .35) / .7 * .88, .12 + z.S * .3, 1); }
+  // How far you can see from here, in metres: a good way in clear air, and hardly to the end of your own arm in the thick of the layer
+  sight(p) { const s = this.smokeAt(p); return s < .02 ? 60 : Math.min(60, 1.5 / (s * s * 2.6 + s * .12)); }
   // What it feels like: the hot layer overhead, less of it lower down, and flames close by
   heatAt(p) {
     const z = this.zoneAt(p.x, p.y, p.z); if (!z) return 0; const y = p.y - z.k * F, l = this.layer(z); let T = z.T * clamp(.3 + (y - l + .5) / 1 * .7, .3, 1); const c = this.cell(p.x, z.k * F + .3, p.z); if (c < 0) return T; const r = c % PER, i0 = r % NX, j0 = r / NX | 0;
@@ -289,6 +291,11 @@ class Tower {
     while (heap.length) { const [, c] = pop(); if (done[c]) continue; done[c] = 1; if (c === goal) break; for (const [n, w, p] of W[c]) go(c, n, w + (n < N ? danger(n) : 0) + (p ? gate(p) : 0)); }
     if (D[goal] >= 1e6) return null; const l = []; for (let c = goal; c >= 0; c = P[c]) l.unshift(c); const o = []; let prev = -1;
     for (const c of l) { if (c === OUT) { o.push({ x: -.5, y: 0, z: 8, c }); prev = c; continue; } const [x, y, z, k] = this.centre(c); if (prev >= 0 && prev < N && (prev / PER | 0) !== k) { const lo = Math.min(k, prev / PER | 0) * F, kl = Math.min(k, prev / PER | 0), xa = this.way(kl, 0) ?? -11, xb = this.way(kl, 1) ?? -9, s = [[xa, lo, -1.4], [xa, lo + F / 2, -5.6], [xb, lo + F / 2, -5.6], [xb, lo + F, -1.4]]; for (const [sx, sy, sz] of k > (prev / PER | 0) ? s : s.reverse()) o.push({ x: sx, y: sy, z: sz, c, stair: true }); } const e = prev >= 0 && W[prev].find(e => e[0] === c); o.push({ x, y, z, c, port: e && e[2] || null }); prev = c; } o.cost = D[goal]; return o;
+  }
+  // The same from anywhere, the middle of a flight of stairs as well: up or down, whichever is quicker from here
+  routeFrom(me, to, danger, gate) {
+    if (!(me.x < -8 && me.z < -1.5)) return this.route(me, to, danger, gate); const low = me.x < -10 && me.z > -5, land = me.z <= -5, y = me.y - .1, k = clamp(Math.floor((y + (low ? .3 : -.5)) / F), 0, FLOORS - 2), h = k * F + F / 2, c0 = this.cell(-10.5, k * F + .3, -1), P = (x, y, z) => ({ x, y, z, c: c0, stair: true }), a = P(-11, k * F, -1.4), b = P(-11, h, -5.6), c = P(-9, h, -5.6), d = P(-9, (k + 1) * F, -1.4); let best = null;
+    for (const [l, from] of [[low ? [a] : land ? [b, a] : [c, b, a], { x: -10.5, y: k * F + .3, z: -1 }], [low ? [b, c, d] : land ? [c, d] : [d], { x: -9.5, y: (k + 1) * F + .3, z: -1 }]]) { const w = this.route(from, to, danger, gate); if (!w) continue; const n = w.cost + l.length * 4; if (best && best.cost <= n) continue; best = [...l, ...w]; best.cost = n; } return best;
   }
   freeCell(c) { const ok = this.waycells(); if (ok[c]) return c; const [x, y, z, k] = this.centre(c); let b = c, bd = 99; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const q = this.cell(x + i, y + .3, z + j); if (q >= 0 && ok[q] && (q / PER | 0) === k && this.zi[q] === this.zi[c] && Math.hypot(i, j) < bd) { bd = Math.hypot(i, j); b = q; } } return b; }
   waycells() { if (this.wayOk) return this.wayOk; const o = this.wayOk = new Uint8Array(PER * FLOORS); for (let c = 0; c < o.length; c++) { const [x, y, z] = this.centre(c); o[c] = !(x < -8 && z < -1.5) && !this.holes[c] && !this.items.some(b => b.zone.k * F === y && x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32); }

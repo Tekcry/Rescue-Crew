@@ -36,7 +36,7 @@ Object.assign(Buddy.prototype, {
   // Fetches a reel and couples it up. True while there is still something to do about it.
   wet(k, at) {
     const s = this.s, d = this.d, o = d.own, p = d.f.c, T = s.tower; if (o.hose && o.hose.kind === 'supply') { if (this.act) this.o.swap = true; return true; }
-    if (this.shift && o.hose && o.hose.wet && o.hose.kind === 'pipe') { const j = +o.hose.src.slice(4), q = PIPE(j); this.go({ x: q.x - .3, y: j * F, z: q.z - .3 }, .45); this.pick = [k, k, at.x | 0]; if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === j) { this.face(q); this.press('uncouple'); } return true; } this.shift = false;
+    if (this.shift && o.hose && o.hose.wet && o.hose.kind === 'pipe' && +o.hose.src.slice(4) !== k) { const j = +o.hose.src.slice(4), q = PIPE(j); this.go({ x: q.x - .3, y: j * F, z: q.z - .3 }, .45); this.pick = [k, k, at.x | 0]; if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === j) { this.face(q); this.press('uncouple'); } return true; } this.shift = false;
     if (this.water) { if (o.hose.taut) this.tight = (this.tight || 0) + 1; else this.tight = 0; if (this.tight > 50) { this.tight = 0; if (+o.hose.src.slice(4) !== k && o.hose.kind === 'pipe') this.shift = true; else { this.done('Hose too short'); return true; } } return false; }
     if (!o.hose) { const h = this.line(); if (h) { this.fetch(h); return true; } return false; } const j = this.floorFor(k, at), q = PIPE(j); this.go({ x: q.x - .3, y: j * F, z: q.z - .3 }, .45); if (Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && T.storey(p.y - .5) === j) { this.face(q); this.press(s.hoses.some(h => h.src === 'pipe' + j) ? 'uncouple' : 'couple'); } return true;
   },
@@ -55,7 +55,7 @@ Object.assign(Buddy.prototype, {
   },
   doPerson(O, t, bad) {
     const s = this.s, d = this.d, o = d.own, T = s.tower, g = O.crew !== undefined ? s.crew[O.crew] : s.people[O.who]; if (o.load) { if (O.then === 'follow') { const by = O.by; this.tell({ kind: 'follow', by }); return; } this.tell({ kind: 'out', by: O.by, back: O.back }); return this.carryOut(); }
-    if (!g || g.by || !(g.state === 'in' || g.state === 'out' || g.own && (g.own.mode === 'down' || g.trap))) return this.done(); if (g.shut && g.shut.kind === 'lift' || g.car || g.hop) { const q = T.ports.find(q => q.kind === 'lift' && q.k === T.car.k); this.lever(q); return; } const k = T.storey(g.f.c.y - .4), at = { x: g.f.hip.x, y: k * F, z: g.f.hip.z }; if (this.safely(k, at, t, bad)) return;
+    if (!g || g.by || !(g.state === 'in' || g.state === 'out' || g.own && (g.own.mode === 'down' || g.trap))) return this.done(); if (g.shut && g.shut.kind === 'lift' || g.car || g.hop) { const q = T.ports.find(q => q.kind === 'lift' && q.k === T.car.k); this.lever(q); return; } const k = T.storey(g.f.c.y - .4), at = { x: g.f.hip.x, y: k * F, z: g.f.hip.z }; if (this.safely(k, at, t, bad)) return; if (O.then !== 'follow' && this.tell1(g)) return; if (g.sent && !s.limp(g) && (g.sent.tries || 0) < 3) return this.done('On their way out');
     if (g.f.c.distanceTo(d.f.c) < 1.55 && T.zoneAt(d.f.c.x, d.f.c.y, d.f.c.z) === T.zoneAt(g.f.c.x, g.f.c.y, g.f.c.z)) { this.o.x = this.o.y = 0; if (this.act) this.o.lift = true; return; } this.reachable(T.inside(at.x, at.y + .3, at.z) ? this.go(at, 1) : s.inHouse(d) ? this.go(OUT) : this.street(at));
   },
   doOut() { if (!this.d.own.load) this.done(); },
