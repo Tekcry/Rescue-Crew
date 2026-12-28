@@ -253,9 +253,13 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 
 **The ship** has four rooms in a line: the cockpit, the rescue bay with the tools, the bay for people and the airlock. A hard knock lets air out through a small hole in its side, which any suit can patch (hold Use). It goes on the list and the maps by itself. While the ship is joined on, the hole drinks from the station's tanks.
 
-**Moving.** You hold on by yourself. The left stick takes you along hand over hand, the way you look, round corners and through doorways. Hold A and let go to push off; you drift until something is in reach and take hold of it by yourself. LT and RT take hold of a person or a line, one hand each. Outside, a 26 metre safety line hooks on and comes off by itself: Y winds you in, or whoever is on the line you hold. B is a short burst of jet, six in all, refilled indoors. Speeds are 0.6 m/s outside and 0.9 inside.
+**Moving.** Hand over hand, and no other way. Push the left stick and a hand leaves its hold, reaches for the next one that way, closes on it and draws you past; then the other follows. Short handrails, door frames, seat backs and the rails outside are holds. A bare wall is not: a flat hand stops you there and pushes you off. With nothing to climb by the way you press, a soft shove takes you straight across to whatever is there, and a hand comes up and catches. Hold A and let go for a harder push. Let go of everything and you drift as you were going: the stick does nothing. LT and RT take hold of a person or a line, one hand each, and the other hand climbs on alone.
 
-**The Lab** is already open to space. Its hatch, and any other, cannot be moved while the pressure on its two sides differs. Take a plate from beside the outer door, put it over the hole from outside, tack the four corners, then run the tool round the edge. RT is the tool's power and the left stick walks it. Too fast or too weak leaves a dull gap, too slow burns through, and both have to be gone over again. Somebody holding you makes it steadier, and a second person can start from the other side. Once the plate is tacked the tanks begin to fill the Lab, as far as the seam holds.
+**Two lines outside.** The long one hooks itself to each yellow ring you pass, so it always leads back to the last one: Y winds you in to it, or whoever is on the line you hold. The short one at your waist goes from rail to rail with your hand and holds you if you are knocked off. Pushing off lets it go. B is a short burst of jet, six in all, refilled indoors.
+
+**Lights.** A room with no air or no power is dark but for red lamps and a strip or two that flicker, and the lamp on your helmet comes on. The rest of the station is dim and uneven until what is wrong has been mended.
+
+**The Lab** is already open to space. Its hatch, and any other, cannot be moved while the pressure on its two sides differs. Take a plate and a welder from beside the outer door or from the ship's rack (one press takes both), put the plate over the hole from outside, tack the four corners, then run the tool round the edge. Nobody can weld without a welder on their hip. RT is the tool's power and the left stick walks it. Too fast or too weak leaves a dull gap, too slow burns through, and both have to be gone over again. Somebody holding you makes it steadier, and a second person can start from the other side. Once the plate is tacked the tanks begin to fill the Lab, as far as the seam holds.
 
 **The Habitat** has air for 6, 5 or 4 minutes by difficulty. Without a suit a person in a vacuum passes out in 12 seconds and dies in 90. Those who can walk go to the ship by themselves once there is air all the way. Others have to be led, and one is behind a rack that must be worked loose. One more is adrift outside.
 
@@ -265,7 +269,7 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 |---|---|
 | Lever beside a hatch | Hold Use: opens or shuts it |
 | Outer and inner door | Each shuts the other first, then lets the air out or in |
-| Plates beside the outer door | Hold Use to take one |
+| Plates and welders, beside the outer door and in the ship | Hold Use to take one, or the two together |
 
 ## Weather and air
 
