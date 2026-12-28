@@ -77,7 +77,7 @@ const Orders = globalThis.Orders = {
   word(id) { return this.partner(id) ? 'Orders' : this.talker(id) ? 'Radio' : ''; },
   open: id => !!(seats[id] && seats[id].open),
   // At the controls and at the camera the shoulder buttons are taken, so theirs is on the D-pad
-  key(id) { const m = Crew.members.get(id), s = this.game.s, d = m && !s.staged && s.swimmers[m.body]; if (m && s.space && s.crew[m.body] && s.crew[m.body].own.spot >= 0) return 'order2'; return d && ['gun', 'fly'].includes(s.seatOf(d)) ? 'order2' : 'order'; },
+  key(id) { const m = Crew.members.get(id), s = this.game.s, d = m && !s.staged && s.swimmers[m.body]; if (m && s.space && s.crew[m.body] && s.crew[m.body].own.spot >= 0) return 'order2'; return d && (['gun', 'fly'].includes(s.seatOf(d)) || s.solo) ? 'order2' : 'order'; }, /* and a swimmer who runs the winch has the shoulder buttons taken too */
   look(id, w, c) { const g = this.game; return w.talk ? { label: 'Copy', talk: true } : w.space ? spaceLook(g, w.me, w.to, c) : w.fire ? fireLook(g, w.me, w.to, c) : w.to === 'pilot' ? pilotLook(g, w.me, c, w.aft) : swimLook(g, w.to, c); },
   wheel(id, w, c) { const g = this.game; return w.talk ? Radio.TALK[w.talk].map(label => ({ label, talk: true, o: {} })) : w.space ? spaceWheel(g, w.me, w.to) : w.fire ? fireWheel(g, w.me, w.to, c) : w.to === 'pilot' ? pilotWheel(g, w.me, c, w.aft) : swimWheel(g, w.to); },
   // Once a frame, before the controls are read
