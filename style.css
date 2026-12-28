@@ -88,6 +88,7 @@ body .gripTag u.fade{animation:low .5s steps(2) infinite}
 /* the space station: air, and what is left in the jets; the edge of the helmet, only just */
 .airTag.suit u:last-child{background:#5cc8ff}.visor{position:absolute;pointer-events:none;background:radial-gradient(ellipse 74% 78% at 50% 47%,#0000 86%,#0b121b2e 95%,#0b121b80 108%)}
 
+body:not(.own) #waits{bottom:62px}
 /* at sea on a touch screen: one set of buttons for each seat */
 .seaB{grid-template-columns:repeat(3,64px)}.seaB .of{display:none}.pane[data-seat=fly] .seaB .fly,.pane[data-seat=cam] .seaB .cam,.pane[data-seat=foot] .seaB .foot{display:block}.pane .seaB .led.of,.pane .seaB .onRig.of,.pane .seaB .down.of,.pane .seaB .inside.of,.pane .seaB .reel.of,.rig .pane .seaB .offRig.of,.pane.sat .seaB .outside.of{display:none}
 .lead .pane[data-seat=fly] .seaB .led.fly,.lead .pane[data-seat=cam] .seaB .led.cam,.lead .pane[data-seat=foot] .seaB .led.foot,.rig .pane[data-seat=fly] .seaB .onRig.fly,.rig .pane[data-seat=cam] .seaB .onRig.cam,.pane.parked[data-seat=fly] .seaB .down.fly,.pane.parked[data-seat=cam] .seaB .down.cam,.pane.sat[data-seat=foot] .seaB .inside.foot,.pane.reelme[data-seat=foot] .seaB .reel.foot{display:block}
