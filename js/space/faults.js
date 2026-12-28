@@ -20,10 +20,15 @@ function draw(level, n, r, want) {
   P.sites = sites([[LAB, 13.4, -1], [HAB, 22.8, 1], [HAB, 24.6, -1], [LAB, 11.9, 1], [LAB, 11.9, -1], [HAB, 26.6, 1], [LAB, 6.6, 1]]); if (P.has('small')) P.small = P.sites.find(([m, x, s]) => free(m, x, s) && !(P.has('hole') && m === LAB)); if (P.small) P.use.push({ m: P.small[0], x: P.small[1], s: P.small[2] });
   P.later = () => P.sites.filter(([m, x, s]) => free(m, x, s)); // where the second shower may come through
   if (P.has('cable')) { const l = [...[6.3, 12, 15.4].flatMap(x => [1, -1].map(s => [0, x, s])), ...[19.4, 22.1, 24.4, 26.9].flatMap(x => [1, -1].map(s => [1, x, s])), [TRUSS, 5.4, 1], [TRUSS, 5.4, -1], [TRUSS, 7.6, 1], [TRUSS, 7.6, -1]], h = P.hole; P.cable = sites(l).find(q => !(h && q[0] === 0 && q[2] === h[2] && Math.abs(q[1] - h[1]) < 2.4)); }
-  if (P.has('wing')) P.wing = r() < .5 ? -1 : 1; P.crack = !!P.hole; P.full = full; P.want = !!want; return P;
+  if (P.has('wing')) P.wing = r() < .5 ? -1 : 1;
+  // handrails by every place there is work outside
+  P.grabs = []; if (P.cable) { const { c, n, e, w } = lay(P.cable); for (const k of [-1, 1]) P.grabs.push({ a: V().copy(c).addScaledVector(w, k * .46).addScaledVector(n, .1).addScaledVector(e, -.95), b: V().copy(c).addScaledVector(w, k * .46).addScaledVector(n, .1).addScaledVector(e, .95), n }); } if (P.wing) for (const z of [1, -1]) P.grabs.push({ a: V(LX + P.wing * .75, 10.62, z * .24), b: V(LX + P.wing * 2.3, 10.62, z * .24), n: V(0, 0, z) }); P.crack = !!P.hole; P.full = full; P.want = !!want; return P;
 }
 // The one great trouble of the run, and the lesser ones there may be beside it. How likely each is
 const MAIN = [['hole', 5], ['life', 2]], MAINS = MAIN.map(m => m[0]), POOL = ['cable', 'wing', 'life', 'small', 'adrift'], pick = (l, r) => { let t = 0; for (const q of l) t += q[1]; t *= r(); for (const q of l) if ((t -= q[1]) < 0) return q[0]; return l[0][0]; };
+
+// Where a line runs and is torn: its middle, straight out from there, along it and across it
+const lay = ([line, u, s]) => { const T = line === TRUSS, n = T ? V(0, 0, s) : V(0, Math.SQRT1_2, Math.SQRT1_2 * s), c = T ? V(LX, u, s * .5) : V(u, n.y * (HULL + .02), n.z * (HULL + .02)), e = T ? V(0, 1, 0) : V(1, 0, 0); return { c, n, e, w: V().crossVectors(n, e) }; };
 
 // ---------- Somewhere to work ----------
 // A fault is a few spots, each with what the button says there and how long it is held. Labels, marks, the AI and the list all read these
@@ -54,8 +59,8 @@ class Panel extends Job {
 const SLACK = 1.75, JOIN = 4.5;
 class Cable extends Job {
   constructor(sim, [line, u, s]) {
-    super(sim, 'cable', LINES[line]); this.line = line; const T = line === TRUSS, n = this.n = T ? V(0, 0, s) : V(0, Math.SQRT1_2, Math.SQRT1_2 * s), c = this.c = T ? V(LX, u, s * .5) : V(u, n.y * (HULL + .02), n.z * (HULL + .02)), e = this.e = T ? V(0, 1, 0) : V(1, 0, 0); this.w = V().crossVectors(n, e); this.mid = V().copy(c).addScaledVector(n, .2);
-    this.ends = [-1, 1].map(k => { const root = V().copy(c).addScaledVector(e, k * 1.15), p = V().copy(root).addScaledVector(n, .8); return { k, root, p, v: V(), at: 'loose', by: null, seed: sim.rnd() * 9 }; }); this.ends.forEach((q, i) => { q.spot = this.spot('end' + i, 'Take end', OUT, q.p, n, .6, { q }); }); this.bracket = this.spot('mid', 'Join', OUT, this.mid, n, JOIN, { both: true }); this.spark = 2; sim.st.torn[line] = true; this.joined = false;
+    super(sim, 'cable', LINES[line]); this.line = line; const { c, n, e, w } = lay([line, u, s]); Object.assign(this, { c, n, e, w }); this.mid = V().copy(c).addScaledVector(n, .2);
+    this.ends = [-1, 1].map(k => { const root = V().copy(c).addScaledVector(e, k * 1.15), p = V().copy(root).addScaledVector(n, .8); return { k, root, p, v: V(), at: 'loose', by: null, seed: sim.rnd() * 9 }; }); this.ends.forEach((q, i) => { q.spot = this.spot('end' + i, 'Take end', OUT, q.p, n, .6, { q, still: true }); }); this.bracket = this.spot('mid', 'Join', OUT, this.mid, n, JOIN, { both: true, near: .56 }); this.spark = 2; sim.st.torn[line] = true; this.joined = false;
   }
   get live() { return this.s.st.sw[this.line] && this.s.st.bat > 0; }
   mine(d) { return this.ends.find(q => q.by === d); }

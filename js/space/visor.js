@@ -29,7 +29,7 @@ function goals(s, d) {
 const lead = (s, d, g) => { const S = s.st, z = d.z; if (g.room === z.room || !s.ship.held) return { key: '', p: g.p }; const way = S.route(z.room, g.room), h = way.length > 1 && S.between(z.room, way[1]); if (!h) return { key: '', p: g.p }; const e = z.room === h.sides[0] ? 0 : 1; return { key: h.id, p: h.k < .6 ? h.lev[e] : h.c }; };
 const box = document.createElement('div'); box.id = 'vis'; box.setAttribute('aria-hidden', 'true'); document.getElementById('play').prepend(box); const pool = {}, v = V(), M = new THREE.Matrix4();
 const Visor = globalThis.Visor = {
-  goals, lead, now: 0, seen: new Set(),
+  goals, lead, ICON, now: 0, seen: new Set(),
   begin(t) { this.seen.clear(); this.now = t * 1000; },
   // i: whose glass. c: their camera. r: their part of the screen in pixels
   show(i, s, d, c, r, cam = {}) {
