@@ -472,7 +472,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/space/sky.js` | The Earth, the sun, the stars, and the light they throw on everything |
 | `js/space/visor.js` | The marks on the helmet glass, the canopy and the cameras: what needs doing, and the way there |
 | `js/space/art.js` | How the station looks |
-| `js/space/shipart.js` | Rescue 11: its measurements for the game, and how it looks |
+| `js/space/shipart.js` | Rescue 11: its rooms, doors, seats, tools and measurements for the game, and how it looks |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
 | `js/music.js` | Plays the chosen score's layers, fetches a score when it is picked |
 | `js/score-clock.js` | The rendered Driving and Clock scores |
