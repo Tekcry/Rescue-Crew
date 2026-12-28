@@ -38,7 +38,7 @@ Object.assign(Move, {
   // Stops somebody at the end of a line of length l made fast at p: brakes over the last of it, and never lets them past
   leash(d, p, L, hard = BRAKE) { const z = d.z, x = z.c.x - p.x, y = z.c.y - p.y, w = z.c.z - p.z, l = Math.hypot(x, y, w); if (l < L - .4) return false; const X = x / l, Y = y / l, W = w / l, v = z.v.x * X + z.v.y * Y + z.v.z * W, most = l < L ? Math.sqrt(2 * hard * (L - l)) : -Math.min(.25, (l - L) * 3); if (v > most) { const k = Math.min(v - most, 3.4 * DT); z.v.x -= X * k; z.v.y -= Y * k; z.v.z -= W * k; if (l > L - .05 && this.t > (d.tautT || 0)) { d.tautT = this.t + 1.2; this.emit('strain', p, .5, { m: OUT, solid: 1 }); } } if (l > L + .08) { const k = Math.min(l - L - .08, .02); z.c.x -= X * k; z.c.y -= Y * k; z.c.z -= W * k; } return l > L - .12; },
   // Hand over hand along their own lanyard, back to where it is made fast
-  haulIn(d, i) { const z = d.z; if (!i.reel || z.held || z.by || !this.hooked(d)) return; const h = this.back(d), u = b1.copy(h.p).sub(z.c), l = u.length(); if (l < .75) return; u.divideScalar(l); const v = z.v.dot(u); if (v < .55) z.v.addScaledVector(u, Math.min(.55 - v, 1.2 * DT)); },
+  haulIn(d, i) { const z = d.z; if (!i.reel || z.held || z.by || !this.hooked(d)) return; const h = this.back(d), u = b1.copy(h.p).sub(z.c), l = u.length(); if (l < .75) return; z.haul = this.t; (z.haulP || (z.haulP = V())).copy(h.p); u.divideScalar(l); const v = z.v.dot(u); if (v < .55) z.v.addScaledVector(u, Math.min(.55 - v, 1.2 * DT)); },
   // With nothing in hand and no hook on, out there
   adriftOut(d) { const z = d.z; return z.room === OUT && !z.held && !z.task && !z.by && !this.hooked(d) && !(d.line && d.line.on) && z.gap > 1.35 && this.t - z.pushT > 1; },
 
