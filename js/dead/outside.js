@@ -13,6 +13,8 @@ class Shell extends Skin {
 }
 const plates = (seed, base = WHITE) => (i, k) => { const q = rnd1((i >> 1) + seed, (k >> 1) * 3 + seed); return q > .95 ? GOLD : q < .13 ? PALE : q < .19 ? GREY : base; };
 
+// One long thing cut into lengths, each drawn only when it is in the picture: as a single piece all of it is drawn whenever any of it could be
+function lengths(m, every) { const g0 = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, P = g0.attributes.position, n = P.count / 3, bins = new Map(); for (let i = 0; i < n; i++) { const k = Math.floor((P.getX(i * 3) + P.getX(i * 3 + 1) + P.getX(i * 3 + 2)) / 3 / every); (bins.get(k) || bins.set(k, []).get(k)).push(i); } const out = []; for (const l of bins.values()) { const g = new T.BufferGeometry(); for (const name in g0.attributes) { const a = g0.attributes[name], s = a.itemSize, d = new a.array.constructor(l.length * 3 * s); l.forEach((i, j) => { for (let e = 0; e < 3 * s; e++) d[j * 3 * s + e] = a.array[i * 3 * s + e]; }); g.setAttribute(name, new T.BufferAttribute(d, s, a.normalized)); } g.computeBoundingSphere(); const q = new T.Mesh(g, m.material); q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; q.layers.mask = m.layers.mask; out.push(q); } return out; }
 function outside(st) {
   const s = new Shell(), big = new Shell(), g = new T.Group(), ring = (x, y, z, ax, r, w, c, n = 20) => s.drum(ax === 'x' ? V(x - w / 2, y, z) : V(x, y, z - w / 2), ax === 'x' ? V(x + w / 2, y, z) : V(x, y, z + w / 2), r, c, n, { caps: false }), words = (t, p, ry, h, col = '#22303c', rx = 0) => { const m = textPlane(t, h * t.length * .52, h, col); m.onBeforeRender = () => {}; m.position.copy(p); m.rotation.set(rx, ry, 0, 'YXZ'); g.add(m); };
   // The spine in plates, with a dark joint wherever two lengths of it meet
@@ -52,7 +54,7 @@ function outside(st) {
   // Two lifeboats and a cargo ship, still where they were
   const boat = (x, z0, z1, t) => { s.drum(V(x, 0, z0), V(x, 0, z0 + t * .7), .95, GREY, 14, { caps: false }); s.drum(V(x, 0, z0 + t * .7), V(x, 0, z0 + t * 1.9), 1, ORANGE, 16, { r1: 1.6, caps: false }); s.drum(V(x, 0, z0 + t * 1.9), V(x, 0, z1), 1.6, WHITE, 16, { rings: 2 }); big.drum(V(x, 0, z0 + t * 1.7), V(x, 0, z1), 1.6, 0, 16, { caps: false }); ring(x, 0, z1 - t * .7, 'z', 1.64, .3, ORANGE, 16); words('LIFEBOAT', V(x, 1.63, (z0 + z1) / 2 + t * .7), 0, .5, '#22303c', -Math.PI / 2); }; boat(67.6, -3.9, -9.9, -1); boat(-38.5, 14, 20, 1);
   { const x0 = 72.5; s.drum(V(x0, 0, 0), V(x0 + 1, 0, 0), 1, GREY, 16, { caps: false }); s.drum(V(x0 + 1, 0, 0), V(x0 + 9.5, 0, 0), 1.75, plates(90), 18, { rings: 6 }); big.drum(V(x0 + 1, 0, 0), V(x0 + 9.5, 0, 0), 1.75, 0, 18); for (const u of [-1, 1]) { s.box(x0 + 6, x0 + 8, -.03, .03, u < 0 ? -5.4 : 1.9, u < 0 ? -1.9 : 5.4, 0x21478f); s.rod(V(x0 + 7, 0, u * 1.7), V(x0 + 7, 0, u * 2), .08, STEEL); } words('CARGO 7', V(x0 + 5, .1, 1.78), 0, .8); }
-  const m = s.mesh(flat), k = big.mesh(lineMat, false); g.add(m, k); g.userData.ink = k; return g;
+  const m = s.mesh(flat), k = big.mesh(lineMat, false); for (const q of lengths(m, 16)) g.add(q); g.add(k); g.userData.ink = k; return g;
 }
 Space.Dead.Art = { Shell, outside, hue, HUE, rnd1, C: { WHITE, PALE, GREY, STEEL, DARK, BLACK, GOLD, YELLOW, ORANGE } }; void P3; void Q1; void glow; void toon; void ID;
 })();
