@@ -20,7 +20,7 @@ class Thermal {
     this.rt = null; this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.s = new T.Scene(); this.hot = new T.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, vertexShader: 'varying vec3 n;varying float d;void main(){n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec3 n;varying float d;void main(){float k=.72+.28*max(0.,normalize(n).z);gl_FragColor=vec4(4.*k,0.,4.*k,1.);}' });
     this.u = { m: { value: null }, px: { value: new T.Vector2() }, t: { value: 0 }, murk: { value: 0 }, day: { value: 0 } }; const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: this.u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform sampler2D m;uniform vec2 px;uniform float t,murk,day;varying vec2 v;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float heat(vec3 c){return clamp(min(c.r,c.b)*.3-c.g*.2,0.,1.);}
 void main(){vec3 c=texture2D(m,v).rgb;float h=heat(c),g=0.;for(int i=0;i<8;i++){float a=float(i)*.785;vec2 o=vec2(cos(a),sin(a))*px*(i%2==0?1.6:3.2);g=max(g,heat(texture2D(m,v+o).rgb)*(i%2==0?.7:.38));}h=max(h,g);
-float l=dot(min(c,vec3(3.)),vec3(.3,.55,.15));float cold=.035+(day>.5?.34*smoothstep(.0,1.1,l):.42*pow(clamp(l,0.,1.),.62)),fire=smoothstep(.62,1.15,max(c.r*.8,l))*step(c.b*1.25,c.r)*step(h,.2);float w=max(max(cold,fire*.95),h*1.05);
+float l=dot(min(c,vec3(3.)),vec3(.3,.55,.15));float cold=.07+(day>.5?.38*smoothstep(.0,1.1,l):.62*pow(clamp(l,0.,1.),.5)),fire=smoothstep(.62,1.15,max(c.r*.8,l))*step(c.b*1.25,c.r)*step(h,.2);float w=max(max(cold,fire*.95),h*1.05);
 float n=hs(floor(gl_FragCoord.xy*.5)+fract(t)*91.)-.5;w=mix(w,.2+.1*sin(v.y*3.+t*.2),murk*.42*(1.-.55*h));w+=n*(.035+murk*.05);vec2 e=v-.5;w*=1.-dot(e,e)*.55;gl_FragColor=vec4(vec3(w*.97,w,w*.985),1.);}` })); q.frustumCulled = false; this.s.add(q);
   }
   // draw(): the ordinary picture into whatever is the target now. lights: what to put out for it. warm: groups of bodies
@@ -68,7 +68,7 @@ const Scope = {
 globalThis.Scope = Scope;
 // ---------- Touch: the buttons for the seat they are in. js/main.js says which set is up ----------
 const SETS = {
-  fly: [['Down', 'lift -1'], ['Up', 'lift 1'], ['Seat', 'seat'], ['Lower', 'winch -1'], ['Reel in', 'winch 1'], ['Ping', 'ping'], ['Line', 'clip'], ['Raft', 'back', 'offRig'], ['Water', 'back', 'onRig'], ['Basket', 'top'], ['Orders', 'order 1', 'led'], ['Step out', 'act', 'down']],
+  fly: [['Line', 'clip', 'rare rLine'], ['Raft', 'back', 'offRig rare rRaft'], ['Water', 'back', 'onRig'], ['Basket', 'top', 'rare rBask'], ['Down', 'lift -1'], ['Up', 'lift 1'], ['Seat', 'seat'], ['Lower', 'winch -1'], ['Reel in', 'winch 1'], ['Ping', 'ping'], ['Orders', 'order 1', 'led'], ['Step out', 'act', 'down']],
   cam: [['Zoom out', 'lift -1'], ['Zoom in', 'lift 1'], ['Seat', 'seat'], ['Heat', 'back'], ['Spray', 'handR 1', 'onRig'], ['Ping', 'ping'], ['Orders', 'order 1', 'led'], ['Step out', 'act', 'down']],
   foot: [['Left', 'handL 1'], ['Right', 'handR 1'], ['Ping', 'ping'], ['Clip', 'clip 1'], ['Climb', 'act 1'], ['Seat', 'seat', 'inside'], ['Flare', 'flare', 'outside'], ['Float', 'float'], ['Lower', 'winch -1', 'reel'], ['Reel in', 'winch 1', 'reel'], ['Orders', 'order 1', 'led']]
 };
