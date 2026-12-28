@@ -164,7 +164,11 @@ The helicopter has a pilot's seat, a camera seat beside it and three places in t
 
 **The camera seat** looks through a stabilised camera in a ball under the nose, and the searchlight goes wherever it looks. Zoom is one to ten times. It keeps to the place it is pointing at while the helicopter moves. By night the picture is thermal: people and engines white, sea and ground dark, dimmed by heavy rain and spray. A button swaps it for the plain picture and back.
 
-**The scanner** watches that picture, as the search systems on real rescue aircraft do, and draws a box round anything warm and the size of a person. It needs them in the picture, in line of sight and big enough: closer or zoomed in, in clearer weather, and not behind a wave, a wall or a hull. After about a second of steady view the box firms up, and that person is marked on everyone's compass and in the world until 25 seconds after they were last seen. Now and then it looks twice at a bit of warm wreckage. `node test/scan.js` measures it.
+**Squall only:** **The scanner** watches that picture, as the search systems on real rescue aircraft do, and draws a box round anything warm and the size of a person. It needs them in the picture, in line of sight and big enough: closer or zoomed in, in clearer weather, and not behind a wave, a wall or a hull. After about a second of steady view the box firms up, and that person is marked on everyone's compass and in the world until 25 seconds after they were last seen. Now and then it looks twice at a bit of warm wreckage. `node test/scan.js` measures it.
+
+**Taking the camera seat does not change what you see.** X opens the camera (on the rig, the water cannon; spraying opens it too) and A looks up again.
+
+**The laser** (hold X, keyboard X or J, touch Laser): a green line from the camera turret to whatever it is on, with a bright spot there, seen by the whole crew. In a Storm or Monster nobody is found or marked by the machine: the person at the camera spots them, and says where or points. An AI pilot flies to where it points.
 
 On the oil rig the same seat works the water cannon from the cockpit, and zooming in goes over to the camera. `node test/seats.js` and `node test/parked.js` check the seats and the parking.
 
