@@ -3,7 +3,7 @@
 (function () {
 const { DT, clamp, _ } = Rescue, { V } = _, { near, Job, OUT, BOAT } = Space, { LIST, ID } = Space.Dead, a1 = V(), nn = V(), CIRCUITS = ['air', 'heat', 'boat', 'radio'], NAMES = { air: 'Air', heat: 'Heating', boat: 'Lifeboat', radio: 'Radio' }, MOST = 2, CELL = 'battery', EXT = 'extinguisher';
 // seconds: how long the thaw takes, waking the lifeboat, until what broke it before breaks it again, and what they have once the last trouble has begun
-const THAW = 70, WAKE = 45, AGAIN = 75, LAST = { debris: 80, tank: 95, orbit: 105, air: 100 };
+const THAW = 70, WAKE = 45, AGAIN = 75, LAST = { debris: 80, tank: 95, orbit: 140, air: 100 } /* the seat is the furthest thing there is from the power room */;
 
 // A place in a room: f, which wall, u, how far from the end by the corridor, y, how high
 const spotAt = (m, f, u, y, off = .14) => { const M = LIST[m]; return M.s ? { p: V(M.t + f * (M.h - off), y, M.s < 0 ? M.b - u : M.a + u), n: V(-f, 0, 0) } : { p: V(M.a + u, y, M.t + f * (M.h - off)), n: V(0, 0, -f) }; };
