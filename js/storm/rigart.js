@@ -80,7 +80,7 @@ function rig(R) {
   const g = new T.Group(), mat = steel(), lit = lampM, FA = R.fall, GROUND = FA.parts.length, bays = [], feet = []; tx.image.data.fill(0); const BH = Math.ceil((GROUND + 1) * 3 / BW), bones = new Float32Array(BW * BH * 4); BONE.tex.value?.dispose(); BONE.tex.value = new T.DataTexture(bones, BW, BH, T.RGBAFormat, T.FloatType); BONE.tex.value.minFilter = BONE.tex.value.magFilter = T.NearestFilter;
   const setBone = (k, q, x, y, z, s = 1) => { const i = k * 12, e = M2.makeRotationFromQuaternion(q).elements; for (let r = 0; r < 3; r++) { bones[i + r * 4] = e[r] * s; bones[i + r * 4 + 1] = e[4 + r] * s; bones[i + r * 4 + 2] = e[8 + r] * s; bones[i + r * 4 + 3] = r === 0 ? x : r === 1 ? y : z; } }; setBone(GROUND, Q2.identity(), 0, 0, 0);
   // Where a part has gone to: what turns and moves the rig as it was built into the place it is in now, as drawn
-  const seat = (p, q, o) => { if (p.off) { q.copy(p.fix).conjugate().premultiply(p.q); o.copy(p.body.c0).applyQuaternion(q).negate().add(p.pos); } else { const m = p.mod; q.copy(m.hq).conjugate().premultiply(m.q); o.copy(m.at).applyQuaternion(q).negate().add(m.pos); } };
+  const seat = (p, q, o) => { if (p.off && !p.body) { q.identity(); o.set(0, -900, 0); /* gone under for good */ } else if (p.off) { q.copy(p.fix).conjugate().premultiply(p.q); o.copy(p.body.c0).applyQuaternion(q).negate().add(p.pos); } else { const m = p.mod; q.copy(m.hq).conjugate().premultiply(m.q); o.copy(m.at).applyQuaternion(q).negate().add(m.pos); } };
   for (const id in R.bays) {
     const bay = R.bays[id], K = new Kit(), L = new Kit(), bg = new T.Group(), plates = [];
     const bone = p => { K.bone = L.bone = p ? p.n_ : 0; };

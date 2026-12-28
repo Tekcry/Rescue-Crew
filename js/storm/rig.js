@@ -166,7 +166,7 @@ class Rig {
   }
   // Is there something above this point, within r of it?
   // Steel overhead of any kind, for whoever picks a place to hover or to be lifted from: a floor, the boom, the derrick, the flare, wreckage
-  under(p, r = 9) { return this.roofed(p, null, r) || this.top(p, r) > p.y + 10; }
+  under(p, r = 9) { return this.roofed(p, null, r) || this.top(p, r, true) > Math.max(p.y, 0) + 10; }
   roofed(p, m, r = 1.2) { for (const o of this.mods) { if (o === m || o.gone) continue; const l = o.local(p, m4); if (l.y < -2.5 && Math.abs(l.x) < o.hw + r && Math.abs(l.z) < o.half + r) return true; } if (this.fall && this.fall.over_(p.x, p.z, r, p.y + 2.5)) return true; const l = m && m.local(p, m4); return !!l && m.solid.some(b => b.y0 > 2 && l.x > b.x0 - r && l.x < b.x1 + r && l.z > b.z0 - r && l.z < b.z1 + r); }
   live(k) { const m = this.cells[k].m; return !m.bay.fell && !this.shut[k] && !this.block[k] && !(m.holes && m.hole[this.cells[k].c]); }
   near(p, m) { // the open cell someone at p is standing in, or next to
@@ -224,7 +224,7 @@ class Rig {
   // Rough, rising air over a fire: 0 to 1
   stir(h) { if (this.n % 10 && this.air_ !== undefined) return this.air_; let k = 0; for (const a of this.fire) { const f = a.m.f[a.c]; if (f < .1 || a.m.gone) continue; const y = h.y - a.w.y, d = Math.hypot(h.x - a.w.x, h.z - a.w.z); if (y > 0 && y < 24 && d < 9) k += f * (1 - d / 9) * (1 - y / 24); } return this.air_ = Math.min(.8, k / 5); }
   // The highest thing within reach of a helicopter here
-  top(p, r = 10) { let t = 0; for (const m of this.mods) { if (m.gone || Math.abs(p.x - m.pos.x) > m.span + r || Math.abs(p.z - m.pos.z) > m.span + r) continue; const l = m.local(p, m5), far = (x0, x1, z0, z1) => Math.hypot(l.x - clamp(l.x, x0, x1), l.z - clamp(l.z, z0, z1)); if (far(-m.hw, m.hw, -m.half, m.half) < r) t = Math.max(t, m.pos.y + m.rise); for (const b of m.solid) if (far(b.x0, b.x1, b.z0, b.z1) < r) t = Math.max(t, m.pos.y + b.y1 + (b.flare ? 5 : 0)); } return Math.max(t, this.fall.over_(p.x, p.z, r)); }
+  top(p, r = 10, standing = false) { let t = 0; for (const m of this.mods) { if (m.gone || standing && m.bay.fell || Math.abs(p.x - m.pos.x) > m.span + r || Math.abs(p.z - m.pos.z) > m.span + r) continue; const l = m.local(p, m5), far = (x0, x1, z0, z1) => Math.hypot(l.x - clamp(l.x, x0, x1), l.z - clamp(l.z, z0, z1)); if (far(-m.hw, m.hw, -m.half, m.half) < r) t = Math.max(t, m.pos.y + m.rise); for (const b of m.solid) if (far(b.x0, b.x1, b.z0, b.z1) < r) t = Math.max(t, m.pos.y + b.y1 + (b.flare ? 5 : 0)); } return standing ? t : Math.max(t, this.fall.over_(p.x, p.z, r)); } // standing: only what has not come down, and none of the wreckage, which a wave can lift well over a swimmer's head
   step(t) {
     const s = this.s; this.t = t; for (const k in this.bays) this.bays[k].step(s, t, this); this.fall.step(t); this.n = (this.n || 0) + 1; if (this.n % 6 === 0) this.burn(.1); if (this.n % 30 === 3) this.heatmap();
     if (t > this.blast) { this.blast = t + (17 + Dice.roll() * 20) * this.last; const l = this.fire.filter(a => a.m.f[a.c] > .55 && !a.m.rise && !a.m.bridge); if (l.length) { const a = l[Dice.roll() * l.length | 0]; this.boom(a.m, a.c, .6 + Dice.roll() * .5); } }
