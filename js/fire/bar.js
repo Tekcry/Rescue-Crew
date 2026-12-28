@@ -43,7 +43,7 @@ Object.assign(FireSim.prototype, {
       let k = clamp(Math.round((foot + .35) / F), 0, FLOORS - 1); if (T.inCar({ x: p.x, y: foot + .1, z: p.z })) k = T.car.k; const q = T.ports.find(q => q.kind === 'lift' && q.k === k), at = { x: q.x, y: foot + 1.2, z: q.z }; if (Math.abs(k * F - foot) > 2.1) return; if (T.shut(q)) add('release', { x: q.x, y: foot, z: q.z }, 2.6, () => { o.busy = .9; this.part(q, true); }, -2, 'Open doors', at); else add('climb', { x: q.x, y: foot, z: q.z }, 2.6, () => this.vault(d, () => V(q.x, k * F + d.std, -.75), 1.2, Math.max(foot, k * F) + d.std + .15), -2, 'Climb out', at); return; }
     for (const q of T.ports) { if (q.kind !== 'lift' || Math.abs(q.k * F - foot) > 1 || p.z < q.z) continue; const at = { x: q.x, y: q.k * F + 1.15, z: q.z }, w = { x: q.x, y: foot, z: q.z + .1 };
       if (T.shut(q)) add('lift', w, 1.55, () => { if (o.has === 'bar' && !o.load && !o.hose) { o.tool = 'bar'; this.heft(d, q); } else if (this.t - (q.triedT ?? -9) > .7) { q.triedT = this.t; this.emit('locked', at); } }, .1, o.has === 'bar' && !o.load && !o.hose ? 'Force doors' : 'Stuck', at);
-      else if (!o.load && !o.hose) { const m = this.within(q)[0]; if (m) add('out', w, 1.7, () => this.handOut(m, d), -1, T.car.way < 0 ? 'Help up' : T.car.way ? 'Help down' : 'Help out', { x: m.f.c.x, y: Math.max(q.k * F + .5, m.f.c.y), z: q.z }); } }
+      else if (!o.load && !o.hose) { const m = this.within(q)[0]; if (m) add('out', { ...w, who: m }, 1.7, () => this.handOut(m, d), -1, T.car.way < 0 ? 'Help up' : T.car.way ? 'Help down' : 'Help out', { x: m.f.c.x, y: Math.max(q.k * F + .5, m.f.c.y), z: q.z }); } }
   }
 });
 Object.assign(Fire, { BAY, PRY }); void Tower; void UP;
