@@ -9,7 +9,7 @@ const box = document.createElement('div'); box.id = 'asks'; box.setAttribute('ar
 const pool = [], strips = {}, lists = {}, floats = {}, used = []; let n = 0; const base = new Map();
 const cap = (id, key) => { if (!key) return null; if (id.startsWith('pad')) { const k = PAD[key], p = Input.pads.find(p => p.id === id); return [p && p.sony && SONY[k] || k, 'c' + k.split(' ')[0]]; } return [KEYS[id] ? KEYS[id][key] : '', 'key']; };
 const node = i => { let e = pool[i]; if (!e) { e = pool[i] = document.createElement('div'); e.b = document.createElement('b'); e.s = document.createElement('span'); e.append(e.b, e.s); box.append(e); } return e; };
-const put = (cls, x, y, k, label) => { const e = node(n++); if (cls !== 'lead' && e.className === 'lead') e.style.width = ''; if (cls === 'dot') e.style.opacity = ''; if ((cls === 'dot' || cls === 'lead') && e.bar) { e.bar = ''; e.style.background = e.style.borderRadius = e.style.padding = ''; } if (e.className !== cls) e.className = cls; const [t, c] = k || ['', '']; if (e.b.textContent !== t) e.b.textContent = t; if (e.b.className !== c) e.b.className = c; if (e.s.textContent !== label) e.s.textContent = label; e.style.display = ''; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; return e; };
+const put = (cls, x, y, k, label) => { const e = node(n++); if (cls !== 'lead' && e.className === 'lead') e.style.width = ''; if (cls === 'dot') e.style.opacity = ''; if ((cls === 'dot' || cls === 'lead') && e.bar) { e.bar = ''; e.style.background = ''; } if (e.className !== cls) e.className = cls; const [t, c] = k || ['', '']; if (e.b.textContent !== t) e.b.textContent = t; if (e.b.className !== c) e.b.className = c; if (e.s.textContent !== label) e.s.textContent = label; e.style.display = ''; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; return e; };
 const Ask = globalThis.Ask = {
   begin() { n = 0; used.length = 0; },
   // asks: what sim.asks() returned. r: the player's part of the screen in pixels. see(point): where it is on screen, 0 to 1, and how many pixels a metre is there, or null when behind the camera
@@ -29,7 +29,7 @@ const Ask = globalThis.Ask = {
       if (o.q) { const gap = 5 * z, tx = ex + (flip ? gap : -gap), n = Math.hypot(tx - s.px, ey - s.py), i = put('lead', s.px, s.py, null, ''); i.style.width = Math.max(0, n) + 'px'; i.style.opacity = o === first ? .75 : .35; i.style.transform = `translate(${s.px.toFixed(1)}px,${s.py.toFixed(1)}px) rotate(${Math.atan2(ey - s.py, tx - s.px).toFixed(4)}rad)`; }
     }
   },
-  bar(e, done) { const bar = done === undefined ? '' : `linear-gradient(90deg,#ffd21f66 ${done * 100 | 0}%,#0c161fcc 0)`; if (e.bar !== bar) { e.bar = bar; e.style.background = bar; e.style.borderRadius = bar ? '10px' : ''; e.style.padding = bar && !e.className.includes('tap') ? '4px 8px' : ''; } },
+  bar(e, done) { const bar = done === undefined ? '' : `linear-gradient(90deg,#ffd21f66 ${done * 100 | 0}%,#0c161fcc 0)`; if (e.bar !== bar) { e.bar = bar; e.style.background = bar; } },
   // The list at the edge of a picture for whoever is in the helicopter: people: [{ id, rows: [[key, words, how far done]] }]. side: -1 left, 1 right. Same words on the same kind of device are said once.
   // It fades back once it has stood unchanged for a few seconds
   column(n, people, r, side, t) {
