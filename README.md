@@ -232,25 +232,23 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 
 ## Space station
 
-Up to three spacewalkers start in suits beside the airlock's open outer door, and one engineer starts in the Hub in overalls. AI fills either job. Bring people to the Hub.
+Up to four astronauts, all in the same suit with the same abilities. Who goes out and who stays in is up to the team. One player gets an AI partner, who follows, brings in anyone of the crew who has passed out, and takes orders. Bring people to the Hub.
 
-**The station.** About 45 metres: 1 Hub (yellow, with the capsule on its end), 2 Airlock (red), 3 Lab (green), 4 Habitat (blue), and a truss with solar wings. Colours, numbers and names are on the outside, over every doorway and along the floor.
+**The start.** Everyone floats in the airlock in a ring, facing one another, beside a lit map of the station. White is air, dark is vacuum, a red burst is a hole, small figures are people, and each hatch shows green or red. The same map hangs in every module.
 
-**Moving.** There is no weight. Hold LT or RT and that hand takes hold of whatever is in reach: a rail, a person, a line, a rack. While you hold, the left stick takes you along hand over hand the way you look. Let go and you carry on exactly as you were going. Nobody can turn or push themselves along with nothing to push on: only the head turns, and the body follows it slowly. Hold A and let go to push off where you look. Spacewalkers have six small bursts of jet. Inside, with nothing further on to hold, the last pull sends you gliding.
+**Moving.** You hold on by yourself. The left stick takes you along hand over hand, the way you look, round corners and through doorways. Hold A and let go to push off; you drift until something is in reach and take hold of it by yourself. LT and RT take hold of a person or a line, one hand each. Outside, a 26 metre safety line hooks on and comes off by itself: Y winds you in, or whoever is on the line you hold. B is a short burst of jet, six in all, refilled indoors. Speeds are 0.6 m/s outside and 0.9 inside.
 
-**Lines.** Outside, a 26 metre safety line runs from the reel by the door. It drags a little, brakes over the last few metres and winds you gently back. Hold Y to be reeled in, or hold someone else's line and Y brings them to you. X fastens your short tether to whoever you hold, or to a rail.
+**The Lab** is already open to space. Its hatch, and any other, cannot be moved while the pressure on its two sides differs. Take a plate from beside the outer door, put it over the hole from outside, tack the four corners, then run the tool round the edge. RT is the tool's power and the left stick walks it. Too fast or too weak leaves a dull gap, too slow burns through, and both have to be gone over again. Somebody holding you makes it steadier, and a second person can start from the other side. Once the plate is tacked the tanks begin to fill the Lab, as far as the seam holds.
 
-**Air.** Open hatches share it. Left alone the leak empties the Lab in about 4 minutes, 2.2 or 1.6 by difficulty, and everything joined to it. Whatever is shut tight fills up again from the tanks, while they last. In thin air anyone without a helmet passes out, and dies later. Suits hold six minutes and fill up in the airlock. The engineer's mask holds two. Moving air pulls people and loose things towards the hole.
+**The Habitat** has air for 6, 5 or 4 minutes by difficulty. Without a suit a person in a vacuum passes out in 12 seconds and dies in 90. Those who can walk go to the Hub by themselves once there is air all the way. Others have to be led, and one is behind a rack that must be worked loose. One more is adrift outside.
 
-| | |
+**The second shower** comes soon after the Habitat is opened and makes a small new hole, two in Monster. Hold Use on it from inside for three seconds, or shut a hatch.
+
+| Place | Use |
 |---|---|
-| The leak | Take a plate from the rack in the airlock (X). At the hole, from either side, hold RB to fix it: seven, nine or eleven seconds by difficulty, but only with your feet in the loops (X) or with somebody holding you. Otherwise driving the bolts pushes you away |
-| Hatches | Hold RB at the red crank, three seconds each way. With the pressures apart a hatch will not open: the crank lets air through first, which takes about ten seconds. Shutting one saves the air behind you, and leaves whoever is in front |
-| Airlock | Neither door lets air through while that would open the Hub to space |
-| People | Those who can move come by themselves while there is air all the way, or beside you where it is thin. One is out cold, one is shut in behind a rack that has to be hauled off its cable, and one is drifting away outside, trailing the cut end of a line you can catch |
-| Second shower | Once, two to three minutes in, sooner in worse weather: within about a minute at the hardest. Flashes and pings come first. In the open it hurts, or cuts lines. Behind the hull you are safe. In a Storm or Monster it makes a second hole, in the Habitat, and in a Monster the lights go out |
-
-The station goes round into the Earth's shadow and out again: about 100 seconds of sun, 60 of dark. It ends when everyone is safe or lost, or when the Hub loses its air.
+| Lever beside a hatch | Hold Use: opens or shuts it |
+| Outer and inner door | Each shuts the other first, then lets the air out or in |
+| Plates beside the outer door | Hold Use to take one |
 
 ## Weather and air
 
@@ -358,10 +356,10 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 |---|---|---|---|
 | Along what you hold | Left stick | W A S D | Arrows |
 | Look | Right stick | Z / C, T / G | , / ., Y / H |
-| Left hand, right hand (hold) | LT, RT | Q, E | U, O |
+| Take hold of a person or a line (hold) | LT, RT | Q, E | U, O |
 | Push off (hold, let go) | A | Space | L |
-| Work a hatch, fix the patch (hold) | RB | R | I |
-| Tether, plate, feet in the loops | X | X | J |
+| Levers, plates, patches (hold). At a seam: leave it | RB | R | I |
+| Power of the sealing tool | RT | E, or Q for half | O, or U for half |
 | Reel in (hold) | Y | B | N |
 | Jet | B | F | K |
 
@@ -419,10 +417,11 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/fire/stage.js` | Cameras, controls and sound for the fire |
 | `js/feedback.js` | The Feedback panel: notes with a photo, kept on the device, copied out as text and one sheet of photos |
 | `js/space/station.js` | The space station: walls, rails, hatches, air |
-| `js/space/move.js` | Holding on, hand over hand, pushing off: how a body moves with no weight |
+| `js/space/move.js` | Holding on, hand over hand, pushing off, and where arms and legs go: how a body moves with no weight |
 | `js/space/sim.js` | Bodies, safety lines and loose racks on the station |
 | `js/space/rescue.js` | People, the leak, patches, the shower, going down and coming back |
-| `js/space/ai.js` | AI engineer and spacewalker |
+| `js/space/tool.js` | Work at a spot with a tool: the seam round a plate, and room for others of the kind |
+| `js/space/ai.js` | AI astronaut |
 | `js/space/art.js` | How the station, the Earth and the sky look |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
 | `js/music.js` | Plays the chosen score's layers, fetches a score when it is picked |
@@ -433,6 +432,6 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, and `node test/space-ai.js storm 1` plays it with the AI in both seats.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.

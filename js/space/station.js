@@ -4,7 +4,7 @@
 const { DT, clamp, _ } = Rescue, { V } = _;
 // Inside, every module is a square room with its corners cut off. Outside, the hull is a cylinder. The main row lies along x: Hub, Lab, Habitat. The Airlock stands out from the Hub along z,
 // and its outer door is in its side, facing along the row, so that whoever opens it is looking at the Lab.
-const HALF = 1.6, CUT = 2.5, HULL = 2.25, DOOR = .9, DCUT = 1.5, LX = -1.5, DZ = 4.9, R2 = Math.SQRT1_2, OFF = .12, HOVER = .66, BODY = .52; // HOVER: how far off the hull a chest floats. BODY: how close it comes to a wall
+const HALF = 1.6, CUT = 2.5, HULL = 2.25, DOOR = .9, DCUT = 1.5, LX = -1.5, DZ = 4.9, R2 = Math.SQRT1_2, OFF = .12, HOVER = .66, BODY = .6; // HOVER: how far off the hull a chest floats. BODY: how close it comes to a wall
 const HUB = 0, LOCK = 1, LAB = 2, HAB = 3, OUT = -1;
 const MODS = [
   { id: 'hub', n: 1, name: 'Hub', ax: 'x', a: -4.5, b: 4.5, t: 0, vol: 80 },
