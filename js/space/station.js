@@ -160,7 +160,9 @@ class Station {
   // ---------- Hatches ----------
   // Pressure holds a hatch shut until both sides match. The two doors of the airlock look after each other, and see to the air between them
   free(h) { return h.id === 'port' ? h.tube > .97 && Math.abs(this.p[h.a] - this.p[h.b]) < .13 : h.id === 'inner' || h.id === 'outer' || Math.abs(this.p[h.a] - this.press(h.b)) < .13; }
-  turn(h, open) { h.to = open ? 1 : 0; if (open && (h.id === 'inner' || h.id === 'outer')) this.lock = h.id; }
+  // Held shut by the air on one side: there is a valve in it that lets the two sides match, as long as there is air worth having on both
+  vents(h) { return !this.free(h) && h.id !== 'port' && h.b >= 0 && this.p[h.a] > .25 && this.p[h.b] > .25; }
+  turn(h, open) { h.vent = false; h.to = open ? 1 : 0; if (open && (h.id === 'inner' || h.id === 'outer')) this.lock = h.id; }
   // ---------- Air ----------
   press(m) { return m < 0 ? 0 : this.p[m]; }
   leaking(m) { for (const h of this.holes) if (h.open && h.m === m) return h; return null; }
@@ -175,6 +177,7 @@ class Station {
       const air = solo && m === BOAT ? 1e9 : this.tank; let used = 0; for (const k of l) if (big) go(k, 0, 6 * v / 108); else if (thin && flow < .3) p[k] = clamp(p[k] + dt * 108 / v * ((air > 0 ? .04 : 0) - p[k] * .6 * (1 - thin.seam.done)), 0, 1); /* a plate that is tacked on lets out only what its seam does not hold */ else if (flow > .3 || flow && (air <= 0 || solo && k === BOAT)) go(k, 0, v / flow); else if (solo && k === HAB && this.plan.crack) go(k, 0, L.air / .7 * (this.boat ? 1 : 5)); /* the crack creeps open; on the way in it has hardly begun */ else if (air > 0) { const was = p[k]; go(k, 1, 25 * v / 108); used += (p[k] - was) * VOL[k]; } else go(k, 0, L.thin);
       if (thin && air > 0) used += dt * 1.2; if (flow && flow <= .3) used += dt * flow; if (air < 1e9) this.tank = Math.max(0, this.tank - used); }
     { const q = this.hatch; if (q && q.k < .1 && q.tube >= 1) { const e = p[q.a] - p[q.b], d = clamp(e * .5, -dt * .06, dt * .06), v = VOL[q.a] / VOL[q.b]; p[q.a] -= d * Math.min(1, 1 / v); p[q.b] += d * Math.min(1, v); } } // the shaft's own valve sees to it that ship and station match
+    for (const h of H) if (h.vent) { const e = p[h.a] - p[h.b], A = VOL[h.a], B = VOL[h.b], q = clamp(e, -.16 * dt, .16 * dt) * 2 / (A + B); p[h.a] -= q * B; p[h.b] += q * A; if (Math.abs(e) < .11) { h.vent = false; h.to = 1; } else if (h.k > 0 || p[h.a] < .2 || p[h.b] < .2) h.vent = false; }
     const h = H[3]; if (h.k < .1 && p[LAB] > p[HAB]) { const d = Math.min((p[LAB] - p[HAB]) * .5, dt * .1); p[HAB] += d; p[LAB] -= d * .5; } // a valve in the hatch lets air through to them once there is more of it on this side
     if (this.boat) this.tank = Math.max(0, this.tank - dt * L.use); { const slow = this.boat ? 1 : .15, h = this.heads || NONE; this.bat = clamp(this.bat + (this.sunny ? dt / 30 : -dt * slow / L.bat), 0, 1); if (this.flick > 0) this.flick -= dt; for (const m of [HUB, LAB, HAB]) this.stale[m] = clamp(this.stale[m] + (this.fan(m) ? -dt / 25 : dt * slow * (.45 + .1 * h[m]) / L.foul), 0, 1); } // without a fan, and somebody to breathe it, air goes foul where it stands
   }
