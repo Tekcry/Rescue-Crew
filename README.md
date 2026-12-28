@@ -86,15 +86,7 @@ The river is over its banks and the town is under two metres of brown water that
 - **The valley.** The town lies on the floor of a mountain valley that bends out of sight up and down the river. Hedged fields, farms and houses climb both sides along two roads that go under the water, with forest above them and three ranks of mountains behind, the highest with snow. By night only the lit windows show. All of it is scenery: the physics treats the valley outside the town as open water.
 - **The railway.** The line crosses the river on the bridge, runs on a bank to each side of the valley and goes into a tunnel at both ends. The station is on the east side, with a train held at the platform.
 
-**The rescue boat.** The flood has a fifth role: **Boat**, for up to four. It is a 6 m inflatable, moored at a wharf under the relief hill, and everyone who picks it starts aboard: one at the wheel, one in the bow, one each side. The stern seats four rescued people. With nobody in the role it stays moored, and any rescuer who walks down to it can use it.
-
-- **Driving:** at the wheel, the right hand button is ahead, the left astern, and the stick is where the bow should point as you see it. Hold the stick alone to go gently. It slides in turns, sits lower and answers slower as it fills, drifts with the current when the throttle is off and lies to an anchor with nobody at the wheel. About 11 m/s flat out. One person drives at a time: climb takes or leaves the wheel.
-- **Bumps:** it glances off houses, trees, poles, cars and the bridge, and a house adrift shoves it along. A hard hit knocks down whoever is standing. It cannot be sunk.
-- **Getting people in:** take hold of someone beside the boat and let go. People on a low roof come to the edge and step in when it lies against them, slowly, with someone aboard. A full boat leaves them where they are.
-- **The ring:** float throws one ring on a 15 m line, the way you face and a little towards anyone in the water that way. Whoever it reaches holds on. Hold the right hand to haul them in. It has to come back before it can be thrown again.
-- **The wharf:** slow down beside it with the engine idling and it is drawn in alongside. People get out one at a time and are safe.
-- **With the helicopter:** a flare from the boat sends an AI pilot to whoever is nearest to it. When every player is on the boat the helicopter still has an AI pilot and an AI rescuer. AI never crews the boat.
-- **The view:** everyone in the boat shares one picture. Whoever goes over the side gets their own, and rejoins on climbing back in.
+The rescue boat (`js/storm/rib.js`, `js/storm/ribart.js`, `test/boat.js`) is put away until it has a mission of its own. `boat: true` on the flood in `js/rescues.js` brings it back, with its wharf and its crew.
 
 ## Oil rig
 
@@ -164,15 +156,12 @@ The screen starts as one picture, gives swimmers their own view as they leave, a
 |---|---|---|
 | Pilot | Flies and watches the sea | AI |
 | Swimmer (up to three) | Goes down the cable or dives in, and brings people up | AI |
-| Boat (up to four, Flood only) | Drives the rescue boat, picks people up from the water and low roofs and lands them at the wharf | Left moored |
-| Winch | Runs the cable. Also has the light and life rings if there is no lookout | Pilot runs the cable |
-| Lookout | Aims the searchlight at night, or a ring on the water by day. Throws life rings, looks around | The pilot's view aims the light |
 
-People in the light, or holding a life ring, last longer in the cold.
+People in the light last longer in the cold.
 
 Pick day or night before each rescue. Out at sea, night is close to black. What there is to see by is what real crews carry:
 
-- **Searchlight** under the nose. It shines where the pilot looks, unless a winch operator or lookout aims it. In a Squall it settles on anyone the beam gets close to. In a Storm or Monster someone has to find them. An AI pilot works its own light.
+- **Searchlight** under the nose. It shines where the pilot looks. In a Squall it settles on anyone the beam gets close to. In a Storm or Monster someone has to find them. An AI pilot works its own light.
 - **Hoist light**, straight down, while someone is out.
 - **Head torch** on every swimmer. It points where they look.
 - **Glow stick** on the hook, and lights on some life vests, not all. Reflective tape on the vests flashes back when a beam crosses it.
@@ -344,7 +333,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Look around (camera only) | Right stick. Press it to look straight ahead. Or drag the picture | Z / C | , / . |
 | Pause | Start | P | P |
 
-Winch and lookout aim the light with the left stick and throw life rings with A (B for the winch). The pilot pushes the life raft out with B (Space or L on a keyboard), and swaps the hook for the rescue basket with Y (B or N on a keyboard).
+The pilot pushes the life raft out with B (Space or L on a keyboard), and swaps the hook for the rescue basket with Y (B or N on a keyboard).
 
 ## Code
 

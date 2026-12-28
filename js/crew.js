@@ -70,11 +70,11 @@ const Crew = globalThis.Crew = {
   show(v, newcomer) { this.open = v; this.playing = !!(v && newcomer); $('crew').hidden = !v; document.body.classList.toggle('crewing', v); if (v) { for (const [id, m] of this.members) { m.kept = this.playing && id !== newcomer; m.ready = m.kept; m.low = false; } this.draw(); if (Input.last !== 'pad') $('crewGo').focus({ preventScroll: true }); else Menu.clear(); } },
   badge(role, id = this.holder(role)) { const m = id && this.members.get(id); if (!m) return null; const b = el('span', 'chip', 'P' + (m.n + 1)); b.style.background = COLORS[m.n]; return b; },
   draw() {
-    if (!this.open) return; const box = $('roles'), had = box.contains(document.activeElement) ? document.activeElement.dataset.role : null; box.replaceChildren();
+    if (!this.open) return; const box = $('roles'); box.classList.toggle('two', Object.values(this.roles).every(r => r.body) && Object.keys(this.roles).length < 3); const had = box.contains(document.activeElement) ? document.activeElement.dataset.role : null; box.replaceChildren();
     for (const [k, r] of Object.entries(this.roles)) {
       const ids = this.holders(k), id = ids[0], m = id && this.members.get(id), b = el('button', 'role' + (m ? ' held' : '') + (m && ids.every(i => this.members.get(i).ready) ? ids.every(i => this.members.get(i).kept) ? ' kept' : ' ready' : '')); b.dataset.role = k; if (m) b.style.setProperty('--p', COLORS[m.n]);
       const who = el('span', 'who'); if (m) for (const i of ids) { const e = el('span', 'one'); e.append(this.badge(k, i), el('span', '', this.members.get(i).ready && !this.members.get(i).kept ? 'Ready' : Input.short(i))); who.append(e); } else if (r.ai) { who.append(el('span', 'chip', 'AI')); }
-      b.append(el('b', '', r.name), who); b.onclick = e => { this.tap(k, e.pointerType === 'touch'); document.querySelector(`[data-role=${k}]`)?.focus(); }; box.append(b);
+      b.append(el('b', '', r.many || r.name), who); if (r.body) b.append(el('span', 'places', `${ids.length}/${r.max || 1}`)); b.onclick = e => { this.tap(k, e.pointerType === 'touch'); document.querySelector(`[data-role=${k}]`)?.focus(); }; box.append(b);
     }
     if (had) box.querySelector(`[data-role=${had}]`)?.focus();
     const touch = document.body.classList.contains('touch') && !Input.pads.length, n = this.members.size;

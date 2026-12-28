@@ -29,12 +29,6 @@ const TOUCH = {
   firefighter: () => ({ stick: ['Move'], drag: 'Drag: look / aim', rows: [['Low', 'Stay low'], ['Use', 'Use tool'], ['Open', 'Interact'], ['Lift', 'Lift person'], ['Tool', 'Change tool'], ['Fog', 'Jet / fog'], ['Orders', 'Orders']] }),
   truck: () => ({ stick: ['Turn / raise ladder'], drag: 'Drag: aim water', rows: [['Extend', 'Extend'], ['Retract', 'Retract'], ['Water', 'Spray'], ['On / off', 'Get on / off'], ['Orders', 'Orders']] })
 };
-// The other two helicopter seats, as one line under the drawing: [button, words]
-const SEATS = {
-  pad: rig => [['Winch seat', [['Y', 'Up'], ['A', 'Down'], ['X', 'Guide line'], ['B', 'Life ring'], ...(rig ? [] : [['L stick', 'Light']])]], ['Lookout', rig ? [['R stick', 'Aim cannon'], ['RT', 'Spray'], ['A', 'Life ring']] : [['L stick', 'Light'], ['A', 'Life ring']]]],
-  keysL: rig => [['Winch seat', [['T', 'Up'], ['G', 'Down'], ['X', 'Guide line'], ['Space', 'Life ring'], ...(rig ? [] : [['W A S D', 'Light']])]], ['Lookout', rig ? [['Z C T G', 'Aim cannon'], ['E', 'Spray'], ['Space', 'Life ring']] : [['W A S D', 'Light'], ['Space', 'Life ring']]]],
-  keysR: rig => [['Winch seat', [['Y', 'Up'], ['H', 'Down'], ['J', 'Guide line'], ['L', 'Life ring'], ...(rig ? [] : [['Arrows', 'Light']])]], ['Lookout', rig ? [[', . Y H', 'Aim cannon'], ['O', 'Spray'], ['L', 'Life ring']] : [['Arrows', 'Light'], ['L', 'Life ring']]]]
-};
 const TABS = { sea: [['Helicopter', 'pilot'], ['On foot', 'swimmer']], flood: [['Helicopter', 'pilot'], ['On foot', 'swimmer'], ['Boat', 'boat']], fire: [['Firefighter', 'firefighter'], ['Truck', 'truck']] }, NAMES = { pad: 'Controller', keysL: 'W A S D', keysR: 'Arrows', touch: 'Touch' };
 
 // ---------- Drawing ----------
@@ -98,7 +92,7 @@ const Keys = globalThis.Keys = {
   devs() { const l = [], finger = document.body.classList.contains('touch'); if (Input.pads.length) l.push('pad'); if (!finger || Input.last.startsWith('keys') || [...Crew.members.keys()].some(id => id.startsWith('keys'))) l.push('keysL', 'keysR'); if (finger) l.push('touch'); if (!l.includes(this.dev)) l.push(this.dev); return l; },
   show(from, alive) {
     const id = this.viewer(), role = id && Crew.members.get(id).role, finger = document.body.classList.contains('touch');
-    this.from = from; this.alive = alive; this.open = true; this.tab = Math.max(0, this.tabs.findIndex(t => t[1] === role)); if (role === 'winch' || role === 'lookout') this.tab = 0;
+    this.from = from; this.alive = alive; this.open = true; this.tab = Math.max(0, this.tabs.findIndex(t => t[1] === role));
     this.dev = id ? Input.kind(id) : Input.pads.length && (Input.last === 'pad' || !Input.last.startsWith('keys') && !finger) ? 'pad' : finger && !Input.last.startsWith('keys') ? 'touch' : Input.last === 'keysR' ? 'keysR' : 'keysL';
     $(from).hidden = true; $('ctl').hidden = false; for (const p of Input.pads) this.was[p.id] = [p.b(4) > .5, p.b(5) > .5]; this.draw(); if (Input.last === 'pad') Menu.focus($('ctlBack')); else $('ctlBack').focus({ preventScroll: true });
   },
@@ -116,8 +110,6 @@ const Keys = globalThis.Keys = {
     $('ctlPic').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(NAMES[this.dev] + ', ' + this.tabs[this.tab][0] + '. ' + o.said.join('. '))}">${o.join('')}</svg>`;
     const had = document.activeElement, mk = (box, l, on, go) => { const keep = [...box.children].indexOf(had), sel = [...box.children].indexOf(Menu.sel); box.replaceChildren(...l.map((t, i) => { const b = document.createElement('button'); b.className = 'tab'; b.textContent = t; b.setAttribute('aria-pressed', i === on); b.onclick = () => go(i); return b; })); if (sel >= 0) Menu.focus(box.children[sel]); else if (keep >= 0) box.children[keep]?.focus({ preventScroll: true }); };
     mk($('ctlTabs'), this.tabs.map(t => t[0]), this.tab, i => this.pick(i)); const l = this.devs(); $('ctlDevs').hidden = l.length < 2; mk($('ctlDevs'), l.map(k => NAMES[k]), l.indexOf(this.dev), i => { this.dev = l[i]; this.draw(); });
-    const seats = !this.fire && this.tab === 0 && SEATS[this.dev], row = $('ctlSeats'); row.hidden = !seats; row.replaceChildren();
-    if (seats) for (const [name, l] of seats(rig)) { const s = document.createElement('span'), b = document.createElement('b'); b.textContent = name; s.append(b); for (const [key, words] of l) { const k = document.createElement('kbd'); k.textContent = key; s.append(k, words); } row.append(s); }
   }
 };
 }

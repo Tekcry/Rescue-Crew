@@ -182,7 +182,7 @@ const extra = {
     if (M.town) { this.town = new Rescue.Town(this); this.decks.push(...this.town.decks); }
     if (M.base) this.decks.push(this.base = M.base.hill ? new Rescue.Hill({ ...M.base, yaw: Math.PI, free: 7.6 }) : M.base.tender ? new Rescue.Tender({ ...M.base, free: this.wx.base ? 8 : 5.5 }) : new Rock({ ...M.base, yaw: Math.PI, free: this.wx.base ? 11 : 6.5 }));
     if (M.rig) { this.tank = 1; this.jet = []; this.scrap = []; this.scorch = { squall: .8, storm: 1, monster: 1.2 }[w]; this.rig = new Rescue.Rig(this); this.decks.push(...this.rig.mods); }
-    if (M.wharf && this.ribSetup) this.ribSetup();
+    if (M.wharf && this.ribSetup && o.boat) this.ribSetup(); /* o.boat: with the rescue boat, which is put away for now */
     this.rafts = (M.rafts || []).map(([x, z]) => new Raft(x, z)); this.decks.push(...this.rafts);
     for (const d of this.decks) { d.pos.y = d.raft ? this.sea.at(d.pos.x, d.pos.z, 0, W).h + .2 : 0; d.move(0, this.sea, o.demo, { people: [] }); }
   },
