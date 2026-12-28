@@ -4,7 +4,7 @@
 const { Sim, DT, clamp, Ship, _ } = Rescue, { V, Q, G, UP } = _;
 const H = DT / 2, SLOP = .02, SKIN = .04, S = 16, a1 = V(), a2 = V(), a3 = V(), a4 = V(), q1 = Q(), q2 = Q(), W = {}, abs = Math.abs, sqrt = Math.sqrt;
 // Steel in kilograms, and how each kind of thing floats: how much more water it can push aside than it weighs, and for how many seconds, before it has filled and goes under
-const FLOAT = { slab: [1.34, 34, 80], bridge: [1.16, 12, 26], box: [1.75, 55, 130], tank: [2.3, 90, 210], block: [1.42, 50, 110], cab: [1.2, 7, 14], stair: [1.05, 4, 9], pile: [.42, 0, 0], brace: [.6, 0, 0], tower: [.45, 0, 0], boom: [.5, 0, 0], hook: [.15, 0, 0], solid: [.35, 0, 0], column: [.5, 0, 0] };
+const FLOAT = { slab: [1.34, 22, 66], bridge: [1.16, 12, 26], box: [1.75, 28, 95], tank: [2.3, 45, 130], block: [1.42, 35, 75], cab: [1.2, 7, 14], stair: [1.05, 4, 9], pile: [.42, 0, 0], brace: [.6, 0, 0], tower: [.45, 0, 0], boom: [.5, 0, 0], hook: [.15, 0, 0], solid: [.35, 0, 0], column: [.5, 0, 0] };
 
 // ---------- What two boxes make of each other: up to four places where they touch, which way, and how deep ----------
 const RM = new Float64Array(9), AB = new Float64Array(9), PA = new Float64Array(96), PB = new Float64Array(96), hit = { n: 0, x: 0, y: 0, z: 0, px: new Float64Array(12), py: new Float64Array(12), pz: new Float64Array(12), d: new Float64Array(12) };

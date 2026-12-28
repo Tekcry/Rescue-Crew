@@ -301,7 +301,7 @@ const extra = {
   nearHand(d, k) { const s = this.swimmer.f, q = d.f.c; return q.distanceTo(s.c) - clamp(((q.x - s.c.x) * s.right.x + (q.z - s.c.z) * s.right.z) * (k === 'L' ? -1 : 1), -.6, .6) * .5; },
   // In the water: a roof edge, a pole, a tree or the rock close enough to get an arm round
   handhold() {
-    const s = this.swimmer; if (s.g || s.wet < .25) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, {}).h; let best = null, bd = 1.3;
+    const s = this.swimmer; if (s.g || s.wet < .25) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, {}).h; let best = null, bd = 1.3; if (this.rig) return this.flotsam(c, lv);
     for (const d of this.decks) { if (d.gone || (d.kind !== 'roof' && d.kind !== 'rock' && d.kind !== 'hill') || Math.abs(c.x - d.pos.x) + Math.abs(c.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(c, l6), ex = Math.abs(l.x) - d.hw, ez = Math.abs(l.z) - d.half, e = Math.max(ex, ez); if (e > bd || e < -.7) continue;
       const x = clamp(l.x, -d.hw, d.hw), z = clamp(l.z, -d.half, d.half), top = d.pos.y + d.level(x) + (d.tall || 0); if (top < lv - .2) continue; /* gone under */ bd = Math.max(e, 0); best = { v: d, p: V(ex > ez ? Math.sign(l.x) * d.hw : x, Math.min(lv + .35, top) - d.pos.y, ex > ez ? z : Math.sign(l.z) * d.half), wet: true }; }
     return best;
@@ -470,7 +470,7 @@ const extra = {
   },
   // In a flood: is there a roof edge low enough to pull yourself out of the water on to?
   eaves() {
-    if (this.rib) { const e = this.gunwale(); if (e) return e; } const s = this.swimmer; if (!this.town || s.g || s.haul || s.wet < .25 || s.mode === 'off' && this.carry) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, {}).h;
+    if (this.rib) { const e = this.gunwale(); if (e) return e; } if (this.rig) return this.ledgeOf(); const s = this.swimmer; if (!this.town || s.g || s.haul || s.wet < .25 || s.mode === 'off' && this.carry) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, {}).h;
     for (const d of this.town.roofs) { if (d.gone || Math.abs(c.x - d.pos.x) + Math.abs(c.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(c, V()), ex = Math.abs(l.x) - d.hw, ez = Math.abs(l.z) - d.half, e = Math.max(ex, ez); if (e > 1.1 || e < -.6) continue;
       const rise = d.pos.y + d.level(clamp(l.x, -d.hw, d.hw)) - lv; if (rise > 1.5 || rise < -.3) continue; const n = ex > ez ? V(-Math.sign(l.x), 0, 0) : V(0, 0, -Math.sign(l.z)); return { d, rise, at: d.world(clamp(l.x, -d.hw, d.hw), 0, clamp(l.z, -d.half, d.half), V()), n: n.applyQuaternion(d.q) }; }
     // A wall too high to reach over has a drainpipe near each corner, up as far as arms will take anyone. It needs both hands, so not with somebody in tow
