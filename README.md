@@ -12,16 +12,19 @@ Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline
 2. Press **A** on each controller to join. Keyboard: **Space** joins on WASD, **L** joins on the arrows.
 3. Left or right changes role. Press **A** again when ready.
 
-Roles are chosen before each rescue, remembered separately for each, and kept until it is over. Anyone dropping in mid-rescue presses **A** (or **Space** or **L** on a keyboard nobody is using) and picks from the seats still free; everyone else stays where they are. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
+Roles are chosen before each rescue and remembered separately for each. In the helicopter missions there are two: one **Pilot** and up to three **Swimmers**. That is only where you start: anyone can change to any free seat of the helicopter at any time (see Seats). Anyone dropping in mid-rescue presses **A** (or **Space** or **L** on a keyboard nobody is using) and picks from the places still free; everyone else stays where they are. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
 
-The game never tells players what to do. Working it out is part of it. The buttons are behind **Controls** on the crew screen and **Settings > Controls > Button layout**: one drawing of the controller, keyboard or touch screen in your hands, with a few words on each button. Tabs split it into Helicopter and On foot (Firefighter and Truck for the fire). LB and RB turn the page.
+The game never tells players what to do. Working it out is part of it. The buttons are behind **Controls** on the crew screen and **Settings > Controls > Button layout**: one drawing of the controller, keyboard or touch screen in your hands, with a few words on each button. Tabs split it into Pilot, Swimmer and Camera seat (Firefighter and Truck for the fire). LB and RB turn the page.
 
 **Settings**, on the main menu and the pause menu, has the sound, music and score on one page, look speed and the button layout on another, and full screen on a third where the browser allows it.
 
 ## On screen
 
 - **Count** at the top and at the end: people rescued out of the total.
-- **Dial**: the ball is drift, the arrow is wind, the outer ring is fuel.
+- **Compass**, along the top of each picture, a quarter of the horizon wide. Degrees and points, centred on the way that player looks. On it: the wind (a small arrow, where it comes from), home base, people the camera has found (yellow), pings and team mates in their own colours. The one nearest the middle shows how far off it is, in metres.
+- **Fuel** is the fine line under the pilot's compass, with the water tank above it on the oil rig. It colours when it runs low. The small dot on it is how fast the helicopter is slipping sideways.
+- **Button labels.** On foot or in the water they float beside the thing they are for, on the end of a fine line, brightest for whatever is nearest the middle of your view. In the helicopter they are a short list at the outer edge of your picture, which fades back when nothing changes.
+- **Ping.** Everyone has a button that marks the spot they are looking at, or the person or helicopter nearest the middle of their view: a pin in their colour for the whole crew, in the world and on every compass. It holds for five seconds, and there is no other until it has faded.
 - **Bar beside the swimmer**: grip.
 - Damage shows as smoke.
 
@@ -54,7 +57,7 @@ The wind is never steady for long. Over a minute or so it backs and veers, by ab
 
 **The winch cable.** Steel wire with a heavy hook. The wind leans it but does not float it, it hangs taut under its load, and it is solid along its whole length: it lies over a ship's rail, a deckhouse, a container, a wreck or the helicopter's own side and bends there.
 
-**The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter is rated for six passengers (five in Trawler, eight on the oil rig), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The winch or lookout can hurry them along. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
+**The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter is rated for six passengers (five in Trawler, eight on the oil rig), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
 
 A rescue ends when everyone is safe or lost and every swimmer is back in their seat.
 
@@ -87,15 +90,7 @@ The river is over its banks and the town is under two metres of brown water that
 - **The valley.** The town lies on the floor of a mountain valley that bends out of sight up and down the river. Hedged fields, farms and houses climb both sides along two roads that go under the water, with forest above them and three ranks of mountains behind, the highest with snow. By night only the lit windows show. All of it is scenery: the physics treats the valley outside the town as open water.
 - **The railway.** The line crosses the river on the bridge, runs on a bank to each side of the valley and goes into a tunnel at both ends. The station is on the east side, with a train held at the platform.
 
-**The rescue boat.** The flood has a fifth role: **Boat**, for up to four. It is a 6 m inflatable, moored at a wharf under the relief hill, and everyone who picks it starts aboard: one at the wheel, one in the bow, one each side. The stern seats four rescued people. With nobody in the role it stays moored, and any rescuer who walks down to it can use it.
-
-- **Driving:** at the wheel, the right hand button is ahead, the left astern, and the stick is where the bow should point as you see it. Hold the stick alone to go gently. It slides in turns, sits lower and answers slower as it fills, drifts with the current when the throttle is off and lies to an anchor with nobody at the wheel. About 11 m/s flat out. One person drives at a time: climb takes or leaves the wheel.
-- **Bumps:** it glances off houses, trees, poles, cars and the bridge, and a house adrift shoves it along. A hard hit knocks down whoever is standing. It cannot be sunk.
-- **Getting people in:** take hold of someone beside the boat and let go. People on a low roof come to the edge and step in when it lies against them, slowly, with someone aboard. A full boat leaves them where they are.
-- **The ring:** float throws one ring on a 15 m line, the way you face and a little towards anyone in the water that way. Whoever it reaches holds on. Hold the right hand to haul them in. It has to come back before it can be thrown again.
-- **The wharf:** slow down beside it with the engine idling and it is drawn in alongside. People get out one at a time and are safe.
-- **With the helicopter:** a flare from the boat sends an AI pilot to whoever is nearest to it. When every player is on the boat the helicopter still has an AI pilot and an AI rescuer. AI never crews the boat.
-- **The view:** everyone in the boat shares one picture. Whoever goes over the side gets their own, and rejoins on climbing back in.
+The rescue boat (`js/storm/rib.js`, `js/storm/ribart.js`, `test/boat.js`) is put away until it has a mission of its own. `boat: true` on the flood in `js/rescues.js` brings it back, with its wharf and its crew.
 
 ## Oil rig
 
@@ -105,7 +100,7 @@ The river is over its banks and the town is under two metres of brown water that
 
 **Getting people out.** The helipad goes first, in about a minute and a half. After that swimmers go down on the winch, unhook and climb through the rig. Anyone who can walk follows the swimmer they meet. Anyone hurt has to be led by the hand. Bring them to a ledge, clip them on, and the pilot lifts them. The helicopter seats eight.
 
-**Water.** Nobody on foot has any. The pilot's cannon is the only way to clear a path: it wets steel for half a minute or so and drains the tank in 30 seconds. It cannot see through a deck, so the pilot has to find an angle. Any one swimmer can press flare (Y, R or I) while sitting in the doorway to take the seat beside the pilot and work the cannon in first person: either stick aims, a hand button sprays, flare goes back. The pilot's right stick then stays on the winch. Leaks light again once they dry. Whoever works the cannon sees it from their own seat in the cockpit, a hand on the joystick that aims it. The jet is one stream that thins and breaks into drops, bursts into a fan where it lands, and does not lie on the rig: it runs to the nearest edge and falls off in threads, and a deck is dry a few seconds after the jet moves on.
+**Water.** Nobody on foot has any. The helicopter's water cannon is the only way to clear a path: it wets steel for half a minute or so and drains the tank in 30 seconds. It cannot see through a deck, so the pilot has to find an angle. The pilot can switch it on and aim it by looking. Better, someone takes the camera seat and works it in first person: either stick aims, the right hand button sprays, and the pilot is left to fly. Leaks light again once they dry. Whoever works the cannon sees it from their own seat in the cockpit, a hand on the joystick that aims it. The jet is one stream that thins and breaks into drops, bursts into a fan where it lands, and does not lie on the rig: it runs to the nearest edge and falls off in threads, and a deck is dry a few seconds after the jet moves on.
 
 **The pilot's view of the winch.** With the wire out or someone at work below, the camera moves out to the door side and tips down, so the helicopter sits at the top of the picture and the hook and whoever is under it are clear of the tail. It slides across rather than turning, so the stick still means the same thing, and goes back behind when the wire is in.
 
@@ -125,7 +120,7 @@ The river is over its banks and the town is under two metres of brown water that
 
 Up to three players can be swimmers. One goes down on the hook. The others can dive in and swim, and the one on the hook can catch another swimmer and bring them up. That swimmer can be holding a survivor too. Swimmers can also hold each other in the water. Once the hook is wound in, anyone in the doorway can take it.
 
-**In and out.** On the winch it is one at a time: go down, unhook, and the pilot reels in for the next. Two can come back up together, one holding the other. When the helicopter hovers low over a deck, the helipad or the supply ship, everyone can step straight out or climb straight in. A rescue ends once every swimmer is back in their seat.
+**In and out.** On the winch it is one at a time: go down, unhook, and the pilot reels in for the next. Two can come back up together, one holding the other. When the helicopter hovers low over a deck, the helipad or the supply ship, everyone can step straight out or climb straight in. A rescue ends once everybody is back in the helicopter, or standing on the pad beside it.
 
 **The rescue strop.** Nobody goes on the hook without one. Hold them and hold clip for two seconds: a yellow loop goes round their chest. It can go on before the hook arrives, so a second swimmer can get people ready. With the hook in reach they are then clipped on. Two swimmers holding the same person do it in one. Stop halfway and it works loose. Once fitted it stays on until they are in the cabin, so clipping them again is instant. Lift someone without it and only your arms hold them, which tires you half as fast again in the air. Swimmers wear a harness and need no strop. A swimmer carries two, coiled at the left hip where everyone can see them, and the hook comes down with one of its own each time it has been wound right in. With the hook in reach its strop is the one used; away from it each one fitted is one of the swimmer's two. With none left nothing goes on until the hook arrives, or the swimmer sits in the cabin again and takes two more from the rail on the far wall. One that works loose goes back where it came from. Whatever a swimmer carries is on them to see: the ring on their back, the strops at one hip and the flare pistol holstered at the other. `node test/strop.js` checks all of this.
 
@@ -139,7 +134,7 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Taking hold of someone.** People on deck turn to a rescuer in front of them and stand still with their arms up for the strop. The AI rescuer slows down, stops at arm's length, faces them, and waits with them while the strop goes on.
 
-**Winch, alone.** With nobody human flying or on the winch, the swimmers run it themselves from wherever they are (D-pad, T / G, Y / H, or Lower and Reel in on touch). The AI pilot holds the helicopter over them and leaves the winch alone, apart from winding in an empty hook it is about to fly off with, and lifting whoever is in the strop once the crew are all aboard. The Winch up and Winch down orders still work.
+**Winch, alone.** With nobody human flying, the swimmers run it themselves from wherever they are (D-pad, T / G, Y / H, or Lower and Reel in on touch). The AI pilot holds the helicopter over them and leaves the winch alone, apart from winding in an empty hook it is about to fly off with, and lifting whoever is in the strop once the crew are all aboard. The Winch up and Winch down orders still work.
 
 **Flare.** One every ten seconds. It climbs, then drifts down on a parachute. The AI pilot flies to it.
 
@@ -153,27 +148,41 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Life raft.** Outside the oil rig, the helicopter carries one packed raft, standing in the doorway. The pilot pushes it out over open water (B on a controller, Space or L on a keyboard, Raft on touch), or a swimmer sitting in the doorway does (B, F or K). It falls as a canister, opens on the water in a couple of seconds and holds six, who stop getting colder in it. Let go of someone beside it and they climb in. The helicopter lifts them from it later, in the same way as from the trawler's own rafts. Landing on the pad puts another raft aboard. An AI pilot drops it on the order Drop raft, and an AI swimmer fills it on Into the raft: on the hook they let go once the pilot has carried them alongside, and loose in the water they swim people over.
 
-**Rescue basket.** It rides folded against the cabin's back wall. With the winch wound in and nothing on the hook, the pilot swaps the hook's strop for it and back (Y on a controller, B or N on a keyboard, Basket on touch). It lifts two people at once and nobody in it needs a strop: bring someone to it and press clip. The price is that it catches the wind and swings, and nobody can be got into a basket that will not keep still. It is still when it is sitting on a deck, in a squall, or when a second rescuer with empty hands is beside it holding it. So in a storm, in the water, it takes two. A rescuer who takes the hook while the basket is on it rides in it, sat on its floor with a hand on each rail, and the basket cannot be put on or taken off while anyone is climbing out or on the hook. Set down on a deck, in the water, or on anything else that takes its weight, they step out (the clip button, which now says Step out), load it from outside, and send it up without them. They get back in the same way when it comes down empty (Get in): nobody climbs into a basket with people in it, and nobody is grabbed or stropped from inside one. An AI rescuer does the same when its pilot has fitted the basket: down in it, out, people in two at a time if the pilot leaves it down for the second, and up in it last or when called back. Where it cannot be loaded, alone in a storm with everyone in the water, it stays in its seat and says Basket swinging, and it says the same stood beside a basket that will not keep still with someone in hand. AI pilots never fit it.
+**Rescue basket.** It rides folded against the cabin's back wall. With the winch wound in and nothing on the hook, the pilot swaps the hook's strop for it and back (D-pad up on a controller, G or H on a keyboard, Basket on touch). It lifts two people at once and nobody in it needs a strop: bring someone to it and press clip. The price is that it catches the wind and swings, and nobody can be got into a basket that will not keep still. It is still when it is sitting on a deck, in a squall, or when a second rescuer with empty hands is beside it holding it. So in a storm, in the water, it takes two. A rescuer who takes the hook while the basket is on it rides in it, sat on its floor with a hand on each rail, and the basket cannot be put on or taken off while anyone is climbing out or on the hook. Set down on a deck, in the water, or on anything else that takes its weight, they step out (the clip button, which now says Step out), load it from outside, and send it up without them. They get back in the same way when it comes down empty (Get in): nobody climbs into a basket with people in it, and nobody is grabbed or stropped from inside one. An AI rescuer does the same when its pilot has fitted the basket: down in it, out, people in two at a time if the pilot leaves it down for the second, and up in it last or when called back. Where it cannot be loaded, alone in a storm with everyone in the water, it stays in its seat and says Basket swinging, and it says the same stood beside a basket that will not keep still with someone in hand. AI pilots never fit it.
 
 **Slide rope.** A thick rope lies coiled by the door. Sitting in the doorway with a deck or the water between 3 and 22 metres below, put a hand out (LT or RT) and you slide down it in a couple of seconds, without the winch. Any rescuer can, one after another or together, so the hook stays free. It hangs from the helicopter: the pilot has to hold still until feet are down. Getting back up is still the winch's job. The tanker has two winching areas painted on her deck, yellow rings on the two stretches with nothing standing on them. Kicked out of the door it falls ahead of you, hangs taut above your hands and loose below them, lies where it lands, and is hauled back in once you are down.
 
 **Float.** Every swimmer carries one. In the water it holds them up while their grip comes back, but they swim slowly. Swimming and holding people is tiring without it.
 
+## Seats
+
+The helicopter has a pilot's seat, a camera seat beside it and three places in the doorway. While you sit in one of them, one button moves you to the next that is free. It takes about a second, through the cabin. Every player has a body of their own, the pilot too, in a blue flight suit.
+
+- **Nobody at the controls:** the AI has them at once and holds the helicopter where it is until it gets an order. When someone sits down there again it hands over without a jolt. Alone and at the controls, you get an AI rescuer.
+- **Parked.** Set the skids down on a pad, a deck, a flat roof or a field and let go of the power, and it is parked. Rotor turning, it does not slide, rock or drift, and on a rolling deck it goes exactly where the deck goes. It leaves when somebody adds power. While it is parked everyone aboard can step out at their own door, the pilot included, and get back in to any free seat. The AI does not take it away while its pilot is on foot, unless it is ordered to or whatever it stands on is going.
+- **On foot** a pilot can do everything a swimmer can.
+
+**The camera seat** looks through a stabilised camera in a ball under the nose, and the searchlight goes wherever it looks. Zoom is one to ten times. It keeps to the place it is pointing at while the helicopter moves. By night the picture is thermal: people and engines white, sea and ground dark, dimmed by heavy rain and spray. A button swaps it for the plain picture and back.
+
+**The scanner** watches that picture, as the search systems on real rescue aircraft do, and draws a box round anything warm and the size of a person. It needs them in the picture, in line of sight and big enough: closer or zoomed in, in clearer weather, and not behind a wave, a wall or a hull. After about a second of steady view the box firms up, and that person is marked on everyone's compass and in the world until 25 seconds after they were last seen. Now and then it looks twice at a bit of warm wreckage. `node test/scan.js` measures it.
+
+On the oil rig the same seat works the water cannon from the cockpit, and zooming in goes over to the camera. `node test/seats.js` and `node test/parked.js` check the seats and the parking.
+
+## Pictures
+
 The screen starts as one picture, gives swimmers their own view as they leave, and splits that again if they swim apart. It closes up when they clip on to the hook or sit back in the helicopter.
 
 | Role | Job | If nobody takes it |
 |---|---|---|
-| Pilot | Flies and watches the sea | AI |
+| Pilot | Flies, works the winch | AI |
 | Swimmer (up to three) | Goes down the cable or dives in, and brings people up | AI |
-| Boat (up to four, Flood only) | Drives the rescue boat, picks people up from the water and low roofs and lands them at the wharf | Left moored |
-| Winch | Runs the cable. Also has the light and life rings if there is no lookout | Pilot runs the cable |
-| Lookout | Aims the searchlight at night, or a ring on the water by day. Throws life rings, looks around | The pilot's view aims the light |
 
-People in the light, or holding a life ring, last longer in the cold.
+People in the light last longer in the cold.
 
 Pick day or night before each rescue. Out at sea, night is close to black. What there is to see by is what real crews carry:
 
-- **Searchlight** under the nose. It shines where the pilot looks, unless a winch operator or lookout aims it. In a Squall it settles on anyone the beam gets close to. In a Storm or Monster someone has to find them. An AI pilot works its own light.
+- **Searchlight** under the nose. It goes with the camera when someone has the camera seat, and otherwise shines where the pilot looks. In a Squall it then settles by itself on anyone the beam gets close to. In a Storm or Monster someone has to find them. An AI pilot works its own light.
+- **Thermal camera**, from the camera seat.
 - **Hoist light**, straight down, while someone is out.
 - **Head torch** on every swimmer. It points where they look.
 - **Glow stick** on the hook, and lights on some life vests, not all. Reflective tape on the vests flashes back when a beam crosses it.
@@ -278,17 +287,17 @@ Ships ride the same waves as everything else. The tanker floods on a clock, so t
 **Online > Host** gives a four-letter code. Everyone else picks **Online**, types the code and joins, then chooses a role. Up to four computers, each with its own full-screen view, and several people can share one of them. The host picks the mission and starts it.
 
 - The free public PeerJS server only introduces the computers. After that they talk directly, or through its free relay when a home router blocks that.
-- Every computer runs the whole rescue itself from the same controls (`js/net.js`, `js/math.js`), so only button presses are sent: about 20 KB a second to each player.
+- Every computer runs the whole rescue itself from the same controls (`js/net.js`, `js/math.js`), so only button presses are sent: 20 to 30 KB a second to each player.
 - Everyone needs the same version. If the host leaves, the rescue ends. If anyone else leaves, AI takes over a core role.
-- `node test/same.js [mission|fire|space] [weather] [seconds]` proves two copies stay identical.
+- `node test/same.js [mission|fire|space] [weather] [seconds]` proves two copies stay identical, and with `SEATS=1` in front does so with people changing seats, pinging and searching.
 
 ## Views
 
-In the helicopter, everyone sees the helicopter. A swimmer's camera glides down to third person as they are lowered away from it, and stays theirs until they clip on to the hook or sit back in the helicopter, however close it is. Lowering them again, or reaching for someone from the hook, gives it back. With no pilot at that screen, the helicopter stays in the top left corner, seen from the way the swimmer is facing. Landscape only.
+In the helicopter, everyone sees the helicopter. A swimmer's camera glides down to third person as they are lowered away from it, and stays theirs until they clip on to the hook or sit back in the helicopter, however close it is. Lowering them again, or reaching for someone from the hook, gives it back. The camera seat has a picture of its own. When nobody at that screen is looking at the helicopter, it stays in the top left corner, seen from the way the swimmer is facing. Landscape only.
 
 ## Losing someone
 
-Nobody is out for good. Thirty seconds after a crash a new helicopter is over the pad with its pilot, and anyone who was aboard with it. A lost swimmer comes back at the lighthouse or supply ship, or in the helicopter where there is neither, and a lost firefighter comes back beside the truck. Until then their picture follows whoever is still out there. Survivors aboard a helicopter that goes down are back in the sea. If the whole crew is lost at the same time, the rescue is over.
+Nobody is out for good. Thirty seconds after a crash a new helicopter is over the pad, with everyone who was aboard back in the seat they had. A lost swimmer comes back at the lighthouse or supply ship, or in the helicopter where there is neither, and a lost firefighter comes back beside the truck. Until then their picture follows whoever is still out there. Survivors aboard a helicopter that goes down are back in the sea. If the whole crew is lost at the same time, the rescue is over.
 
 ## Sound
 
@@ -309,8 +318,10 @@ Browsers only allow sound after a click or key press, so press a key once if eve
 
 With a person in the crew, the AI does what it is told. Otherwise it stays close, and it still backs out of heat and changes its own air bottle.
 
-- **Tap** LB (pilot, winch and lookout: D-pad right), V, / or **Orders**: your partner sees to whatever you are looking at. That can be a person, a door, a fire, a hose, a window, a ship or a patch of floor.
+- **Tap** LB (in the pilot's and the camera seat: D-pad right), V, / or **Orders**: your partner sees to whatever you are looking at. That can be a person, a door, a fire, a hose, a window, a ship or a patch of floor.
 - **Hold** it for a wheel of six, and point with the right stick, the movement keys or a finger. Letting go in the middle gives no order.
+- From the camera seat, with an AI pilot and an AI rescuer, a tap on somebody sends both of them, and the wheel has orders for each.
+- An AI pilot with nothing to do has a look where somebody pings, and an AI rescuer goes for whoever was pinged first.
 - An AI pilot does not wait to be told when the cabin is full, or when the last person is aboard and the crew are in: it goes and drops them off, taking along anyone already in a strop on the hook, and comes back.
 
 `js/orders.js` works out the order and draws the wheel. `js/fire/led.js`, `js/storm/led.js` and `js/space/ai.js` carry orders out.
@@ -326,9 +337,13 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Tilt | Left stick | W A S D | Arrows |
 | Turn | Look where you want to face: the helicopter turns to follow the camera | same | same |
 | More or less power | RT / LT | R / F | I / K |
-| Winch up or down | RB / LB (or Y / A) | E / Q (or T / G) | O / U (or Y / H) |
+| Winch up or down | RB / LB | E / Q | O / U |
 | Guide line: let it down, or wind it in | X | X | J |
-| Water cannon on or off, on the oil rig. While it is on, the winch controls aim it up and down | B | Space | L |
+| Water cannon on or off, on the oil rig. On a keyboard T and G (Y and H) then aim it up and down | B | Space | L |
+| Life raft, everywhere else | B | Space | L |
+| Rescue basket on or off the hook | D-pad up | G | H |
+| Step out, once parked | A | Space | L |
+| Change seat | Y | T | Y |
 
 | Swimmer | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
@@ -337,9 +352,19 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Hold for two seconds to fit the strop on whoever you hold, then clip them to the winch once the hook is in reach. With empty hands, clip yourself. Hold it to clip on as soon as the hook is in reach | X | X | J |
 | Climb out or in, or over a ship's rail | A | Space | L |
 | Dive, sitting down | Hold X | Hold X | Hold J |
+| Change seat, sitting down | Y | R | I |
 | Flare | Y | R | I |
 | Float, in the water | B | F | K |
-| Winch up or down, when no person is flying or on the winch | D-pad up / down | T / G | Y / H |
+| Winch up or down, when no person is flying | D-pad up / down | T / G | Y / H |
+
+| Camera seat | Controller | Keyboard left | Keyboard right |
+|---|---|---|---|
+| Aim | Either stick | W A S D, Z / C | Arrows, , / . |
+| Zoom in or out | RT / LT (or RB / LB) | E / Q (or T / G) | O / U (or Y / H) |
+| On the oil rig: spray (hold), and zoom | RT, and RB / LB | E, and T / G | O, and Y / H |
+| Thermal picture on or off | B | F | K |
+| Change seat | Y | R | I |
+| Step out, once parked | A | Space | L |
 
 | Firefighter | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
@@ -374,9 +399,8 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Everyone | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
 | Look around (camera only) | Right stick. Press it to look straight ahead. Or drag the picture | Z / C | , / . |
+| Ping, in the helicopter missions | D-pad left | B | N |
 | Pause | Start | P | P |
-
-Winch and lookout aim the light with the left stick and throw life rings with A (B for the winch). The pilot pushes the life raft out with B (Space or L on a keyboard), and swaps the hook for the rescue basket with Y (B or N on a keyboard).
 
 ## Code
 
@@ -400,6 +424,9 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/storm/town.js` | The flooded town: its buildings, rising water, current, drifting wreckage |
 | `js/storm/rig-ai.js` | How the AI crew works the oil rig |
 | `js/storm/rigart.js` | Oil rig models, flames, smoke and water |
+| `js/storm/seats.js` | Seats: changing over, getting out and in, and the parked helicopter |
+| `js/storm/scout.js` | The camera under the nose, its scanner, who has been found, and pings |
+| `js/storm/scope.js` | How those look: compass, pins, boxes, the thermal picture. And the touch buttons for each seat |
 | `js/storm/rib.js` | The rescue boat, the wharf and the ring on its line: how they behave |
 | `js/storm/ribart.js` | The same, as models |
 | `js/storm/townart.js` | Flooded town models, the relief hill, and the valley and mountains round them |
@@ -432,6 +459,6 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points, `node test/seats.js`, `node test/parked.js` and `node test/scan.js` the seats, the parked helicopter and the camera. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.

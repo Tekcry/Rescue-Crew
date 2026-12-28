@@ -6,7 +6,9 @@ function meet(v, p) { const l = v.local(p, V()); if (!v.open) return p; const o 
 class Mate {
   constructor(quick = 8) { this.n = 0; this.wait = 0; this.late = 0; this.quick = quick; }
   // The pilot has the stick, the pedals, the power and the winch. fly() decides the tilt it wants and where the nose should point; this turns that into the controls.
-  pilot(s) { return s.as(s.focus, () => this.drive(s)); }
+  pilot(s) { const p = s.parked; if (!p) this.stood = false; else { if (!this.stood) { this.stood = true; this.go = false; } if (this.manned && !this.go && !this.shaky(s, p.v)) return { x: 0, y: 0, yaw: 0, up: 0, winch: 0, line: false }; } return s.as(s.focus, () => this.drive(s)); }
+  // Somebody parked it here and got out (manned: a person has flown it in this rescue). It is theirs, and stays where they left it until they come back, unless it is ordered away or what it stands on is going
+  shaky(s, v) { if (v.gone || v.tilt > .36 || v.bay && (v.bay.fell || v.bay.lean > .6) || s.heli.pos.y - 2.6 < s.sea.at(s.heli.pos.x, s.heli.pos.z, s.t, {}).h) this.go = true; return !!this.go; }
   drive(s) {
     this.nose = null; const o = this.fly(s), h = s.heli, T = s.tip || { x: 0, y: 0 }, soft = v => v * (.45 + .55 * Math.abs(v)), K = this.quick, still = s.hold && Math.abs(o.x) + Math.abs(o.y) < .02;
     const stick = (want, now, most) => clamp(FLY.stick((now + (want - now) * Math.max(1, K / FLY.ease)) / most), -1, 1); const c = Math.cos(s.yaw), n = Math.sin(s.yaw), gk = 9.81 * (1 + FLY.push), wr = -(s.air.x * c - s.air.z * n) / gk, wp = (s.air.x * n + s.air.z * c) / gk; if (!still) { o.x = stick(soft(o.x) * .34 + wr, T.x, FLY.roll); o.y = stick(soft(o.y) * .36 + wp, T.y, FLY.pitch); } // and leans into whatever the wind is doing
@@ -89,6 +91,7 @@ class Mate {
   }
   // Waits on the sill for a decent hover and goes down. In the water it stays on the rope. On a deck it unhooks, runs, and sends people up one at a time.
   swimmer(s) {
+    { const m = s.swimmer.mode; if (m === 'gun' || m === 'fly') return { x: 0, y: 0, grab: false, clip: false, hold: false, seat: ++this.n % 24 ? false : 'sill' }; } /* whoever had this seat has gone: back to the door, where a rescuer belongs */
     if (this.ashore(s)) { // on the pad with a fresh suit on: out to the doorway when the helicopter comes down
       const sw = s.swimmer, o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (++this.n % 24) === 0, gap = s.doorGap(sw), p = s.heli.point(V(2.6, -1, .3), V()), x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = Math.min(1, l * .7);
       if (s.downT !== null || l > 16 || s.heli.pos.y - sw.f.c.y > 8) return o; if (gap < 2.9) { o.grab = act; if (gap < 1.6) return o; } o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return o;

@@ -81,7 +81,6 @@ Object.assign(Mate.prototype, {
   rigSwim(s) {
     const sw = s.swimmer, R = s.rig, h = s.heli, own = sw.own, o = { x: 0, y: 0, grab: false, clip: false, hold: !!(s.carry || s.tow) }, act = (++this.n % 24) === 0, hook = s.hook, hp = s.hoistNow, gap = s.hookGap();
     const head = (p, k = 1) => { const x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw); k = Math.min(k, l * .7); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return l; };
-    if (sw.mode === 'gun') { o.flare = act; return o; } // a player left the cannon to the AI: back to the door
     if (sw.mode === 'sill') { const g = s.rigGoal(); if (!g || !s.room) return o; const v = g.d.g && g.d.g.rig ? g.d.g : null; if (v && (v.helipad || v.id === 'QR' && !R.bays.pad.fell && R.bays.pad.lean < .8)) return o; const p = v ? R.spot(g.d.f.hip, v) || g.d.f.c : R.roofed(g.d.f.c, null, 7) ? R.open(g.d.f.c) : g.d.f.c; if (flat(p, h.point(V(HOIST.x, 0, 0), V())) < (v ? 2.6 : 6) && s.grip > .98 && Math.hypot(h.v.x, h.v.z) < 3.5 && h.pos.y - p.y < 44) { if (++this.wait > 25) { o.grab = true; this.wait = 0; } } else this.wait = 0; return o; }
     if (sw.mode === 'skid') { const g = s.rigGoal(); if (act && s.canClimb && (own.skidUp || own.rise || !g || !s.room)) o.grab = true; return o; } /* on the skid: in through the door when they have come up, otherwise waiting for the winch */
     if (sw.mode === 'off') {

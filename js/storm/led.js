@@ -6,7 +6,7 @@ const aimed = (s, d) => { const p = s.swimmer.f.c, c = Math.cos(s.camYaw), n = M
 const goal = Sim.prototype.rigGoal; Sim.prototype.rigGoal = function () { const L = this.swimmer.own.led; if (!L) return goal.call(this); if (L.only) return OUT[L.only.state] ? aimed(this, L.only) : null; return L.idle ? null : goal.call(this); };
 Object.assign(Mate.prototype, {
   // o: { kind, by: the swimmer who gave it, at, who, winch }
-  tell(o) { if (o.kind === 'winch') { if (!this.order) this.order = { kind: 'over' }; this.reelTo = o.way; this.rise = false; return; } if (o.kind === 'line') { this.wantLine = true; return; } if (o.kind === 'flare') { this.wantFlare = 1; return; } this.order = o; this.reelTo = 0; this.post = null; this.keepAt = null; this.dud = 0; this.wait = 0; this.nothing = 0; if (o.kind === 'base') this.ferry = true; else if (this.led) this.ferry = false; },
+  tell(o) { if (o.kind === 'winch') { if (!this.order) this.order = { kind: 'over' }; this.reelTo = o.way; this.rise = false; return; } if (o.kind === 'line') { this.wantLine = true; return; } if (o.kind === 'flare') { this.wantFlare = 1; return; } if (o.kind !== 'hold') this.go = true; /* off the ground, if it is parked */ this.order = o; this.reelTo = 0; this.post = null; this.keepAt = null; this.dud = 0; this.wait = 0; this.nothing = 0; if (o.kind === 'base') this.ferry = true; else if (this.led) this.ferry = false; },
   done(s, note, o) { if (note) this.note = { t: s.t, text: note }; this.tell({ by: this.order.by, ...o }); },
   who(s) { const O = this.order; return O && O.who !== undefined ? O.crew ? s.swimmers[O.who] : s.people[O.who] : null; },
   // Whoever is next, as far as this one is concerned
@@ -39,7 +39,9 @@ Object.assign(Mate.prototype, {
     return this.hang(s, o, f);
   },
   // Holds this very spot
-  hang(s, o, f) { const h = s.heli, k = this.keepAt || (this.keepAt = h.pos.clone()); if (flat(k, h.pos) > 25) k.copy(h.pos); f.height(s.warn ? Math.max(k.y, h.pos.y + 5) : k.y); f.go(k.x, k.z, 0, .22); if (s.hold && flat(k, h.pos) < 1.2) o.x = o.y = 0; return o; },
+  // With nothing to do and no order to stay, it goes and has a look where somebody is pointing
+  hang(s, o, f) { const O = this.order; if (O && (O.idle || O.kind === 'over') && !s.loose && !s.carry && !s.hung) { const q = s.pings && s.pings.reduce((a, b) => b && b.on !== -1 && (!a || b.t > a.t) ? b : a, null); if (q) this.heed = q.p.clone(); } else this.heed = null; if (this.heed) { if (f.travel(this.heed, s.heli.pos.y, HOIST.x) > 9) { this.keepAt = null; return o; } this.heed = null; this.keepAt = null; }
+    const h = s.heli, k = this.keepAt || (this.keepAt = h.pos.clone()); if (flat(k, h.pos) > 25) k.copy(h.pos); f.height(s.warn ? Math.max(k.y, h.pos.y + 5) : k.y); f.go(k.x, k.z, 0, .22); if (s.hold && flat(k, h.pos) < 1.2) o.x = o.y = 0; return o; },
   // Puts the hook over a point. v: what the point is on. Returns how far there is to go.
   over(s, o, f, p, v, land, steer) {
     this.keepAt = null; const h = s.heli, R = s.rig; let at = p, y;

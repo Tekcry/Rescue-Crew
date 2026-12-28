@@ -36,4 +36,6 @@ for m in rig trawler tanker flood fire; do node test/same.js $m storm 90 || E=1;
 for w in storm monster; do node test/same.js space $w 180 || E=1; done >> "$T/same.log" 2>&1
 NOCRASH=1 node test/same.js flood monster 420 >> "$T/same.log" 2>&1 || E=1
 SOLO=1 NOCRASH=1 node test/same.js trawler storm 90 >> "$T/same.log" 2>&1 || E=1
+for m in rig trawler tanker flood; do SEATS=1 NOCRASH=1 node test/same.js $m storm 120 || E=1; done >> "$T/same.log" 2>&1
+for t in seats parked scan; do node test/$t.js > "$T/$t.log" 2>&1 || E=1; done
 cat "$T"/*.log; rm -r "$T"; exit $E
