@@ -24,10 +24,11 @@ Rescue Crew is my co-op rescue game for 1-4 players: cartoon 3D, heavily physics
 **How many at once.** Each build uses 2-3 CPU cores when testing. Run (cores - 2) / 3 builds at a time, at least one. Overloading makes tests time out. If you are on a desktop with a graphics card, picture scripts use it by themselves; on a cloud machine put `SOFT=1` in front of them.
 
 ## 3. NO SEPARATE BRANCHES ON GITHUB
-**This is a hard rule for you and for every session you start. GitHub has one branch: `main`. Never push any other branch. Never open a pull request.**
+**This is a hard rule for you and for every session you start. Only `main` is used on GitHub. Never push any other branch. Never open a pull request.**
 - Cloud sessions are often told by default to push their work to a `claude/...` branch. That does not apply here: my instruction overrides it. Put this rule at the top of every brief you write.
 - Separate sessions are welcome. Separate branches on GitHub are not. Local branches and worktrees on a session's own disk are fine: they are never pushed.
 - Every push goes to `main` by name: `git push origin main`. Never `git push` alone, never `--all`, never `--force`.
+- Old branches from earlier work may still be listed there. Everything in them is already in `main` or in the file below. Do not use them, and do not delete them unless I say so.
 
 Unfinished work is in the repository as one file, `handover/work.bundle`, holding four local branches. Set up:
 
@@ -144,7 +145,7 @@ Send me pictures before release.
 ### After those
 - **Ask me first:** "Whiteout", a snow rescue on two snowmobiles roped together. A plane has crashed into a crevasse field with a storm coming; 8-10 minutes: ride roped and half blind, set anchors, climb down with an axe in each hand (LT and RT) while the other works the rope, haul people up, race out as the snow bridges collapse. I have seen this idea but not approved building it.
 - **Offered, not answered:** invite-only sharing (private repository plus Cloudflare Pages and Access); a small fatigue symbol by the meter.
-- **Later:** a boat mission of its own (the boat's code is kept behind `boat: true` in js/rescues.js); other ideas I liked: VIP rescue in a tower, falling airliner, hijacked ship.
+- **Later:** a boat mission of its own (the boat's code is kept behind `boat: true` in js/rescues.js); ideas discussed but not approved: my VIP rescue in a tower, a falling airliner, a hijacked ship.
 - **Known weak spots:** Monster AI in space (2/7 on one seed) and storm sometimes 5/6; the radio has no voice line for "Force the lift doors". Nothing has ever been tested on my iPad, with a real controller, in a real online game or by ear: say so, do not claim it.
 
 ## 6. What I like and do not like
