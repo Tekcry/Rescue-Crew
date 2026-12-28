@@ -29,6 +29,7 @@ node test/hurt.js > "$T/hurt.log" 2>&1 || E=1
 node test/monitor.js > "$T/monitor.log" 2>&1 || E=1
 node test/space.js > "$T/space.log" 2>&1 || E=1
 node test/space-rescue.js > "$T/space-rescue.log" 2>&1 || E=1
+node test/space-ship.js > "$T/space-ship.log" 2>&1 || E=1
 seq 1 4 | sed 's/.*/squall &\nstorm &\nmonster &/' | xargs -P "$N" -I{} sh -c 'set -- {}; node test/space-ai.js $1 $2 > '"$T"'/space-ai-$1-$2.log 2>&1' || E=1
 node test/space-feel.js > "$T/space-feel.log" 2>&1 || E=1
 for w in squall storm; do node test/space-novice.js $w 1 || E=1; done > "$T/space-novice.log" 2>&1
