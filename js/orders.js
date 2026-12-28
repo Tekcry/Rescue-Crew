@@ -41,15 +41,17 @@ function spaceWheel(g, me, to) {
 }
 // People out there who could be pointed at: at night, only those close by or with a light on
 const spotted = (g, c, far, f) => g.s.people.map((d, i) => ({ d, i })).filter(({ d }) => Rescue.OUT[d.state] && (!g.night || d.sos || d.f.c.distanceTo(c.position) < 25)).map(({ d, i }) => ({ p: d.f.c, r: 1.6, far, bias: -.04, ...f(d, i), sees: o => !g.s.rig || g.s.rig.sees(o, d.f.c) }));
-function pilotLook(g, me, c) {
-  const s = g.s, d = s.swimmers[me], R = s.rig, l = spotted(g, c, 150, (m, i) => ({ label: 'Over to them', o: { kind: 'there', who: i } })); if (s.base) l.push({ p: s.base.pos, r: 9, far: 500, label: 'Drop them off', o: { kind: 'base' } });
+// aft: an AI rescuer who can be sent as well, by somebody who is neither flying nor swimming
+function pilotLook(g, me, c, aft) {
+  const s = g.s, d = s.swimmers[me], R = s.rig, l = spotted(g, c, 150, (m, i) => aft === undefined ? { label: 'Over to them', o: { kind: 'there', who: i } } : { label: 'Get that one', o: { kind: 'there', who: i }, aft: { kind: 'get', who: i } }); if (s.base) l.push({ p: s.base.pos, r: 9, far: 500, label: 'Drop them off', o: { kind: 'base' } });
   if (R) for (const a of R.fire) if (!a.m.gone && a.m.f[a.c] > .2) l.push({ p: a.w, r: 1.5, far: 90, label: 'Put that fire out', o: { kind: 'jet', at: plain(a.w) }, sees: o => R.sees(o, a.w) }); if (!R) for (const v of s.decks) if (!v.gone && !v.raft && v.kind !== 'field' && v !== s.base && v.pos && v.pos.distanceTo(d.f.c) > (v.half || 10) + 12) l.push({ p: v.pos, r: (v.half || 10) * .6, far: 260, bias: .05, label: 'Over to that ship', o: { kind: 'there', at: plain(v.pos) } });
   const e = middle(c, l); if (e) return e; const o = c.position, v = c.getWorldDirection(V()); let p = null; if (R) { p = s.sightFrom(o, v); if (p.y < 2.5) p = null; } if (!p && v.y < -.03) { const n = -o.y / v.y; if (n < 130) p = V(o.x + v.x * n, 0, o.z + v.z * n); }
-  if (p && flat(p, d.f.c) > 18) return { label: 'Over there', p, o: { kind: 'there', at: plain(p) } }; return { label: 'Over me', o: { kind: 'over' } };
+  if (p && flat(p, d.f.c) > 18) return { label: 'Over there', p, o: { kind: 'there', at: plain(p) } }; return s.seated(d) ? { label: 'Hold here', o: { kind: 'hold' } } : { label: 'Over me', o: { kind: 'over' } };
 }
-function pilotWheel(g, me) {
-  const s = g.s, d = s.swimmers[me], R = s.rig, w = Crew.holder('winch'), hot = R && best(R.fire.filter(a => !a.m.gone && a.m.f[a.c] > .2), a => a.w.distanceTo(d.f.c));
-  return [w ? null : { label: 'Winch up', o: { kind: 'winch', way: -1 } }, { label: 'Over me', o: { kind: 'over' } }, { label: 'Drop them off', o: { kind: 'base' } }, w ? null : { label: 'Winch down', o: { kind: 'winch', way: 1 } }, { label: 'Hold here', o: { kind: 'hold' } }, R ? { label: 'Clear the fire', none: 'No fire', o: hot && { kind: 'jet', at: plain(hot.w) } } : w ? null : { label: 'Guide line', o: { kind: 'line' } }, ...(R ? [] : [{ label: 'Drop raft', none: 'No raft', o: !s.noRaft && { kind: 'raft' } }])];
+function pilotWheel(g, me, c, aft) {
+  const s = g.s, d = s.swimmers[me], R = s.rig, hot = R && best(R.fire.filter(a => !a.m.gone && a.m.f[a.c] > .2), a => a.w.distanceTo(d.f.c)), fire = { label: 'Clear the fire', none: 'No fire', o: hot && { kind: 'jet', at: plain(hot.w) } }, raft = { label: 'Drop raft', none: 'No raft', o: !s.noRaft && { kind: 'raft' } };
+  if (aft !== undefined) { const w = swimWheel(g, aft).map(e => ({ ...e, aft: e.o, o: null })), e = pilotLook(g, me, c); /* from a seat, with the pilot and the rescuer both AI: the most useful of each */ return [{ ...(e.o.kind === 'hold' ? { none: 'Nothing there' } : { o: e.o }), label: 'Go there' }, { label: 'Drop them off', o: { kind: 'base' } }, w[1], w[2], { label: 'Hold here', o: { kind: 'hold' } }, w[0], R ? fire : raft]; }
+  return [{ label: 'Winch up', o: { kind: 'winch', way: -1 } }, { label: 'Over me', o: { kind: 'over' } }, { label: 'Drop them off', o: { kind: 'base' } }, { label: 'Winch down', o: { kind: 'winch', way: 1 } }, { label: 'Hold here', o: { kind: 'hold' } }, R ? fire : { label: 'Guide line', o: { kind: 'line' } }, ...(R ? [] : [raft])];
 }
 function swimLook(g, to, c) { const s = g.s, d = s.swimmers[to], e = middle(c, spotted(g, c, 150, (m, i) => ({ label: 'Get that one', o: { kind: 'get', who: i } }))); return e || (s.seated(d) ? { label: 'Go down', o: { kind: 'down' } } : { label: 'Come back', o: { kind: 'back' } }); }
 function swimWheel(g, to) { const s = g.s, d = s.swimmers[to], n = best(s.people.filter(m => Rescue.OUT[m.state] && m.f.c.distanceTo(d.f.c) < 70), m => m.f.c.distanceTo(d.f.c)); return [{ label: 'Come back', o: { kind: 'back' } }, { label: 'Get nearest', none: 'Nobody close', o: n && { kind: 'get', who: s.people.indexOf(n) } }, { label: 'Bring everyone', o: { kind: 'gather' } }, { label: 'Go down', o: { kind: 'down' } }, { label: 'Stay there', o: { kind: 'stay' } }, { label: 'Flare', o: { kind: 'flare' } }, ...(s.rig ? [] : [{ label: 'Into the raft', none: 'No raft', o: s.rafts.some(r => !(r.puff < 1)) && { kind: 'toraft' } }])]; }
@@ -59,13 +61,14 @@ const Orders = globalThis.Orders = {
   // Which AI this player gives orders to, if there is one
   partner(id) {
     const m = Crew.members.get(id), g = this.game, s = g.s; if (!m) return null; if (s.staged) { const l = g.stage.ids(), me = l.indexOf(id), to = s.crew.findIndex((d, i) => !l[i]); return me < 0 || to < 0 || !s.crew[me] ? null : { fire: !s.space, space: !!s.space, me, to }; }
-    if (m.role === 'boat') return null; const l = Crew.bodies(); if (m.role === 'swimmer') return Crew.holder('pilot') || !s.swimmers[l.indexOf(id)] ? null : { to: 'pilot', me: l.indexOf(id) }; const to = s.swimmers.findIndex((d, k) => !l[k]); return to < 0 ? null : { to, me: 0 };
+    if (m.role === 'boat') return null; const l = Crew.bodies(), me = l.indexOf(id), d = s.swimmers[me]; if (!d) return null; const to = s.swimmers.findIndex((d, k) => !l[k] && d.mode !== 'dead'), fly = s.flyer; /* what they can order depends on where they sit, not on where they started */ if (fly && l[fly.n]) return to < 0 ? null : { to, me };
+    return { to: 'pilot', me, aft: to >= 0 && ['gun', 'fly'].includes(s.seatOf(d)) ? to : undefined };
   },
   open: id => !!(seats[id] && seats[id].open),
-  // Pilots, winch and lookout have their fingers full, so theirs is on the D-pad
-  key(id) { const m = Crew.members.get(id); return m && ['pilot', 'winch', 'lookout'].includes(m.role) ? 'order2' : 'order'; },
-  look(id, w, c) { const g = this.game; return w.space ? spaceLook(g, w.me, w.to, c) : w.fire ? fireLook(g, w.me, w.to, c) : w.to === 'pilot' ? pilotLook(g, w.me, c) : swimLook(g, w.to, c); },
-  wheel(id, w, c) { const g = this.game; return w.space ? spaceWheel(g, w.me, w.to) : w.fire ? fireWheel(g, w.me, w.to, c) : w.to === 'pilot' ? pilotWheel(g, w.me) : swimWheel(g, w.to); },
+  // At the controls and at the camera the shoulder buttons are taken, so theirs is on the D-pad
+  key(id) { const m = Crew.members.get(id), s = this.game.s, d = m && !s.staged && s.swimmers[m.body]; return d && ['gun', 'fly'].includes(s.seatOf(d)) ? 'order2' : 'order'; },
+  look(id, w, c) { const g = this.game; return w.space ? spaceLook(g, w.me, w.to, c) : w.fire ? fireLook(g, w.me, w.to, c) : w.to === 'pilot' ? pilotLook(g, w.me, c, w.aft) : swimLook(g, w.to, c); },
+  wheel(id, w, c) { const g = this.game; return w.space ? spaceWheel(g, w.me, w.to) : w.fire ? fireWheel(g, w.me, w.to, c) : w.to === 'pilot' ? pilotWheel(g, w.me, c, w.aft) : swimWheel(g, w.to); },
   // Once a frame, before the controls are read
   update() {
     const g = this.game, t = now(), live = g && g.live; let any = false; for (const [id] of Crew.members) {
@@ -78,7 +81,7 @@ const Orders = globalThis.Orders = {
     }
     document.body.classList.toggle('lead', any);
   },
-  give(id, w, e) { const q = seat(id); if (!e.o) { this.say(id, e.none || 'Not from here', true); return; } this.say(id, e.label); q.mark = e.p ? { p: V(e.p.x, e.p.y, e.p.z), t: now() } : null; const m = { ...e.o, by: w.me }; if (Net.guest) Net.order(w.to, m); else this.obey(w.to, m); },
+  give(id, w, e) { const q = seat(id); if (!e.o && !e.aft) { this.say(id, e.none || 'Not from here', true); return; } this.say(id, e.label); q.mark = e.p ? { p: V(e.p.x, e.p.y, e.p.z), t: now() } : null; for (const [to, o] of [[w.to, e.o], [w.aft, e.aft]]) { if (!o) continue; const m = { ...o, by: w.me }; if (Net.guest) Net.order(to, m); else this.obey(to, m); } },
   // On the computer that runs the AI
   obey(to, o) { if (!o || !KINDS[o.kind]) return; const a = this.game.hand(to); if (a && a.led) a.tell(o); },
   say(id, text, back) { const q = seat(id); q.chip = { text, t: now(), back: !!back }; },
@@ -90,7 +93,7 @@ const Orders = globalThis.Orders = {
   draw() {
     const g = this.game, t = now(); this.notes(); for (const id in seats) {
       const q = seats[id], e = g.live && Crew.members.has(id) && Net.mine(id) ? g.eye(id) : null, r = e && e.r, z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; const show = (k, on, make) => { let n = q[k]; if (!on) { if (n && n.on) { n.style.display = 'none'; n.on = false; } return null; } if (!n) n = q[k] = make(); if (!n.on) { n.style.display = ''; n.on = true; } return n; };
-      const wh = show('wh', r && q.open, () => { const n = el('wheel'); n.m = document.createElement('u'); n.append(n.m); n.l = [0, 1, 2, 3, 4, 5, 6, 7].map(() => { const b = document.createElement('b'); n.append(b); return b; }); return n; }); if (wh) { const R = Math.min(118 * z, r.w * .27, r.h * .33); wh.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h / 2}px)`; wh.m.style.width = wh.m.style.height = R * 2.9 + 'px'; wh.l.forEach((b, i) => { const o = q.l[i], a = i * Math.PI * 2 / q.l.length; b.style.display = o ? '' : 'none'; if (!o) return; if (b.textContent !== o.label) b.textContent = o.label; const c = (i === q.pick ? 'on' : '') + (o.o ? '' : ' no'); if (b.className !== c) b.className = c; b.style.transform = `translate(${Math.sin(a) * R * (q.l.length > 6 ? 1.3 : 1.12)}px,${-Math.cos(a) * R * .92}px) translate(-50%,-50%)`; }); }
+      const wh = show('wh', r && q.open, () => { const n = el('wheel'); n.m = document.createElement('u'); n.append(n.m); n.l = [0, 1, 2, 3, 4, 5, 6, 7].map(() => { const b = document.createElement('b'); n.append(b); return b; }); return n; }); if (wh) { const R = Math.min(118 * z, r.w * .27, r.h * .33); wh.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h / 2}px)`; wh.m.style.width = wh.m.style.height = R * 2.9 + 'px'; wh.l.forEach((b, i) => { const o = q.l[i], a = i * Math.PI * 2 / q.l.length; b.style.display = o ? '' : 'none'; if (!o) return; if (b.textContent !== o.label) b.textContent = o.label; const c = (i === q.pick ? 'on' : '') + (o.o || o.aft ? '' : ' no'); if (b.className !== c) b.className = c; b.style.transform = `translate(${Math.sin(a) * R * (q.l.length > 6 ? 1.3 : 1.12)}px,${-Math.cos(a) * R * .92}px) translate(-50%,-50%)`; }); }
       const ch = show('ch', r && !q.open && q.chip && t - q.chip.t < 2.6, () => el('chip')); if (ch) { if (ch.textContent !== q.chip.text) ch.textContent = q.chip.text; const c = 'chip' + (q.chip.back ? ' back' : ''); if (ch.className !== c) ch.className = c; ch.style.opacity = clamp((2.6 - (t - q.chip.t)) * 3, 0, 1); ch.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h * .7}px) translate(-50%,-50%)`; }
       let m = null; if (r && q.mark && t - q.mark.t < 1.1) { m = q.mark.p.clone().project(e.c); if (m.z > 1 || Math.abs(m.x) > 1 || Math.abs(m.y) > 1) m = null; } const mk = show('mk', m, () => el('mark')); if (mk) { const k = t - q.mark.t; mk.style.opacity = clamp((1.1 - k) * 2, 0, 1); mk.style.transform = `translate(${r.x + r.w * (m.x * .5 + .5)}px,${r.y + r.h * (.5 - m.y * .5)}px) translate(-50%,-50%) scale(${1.6 - Math.min(.6, k * 3)})`; }
     }

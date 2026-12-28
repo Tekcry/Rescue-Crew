@@ -2,10 +2,12 @@
 {
 const $ = i => document.getElementById(i), COLORS = ['#ffd21f', '#5cc8ff', '#ff9fcb', '#9be564'], el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 const Crew = globalThis.Crew = {
-  rescue: 'trawler', members: new Map(), away: {}, open: false, playing: false, limit: () => 4, onGo: null, onBack: null, store: null,
+  COLORS, rescue: 'trawler', members: new Map(), away: {}, open: false, playing: false, limit: () => 4, onGo: null, onBack: null, store: null,
   get roles() { return RESCUES[this.rescue].roles; },
-  // Who is in which swimmer's suit. A suit stays with its player until they leave it.
-  bodies(fresh) { const l = [null, null, null, null], wait = []; for (const [id, m] of this.members) { const many = !!this.roles[m.role]?.max; if (!many || fresh) m.body = undefined; if (!many) continue; if (m.body !== undefined && !l[m.body]) l[m.body] = id; else wait.push([id, m]); } for (const [id, m] of wait) { m.body = l.indexOf(null); l[m.body] = id; } return l; },
+  // Who has which body. It stays with its player until they leave. suit: which one a newcomer in this role gets, once the rescue is running
+  suit: null,
+  bodies(fresh) { const l = [null, null, null, null], wait = []; for (const [id, m] of this.members) { const many = !!(this.roles[m.role]?.max || this.roles[m.role]?.body); if (!many || fresh) m.body = undefined; if (!many) continue; if (m.body !== undefined && !l[m.body]) l[m.body] = id; else wait.push([id, m]); }
+    if (fresh) wait.sort(([, a], [, b]) => (a.role === 'pilot') - (b.role === 'pilot')); /* the pilot comes last, and never first: with nobody else in the crew the first is the AI's */ for (const [id, m] of wait) { const n = fresh ? m.role === 'pilot' && !l[0] ? 1 : l.indexOf(null) : this.suit ? this.suit(m.role, l) : l.indexOf(null); m.body = n < 0 || l[n] ? l.indexOf(null) : n; l[m.body] = id; } return l; },
   here() { return this.bodies().map(id => Net.mine(id) ? id : null); }, // only the suits worn at this computer
   holders(role) { return [...this.members].filter(([, m]) => m.role === role).map(([id]) => id); },
   full(role) { return this.holders(role).length >= (this.roles[role].max || 1); },

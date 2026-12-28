@@ -2,8 +2,8 @@
 {
 const dead = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MAP = {
-  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], winch: ['KeyT', 'KeyG'], order: 'KeyV', hit: { Space: 'act', KeyB: 'top', KeyX: 'clip', KeyR: 'flare', KeyF: 'float', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
-  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], winch: ['KeyY', 'KeyH'], order: 'Slash', hit: { KeyL: 'act', KeyN: 'top', KeyJ: 'clip', KeyI: 'flare', KeyK: 'float', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
+  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], winch: ['KeyT', 'KeyG'], order: 'KeyV', hit: { Space: 'act', KeyB: 'top', KeyT: 'tee', KeyG: 'gee', KeyX: 'clip', KeyR: 'flare', KeyF: 'float', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
+  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], winch: ['KeyY', 'KeyH'], order: 'Slash', hit: { KeyL: 'act', KeyN: 'top', KeyY: 'tee', KeyH: 'gee', KeyJ: 'clip', KeyI: 'flare', KeyK: 'float', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
 };
 const NAMES = { keysL: 'Keyboard left', keysR: 'Keyboard right', touchP: 'Touch', touchS: 'Touch' };
 const PADHIT = { 0: 'act', 1: 'back', 2: 'clip', 3: 'top', 9: 'menu', 11: 'center', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
@@ -15,7 +15,7 @@ function wrap(p) {
   return { id: 'pad' + p.index, axes: sony && p.axes.length > 5 ? [p.axes[0], p.axes[1], p.axes[2], p.axes[5]] : p.axes, b: n => n > 11 && hat !== null && Math.abs(hat) <= 1.01 ? +HAT[n].some(v => Math.abs(v - hat) < .08) : raw(sony && n in SONY ? SONY[n] : n), vib: p.vibrationActuator, sony: /054c|sony|dualshock|dualsense|playstation|wireless controller/i.test(p.id) };
 }
 const Input = globalThis.Input = {
-  pads: [], blocked: false, hits: [], touch: { touchP: { x: 0, y: 0, turn: 0, lift: 0, look: 0, winch: 0 }, touchS: { x: 0, y: 0, turn: 0, lift: 0, look: 0, act: 0, clip: 0, handL: 0, handR: 0, winch: 0, use: 0, top: 0 } },
+  pads: [], blocked: false, hits: [], touch: { touchP: { x: 0, y: 0, turn: 0, lift: 0, look: 0, act: 0, clip: 0, handL: 0, handR: 0, winch: 0 }, touchS: { x: 0, y: 0, turn: 0, lift: 0, look: 0, act: 0, clip: 0, handL: 0, handR: 0, winch: 0, use: 0, top: 0 } },
   kind: id => id.startsWith('pad') ? 'pad' : id.startsWith('touch') ? 'touch' : id,
   name: id => id.startsWith('pad') ? 'Controller ' + (+id.slice(3) + 1) : NAMES[id],
   short: id => id.includes('/') ? 'Online' : ({ keysL: 'WASD', keysR: 'Arrows' })[id] || (id.startsWith('pad') ? 'Pad ' + (+id.slice(3) + 1) : 'Touch'),
