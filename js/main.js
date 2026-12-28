@@ -56,12 +56,12 @@ function rects() {
   for (const k of up) { const f = g(k) / sum; l.push({ i: k + 1, x: at * W, y: 0, w: f * W, h: HH, f }); at += f; } return l;
 }
 // Who is at this screen. p: does anyone here look at the helicopter's own picture. f: does anyone here fly it. s: whose pictures can show, once they are out of it
-let seen = { p: true, f: false, s: [] }, row = []; /* the pictures that are up, in order */ const flyId = () => { const d = sim.flyer; return d ? Crew.bodies()[d.n] : null; }; // the player with their hands on the controls, wherever they are
+let seen = { p: true, f: false, s: [] }, row = [], blink = 0; /* the pictures that are up, in order */ const flyId = () => { const d = sim.flyer; return d ? Crew.bodies()[d.n] : null; }; // the player with their hands on the controls, wherever they are
 const pane = i => rects().find(v => v.i === i) || rects()[0], shown = k => ease < .001 ? SHARED : paneOf[k]; // which camera a swimmer's player is looking through
 // With the helicopter down, the pilot's picture goes to whoever is still out there, a few seconds after the crash
 let watching = null;
 function spectate() {
-  let d = null; if (mode === 'play' && !sim.over && !sim.swimmers.some(m => Net.mine(Crew.bodies()[m.n]) && m.mode !== 'dead') && sim.downT !== null && sim.downT < 27) { const l = sim.swimmers.filter(m => m.mode !== 'dead'); d = l.includes(watching) ? watching : l[0] || null; }
+  let d = null; if (mode === 'play' && !sim.over && Crew.here().some((id, k) => id && sim.swimmers[k] && sim.swimmers[k].mode === 'dead') && sim.downT !== null && sim.downT < 27) { const l = sim.swimmers.filter(m => m.mode !== 'dead'); d = l.includes(watching) ? watching : l[0] || null; }
   if (d !== watching) { if (d) Object.assign(view[0], view[paneOf[d.n]]); else Object.assign(view[0], fresh4()[0]); watching = d; cams[0].fresh = cams[SHARED].fresh = true; cams[0].pull = cams[SHARED].pull = 1; } return d;
 }
 // Does this swimmer look through their own camera? Always while they are loose. Taking a seat joins them to the helicopter's view, and so does clipping on out there.
@@ -81,6 +81,8 @@ function parting(dt) {
   if (sw.length > 3 && sw.filter(d => full[d.n] && far[d.n] && !afloat2(d)).length + sw.some(d => full[d.n] && far[d.n] && afloat2(d)) >= 3) for (const d of sw) if (!full[d.n]) far[d.n] = false; /* four pictures at most: an AI rescuer gives theirs up first */
   // Everyone in the boat shares one picture, as they do in the helicopter. Whoever goes over the side gets their own
   wide = sw.some(d => far[d.n]); const gap = (a, b) => afloat2(sw[a]) && afloat2(sw[b]) ? 0 : afloat2(sw[a]) !== afloat2(sw[b]) ? 99 : sim.seatOf(sw[a]) === 'gun' || sim.seatOf(sw[b]) === 'gun' ? 99 : sw[a].f.c.distanceTo(sw[b].f.c); // the camera seat has a view of its own
+  // Getting up from the camera: a blink, and they look at the helicopter from outside again, with no way back out through the hull
+  for (const d of sw) { const c = cams[d.n + 1], g = sim.seatOf(d) === 'gun'; if (c.sat && !g && !far[d.n]) { c.pit = c.pitE = 0; c.c.userData.pit = false; share[d.n] = 0; row = row.filter(k => k !== d.n); if (!wide) apart = 0; if (who[d.n]) blink = 1; } c.sat = g; } blink = Math.max(0, blink - dt / .3);
   if (wide) seen.p = !!on || sw.some(d => who[d.n] && !far[d.n]); else if (!apart) seen.p = true;
   if (wide) { // who leads a pane, and who is close enough to share it
     const old = heads; heads = []; for (const k of old) if (far[k] && !heads.some(j => gap(j, k) < 6)) heads.push(k);
@@ -441,6 +443,7 @@ function event(e) {
     sound.cue(big ? 'fall' : 'lurch', k * (big ? .5 + .6 * e.s : .8 * e.s), clamp(near / 160, 0, .9)); if (near < 40) { shake = Math.max(shake, (big ? .9 : .25) * k * e.s); buzz(e, .6 * k * e.s, .5, big ? 400 : 160); }
     for (let i = 0; i < (big ? 26 : 7) * e.s; i++) puffs.add(e.x + r() * 7, Math.max(e.y, lv) + Math.random() * 1.5, e.z + r() * 7, r() * 8, 2 + Math.random() * 5, r() * 8, .07 + Math.random() * .13, 1.5, i % 3 ? 0x9a7a52 : 0xd9c7a8, { grav: 9 }); if (big) for (let i = 0; i < 9 * e.s; i++) puffs.splash(e.x + r() * 9, lv, e.z + r() * 9, 3 + 3 * e.s); return;
   }
+  if (e.type === 'ping') return sound.cue('mark'); if (e.type === 'spot') return sound.cue('spot');
   if (e.type === 'bump') { const c = sim.nearest(e).f.c, far = clamp(Math.hypot(e.x - c.x, e.z - c.z) / 90, 0, 1); sound.cue('hull', clamp(e.s * 1.2, .15, .9) * (1 - far), far); if (e.s > .3) sound.cue('splash', e.s * .5 * (1 - far), far); for (const m of sim.swimmers) if (m.g === sim.rib || m.own.helm) buzz(m, e.s * .8, .4, 140 + e.s * 200); if (far < .2 && e.s > .35) shake = Math.max(shake, e.s * .7); return; }
   if (e.type === 'noring' || e.type === 'raft') return sound.cue('cloth'); if (e.type === 'basket') { sound.cue('clip'); sound.cue('strap', .6); return; } if (e.type === 'rope') return sound.cue('line'); if (e.type === 'land') return sound.cue('back'); if (e.type === 'inflate') { sound.cue('ring'); sound.cue('splash', .6); return; } if (e.type === 'line') { sound.cue('line'); rumble(0, .3, 90); return; } if (e.type === 'snap') { sound.cue('part'); buzz(e, .5, .8, 180); return; }
   if (sim.rig && rigEvent(e)) return;
@@ -491,7 +494,7 @@ const pictures = () => ease < .001 ? [{ n: SHARED, v: 0, r: { x: 0, y: 0, w: Vie
 const onto = (c, r, x, y, z) => { tmp.set(x, y, z).project(c); return tmp.z > 1 ? null : [r.x + r.w * (tmp.x * .5 + .5), r.y + r.h * (.5 - tmp.y * .5)]; };
 // The compass along the top of each picture, pins and marks in the world, and what the camera's scanner makes of what it sees
 function overlay() {
-  Scope.begin(); const z = zoomOf(), full = Crew.bodies(), color = id => { const m = id && Crew.members.get(id); return m ? Crew.COLORS[m.n] : '#dfe9ec'; }, T0 = sim.t, live = mode === 'play' && !sim.over, h = sim.heli.pos, found = sim.people.filter(d => sim.tagged(d)), pings = (sim.pings || []).filter(o => o && Scope.glow(o, T0) > 0), wind = sim.wind.length() > 2 ? Math.atan2(-sim.wind.x, sim.wind.z) : null; if (!live) return Scope.end();
+  Scope.begin(); const z = zoomOf(), full = Crew.bodies(), color = id => { const m = id && Crew.members.get(id); return m ? Crew.COLORS[m.n] : '#dfe9ec'; }, T0 = sim.t, live = mode === 'play' && !sim.over, h = sim.heli.pos, found = sim.people.filter(d => sim.tagged(d)), whole = ease < .001 || !row.length, pings = (sim.pings || []).filter(o => o && Scope.glow(o, T0) > 0), wind = sim.wind.length() > 2 ? Math.atan2(-sim.wind.x, sim.wind.z) : null; if (!live) return Scope.end();
   for (const { n, v, r } of pictures()) {
     const cam = cams[n], c = cam.c, o = c.position, yaw = -(sim.camYaw - view[v].a), at = n === SHARED || !n ? watching ? watching.f.c : h : sim.swimmers[n - 1].f.c, near = r.h < 260 * z ? 1 : 1.2, b = p => Math.atan2(p.x - o.x, -(p.z - o.z)), far = p => Math.hypot(p.x - at.x, p.z - at.z), L = [];
     if (wind !== null) L.push({ kind: 'wind', b: wind, c: '#9fd8e6' }); if (sim.base) { const p = sim.base.world(0, 0, sim.base.pad || 0, V()); if (far(p) > 14) L.push({ kind: 'base', b: b(p), c: '#5fe0a8', n: far(p) }); }
@@ -503,7 +506,7 @@ function overlay() {
     if (cam.gun && sim.gunner && n === sim.gunner.n + 1) for (const e of sim.scan || []) { if (e.k <= 0) continue; const d = e.i >= 0 ? sim.dolls[e.i] : null; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const add = (x, y, w) => { const s = onto(c, r, x, y, w); if (!s) return; x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); }; if (d) for (const q of d.all) { if (q.sub < .9 || q === d.p.hd) add(q.x, q.y + (q === d.p.hd ? .32 : 0), q.z); } else { const p = sim.junk[e.j].pos; for (const s of [-.5, .5]) add(p.x + s, p.y + s, p.z + s); } if (x1 < x0 || !inside([(x0 + x1) / 2, (y0 + y1) / 2])) continue;
       const w = Math.max(20 * z, x1 - x0 + 12 * z), hh = Math.max(20 * z, y1 - y0 + 12 * z); if (w > r.w * .8 || hh > r.h * .8) continue; if (d) boxed.add(d); Scope.box((x0 + x1) / 2, (y0 + y1) / 2, w, hh, e.k, d && d.own ? color(full[d.n]) : e.k >= 1 ? '#ffd21f' : '#f3fbf7', d ? far(d.f.c) : 0); }
     for (const d of found) { if (boxed.has(d)) continue; const s = onto(c, r, d.f.c.x, d.f.c.y + 1.15, d.f.c.z); if (inside(s) && far(d.f.c) > 4) Scope.pin('tag', r, s, '#ffd21f', .9); } for (const q of pings) { const s = onto(c, r, q.p.x, q.p.y + (q.on === null ? .1 : q.on < 0 ? 3.4 : 1), q.p.z); if (inside(s)) Scope.pin('ping', r, s, color(full[q.by]), Scope.glow(q, T0), far(q.p)); }
-  } Scope.end();
+  } if (blink > 0 && whole) Scope.frame({ x: 0, y: 0, w: View.w, h: View.h }, { on: false, shut: Math.min(1, blink * 1.3), yaw: 0, zoom: 1 }); Scope.end();
 }
 // The buttons that do something just now. Out of the helicopter each floats beside the thing it is for; sitting in it, or at its door on the wire, they are one short list at the outer edge of the picture
 const SEATN = { sill: 'Door seat', gun: 'Camera seat', fly: "Pilot's seat" };

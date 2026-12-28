@@ -45,7 +45,7 @@ p:empty,#pauseP:empty{display:none}
 #pz{position:absolute;z-index:3;top:6px;right:6px;width:44px;height:44px;background:none;pointer-events:auto;display:flex;gap:5px;align-items:center;justify-content:center;opacity:.7}#pz i{width:6px;height:20px;border-radius:2px;background:var(--pale);box-shadow:0 0 0 2px #12283a88}#pz:hover,#pz:focus-visible{opacity:1}
 #toast{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body .gripTag{position:absolute;left:0;top:0;width:56px;height:9px;border-radius:5px;background:#12283acc;overflow:hidden;border:1.5px solid #12283acc}body .gripTag u{display:block;height:100%;background:var(--good)}body .gripTag u.hot{background:var(--bad)}
-.crewline{position:absolute;left:14px;top:104px}body:not(.side) #pane2 .crewline{top:14px}.seat{animation:go 5s forwards}@keyframes go{0%,75%{opacity:1}to{opacity:0}}
+.crewline{position:absolute;left:14px;top:54px}body:not(.own) .crewline{top:104px}body:not(.side) #pane2 .crewline{top:14px}.seat{animation:go 5s forwards}@keyframes go{0%,75%{opacity:1}to{opacity:0}}
 @media(max-width:760px){#roster{left:14px;transform:none}#title{align-items:flex-end!important}}
 /* crew */
 .card h2{color:var(--pale)}.over .card.wide{width:min(980px,100%)}.wide .main{padding:0 20px}.crewing #title{visibility:hidden}.wide>p{color:var(--soft)}#crewP{color:var(--pale);font-size:18px}
