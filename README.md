@@ -406,6 +406,7 @@ The pilot pushes the life raft out with B (Space or L on a keyboard), and swaps 
 | `js/fire/ai.js` | AI firefighter and truck |
 | `js/fire/art.js` | Building, flames, smoke, truck and street |
 | `js/fire/stage.js` | Cameras, controls and sound for the fire |
+| `js/feedback.js` | The Feedback panel: notes with a photo, kept on the device, copied out as text and one sheet of photos |
 | `js/space/station.js` | The space station: walls, rails, hatches, air |
 | `js/space/move.js` | Holding on, hand over hand, pushing off: how a body moves with no weight |
 | `js/space/sim.js` | Bodies, safety lines and loose racks on the station |
