@@ -22,7 +22,7 @@ const MAP = [
   [/locked|held shut|stuck|choked|jammed|under pressure|^no |^needs/i, 'lock'], // cannot be done now
   [/orders?$|flare|clear|\brun\b|tell/i, 'say'], // telling others
   [/hoods?\b/i, 'air'],
-  [/seat|\bsit\b|get on|drive|controls|pilot|wheel|shaft|lever/i, 'seat'], // working from a place
+  [/seat|strap in|\bsit\b|get on|drive|controls|pilot|wheel|shaft|lever/i, 'seat'], // working from a place
   [/let go|unhook|unclip|disconnect|uncouple|put down|release|undo|^free/i, 'letgo'],
   [/break|swing|axe|crowbar|force|prise|cut free|window|chop/i, 'axe'],
   [/throw ring|float|raft/i, 'ring'],

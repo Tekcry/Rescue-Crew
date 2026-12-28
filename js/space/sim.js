@@ -48,7 +48,7 @@ class SpaceSim {
   get height() { return Math.sin(this.sun) * .93 + .342; }
   body(o) { const d = new Doll(o); d.dry = 1; d.life = d.warm = 1; d.z = fresh(); this.dolls.push(d); return d; }
   // Everybody begins together in the ship, each in a seat of their own. Whoever steps in later takes a free one, or, once the ship is joined on, comes in through its cabin
-  recruit(n = 0, fly = false) { const i = this.crew.length, d = this.body({ name: 'Crew ' + (i + 1), look: 'walker' + (i % 4 + 1), i, vest: 0 }); d.state = 'crew'; d.suit = true; d.own = { mode: 'on', spot: -1, lc: V(), ly: 0, glide: null, step: null, scope: 0, air: 1, back: 0, down: 0, wound: 0, plate: null, tool: null, cable: null, job: null, weld: null }; this.crew.push(d); this.home(d, fly); this.pts = this.keep = null; return d; }
+  recruit(n = 0, fly = false) { const i = this.crew.length, d = this.body({ name: 'Crew ' + (i + 1), look: 'walker' + (i % 4 + 1), i, vest: 0 }); d.state = 'crew'; d.suit = true; d.own = { mode: 'on', spot: -1, lc: V(), ly: 0, glide: null, step: null, scope: 0, air: 1, back: 0, down: 0, wound: 0, plate: null, tool: null, bag: [], cable: null, job: null, weld: null }; this.crew.push(d); this.home(d, fly); this.pts = this.keep = null; return d; }
   home(d, fly) { const S = this.ship, i = this.crew.indexOf(d); if (this.begun && this.t === 0) { d.nohat = true; return this.put(d, S.at(SHIP.start[i % 4], V()), S.dir(V(0, 0, 1))); } if (this.shut && this.t === 0) return this.put(d, S.at(V(i % 2 ? .6 : -.6, i > 1 ? -.45 : .3, i > 1 ? 7.35 : 7.0), V()), S.dir(V(0, 0, 1)));
     if (S.arrived && !S.held && this.t === 0 && this.n > 1 && !fly) { const k = this.crew.filter((c, j) => j < i && c.own.spot !== PILOT).length; if (!k) return this.sit(d, TUNNEL, true); if (this.crew.length <= this.n && k < 3) { this.put(d, S.at(k > 1 ? V(.8, .2, 7.2) : V(-.35, .15, 6.8), V()), S.dir(k > 1 ? V(.12, 0, 1) : V(-1, 0, .1))); d.z.room = BOAT; d.z.inn = true; this.float(d); d.z.yaw = k > 1 ? Math.PI : Math.PI / 2; this.gazeIn(d.z, S.Q); return; } } // the second at the shaft, the others at the hatch
     if (S.held) { const c = this.berth(4 + this.crew.indexOf(d) % 4), f = S.dir(V(0, 0, -1)); return this.put(d, c, f); } const k = fly ? PILOT : SPOTS.findIndex((q, k) => k !== PILOT && this.vacant(k, d)); this.sit(d, k, true); }
@@ -58,7 +58,7 @@ class SpaceSim {
   // shut: they have been here before, and begin at the hatch with it still to be opened
   moor(shut) { const S = this.ship, p = this.st.port; S.away.copy(S.away); S.tun.reach = SHIP.tunnel.reach[0] + .4; S.face(V(1, 0, 0)); S.aim = S.square().q; S.fast(); this.st.hatch.tube = 1; S.dogs = S.bleed = 1; if (shut === 'first') { this.begun = true; this.st.hatch.tube = S.dogs = S.bleed = 0; } this.st.hatch.k = this.st.hatch.to = shut ? 0 : 1; this.st.sort(); if (!shut) S.wreck.length = 0; this.shut = !!shut; void p; }
   emit(type, p, s = 1, o) { if (this.events.length < 80) this.events.push({ type, x: p.x, y: p.y, z: p.z, s, ...o }); }
-  limp(d) { return d.state === 'lost' || !!d.out || !!(d.own && d.own.mode !== 'on'); }
+  limp(d) { if (d.strapped || d.buckle) return false; return d.state === 'lost' || !!d.out || !!(d.own && d.own.mode !== 'on'); }
   hauls(d) { const g = d.z.g; return g.L && g.L.k === 'line' ? g.L : g.R && g.R.k === 'line' ? g.R : null; }
 
   // ---------- One step ----------
