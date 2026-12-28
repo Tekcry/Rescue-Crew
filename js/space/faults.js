@@ -9,23 +9,26 @@ const ROOM = ['Hub', 'Airlock', 'Lab', 'Habitat'], LINES = ['Lab', 'Habitat', 'T
 const COUNT = { squall: [3, 3], storm: [4, 5], monster: [5, 6] };
 const mix = (l, r) => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; }, wall = (m, x, t, w = 1.05) => ({ m, p: V(x, -.05, t * 1.42), n: V(0, 0, -t), w });
 // FULL: whether the faults beyond the hole and somebody adrift are in play yet
-const FULL = false;
+const FULL = true;
 // n: how many people play. want: a set of kinds to have whatever the dice say, for tests
 function draw(level, n, r, want) {
   const full = Space.FULL || !!want; if (!full) want = ['hole', 'adrift'];
   const [lo, hi] = COUNT[level], main = want ? want.find(k => MAINS.includes(k)) || null : pick(MAIN, r), num = Math.max(2, lo + (r() * (hi - lo + 1) | 0) + (n === 1 ? -1 : n > 2 ? n - 2 : 0)), rest = mix(POOL.filter(k => k !== main), r), kinds = want ? want.slice() : [main, ...rest.slice(0, num - 1)], P = { main, kinds, has: k => kinds.includes(k), fix: [], use: [] }, sites = q => mix(q, r), free = (m, x, s, w = 1.7) => !P.use.some(u => u.m === m && u.s === s && Math.abs(u.x - x) < w), take = l => { const q = l.find(([m, x, s]) => free(m, x, s)) || l[0]; P.use.push({ m: q[0], x: q[1], s: q[2] }); return q; };
+  const solo = n === 1; // what one person has to do alone lies nearer to the airlock
   P.use.push({ m: LAB, x: 7, s: -1 }, { m: HAB, x: 19.7, s: -1 }, { m: HUB, x: 3.3, s: 1 }, { m: HUB, x: LX, s: 1 }); // where the maps hang, and the way to the airlock
-  if (full) P.fix.push({ ...wall(HUB, -1.7, -1, 1.7), kind: 'panel' }); P.use.push({ m: HUB, x: -1.7, s: -1 }); if (P.has('hole')) P.hole = take(sites(!full ? [[LAB, 7.6, 1], [LAB, 9, 1]] : [[LAB, 7.6, 1], [LAB, 9, 1], [LAB, 10.4, 1], [LAB, 13.55, 1], [LAB, 9, -1], [LAB, 10.4, -1], [LAB, 13.55, -1]]));
+  if (full) P.fix.push({ ...wall(HUB, -1.7, -1, 1.7), kind: 'panel' }); P.use.push({ m: HUB, x: -1.7, s: -1 }); if (P.has('hole')) P.hole = take(sites(!full ? [[LAB, 7.6, 1], [LAB, 9, 1]] : [[LAB, 7.6, 1], [LAB, 9, 1], [LAB, 10.4, 1], [LAB, 13.55, 1], [LAB, 9, -1], [LAB, 10.4, -1], [LAB, 13.55, -1]].filter(q => !solo || q[1] < 10 && q[2] > 0)));
   if (P.has('life')) { const at = { [HUB]: [[HUB, 3, -1], [HUB, -3.5, -1]], [LAB]: [[LAB, 15.7, 1], [LAB, 15.7, -1], [LAB, 12, 1], [LAB, 12, -1], [LAB, 6.5, 1]], [HAB]: [[HAB, 21.4, 1], [HAB, 24.4, 1], [HAB, 22.6, -1]] }, rooms = mix([HUB, LAB, HAB], r), names = mix(['pump', 'scrubber', 'fan'], r); P.life = rooms.map((m, i) => { const [, x, s] = take(sites(at[m])), f = { ...wall(m, x, s), kind: 'unit', name: names[i], i }; P.fix.push(f); return f; }); }
+  if (P.has('pod')) { const [m, x] = sites([[LAB, 14.4, -1], [HAB, 20.4, -1], ...solo ? [] : [[HAB, 25.6, -1]]]).find(q => free(...q)) || [HAB, 25.6]; P.pod = { m, x }; P.use.push({ m, x, s: -1 }); P.fix.push({ ...wall(m, x, -1, .8), kind: 'valve' }); } // out at the back
   P.sites = sites([[LAB, 13.4, -1], [HAB, 22.8, 1], [HAB, 24.6, -1], [LAB, 11.9, 1], [LAB, 11.9, -1], [HAB, 26.6, 1], [LAB, 6.6, 1]]); if (P.has('small')) P.small = P.sites.find(([m, x, s]) => free(m, x, s) && !(P.has('hole') && m === LAB)); if (P.small) P.use.push({ m: P.small[0], x: P.small[1], s: P.small[2] });
   P.later = () => P.sites.filter(([m, x, s]) => free(m, x, s)); // where the second shower may come through
-  if (P.has('cable')) { const l = [...[6.3, 12, 15.4].flatMap(x => [1, -1].map(s => [0, x, s])), ...[19.4, 22.1, 24.4, 26.9].flatMap(x => [1, -1].map(s => [1, x, s])), [TRUSS, 5.4, 1], [TRUSS, 5.4, -1], [TRUSS, 7.6, 1], [TRUSS, 7.6, -1]], h = P.hole; P.cable = sites(l).find(q => !(h && q[0] === 0 && q[2] === h[2] && Math.abs(q[1] - h[1]) < 2.4)); }
+  if (P.has('cable')) { const l = [...[6.3, 12, 15.4].flatMap(x => [1, -1].map(s => [0, x, s])), ...[19.4, 22.1, 24.4, 26.9].flatMap(x => [1, -1].map(s => [1, x, s])), [TRUSS, 5.4, 1], [TRUSS, 5.4, -1], [TRUSS, 7.6, 1], [TRUSS, 7.6, -1]], h = P.hole; P.cable = sites(l.filter(q => !(P.pod && q[2] < 0 && q[0] !== TRUSS && Math.abs(q[1] - P.pod.x) < 3)).filter(q => !solo || (q[0] === TRUSS ? q[1] < 6 : q[1] < 16))).find(q => !(h && q[0] === 0 && q[2] === h[2] && Math.abs(q[1] - h[1]) < 2.4)); }
   if (P.has('wing')) P.wing = r() < .5 ? -1 : 1;
+  if (P.has('fire')) { const l = sites([[HAB, 21.5], [HAB, 24.6], ...P.has('hole') ? [] : [[LAB, 9.5], [LAB, 14.5]]]), [m, x] = l.find(q => !(P.cable && P.cable[0] === (q[0] === LAB ? 0 : 1))) || l[0]; P.fire = { m, x }; }
   // handrails by every place there is work outside
-  P.grabs = []; if (P.cable) { const { c, n, e, w } = lay(P.cable); for (const k of [-1, 1]) P.grabs.push({ a: V().copy(c).addScaledVector(w, k * .46).addScaledVector(n, .1).addScaledVector(e, -.95), b: V().copy(c).addScaledVector(w, k * .46).addScaledVector(n, .1).addScaledVector(e, .95), n }); } if (P.wing) for (const z of [1, -1]) P.grabs.push({ a: V(LX + P.wing * .75, 10.62, z * .24), b: V(LX + P.wing * 2.3, 10.62, z * .24), n: V(0, 0, z) }); P.crack = !!P.hole; P.full = full; P.want = !!want; return P;
+  P.grabs = []; if (P.cable) { const { c, n, e, w } = lay(P.cable); for (const k of [-1, 1]) P.grabs.push({ a: V().copy(c).addScaledVector(w, k * .46).addScaledVector(n, .1).addScaledVector(e, -.95), b: V().copy(c).addScaledVector(w, k * .46).addScaledVector(n, .1).addScaledVector(e, .95), n }); } if (P.wing) for (const z of [1, -1]) P.grabs.push({ a: V(LX + P.wing * .55, 10.62, z * .52), b: V(LX + P.wing * 2.3, 10.62, z * .52), n: V(0, 0, z) }); if (P.pod) for (const s of [-1, 1]) P.grabs.push({ a: V(P.pod.x + s * 1.5, -.85, -HULL - .12), b: V(P.pod.x + s * 1.5, .85, -HULL - .12), n: V(0, 0, -1) }); P.crack = !!P.hole; P.full = full; P.want = !!want; return P;
 }
 // The one great trouble of the run, and the lesser ones there may be beside it. How likely each is
-const MAIN = [['hole', 5], ['life', 2]], MAINS = MAIN.map(m => m[0]), POOL = ['cable', 'wing', 'life', 'small', 'adrift'], pick = (l, r) => { let t = 0; for (const q of l) t += q[1]; t *= r(); for (const q of l) if ((t -= q[1]) < 0) return q[0]; return l[0][0]; };
+const MAIN = [['hole', 5], ['life', 2]], MAINS = MAIN.map(m => m[0]), POOL = ['cable', 'wing', 'life', 'small', 'adrift', 'pod', 'fire'], pick = (l, r) => { let t = 0; for (const q of l) t += q[1]; t *= r(); for (const q of l) if ((t -= q[1]) < 0) return q[0]; return l[0][0]; };
 
 // Where a line runs and is torn: its middle, straight out from there, along it and across it
 const lay = ([line, u, s]) => { const T = line === TRUSS, n = T ? V(0, 0, s) : V(0, Math.SQRT1_2, Math.SQRT1_2 * s), c = T ? V(LX, u, s * .5) : V(u, n.y * (HULL + .02), n.z * (HULL + .02)), e = T ? V(0, 1, 0) : V(1, 0, 0); return { c, n, e, w: V().crossVectors(n, e) }; };
@@ -38,7 +41,7 @@ class Job {
   open() { return !this.done; } // can this be done now, by this person?
   name(q) { return q.label; }
   // q.needs: a tool that has to be on their hip
-  offers(d, add) { for (const q of this.l) if (q.room === d.z.room) { if (this.open(q, d) && q.needs && !this.s.has(d, q.needs)) add('need', q, 'Needs a ' + q.needs, q.p, q.n, 0, { dead: true }); else if (this.open(q, d)) add('job', q, this.name(q, d), q.p, q.n, q.take, q.k ? { done: q.k } : undefined); else { const w = this.dead(q, d); if (w) add('job', q, w, q.p, q.n, 0, { dead: true }); } } }
+  offers(d, add) { for (const q of this.l) if (q.room === d.z.room) { if (this.open(q, d) && q.needs && !this.s.has(d, q.needs)) add('need', q, 'Needs a' + (q.needs[0] === 'e' ? 'n ' : ' ') + q.needs, q.p, q.n, 0, { dead: true }); else if (this.open(q, d)) add('job', q, this.name(q, d), q.p, q.n, q.take, q.k ? { done: q.k } : undefined); else { const w = this.dead(q, d); if (w) add('job', q, w, q.p, q.n, 0, { dead: true }); } } }
   dead() { return null; }
   // One step of Use held at a spot. true: that is that
   hold(d, j) { if (!this.open(j.ref, d)) return true; if (j.t < j.take) return false; this.did(j.ref, d); return true; }
@@ -49,7 +52,7 @@ class Job {
 
 // ---------- Power: the switches in the Hub ----------
 class Panel extends Job {
-  constructor(sim, fix) { super(sim, 'panel', ''); this.done = false; LINES.forEach((w, i) => this.spot('sw' + i, w, HUB, V(fix.p.x + (i - 1) * .52, .12, fix.p.z), fix.n, .7, { i })); }
+  constructor(sim, fix) { super(sim, 'panel', ''); this.done = false; LINES.forEach((w, i) => this.spot('sw' + i, w, HUB, V(fix.p.x + (i - 1) * .52, .03, fix.p.z), fix.n, .7, { i })); }
   name(q) { return LINES[q.i] + (this.s.st.sw[q.i] ? ' off' : ' on'); }
   did(q) { const S = this.s.st; S.sw[q.i] = !S.sw[q.i]; this.s.emit('breaker', q.p, 1, { m: HUB, solid: 1, on: S.sw[q.i] }); }
 }
@@ -60,7 +63,7 @@ const SLACK = 1.75, JOIN = 4.5;
 class Cable extends Job {
   constructor(sim, [line, u, s]) {
     super(sim, 'cable', LINES[line]); this.line = line; const { c, n, e, w } = lay([line, u, s]); Object.assign(this, { c, n, e, w }); this.mid = V().copy(c).addScaledVector(n, .2);
-    this.ends = [-1, 1].map(k => { const root = V().copy(c).addScaledVector(e, k * 1.15), p = V().copy(root).addScaledVector(n, .8); return { k, root, p, v: V(), at: 'loose', by: null, seed: sim.rnd() * 9 }; }); this.ends.forEach((q, i) => { q.spot = this.spot('end' + i, 'Take end', OUT, q.p, n, .6, { q, still: true }); }); this.bracket = this.spot('mid', 'Join', OUT, this.mid, n, JOIN, { both: true, near: .56 }); this.spark = 2; sim.st.torn[line] = true; this.joined = false;
+    this.ends = [-1, 1].map(k => { const root = V().copy(c).addScaledVector(e, k * 1.15), p = V().copy(root).addScaledVector(n, .8); return { k, root, p, v: V(), at: 'loose', by: null, seed: sim.rnd() * 9 }; }); this.ends.forEach((q, i) => { q.spot = this.spot('end' + i, 'Take end', OUT, q.p, n, .6, { q, still: true }); }); this.bracket = this.spot('mid', 'Join', OUT, this.mid, n, JOIN, { both: true, near: .56 }); this.tool = 'cable tool'; this.spark = 2; sim.st.torn[line] = true; this.joined = false;
   }
   get live() { return this.s.st.sw[this.line] && this.s.st.bat > 0; }
   mine(d) { return this.ends.find(q => q.by === d); }
@@ -79,6 +82,7 @@ class Cable extends Job {
     const s = this.s, t = s.t; for (const q of this.ends) { // they hang about where they are let go, and stir a little by themselves
       if (q.at === 'hand') { const z = q.by.z; if (q.by.own.mode !== 'on' || z.room !== OUT || near(q.root, z.c) > SLACK + .5) { this.drop(q.by); continue; } if (this.live) { this.zap(q.by); continue; } q.v.set(0, 0, 0); q.p.copy(z.c).addScaledVector(z.flat, .42).addScaledVector(z.side, .2 * q.k); a1.copy(q.p).sub(q.root).clampLength(0, SLACK); q.p.copy(q.root).add(a1); continue; }
       a1.copy(q.at === 'loose' ? q.root : this.mid); if (q.at === 'loose') a1.addScaledVector(this.n, .8 + .1 * Math.sin(t * .6 + q.seed)).addScaledVector(this.e, -q.k * .32 + .1 * Math.sin(t * .43 + q.seed * 2)).addScaledVector(this.w, .2 * Math.sin(t * .37 + q.seed * 3)); else a1.addScaledVector(this.e, q.k * (this.joined ? .02 : .1)); q.v.addScaledVector(a1.sub(q.p), 3 * DT).multiplyScalar(1 - 2.4 * DT); q.p.addScaledVector(q.v, DT); }
+    { const [a, b] = this.ends; this.bracket.needs = a.at === 'clip' || b.at === 'clip' || a.at === 'hand' && b.at === 'hand' ? this.tool : null; } // an end can be hung up by hand, but not joined
     if (!this.joined && this.live && (this.spark -= DT) < 0) { this.spark = .5 + s.rnd() * 2.6; const q = this.ends[s.rnd() * 2 | 0]; q.v.x += (s.rnd() - .5) * 1.2; q.v.y += (s.rnd() - .5) * 1.2; q.v.z += (s.rnd() - .5) * 1.2; s.st.flick = .3; s.emit('arc', q.p, .4 + s.rnd() * .6, { m: OUT, solid: 1 }); } if (this.joined && s.st.sw[this.line]) this.done = true;
   }
   next(d) { const S = this.s, sw = S.panel.l[this.line]; if (this.joined || this.live) return this.done ? null : sw; const m = this.mine(d); if (m) return this.bracket; const l = this.ends.filter(q => q.at === 'loose').sort((a, b) => near(a.p, d.z.c) - near(b.p, d.z.c))[0]; return l ? l.spot : null; }
@@ -107,20 +111,20 @@ class Wing extends Job {
 // ---------- Life support ----------
 // Three machines in three rooms, one feeding the next through a pipe that glows as far as the air gets. Started with nothing coming in, a machine only chokes, and has to rest before it will try again
 class Life extends Job {
-  constructor(sim, l) { super(sim, 'life', 'Life support'); sim.st.life = false; this.u = l.map((f, i) => ({ ...f, i, run: false, rest: 0, spin: 0, spot: this.spot(f.name, 'Start ' + f.name, f.m, V(f.p.x, .1, f.p.z), f.n, 2.2, { i }) })); }
+  constructor(sim, l) { super(sim, 'life', 'Life support'); sim.st.life = false; this.u = l.map((f, i) => ({ ...f, i, run: false, rest: 0, spin: 0, spot: this.spot(f.name, 'Start ' + f.name, f.m, V(f.p.x, .03, f.p.z), f.n, 2.2, { i }) })); }
   fed(i) { return i === 0 || this.u[i - 1].run; }
   open(q) { const u = this.u[q.i]; return !this.done && !u.run && u.rest <= 0; }
   dead(q) { return this.u[q.i].rest > 0 ? 'Choked' : null; }
   did(q) { const u = this.u[q.i], s = this.s; if (!s.st.feed(u.m)) { u.rest = 1; s.emit('dull', q.p, 1, { m: u.m, solid: 1 }); return; } if (!this.fed(u.i)) { u.rest = 9; s.emit('choke', q.p, 1, { m: u.m, solid: 1 }); return; } u.run = true; s.emit('start', q.p, 1, { m: u.m, solid: 1 }); }
   step() { let ok = true; for (const u of this.u) { if (u.rest > 0) u.rest -= DT; if (!this.done && u.run && (!this.s.st.feed(u.m) || !this.fed(u.i))) u.run = false; u.spin += ((u.run ? 1 : u.rest > 8 ? .4 : 0) - u.spin) * DT * .8; if (!u.run) ok = false; } if (ok && !this.done) { this.done = true; this.s.st.life = true; this.s.emit('couple', this.u[2].p, .6, { m: this.u[2].m, solid: 1 }); } }
-  next() { const u = this.u.find(u => !u.run), S = this.s.st, i = u && (u.m === LAB ? 0 : 1); return !u ? null : S.feed(u.m) ? u.spot : S.dead || S.torn[i] ? null : this.s.panel.l[i]; } // with no power for it, that comes first
+  next() { const u = this.u.find(u => !u.run), S = this.s.st, i = u && (u.m === LAB ? 0 : 1); return !u ? null : S.feed(u.m) ? u.spot : S.dead || S.torn[i] || this.s.jobs.some(j => j.kind === 'fire' && !j.done && j.line === i && j.big > 0) ? null : this.s.panel.l[i]; } // with no power for it, that comes first
   close(d) { return this.u.some(u => u.m === d.z.room && near(u.p, d.z.c) < 4); } where() { const u = this.u.find(u => !u.run) || this.u[2]; return u.p; } sum(add) { for (const u of this.u) { add(+u.run); add(u.rest); } }
 }
 
 Object.assign(SpaceSim.prototype, {
   // Sets up everything that was drawn, and puts each on the list of what there is to be found
   trouble(P) {
-    const S = this.st, put = (j, r, o) => { this.jobs.push(j); if (r) j.fault = this.fault(j.kind, j.place, () => j.where(), r, { job: j, over: () => j.done, ...o }); return j; }; this.jobs = []; if (!P.fix.length) return; this.panel = put(new Panel(this, P.fix[0])); if (P.cable) put(new Cable(this, P.cable), .7); if (P.wing) put(new Wing(this, P.wing), 1.8); if (P.life) { const j = put(new Life(this, P.life), .5, { inside: true }); j.fault.close = d => j.close(d); }
+    const S = this.st, put = (j, r, o) => { this.jobs.push(j); if (r) j.fault = this.fault(j.kind, j.place, () => j.where(), r, { job: j, over: () => j.done, ...o }); return j; }; this.jobs = []; if (!P.fix.length) return; this.panel = put(new Panel(this, P.fix[0])); if (P.cable) put(new Cable(this, P.cable), .7); if (P.wing) put(new Wing(this, P.wing), 1.8); if (P.life) { const j = put(new Life(this, P.life), .5, { inside: true }); j.fault.close = d => j.close(d); } if (P.pod) put(new Space.Pod(this, P.pod), 2); if (P.fire) { const j = put(new Space.Fire(this, P.fire), .6, { heat: true, room: P.fire.m }); void j; }
   }
 });
 Object.assign(Space, { FULL, draw, Job, Panel, Cable, Wing, Life, LINES, MAIN, POOL, ROOMS: ROOM, TRUSS }); void a2; void clamp; void LOCK; void WING;

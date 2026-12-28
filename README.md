@@ -260,6 +260,10 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 
 **Joining on.** The port is at the end of the Hub, and the shaft is in the ship's tail, so the pilot backs in. Within about 15 metres of the port the view flies over to the camera on the ring by itself (A changes back and forth). While it does, the sticks act as seen in that picture. Its brackets draw together the faster you close, and turn amber when that is too fast to be caught. Bring the ring to within a couple of metres, slowly and square. Somebody at the shaft (Y again, once it is near) runs it out and slides its ring over the middle. The petals catch, the ship swings to rest, and winding the left stick round closes the twelve hooks. When the pressures match the hatch can be opened. One person can do all of it, a step at a time. After that everybody can get up (RB) and float through. People are safe once they are aboard the ship.
 
+**The end.** Once everybody has been brought aboard (or is lost) the crew decide. When the last of them is in the ship it is over. Or they go on and mend what is left: with every fault put right the lights come back room by room, the hum returns and the station stops turning. The count is of people, whichever way it ends.
+
+**Flying again.** With its hatch shut, the pilot can let go of the station (A in the seat), and come back as often as they like. The ring at the end of the shaft catches anybody adrift within a metre and a half, if they are not going by too fast. It takes hold of a propellant module whose clamps are off, which can then be pulled away straight. The hull shelters whoever is behind it from a shower, and the lamps light the dark side. Flying off for good, 75 metres out, ends the rescue with whoever is aboard, once nobody of the crew is left on the station.
+
 **The ship** has four rooms in a line: the cockpit, the rescue bay with the tools, the bay for people and the airlock. A hard knock lets air out through a small hole in its side, which any suit can patch (hold Use). It goes on the list and the maps by itself. While the ship is joined on, the hole drinks from the station's tanks.
 
 **Moving.** Hand over hand, and no other way. Push the left stick and a hand leaves its hold, reaches for the next one that way, closes on it and draws you past; then the other follows. Short handrails, door frames, seat backs and the rails outside are holds. A bare wall is not: a flat hand stops you there and pushes you off. With nothing to climb by the way you press, a soft shove takes you straight across to whatever is there, and a hand comes up and catches. Hold A and let go for a harder push. Let go of everything and you drift as you were going: the stick does nothing. LT and RT take hold of a person or a line, one hand each, and the other hand climbs on alone.
@@ -268,11 +272,27 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 
 **Lights.** A room with no air or no power is dark but for red lamps and a strip or two that flicker, and the lamp on your helmet comes on. The rest of the station is dim and uneven until what is wrong has been mended.
 
-**The Lab** is already open to space. Its hatch, and any other, cannot be moved while the pressure on its two sides differs. Take a plate and a welder from beside the outer door or from the ship's rack (one press takes both), put the plate over the hole from outside, tack the four corners, then run the tool round the edge. Nobody can weld without a welder on their hip. RT is the tool's power and the left stick walks it. Too fast or too weak leaves a dull gap, too slow burns through, and both have to be gone over again. Somebody holding you makes it steadier, and a second person can start from the other side. Once the plate is tacked the tanks begin to fill the Lab, as far as the seam holds.
+**No two rescues are alike.** The dice draw what is wrong and where: two or three faults for one person, more for a bigger crew and in worse weather. One of them is always a great hole or dead life support. Somebody on their own also gets more air, more power, one person fewer to bring home, and work that lies nearer to the airlock.
 
-**The Habitat** has air for 6, 5 or 4 minutes by difficulty. Without a suit a person in a vacuum passes out in 12 seconds and dies in 90. Those who can walk go to the ship by themselves once there is air all the way. Others have to be led, and one is behind a rack that must be worked loose. One more is adrift outside.
+| Fault | What puts it right |
+|---|---|
+| A great hole | A plate welded on from outside |
+| A small hole | A patch, from inside |
+| A torn power cable | Switch that line off at the board in the Hub, clip one end to the bracket, bring the other to it, join them with the cable tool, switch it on again. A live end throws you off and tears the suit. The rooms on a line that is off have no light and no fan |
+| A jammed solar wing | Cut the strap at its foot with a welder, then crank it out. Winding the left stick is quicker, too fast and it slips |
+| Life support | Start the pump, the scrubber and the fan, each in a room of its own, in the order the lit pipe shows. One that gets nothing chokes and has to rest |
+| A leaking propellant module | Two tanks that go off if they meet, sooner in worse weather. Shut its valve on the wall inside, let go of its four clamps outside, always the one with the green lamp, and shove it off with the left stick keeping it straight. Leaning too far it swings back. Left alone it groans, glows and takes the wall with it |
+| A fire | Balls of flame that drift with the air and split in two. Switch that line off and they shrink away in still air, or put them out one by one with an extinguisher, which pushes you backwards |
 
-**The second shower** comes soon after the Habitat is opened and makes a small new hole, two in Monster. Hold Use on it from inside for three seconds, or shut a hatch.
+The tanks fill whatever is sound, and every leak drinks from them. Without the wing the battery runs down, and with it the lights and fans. Air that nobody moves goes foul. The maps on the walls show what is left in the tanks and in the battery.
+
+**Hatches** cannot be moved while the pressure on their two sides differs. Where there is air on both sides, hold Use on the lever to let it through, and the hatch opens when they match.
+
+**A great hole.** Take a plate and a welder from beside the outer door or from the ship's rack (one press takes both, and one tool hangs on your hip at a time), put the plate over the hole from outside, tack the four corners, then run the tool round the edge. Nobody can weld without a welder on their hip. RT is the tool's power and the left stick walks it. Too fast or too weak leaves a dull gap, too slow burns through, and both have to be gone over again. Somebody holding you makes it steadier, and a second person can start from the other side. Once the plate is tacked the tanks begin to fill the Lab, as far as the seam holds.
+
+**The Habitat** has air for 6, 5 or 4 minutes by difficulty. Without a suit a person in a vacuum passes out in 12 seconds and dies in 90. Those who can walk go to the ship by themselves once there is air all the way. Others have to be led, and one is behind a rack that must be worked loose. The ship has two packs of four hoods. Hold Use on somebody to put one on them: it brings round whoever has passed out, and lets them walk through thin air and smoke for three minutes, though not through a vacuum. One more is adrift outside.
+
+**The second shower** comes soon after the Habitat is opened and makes a small new hole, two in Monster. Hold Use on it for three seconds, or shut a hatch.
 
 | Place | Use |
 |---|---|
@@ -490,6 +510,8 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/space/art.js` | How the station looks |
 | `js/space/fixart.js` | How torn cables, a jammed wing and life support look |
 | `js/space/faults.js` | What is wrong this time, and how each thing is put right |
+| `js/space/perils.js` | The propellant module and the fire |
+| `js/space/leave.js` | Letting go of the station, catching and towing with the ring, and leaving |
 | `js/space/shipart.js` | Rescue 11: its rooms, doors, seats, tools and measurements for the game, and how it looks |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
 | `js/space/view.js` | The ship seen from behind, its lamps, the station's windows at night, and how tense the music is |

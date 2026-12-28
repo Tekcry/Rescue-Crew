@@ -83,10 +83,10 @@ Object.assign(P, {
 P.tense = function (dt) {
   const s = this.s, S = s.ship, st = s.st; let k = 0; if (!this.title && !s.over) {
     const F = this.free || (this.free = []), up = v => { if (v > k) k = v; }; s.crew.forEach((d, i) => { if (!(this.who && this.who[i]) || d.own.mode === 'dead') return; const z = d.z, o = d.own, out = z.room === OUT, foot = o.spot < 0 && !o.step, loose = foot && !z.held && !z.task && !z.by && !(z.at.L || z.at.R); F[i] = loose ? (F[i] || 0) + dt : 0; if (o.mode === 'down') up(3); if (F[i] > (out ? .5 : 2)) up(out && z.gap > 1.6 ? 3 : 2);
-      if (foot && z.room >= 0 && st.leaking(z.room)) up(2); if (foot && o.air < .3 && (out || st.press(z.room) < .5)) up(3); for (const j of s.jobs) if (j.live && !j.joined && j.c && j.c.distanceTo(z.c) < 6) up(2); });
+      if (foot && z.room >= 0 && st.leaking(z.room)) up(2); if (foot && o.air < .3 && (out || st.press(z.room) < .5)) up(3); for (const j of s.jobs) { if (j.live && !j.joined && j.c && j.c.distanceTo(z.c) < 6) up(2); if (j.kind === 'fire' && !j.done && j.m === z.room && j.big > .1) up(3); if (j.kind === 'pod' && !j.done && !j.go && j.heat > .45 && j.where().distanceTo(z.c) < 14) up(j.heat > .75 ? 3 : 2); } });
     if (this.rain) up(3); else if (s.wave && s.wave.t - s.t < 9 && s.wave.t > s.t && s.wave.from) up(2); if (!S.held && this.who && this.who.some(Boolean)) { const c = S.closeUp(); if (S.far < 30 && S.mode === 'free' && c.v > c.safe * 1.15 || S.gap < 14 && S.v.length() > S.pace * 1.35 + .15) up(2); }
   }
-  if (k >= (this.edge || 0)) { this.edge = k; this.edgeT = this.now + 5; } else if (this.now > this.edgeT) { this.edge = Math.max(k, this.edge - 1); this.edgeT = this.now + 2.5; } this.mood = { name: 'clock', level: this.edge };
+  if (s.alive && !s.over) k = 1; /* the bass and the chord come in under it: the only time they do so gladly */ if (k >= (this.edge || 0)) { this.edge = k; this.edgeT = this.now + 5; } else if (this.now > this.edgeT) { this.edge = Math.max(k, this.edge - 1); this.edgeT = this.now + 2.5; } this.mood = { name: 'clock', level: this.edge };
 };
 void b2; void BOAT;
 })();
