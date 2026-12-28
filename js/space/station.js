@@ -189,7 +189,7 @@ const PLAN = {
   ring: RING, // where the lines run from
   safe: { room: BOAT }, // aboard the ship: where in it is the ship's business
   plates: [[LOCK, LX + 1.36, DZ - 1.65, -1, 0], [LOCK, LX + 1.36, DZ - 2.2, -1, 0]].map(([m, x, z, nx, nz]) => ({ m, p: V(x, -.05, z), n: V(nx, 0, nz) })),
-  tools: [[LOCK, LX + 1.42, -.68, DZ - 1.65, -1], [LOCK, LX + 1.42, -.68, DZ - 2.2, -1]].map(([m, x, y, z, nx]) => ({ kind: 'welder', m, p: V(x, y, z), n: V(nx, 0, 0) })), // the welders, under the plates
+  tools: [[LOCK, LX + 1.42, -.68, DZ - 1.65, -1], [LOCK, LX + 1.42, -.68, DZ - 2.2, -1], [LOCK, LX + 1.42, .62, DZ - 1.9, -1, 'cable tool']].map(([m, x, y, z, nx, kind = 'welder']) => ({ kind, m, p: V(x, y, z), n: V(nx, 0, 0) })), // the welders, under the plates, and what cables are joined with, over them
   maps: [[LOCK, LX - 1.5, .05, DZ, 1, 0, 2.3], [LOCK, LX - .1, .1, 6.9, 0, -1, 1.9], [HUB, 3.3, .1, 1.5, 0, -1, 1.3], [LAB, 7, .1, -1.5, 0, 1, 1.3], [HAB, 19.7, .1, -1.5, 0, 1, 1.3]].map(([m, x, y, z, nx, nz, w]) => ({ m, p: V(x, y, z), n: V(nx, 0, nz), w }))
 };
 const NONE = [0, 0, 0, 0, 0], O = []; for (const k of ['room', 'along', 'aside', 'on']) Inside.prototype[k] = Station.prototype[k];

@@ -8,6 +8,8 @@ const LEVELS = {
   storm: { name: 'Breach', people: 6, tank: 620, use: .35, bat: 330, foul: 230, thin: 200, wide: .25, air: 300, last: 75, soon: 8, rack: 6, holes: 1, late: 250, hot: 1.55, drift: .055, wave: .35 },
   monster: { name: 'Debris storm', people: 7, tank: 500, use: .4, bat: 260, foul: 180, thin: 160, wide: .2, air: 240, last: 60, soon: 3, rack: 9, holes: 2, late: 205, hot: 1.4, drift: .1, wave: .55, dark: 40 }
 };
+// One person on their own has one fewer to bring home, and more air, power and time to do it in; three or four have a little less of each
+const sized = (L, o) => { const n = o.n || (o.crew || [1, 2]).length, k = n === 1 ? 1.35 : n > 2 ? .92 : 1; if (k === 1 || o.empty || !(Space.FULL || o.faults)) return L; const q = { ...L, solo: n === 1, people: L.people - (n === 1 ? 1 : 0) }; for (const w of ['tank', 'bat', 'foul', 'air', 'last', 'thin', 'late']) q[w] = L[w] * k; return q; };
 // A rack torn off its wall, turning slowly on the end of a cable
 class Crate {
   constructor(p, h, kind) { this.h = h; this.kind = kind; this.p = V().copy(p); this.v = V(); this.q = Q(); this.spin = V(.05, .09, .03); this.R = h.length(); this.X = V(); this.Y = V(); this.Z = V(); this.moor = null; this.frame(); }
@@ -36,7 +38,7 @@ class Line {
 
 class SpaceSim {
   constructor(level = 'storm', o = {}) {
-    const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Dice.roll; Object.assign(this, { staged: true, space: true, sun: 3.6, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], crates: [], lines: [], jobs: [], people: [], crew: [], dolls: [], seats: 4 });
+    const L = this.level = sized(LEVELS[level], o), rnd = this.rnd = o.rnd || Dice.roll; Object.assign(this, { staged: true, space: true, sun: 3.6, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], crates: [], lines: [], jobs: [], people: [], crew: [], dolls: [], seats: 4 });
     // o.n: how many people play. o.faults: what is to be wrong, whatever the dice say
     const n0 = o.n || (o.crew || [1, 2]).length, P = o.empty && !o.faults ? undefined : Space.draw(level, n0, rnd, o.faults); this.st = new Station(L, rnd, P); this.n = n0; this.ship = new Ship(this, o); if (o.moored) this.moor(); const n = (o.crew || [1, 2]).length, fly = o.pilot ?? 0; for (let i = 0; i < n; i++) this.recruit(n, i === fly); if (!o.empty) this.settle(o); this.remember();
   }

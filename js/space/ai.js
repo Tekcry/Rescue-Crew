@@ -6,7 +6,7 @@ class SpaceMate {
   constructor(i) { this.i = i; this.nav = {}; this.led = false; this.lead = 0; this.order = null; this.note = null; this.t = 0; }
   tell(o) { this.order = o; this.jump = undefined; }
   done(text) { this.order = null; if (text) this.note = { text }; }
-  think(s) { const d = this.d = s.crew[this.i]; this.s = s; this.t = s.t; if (d.own.mode !== 'on' || s.over) return REST; if (d.own.spot >= 0) return this.aboard() || REST; return (this.order ? this.obey(this.order) : this.led ? this.beside() : this.alone()) || this.rest(); }
+  think(s) { const d = this.d = s.crew[this.i]; this.s = s; this.t = s.t; if (d.own.mode !== 'on' || s.over) return REST; if (d.own.spot >= 0) return this.aboard() || REST; { const z = d.z, k = this.order && this.order.kind; if (z.room === OUT && !z.held && !z.wind && !z.by && z.gap > 1.3 && s.t - z.pushT > 3.5 && this.jump === undefined && !this.towing() && (k ? k !== 'get' && k !== 'reel' : this.led)) return this.back(); } /* whatever they were told, nobody drifts off without winding themselves in */ return (this.order ? this.obey(this.order) : this.led ? this.beside() : this.alone()) || this.rest(); }
 
   // ---------- Things it can do. Each gives what to press this step ----------
   // Waiting is never done in a doorway: whoever is in one goes on in
@@ -76,7 +76,7 @@ class SpaceMate {
   }
   // The hatch to shut on a room that nobody needs any more, if there is one
   empty(m) { const { s } = this, S = s.st, in1 = r => r === m || m === LAB && r === HAB; if (m !== LAB && m !== HAB || s.people.some(p => p.state === 'in' && in1(p.z.room)) || s.crew.some(c => c.own.mode !== 'dead' && in1(c.z.room)) || s.jobs.some(j => !j.done && j.l.some(q => in1(q.room)))) return null; return S.hatches[m === LAB ? 2 : 3]; }
-  job(j) { const q = j.next(this.d), w = q && q.needs && this.tool(q.needs); if (w) return w; return q ? this.use(q, q.room, q.p, q.n) : null; }
+  job(j) { const q = j.next(this.d), k = q && (q.needs || q.room === OUT && !j.mine?.(this.d) && j.tool), w = k && this.tool(k); /* what it takes is fetched on the way out */ if (w) return w; return q ? this.use(q, q.room, q.p, q.n) : null; }
   alone() {
     const { s, d } = this, z = d.z, S = s.st, o = d.own, m = this.towing(), mates = s.crew.filter(c => c !== d && c.buddy && c.own.mode === 'on'); if (o.weld) return this.weld();
     // air first: a hole that lets out what everybody is breathing is somebody's at once, whoever is nearest, even with a person in hand
