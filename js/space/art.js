@@ -207,8 +207,8 @@ function vent() {
 float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 void main(){float y=l.y/5.5,a=atan(l.z,l.x)*2.8648;/* nine threads round it */float f=abs(dot(normalize(n),normalize(v)));float s=ns(vec2(a*1.6,y*3.-t*3.4))*.6+ns(vec2(a*4.+3.,y*7.-t*6.))*.4;float o=smoothstep(.28,.85,s+.32*(1.-y))*(1.-y)*(1.-y)*f*f*k;gl_FragColor=vec4(vec3(.88,.95,1.)*lit,min(.85,o*1.25));}` })); m.frustumCulled = false; m.renderOrder = 5; m.layers.set(1); return { m, u };
 }
-// Where the sun stands: once round in 160 seconds, and for sixty of those the Earth is in the way
-const ORBIT = 160; function sunAt(t, o) { const a = .75 + t * Math.PI * 2 / ORBIT; return o.set(Math.cos(a), Math.sin(a) * .93, Math.sin(a) * .368); }
+// Where the sun stands: once round in a quarter of an hour, and for a third of that the Earth is in the way
+const ORBIT = 900; function sunAt(t, o) { const a = .75 + t * Math.PI * 2 / ORBIT; return o.set(Math.cos(a), Math.sin(a) * .93, Math.sin(a) * .368); }
 // A welder hanging in its bracket
 function welder() { const g = new T.Group(), t = torch(); t.scale.setScalar(1.7); t.rotation.set(0, Math.PI / 2, 0); t.position.set(-.28, 0, .09); g.add(mesh(rbox(.56, .3, .04, .02), 0x3a4652), t); return g; }
 globalThis.SpaceArt = { torch, welder, wreckage, sight, lid, Bead, vent, hull, rooms, Hatches, Ropes, Drift, Gear, Arms, Chart, plate, rackBox, sky, sunAt, ORBIT, cabin, HUE, Skin, torn, petals, flat, ink };

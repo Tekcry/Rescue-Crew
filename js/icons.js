@@ -14,7 +14,6 @@ const PIC = {
   fix: P('M21 6.500a5.500 5.500 0 01-7.300 5.200L7 20.300a2.500 2.500 0 01-3.600-3.500l8.700-6.500A5.500 5.500 0 0117.500 3l-3 3.200l.7 2.700l2.700.6z'),
   water: S('M3 19l8-8M8 8l7 7', 3) + C(17, 7, 1.5) + C(20.500, 4, 1.3) + C(20.500, 9.5, 1.3) + C(14.500, 3.500, 1.3),
   seat: S('M7 3v10h9.500v8M7 13v8', 3),
-  eye: S('M2.500 12c5-7.500 14-7.500 19 0c-5 7.500-14 7.500-19 0z', 2.3) + C(12, 12, 3),
   air: S('M3 9h10.500a2.700 2.700 0 10-2.500-3.700M3 13.500h15a2.700 2.700 0 11-2.500 3.700M3 18h7', 2.4),
   ring: O(12, 12, 6.2, 5) + '<path d="M12 3v5.500M12 15.500V21M3 12h5.500M15.500 12H21" stroke="#fff" stroke-width="2.200"/>',
   say: P('M5 4h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-5 5v-5H5a2 2 0 01-2-2V6a2 2 0 012-2z') + '<path d="M7.500 8.500h9M7.500 11.800h5.500" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>'
@@ -23,7 +22,6 @@ const MAP = [
   [/locked|held shut|stuck|^no |^needs/i, 'lock'], // cannot be done now
   [/orders?$|flare|clear|\brun\b|tell/i, 'say'], // telling others
   [/seat|\bsit\b|get on|drive|pilot|wheel|shaft|lever/i, 'seat'], // working from a place
-  [/look|zoom|laser|picture|camera/i, 'eye'],
   [/let go|unhook|unclip|disconnect|uncouple|put down|release|undo|^free/i, 'letgo'],
   [/break|swing|axe|crowbar|force|prise|cut free|window|chop/i, 'axe'],
   [/throw ring|float|raft/i, 'ring'],

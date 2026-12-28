@@ -41,7 +41,7 @@ const seat = (id, role, x, y, z, yaw, o) => { const s = Math.sin(yaw), c = Math.
 const R_ = .95, TZ = 9, SHIP = {
   name: 'Rescue 11', length: 19.6, width: 10.2, mass: 38000, person: 1.2, skin, frames: FRAMES,
   // How it handles. push: what it gives each way (m/s2), turn: and round (rad/s2), rate: how fast it will turn with the stick right over, top: how fast it will go with the pilot's helper on. dent, hole, wreck: how hard a knock does each (m/s). The pods give the most of it, ahead and up most of all; small thrusters at the nose and tail do the last few centimetres. thrust: the same in newtons
-  fly: { mass: 38000, push: { side: .34, up: .4, ahead: .6, back: .42 }, turn: .15, rate: .26, top: 4.5, dent: .35, hole: 1.1, wreck: 3.4, thrust: { side: 12900, up: 15200, ahead: 22800, back: 16000 }, fine: { push: .12, turn: .05 }, inertia: V(1.25e6, 1.35e6, 2.2e5) },
+  fly: { mass: 38000, push: { side: .46, up: .46, ahead: .6, back: .65 }, turn: .3, rate: .45, top: 4.5, dent: .35, hole: 1.1, wreck: 3.4, thrust: { side: 12900, up: 15200, ahead: 22800, back: 16000 }, fine: { push: .12, turn: .05 }, inertia: V(1.25e6, 1.35e6, 2.2e5) },
   seats: [ // the pilot flies; every other seat has a camera of its own outside. The second row sits a step higher, turned in a little
     seat('pilot', 'pilot', -.95, -.78, -6.75, 0, { look: [.6, .06, -.94] }), seat('front', 'camera', .95, -.78, -6.75, 0, { look: [-.04, .12, -.84], cam: 1 }), seat('port', 'camera', -.98, -.6, -5.2, -.28, { look: [.04, .12, -.82], cam: 0 }), seat('starboard', 'camera', .98, -.6, -5.2, .28, { look: [-.04, .12, -.82], cam: 2 })
   ],

@@ -15,7 +15,7 @@ const under = (s, d, side = 0) => { const S = s.ship, p = s.st.port, T = Space.S
   const s = make('squall', { wreck: true }), S = s.ship; s.place(80, 0, 40); S.wreck.length = 1; const w = S.wreck[0]; w.r = 1; w.p.copy(S.at(V(0, 0, -9))); w.v.copy(S.dir(V(0, 0, 1))).multiplyScalar(1.5); s.run(10); ok('wreckage knocks it, and is knocked away', s.seen.knock > 0 && w.p.distanceTo(S.P) > 4);
 }
 { // night: the way in is flown in the dark, and a camera sees by its own lamp
-  const s = make('squall', { seed: 3 }), S = s.ship; ok('it begins just after sunset', s.height < 0); s.place(80, 0, 40); s.run(89); ok('and is dark for a minute and a half at least', s.height < 0); s.run(70); ok('but not for ever', s.height > 0, s.t.toFixed(0) + ' s');
+  const s = make('squall', { seed: 3 }), S = s.ship; ok('it begins just after sunset', s.height < 0); s.place(80, 0, 40); s.run(89); ok('and is dark for a minute and a half at least', s.height < 0); s.run(85); ok('but not for ever', s.height > 0, s.t.toFixed(0) + ' s');
   const n = make(), p = V(9, 0, 2), k = Space.SPOTS.findIndex(q => q.cam !== undefined), c = Space.SPOTS[k].cam; n.sit(n.crew[1], k, true); n.place(9, 0, 40, V(0, 0, 1)); n.run(.2); ok('in the dark nothing shows by itself', !n.lit(p)); n.ship.face(V(0, 0, -1)); ok('the lamps in the nose show it', n.lit(p)); n.ship.face(V(0, 0, 1)); n.crew[1].own.scope = 1; n.ship.cams[c].on = 1; const o = V(), f = V(); n.eyeOf(c, o, f); ok('and so does the one on a camera, where it looks', n.lit(o.clone().addScaledVector(f, 50)) && !n.lit(o.clone().addScaledVector(f, -50))); n.sun = 7; ok('by day all of it does', n.lit(p));
 }
 { // finding what is wrong

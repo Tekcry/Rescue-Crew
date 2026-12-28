@@ -3,7 +3,7 @@
 //   tile  noise that repeats, for fine detail    land  a strip of the Earth under the orbit    deck  the weather over that strip, and its towns    band  the Milky Way
 (function () {
 const T = THREE, { V } = Art;
-const DIP = .342, ORBIT = 160; // the Earth's edge stands 20 degrees below level, and the sun goes once round in this many seconds
+const DIP = .342, ORBIT = 900; // the Earth's edge stands 20 degrees below level, and the sun goes once round in this many seconds
 const STRIP = .76; // how much of the Earth the strip is wide, as an angle at its middle: a little more than can ever be seen
 
 // ---------- Painted once ----------
@@ -83,7 +83,7 @@ vec3 stars(vec3 d,float N,float px,float many,float size,float seed){vec3 a=abs(
 vec2 g=(i+.22+.56*h.xy)/N;vec3 e=normalize(vec3(s,g)),c=h3(vec3(i+.5,seed+k-s*5.));float l=length((k<.5?e:k<1.5?e.zxy:e.yzx)-d),m=pow(c.x,5.),w=max(px*.62,size*(.45+m)),z=l/w;
 return mix(mix(vec3(1.,.72,.5),vec3(1.,.96,.9),smoothstep(.0,.35,c.y)),vec3(.62,.77,1.),smoothstep(.5,.95,c.y))*(.16+.9*m+.2*c.z)*(exp(-z*z*1.4)+m*.09/(1.+z*z*.35));}
 void main(){vec3 d=normalize(p);float b=-d.y*C,q=b*b-(C*C-1.),e=sqrt(max(0.,C*C-b*b)),px=length(fwidth(d))*.7,ns=max(0.,dot(d,sun)),grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-vec3 c=vec3(0.),n=d*(b-sqrt(max(q,0.)))+vec3(0.,C,0.);vec2 s=vec2(atan(n.z,n.y)+t*.0062+.35,asin(clamp(n.x,-1.,1.))),sc=s-vec2(t*.00035,0.); /* where on the strip this is, the cloud sliding slowly over the land */
+vec3 c=vec3(0.),n=d*(b-sqrt(max(q,0.)))+vec3(0.,C,0.);vec2 s=vec2(atan(n.z,n.y)+t*.0012+.35,asin(clamp(n.x,-1.,1.))),sc=s-vec2(t*.00007,0.); /* where on the strip this is, the cloud sliding slowly over the land */
 bool hit=q>0.&&b>0.;const vec2 K=vec2(.15915494,${(1 / STRIP).toFixed(5)}),O=vec2(0.,.5);
 if(hit){float mu=dot(n,sun),nv=max(0.,-dot(n,d)),day=smoothstep(-.09,.16,mu),dark=1.-smoothstep(-.16,.02,mu),veil=(1.-exp(-.05/(nv+.045)))/.6709;
 vec4 k=texture2D(deck,sc*K+O),t1=texture2D(tile,sc*4.6),t2=texture2D(tile,vec2(sc.x*.8-sc.y*.6,sc.x*.6+sc.y*.8)*17.);float D=k.r+(t1.r-.5)*.24+(t1.g-.5)*.2+(t2.g-.52)*.19+(t2.r-.5)*.1+.12*smoothstep(.64,.86,t2.g+(t1.r-.5)*.9)*smoothstep(.37,.45,k.r)*smoothstep(.6,.5,k.r),cl=smoothstep(.565,.64,D),deep=smoothstep(.6,.86,D),thin=k.g*smoothstep(.2,.8,t1.r*.7+t2.g*.3)*.5;

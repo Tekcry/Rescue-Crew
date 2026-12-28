@@ -12,8 +12,8 @@ Object.assign(P, {
   chase(dt) {
     const S = this.s.ship, st = this.s.st, first = !this.C, C = this.C || (this.C = { yaw: 0, tip: .3, far: 22, home: 0, homing: false, v: V(), p: V(), l: V(), q: new T.Quaternion() }), e = k => first ? 1 : 1 - Math.exp(-k * dt); if (first) this.C = C;
     a1.set(0, 0, -1).applyQuaternion(S.Q); const nose = Math.atan2(-a1.x, -a1.z), pitch = Math.asin(clamp(a1.y, -1, 1)); a2.copy(S.P).sub(st.port.p); const far = a2.length(), cone = a2.dot(st.port.n) / (far || 1); C.homing = S.held || (C.homing ? far < 46 && cone > .35 : far < 36 && cone > .6); C.home += ((C.homing ? 1 : 0) - C.home) * e(1.2);
-    const want = C.homing ? Math.atan2(a2.x, a2.z) : nose, turn = wrap(want - C.yaw); C.yaw = wrap(C.yaw + clamp(turn * e(1.9), -1.5 * dt - (first ? 9 : 0), 1.5 * dt + (first ? 9 : 0)));
-    const near = soft(34, 7, S.held ? 0 : S.gap), D = 27 - 3 * near, base = .25 + .15 * near - (C.homing ? 0 : clamp(pitch, -.6, .6) * .6);
+    const led = !C.homing && C.wish != null && S.mode === 'free', want = C.homing ? Math.atan2(a2.x, a2.z) : led ? C.wish : nose, turn = wrap(want - C.yaw); C.lead = (C.lead || 0) + ((led ? 1 : 0) - (C.lead || 0)) * e(1.5); { const m = (1.5 + 3 * C.lead) * dt + (first ? 9 : 0); C.yaw = wrap(C.yaw + clamp(turn * e(1.9 + 8 * C.lead), -m, m)); } C.look = (C.look || 0) + ((led ? C.tilt || 0 : 0) - (C.look || 0)) * e(8);
+    const near = soft(34, 7, S.held ? 0 : S.gap), D = 27 - 3 * near, base = .25 + .15 * near + C.look - (C.homing ? 0 : clamp(pitch, -.6, .6) * .6);
     // The first way of standing that has a clear view of the ship: as it is, higher, higher still, or from below
     const from = a3.copy(S.P); from.y += 1.5; let tip = base, d = 0; for (const t of [base, base + .35, base + .75, 1.35, -.35]) { const k = this.room3(from, C.yaw, t, D); if (k > d + 1.5) { d = k; tip = t; } if (d > D * .85) break; }
     C.tip += (tip - C.tip) * e(1.5); C.far += (Math.min(d, D) - C.far) * e(d < C.far ? 7 : 1); { const k = this.room3(from, C.yaw, C.tip, D); if (k < C.far) C.far = Math.max(k, 6); } C.v.lerp(S.v, e(1.6)); // and it hangs back a little as the ship gathers way
@@ -22,6 +22,14 @@ Object.assign(P, {
   },
   // How far back from a point the view can stand before the station is in the way
   room3(p, yaw, tip, D) { const c = Math.cos(tip), x = Math.sin(yaw) * c, y = Math.sin(tip), z = Math.cos(yaw) * c, st = this.s.st; let u = 3; for (let i = 0; i < 24 && u < D; i++) { const n = st.clear(p.x + x * u, p.y + y * u, p.z + z * u) - .9; if (n < .05) return Math.max(3, u - .3); u += n; } return D; },
+  // The right stick looks round, and the ship brings its nose to where they look and holds it there: let go and it stops. In front of the port, and in the ring's picture, the stick turns the ship itself,
+  // and left alone it brings its tail to the port and keeps it so (with the helper on)
+  steer(o, a, centre) {
+    const S = this.s.ship, C = this.C; a1.set(0, 0, -1).applyQuaternion(S.Q); const nose = Math.atan2(-a1.x, -a1.z), k = v => v * Math.abs(v) * .6 + v * .4, dock = o.scope || C && C.homing; if (a.wish === undefined) a.wish = nose; if (centre) a.tip = 0;
+    if (dock || !C) { if (C) C.wish = null; a.tip = 0; if (Math.abs(o.u) > .08) { a.idle = 0; a.wish = nose; return; } a.idle = (a.idle || 0) + Rescue.DT; const n = this.s.st.port.n; if (S.assist && a.idle > .7 && Math.hypot(n.x, n.z) > .5) a.wish = Math.atan2(-n.x, -n.z); }
+    else { a.wish = nose + clamp(wrap(a.wish - k(o.u) * 1.4 * this.turn * Rescue.DT - nose), -2.2, 2.2); a.tip = clamp((a.tip || 0) - k(o.v) * 1.1 * this.turn * Rescue.DT, -.7, .9); o.v = 0; C.wish = a.wish; C.tilt = a.tip; }
+    const e = wrap(a.wish - nose), F = SHIP.fly, w = Math.min(F.rate, Math.abs(e) * 1.1, Math.sqrt(1.1 * F.turn * Math.abs(e))); o.u = Math.abs(e) < .004 ? 0 : -Math.sign(e) * w / F.rate;
+  },
   // Right goes right in the picture, whichever way round the ship is in it
   asChased(o) { const C = this.C; if (!C) return; a1.set(0, 0, -1).applyQuaternion(this.s.ship.Q); const n = wrap(C.yaw - Math.atan2(-a1.x, -a1.z)), c = Math.cos(n), s = Math.sin(n), x = o.x, z = o.lift; o.x = x * c - z * s; o.lift = z * c + x * s; if (c < 0) o.v = -o.v; },
   // One player's picture in the chase view, or on its way between there and the ring at the end of the shaft: out over the ship, in one movement
