@@ -8,7 +8,7 @@ Object.assign(FireSim.prototype, {
   // On their feet, awake and with nothing holding them
   able(m) { return m.state === 'in' && !m.own && !m.heavy && !m.by && !m.towed && !m.trap && !m.asleep && !m.shut && !m.car && !m.hop && !m.perchAt && !m.fell && !this.limp(m) && !!m.g; },
   hears(d, m) { const p = d.f.c, q = m.f.c, n = p.distanceTo(q); return n < 5.5 && Math.abs(p.y - q.y) < 1.4 && (n < 1.6 || this.tower.sees(p, q)); },
-  sendAsk(d, add, foot) { if (d.own.load) return; for (const m of this.people) if (!m.sent && this.able(m) && this.hears(d, m)) add('send', { x: m.f.c.x, y: foot, z: m.f.c.z }, 2.7, () => this.send(d), .35, "Go, it's clear", { x: m.f.c.x, y: m.f.c.y + .75, z: m.f.c.z }); },
+  sendAsk(d, add, foot) { if (d.own.load) return; for (const m of this.people) if (!m.sent && this.able(m) && this.hears(d, m)) add('send', { x: m.f.c.x, y: foot, z: m.f.c.z }, 2.7, () => this.send(d), .35, "Go, it's clear", { x: m.f.c.x, y: m.f.c.y + .28, z: m.f.c.z }); },
   // Everyone within earshot who can walk
   send(d) { let n = 0; for (const m of this.people) if (!m.sent && this.able(m) && (this.hears(d, m))) { m.sent = { back: false, wait: 0, look: n * 5, tries: 0, safe: [m.f.hip.clone()] }; m.guide = null; m.way = null; m.fear = new Map(); n++; } if (n) this.emit('send', d.f.c); return n; },
   // How far anybody can see here, in metres, with their eyes at this height
