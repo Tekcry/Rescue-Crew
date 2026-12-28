@@ -108,6 +108,15 @@ MISSIONS.flood = { name: 'Flood', town: true, base: { hill: true, x: 118, z: -12
 const midline = z => { const e = Math.max(0, Math.abs(z) - 215); return 8 + 14 * Math.sin(z * .006 + .5) + Math.sign(z) * e * e * .0052; }, upSide = (x, z) => Math.abs(x - midline(z)) - 188 - 12 * Math.sin(z * .0045 + 2);
 const slopeH = (x, z) => { const s = upSide(x, z); if (s <= 0) return -6; const k = Math.min(1, s / 110); return -3.2 + s * .14 + s * s * .0011 + k * (9 * Math.sin(x * .021 + z * .013) * Math.sin(z * .017 - x * .008) + 5 * Math.sin(x * .05 - z * .031 + 2)); };
 const valley = (x, z) => { if (upSide(x, z) < -45) return -6; const i = Math.floor(x / 28), j = Math.floor(z / 28), u = x / 28 - i, w = z / 28 - j, H = (a, b) => slopeH((i + a) * 28, (j + b) * 28), b = H(1, 0), c = H(0, 1); if (u + w <= 1) { const a = H(0, 0); return a + u * (b - a) + w * (c - a); } const d = H(1, 1); return d + (1 - u) * (c - d) + (1 - w) * (b - d); };
+// A patch of hillside to stand on, made where the helicopter first comes down on it: people can get out there and walk about
+class Field extends Ship {
+  constructor(x, z) { super({ kind: 'field', x, z, half: 60, hw: 60, deep: 30, taper: 0, free: 0, house: null, ramp: null, pipes: null, rails: false, solid: [], side: 1 }); this.pos.set(x, 0, z); this.span = 85; this.done(); }
+  move() { this.pp.copy(this.pos); this.pq.copy(this.q); }
+  width() { return this.hw; } level(x, z) { return valley(this.pos.x + x, this.pos.z + (z || 0)); } slope() { return 0; }
+  floor(x, y, z) { if (Math.abs(x) > this.hw || Math.abs(z) > this.half) return -99; const h = this.level(x, z); return h < -5 || y < h - 1.5 ? -99 : h; }
+  out(p, r, n) { this.hitBy = null; const f = this.floor(p.x, Math.max(p.y, -4), p.z), up = f < -50 ? 0 : f + r - p.y; if (up <= 0) return 0; n.set(0, 1, 0); return up; }
+  railed() { return false; } lee() { return false; } covered() { return false; } top() { return -99; } close() { return []; } open(l, o) { return o.copy(l); } route(a, b, o) { return o.copy(b); } edge() { return null; }
+}
 const SKIDS = [V(-1.8, -2.7, -2.6), V(1.8, -2.7, -2.6), V(-1.8, -2.7, 2.6), V(1.8, -2.7, 2.6), V(0, .4, 9.6), V(0, -.9, -4.9)];
 class Town {
   constructor(s) {
@@ -188,10 +197,11 @@ class Town {
     { const l = this.decks.filter(d => d.type === 'pole'), d = l[Dice.roll() * l.length | 0]; d.trafo = true; this.live = { d, e: V(d.home.x + 2.6, 0, d.home.z + 3.4), next: 2, k: 0 }; } // the pole that has been hit
     this.fates(s); for (const d of s.people) { d.roam = 1e9; d.dry = 1; }
   }
+  field(s) { const p = s.heli.pos; let f = s.decks.find(d => d.kind === 'field' && Math.abs(d.pos.x - p.x) + Math.abs(d.pos.z - p.z) < 40); if (!f) s.decks.push(f = new Field(Math.round(p.x), Math.round(p.z))); return f; }
   step(s, t) {
-    { const h = s.heli; if (upSide(h.pos.x, h.pos.z) > -20) { // the valley sides are solid: skids and tail come down on them, and hard is expensive
+    { const h = s.heli; if (!s.parked && upSide(h.pos.x, h.pos.z) > -20) { // the valley sides are solid: skids and tail come down on them, and hard is expensive
       let deep = 0, hit = 0; for (const l of SKIDS) { const p = h.point(l, t1), d = valley(p.x, p.z) - p.y; if (d > deep) { deep = d; hit = Math.max(0, -h.velAt(p, t2).y); } }
-      if (deep > 0) { const x = h.pos.x, z = h.pos.z, nx = -(valley(x + 2, z) - valley(x - 2, z)) / 4, nz = -(valley(x, z + 2) - valley(x, z - 2)) / 4, l = 1 / Math.sqrt(nx * nx + nz * nz + 1), into = -(h.v.x * nx + h.v.y + h.v.z * nz) * l; h.pos.y += Math.min(deep, .6); if (into > 0) { h.v.x += nx * l * into; h.v.y += l * into; h.v.z += nz * l * into; } h.v.x *= .94; h.v.z *= .94; h.w.multiplyScalar(.94); const v = Math.max(into, hit); if (v > 1.6 && s.downT === null && !s.over) { s.damage(v * .05, 'hit'); s.emit('strike', h.pos, v); } } } }
+      if (deep > 0) { const x = h.pos.x, z = h.pos.z, nx = -(valley(x + 2, z) - valley(x - 2, z)) / 4, nz = -(valley(x, z + 2) - valley(x, z - 2)) / 4, l = 1 / Math.sqrt(nx * nx + nz * nz + 1), into = -(h.v.x * nx + h.v.y + h.v.z * nz) * l; h.pos.y += Math.min(deep, .6); if (into > 0) { h.v.x += nx * l * into; h.v.y += l * into; h.v.z += nz * l * into; } h.v.x *= .94; h.v.z *= .94; h.w.multiplyScalar(.94); const v = Math.max(into, hit); if (v > 1.6 && s.downT === null && !s.over) { s.damage(v * .05, 'hit'); s.emit('strike', h.pos, v); } else s.hillside = this.field(s); } } }
     const lv = this.level(t); for (let i = 0; i < this.weak.length; i++) this.go(s, this.weak[i], t); this.shock(s, t);
     for (const j of s.junk) { if (!j.adrift || j.stowed || j.on) continue;
       if (j.pos.z > CATCH - 1.5 && (j.kind === 'car' || j.kind === 'log')) { j.v.multiplyScalar(.9); if ((j.jam = (j.jam || 0) + DT) > 25) { j.jam = 0; j.lap++; j.pos.set(this.lane(j.i, j.lap), lv - .2, -138); j.v.set(0, 0, 0); } } // held against the bridge for a while, then another comes down
