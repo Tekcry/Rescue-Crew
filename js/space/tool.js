@@ -3,7 +3,7 @@
 (function () {
 const { DT, clamp, _ } = Rescue, { V } = _, { near } = Space, a1 = V(), a2 = V(), a3 = V();
 // SIZE: half the plate. SEGS: how many pieces the seam is kept in. TIP: how fast the tool can be walked (m/s). MELT: seconds one piece wants at full power. PIN: seconds for a tack. The bead holds from .72 of the right heat
-const SIZE = .37, SEGS = 40, TIP = .2, MELT = .6, PIN = .6, HOLDS = .72, COOL = 2.6;
+const SIZE = .37, SEGS = 40, TIP = .22, MELT = .55, PIN = .6, HOLDS = .72, COOL = 2.6;
 class Seam {
   // c: the middle. n: straight out of the surface. hot: how much heat burns through
   constructor(c, n, hot) { this.c = c.clone(); this.n = n.clone(); this.ex = V(1, 0, 0).addScaledVector(n, -n.x).normalize(); this.ey = V().crossVectors(n, this.ex); this.pins = [0, 0, 0, 0]; this.heat = Array(SEGS).fill(0); this.weak = Array(SEGS).fill(0); this.seal = Array(SEGS).fill(0); this.burnt = Array(SEGS).fill(0); this.hot = hot; this.side = SEGS / 4; this.step1 = SIZE * 2 / this.side; }

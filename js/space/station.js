@@ -37,18 +37,21 @@ class Station {
   rail(a, b, n, m, kind = 'rail') { const d = sub(b, a), l = d.length(); this.rails.push({ a, b, d: d.divideScalar(l), l, n, m, kind, c: V((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2) }); }
   rig() {
     const out = HULL + OFF, gaps = (x0, x1, cuts, f) => { let a = x0; for (const [u, v] of cuts.filter(c => c[1] > x0 && c[0] < x1).sort((p, q) => p[0] - q[0])) { if (u - a > .5) f(a, u); a = v; } if (x1 - a > .5) f(a, x1); };
-    for (const [ny, nz] of [[1, 0], [R2, R2], [0, 1], [-R2, R2], [-1, 0], [-R2, -R2], [0, -1], [R2, -R2]]) { // eight lines along the outside of the row, broken where something stands in the way
-      const n = V(0, ny, nz), cuts = ny > .9 ? [[LX - .75, LX + .75]] : nz > .1 ? [[LX - (ny ? 2 : 2.4), LX + (ny ? 2 : 2.4)]] : []; for (const h of this.holes) if (nz * h.s > .1 && ny >= 0) cuts.push([h.x - .75, h.x + .75]);
-      for (const [a, b] of [[-4.8, 4.6], [5.1, 17.5], [18, 28.4]]) gaps(a, b, cuts, (u, v) => this.rail(V(u, ny * out, nz * out), V(v, ny * out, nz * out), n, OUT));
+    const ring = Array.from({ length: 12 }, (_, k) => [Math.round(Math.cos(k * Math.PI / 6) * 1e4) / 1e4, Math.round(Math.sin(k * Math.PI / 6) * 1e4) / 1e4]), wide = y => Math.sqrt(Math.max(0, HULL * HULL - y * y));
+    for (const [ny, nz] of ring) { // twelve lines along the outside of the row, an arm's length apart, broken where something stands in the way
+      const n = V(0, ny, nz), y = ny * out, cuts = ny > .9 ? [[LX - .75, LX + .75]] : nz > .1 ? [[LX - wide(y) - .15, LX + wide(y) + .15]] : []; for (const h of this.holes) if (nz * h.s > .1 && Math.abs(y - h.y) < .9) cuts.push([h.x - .75, h.x + .75]);
+      for (const [a, b] of [[-4.8, 4.6], [5.1, 17.5], [18, 28.4]]) gaps(a, b, cuts, (u, v) => this.rail(V(u, y, nz * out), V(v, y, nz * out), n, OUT));
     }
     const hoop = x => { for (let i = 0; i < 12; i++) { const p = k => { const g = k * Math.PI / 6; return V(x, Math.sin(g) * out * 1.02, Math.cos(g) * out * 1.02); }, a = p(i), b = p(i + 1), n = V(0, a.y + b.y, a.z + b.z).normalize(); if (x < .9 && x > -3.9 && a.z > 1) continue; this.rail(a, b, n, OUT, 'hoop'); } }, hx = this.holes[0].x;
     for (const x of [-4.4, 1.35, 4.95, hx - .85, hx + .85, 12, 15, 17.75, 20.4, 23, 25.6, 28.2]) hoop(x);
-    for (const [nx, ny] of [[0, 1], [R2, R2], [1, 0], [R2, -R2], [0, -1], [-R2, -R2], [-1, 0], [-R2, R2]]) { const n = V(nx, ny, 0), a = ny > .9 ? .75 : ny ? 1.9 : 2.6, f = (u, v) => this.rail(V(LX + nx * out, ny * out, u), V(LX + nx * out, ny * out, v), n, OUT); nx > .9 ? (f(a, DZ - 1.25), f(DZ + 1.25, 7.35)) : f(a, 7.35); } // along the airlock
+    for (const [ny, nx] of ring) { const n = V(nx, ny, 0), a = Math.max(.75, wide(ny * out) + .3), f = (u, v) => this.rail(V(LX + nx * out, ny * out, u), V(LX + nx * out, ny * out, v), n, OUT); nx > .1 && Math.abs(ny) < .6 ? (f(a, DZ - 1.25), f(DZ + 1.25, 7.35)) : f(a, 7.35); } // along the airlock
     for (const z of [2.42, 7.2]) for (let i = 0; i < 12; i++) { const p = k => { const g = k * Math.PI / 6; return V(LX + Math.cos(g) * out * 1.02, Math.sin(g) * out * 1.02, z); }, a = p(i), b = p(i + 1), n = V(a.x + b.x - 2 * LX, a.y + b.y, 0).normalize(); this.rail(a, b, n, OUT, 'hoop'); }
     for (const [nx, nz] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { const n = V(nx, 0, nz); this.rail(V(LX + nx * .57, 2.5, nz * .57), V(LX + nx * .57, TOP - .3, nz * .57), n, OUT); } // up the truss
     for (const s of [-1, 1]) this.rail(V(LX + s * 1.1, WING.y0 - .15, 0), V(LX + s * (WING.x1 - .2), WING.y0 - .15, 0), V(0, -1, 0), OUT); // along the foot of each wing
     MODS.forEach((m, i) => { const P = (s, t, y) => m.ax === 'x' ? V(s, y, t) : V(m.t + t, y, s), N = (t, y) => m.ax === 'x' ? V(0, y, t) : V(t, y, 0);
       for (const y of [-1, 1]) { for (const t of [-1, 1]) this.rail(P(m.a + .3, t * 1.12, y * 1.12), P(m.b - .3, t * 1.12, y * 1.12), N(-t * R2, -y * R2), i); this.rail(P(m.a + .12, 0, y * 1.47), P(m.b - .12, 0, y * 1.47), N(0, -y), i); }
+      for (const t of [-1, 1]) { const g = this.hatches.filter(h => h.ax !== m.ax && (h.a === i || h.b === i) && (m.ax === 'x' ? h.c.z : h.c.x - m.t) * t > 0).map(h => [h.t - 1.1, h.t + 1.1]).concat([...PLAN.maps, ...PLAN.plates].filter(q => q.m === i && (m.ax === 'x' ? q.n.z : q.n.x) === -t).map(q => { const c = m.ax === 'x' ? q.p.x : q.p.z, w = (q.w || .72) / 2 + .1; return [c - w, c + w]; })); gaps(m.a + .2, m.b - .2, g, (u, v) => this.rail(P(u, t * 1.47, -.25), P(v, t * 1.47, -.25), N(-t, 0), i)); } // and one along each side at the height of the elbow, broken where something hangs
+      for (const [s, e] of [[m.a + .13, 1], [m.b - .13, -1]]) if (!this.hatches.some(h => h.ax === m.ax && h.t === m.t && Math.abs(h.mid - s) < 1)) for (const y of [-.25]) this.rail(P(s, -1.2, y), P(s, 1.2, y), m.ax === 'x' ? V(e, 0, 0) : V(0, 0, e), i); // and across an end with no way through it
       const L = m.b - m.a, k = Math.round(L / 3.4), g = this.hatches[0].c; for (let j = 0; j < k; j++) { const s = m.a + (j + .5) * L / k + (i === HUB ? .4 : 0), o = 1.47; for (const [t0, y0, t1, y1, nt, ny] of [[-1, o, 1, o, 0, -1], [-1, -o, 1, -o, 0, 1], [o, -1, o, 1, -1, 0], [-o, -1, -o, 1, 1, 0]]) { if (i === HUB && t0 > 1 && Math.abs(s - g.x) < 1.1 || i === LOCK && t0 > 1 && Math.abs(s - DZ) < 1.2 || i === LOCK && t0 < -1 && t1 < -1) continue; const h = this.holes[0]; if (i === h.m && t0 * h.s > 1 && Math.abs(s - h.x) < .5) continue; this.rail(P(s, t0, y0), P(s, t1, y1), N(nt, ny), i, 'bar'); } } }); // bars across the walls, from one long rail to the next
     for (const h of this.hatches) for (const e of [0, 1]) { const s = e ? h.s1 + .1 : h.s0 - .1, q = DOOR + .16, m = h.sides[e], P = (t, y) => h.ax === 'x' ? V(s, y, h.t + t) : V(h.t + t, y, s), n = h.ax === 'x' ? V(e ? 1 : -1, 0, 0) : V(0, 0, e ? 1 : -1); for (const [t0, y0, t1, y1] of [[-.6, q, .6, q], [-.6, -q, .6, -q], [q, -.6, q, .6], [-q, -.6, -q, .6]]) this.rail(P(t0, y0), P(t1, y1), n, m, 'rim'); } // round the edge of every hatch
   }
@@ -110,7 +113,7 @@ class Station {
 // Where the crew begins and comes back to, where their lines are hooked, where the plates and the maps hang and where people are safe: all in one place, because the crew's own base may one day be a ship
 const PLAN = {
   room: LOCK, ring: RING,
-  start(i, n) { const [x, z] = (n < 3 ? [[.45, 1.15], [.45, -1.15]] : [[.95, .62], [.95, -.62], [-.05, 1.6], [-.05, -1.6]])[i % 4]; return [V(LX + x, -.1, DZ + z), V(-.9 - x, 0, -z).normalize()]; },
+  start(i, n) { const [x, z] = (n < 3 ? [[.55, 1.45], [.55, -1.45]] : [[.95, .62], [.95, -.62], [-.05, 1.6], [-.05, -1.6]])[i % 4]; return [V(LX + x, -.1, DZ + z), V(-.9 - x, 0, -z).normalize()]; },
   back: i => [V(-1 + i * .5, -.2, -.9 + .55 * i), V(1, 0, 0)],
   safe: { room: HUB, p: V(-3.7, 0, 0) },
   plates: [[LOCK, LX + 1.36, DZ - 1.65, -1, 0], [LOCK, LX + 1.36, DZ - 2.2, -1, 0]].map(([m, x, z, nx, nz]) => ({ m, p: V(x, -.05, z), n: V(nx, 0, nz) })),
