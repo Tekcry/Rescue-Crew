@@ -364,6 +364,10 @@ class Sim {
   get canClimb() { const s = this.swimmer; if (s.mode === 'skid') return this.downT === null && this.t > (this.lockT || 0); return this.downT === null && s.mode === 'off' && !this.carry && this.home(s) && (this.byDoor(s)); }
   // The hook can be taken from the doorway when it is wound in and nobody is on it
   claim(d) { if (this.downT !== null || this.wireOff) return false; const l = this.lead; if (l === d) return true; if ((l && l.mode !== 'sill') || this.hung || this.L > this.C.home + (2.2)) return false; this.lead = d; this.tie(d); return true; }
+  // Somebody on the wire and swinging as they near the door: the winch slows, as a winch operator does, so the swing is not wound up into the helicopter. A wire that shortens under a swinging load swings wider, and the last metres give the hands at the door time to steady it
+  // Somebody hooked on by themselves, in a strop or the basket, gets the same steadying hand on the wire near the door as a rescuer does
+  steadyTop() { const m = this.hung; if (!m || this.L >= 7 || !m.core) return; const g = 1 - this.L / 7, h = this.heli, v = h.velAt(m.f.c, a3), x = this.hoistNow.x - m.f.c.x, z = this.hoistNow.z - m.f.c.z; for (const q of m.core) { q.ax += clamp(x * 16 - (q.vx - v.x) * 5, -14, 14) * g; q.az += clamp(z * 16 - (q.vz - v.z) * 5, -14, 14) * g; } }
+  swayed() { if (!(this.lead && this.lead.mode === 'off') && !this.hung || this.L > 9) return 1; const k = this.hook, p = this.hoistNow, a = Math.hypot(k.x - p.x, k.z - p.z) / Math.max(this.L, 1.5); return 1 - clamp((9 - this.L) / 4, 0, 1) * clamp((a - .07) / .2, 0, .78); }
   letHook() { this.lead = null; this.freeHook(); } // leaves the hook hanging for whoever needs it
   // A deck close enough below the door to step down onto, so the whole crew can get out without waiting for the winch. Returns where their hips end up, seen from the helicopter
   ledge(d, at) { // at: some other door than the one they sit in
@@ -430,7 +434,7 @@ class Sim {
     this.boatStep(t); if (this.parked) this.ride(); if (this.rib) this.ribStep(inp); if (live) { this.blast(); this.unload(); this.catchStep(inp); } if (this.rig) this.rigStep(live ? inp : {}); if (this.town && live) this.town.step(this, t);
     // winch motor ramps up and down
     if (live && this.lead && this.lead.mode === 'sill' && inp.winch > .3 && this.swimmers.some(d => d.mode === 'free' && !d.own.crewed)) this.letHook(); if (live && up && this.lead && this.lead.mode === 'skid' && inp.winch > .3 && this.t > (this.lead.own.lockT || 0)) this.as(this.lead, () => this.skidOff()); /* the winch pays out: off the skid and onto the wire */ const lead = this.lead, seated = !!lead && lead.mode !== 'off'; if (lead && lead.own.left && this.L > OFFL + .75) lead.own.left = false;
-    const want = live && up && !seated ? clamp(inp.winch || 0, -1, 1) * (!lead && !this.hung ? 6 : 4.2) * (inp.winch < 0 ? clamp((this.L - (LMIN)) / 2.6, .3, 1) : 1) : 0; this.reel += clamp(want - this.reel, -.14, .09);
+    const want = live && up && !seated ? clamp(inp.winch || 0, -1, 1) * (!lead && !this.hung ? 6 : 4.2) * (inp.winch < 0 ? clamp((this.L - (LMIN)) / 2.6, .3, 1) * this.swayed() : 1) : 0; this.reel += clamp(want - this.reel, -.14, .09);
     const L0 = this.L; this.L = clamp(this.L + this.reel * DT, LMIN, LMAX); if (this.L === L0) this.reel *= .7; if (this.spool) { const hk = this.hook, hp = this.hoistNow, d = Math.hypot(hk.x - hp.x, hk.y - hp.y, hk.z - hp.z), fly = lead && lead.own.dive; if (!lead || lead.mode !== 'off' || (!fly && Math.abs(inp.winch || 0) > .2)) this.spool = false; else { this.reel = 0; this.L = clamp(fly ? Math.max(this.L, d + 1 + lead.f.v.distanceTo(h.v) * DT * 3) : this.L + clamp(d + 1.6 - this.L, -2 * DT, 9 * DT), LMIN, LMAX); } } if (seated) { this.reel = 0; this.L += (this.restL(lead) - this.L) * .06; }
     this.hoistPrev.copy(this.hoistNow); h.point(this.C.hoist, this.hoistNow);
     if (live) { for (const d of this.swimmers) this.as(d, () => { const i = this.inputOf(inp, d); this.grabStep(i); this.towStep(); this.kit(i); }); this.raftStep(inp); this.basketStep(inp); this.hungStep(); if (this.scoutStep) this.scoutStep(inp); this.guide(inp); } this.shellStep();
@@ -605,7 +609,7 @@ class Sim {
       for (const q of d.all) { q.ax = q.az = 0; q.ay = -G; if (!inHeli) { float(q); if (!q.sub) air(q, d.own || d === this.carry ? .045 : .03); } }
       d.frame(); if (!inHeli) { this.wash(d.f.c, a1); if (this.tanker) this.deluge(d); const wx = a1.x, wz = a1.z, k = d.wet > .1 ? 1 : .25; for (const q of d.all) { q.ax += wx * k; q.az += wz * k; } }
     }
-    this.crush(); this.guidePull(); for (const m of this.swimmers) this.as(m, () => this.railPull()); if (this.town) this.town.pull(this, this.t); if (this.rib) this.ribPull();
+    this.crush(); this.guidePull(); this.steadyTop(); for (const m of this.swimmers) this.as(m, () => this.railPull()); if (this.town) this.town.pull(this, this.t); if (this.rib) this.ribPull();
     // nobody stays trapped under the hull: anyone below it is squeezed out sideways and up
     for (const b of this.boats) { const bp = b.pos, ba = a5.set(0, 0, -1).applyQuaternion(b.q), al = Math.hypot(ba.x, ba.z) || 1, bx = ba.x / al, bz = ba.z / al;
     for (const d of this.dolls) if (d.p.hL.w && d.state !== 'hull') { const x = d.f.c.x - bp.x, z = d.f.c.z - bp.z, along = x * bx + z * bz, across = -x * bz + z * bx; if (Math.abs(along) < 13 && Math.abs(across) < 4.6 && d.f.c.y < bp.y - .1 && bp.y > -9) { const k = (across < 0 ? -1 : 1) * 13; for (const q of d.core) { q.ax -= bz * k; q.az += bx * k; } } } }

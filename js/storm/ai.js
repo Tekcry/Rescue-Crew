@@ -29,11 +29,12 @@ class Mate {
   // How hard to lean on the stick to arrive at arm's length from someone without running into them, and when to take hold: only once the two are all but still. In a sea that never settles it has to do sooner or later
   ease(s, d, stop, top) { const f = d.f.c, c = s.swimmer.f.c, far = Math.hypot(f.x - c.x, f.z - c.z); return clamp((far - stop) * 1.5 / top, 0, 1); }
   gentle(s, d, reach) { const a = s.swimmer.f, n = a.c.distanceTo(d.f.c); if (n > reach) { this.closeT = s.t; return false; } const v = Math.hypot(a.v.x - d.f.v.x, a.v.z - d.f.v.z); return v < .4 + Math.max(0, s.t - (this.closeT ?? s.t) - 1.5) * .5; }
-  // With no other person in the helicopter, the rescuers work the winch from where they are. What is left for the AI is what nobody could want otherwise: bringing in an empty hook, or someone in a strop once the crew are all aboard
+  // With no other person in the helicopter, the rescuers work the winch from where they are. What is left for the AI is what nobody could want otherwise: bringing in an empty hook, and lifting whoever has been strapped and hooked on
   handsOff(s) {
     const man = d => this.man(d), up = s.swimmers.filter(d => man(d) && d.mode !== 'dead'), l = s.lead && (s.lead.mode === 'off' || s.lead.mode === 'skid') ? s.lead : null; if (l ? !man(l) : !up.length) return null; /* an AI rescuer on the hook, or no people left out there: as usual */
     if (this.reelTo) { const w = this.reelTo; if (w < 0 ? s.L < LMIN + .4 || !l && !s.hung && s.L < s.C.home + 1 : s.L > 50) this.reelTo = 0; if (s.t - (s.handT ?? -9) < 5) this.reelTo = 0; return w; } if (s.t - (s.handT ?? -9) < 5) { this.rise = false; return 0; }
-    if (l) { if (s.wantUp) this.rise = true; if (this.rise && s.L < LMIN + .4) this.rise = false; return this.rise ? -1 : 0; } this.rise = false; const out = up.filter(d => !s.seated(d)); if (!out.length) return s.L > s.C.home + 1 ? -1 : 0;
+    const load = l ? !!s.carry && !!s.latched && !this.fitting(s) : !!s.hung; if (!load) this.loadT = null; else if (this.loadT == null) this.loadT = s.t; const lift = load && s.t - this.loadT > 1; /* somebody strapped and hooked on, with the rescuer or by themselves: up they go without being told, a moment after the hook takes them. The rescuer's own winch buttons still come first, for 5 s after each touch */
+    if (l) { if (s.wantUp) this.rise = true; if (this.rise && s.L < LMIN + .4) this.rise = false; return this.rise || lift ? -1 : 0; } this.rise = false; if (lift) return -1; const out = up.filter(d => !s.seated(d)); if (!out.length) return s.L > s.C.home + 1 ? -1 : 0;
     return !s.hung && s.L > 6 && (this.order && this.order.kind === 'base' || Math.min(...out.map(d => flat(d.f.c, s.hoistNow))) > 20) ? -1 : 0;
   }
   // The winch: down to whoever is next, up with whoever is on it, and otherwise the hook waits at hand height
