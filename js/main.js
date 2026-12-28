@@ -579,7 +579,7 @@ const ROWS = {
   mission: { all: () => Object.keys(RESCUES), say: v => RESCUES[v].name, set: v => { opt.mission = v; change('scene'); } },
   weather: { all: () => ORDER, say: v => level(v), pips: v => ORDER.indexOf(v) + 1, set: v => { opt.weather = v; change('scene'); } },
   time: { all: () => ['day', 'night'], say: v => v === 'night' ? 'Night' : 'Day', on: () => !RESCUES[opt.mission].stage, set: v => { opt.time = v; change('time'); } },
-  hold: { all: () => [true, false], say: v => v ? 'Assisted' : 'Full control', on: () => !RESCUES[opt.mission].stage || RESCUES[opt.mission].stage === 'space', set: v => hold(v) },
+  hold: { all: () => [true, false], say: v => v ? 'Assisted' : 'Full control', on: () => !own() || !!own().fly, set: v => hold(v) },
   // and the rows on the settings panel
   sound: { all: () => [true, false], say: v => v ? 'On' : 'Off', set: v => { sound.start(); setSound(v); } },
   music: { all: () => ['off', 'low', 'medium'], say: v => v[0].toUpperCase() + v.slice(1), set: v => { opt.music = v; store.set('opt', opt); sound.start(); sound.score?.volume(v); } },
