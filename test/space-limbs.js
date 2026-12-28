@@ -13,7 +13,7 @@ for (const seed of seeds.length ? seeds : [1, 4]) {
   for (let i = 0; i < 240 * 60 && !s.over && Date.now() - t0 < 40000; i++) {
     s.step({ crew: s.crew.map(d => d.buddy.think(s)) }); s.events.length = 0; if (i % 6) continue;
     for (const d of s.dolls) {
-      if (d.gone || d.state === 'lost' || d.z.base) continue; N++; const z = d.z, T = Space.thick(d), p = d.p, A = d.near || { rails: [], racks: [], folk: [] }, why = q => () => `${d.name}, seed ${seed}, ${s.t.toFixed(1)} s, at ${q.x.toFixed(1)},${q.y.toFixed(1)},${q.z.toFixed(1)}${s.limp(d) ? ', limp' : ''}${z.by ? ', led' : ''}`;
+      if (d.gone || d.state === 'lost' || d.z.base) continue; N++; const z = d.z, T = Space.thick(d), p = d.p, A = d.nigh || { rails: [], racks: [], folk: [] }, why = q => () => `${d.name}, seed ${seed}, ${s.t.toFixed(1)} s, at ${q.x.toFixed(1)},${q.y.toFixed(1)},${q.z.toFixed(1)}${s.limp(d) ? ', limp' : ''}${z.by ? ', led' : ''}`;
       const wall = (q, r) => { const e = r - (z.inn ? s.st.room(q.x, q.y, q.z, 0, s.st.open, n) : s.st.off(q, n)); return e > .8 ? 0 : e; };
       for (const S of ['L', 'R']) {
         for (const [k, a, b, limb, i2] of SEG) { // ---- inside anything
