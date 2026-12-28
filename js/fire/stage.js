@@ -121,7 +121,7 @@ class FireStage {
 
   // Buttons on doors, people, reels and the rest, for each player's own device
   asks() {
-    const s = this.s; Ask.begin(); if (!this.title && !s.over) s.crew.forEach((d, i) => { const id = this.who && this.who[i], p = id && this.paneOf(i); if (!p || p.t < 1) return; const c = this.cams[p.lead].c, r = { x: p.r.x * View.w, y: p.r.y * View.h, w: p.r.w * View.w, h: p.r.h * View.h }; Ask.show(id, s.asks(d), r, a => { const m = Math.max(.4, p1.set(a.x, a.y, a.z).distanceTo(c.position)); p1.project(c); return p1.z > 1 ? null : [p1.x * .5 + .5, .5 - p1.y * .5, c.projectionMatrix.elements[5] * r.h / 2 / m]; }); if (d.own.mode === 'on' || d.own.mode === 'seat') Ask.hands(id, Orders.partner(id) ? [...s.hands(d), [Orders.key(id), 'Orders']] : s.hands(d), r, this.now); }); Ask.end();
+    const s = this.s; Ask.begin(); if (!this.title && !s.over) s.crew.forEach((d, i) => { const id = this.who && this.who[i], p = id && this.paneOf(i); if (!p || p.t < 1) return; const c = this.cams[p.lead].c, r = { x: p.r.x * View.w, y: p.r.y * View.h, w: p.r.w * View.w, h: p.r.h * View.h }; c.updateMatrixWorld(); Ask.show(id, s.asks(d), r, a => { const m = Math.max(.4, p1.set(a.x, a.y, a.z).distanceTo(c.position)); p1.project(c); return p1.z > 1 ? null : [p1.x * .5 + .5, .5 - p1.y * .5, c.projectionMatrix.elements[5] * r.h / 2 / m]; }); if (d.own.mode === 'on' || d.own.mode === 'seat') Ask.hands(id, Orders.partner(id) ? [...s.hands(d), [Orders.key(id), 'Orders']] : s.hands(d), r, this.now); }); Ask.end();
   }
 
   // ---------- Sound and what happens ----------

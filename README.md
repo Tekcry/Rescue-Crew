@@ -23,7 +23,7 @@ The game never tells players what to do. Working it out is part of it. The butto
 - **Count** at the top and at the end: people rescued out of the total.
 - **Compass**, along the top of each picture, a quarter of the horizon wide. Degrees and points, centred on the way that player looks. On it: the wind (a small arrow, where it comes from), home base, people the camera has found (yellow), pings and team mates in their own colours. The one nearest the middle shows how far off it is, in metres.
 - **Fuel** is the fine line under the pilot's compass, with the water tank above it on the oil rig. It colours when it runs low. The small dot on it is how fast the helicopter is slipping sideways.
-- **Button labels.** On foot or in the water they float beside the thing they are for, on the end of a fine line, brightest for whatever is nearest the middle of your view. In the helicopter they are a short list at the outer edge of your picture, which fades back when nothing changes.
+- **Button labels.** Whatever you can use has a round picture on the middle of it, with your button on its corner and a word beside it, on doors, people, hatches and the helicopter's own seats, door and rope. One picture for each kind of action. When several of you share one view, each label says whose it is. What your hands can do stands along the bottom as a button and a word, and stays there.
 - **Ping.** Everyone has a button that marks the spot they are looking at, or the person or helicopter nearest the middle of their view: a pin in their colour for the whole crew, in the world and on every compass. It holds for five seconds, and there is no other until it has faded.
 - **Bar beside the swimmer**: grip.
 - Damage shows as smoke.
