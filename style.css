@@ -167,3 +167,5 @@ body:not(.own) #waits{bottom:62px}
 #veil{position:fixed;inset:0;background:#0b1824;opacity:0;pointer-events:none;transition:opacity .22s ease}#veil.on{opacity:1}
 /* where the words and meters keep to, shown while the margins are being set */
 #bounds{position:fixed;z-index:6;inset:var(--my,0px) var(--mx,0px);pointer-events:none;--c:var(--sun);--l:46px;background:linear-gradient(var(--c) 0 0) 0 0/var(--l) 4px,linear-gradient(var(--c) 0 0) 0 0/4px var(--l),linear-gradient(var(--c) 0 0) 100% 0/var(--l) 4px,linear-gradient(var(--c) 0 0) 100% 0/4px var(--l),linear-gradient(var(--c) 0 0) 0 100%/var(--l) 4px,linear-gradient(var(--c) 0 0) 0 100%/4px var(--l),linear-gradient(var(--c) 0 0) 100% 100%/var(--l) 4px,linear-gradient(var(--c) 0 0) 100% 100%/4px var(--l);background-repeat:no-repeat;outline:1.5px dashed #ffd21f70;outline-offset:-2px}#bounds[hidden]{display:none}
+
+.opt.na{opacity:.38;pointer-events:none}.opt.na i{visibility:hidden}#title .opt em{overflow:hidden;text-overflow:ellipsis}#title .opt b{min-width:0}#padP:empty::before{content:'\00a0'}
