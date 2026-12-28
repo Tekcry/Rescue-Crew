@@ -79,8 +79,11 @@ class Station {
         for (const [u, v] of g) if (v - u > .7 && !this.hatches.some(h => h.ax !== m.ax && (h.a === i || h.b === i) && Math.abs(h.t - (u + v) / 2) < .2)) for (const y of [-.62, .68]) { const c = (u + v) / 2, w = v - u > 1.7 ? (v - u) / 4 : 0; for (const k of w ? [-1, 1] : [0]) this.rail(P(c + k * w - .35, t * 1.42, y), P(c + k * w + .35, t * 1.42, y), N(-t, 0), i); } } // one along each side at the height of the elbow, and over and under whatever hangs there or opens
       for (const [s, e] of [[m.a + .13, 1], [m.b - .13, -1]]) if (!this.hatches.some(h => h.ax === m.ax && h.t === m.t && Math.abs(h.mid - s) < 1) && !(this.port.m === i && this.port.n[m.ax] === -e)) this.rail(P(s, -.45, -.25), P(s, .45, -.25), m.ax === 'x' ? V(e, 0, 0) : V(0, 0, e), i); }); // and across an end with no way through it
     for (const h of this.hatches) for (const e of [0, 1]) { const s = e ? h.s1 + .1 : h.s0 - .1, q = DOOR + .1, m = h.sides[e], P = (t, y) => h.ax === 'x' ? V(s, y, h.t + t) : V(h.t + t, y, s), n = h.ax === 'x' ? V(e ? 1 : -1, 0, 0) : V(0, 0, e ? 1 : -1); for (const [t0, y0, t1, y1] of [[-.6, q, .6, q], [-.6, -q, .6, -q], [q, -.6, q, .6], [-q, -.6, -q, .6]]) this.rail(P(t0, y0), P(t1, y1), n, m, 'rim', h); } // round the edge of every hatch
-    this.count = this.rails.length;
+    this.count = this.rails.length; this.hooks();
   }
+  // Rings to hook a safety line on, wherever two parts of the station meet and up the truss. The first is the one by the outer door
+  hooks() { const L = this.anchors = [{ p: RING, n: V(1, 0, 0) }], R = HULL + .2; for (const x of [-4.4, 1.35, 4.95, 11.2, 17.75, 23, 28.2]) for (const [y, z] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) L.push({ p: V(x + .16, y * R, z * R), n: V(0, y, z) }); for (const [x, y] of [[0, 1], [-1, 0], [0, -1]]) L.push({ p: V(LX + x * R, y * R, 7.05), n: V(x, y, 0) }); for (const y of [3.6, 6.6, 9.5, 12.6]) for (const z of [1, -1]) L.push({ p: V(LX + .3, y, z * .5), n: V(0, 0, z) }); }
+  hook(p, far = 99) { let b = null; for (const a of this.anchors) { const l = near(a.p, p); if (l < far) { far = l; b = a; } } return b; }
   // The nearest point on a rail
   on(r, p, o) { const t = clamp((p.x - r.a.x) * r.d.x + (p.y - r.a.y) * r.d.y + (p.z - r.a.z) * r.d.z, 0, r.l); return o.set(r.a.x + r.d.x * t, r.a.y + r.d.y * t, r.a.z + r.d.z * t); }
 
@@ -182,6 +185,7 @@ const PLAN = {
   ring: RING, // where the lines run from
   safe: { room: BOAT }, // aboard the ship: where in it is the ship's business
   plates: [[LOCK, LX + 1.36, DZ - 1.65, -1, 0], [LOCK, LX + 1.36, DZ - 2.2, -1, 0]].map(([m, x, z, nx, nz]) => ({ m, p: V(x, -.05, z), n: V(nx, 0, nz) })),
+  tools: [[LOCK, LX + 1.42, -.68, DZ - 1.65, -1], [LOCK, LX + 1.42, -.68, DZ - 2.2, -1]].map(([m, x, y, z, nx]) => ({ kind: 'welder', m, p: V(x, y, z), n: V(nx, 0, 0) })), // the welders, under the plates
   maps: [[LOCK, LX - 1.5, .05, DZ, 1, 0, 2.3], [LOCK, LX - .1, .1, 6.9, 0, -1, 1.9], [HUB, 3.3, .1, 1.5, 0, -1, 1.3], [LAB, 7, .1, -1.5, 0, 1, 1.3], [HAB, 19.7, .1, -1.5, 0, 1, 1.3]].map(([m, x, y, z, nx, nz, w]) => ({ m, p: V(x, y, z), n: V(nx, 0, nz), w }))
 };
 const NONE = [0, 0, 0, 0, 0], O = []; for (const k of ['room', 'along', 'aside', 'on']) Inside.prototype[k] = Station.prototype[k];

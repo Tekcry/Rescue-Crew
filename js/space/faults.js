@@ -32,7 +32,8 @@ class Job {
   spot(id, label, room, p, n, take, o) { const q = { id, f: this, label, room, p, n, take, ...o }; this.l.push(q); return q; }
   open() { return !this.done; } // can this be done now, by this person?
   name(q) { return q.label; }
-  offers(d, add) { for (const q of this.l) if (q.room === d.z.room) { if (this.open(q, d)) add('job', q, this.name(q, d), q.p, q.n, q.take, q.k ? { done: q.k } : undefined); else { const w = this.dead(q, d); if (w) add('job', q, w, q.p, q.n, 0, { dead: true }); } } }
+  // q.needs: a tool that has to be on their hip
+  offers(d, add) { for (const q of this.l) if (q.room === d.z.room) { if (this.open(q, d) && q.needs && !this.s.has(d, q.needs)) add('need', q, 'Needs a ' + q.needs, q.p, q.n, 0, { dead: true }); else if (this.open(q, d)) add('job', q, this.name(q, d), q.p, q.n, q.take, q.k ? { done: q.k } : undefined); else { const w = this.dead(q, d); if (w) add('job', q, w, q.p, q.n, 0, { dead: true }); } } }
   dead() { return null; }
   // One step of Use held at a spot. true: that is that
   hold(d, j) { if (!this.open(j.ref, d)) return true; if (j.t < j.take) return false; this.did(j.ref, d); return true; }
@@ -84,7 +85,7 @@ class Cable extends Job {
 const OUTWIND = 15;
 class Wing extends Job {
   constructor(sim, side) {
-    super(sim, 'wing', 'Solar wing'); this.side = side; this.out = .3; this.rate = 0; sim.st.wing = false; const c = this.c = V(LX + side * 1.45, 11.1, .13), n = V(0, 0, 1); this.cut = { open: true, seam: new Cut(c, n, V(0, 1, 0), .3), out: c, n, m: OUT, r: 0, job: this }; this.snag = this.spot('snag', 'Cut', OUT, c, n, 0, { tool: this.cut }); this.cranks = [1, -1].map((s, i) => this.spot('crank' + i, 'Crank', OUT, V(LX + side * .62, 9.7, s * .5), V(0, 0, s), OUTWIND, { i, both: true, k: 0 }));
+    super(sim, 'wing', 'Solar wing'); this.side = side; this.out = .3; this.rate = 0; sim.st.wing = false; const c = this.c = V(LX + side * 1.45, 11.1, .13), n = V(0, 0, 1); this.cut = { open: true, seam: new Cut(c, n, V(0, 1, 0), .3), out: c, n, m: OUT, r: 0, job: this }; this.snag = this.spot('snag', 'Cut', OUT, c, n, 0, { tool: this.cut, needs: 'welder' }); this.cranks = [1, -1].map((s, i) => this.spot('crank' + i, 'Crank', OUT, V(LX + side * .62, 9.7, s * .5), V(0, 0, s), OUTWIND, { i, both: true, k: 0 }));
     sim.st.reach(side, this.out);
   }
   open(q) { return !this.done && (q === this.snag ? this.cut.open : !this.cut.open && !(this.slip > this.s.t)); }
