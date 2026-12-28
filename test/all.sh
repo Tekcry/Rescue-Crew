@@ -31,6 +31,7 @@ node test/blaze.js > "$T/blaze.log" 2>&1 || E=1
 node test/plan.js 12 > "$T/plan.log" 2>&1 || E=1
 node test/hurt.js > "$T/hurt.log" 2>&1 || E=1
 node test/monitor.js > "$T/monitor.log" 2>&1 || E=1
+node test/collapse.js > "$T/collapse.log" 2>&1 || E=1
 node test/space.js > "$T/space.log" 2>&1 || E=1
 node test/space-rescue.js > "$T/space-rescue.log" 2>&1 || E=1
 node test/space-open.js > "$T/space-open.log" 2>&1 || E=1

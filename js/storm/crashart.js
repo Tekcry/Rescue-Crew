@@ -3,7 +3,7 @@
 const T = THREE, { V, dark, toon, rod } = Art, R = Math.random, r = () => R() - .5, M = new T.Matrix4(), Q1 = new T.Quaternion(), P1 = V(), P2 = V(), S1 = V(), YU = V(0, 1, 0);
 // ---------- Water thrown up. Each is a sheet of water: what left first is highest, and all of it falls back as thrown water does. A wide crown at once, then a tall column out of the middle as the hole closes ----------
 class Geysers {
-  constructor(n = 16) {
+  constructor(n = 24) {
     this.n = n; this.i = 0; const g = new T.CylinderGeometry(1, 1, 1, 40, 14, true).translate(0, .5, 0); this.a = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.b = new T.InstancedBufferAttribute(new Float32Array(n * 4).fill(-99), 4); this.a.setUsage(T.DynamicDrawUsage); this.b.setUsage(T.DynamicDrawUsage); g.setAttribute('ga', this.a); g.setAttribute('gb', this.b);
     this.u = { t: { value: 0 }, nt: dark, fg: { value: new T.Color() }, q: { value: 0 }, ...Art.beams }; this.end = 0;
     this.m = new T.InstancedMesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: this.u, vertexShader: `attribute vec4 ga,gb;uniform float t;varying vec2 v;varying float b0,sd,D,tall;varying vec3 wp,vn;
@@ -13,12 +13,27 @@ wp=p+ga.xyz;vn=vec3(cos(an),0.,sin(an));vec4 m=viewMatrix*vec4(wp,1.);D=-m.z;gl_
       fragmentShader: `uniform float t,nt,q;uniform vec3 fg;varying vec2 v;varying float b0,sd,D,tall;varying vec3 wp,vn;${Art.BEAM}
 float h2(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){if(b0<0.)discard;float an=v.x*6.28318;vec2 c=vec2(cos(an),sin(an))*tall*1.7;float s=n2(vec2(c.x*1.3+c.y*.8+sd,b0*1.6))*.5+n2(vec2(c.x*3.1-c.y*2.3+sd,b0*3.4+7.))*.32+n2(vec2((c.x+c.y)*7.,b0*7.))*.18;float torn=.14+b0*.17+smoothstep(.72,1.,v.y)*.25;if(s<torn)discard;
-float k=smoothstep(torn,torn+.22,s);vec3 lo=vec3(.42,.68,.72),hi=vec3(.95,1.,.99),col=mix(lo,hi,step(.35,k)*.6+step(.12,k)*.4);col*=.88+.12*step(0.,dot(vn,vec3(-.5,0.,.42)));float bm=min(beam(wp,0),1.);col*=mix(1.,.17+1.3*bm,nt);float z=D*q;gl_FragColor=vec4(mix(fg,col,exp(-z*z)),1.);
+float k=smoothstep(torn,torn+.22,s);vec3 lo=vec3(.42,.68,.72),hi=vec3(.95,1.,.99),col=mix(lo,hi,step(.35,k)*.6+step(.12,k)*.4);col*=.88+.12*step(0.,dot(vn,vec3(-.5,0.,.42)));float bm=min(beam(wp,0),1.);col*=mix(vec3(1.),vec3(.055,.07,.085)+1.2*bm,nt);float z=D*q;gl_FragColor=vec4(mix(fg,col,exp(-z*z)),1.);
 #include <colorspace_fragment>
 }` }), n); this.m.frustumCulled = false; this.m.visible = false;
   }
   put(x, y, z, t, H, r0, w) { const i = this.i = (this.i + 1) % this.n; this.a.setXYZW(i, x, y, z, R() * 50); this.b.setXYZW(i, t, H, r0, w); this.a.needsUpdate = this.b.needsUpdate = true; this.end = Math.max(this.end, t + 12); }
   update(t, fog) { this.u.t.value = t; this.u.fg.value.copy(fog.color); this.u.q.value = fog.density; this.m.visible = t < this.end; if (t < this.end - 60) { this.b.array.fill(-99); this.end = 0; } }
+}
+// ---------- Spray: rags of water flung out, drawn out along the way they fly, that tear into streaks as they go and fall back. The graphics card works out where each one is, so they cost nothing to move ----------
+class Spray {
+  constructor(n = 700) {
+    this.n = n; this.i = 0; this.end = 0; const g = new T.PlaneGeometry(1, 1), at = (k, s, v = 0) => { const a = new T.InstancedBufferAttribute(new Float32Array(n * s).fill(v), s); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); return a; }; this.o = at('so', 4); this.v = at('sv', 4, -99); this.k = at('sk', 3); this.u = { t: { value: 0 }, nt: dark, wd: { value: new T.Vector2() }, fg: { value: new T.Color() }, q: { value: 0 }, ...Art.beams };
+    this.m = new T.InstancedMesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: this.u, vertexShader: `attribute vec4 so,sv;attribute vec3 sk;uniform float t;uniform vec2 wd;varying vec2 v;varying float a,sd,D,len;varying vec3 wp;void main(){float ag=t-sv.w;a=ag/sk.y;sd=so.w;v=uv;len=1.;D=1.;wp=so.xyz;if(ag<0.||a>1.){gl_Position=vec4(0.,0.,-9.,1.);return;}float dr=(1.-exp(-.45*ag))/.45;vec3 p=so.xyz+vec3(sv.x*dr+wd.x*ag*ag*.25,sv.y*ag-4.905*ag*ag,sv.z*dr+wd.y*ag*ag*.25),u=vec3(sv.x*exp(-.45*ag)+wd.x*ag*.5,sv.y-9.81*ag,sv.z*exp(-.45*ag)+wd.y*ag*.5);
+vec4 m=viewMatrix*vec4(p,1.);vec3 w=(viewMatrix*vec4(u,0.)).xyz;float sp=length(w.xy);vec2 d=sp>.01?w.xy/sp:vec2(0.,1.),s=vec2(d.y,-d.x);float wide=sk.x*(.55+.9*a);len=(1.6+sp*.2)*(1.+.4*a);m.xy+=s*position.x*wide+d*position.y*wide*len;wp=p;D=-m.z;gl_Position=projectionMatrix*m;}`,
+      fragmentShader: `uniform float nt,q;uniform vec3 fg;varying vec2 v;varying float a,sd,D,len;varying vec3 wp;${Art.BEAM}
+float h2(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 c=v-.5;float s=n2(vec2(v.x*5.+sd*9.,v.y*len*1.1+sd*31.))*.45+n2(vec2(v.x*11.+sd*5.,v.y*len*3.4+sd*17.))*.55,ed=1.-smoothstep(.12,.5,length(vec2(c.x,c.y*.95)+(s-.5)*.3)),k=ed*(.1+s*1.45)-.4-a*.42;if(k<0.)discard;vec3 col=mix(vec3(.55,.76,.78),vec3(.95,1.,.99),step(.1,k)*.65+step(.24,k)*.35);col*=mix(vec3(1.),vec3(.055,.07,.085)+1.2*min(beam(wp,0),1.),nt);float z=D*q;gl_FragColor=vec4(mix(fg,col,exp(-z*z)),1.);
+#include <colorspace_fragment>
+}` }), n); this.m.frustumCulled = false; this.m.visible = false;
+  }
+  add(x, y, z, vx, vy, vz, t, size, life) { const i = this.i = (this.i + 1) % this.n; this.o.setXYZW(i, x, y, z, R()); this.v.setXYZW(i, vx, vy, vz, t); this.k.setXYZ(i, size, life, 0); this.o.needsUpdate = this.v.needsUpdate = this.k.needsUpdate = true; this.end = Math.max(this.end, t + life); }
+  update(t, fog, W) { this.u.t.value = t; this.u.wd.value.set(W.x * .12, W.z * .12); this.u.fg.value.copy(fog.color); this.u.q.value = fog.density; this.m.visible = t < this.end; if (t < this.end - 60) { this.v.array.fill(-99); this.v.needsUpdate = true; this.end = 0; } }
 }
 // ---------- The crane's wires: stays from the frame on its roof out to the boom, and the hoist down to the hook. They hang in a sag, and when they part the loose end whips ----------
 const N = 9;
@@ -39,11 +54,11 @@ class Wires {
 // ---------- Bursts. S: big soft puffs, P: small hard ones. n: how much there is room for ----------
 const burst = {
   // Something goes into the sea. It throws out a crown at once, the hole shuts, and a column goes up from the middle; mist hangs about after
-  sploosh(e, t, G, S, P, W, night) {
-    const s = e.s, op = night ? .34 : .62; if (s > .3) { G.put(e.x, e.y - .3, e.z, t, 2 + 3.6 * s, 1.2 + 2 * s, 2.2 + 1.9 * s); if (s > .55) G.put(e.x, e.y - .3, e.z, t + .16, 3 + 4.6 * s, .8 + 1.2 * s, 1 + 1.1 * s); if (s > .8) G.put(e.x, e.y - .3, e.z, t + .5, 5 + 7 * s, .5 + .62 * s, .4 + .42 * s); }
-    for (let i = 0, n = Math.min(60, 4 + 16 * s); i < n; i++) { const a = R() * 6.28, c = R(), v = (1 + 3.4 * s) * (.3 + c); S.add(e.x + Math.cos(a) * s * 2, e.y + .5, e.z + Math.sin(a) * s * 2, Math.cos(a) * v * .6, (5 + 4.6 * s) * (1.15 - .7 * c) * (.6 + R() * .5), Math.sin(a) * v * .6, .7 + .5 * s * (.6 + R()), 1.4 + s * .5 + R(), 0xeefaf8, { grav: 7.5, grow: 1.9, drag: .35, op }); }
+  sploosh(e, t, G, F, S, P, W, night) {
+    const s = e.s, op = night ? .34 : .62; if (s > .3) { G.put(e.x, e.y - .3, e.z, t, 2 + 4 * s, 1.2 + 2.2 * s, 2.2 + 2.2 * s); if (s > .55) G.put(e.x, e.y - .3, e.z, t + .16, 3 + 5.4 * s, .8 + 1.3 * s, 1 + 1.2 * s); if (s > .8) G.put(e.x, e.y - .3, e.z, t + .45, 5 + 7.6 * s, .5 + .75 * s, .4 + .5 * s); }
+    for (let i = 0, n = Math.min(170, 10 + 48 * s); i < n; i++) { const a = R() * 6.28, c = R(), v = (1 + 3 * s) * (.25 + c), u = (6 + 4.6 * s) * (1.2 - .75 * c) * (.55 + R() * .5); F.add(e.x + Math.cos(a) * s * 2, e.y, e.z + Math.sin(a) * s * 2, Math.cos(a) * v, u, Math.sin(a) * v, t + R() * .45, (.45 + .3 * s) * (.35 + R() * .9), u / 4.905 + .3); }
     for (let i = 0, n = Math.min(80, 10 + 28 * s); i < n; i++) { const a = R() * 6.28, v = 2 + R() * (3 + 3.2 * s); P.add(e.x + Math.cos(a) * s * 2, e.y + .3, e.z + Math.sin(a) * s * 2, Math.cos(a) * v, 4 + R() * (5 + 5 * s), Math.sin(a) * v, .08 + R() * .16 * (1 + s * .3), 1.4 + R() * 1.6, 0xf0fffa, { drop: true, drag: .15 }); }
-    if (s > .9) for (let i = 0; i < 10 * s; i++) S.add(e.x + r() * 12 * s, e.y + 1.5 + R() * 3, e.z + r() * 12 * s, W.x * .3 + r() * 3, 1 + R() * 1.6, W.z * .3 + r() * 3, 3.5 + 1.4 * s, 3.5 + R() * 2.5, 0xdfeeee, { grav: .2, grow: 1.5, drag: .7, op: op * .3 });
+    if (s > .9) for (let i = 0; i < 5 * s; i++) S.add(e.x + r() * 12 * s, e.y + 1.5 + R() * 3, e.z + r() * 12 * s, W.x * .3 + r() * 3, 1 + R() * 1.6, W.z * .3 + r() * 3, 3.5 + 1.4 * s, 3.5 + R() * 2.5, 0xdfeeee, { grav: .2, grow: 1.5, drag: .7, op: op * .16 });
   },
   // Steel on steel: sparks thrown out flat, a puff of rust and dust, and a few bright bits that go on falling
   crunch(e, S, P, W) {
@@ -55,5 +70,5 @@ const burst = {
   // The whole of a section letting go: dust shaken out of every joint
   collapse(e, S, W) { for (let i = 0; i < 26 * e.s; i++) S.add(e.x + r() * 26, e.y + r() * 6, e.z + r() * 22, r() * 4 + W.x * .15, -R() * 3, r() * 4 + W.z * .15, 2 + R() * 1.6, 2.6 + R() * 2.4, R() < .6 ? 0x6e6358 : 0x4b4844, { grav: .8, grow: 2.2, drag: .9, op: .42 }); }
 };
-Object.assign(Art, { Geysers, Wires, burst });
+Object.assign(Art, { Geysers, Spray, Wires, burst });
 })();

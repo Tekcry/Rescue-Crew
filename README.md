@@ -100,7 +100,7 @@ The rescue boat (`js/storm/rib.js`, `js/storm/ribart.js`, `test/boat.js`) is put
 
 **The rig.** A main tower five levels high with the drilling derrick on top, and a crane beside it with a 54 m boom. Quarters with a helipad, the wells and the flare stand on their own legs at other heights. Catwalks one person wide and steep stairs join them. The derrick, the crane and the flare are too tall to fly over, and there is steel above most of the decks, so the helicopter only gets close at the helipad, the roof of the quarters and six small ledges hung off the sides.
 
-**Coming apart.** No two rescues fail in the same order. The blocks swap times with each other, and so do the catwalks between the same two blocks, so a way across always lasts while there is somewhere to cross to. The three pick-up ledges on the middle block tear off one by one, though one stays as long as the block does, and the jib comes off the crane. Plating and beams fall from the upper floors all the while, more of them later on: a crack and a trickle of rust, then a second later they land. They knock people down, may leave a survivor needing to be carried, and go through a rotor.
+**Coming apart.** No two rescues fail in the same order. The blocks swap times with each other, and so do the catwalks between the same two blocks, so a way across always lasts while there is somewhere to cross to. The three pick-up ledges on the middle block tear off one by one, though one stays as long as the block does. Plating and beams fall from the upper floors all the while, more of them later on: a crack and a trickle of rust, then a second later they land. They knock people down, may leave a survivor needing to be carried, and go through a rotor.
 
 **Getting people out.** The helipad goes first, in about a minute and a half. After that swimmers go down on the winch, unhook and climb through the rig. Anyone who can walk follows the swimmer they meet. Anyone hurt has to be led by the hand. Bring them to a ledge, clip them on, and the pilot lifts them. The helicopter seats eight.
 
@@ -118,7 +118,17 @@ The rescue boat (`js/storm/rib.js`, `js/storm/ribart.js`, `test/boat.js`) is put
 
 **Where the water goes.** It lands, spreads, runs down stairs and leaning decks, drips through the catwalks and pours off the edges on to whatever is below. It puts out fire where it runs. The jet knocks people over, so aim past them.
 
-**Coming down.** Fire weakens each part of the rig until it leans and falls: catwalks first, then the crane and the derrick, then whole sections. Water buys time. Steel scorches, glows and rots into holes, and gas explosions throw people off their feet. Nothing is left standing in the end.
+**Coming down.** Fire weakens each part of the rig until it leans and falls: catwalks first, then the crane and the derrick, then whole sections. Water buys time. Steel scorches, glows and rots into holes, and gas explosions throw people off their feet. Nothing is left standing in the end but the stumps of the legs.
+
+**How it falls.** Every floor, stair, catwalk, tank, container, leg and length of crane boom is a solid block with its own weight. Nothing passes through anything.
+- *Before:* the section groans, rivets fly from its joints with a spark and a trickle of rust, and it leans, stops as if it might hold, and leans again. There is always half a minute or more of this.
+- *A tower* (the quarters, the wells, the flare, the middle) buckles at the two legs on one side and turns over about the other two. Containers and tanks slide off first, the upper floors shear away, and it breaks up into floors, then into halves and what stood on them, as it strikes.
+- *The derrick* loses two columns, bends, and goes over to the west, on to the catwalks and sometimes the roof of the quarters.
+- *The crane* is the big one. The brake on its turntable lets go and the boom swings round on the wind: across the pick-up ledge and the catwalk to the flare while the derrick stands, right across the top deck once it has gone. The stays part and whip, the boom comes down, folds where it is hit and lies there. About ten seconds later the tower goes over to the east and drags it off into the sea, the hook block swinging after it.
+- *A catwalk* snaps in the middle, and each half swings down from its own end before it tears off. The helipad and the ledges hang by their edge for a moment too.
+- *What it lands on* shakes, loses squares of deck and some of its strength, catches fire, and has its containers knocked loose. Catwalks and doubled stairs are cut through, though never the last way across. A blow can start the next collapse, but only with the same warning first. People close to it are thrown off their feet, people on a falling floor end up in the water, and a helicopter in the way is shoved and holed.
+
+**In the sea.** The first big piece throws up a crown of water and then a column up to thirty metres high, and sends out a ring wave about a metre high that lifts the supply ship, swimmers and everything afloat. Burning steel goes under in a cloud of steam. Most of it comes up again: decks, the accommodation blocks, containers and tanks float low, roll and drift, some for ten seconds and some for two minutes, then fill and go down. The legs, their bracing, the derrick and the crane sink at once. What floats is solid: people in the water make for it and hang on, and a swimmer can hold it with a hand button or climb out on it (**A / E** where it lies flat and low). `node test/collapse.js` measures all of this.
 
 ## Several swimmers, one winch
 
@@ -485,10 +495,13 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/storm/pour.js` | The cannon's water running over the oil rig |
 | `js/storm/ships.js` | Rescues, ships, rafts, running on deck, hooking people on, drop-offs |
 | `js/storm/ai.js` | AI pilot and AI swimmer |
-| `js/storm/rig.js` | The oil rig: its plan, fire, routes, collapse, water cannon, supply ship |
+| `js/storm/rig.js` | The oil rig: its plan, fire, routes, how long each section lasts, water cannon, supply ship |
 | `js/storm/town.js` | The flooded town: its buildings, rising water, current, drifting wreckage |
 | `js/storm/rig-ai.js` | How the AI crew works the oil rig |
+| `js/storm/wreck.js` | Solid blocks: how boxes fixed together push, rub, tumble and hang from each other, and wreckage you can stand on |
+| `js/storm/collapse.js` | How the rig comes down: what buckles, tears and breaks, the crane, what a falling piece does, splashes, floating and sinking |
 | `js/storm/rigart.js` | Oil rig models, flames, smoke and water |
+| `js/storm/crashart.js` | Water thrown up, steam, sparks and dust, and the crane's wires |
 | `js/storm/seats.js` | Seats: changing over, getting out and in, and the parked helicopter |
 | `js/storm/scout.js` | The camera under the nose, its scanner, who has been found, and pings |
 | `js/storm/scope.js` | How those look: compass, pins, boxes, the thermal picture. And the touch buttons for each seat |
