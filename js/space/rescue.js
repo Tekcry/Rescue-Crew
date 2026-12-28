@@ -1,7 +1,7 @@
 // The rescue itself: who is where, air, what each place lets you do, the patch, the one adrift outside, the second shower of debris, and how it ends.
 (function () {
 const { DT, clamp, _ } = Rescue, { V, UP } = _, { SpaceSim, Crate, Line, PLAN, SHIP, HUB, LOCK, LAB, HAB, BOAT, OUT, LX, DZ, SILL, near } = Space;
-const a1 = V(), a2 = V(), a3 = V(), REST = {}, THIN = .3, GOOD = .45, STOCK = { welder: 'welder', clamp: 'cable tool' }, RESPAWN = 30, AIR = 480, AWAKE = 12, GONE = 90, REACH = 1.75, TAKES = { open: 2.5, vent: 2, outer: 3, shut: 1.5, plate: .7, press: 3 };
+const a1 = V(), a2 = V(), a3 = V(), REST = {}, THIN = .3, GOOD = .45, STOCK = { welder: 'welder', clamp: 'cable tool', ext: 'extinguisher' }, RESPAWN = 30, AIR = 480, AWAKE = 12, GONE = 90, REACH = 1.75, TAKES = { open: 2.5, vent: 2, outer: 3, shut: 1.5, plate: .7, press: 3 };
 const FOLK = [['Commander', 'astro3'], ['Scientist', 'astro1'], ['Flight surgeon', 'astro2'], ['Botanist', 'astro5'], ['Mechanic', 'astro4'], ['Pilot', 'astro6'], ['Engineer', 'astro7']];
 // Where people may be when it begins, by room, and which way they look
 const SPOT = { [HAB]: [[20.2, -.3, .7], [21.6, .2, -.8], [23.4, .2, .3], [25, -.4, .7], [21.9, -.5, .9], [24.3, .4, -.8]], [LAB]: [[7.2, -.3, .5], [9.6, .2, -.5], [12.2, -.2, .5], [14.6, .3, -.4], [16, -.4, .4]], [LOCK]: [[LX, -.1, 6]] };

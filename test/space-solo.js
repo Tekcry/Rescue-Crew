@@ -1,7 +1,7 @@
 // One person and the partner who only does as it is told, with whatever faults the dice bring. The person thinks for a moment before each new thing, is not quick on the stick, and now and then sends their partner to fetch somebody.
 // node test/space-solo.js [squall|storm|monster] [seed]
 const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
-for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
+for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
 const [, , w = 'squall', seed = 1] = process.argv; Dice.seed(+seed); const s = new Space.SpaceSim(w, { crew: [1, 2], n: 1 }), me = new SpaceMate(0), mate = new SpaceMate(1), log = []; mate.led = true; mate.lead = 0; s.crew[0].buddy = me; s.crew[1].buddy = mate; let on = '', wait = 0, dock = 0; const name = k => !k ? 'done' : k[0] === 'j' ? s.jobs[+k.slice(1)].kind : k[0] === 'p' ? s.people[+k.slice(1)].plight : k;
 for (let i = 0; i < 60 * 1000 && !s.over; i++) {
   const S = s.ship, d = s.crew[0]; if (!S.held) me.order = { kind: d.own.spot === Space.TUNNEL || S.portGap() < 1.6 && S.v.length() < .12 ? 'shaft' : 'port' }; else if (!dock) { dock = s.t; me.order = null; }

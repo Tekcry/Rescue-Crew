@@ -274,6 +274,8 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 | A torn power cable | Switch that line off at the board in the Hub, clip one end to the bracket, bring the other to it, join them with the cable tool, switch it on again. A live end throws you off and tears the suit. The rooms on a line that is off have no light and no fan |
 | A jammed solar wing | Cut the strap at its foot with a welder, then crank it out. Winding the left stick is quicker, too fast and it slips |
 | Life support | Start the pump, the scrubber and the fan, each in a room of its own, in the order the lit pipe shows. One that gets nothing chokes and has to rest |
+| A leaking propellant module | Two tanks that go off if they meet, sooner in worse weather. Shut its valve on the wall inside, let go of its four clamps outside, always the one with the green lamp, and shove it off with the left stick keeping it straight. Leaning too far it swings back. Left alone it groans, glows and takes the wall with it |
+| A fire | Balls of flame that drift with the air and split in two. Switch that line off and they shrink away in still air, or put them out one by one with an extinguisher, which pushes you backwards |
 
 The tanks fill whatever is sound, and every leak drinks from them. Without the wing the battery runs down, and with it the lights and fans. Air that nobody moves goes foul. The maps on the walls show what is left in the tanks and in the battery.
 

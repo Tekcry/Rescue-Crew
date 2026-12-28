@@ -19,13 +19,13 @@ const PIC = {
   say: P('M5 4h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-5 5v-5H5a2 2 0 01-2-2V6a2 2 0 012-2z') + '<path d="M7.500 8.500h9M7.500 11.800h5.500" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>'
 };
 const MAP = [
-  [/locked|held shut|stuck|choked|jammed|^no |^needs/i, 'lock'], // cannot be done now
+  [/locked|held shut|stuck|choked|jammed|under pressure|^no |^needs/i, 'lock'], // cannot be done now
   [/orders?$|flare|clear|\brun\b|tell/i, 'say'], // telling others
   [/seat|\bsit\b|get on|drive|pilot|wheel|shaft|lever/i, 'seat'], // working from a place
   [/let go|unhook|unclip|disconnect|uncouple|put down|release|undo|^free/i, 'letgo'],
   [/break|swing|axe|crowbar|force|prise|cut free|window|chop/i, 'axe'],
   [/throw ring|float|raft/i, 'ring'],
-  [/cannon|spray|water|fog|jet/i, 'water'],
+  [/cannon|spray|put it out|extinguisher|water|fog|jet/i, 'water'],
   [/weld|tack|plate|\bcut\b|\bjoin|\bstart\b|^(lab|habitat|truss) o(n|ff)$|patch|^fix|repair|cable|breaker|switch|bolt|crank/i, 'fix'],
   [/strop|hook|clip|connect|couple|winch|basket/i, 'hook'], // fastening
   [/carry|drag|lift|stretcher/i, 'carry'],
