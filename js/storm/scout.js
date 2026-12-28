@@ -3,7 +3,7 @@
 // Same sums on every computer: no Math.random, no ** and nothing here knows about drawing or about who is playing.
 (function () {
 const { Sim, DT, clamp, OUT, HULL, _ } = Rescue, { V, Q, UP } = _;
-const c1 = V(), c2 = V(), c3 = V(), c4 = V(), c5 = V(), eye = V(), f = V(), r = V(), u = V(), qa = Q(), W = {}, ROLL = Q().setFromAxisAngle(V(0, 0, 1), -HULL.roll);
+const c1 = V(), c2 = V(), c3 = V(), c4 = V(), c5 = V(), c6 = V(), eye = V(), f = V(), r = V(), u = V(), qa = Q(), W = {}, ROLL = Q().setFromAxisAngle(V(0, 0, 1), -HULL.roll);
 const TURRET = V(-.75, -2.12, -3.1), WIDE = .4663, PX = 540 / WIDE, ZOOM = 10; // where it hangs, half its height of view at 1x (50 degrees in all), points on the sensor for something a metre across a metre away, and the most it zooms
 const SEEN = 7, HAZE = { squall: .0015, storm: .003, monster: .0048 }, ROUGH = { squall: 1, storm: 1.3, monster: 1.7 }; // points it takes to tell a person from a wave, what the air takes away with every metre, and what spray and rain add
 const FIRM = 1, HELD = 25, PING = { in: .3, hold: 5, out: .6 }; PING.life = PING.in + PING.hold + PING.out; // seconds for a box to firm up, for someone found to stay marked, and a ping's life from first to last
@@ -17,7 +17,7 @@ const extra = {
     const cut = (p, q, o) => { let t0 = 0, t1 = end; for (const [s, e, lo, hi] of [[p.x, q.x, o.x0, o.x1], [p.y, q.y, o.y0, o.y1], [p.z, q.z, o.z0, o.z1]]) { const v = e - s; if (Math.abs(v) < 1e-6) { if (s < lo || s > hi) return false; continue; } const x = (lo - s) / v, y = (hi - s) / v; t0 = Math.max(t0, Math.min(x, y)); t1 = Math.min(t1, Math.max(x, y)); if (t0 >= t1) return false; } return true; };
     const near = (p, R) => { c4.copy(b).sub(a); const k = clamp(((p.x - a.x) * c4.x + (p.y - a.y) * c4.y + (p.z - a.z) * c4.z) / (far * far || 1), 0, 1); return c4.multiplyScalar(k).add(a).distanceToSquared(p) < R * R; };
     for (const d of this.decks) { if (d.gone || d.raft || d.rib || d.rig || d.kind === 'field' || !near(d.pos, (d.span || d.half + d.hw) + (d.deep || 0) + 12)) continue; const p = d.local(a, c1), q = d.local(b, c2); if (!d.bare && d.kind !== 'roof' && cut(p, q, { x0: -d.hw, x1: d.hw, y0: -d.deep, y1: -.15, z0: -d.half, z1: d.half })) return true; if (d.pitch && cut(p, q, { x0: -d.hw * .5, x1: d.hw * .5, y0: -.1, y1: d.hw * d.pitch * .5, z0: -d.half, z1: d.half })) return true; for (const l of [d.solid, d.cargo]) if (l) for (const o of l) if (!o.air && cut(p, q, o)) return true; }
-    for (const o of this.boats) { if (o.pos.y < -20 || !near(o.pos, 16)) continue; qa.copy(o.q).conjugate(); const p = c1.copy(a).sub(o.pos).applyQuaternion(qa).applyQuaternion(ROLL), q = c2.copy(b).sub(o.pos).applyQuaternion(qa).applyQuaternion(ROLL).sub(p), k = -p.dot(q) / (far * far), h = 14 / far; /* the shape hitHull has in sim.js, tried every metre of the way past it */ for (let i = 0; i <= 28; i++) { const t = k - h + i / 14 * h; if (t < 0 || t > end) continue; const z = Math.abs(p.z + q.z * t) / HULL.half; if (z >= 1) continue; const g = Math.sqrt(1 - z * z * z), x = (p.x + q.x * t) / (HULL.beam * g), y = (p.y + q.y * t - HULL.cy) / (HULL.deep * g); if (x * x + y * y < .92) return true; } }
+    for (const o of this.boats) { if (o.pos.y < -20 || !near(o.pos, 16)) continue; qa.copy(o.q).conjugate(); const p = c1.copy(a).sub(o.pos).applyQuaternion(qa).applyQuaternion(ROLL), q = c2.copy(b).sub(o.pos).applyQuaternion(qa).applyQuaternion(ROLL).sub(p), k = -p.dot(q) / (far * far), h = 14 / far; if (cut(p, c6.copy(p).add(q), STERN)) return true; /* the shape hitHull has in sim.js, tried every metre of the way past it */ for (let i = 0; i <= 28; i++) { const t = k - h + i / 14 * h; if (t < 0 || t > end) continue; const z = Math.abs(p.z + q.z * t) / HULL.half; if (z >= 1) continue; const g = Math.sqrt(1 - z * z * z), x = (p.x + q.x * t) / (HULL.beam * g), y = (p.y + q.y * t - HULL.cy) / (HULL.deep * g); if (x * x + y * y < .92) return true; } }
     for (const o of this.adrift) if (!o.gone && near(o.pos, 5)) { qa.copy(o.q).conjugate(); if (cut(c1.copy(a).sub(o.pos).applyQuaternion(qa), c2.copy(b).sub(o.pos).applyQuaternion(qa), CRATE)) return true; } return false;
   },
   // Is a wave in the way? Only the last stretch matters: from the air the line is well over the crests until it gets close
@@ -69,7 +69,7 @@ const extra = {
     this.dolls.forEach((q, i) => { if (q !== me && q.state !== 'lost' && (q.own ? !this.seated(q) && q.mode !== 'dead' : OUT[q.state] || q.state === 'held')) see(q.f.c, i, .8); }); if (!me || !this.seated(me)) see(this.heli.pos, -1, 5); if (b) return b; const p = V(); this.ray(o, d, 420, p); return { x: p.x, y: p.y, z: p.z };
   }
 };
-const CRATE = { x0: -1.45, x1: 1.45, y0: -1.5, y1: 1.5, z0: -3.6, z1: 3.6 };
+const STERN = { x0: -1.7, x1: 1.7, y0: -4, y1: .3, z0: 11.5, z1: 15.6 }, CRATE = { x0: -1.45, x1: 1.45, y0: -1.5, y1: 1.5, z0: -3.6, z1: 3.6 };
 Object.defineProperties(Sim.prototype, Object.getOwnPropertyDescriptors(extra));
 Object.assign(Rescue, { SCOUT: { TURRET, WIDE, ZOOM, HELD, PING } });
 })();
