@@ -120,5 +120,6 @@ Object.assign(Mate.prototype, {
     return null; // back: with nobody to get, the ordinary swimmer goes to the hook, clips on and climbs in
   }
 });
+{ const go = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) { const o = go.call(this, s); if (o) o.calm = true; return o; }; }
 Sim.prototype.holds2 = function (v, p) { const l = v.local(p, V()); return Math.abs(l.x) < (v.hw || 8) + 1 && Math.abs(l.z) < (v.half || 10) + 1 && l.y > -4 && l.y < 30; };
 })();
