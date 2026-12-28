@@ -78,7 +78,7 @@ Object.assign(Move, {
 });
 const READY = [.21, -.34, .6];
 // HAND, FOOT, JOINT: the most a hand, a foot, and an elbow or knee move against the body (m/s). STUCK: the same for a hand planted on something the body is going past. SOFT: how far a limb is pushed clear of something in one step (m). SWING: how fast an elbow or a knee swings round (rad/s). TOL: how far in is too far (m). TUCK: how fast a limb folds in when it cannot get clear, and how fast it comes out again (a second)
-const HAND = 1.1, STUCK = 1.3, FOOT = .86, JOINT = 1.04, SOFT = .023, SWING = 3.4, TOL = .008, TUCK = [3.5, .8];
+const HAND = 1.1, STUCK = 1.3, FOOT = .86, JOINT = .92, SOFT = .023, SWING = 3.4, TOL = .008, TUCK = [3.5, .8];
 const NONE = { rails: [], racks: [], folk: [] }, hold1 = V(), goal = V(), rope = { d: V(), n: V() };
 Object.assign(Space, { RAD, SUIT, thick, PALM, THICK });
 })();
