@@ -34,7 +34,7 @@ Object.assign(P, {
   asChased(o) { const C = this.C; if (!C) return; a1.set(0, 0, -1).applyQuaternion(this.s.ship.Q); const n = wrap(C.yaw - Math.atan2(-a1.x, -a1.z)), c = Math.cos(n), s = Math.sin(n), x = o.x, z = o.lift; o.x = x * c - z * s; o.lift = z * c + x * s; if (c < 0) o.v = -o.v; },
   // One player's picture in the chase view, or on its way between there and the ring at the end of the shaft: out over the ship, in one movement
   fly(cam, dt, dock) {
-    const C = this.C; cam.mix = clamp((cam.mix || 0) + (dock ? dt : -dt) / 1.1, 0, 1); const u = ease(cam.mix), c = cam.c; if (u > 0) { this.boat.eye('dock', c); if (u >= 1) return true; b1.copy(c.position); qa.copy(c.quaternion); c.position.lerpVectors(C.p, b1, u); c.position.y += Math.sin(u * Math.PI) * 4.5 * (1 - u * .5); c.quaternion.slerpQuaternions(C.q, qa, soft(.15, .95, u)); } else { c.position.copy(C.p); c.quaternion.copy(C.q); } c.up.set(0, 1, 0);
+    const C = this.C; cam.mix = clamp((cam.mix || 0) + (dock ? dt : -dt) / 1.1, 0, 1); const u = ease(cam.mix), c = cam.c; if (u > 0) { this.boat.eye('dock', c); if (u >= 1) return true; b1.copy(c.position); qa.copy(c.quaternion); c.position.lerpVectors(C.p, b1, u); c.position.y += Math.sqrt(Math.sin(u * Math.PI)) * 6 * (1 - u * .2); c.quaternion.slerpQuaternions(C.q, qa, soft(.15, .95, u)); } else { c.position.copy(C.p); c.quaternion.copy(C.q); } c.up.set(0, 1, 0);
     cam.shake *= Math.exp(-dt * 4); if (!this.calm) { c.position.x += Math.sin(this.now * 47) * cam.shake * .14; c.position.y += Math.sin(this.now * 53) * cam.shake * .14; } cam.deg = 58; c.updateMatrixWorld(); return false;
   }
 });
