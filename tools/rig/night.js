@@ -1,0 +1,4 @@
+// from a deck at night: the derrick goes over M4, seen from M4 / the quarters
+await p.evaluate(()=>{pin=V3(40,70,60);go(60);const R=S().rig;R.bays.dk.hp=.03;for(let i=0;i<3600&&!R.bays.dk.fell;i++)go(1);go(40)});
+await shot('n0',[-46,38.2,-8],[-10,62,-1],75);await p.evaluate(()=>go(190));await shot('n1',[-46,38.2,-8],[-14,60,-1],75);await p.evaluate(()=>go(150));await shot('n2',[-46,38.2,-8],[-20,52,-1],75);await p.evaluate(()=>go(50));await shot('n3',[-46,38.2,-8],[-24,48,-1],75);await p.evaluate(()=>go(60));await shot('n4',[-46,38.2,-8],[-30,42,-1],75);await p.evaluate(()=>go(120));await shot('n5',[-46,38.2,-8],[-30,42,-1],75);
+await p.evaluate(()=>{const R=S().rig;R.bays.we.hp=.02;for(let i=0;i<3600&&!R.bays.we.fell;i++)go(1);go(215)});for(const n of [6,7,8]){await shot('n'+n,[110,26,55],[78,14,8],60);await p.evaluate(()=>go(45))}
