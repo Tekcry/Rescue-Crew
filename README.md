@@ -315,11 +315,25 @@ The tanks fill whatever is sound, and every leak drinks from them. Without the w
 
 ## Dead Air
 
-A second rescue in space, still being built: what is here is the way in, the dark rooms and the people. A station of a hundred and fifty metres has been silent for five days. Eight people are somewhere in it. The ship has five spare seats and the lifeboat three. It begins aboard Rescue 11, already joined on to the side of the docking hall with the hatch still shut: gear from the racks, let the pressure through, crank the hatch. The station lies across the ship's windows, and the ship's searchlight goes slowly along it.
+A second rescue in space. A station of a hundred and fifty metres has been silent for five days. Eight people are somewhere in it. The ship has five spare seats and the lifeboat three. It begins aboard Rescue 11, already joined on to the side of the docking hall with the hatch still shut: gear from the racks, let the pressure through, crank the hatch. The station lies across the ship's windows, and the ship's searchlight goes slowly along it.
 
-**The station.** A docking hall, a long corridor with sixteen rooms off it in two rows, an engine block, a beam of 122 m with eight wings across the middle, and a crawlway 1.7 m wide along the backs of the rooms on one side: the second way round. Six or seven rooms can be got into in any one rescue and the rest are sealed off. Which ones is drawn afresh each time, always with a way from the hall to the power room, the suit room, a life support room and a lifeboat. Somebody playing alone has all of it on the near side. There is no up in there: hand holds run along every side, never more than an arm's length apart, and there are loops for the feet on the floor and on the ceiling.
+**The station.** A docking hall, a long corridor with sixteen rooms off it in two rows, an engine block, a beam of 122 m with eight wings across the middle, and a crawlway 1.7 m wide along the backs of the rooms on one side: the second way round. Six or seven rooms can be got into in any one rescue and the rest are sealed off. Which ones they are and where along the corridor is drawn afresh each time, always with the power room across from the suit room, life support, and a lifeboat. The more there are to play, the further away it all lies. There is no up in there: hand holds run along every side, never more than an arm's length apart, and there are loops for the feet on the floor and on the ceiling.
 
-**Dark.** There is no light but the lamps on the helmets, a torch or two that somebody left on, and the ship's own through its hatch. Signs over the hatches go on glowing: a room's name in its colour, a green line round a hatch that can be worked and a red one round a hatch that is sealed off. Small green arrows on the walls always point back to the ship.
+**Waking it up.**
+
+1. In the power room four switches are up: air, heating, lifeboat, radio. The station can carry two at once, so two have to come down first.
+2. In the suit room hang three batteries. Little windows show which one still has something in it. It is as much to carry as a person.
+3. Outside, on top of the suit room, the cable from the wings hangs loose beside its box. It is safe to connect in the dark. Once the sun is on the wings it is live, and gives a shock.
+4. The sun comes up soon after that. From the pilot's seat the left stick turns the whole station with the ship; a dial over the main switch shows how much sun the wings get.
+5. Then the main switch.
+
+Air clears the haze, heating melts the ice off hatches and brings people round, the lifeboat takes three once it has charged, and the radio brings in one call. But the thaw makes water, and water creeps over the sockets: mop it up, or there is a bang and a floating fire. Fires want an extinguisher, or the main switch off.
+
+About a minute later it all goes dark again: whatever broke it in the first place is still broken. It is there to be seen from the start: a wet plug, two crossed plugs, a torn cable or a burnt fuse. Then comes the last trouble, one of four: debris that holes a room, a tank in life support that has to be let down at its valve, the station losing height until somebody pushes it up from the pilot's seat, or bad air at the far end.
+
+With that mended, and air and heating on, life support is a place to stay: whoever gets there is saved, and those who are awake make their own way.
+
+**Dark.** At first there is no light but the lamps on the helmets, a torch or two that somebody left on, and the ship's own through its hatch. Signs over the hatches go on glowing: a room's name in its colour, a green line round a hatch that can be worked and a red one round a hatch that is sealed off. Small green arrows on the walls always point back to the ship.
 
 **Hatches** need no power. One is held by ice (break it), by a seized crank (force it) or by the air on the far side (let it through by hand). A crowbar is about two and a half times as quick as bare hands.
 
@@ -327,7 +341,7 @@ A second rescue in space, still being built: what is here is the way in, the dar
 
 **The people** are cold and muddled. Some have passed out and have to be towed, some stay where they are, some hide until a rescuer is close, and some wander off. Whoever is awake comes along, slowly, when they are told to, and in bad air may forget what they were doing.
 
-js/dead/hulk.js is the station and its air, sim.js the rescue, ai.js the partner, outside.js and inside.js how it looks, stage.js the light and what is drawn. Everything about bodies, hands, lines and the ship is shared with the space station (js/space).
+js/dead/hulk.js is the station and its air, power.js its power and everything that comes of it, sim.js the rescue, ai.js the partner, outside.js, inside.js and works.js how it looks, stage.js the light and what is drawn. Everything about bodies, hands, lines and the ship is shared with the space station (js/space).
 
 ## Weather and air
 
