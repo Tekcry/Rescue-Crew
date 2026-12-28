@@ -3,7 +3,7 @@
 const { Sim, WEATHER, DT, LMIN, clamp } = Rescue, { Figure, V, PAL } = Art, $ = i => document.getElementById(i), T = THREE;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rescue-crew.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rescue-crew.' + k, JSON.stringify(v)); } catch {} } };
-let opt = { weather: 'storm', hold: true, sound: true, music: 'low', score: 'drive', look: 'normal', time: 'day', view: 'free', mission: 'trawler', ...store.get('opt', {}) }; if (!WEATHER[opt.weather]) opt.weather = 'storm'; if (!RESCUES[opt.mission]) opt.mission = 'trawler'; if (!Score.NAMES[opt.score]) opt.score = 'drive'; Score.fetch(opt.score).catch(() => 0); // only the chosen score is downloaded
+let opt = { weather: 'storm', hold: true, sound: true, music: 'low', score: 'drive', look: 'normal', time: 'day', view: 'free', mission: 'trawler', edgeX: 'auto', edgeY: 0, ...store.get('opt', {}) }; View.side = opt.edgeX; View.top = opt.edgeY; if (!WEATHER[opt.weather]) opt.weather = 'storm'; if (!RESCUES[opt.mission]) opt.mission = 'trawler'; if (!Score.NAMES[opt.score]) opt.score = 'drive'; Score.fetch(opt.score).catch(() => 0); // only the chosen score is downloaded
 let sim, mode = 'title', paused = false, figs = [], mate = new Mate(), mates = [new Mate(), new Mate(), new Mate()]; Crew.store = store;
 
 // ---------- Scene ----------
@@ -45,7 +45,7 @@ function load(s) {
 const TITLE = 6, SHARED = 7, cams = [0, 1, 2, 3, 4, 5, 6, 7].map(() => ({ c: new T.PerspectiveCamera(55, 1, .1, 1500), p: V(), l: V(), bp: V(), bl: V(), mp: V(), ml: V(), fresh: true, pull: 1, wide: 0 })), fresh4 = () => [0, 1, 2, 3, 4, 5].map(() => ({ a: 0, t: 0, A: 0, T: 0 })); const side = true; let wide = false, apart = 0, ease = 0, view = fresh4(), turnTo = fresh4();
 let opening = false, over = 0, wing = 0, under = 10, heads = []; const SPLIT_TIME = 1.7, far = [false, false, false, false, false], share = [0, 0, 0, 0, 0], paneOf = [0, 0, 0, 0, 0], smooth = v => v * v * v * (v * (v * 6 - 15) + 10), near2 = () => [9.5, 7.5];
 function layout() {
-  View.measure(); const w = View.w, h = View.h; document.documentElement.style.setProperty('--z', clamp(Math.min(w / 1280, h / 720), 1, 3).toFixed(3)); document.body.classList.add('side'); { const t = h > w; if (t !== !$('turn').hidden) { $('turn').hidden = !t; if (t && mode === 'play' && !paused && !Crew.open && !Net.guest) pause(true); } } R.setSize(w, h, false); // landscape only
+  View.measure(); const w = View.w, h = View.h; document.documentElement.style.setProperty('--z', clamp(Math.min(w / 1280, h / 720), 1, 3).toFixed(3)); document.body.classList.add('side'); { const b = View.inset({ x: 0, y: 0, w, h }), s = document.documentElement.style; s.setProperty('--mx', Math.round(b.x) + 'px'); s.setProperty('--my', Math.round(b.y) + 'px'); } { const t = h > w; if (t !== !$('turn').hidden) { $('turn').hidden = !t; if (t && mode === 'play' && !paused && !Crew.open && !Net.guest) pause(true); } } R.setSize(w, h, false); // landscape only
 }
 // Where each pane is on the screen, measured from the top left: the pilot's half, then the swimmers' half cut into shares
 function rects() {
@@ -518,7 +518,7 @@ function overlay() {
     if (wind !== null) L.push({ kind: 'wind', b: wind, c: '#9fd8e6' }); if (sim.base) { const p = sim.base.world(0, 0, sim.base.pad || 0, V()); if (far(p) > 14) L.push({ kind: 'base', b: b(p), c: '#5fe0a8', n: far(p) }); }
     sim.swimmers.forEach((d, k) => { if (!full[k] || d.mode === 'dead' || far(d.f.c) < 5 || paneOf[k] === n && n) return; L.push({ kind: 'mate', b: b(d.f.c), c: color(full[k]), n: far(d.f.c) }); }); if (far(h) > 5 && !sim.swimmers.some((d, k) => full[k] && sim.seated(d)) && sim.downT === null) L.push({ kind: 'mate', b: b(h), c: '#dfe9ec', n: far(h) });
     for (const d of found) L.push({ kind: 'tag', b: b(d.f.c), c: '#ffd21f', n: far(d.f.c) }); for (const q of pings) L.push({ kind: 'ping', b: b(q.p), c: color(full[q.by]), n: far(q.p), a: Scope.glow(q, T0) });
-    const flies = seen.f && (n === 0 || n === SHARED) && !watching && sim.downT === null; Scope.compass(r, cornerOn && !r.x && !r.y && r.w < View.w * .7 ? parseFloat(frame.style.height) + 20 * z : !r.y && Math.abs(r.x + r.w / 2 - View.w / 2) < r.w * .4 ? 53 * z : 9 * z, /* clear of the count, and of the little picture in the corner */ z * near, { yaw, marks: L, pilot: flies && { fuel: sim.fuel / sim.fuelMax, tank: sim.rig ? sim.tank : undefined, drift: sim.parked ? 0 : sim.heli.v.x * Math.cos(yaw) + sim.heli.v.z * Math.sin(yaw) } });
+    const flies = seen.f && (n === 0 || n === SHARED) && !watching && sim.downT === null; Scope.compass(View.inset(r), cornerOn && !r.x && !r.y && r.w < View.w * .7 ? parseFloat(frame.style.height) + 20 * z : !r.y && Math.abs(r.x + r.w / 2 - View.w / 2) < r.w * .4 ? 53 * z : 9 * z, /* clear of the count, and of the little picture in the corner */ z * near, { yaw, marks: L, pilot: flies && { fuel: sim.fuel / sim.fuelMax, tank: sim.rig ? sim.tank : undefined, drift: sim.parked ? 0 : sim.heli.v.x * Math.cos(yaw) + sim.heli.v.z * Math.sin(yaw) } });
     const low = r.y + r.h * (c.userData.pit && !cam.on ? .56 : 1) - 6, inside = s => s && s[0] > r.x + 6 && s[0] < r.x + r.w - 6 && s[1] > r.y + 6 && s[1] < low, /* not on the instrument panel */ boxed = new Set();
     if (cam.gun && cam.sc > 0) Scope.frame(r, { laser: !!sim.laser, on: cam.on, shut: 1 - Math.abs(cam.sc * 2 - 1), yaw, zoom: cam.on ? cam.z : 1, ir: cam.ir && cam.on });
     if (cam.gun && sim.gunner && n === sim.gunner.n + 1) for (const e of sim.scan || []) { if (e.k <= 0) continue; const d = e.i >= 0 ? sim.dolls[e.i] : null; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const add = (x, y, w) => { const s = onto(c, r, x, y, w); if (!s) return; x0 = Math.min(x0, s[0]); x1 = Math.max(x1, s[0]); y0 = Math.min(y0, s[1]); y1 = Math.max(y1, s[1]); }; if (d) for (const q of d.all) { if (q.sub < .9 || q === d.p.hd) add(q.x, q.y + (q === d.p.hd ? .32 : 0), q.z); } else { const p = sim.junk[e.j].pos; for (const s of [-.5, .5]) add(p.x + s, p.y + s, p.z + s); } if (x1 < x0 || !inside([(x0 + x1) / 2, (y0 + y1) / 2])) continue;
@@ -532,13 +532,13 @@ function seaAsks() {
   if (!sim.over) Crew.here().forEach((id, k) => { const d = sim.swimmers[k]; if (id && d && d.mode !== 'dead') { const n = shown(k); if (!seen.has(n)) seen.set(n, []); seen.get(n).push(id); } });
   if (!sim.over) Crew.here().forEach((id, k) => {
     const d = sim.swimmers[k]; if (!id || !d || d.mode === 'dead') return; const n = shown(k), c = cams[n].c, r = n === SHARED ? { x: 0, y: 0, w: View.w, h: View.h } : pane(n); if (r.w < 60 || r.h < 60) return; const seat = sim.seatOf(d), a = sim.asks(d), door = seat || ['in', 'out', 'skid'].includes(d.mode) || d.mode === 'off' && !d.g && sim.L < 3.4 && sim.as(d, () => sim.byDoor(d)), mate2 = !!Orders.partner(id);
-    // What they can reach has its button on the thing itself. On the helicopter it is a button and a word, without a picture. What their own hands, eyes and voice can do stands along the bottom, each player's in their own part of a shared picture
+    // What they can reach has its button on the thing itself. What their own hands, eyes and voice can do stands along the bottom. On board the helicopter everything they can do is one list at the right-hand edge
     const cam = cams[k + 1], look = seat === 'gun' && cam.want, next = seat && sim.nextSeat(d), mates = seen.get(n), who = mates.length > 1 ? id : null, f = c.projectionMatrix.elements[5] * r.h / 2, l = look ? a.l.filter(q => q.key !== 'act').map(q => [q.key, q.label]) : []; if (look) { a.l = []; a.dots = []; } c.updateMatrixWorld();
-    if (next && !look) { const h = d.f.c; a.l.push({ key: seat === 'fly' ? 'seat' : 'swap', label: 'Change seat', plain: true, at: { x: h.x, y: h.y + .25, z: h.z } }); }
-    Ask.show(id, a, r, p => { const m = Math.max(.5, Math.hypot(p.x - c.position.x, p.y - c.position.y, p.z - c.position.z)); tmp.set(p.x, p.y, p.z).project(c); return tmp.z > 1 ? null : [tmp.x * .5 + .5, .5 - tmp.y * .5, f / m]; }, who, door ? clamp(tmp.copy(sim.heli.pos).project(c).x * .5 + .5, .05, .95) : 0);
+    if (!look) { for (const q of a.l) if (q.row) l.push([q.key, q.label]); a.l = a.l.filter(q => !q.row); } if (next && !look) l.push([seat === 'fly' ? 'seat' : 'swap', 'Change seat']);
+    Ask.show(id, a, r, p => { const m = Math.max(.5, Math.hypot(p.x - c.position.x, p.y - c.position.y, p.z - c.position.z)); tmp.set(p.x, p.y, p.z).project(c); return tmp.z > 1 ? null : [tmp.x * .5 + .5, .5 - tmp.y * .5, f / m]; }, who);
     if (look) { l.push(['act', 'Look up']); if (sim.rig) l.push(['use', 'Spray'], ['zoom2', 'Zoom']); else l.push(['zoom', 'Zoom']); if (cam.on) l.push(['lift', 'Laser'], ['mode', cam.ir ? 'Daylight picture' : 'Heat picture']); } else if (seat === 'gun') l.push(['lift', sim.rig ? 'Water cannon' : 'Camera']);
     if (seat === 'fly' && sim.rig && sim.tank && !sim.gunner && !sim.parked) l.push([id.startsWith('keys') ? 'act' : 'mode', spray ? 'Cannon off' : 'Water cannon']); if (!door && d.mode === 'free' && !d.g && d.wet > .3 && d.own.fade === null) l.push(['mode', 'Rest on float'], ['swap', 'Flare']); else if (mate2) l.push([Orders.key(id), 'Orders']);
-    if (seat === 'fly') l.unshift(['zoom2', 'Winch']); const part = mates.length > 1 ? { ...r, x: r.x + r.w * mates.indexOf(id) / mates.length, w: r.w / mates.length } : r; Ask.hands(id, l, part, now, who);
+    if (seat === 'fly') l.unshift(['zoom2', 'Winch']); if (door) { Ask.stack(id, l, r, who); return; } const part = mates.length > 1 ? { ...r, x: r.x + r.w * mates.indexOf(id) / mates.length, w: r.w / mates.length } : r; Ask.hands(id, l, part, now, who);
   }); Ask.end();
 }
 // The grip bar follows the swimmer.
@@ -579,6 +579,7 @@ function finish() { Orders.clear();
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { sound.start(); $('mute').hidden = true; }, true); // browsers only allow sound after a click or key press, a controller does not count
 // The title menu: one setting a row, left and right change it. Rows that do not apply to the rescue are left out.
 const level = w => (own()?.levels || WEATHER)[w].name.replace(' storm', ''), ORDER = Object.keys(WEATHER);
+function margins(x, y) { opt.edgeX = View.side = x; opt.edgeY = View.top = y; store.set('opt', opt); layout(); if (mode === 'play') hud(); }
 const ROWS = {
   mission: { all: () => Object.keys(RESCUES), say: v => RESCUES[v].name, set: v => { opt.mission = v; change('scene'); } },
   weather: { all: () => ORDER, say: v => level(v), pips: v => ORDER.indexOf(v) + 1, set: v => { opt.weather = v; change('scene'); } },
@@ -588,6 +589,8 @@ const ROWS = {
   sound: { all: () => [true, false], say: v => v ? 'On' : 'Off', set: v => { sound.start(); setSound(v); } },
   music: { all: () => ['off', 'low', 'medium'], say: v => v[0].toUpperCase() + v.slice(1), set: v => { opt.music = v; store.set('opt', opt); sound.start(); sound.score?.volume(v); } },
   score: { all: () => Object.keys(Score.NAMES), say: v => Score.NAMES[v], set: v => { opt.score = v; store.set('opt', opt); sound.start(); sound.score?.use(v); } },
+  edgeX: { all: () => ['auto', 0, 5, 10, 15, 20, 25, 30], say: v => v === 'auto' ? 'Auto' : v + '%', set: v => margins(v, opt.edgeY) },
+  edgeY: { all: () => [0, 2, 4, 6, 8, 10, 12], say: v => v + '%', set: v => margins(opt.edgeX, v) },
   look: { all: () => Object.keys(TURN), say: v => v[0].toUpperCase() + v.slice(1), set: v => lookAt(v) }
 };
 function rows() { for (const e of document.querySelectorAll('.opt')) { const r = ROWS[e.dataset.o], v = opt[e.dataset.o], n = r.pips?.(v); e.hidden = !!r.on && !r.on(); e.children[2].firstElementChild.textContent = r.say(v); if (n) [...e.querySelectorAll('u')].forEach((u, i) => u.className = i < n ? 'on' : ''); e.setAttribute('aria-label', `${e.firstElementChild.textContent}: ${r.say(v)}`); } }
