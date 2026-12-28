@@ -83,17 +83,35 @@ AI rescues of 12 people, taken shortly before the merge:
 
 Live v4.51-4.54 for comparison: Squall 12/12, Storm 9-11, Monster 5-9.
 
-State on branch `station` (29 Dec 2026, before build 2 is merged in):
-- Done: hatch and people names of its own, mission control silent, the solo stall, the lamp behind the eye (396 views measured in two weathers, none black), the crawlway lever, the falling glow, the fuse box, the lifeboat charge for crews (twice as long, so the second blackout has to be mended), the falling station (165 s, AI lets people off its line before sitting), the hull left out of views from inside.
-- Simulated players, seeds 1-4, three storms: one player 10.2-12.8 min, two 9.3-11.9, four 10.3-12.5; 35 of 36 runs end. Two-player seed 3 on Storm and Monster loses three people in a shut room before anybody gets there (5/8 in 6.6-7.4 min).
-- Still open: Storm, two players, seed 1 stalls at the top edge of the airlock outside: the climber hangs under the edge on the highest hold and never gets over it; a way-point and a grab post were tried and taken out again (look again after build 2). Triangles at the worst moment sampled (Storm seed 2): one player 99k and 242 calls, two 253k and 576, four 496k and 849 with everybody at the docked ship (was 699k and 1076), 290-440k after that. What is left there: the four astronauts about 135k, the rooms 99k, the ship 83k, hatches 65k, the hull 54k. The five radio calls are recorded (29 Dec 2026, `bash ../voice/record.sh tools/radio.py`), each said as one plain sentence; nobody has listened to them. Their words show only while they are spoken (`dead-pics.js FOLDER caption` checks it). Helmet marks and the people chip stay (owner, 29 Dec). Dead Air shows visor marks and a found-list; the owner allowed those only for the small station: ask.
-- Pictures: `handover/pictures/station/` (a whole rescue, 21 stages) and `handover/pictures/station/faults/` (24). Tool: `handover/tools/dead-pics.js`.
+State on branch `station` (29 Dec 2026, `main` v4.56 with builds 1 and 2 merged in):
+- Done before the merge: hatch and people names of its own, mission control silent, the solo stall, the lamp behind the eye, the crawlway lever, the falling glow, the fuse box, the lifeboat charge for crews, the falling station (165 s), the hull left out of views from inside, the five radio calls recorded (nobody has listened) with their words shown only while spoken. Helmet marks and the people chip stay (owner, 29 Dec).
+- Done on the merged code: lanyards outside (js/space/lanyard.js) fitted to this station: `atEdge` and `zone` in js/dead/sim.js know its airlock; one yellow rail runs from the outer door up the end of the airlock, over its edge, along the top and the suit room's roof to the box, so one hook slides the whole way; the outside rails are drawn (they were not). The stall at the airlock's edge was the doorway holding on to anybody within 62 cm of the frame: past the frame and off to one side now counts as out, and squarely in front of the open door and looking in counts as in. The outside route starts from where the climber is when the goal changes. Other people's glove fingers have one rounding step (js/space/art.js, `glove`): a quarter of the triangles; the hands in front of the eyes are as they were.
+- Tests on the final code: dead 26, dead-power 24, space-hands 24, space-lanyard 24, space-limbs 8, control 10, step 5, radio 6, all ok; same.js dead storm and squall 150 s and space storm 180 s identical; dead-ai squall 1 7/8 (not finished at 1100 s), storm 2 8/8 in 1042 s, monster 2 4/8, storm 3 one alone 8/8 in 944 s, outside 76-78 s with a hook on all the time.
+- Simulated players (test/dead-hands.js), seeds 1-4, saved and minutes:
+
+| | Seed 1 | Seed 2 | Seed 3 | Seed 4 |
+|---|---|---|---|---|
+| Squall, 1 | 8/8 11.0 | 8/8 14.1 | 8/8 15.7 | 8/8 12.4 |
+| Squall, 2 | 8/8 12.8 | 8/8 12.5 | 8/8 13.9 | 8/8 10.9 |
+| Squall, 4 | 8/8 13.6 | 8/8 11.6 | **5/8, does not end** | 8/8 14.3 |
+| Storm, 1 | 5/8 13.5 | 8/8 14.8 | 8/8 13.1 | 8/8 13.7 |
+| Storm, 2 | 8/8 12.0 | 5/8 11.8 | 5/8 9.8 | 8/8 12.2 |
+| Storm, 4 | 8/8 12.0 | 8/8 13.1 | 8/8 12.1 | 8/8 13.6 |
+| Monster, 1 | 8/8 16.8 | 8/8 14.0 | 8/8 14.3 | 8/8 11.9 |
+| Monster, 2 | 6/8 10.9 | 6/8 12.7 | 5/8 7.3 | **5/8, does not end** |
+| Monster, 4 | 8/8 15.2 | 5/8 12.7 | 8/8 12.4 | 5/8 12.7 |
+
+  Outside they have a hook on 97-100% of the time and are never loose for more than 0.8 s. The same runs before the merge took 9.3-12.8 minutes: build 2's movement is about two minutes slower over a whole rescue, most of it bringing people back. The aim was 10-12.
+- Still open: the two runs that do not end (Squall, four players, seed 3: indoors after the cable, lights only at 1063 s; Monster, two players, seed 4: never gets out to the box). Not looked into. The others like them were the simulated player and not the game: hanging dead still in the middle of the airlock, a squeezed hand goes to a hold it cannot close on unless they look straight at a near one (the test's player now does); that is shared code (`floats` in js/space/climb.js stirs nobody who has a rail within 75 cm). The doorway stall with two people on the line was not seen again.
+- Triangles and draw calls at the worst of nine moments sampled (Storm seed 2): one player 132k and 288, two 254k and 426, four 431k and 655. Four players are at 332-378k everywhere but aboard the ship before the hatch opens (431k: four views of one cabin, 132k of ship and 73k of station through her windows). Before the merge the worst was 496k.
+- Pictures: `handover/pictures/station/` (a whole rescue, 22 stages, retaken after the merge; the simulation changed a little after them, the drawing did not) and `handover/pictures/station/faults/` (29: the older 26, taken before the merge, the rail outside, and other people's hands in both stations). Tools: `handover/tools/dead-pics.js`, `hands-pics.js`, `contact.js` (several pictures on one sheet; `sheet.js` is now the oil rig's).
 
 Left to do, in order:
-1. Merge `main` once build 2 is live (shared movement code), run every test again, and look at the outside job with lanyards and at the stall above.
+1. The two runs above that do not end: `LOG=60 node test/dead-hands.js squall 3 4` and `monster 4 2` say where they are; `DUMP=seconds TRACE=4` says what the first one's hands are doing.
 2. Listen to the five radio calls (`CALLS` in js/dead/stage.js; what is said is in `LINES` in js/radio.js). After a merge that brings other new lines, record again: js/radio-data.js is made whole each time.
-3. `arrange()` in js/dead/hulk.js moves rooms every run: never hard-code a room's number.
-Send me pictures before release.
+3. Four players aboard the ship are at 431k triangles: a cheaper cabin for the views that are not the pilot's, or leaving out the ship's outside from inside her, would bring that under 400k.
+4. `arrange()` in js/dead/hulk.js moves rooms every run: never hard-code a room's number.
+Dead Air may go live without my seeing pictures first (29 Dec).
 
 ### After those
 - **Ask me first:** "Whiteout", a snow rescue on two snowmobiles roped together. A plane has crashed into a crevasse field with a storm coming; 8-10 minutes: ride roped and half blind, set anchors, climb down with an axe in each hand (LT and RT) while the other works the rope, haul people up, race out as the snow bridges collapse. I have seen this idea but not approved building it.
