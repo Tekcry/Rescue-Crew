@@ -15,14 +15,23 @@ const MODS = [
 const SILL = LX + 2.4, RING = V(SILL + .1, 1.35, DZ), TOP = 15, WING = { y0: 10.6, y1: 14.4, x0: 1.2, x1: 11.5 };
 const cyl = (ax, a, b, t, r) => ({ ax, a, b, t, r }), box = (x0, x1, y0, y1, z0, z1) => ({ x0, x1, y0, y1, z0, z1 });
 const SOLID = [cyl('x', -5, 28.6, 0, HULL), cyl('z', 0, 7.6, LX, HULL), cyl('x', -8.8, -5, 0, 1.75), box(LX - .45, LX + .45, 2, TOP, -.45, .45), box(LX + WING.x0, LX + WING.x1, WING.y0, WING.y1, -.07, .07), box(LX - WING.x1, LX - WING.x0, WING.y0, WING.y1, -.07, .07)];
-// Where a ship can join on: a collar on the hull with a way in behind it. n: straight out of it. The ship keeps the same up as the station, so which one it goes to depends on which way its shaft points
-const PORTS = [{ id: 'keel', m: HUB, p: V(2.9, -3, 0), n: V(0, -1, 0) }, { id: 'end', m: LOCK, p: V(LX, 0, 8.4), n: V(0, 0, 1) }, { id: 'crown', m: HUB, p: V(2.9, 3, 0), n: V(0, 1, 0) }];
+// Where a ship can join on: a collar on the hull with a way in behind it. A ship that joins by its roof goes under the Hub, one that joins by its nose or its tail to the end of it, in line with the station. n: straight out of it. The ship keeps the same up as the station, so which one it goes to depends on which way its shaft points
+const PORTS = [{ id: 'keel', m: HUB, p: V(2.9, -3, 0), n: V(0, -1, 0) }, { id: 'end', m: HUB, p: V(-6.1, 0, 0), n: V(-1, 0, 0) }, { id: 'crown', m: HUB, p: V(2.9, 3, 0), n: V(0, 1, 0) }];
 const portFor = SHIP => { const a = SHIP.tunnel.axis; return a.y > .7 ? PORTS[0] : a.y < -.7 ? PORTS[2] : PORTS[1]; }, VOL = [...MODS.map(m => m.vol), 45];
 const n1 = V(), sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
 
+// ---------- The inside of a ship ----------
+// SHIP.rooms: its rooms as boxes in its own coordinates { id, name, x0, x1, y0, y1, z0, z1 }, or, when there is only the one, SHIP.cabin. SHIP.doors: the ways between them, as boxes too, with ax, the way through. They always stand open
+const shipRooms = S => S.rooms || [S.cabin], shipDoors = S => (S.doors || []).map(d => ({ ax: d.x1 - d.x0 > .01 && d.ax ? d.ax : 'z', ...d })), gapTo = (o, p) => Math.hypot(Math.max(o.x0 - p.x, 0, p.x - o.x1), Math.max(o.y0 - p.y, 0, p.y - o.y1), Math.max(o.z0 - p.z, 0, p.z - o.z1));
+const space = o => ({ ax: 'x', a: o.x0, b: o.x1, tc: (o.z0 + o.z1) / 2, yc: (o.y0 + o.y1) / 2, h: (o.z1 - o.z0) / 2, hy: (o.y1 - o.y0) / 2, c: 99, m: BOAT }), arch = (o, d) => { const ax = Math.abs(d.x) > .5 ? 'x' : 'z', k = ax === 'x' ? 'z' : 'x', s0 = o[ax + 0], s1 = o[ax + 1], tc = (o[k + 0] + o[k + 1]) / 2, yc = (o.y0 + o.y1) / 2; return { id: 'arch', ax, s0, s1, mid: (s0 + s1) / 2, tc, yc, t: tc, half: Math.min(o[k + 1] - o[k + 0], o.y1 - o.y0) / 2, h: (o[k + 1] - o[k + 0]) / 2, hy: (o.y1 - o.y0) / 2, k: 1, to: 1, a: BOAT, b: BOAT, sides: [BOAT, BOAT], c: ax === 'x' ? V((s0 + s1) / 2, yc, tc) : V(tc, yc, (s0 + s1) / 2) }; }, way = h => ({ ax: h.ax, a: h.s0 - 1.7, b: h.s1 + 1.7, tc: h.tc, yc: h.yc, h: h.h, hy: h.hy, c: 99, m: BOAT, gate: -1, f0: h.s0, f1: h.s1 });
+// The same rooms while the ship is under way, in its own coordinates, answering to everything a body moving about asks of the station
+class Inside {
+  constructor(S) { this.boat = shipRooms(S).reduce((a, o) => box(Math.min(a.x0, o.x0), Math.max(a.x1, o.x1), Math.min(a.y0, o.y0), Math.max(a.y1, o.y1), Math.min(a.z0, o.z0), Math.max(a.z1, o.z1))); this.arches = this.ways = shipDoors(S).map(o => arch(o, o.ax === 'x' ? V(1, 0, 0) : V(0, 0, 1))); this.hatches = []; this.holes = []; this.p = [1, 1, 1, 1, 1]; this.open = [...shipRooms(S).map(space), ...this.arches.map(way)]; this.rails = S.rails.filter(r => r.m >= 0).map(r => ({ ...r, m: BOAT })); }
+  at() { return BOAT; } press() { return 1; } off(p, n) { n.set(0, 1, 0); return 9; } between() { return null; } route() { return [BOAT]; } leaking() { return null; }
+}
 class Station {
   constructor(L, rnd) {
-    this.L = L; this.port = portFor(Space.SHIP); this.boat = null; this.p = [1, 1, 0, 1, 1]; this.events = []; this.dark = 0; this.lock = null; this.last = 0; // lock: what the airlock is busy with. The Lab has been open to space since the first shower
+    this.L = L; this.port = portFor(Space.SHIP); this.boat = null; this.arches = []; this.p = [1, 1, 0, 1, 1]; this.events = []; this.dark = 0; this.lock = null; this.last = 0; // lock: what the airlock is busy with. The Lab has been open to space since the first shower
     // k: how far open. to: where it is going. lev: a lever on each side
     const H = (id, a, b, ax, s0, s1, t, lev) => ({ id, a, b, ax, s0, s1, mid: (s0 + s1) / 2, t, tc: t, yc: 0, half: DOOR, cut: DCUT, k: 0, to: 0, turn: 0, lev, sides: [a, b], c: ax === 'x' ? V((s0 + s1) / 2, 0, t) : V(t, 0, (s0 + s1) / 2), wait: 0 }), y = -.05;
     this.hatches = [
@@ -31,7 +40,7 @@ class Station {
       H('lab', HUB, LAB, 'x', 4.5, 5.3, 0, [V(4.4, y, -1.28), V(5.4, y, -1.28)]),
       H('hab', LAB, HAB, 'x', 17.3, 18.1, 0, [V(17.2, y, -1.28), V(18.2, y, -1.28)])
     ];
-    { const q = this.port, r = .95; this.solid = [...SOLID, box(...['x', 'y', 'z'].flatMap(k => q.n[k] ? [Math.min(q.p[k], q.p[k] - q.n[k] * .9), Math.max(q.p[k], q.p[k] - q.n[k] * .9)] : [q.p[k] - r, q.p[k] + r]))]; }
+    { const q = this.port, r = .95; this.solid = [...SOLID.filter(o => !(q.id === 'end' && o.b === -5)), /* the crew's own capsule stands there otherwise */ box(...['x', 'y', 'z'].flatMap(k => q.n[k] ? [Math.min(q.p[k], q.p[k] - q.n[k] * .9), Math.max(q.p[k], q.p[k] - q.n[k] * .9)] : [q.p[k] - r, q.p[k] + r]))]; }
     this.holes = [this.hole(LAB, 7.6 + 1.4 * Math.floor(rnd() * 2), 1)]; this.rails = []; this.rig(); this.sort();
   }
   hole(m, x, s, r = .2) { const y = .5, zo = Math.sqrt(HULL * HULL - y * y); return { m, x, y, s, r, open: true, patch: 0, side: null, in: V(x, y, HALF * s), out: V(x, y, zo * s), n: V(0, y / HULL, zo / HULL * s) }; }
@@ -55,7 +64,7 @@ class Station {
     MODS.forEach((m, i) => { const P = (s, t, y) => m.ax === 'x' ? V(s, y, t) : V(m.t + t, y, s), N = (t, y) => m.ax === 'x' ? V(0, y, t) : V(t, y, 0);
       for (const y of [-1, 1]) { for (const t of [-1, 1]) this.rail(P(m.a + .3, t * 1.12, y * 1.12), P(m.b - .3, t * 1.12, y * 1.12), N(-t * R2, -y * R2), i); gaps(m.a + .12, m.b - .12, i === HUB && this.port.n.y * y > 0 ? [[this.port.p.x - .85, this.port.p.x + .85]] : [], (u, v) => this.rail(P(u, 0, y * 1.47), P(v, 0, y * 1.47), N(0, -y), i)); }
       for (const t of [-1, 1]) { const g = this.hatches.filter(h => h.ax !== m.ax && (h.a === i || h.b === i) && (m.ax === 'x' ? h.c.z : h.c.x - m.t) * t > 0).map(h => [h.t - 1.1, h.t + 1.1]).concat([...PLAN.maps, ...PLAN.plates].filter(q => q.m === i && (m.ax === 'x' ? q.n.z : q.n.x) === -t).map(q => { const c = m.ax === 'x' ? q.p.x : q.p.z, w = (q.w || .72) / 2 + .1; return [c - w, c + w]; })); gaps(m.a + .2, m.b - .2, g, (u, v) => this.rail(P(u, t * 1.47, -.25), P(v, t * 1.47, -.25), N(-t, 0), i)); } // and one along each side at the height of the elbow, broken where something hangs
-      for (const [s, e] of [[m.a + .13, 1], [m.b - .13, -1]]) if (!this.hatches.some(h => h.ax === m.ax && h.t === m.t && Math.abs(h.mid - s) < 1)) for (const y of [-.25]) this.rail(P(s, -1.2, y), P(s, 1.2, y), m.ax === 'x' ? V(e, 0, 0) : V(0, 0, e), i); // and across an end with no way through it
+      for (const [s, e] of [[m.a + .13, 1], [m.b - .13, -1]]) if (!this.hatches.some(h => h.ax === m.ax && h.t === m.t && Math.abs(h.mid - s) < 1) && !(this.port.m === i && this.port.n[m.ax] === -e)) for (const y of [-.25]) this.rail(P(s, -1.2, y), P(s, 1.2, y), m.ax === 'x' ? V(e, 0, 0) : V(0, 0, e), i); // and across an end with no way through it
       const L = m.b - m.a, k = Math.round(L / 3.4), g = this.hatches[0].c; for (let j = 0; j < k; j++) { const s = m.a + (j + .5) * L / k + (i === HUB ? .4 : 0), o = 1.47; for (const [t0, y0, t1, y1, nt, ny] of [[-1, o, 1, o, 0, -1], [-1, -o, 1, -o, 0, 1], [o, -1, o, 1, -1, 0], [-o, -1, -o, 1, 1, 0]]) { if (i === HUB && t0 > 1 && Math.abs(s - g.x) < 1.1 || i === LOCK && t0 > 1 && Math.abs(s - DZ) < 1.2 || i === LOCK && t0 < -1 && t1 < -1) continue; if (i === HUB && y0 * this.port.n.y > 1 && t0 < 0 && t1 > 0 && Math.abs(s - this.port.p.x) < 1) continue; const h = this.holes[0]; if (i === h.m && t0 * h.s > 1 && Math.abs(s - h.x) < .5) continue; this.rail(P(s, t0, y0), P(s, t1, y1), N(nt, ny), i, 'bar'); } } }); // bars across the walls, from one long rail to the next
     for (const h of this.hatches) for (const e of [0, 1]) { const s = e ? h.s1 + .1 : h.s0 - .1, q = DOOR + .16, m = h.sides[e], P = (t, y) => h.ax === 'x' ? V(s, y, h.t + t) : V(h.t + t, y, s), n = h.ax === 'x' ? V(e ? 1 : -1, 0, 0) : V(0, 0, e ? 1 : -1); for (const [t0, y0, t1, y1] of [[-.6, q, .6, q], [-.6, -q, .6, -q], [q, -.6, q, .6], [-q, -.6, -q, .6]]) this.rail(P(t0, y0), P(t1, y1), n, m, 'rim'); } // round the edge of every hatch
     this.fixed = this.rails.length;
@@ -66,22 +75,22 @@ class Station {
   // ---------- The ship joined on ----------
   // pose: { P, q } of the ship once it is held fast, square to the station. Its cabin becomes a room, its shaft a doorway with a hatch in it, and its hull something to climb about on
   dock(SHIP, pose) {
-    const W = v => V().copy(v).applyQuaternion(pose.q).add(pose.P), D = v => V().copy(v).applyQuaternion(pose.q), B = o => { const a = W(V(o.x0, o.y0, o.z0)), b = W(V(o.x1, o.y1, o.z1)); return box(Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.y, b.y), Math.max(a.y, b.y), Math.min(a.z, b.z), Math.max(a.z, b.z)); }, q = this.port, ax = q.n.x ? 'x' : q.n.y ? 'y' : 'z', T = SHIP.tunnel, g = q.n[ax], c = this.boat = B(SHIP.cabin), M = MODS[q.m];
-    this.pose = pose; const lip = W(T.lid.c), wall = q.m === HUB ? (ax === 'y' ? HALF : HALF) * g : M.b, inner = ax === 'x' ? g > 0 ? c.x0 : c.x1 : ax === 'y' ? g > 0 ? c.y0 : c.y1 : g > 0 ? c.z0 : c.z1, s0 = Math.min(wall, inner), s1 = Math.max(wall, inner), [tk, yk] = ax === 'x' ? ['z', 'y'] : ax === 'z' ? ['x', 'y'] : ['x', 'z'], half = T.clear / 2, up = SHIP.tunnel.fwd, f = D(up);
+    const W = v => V().copy(v).applyQuaternion(pose.q).add(pose.P), D = v => V().copy(v).applyQuaternion(pose.q), B = o => { const a = W(V(o.x0, o.y0, o.z0)), b = W(V(o.x1, o.y1, o.z1)); return box(Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.y, b.y), Math.max(a.y, b.y), Math.min(a.z, b.z), Math.max(a.z, b.z)); }, q = this.port, ax = q.n.x ? 'x' : q.n.y ? 'y' : 'z', T = SHIP.tunnel, g = q.n[ax], M = MODS[q.m], R = this.berths = shipRooms(SHIP).map(o => B(o)), at0 = T.lid.c, near0 = shipRooms(SHIP).reduce((b, o, i, l) => gapTo(o, at0) < gapTo(l[b], at0) ? i : b, 0), c = R[near0]; /* the room the shaft opens into */ this.boat = R.reduce((a, o) => box(Math.min(a.x0, o.x0), Math.max(a.x1, o.x1), Math.min(a.y0, o.y0), Math.max(a.y1, o.y1), Math.min(a.z0, o.z0), Math.max(a.z1, o.z1)));
+    this.pose = pose; const lip = W(T.lid.c), wall = ax !== M.ax ? HALF * g : g < 0 ? M.a : M.b, inner = ax === 'x' ? g > 0 ? c.x0 : c.x1 : ax === 'y' ? g > 0 ? c.y0 : c.y1 : g > 0 ? c.z0 : c.z1, s0 = Math.min(wall, inner), s1 = Math.max(wall, inner), [tk, yk] = ax === 'x' ? ['z', 'y'] : ax === 'z' ? ['x', 'y'] : ['x', 'z'], half = T.clear / 2, up = SHIP.tunnel.fwd, f = D(up);
     // the lever stands beside the mouth on each side, off to where the shaft's own front is
     const side = V().crossVectors(f, q.n).normalize(), mouth = s => { const v = V().copy(q.p); v[ax] = s; return v; }, L = [mouth(s0), mouth(s1)].map((m, e) => m.addScaledVector(side, half + .45)[ax === 'x' ? 'setX' : ax === 'y' ? 'setY' : 'setZ']((e ? s1 : s0) + (e ? .1 : -.1))), a = g < 0 ? BOAT : q.m, b = g < 0 ? q.m : BOAT;
     const h = { id: 'port', a, b, ax, s0, s1, mid: (s0 + s1) / 2, at: wall + g * .35, t: q.p[tk], tc: q.p[tk], yc: q.p[yk], half, cut: half * 1.55, k: 0, to: 0, turn: 0, lev: L, sides: [a, b], c: mouth((s0 + s1) / 2), wait: 0, tube: 0 }; this.hatches.push(h); this.hatch = h; void lip;
-    for (const o of SHIP.boxes) this.solid.push(B(o)); for (const r of SHIP.rails) if (r.m < 1) this.rails.push({ a: W(r.a), b: W(r.b), d: D(r.d), l: r.l, n: D(r.n), m: r.m < 0 ? OUT : BOAT, kind: 'ship', c: W(r.c) });
+    this.arches = shipDoors(SHIP).map(o => arch(B(o), D(o.ax === 'x' ? V(1, 0, 0) : V(0, 0, 1)))); for (const o of SHIP.boxes) this.solid.push(B(o)); for (const r of SHIP.rails) this.rails.push({ a: W(r.a), b: W(r.b), d: D(r.d), l: r.l, n: D(r.n), m: r.m < 0 ? OUT : BOAT, kind: 'ship', c: W(r.c) });
     const u = V(), w = V(); u[tk] = 1; w[yk] = 1; for (const e of [0, 1]) { const o = mouth(e ? s1 + .1 : s0 - .1), n = V(); n[ax] = e ? 1 : -1; for (const [x, y] of [[u, w], [w, u]]) for (const i of [-1, 1]) this.rail(V().copy(o).addScaledVector(x, i * (half + .14)).addScaledVector(y, -.4), V().copy(o).addScaledVector(x, i * (half + .14)).addScaledVector(y, .4), n, h.sides[e], 'rim'); }
     for (const e of [-1, 1]) this.rail(V().copy(mouth(s0 + .1)).addScaledVector(side, e * (half - .07)), V().copy(mouth(s1 - .1)).addScaledVector(side, e * (half - .07)), V().copy(side).multiplyScalar(-e), BOAT, 'shaft'); this.sort(); return h;
   }
-  undock(SHIP) { this.boat = this.pose = this.hatch = null; this.hatches = this.hatches.filter(h => h.id !== 'port'); this.solid.length -= SHIP.boxes.length; this.rails.length = this.fixed; this.sort(); }
+  undock(SHIP) { this.boat = this.pose = this.hatch = null; this.arches = []; this.hatches = this.hatches.filter(h => h.id !== 'port'); this.solid.length -= SHIP.boxes.length; this.rails.length = this.fixed; this.sort(); }
 
   // ---------- What is solid ----------
   // The open space inside is rooms and doorways. A shut hatch leaves two shallow doorways with a plate between them. In front of the outer door there is a porch, so that going out and coming in is one straight way
   // ax: the way it runs, from a to b. tc, yc: its middle across that way (z and y, or x and y, or for one that runs up and down x and z), h and hy half its width there, c where its corners are cut
   sort() {
-    const L = []; MODS.forEach((m, i) => L.push({ ax: m.ax, a: m.a, b: m.b, tc: m.t, yc: 0, h: HALF, hy: HALF, c: CUT, m: i })); const o = this.boat; if (o) L.push({ ax: 'x', a: o.x0, b: o.x1, tc: (o.z0 + o.z1) / 2, yc: (o.y0 + o.y1) / 2, h: (o.z1 - o.z0) / 2, hy: (o.y1 - o.y0) / 2, c: 99, m: BOAT });
+    const L = []; MODS.forEach((m, i) => L.push({ ax: m.ax, a: m.a, b: m.b, tc: m.t, yc: 0, h: HALF, hy: HALF, c: CUT, m: i })); if (this.boat) for (const o of this.berths) L.push(space(o)); this.ways = [...this.hatches, ...this.arches]; for (const h of this.arches) L.push(way(h));
     this.hatches.forEach((h, i) => { const e = 1.7, g = o => ({ ax: h.ax, tc: h.tc, yc: h.yc, h: h.half, hy: h.half, c: h.cut, m: h.a, gate: i, f0: h.s0, f1: h.s1, ...o }); if (h.k > .6) L.push(g({ a: h.s0 - e, b: h.s1 + e })); else L.push(g({ a: h.s0 - e, b: (h.at ?? h.mid) - .07, wall1: true }), g({ a: (h.at ?? h.mid) + .07, b: h.s1 + e, m: h.b, wall0: true })); if (h.b < 0) L.push({ ax: h.ax, a: h.s1, b: h.s1 + 4, tc: h.t, yc: 0, h: 2.2, hy: 2.2, c: 4, m: OUT, porch: true }); });
     this.open = L;
   }
@@ -142,7 +151,7 @@ const PLAN = {
   plates: [[LOCK, LX + 1.36, DZ - 1.65, -1, 0], [LOCK, LX + 1.36, DZ - 2.2, -1, 0]].map(([m, x, z, nx, nz]) => ({ m, p: V(x, -.05, z), n: V(nx, 0, nz) })),
   maps: [[LOCK, LX - 1.5, .05, DZ, 1, 0, 2.3], [LOCK, LX - .1, .1, 6.9, 0, -1, 1.9], [HUB, 3.3, .1, 1.5, 0, -1, 1.3], [LAB, 7, .1, -1.5, 0, 1, 1.3], [HAB, 19.7, .1, -1.5, 0, 1, 1.3]].map(([m, x, y, z, nx, nz, w]) => ({ m, p: V(x, y, z), n: V(nx, 0, nz), w }))
 };
-const O = [];
-Object.assign(Space, { Station, PLAN, PORTS, BOAT, MODS, SOLID, HALF, CUT, HULL, DOOR, DCUT, LX, DZ, SILL, HOVER, BODY, RING, TOP, WING, HUB, LOCK, LAB, HAB, OUT });
+const O = []; for (const k of ['room', 'along', 'aside', 'on']) Inside.prototype[k] = Station.prototype[k];
+Object.assign(Space, { Station, Inside, PLAN, PORTS, BOAT, MODS, SOLID, HALF, CUT, HULL, DOOR, DCUT, LX, DZ, SILL, HOVER, BODY, RING, TOP, WING, HUB, LOCK, LAB, HAB, OUT });
 void n1;
 })();
