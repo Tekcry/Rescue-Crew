@@ -40,7 +40,7 @@ class Ship {
     // what the turning does to it, and what the thrusters are asked for, both as the ship has them
     const w = this.spin, F = a4.set(-2 * w * this.v.z + w * w * (this.P.x - MID.x), 0, 2 * w * this.v.x + w * w * (this.P.z - MID.z)), qi = q2.copy(this.Q).conjugate(), P = FLY.push, soft = this.mode === 'soft', near1 = this.pace = clamp(.14 + (Math.min(this.gap, this.portGap()) - 1.2) * .11, .16, FLY.top), help = !c || this.assist || c.help, A = this.acc;
     if (help) { const idle = !this.touched && this.gap > 34, X = c ? c.x : 0, Y = c ? clamp(c.y + c.up, -1, 1) : 0, Z = c ? -c.lift : 0; if (!idle) { a1.set(X * Math.min(near1, FLY.top * .55), Y * Math.min(near1, FLY.top * .55), Z * near1).sub(a2.copy(this.v).applyQuaternion(qi)).multiplyScalar(1.1).sub(a3.copy(F).applyQuaternion(qi)); A.copy(a1); } } else A.set(c.x * P.side, clamp(c.y + c.up, -1, 1) * P.up, -c.lift * (c.lift > 0 ? P.ahead : P.back));
-    A.x = clamp(A.x, -P.side, P.side); A.y = clamp(A.y, -P.up, P.up); A.z = clamp(A.z, -P.ahead, P.back); if (soft) A.multiplyScalar(.5);
+    A.x = clamp(A.x, -P.side, P.side); A.y = clamp(A.y, -P.up, P.up); A.z = clamp(A.z, -P.ahead, P.back); 
     this.v.addScaledVector(this.dir(A, a1), DT).addScaledVector(F, DT);
     // turning, in its own axes: nose up, nose left, over to the left
     const T = this.tq, wb = a2.copy(this.w).applyQuaternion(qi); if (help) { const up = this.dir(a1.set(0, 1, 0), a1), rx = a3.set(1, 0, 0).applyQuaternion(this.Q), f = this.dir(b1.set(0, 0, -1), b1), roll = Math.asin(clamp(rx.y, -1, 1)), calm = !c || Math.abs(c.v) < .1 && this.gap < 16, pitch = Math.asin(clamp(f.y, -1, 1)); void up; T.set((c ? c.v * FLY.rate : 0) - (calm ? clamp(pitch * .5, -.12, .12) : 0), c ? -c.u * FLY.rate : 0, -clamp(roll * .6, -.15, .15)).sub(wb).multiplyScalar(2.2); } else T.set(c.v, -c.u, c.roll || 0).multiplyScalar(FLY.turn);
@@ -69,14 +69,14 @@ class Ship {
   // Has the ring found the port, or only hit it?
   join() {
     if (this.mode !== 'free' || this.gap > 9) return; const S = this.sim, p = S.st.port, r = this.ring(V()), d = a2.copy(r).sub(p.p), out = d.dot(p.n), side = Math.sqrt(Math.max(0, d.lengthSq() - out * out)); if (out > CATCH.along || out < -.5 || side > .9) return; const lean = Math.acos(clamp(-this.faces(a3).dot(p.n), -1, 1)), sq = this.square(), v = this.closing(r, p.n), wide = S.level.wide; this.tried = { side, lean, turn: sq.off, v };
-    if (side < wide && lean < CATCH.tilt && Math.abs(sq.off) < CATCH.turn && v < CATCH.speed && this.tun.petals > .8) { this.mode = 'soft'; this.calm = 0; this.hooks = 0; this.aim = sq.q; S.emit('soft', r, 1, { solid: 1, ship: 1 }); return; }
+    if (side < wide && lean < CATCH.tilt && Math.abs(sq.off) < CATCH.turn && Math.abs(v) < CATCH.speed && this.tun.petals > .8) { this.mode = 'soft'; this.calm = 0; this.hooks = 0; this.aim = sq.q; S.emit('soft', r, 1, { solid: 1, ship: 1 }); return; }
     if (out < 0) { this.P.addScaledVector(p.n, -out); if (v > 0) { this.v.addScaledVector(p.n, v * 1.45); this.w.multiplyScalar(.9); this.w.addScaledVector(b1.copy(r).sub(this.P).cross(p.n), v * .02); this.knock(v * .9, r); } }
   }
   // Held by the petals: it swings on them and comes to rest. Pull too hard and they let go
   sway() {
     const S = this.sim, p = S.st.port, t = this.tun, k = DT * .12; t.reach += clamp(Math.max(TN.reach[0] + .15, Math.min(t.reach, .9)) - t.reach, -k, k); for (const a of ['sx', 'sz', 'bx', 'bz']) t[a] += clamp(-t[a], -k, k);
     const d = a1.copy(p.p).sub(this.ring(a2)), far = d.length(); q1.copy(this.aim).multiply(q2.copy(this.Q).conjugate()); if (q1.w < 0) q1.set(-q1.x, -q1.y, -q1.z, -q1.w); const e = a3.set(q1.x, q1.y, q1.z).multiplyScalar(2); if (this.hooks < 3 && (far > .42 || e.length() > .42)) { this.mode = 'free'; this.hooks = 0; S.emit('part', this.ring(a1), 1, { solid: 1, ship: 1 }); return; }
-    this.v.addScaledVector(d, 1.5 * DT).multiplyScalar(1 - .75 * DT); this.w.addScaledVector(e, 1.3 * DT).multiplyScalar(1 - .8 * DT); this.calm = far < .05 && this.v.length() < .05 && e.length() < .06 ? Math.min(2, this.calm + DT) : Math.max(0, this.calm - DT * 2);
+    this.v.addScaledVector(d, .95 * DT).multiplyScalar(1 - .62 * DT); this.w.addScaledVector(e, 1.3 * DT).multiplyScalar(1 - .8 * DT); this.calm = far < .05 && this.v.length() < .05 && e.length() < .06 ? Math.min(2, this.calm + DT) : Math.max(0, this.calm - DT * 2);
   }
   // All hooks home: ship and station are one piece from here on
   fast() { const S = this.sim, p = S.st.port, t = this.tun; t.sx = t.sz = t.bx = t.bz = 0; this.Q.copy(this.aim); this.P.copy(p.p).sub(this.dir(a5.copy(TN.at).addScaledVector(TN.axis, t.reach), a1)); this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.mode = 'hard'; this.pose = { P: this.P.clone(), q: this.Q.clone() }; S.st.dock(SHIP, this.pose); S.pts = null; S.dockT = S.t; S.emit('fast', p.p, 1, { solid: 1, ship: 1 }); }

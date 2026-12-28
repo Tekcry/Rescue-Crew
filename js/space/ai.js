@@ -64,11 +64,11 @@ class SpaceMate {
 
   // ---------- With nobody playing ----------
   alone() {
-    const { s, d } = this, z = d.z, S = s.st, o = d.own, m = this.towing(), first = !s.crew.some((c, i) => i < this.i && c.own.mode === 'on'), big = S.holes[0], drift = s.people.find(p => p.plight === 'drift' && p.state === 'drift' && !(p.z.by && p.z.by !== d)); if (m && m.state !== 'safe' && m.state !== 'lost' && (!m.own || m.own.mode === 'down')) return z.held || z.room !== OUT ? this.bring() : this.home();
+    const { s, d } = this, z = d.z, S = s.st, o = d.own, m = this.towing(), first = !s.crew.some((c, i) => i < this.i && c.own.mode === 'on'), big = S.holes[0], drift = s.people.find(p => p.plight === 'drift' && p.state === 'drift' && !(p.z.by && p.z.by !== d) && (near(p.z.c, PLAN.ring) < 23 || this.towing() === p)); /* no further than a line will go */ if (m && m.state !== 'safe' && m.state !== 'lost' && (!m.own || m.own.mode === 'down')) return z.held || z.room !== OUT ? this.bring() : this.home();
     const hurt = s.crew.find(c => c !== d && c.own.mode === 'down'); if (hurt && !hurt.z.by) return hurt.z.room === OUT ? this.after(hurt) : this.fetch(hurt);
     if (o.weld) return this.weld(); if (big.open && first) { if (!o.plate && !big.seam) { const q = s.plates.find(q => q.at === 'rack'); if (q) return this.use(q, q.m, q.p, q.n); } else return this.fix(big); }
     if (drift && (!first || !big.open) && !s.crew.some(c => c !== d && c.buddy && c.buddy.jump !== undefined)) return this.after(drift); this.jump = undefined; if (big.open) return z.room === LOCK || z.room === OUT ? this.to(HUB) : REST;
-    const small = S.holes.find(h => h !== big && h.open); if (small && S.p[small.m] < .4 && !m && !s.crew.some(c => c !== d && (c.own.job && c.own.job.ref === small || near(c.z.c, small.in) < near(z.c, small.in)))) return this.fix(small);
+    const small = S.holes.find(h => h !== big && h.open); if (small && S.p[small.m] < .55 && !m && !s.crew.some(c => c !== d && (c.own.job && c.own.job.ref === small || near(c.z.c, small.in) < near(z.c, small.in)))) return this.fix(small);
     if (!s.left.some(p => p.state === 'in')) return this.to(HUB); if (z.room === OUT || z.room === LOCK) return this.to(HUB); if (z.room === HUB && S.p[LAB] < .85 && S.hatches[2].k < .1) return this.go(HUB, V(3, 0, first ? -.6 : .5)); if (S.hatches[2].k < .95) return this.crank(S.hatches[2], 1); if (S.hatches[3].k < .95) return this.to(HAB);
     const p = s.people.find(p => p.state === 'in' && p.plight === 'pinned' && p.behind.moor); if (p && first) return this.unpin(p); const w = this.waiting(); if (w) return this.fetch(w); if (p) return this.unpin(p); return REST;
   }

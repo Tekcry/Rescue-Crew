@@ -4,9 +4,9 @@
 const { DT, clamp, _ } = Rescue, { V, Q, Doll } = _, { Station, Move, Ship, SPOTS, PILOT, SHIP, PLAN, OUT, BOAT, LX, SIDES, fresh } = Space, a1 = V(), a2 = V(), b1 = V(), nn = V(), q1 = Q(), LINE = 26, NODES = 27;
 // wide: how far off the middle the shaft may meet the port and still catch (m). air: seconds until the Habitat is down to thin air. last: how long the air holds once the second shower has made its hole. soon: how long after the Habitat is opened it comes, and late: the latest. holes: how many it makes. rack: seconds to work the rack loose. hot: how much heat the seam of a plate takes before it burns through (1 is right). drift: how fast the one outside is leaving. wave: how likely it is to hurt somebody in the open
 const LEVELS = {
-  squall: { name: 'Slow leak', people: 5, wide: .3, air: 360, last: 90, soon: 13, rack: 4, holes: 1, late: 300, hot: 1.7, drift: .07, wave: .15 },
-  storm: { name: 'Breach', people: 6, wide: .25, air: 300, last: 75, soon: 8, rack: 6, holes: 1, late: 250, hot: 1.55, drift: .13, wave: .35 },
-  monster: { name: 'Debris storm', people: 7, wide: .2, air: 240, last: 60, soon: 3, rack: 9, holes: 2, late: 205, hot: 1.4, drift: .24, wave: .55, dark: 40 }
+  squall: { name: 'Slow leak', people: 5, wide: .3, air: 360, last: 90, soon: 13, rack: 4, holes: 1, late: 300, hot: 1.7, drift: .035, wave: .15 },
+  storm: { name: 'Breach', people: 6, wide: .25, air: 300, last: 75, soon: 8, rack: 6, holes: 1, late: 250, hot: 1.55, drift: .055, wave: .35 },
+  monster: { name: 'Debris storm', people: 7, wide: .2, air: 240, last: 60, soon: 3, rack: 9, holes: 2, late: 205, hot: 1.4, drift: .1, wave: .55, dark: 40 }
 };
 // A rack torn off its wall, turning slowly on the end of a cable
 class Crate {
