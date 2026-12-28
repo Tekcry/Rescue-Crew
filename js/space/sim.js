@@ -29,7 +29,7 @@ class Line {
   }
   // What it does to its wearer. Held on they do not feel it. Adrift, the reel drags a little as it pays out, brakes over the last few metres and winds them gently back; or quicker, when they ask it to
   draw(i) {
-    const z = this.d.z; if (this.tail) return; const n = this.n, N = n.length - 1, m = n[N - 1], w = n[N - 2], u = a1.set((m.x + w.x) / 2 - z.c.x, (m.y + w.y) / 2 - z.c.y, (m.z + w.z) / 2 - z.c.z), l = u.length(); if (l < .3) return; u.divideScalar(l); const v = -(z.v.x * u.x + z.v.y * u.y + z.v.z * u.z); let a = 0; if (z.held || z.task || z.by) { if (this.C > this.max - .5 && v > 0) z.v.addScaledVector(u, v * .3); return; }
+    const z = this.d.z; if (this.tail) return; const n = this.n, N = n.length - 1, k = Math.min(N, Math.max(1, Math.ceil(.7 / this.seg))), m = n[N - k], w = n[Math.max(0, N - k - 1)], /* a little way along it, however short it is */ u = a1.set((m.x + w.x) / 2 - z.c.x, (m.y + w.y) / 2 - z.c.y, (m.z + w.z) / 2 - z.c.z), l = u.length(); if (l < .3) return; u.divideScalar(l); const v = -(z.v.x * u.x + z.v.y * u.y + z.v.z * u.z); let a = 0; if (z.held || z.task || z.by) { if (this.C > this.max - .5 && v > 0) z.v.addScaledVector(u, v * .3); return; }
     if (v > .02) a += .015; const end = this.C - (this.max - 5); if (end > 0 && v > 0) a += v * end * end * .06; if (this.C > this.max) a += Math.max(0, v) * 3; if (i.reel && !this.sim.hauls(this.d)) { a += clamp((.95 + v) * 1.2, 0, .8); b1.copy(z.v).addScaledVector(u, v); z.v.addScaledVector(b1, -.35 * DT); } else if (this.C > this.max - 3) a += clamp((.3 + v) * .3, 0, .06); z.v.addScaledVector(u, Math.min(a, 1.4) * DT);
   }
 }
