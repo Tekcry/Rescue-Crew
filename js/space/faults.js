@@ -50,7 +50,7 @@ class Job {
 
 // ---------- Power: the switches in the Hub ----------
 class Panel extends Job {
-  constructor(sim, fix) { super(sim, 'panel', ''); this.done = false; LINES.forEach((w, i) => this.spot('sw' + i, w, HUB, V(fix.p.x + (i - 1) * .52, .12, fix.p.z), fix.n, .7, { i })); }
+  constructor(sim, fix) { super(sim, 'panel', ''); this.done = false; LINES.forEach((w, i) => this.spot('sw' + i, w, HUB, V(fix.p.x + (i - 1) * .52, .03, fix.p.z), fix.n, .7, { i })); }
   name(q) { return LINES[q.i] + (this.s.st.sw[q.i] ? ' off' : ' on'); }
   did(q) { const S = this.s.st; S.sw[q.i] = !S.sw[q.i]; this.s.emit('breaker', q.p, 1, { m: HUB, solid: 1, on: S.sw[q.i] }); }
 }
@@ -109,7 +109,7 @@ class Wing extends Job {
 // ---------- Life support ----------
 // Three machines in three rooms, one feeding the next through a pipe that glows as far as the air gets. Started with nothing coming in, a machine only chokes, and has to rest before it will try again
 class Life extends Job {
-  constructor(sim, l) { super(sim, 'life', 'Life support'); sim.st.life = false; this.u = l.map((f, i) => ({ ...f, i, run: false, rest: 0, spin: 0, spot: this.spot(f.name, 'Start ' + f.name, f.m, V(f.p.x, .1, f.p.z), f.n, 2.2, { i }) })); }
+  constructor(sim, l) { super(sim, 'life', 'Life support'); sim.st.life = false; this.u = l.map((f, i) => ({ ...f, i, run: false, rest: 0, spin: 0, spot: this.spot(f.name, 'Start ' + f.name, f.m, V(f.p.x, .03, f.p.z), f.n, 2.2, { i }) })); }
   fed(i) { return i === 0 || this.u[i - 1].run; }
   open(q) { const u = this.u[q.i]; return !this.done && !u.run && u.rest <= 0; }
   dead(q) { return this.u[q.i].rest > 0 ? 'Choked' : null; }
