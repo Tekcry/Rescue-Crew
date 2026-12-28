@@ -83,65 +83,16 @@ AI rescues of 12 people, taken shortly before the merge:
 
 Live v4.51-4.54 for comparison: Squall 12/12, Storm 9-11, Monster 5-9.
 
-Left to do, in order:
-1. Step cost: 3.81 ms a step with 97 loose blocks, worst step 35 ms. That will stutter on my iPad. Bring it down (let still blocks sleep, fewer contacts, spread the breaking up over several steps).
-2. The easiest storm must be safe for an AI crew: find why the helicopter was lost on Squall seeds 2 and 3 and why Storm seed 1 stopped at 3/12 (`node tools/rig/trace.js squall 2`). Rerun 4 or more seeds in each storm.
-3. Look at new pictures: `SOFT=1 node tools/rig/shot.js . OUTFOLDER/ tools/rig/quarters.js` (also section.js, crane.js, afloat.js, night.js). Check the spray, the ring wave and the crane, and that nothing passes through anything.
-4. Frame cost in the browser during a collapse, then the other sea tests, including the rig row of test/crew.js with a person in each seat.
-
-What I asked for: "The oil rig falling apart is poor, the buildings all clip through eachother like they don't exist and they don't tumble and fall dynamically hitting and damaging anything physical on the way down to the water, especially the crane. They also don't seem to splash much in the water... majority of the debris would float first before eventually sinking. The oil rig collapsing should be a spectacle and almost movie like."
-
-### 2nd: Space lanyards, hands and solid bodies (branch `grip`)
-What I asked for: "Players should have to manage the double lanyards on the exterior of the space station, nothing should be automatic, and they should be able to get lost and drift away with no way back, unless another player helps them." "The controls are still a bit strange, and I don't like how the players hands and body don't interact dynamically with the world (like rest hands on walls/doors/grab on to rails properly), all while respecting that their limbs are all solid and should not clip anywhere at all." "First person views arms should only reach realistic distances, move in realistic angles, and never show detached from the body."
-
-Built (js/space/lanyard.js, js/space/limbs.js): X clips a hook on, or takes off the one further back; hooks slide along their rail and stop at its end; nothing is automatic; the jet, automatic line and fraying line are gone; debris can part one lanyard; a 25 m long line on a reel by the outer door, Y reels in; AI works its own hooks and fetches a drifting player (45, 98 and 99 s in three tests); adrift with no help you respawn after 30 s; first-person arms are the body's own joints with fixed bone lengths; hands grip rails, lie flat on walls and doors; rings show the hold each hand would take.
-
-Results: test/space-hands.js (22), test/space-lanyard.js and test/control.js pass. AI Squall seeds 1 and 4 saved 5/5 before the limb work.
+State on branch `station` (29 Dec 2026, before build 2 is merged in):
+- Done: hatch and people names of its own, mission control silent, the solo stall, the lamp behind the eye (396 views measured in two weathers, none black), the crawlway lever, the falling glow, the fuse box, the lifeboat charge for crews (twice as long, so the second blackout has to be mended), the falling station (165 s, AI lets people off its line before sitting), the hull left out of views from inside.
+- Simulated players, seeds 1-4, three storms: one player 10.2-12.8 min, two 9.3-11.9, four 10.3-12.5; 35 of 36 runs end. Two-player seed 3 on Storm and Monster loses three people in a shut room before anybody gets there (5/8 in 6.6-7.4 min).
+- Still open: Storm, two players, seed 1 stalls at the airlock rim outside (shared hand-over-hand code, look again after build 2). Four players draw about 300k triangles inside the station, 631k while the crew are in or at the docked ship (the ship is 39k a view). The five radio calls are not recorded (needs Python and piper). Dead Air shows visor marks and a found-list; the owner allowed those only for the small station: ask.
+- Pictures: `handover/pictures/station/` (a whole rescue, 21 stages) and `handover/pictures/station/faults/` (24). Tool: `handover/tools/dead-pics.js`.
 
 Left to do, in order:
-1. Redraw the two hook marks at the lower left so "on" and "off" are clear at a glance.
-2. Take the pictures again (`space-grip-pics.js`): palms on a wall, passing a hatch, adrift, brought back, the reel. Fix what looks wrong. In first person, hands leave the picture during a pull when the rail is low beside you.
-3. Limb clipping: more than 2 cm in up to 0.63% of samples, worst 9-13 cm into walls and rails (mostly the ship's shaft) and one 27 cm thigh overlap with a person in the first seconds. Get it to nil or a couple of centimetres. Add a test for clipping, reach and joint limits.
-4. Step cost is about 1.7 ms against a 1 ms limit (v4.54: 0.6-1.2). Bring it down.
-5. test/space-feel.js failed on "no speed from nowhere" (0.52 against 0.45) and Monster pull (3.68 against 3.6); the lanyard stop was softened since, not rerun.
-6. Run space-rescue, -faults, -leave, -novice, -solo, -ship, -open, -ai and `same.js space` (none run on this code; `space-ship` has one old failure about a roof dock the game does not use). AI rescues on several seeds in all three storms. README.
-
-### 3rd: Fire hoses and AI firefighters (branch `hose2`)
-What I asked for: "Ai also doesn't naturally use fire hoses, they aim directly at each fire and instantly swap to the next fire. This needs to be more natural, and they always seem to know exactly where to go. Should the fire hoses and water cannons have more pressure?... could the fire fighters handle them solo or does it need two people? Can they move while spraying or have to stand still?"
-
-Built (js/fire only): jet 31 m/s (was 23), fog 17 (12), cannon 40 (27), same litres per second, builds up over about 0.55 s. Alone: creep at 1.2 m/s (3.7 dry), the nozzle climbs and wanders, crouching halves that, opened at a run it gets away and whips. With a second person holding on behind ("Back up" / "Hose"): 3 m/s and nearly steady. AI sweeps in arcs, cools the gas first, then the base, checks for hot spots, shuts the nozzle to move. Each AI knows only what it has seen, heard, felt at a door or been told, and searches room by room.
-
-Results, one truck AI and one firefighter AI: Smoky 24/24 on seeds 1-6 (before: 40/40 on 1-10; about 45 s slower now). Blaze and Inferno not run yet (before: Blaze 56/60 on seeds 1-10, Inferno 21/32 on 1-4).
-
-Left to do, in order:
-1. `node test/same.js fire` and test/orders-fire.js: never run on this code, and either one failing blocks release.
-2. Failures to compare with `main` over several runs: hose.js "no stretch, 271 mm" (varies run to run), doors.js "shutting it while in the doorway moves you out" (0.24). water.js "opening a door on a flooded room takes someone's legs away" also fails on v4.54.
-3. Blaze and Inferno AI runs; tune the search, never by giving the AI knowledge back.
-4. Check, never yet looked at: AI backing up a player, the jet shoving furniture, debris and doors, basket sway, hose sound and rumble, the cannon.
-5. Write test/nozzle.js, add it to test/all.sh; pictures of the cannon and an AI mid-sweep; README; blaze.js (takes about 5 minutes), plan, respawn-fire, plights-fire.
-
-### 4th: "Dead Air", the big space station (branch `station`, code in js/dead)
-The idea: a station 150 m long with 18 rooms has lost all power and radio. It is dark, frozen and silent; crews find survivors, wake part of it up, and get out. Short and tense: 10-12 minutes, straight into action, 8 survivors and 5 seats unless a lifeboat is saved. Each run opens 6-7 rooms and seals the rest. Research: `handover/plans/space-station-research.md`. Map: `handover/plans/dead-air-map.png`. Progress picture: `handover/pictures/space.jpg` (lower two).
-
-| Time | What happens | Pressure |
-|---|---|---|
-| 0:00 | Dock hard, crank the hatch | Aboard and joined on from the start |
-| 0:30 | Dark rooms, first survivors | Their air is going bad |
-| 3:00 | Breakers off, ship turns the station to the sun, wire up one battery | The outside job must be done before sunrise |
-| 5:00 | Lights and fans return; choose air, heat or a lifeboat | Ice melts onto live wires, fires start |
-| 7:00 | It blacks out again, with one last threat | People are split up |
-| 9:00 | Everyone out | More people than seats |
-
-Built: rooms, hatches, survivors, four switches (two circuits at a time), a battery to carry, a cable outside that shocks in sunlight, turning to the sun, light returning room by room, thaw, water, floating fires, four causes, four last troubles, endings. v4.54 is merged in but nothing has been run since.
-
-Results before that merge (simulated players): two players 8/8 in 9-14 min on seeds 1-2, 5/8 on Monster seed 3; one player 5-8 saved in 9-15 min; one player on Squall seed 1 got stuck beside three awake people in Stores (`LOG=60 node test/dead-hands.js squall 1 1`), cause unknown.
-
-Left to do, in order:
-1. Merge `main` once build 2 is live (shared movement code), then `DeadSim` needs its own `nameOf()` for hatch and people names (js/space/rescue.js has the small station's). Mission control (js/space/control.js) must NOT start in Dead Air.
-2. test/dead.js, dead-power.js, dead-hands.js, space-hands.js, `same.js dead`.
-3. The solo stall. Then prove no view with a helmet light on can be completely black.
-4. Look at the wet, cable and fuse faults, the valve, the debris hole and the falling effect. Record the five radio calls (`CALLS` in js/dead/stage.js).
-5. Balance to 10-12 minutes with 1, 2 and 4 players; four players drew about 400k triangles, bring that down. `arrange()` in js/dead/hulk.js moves rooms every run: never hard-code a room's number.
+1. Merge `main` once build 2 is live (shared movement code), run every test again, and look at the outside job with lanyards and at the stall above.
+2. Record the five radio calls (`CALLS` in js/dead/stage.js).
+3. `arrange()` in js/dead/hulk.js moves rooms every run: never hard-code a room's number.
 Send me pictures before release.
 
 ### After those

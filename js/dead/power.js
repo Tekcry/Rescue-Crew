@@ -3,7 +3,7 @@
 (function () {
 const { DT, clamp, _ } = Rescue, { V } = _, { near, Job, OUT, BOAT } = Space, { LIST, ID } = Space.Dead, a1 = V(), nn = V(), CIRCUITS = ['air', 'heat', 'boat', 'radio'], NAMES = { air: 'Air', heat: 'Heating', boat: 'Lifeboat', radio: 'Radio' }, MOST = 2, CELL = 'battery', EXT = 'extinguisher';
 // seconds: how long the thaw takes, waking the lifeboat, until what broke it before breaks it again, and what they have once the last trouble has begun
-const THAW = 70, WAKE = 45, AGAIN = 75, LAST = { debris: 80, tank: 95, orbit: 140, air: 100 } /* the seat is the furthest thing there is from the power room */;
+const THAW = 70, WAKE = 45, AGAIN = 75, LAST = { debris: 80, tank: 95, orbit: 165, air: 100 } /* the seat is the furthest thing there is from the power room */;
 
 // A place in a room: f, which wall, u, how far from the end by the corridor, y, how high
 const spotAt = (m, f, u, y, off = .14) => { const M = LIST[m]; return M.s ? { p: V(M.t + f * (M.h - off), y, M.s < 0 ? M.b - u : M.a + u), n: V(-f, 0, 0) } : { p: V(M.a + u, y, M.t + f * (M.h - off)), n: V(0, 0, -f) }; };
@@ -68,7 +68,7 @@ class Grid extends Job {
     if (!this.boxed && this.hot && (this.boxT = (this.boxT || 0) - DT) < 0) { this.boxT = 1.3; s.emit('arc', this.box.p, .8, { m: OUT }); }
     this.lit = clamp(this.lit + (on ? DT / 2.5 : -DT / .25), 0, 1); LIST.forEach((m, i) => { if (!m || !S.isOpen[i]) return; const to = !on ? 0 : i === this.m ? .8 : i === ID.lifeA ? this.runs('air') ? .85 : .5 : m.kind === 'boat' ? this.boat * .9 : m.kind === 'crawl' ? .22 : m.kind === 'spine' || m.kind === 'hall' ? .5 : .42; L[i] = clamp(L[i] + clamp(to - L[i], on ? -DT : -DT * 5, DT / (1.5 + Math.abs(m.t - LIST[this.m].t) * .05)), 0, 1); }); // the light goes out from here, room after room
     if (this.runs('air')) for (let i = 0; i < S.stale.length; i++) if (S.isOpen[i] && i !== BOAT) S.stale[i] = Math.max(.05, S.stale[i] - DT * .0055); this.warm = clamp(this.warm + (this.runs('heat') ? DT / THAW : -DT / 240), 0, 1); LIST.forEach((m, i) => { if (m && S.isOpen[i]) { S.cold[i] = (S.cold0 || S.cold)[i] * (1 - this.warm); S.wet[i] = clamp((this.warm - .2) * 1.4, 0, 1); } }); if (this.warm > .15) for (const h of S.hatches) if (h.block === 'ice' && (h.hold -= DT / 30) <= 0) { h.block = null; s.emit('cracked', h.c, .6, { m: h.a, solid: 1 }); }
-    if (this.runs('boat') && this.boat < 1) { this.boat = Math.min(1, this.boat + DT / WAKE); if (this.boat >= 1) s.emit('boatOn', S.hatches.find(h => h.id === S.plan.boat).c, 1, { m: ID.hall, solid: 1 }); } if (this.runs('radio') && this.radio < 1) { this.radio = Math.min(1, this.radio + DT / 8); if (this.radio >= 1 && !this.called) this.call(); }
+    if (this.runs('boat') && this.boat < 1) { this.boat = Math.min(1, this.boat + DT / (S.pace < 1 ? WAKE : WAKE * 2)); /* with more than one aboard it is still charging when the dark comes back, so what broke her has to be found */ if (this.boat >= 1) s.emit('boatOn', S.hatches.find(h => h.id === S.plan.boat).c, 1, { m: ID.hall, solid: 1 }); } if (this.runs('radio') && this.radio < 1) { this.radio = Math.min(1, this.radio + DT / 8); if (this.radio >= 1 && !this.called) this.call(); }
     this.water(); this.burn(); this.last(); this.haven();
   }
   // Water creeps along the walls to whatever is live. Then there is a bang, and a flame that has no up to go to
