@@ -21,7 +21,7 @@ const BLOCKS = [[-49.5, -33.5, 19, -9, 6, 0xa9785a, 1], [-32.5, -19.5, 13, -8, 6
 const CORDON = 41, FENCES = [[-50, -49.5, -20, -8], [49.5, 50, -20, -8], [-32, -30, -20.4, -20], [-10, -6, -20.4, -20], [18, 22, -20.4, -20], [40, 41, -20.4, -20], [-24.5, -23.5, 37.6, 38], [-5, -4, 37.6, 38], [14, 15, 37.6, 38], [34, 35, 37.6, 38]];
 const PARKED = [[-36.5, 10.5, 0, 'hatch', 0x4a8fc7], [-30.5, 10.5, 0, 'suv', 0x8a8f96], [-24.5, 10.6, 0, 'sedan', 0xb0533f], [22.5, 10.5, 0, 'taxi', 0xe0b23b], [28.5, 10.6, 0, 'pickup', 0x2f6a4a], [35, 10.5, 0, 'sedan', 0xf4f6f4],
   [-34, 19.4, 3.1416, 'van', 0xf2e6c8], [-27, 19.4, 3.1416, 'sedan', 0x5a9a6a], [-20.5, 19.3, 3.1416, 'hatch', 0xd8563a], [20, 19.4, 3.1416, 'suv', 0x23304f], [26.5, 19.3, 3.1416, 'sedan', 0xb0533f], [33.5, 19.4, 3.1416, 'hatch', 0xe0b23b]];
-const TRUCK = { x: 0, z: 13.5, y: 3.3, body: box(-4.6, 5.6, 0, 2.6, 12.2, 14.8, { truck: 1 }) }, AMB = box(-18, -12.6, 0, 2.5, 11.6, 13.8, { amb: 1 }), HYDRANT = V(14, 0, 11), INLET = V(6.1, 0, 13.2), RACK = V(-3.2, 0, 11.7), SEATAT = V(1.85, 0, 11.7), OUTLETS = [V(2.4, .9, 12.1), V(3.6, .9, 12.1)], PIPE = k => V(-8.35, k * F + 1, 1.15);
+const TRUCK = { x: 0, z: 13.5, y: 3.3, body: box(-4.6, 5.6, 0, 2.6, 12.2, 14.8, { truck: 1 }) }, HYDRANT = V(14, 0, 11), INLET = V(6.1, 0, 13.2), RACK = V(-3.2, 0, 11.7), SEATAT = V(1.85, 0, 11.7), OUTLETS = [V(2.4, .9, 12.1), V(3.6, .9, 12.1)], PIPE = k => V(-8.35, k * F + 1, 1.15);
 const TANK = 1800, FLOW = { straight: 8, fog: 6.5, pipe: 6.5, cannon: 24, mains: 45 }, REELS = [V(-4.5, 0, 11.3), V(-5.4, 0, 11.3), V(-6.3, 0, 11.3)], SUPPLY = V(6.6, 0, 13.2), HEAVE = 1.25, SWING = 1, BEAT = { lift: .42, hit: .58, stuck: .72 }, GRIP = .2; // an axe goes up over the shoulder, drops, bites, and has to be pulled free
 const OUTSEAT = i => V(OUTLETS[i].x, .92, 12), PIPESEAT = k => V(-8.66, k * F + 1, 1.24);
 
@@ -50,7 +50,7 @@ class Lift {
 class FireSim {
   constructor(level = 'storm', o = {}) {
     const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Dice.roll; Object.assign(this, { fire: true, staged: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], drops: [], tank: 1, mains: false, cannon: false, aimC: V(), pens: {} });
-    const T = this.tower = new Tower(L, rnd); T.yard = [TRUCK.body, AMB, box(HYDRANT.x - .2, HYDRANT.x + .2, 0, .9, HYDRANT.z - .2, HYDRANT.z + .2, { hydrant: 1 }), ...BLOCKS.slice(0, 14).map(b => box(b[0], b[1], 0, b[2], b[3], b[4], { block: 1 })), ...[-1, 1].map(s => box(s * CORDON - .3, s * CORDON + .3, 0, 1.2, 6, 24.4, { line: 1 })), ...FENCES.map(f => box(f[0], f[1], 0, 2.1, f[2], f[3], { fence: 1 })), ...PARKED.map(c => box(c[0] - 2.2, c[0] + 2.2, 0, 1.5, c[1] - .9, c[1] + .9, { car: 1 }))]; this.pool = new Fire.Pool(T); this.lift = new Lift(); this.rubble = new Rubble(this); this.hoses = REELS.map((p, i) => new Reel(this, i, 'hose', p)); this.supply = new Reel(this, 9, 'supply', SUPPLY); this.supply.couple('inlet', V(5.84, .78, 13.2), 0); this.supply.n[0].x = 5.84; this.hoses.push(this.supply); this.decks = [T, this.lift]; this.alight(o); this.bays = null;
+    const T = this.tower = new Tower(L, rnd); this.medics = new Fire.Medics(this); T.yard = [TRUCK.body, ...this.medics.vans.flatMap(v => v.boxes), box(HYDRANT.x - .2, HYDRANT.x + .2, 0, .9, HYDRANT.z - .2, HYDRANT.z + .2, { hydrant: 1 }), ...BLOCKS.slice(0, 14).map(b => box(b[0], b[1], 0, b[2], b[3], b[4], { block: 1 })), ...[-1, 1].map(s => box(s * CORDON - .3, s * CORDON + .3, 0, 1.2, 6, 24.4, { line: 1 })), ...FENCES.map(f => box(f[0], f[1], 0, 2.1, f[2], f[3], { fence: 1 })), ...PARKED.map(c => box(c[0] - 2.2, c[0] + 2.2, 0, 1.5, c[1] - .9, c[1] + .9, { car: 1 }))]; this.pool = new Fire.Pool(T); this.lift = new Lift(); this.rubble = new Rubble(this); this.hoses = REELS.map((p, i) => new Reel(this, i, 'hose', p)); this.supply = new Reel(this, 9, 'supply', SUPPLY); this.supply.couple('inlet', V(5.84, .78, 13.2), 0); this.supply.n[0].x = 5.84; this.hoses.push(this.supply); this.decks = [T, this.lift]; this.alight(o); this.bays = null;
     this.crew = []; (o.crew || ['truck', 'firefighter']).forEach(r => this.recruit(r));
     this.dolls = [...this.crew, ...this.people]; for (const d of this.dolls) d.std = d.tall; this.swimmers = this.crew; this.stock(); this.remember();
   }
@@ -196,7 +196,7 @@ class FireSim {
   // One step of the lift, or of setting someone down. Gives back how far the knees are bent.
   heave(d, dt) { const o = d.own; if (o.lower) { o.heave -= dt / .95; if (o.heave <= .4) { this.putDown(d); return 0; } this.hang(d); return clamp((.8 - o.heave) / .35, 0, 1) * .8; } o.heave = Math.min(1, o.heave + dt / (o.solo ? HEAVE * 2.5 : HEAVE)); this.hang(d); const u = o.heave; return u < .22 ? u / .22 : u < .4 ? 1 : Math.max(0, 1 - (u - .4) / .42); }
   putDown(d) { const o = d.own, b = o.load; if (!b) return; o.load = null; o.lower = false; o.heave = 1; o.busy = .8; o.links = []; b.by = null; for (const q of b.all) { q.vx = d.f.v.x * .5; q.vy = Math.min(q.vy, 0); q.vz = d.f.v.z * .5; } if (b.own) return; b.state = 'in'; this.emit('down', b.f.c); }
-  free(d, now) { d.state = 'safe'; d.by = null; d.rest = now ? 0 : 2.5; d.slot = this.people.filter(p => p.state === 'safe').length; if (now) d.place(this.spot(d), V(0, 0, -1)); else this.emit('safe', d.f.c); }
+  free(d, now) { d.care = this.limp(d) ? 'lie' : 'walk'; d.way = null; d.sent = null; d.state = 'safe'; d.by = null; d.rest = now ? 0 : 2.5; d.slot = this.people.filter(p => p.state === 'safe').length; if (now) d.place(this.spot(d), V(0, 0, -1)); else this.emit('safe', d.f.c); }
   spot(d) { return a4.set(-18 + (d.slot % 5) * 1.25, d.tall, 9.6 + (d.slot / 5 | 0) * 1.1); }
 
   // ---------- One step ----------
@@ -207,7 +207,7 @@ class FireSim {
     if (this.mains) this.tank = Math.min(1, this.tank + FLOW.mains / TANK * dt);
     this.doors(dt); this.shutters(); T.step(dt); T.blasts(); for (const e of T.events) this.heard(e); T.events.length = 0;
     for (const d of this.dolls) { for (const q of d.all) { q.ax = q.az = 0; q.ay = -G; q.ax -= q.vx * .05; q.az -= q.vz * .05; } d.frame(); d.g = null; if (d.p.hL.w && d.state !== 'lost' && !(d.own && d.own.mode === 'vault')) { const vy = d.f.v.y; this.footing(d); if (d.g) { if (d.fast < -10.5 && d.own && d.own.mode === 'on') this.collapse(d); else if (d.fast < -6) this.fell(d); d.fast = 0; if (d.g === T && d.state !== 'safe' && T.tread(d.f.hip.x, d.f.hip.y - d.tall, d.f.hip.z, dt, d.own && d.own.load ? 1.8 : 1) && (d.creak = (d.creak || 0) - dt) <= 0) { d.creak = .55; this.emit('creak', d.f.c, 1); } } else d.fast = Math.min(d.fast || 0, vy); } }
-    this.crew.forEach((d, i) => this.act(d, this.over ? {} : ins[i] || {})); for (const d of this.people) this.folk(d); for (const h of this.hoses) h.step(); this.trapped(); this.rubble.step(); this.flow(); this.solveAll(); for (const d of this.dolls) d.frame(); if (!this.over) this.rules();
+    this.crew.forEach((d, i) => this.act(d, this.over ? {} : ins[i] || {})); for (const d of this.people) this.folk(d); for (const h of this.hoses) h.step(); this.trapped(); this.medics.step(); this.rubble.step(); this.flow(); this.solveAll(); for (const d of this.dolls) d.frame(); if (!this.over) this.rules();
   }
   // Straight through the floor: winded, not finished
   fell(d) { if (d.own) { if (d.own.mode !== 'on') return; this.knock(d, null, 1.7); d.own.heat = Math.min(.95, d.own.heat + .12); this.hurt(d, .45); if (this.rnd() < .3 && !this.tower.inWell(d.f.hip.x, d.f.hip.z)) this.trap(d); } else { d.life -= .12; const z = this.tower.zoneAt(d.f.c.x, d.f.c.y, d.f.c.z); if (z) d.zone = z; } this.emit('fell', d.f.c, 1); }
@@ -289,7 +289,7 @@ class FireSim {
   // Residents: they shelter low, wave at a window, and pass out when the smoke gets to them
   folk(d) {
     const T = this.tower, f = d.f, dt = DT, t = this.t; if (d.state === 'lost') return; const awake = d.life > .55;
-    if (d.state === 'safe') { if (d.rest > 0) { d.rest -= dt; return; } d.life = Math.max(d.life, .8); const s = this.spot(d), x = s.x - f.hip.x, z = s.z - f.hip.z, n = Math.hypot(x, z), v = Math.min(2.4, n * 1.5); if (this.fallen(d) || !d.g) return; let vx = x / (n || 1) * v, vz = z / (n || 1) * v; if (f.hip.z > 11 && f.hip.x > -12 && Math.abs(x) > 2) vz = -1.6; const to = n > .6 ? a1.set(vx, 0, vz).normalize().clone() : V(0, 0, -1); this.walk(d, n > .4 ? vx : 0, n > .4 ? vz : 0, to); this.legs(d, t, 0); return; }
+    if (d.state === 'safe') return this.tended(d);
     const p = a1.set(d.p.hd.x, d.p.hd.y, d.p.hd.z), inside = this.inHouse(d); if (inside && !d.perchAt) { const s = T.smokeAt(p), hot = T.heatAt(p); d.life -= dt / this.level.tough * (d.heavy ? .5 : 1) * (d.shut && d.shut.kind === 'lift' ? .45 : 1) * (Math.max(0, s - .12) / 170 + Math.max(0, hot - 110) / 900 / 11); /* a firefighter still has a little air */ if (d.life <= 0) { d.life = 0; if (d.by) { const c = d.by; c.own.load = null; c.own.links = []; d.by = null; } d.state = 'lost'; d.gone = t; this.emit('lost', f.c); return; } }
     if (d.heavy && d.state === 'in' && !d.by && !d.towed && (d.call = (d.call || 2) - dt) < 0) { d.call = 2.6; this.emit('pass', f.c, 1); } // the alarm on their air set, which goes off when its wearer stops moving
     if (d.hop) return this.hopping(d); if (d.car && d.g && awake && !this.fallen(d)) { const c = T.car; if (!c.way && T.ports.some(q => q.kind === 'lift' && q.k === c.k && q.open)) { d.carT = (d.carT || .6 + (this.people.indexOf(d) % 2) * 1.1) - dt; if (d.carT <= 0) { this.handOut(d); return; } } /* level with the landing they step out by themselves */ this.walk(d, 0, 0, V(0, 0, 1)); this.legs(d, t, 0); return; } if (d.car) return;
@@ -375,5 +375,5 @@ class FireSim {
   }
 }
 for (const k of ['walk', 'legs', 'footing', 'fallen', 'hitShip']) FireSim.prototype[k] = Sim.prototype[k];
-Object.assign(Fire, { CAGE, BLOCKS, CORDON, FENCES, PARKED, FireSim, HEAVE, SWING, BEAT, GRIP, OUTSEAT, PIPESEAT, LEVELS, TRUCK, AMB, HYDRANT, INLET, RACK, SEATAT, OUTLETS, PIPE, REELS, SUPPLY, Lift, FLOW });
+Object.assign(Fire, { CAGE, BLOCKS, CORDON, FENCES, PARKED, FireSim, HEAVE, SWING, BEAT, GRIP, OUTSEAT, PIPESEAT, LEVELS, TRUCK, HYDRANT, INLET, RACK, SEATAT, OUTLETS, PIPE, REELS, SUPPLY, Lift, FLOW });
 })();

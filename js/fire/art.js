@@ -1,6 +1,6 @@
 // The fire rescue's models: the building and its street, flames, smoke, the ladder truck, hoses and tools.
 (function () {
-const T = THREE, { mesh, rod, rbox, toon, steps, textPlane, glow, lineMat, LOOK, V } = Art, { F, FLOORS, X0, X1, Z0, Z1, NX, NZ, PER, TOP, SILL, HEAD, EDGE, FLIGHT, WT, SEG, TRUCK, AMB, HYDRANT, INLET, RACK, SEATAT, OUTLETS, PIPE } = Fire;
+const T = THREE, { mesh, rod, rbox, toon, steps, textPlane, glow, lineMat, LOOK, V } = Art, { F, FLOORS, X0, X1, Z0, Z1, NX, NZ, PER, TOP, SILL, HEAD, EDGE, FLIGHT, WT, SEG, TRUCK, HYDRANT, INLET, RACK, SEATAT, OUTLETS, PIPE } = Fire;
 const M4 = new T.Matrix4(), Q1 = new T.Quaternion(), E1 = new T.Euler(), P1 = V(), P2 = V(), S1 = V(), YU = V(0, 1, 0), ZU = V(0, 0, 1), C1 = new T.Color(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const suit = (coat, hat) => ({ suit: coat, leg: coat, skin: 0xf0b48a, glove: 0x20242c, boot: 0x20242c, fire: 1, hat });
 Object.assign(LOOK, {
@@ -386,12 +386,11 @@ function street() {
   Fire.PARKED.forEach(([x, z, yaw, kind, col]) => add(S.car(kind, col), x, 0, z, yaw));
   // the police line: barriers, patrol cars with their lights going, officers, and people watching from behind it
   for (const sx of [-1, 1]) { const X = sx * Fire.CORDON;
-    for (let z = 7.6; z < 24; z += 2.45) add(I.barrier(), X, 0, z, Math.PI / 2); for (const z of [10.8, 15.2, 19.4]) add(I.cone(), X - sx * 1.6, 0, z);
-    for (const [z, yaw] of [[12.3, .55], [18, -.6]]) { const c = add(S.car('police', 0xf4f6f4), X + sx * 4.2, 0, z, (sx > 0 ? Math.PI : 0) + yaw * sx); for (const [x, y, zz, k] of c.userData.beacons) { const p = world(c, [x, y + .1, zz]), m = shine(k, 2.6, p.x, p.y, p.z, true); m.userData.w = 7.5; m.userData.ph = (k === '#4a8cff' ? 0 : 3.14) + z; flash.push(m); } }
+    for (let z = 7.6; z < 24; z += 2.45) if (sx > 0 || Math.abs(z - 14.95) > 1) add(I.barrier(), X, 0, z, Math.PI / 2); /* a way through on the west side for the ambulances */ for (const z of sx > 0 ? [10.8, 15.2, 19.4] : [10.8, 19.4]) add(I.cone(), X - sx * 1.6, 0, z);
+    for (const [z, yaw] of sx > 0 ? [[12.3, .55], [18, -.6]] : [[10.7, .2], [19.7, -.25]]) { const c = add(S.car('police', 0xf4f6f4), X + sx * 4.2, 0, z, (sx > 0 ? Math.PI : 0) + yaw * sx); for (const [x, y, zz, k] of c.userData.beacons) { const p = world(c, [x, y + .1, zz]), m = shine(k, 2.6, p.x, p.y, p.z, true); m.userData.w = 7.5; m.userData.ph = (k === '#4a8cff' ? 0 : 3.14) + z; flash.push(m); } }
     add(S.person('police', 'stop', { yaw: sx * Math.PI / 2 }), X + sx * 1.1, 0, 11.5); add(S.person('police2', 'hips', { yaw: -sx * Math.PI / 2, gaze: .8 }), X + sx * 1.2, 0, 17.6); add(S.person(sx > 0 ? 'police' : 'police2', 'point', { yaw: sx * 2.2 }), X + sx * 2.4, 0, 22.3);
-    near(X).add(sx > 0 ? S.crowd(13, X + 2.2, 7, X + 2.2, 23.6, 0, 6, 3, 3.2) : S.crowd(13, X - 2.2, 23.6, X - 2.2, 7, 0, 6, 8, 3.2));
+    if (sx > 0) near(X).add(S.crowd(13, X + 2.2, 7, X + 2.2, 23.6, 0, 6, 3, 3.2)); else near(X).add(S.crowd(6, X - 2.2, 23.6, X - 2.2, 17.8, 0, 6, 8, 3.2), S.crowd(5, X - 2.2, 12.2, X - 2.2, 7, 0, 6, 9, 3.2));
     near(X).add(S.crowd(5, sx * 46, sx > 0 ? 21.2 : 23.4, sx * 49.5, sx > 0 ? 23.4 : 21.2, 0, 6, 5 + sx, .8)); }
-  add(S.person('para', 'carry', { yaw: -1.57 }), -44.2, 0, 14.2); add(S.person('para2', 'stand', { yaw: -1.3, gaze: .7 }), -46.9, 0, 15.1); add(I.stretcher(), -45.5, 0, 14.3);
   // traffic held up either side, lights on, and a few cars out on the side streets
   const cols = [0x4a8fc7, 0xe0b23b, 0x5a9a6a, 0xb0533f, 0xf4f6f4, 0x8a8f96, 0x23304f, 0xd8563a], kinds = ['sedan', 'hatch', 'suv', 'van', 'sedan', 'pickup', 'taxi', 'hatch'];
   const lights = (c, back) => { for (const l of c.userData.lamps) { const p = world(c, l); shine('#fff3cf', 1.5, p.x, p.y, p.z); } void back; };
@@ -402,7 +401,7 @@ function street() {
   for (const [x, z] of [[-18.5, 7.2], [20.5, 7.1], [-31, 22.6], [29, 22.7], [44, 22.6], [-44, 7.1], [70, 7.2], [-72, 22.6], [96, 22.6], [-96, 7.2]]) add(I.bin(), x, 0, z);
   add(I.bench(), -26, 0, 23, Math.PI); add(I.bench(), 31.5, 0, 23, Math.PI); add(I.bench(), 34, 0, 7.1); add(I.bench(), -41.5, 0, 7.1); add(I.shelter(), -12, 0, 22.6, Math.PI); add(I.post(), 24.3, 0, 7.1); add(I.post(), -37.5, 0, 23);
   add(I.sign(0x3f7fe0), 15.4, 0, 9); add(I.sign(0xd8332a), -19.4, 0, 20.9, Math.PI); add(I.sign(0x3f7fe0), 36.2, 0, 20.9, Math.PI); add(I.sign(0xd8332a), 47.5, 0, 9.1, Math.PI / 2); add(I.sign(0xd8332a), -47.5, 0, 20.8, -Math.PI / 2);
-  for (const [x, z] of [[-9, 16.4], [-9.6, 10.6], [9.2, 16.2], [9.8, 10.8], [-20.5, 13.2]]) add(I.cone(), x, 0, z);
+  for (const [x, z] of [[-19.2, 9.9], [9.2, 16.2], [9.8, 10.8], [-22.6, 13]]) add(I.cone(), x, 0, z);
   for (const [x, z] of [[-33, 7.3], [33.5, 22.6], [-41, 22.6]]) add(I.planter(), x, 0, z);
   // what a street that is lived in has standing about: tables outside the cafes, bicycles, a stall, paper boxes, bollards, scooters
   [[-17, 23.3, 0xb0533f], [-14.2, 23.4, 0xb0533f], [19.5, 23.3, 0x2f6a4a], [22.4, 23.4, 0x2f6a4a], [25.2, 23.3, 0x2f6a4a], [-27.5, 7.2, 0x3f5f9a], [-24.8, 7.1, 0x3f5f9a], [40, 23.3, 0xc98a2a], [-70, 23.3, 0xb0533f], [74, 7.2, 0x2f6a4a]].forEach(([x, z, c], i) => add(I.cafe(c), x, 0, z, i * 1.3));
@@ -411,14 +410,11 @@ function street() {
   for (const x of [-47.6, -46.2, 46.2, 47.6]) for (const z of [9.1, 20.8]) add(I.bollard(), x, 0, z);
   // people who came out to look: in doorways, at the stall, on the far pavement inside the line
   [['stand', -21.5, 23.6, .2], ['point', -8.6, 23.2, -.3], ['hips', 16.5, 23.5, .1], ['stand', 28, 23.7, -.2], ['stand', 2.2, 22.3, 2.6], ['point', 34.5, 7.2, 2.4], ['hips', -30, 7, -2.5], ['stand', -38.5, 8.2, -2.2]].forEach(([p, x, z, yaw], i) => add(S.person(S.CIVS[(i * 3 + 1) % S.CIVS.length], p, { yaw: yaw + Math.PI, gaze: .7, scared: i % 2 === 0, seed: 40 + i }), x, 0, z));
-  // hydrant, spare bottles, ambulance
+  // hydrant, spare bottles
   const h = new T.Group(); h.add(mesh(rod(.2, .7, .17, 14), 0xffd21f, { at: [0, .35, 0] }), mesh(new T.SphereGeometry(.2, 14, 10), 0xffd21f, { at: [0, .72, 0] }), mesh(rod(.09, .52, .09, 10), 0xe0a81c, { at: [0, .5, 0], rot: [1.57, 0, 0] })); h.position.copy(HYDRANT); props[2].add(h);
   const r = new T.Group(); r.add(mesh(rbox(1.2, .1, .5, .03), 0x5d6b75, { at: [0, .1, 0] }), mesh(rbox(1.2, .06, .06, .02), 0x5d6b75, { at: [0, .62, -.2], line: false })); for (const x of [-.42, -.14, .14, .42]) r.add(mesh(new T.CapsuleGeometry(.11, .5, 5, 12), x < .3 ? 0x3f7fe0 : 0xd8332a, { at: [x, .5, 0] })); r.position.copy(RACK); props[2].add(r);
-  const a = new T.Group(), ax = (AMB.x0 + AMB.x1) / 2, az = (AMB.z0 + AMB.z1) / 2; a.add(mesh(rbox(3.7, 2.05, 2.1, .14), 0xf6f4ee, { at: [.75, 1.45, 0] }), mesh(rbox(1.6, 1.45, 2, .2), 0xf6f4ee, { at: [-1.9, 1.1, 0] }), mesh(rbox(.5, .6, 1.7, .1), 0x9fc6d6, { at: [-2.35, 1.5, 0], line: false }), mesh(rbox(5.3, .22, 2.14, .04), 0xe0312b, { at: [0, 1.05, 0], line: false }), mesh(rbox(5.3, .1, 2.15, .03), 0xffd21f, { at: [0, .82, 0], line: false }), mesh(rbox(.12, .2, 1.9, .04), 0x20242c, { at: [-2.7, .5, 0], line: false }), mesh(rbox(.9, .14, 1.2, .04), 0x20242c, { at: [-1.3, 2.52, 0], line: false }));
-  for (const x of [-1.7, 1.6]) for (const z of [-.9, .9]) a.add(mesh(rod(.42, .3, .42, 18), 0x20242c, { at: [x, .42, z], rot: [1.57, 0, 0] }), mesh(rod(.2, .32, .2, 12), 0xc8ccd2, { at: [x, .42, z], rot: [1.57, 0, 0], line: false })); for (const z of [-1.07, 1.07]) { a.add(mesh(rbox(.7, .2, .03, .01), 0xe0312b, { at: [1, 1.8, z], line: false }), mesh(rbox(.2, .7, .03, .01), 0xe0312b, { at: [1, 1.8, z], line: false }), mesh(rbox(.9, .6, .03, .01), 0x9fc6d6, { at: [-1.75, 1.5, z * .945], line: false })); }
-  for (const z of [-.7, .7]) a.add(mesh(rbox(.06, .16, .34, .03), S.lit(0xfffbe6), { at: [-2.72, .95, z], line: false }), mesh(rbox(.06, .2, .3, .03), S.lit(0xff3b30), { at: [2.61, 1.0, z], line: false })); a.position.set(ax, 0, az); props[2].add(a);
   props.forEach((p, i) => { g.add(S.bake(p)); if (i % 4 === 0) p.traverse(m => { m.castShadow = false; }); });
-  return { g, lamps, flash, amb: [ax, 2.65, az] };
+  return { g, lamps, flash };
 }
 
 // ---------- The ladder truck ----------
@@ -462,8 +458,8 @@ class Truck {
     for (let i = 0; i < 4; i++) { const q = BAY(i), c = LOOK['fire' + (i + 1)].hat; A(rbox(.82, 1.2, .02, .005), Scenery.lit(0x727b80), q.x, 1.45, 12.76, { line: false }); A(rbox(.7, .03, .06, .01), Scenery.lit(0xfff6dc), q.x, 2, 12.68, { line: false }); for (const e of [-.19, .19]) for (const y of [1.08, 1.74]) A(rbox(.16, .035, .07, .01), 0x20242c, q.x + e, y, 12.72, { line: false });
       x.fillStyle = '#' + c.toString(16).padStart(6, '0'); x.fillRect(i * 64, 0, 64, 32); x.fillStyle = i === 1 || i === 3 ? '#ffffff' : '#20242c'; x.fillText(String(i + 1), i * 64 + 32, 18); const n = p.length / 3; for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { p.push(q.x + .17 - u * .34, 2.03 + v * .16, 12.268); uv.push((i + u) / 4, v); } ix.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     const s = new T.BufferGeometry(), tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; s.setAttribute('position', new T.Float32BufferAttribute(p, 3)); s.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); s.setIndex(ix); this.signs = new T.Mesh(s, new T.MeshBasicMaterial({ map: tx }));
-    const copies = (make, n) => { const m = new T.Group(); m.add(...make); return Scenery.bake(m).children.map(m => { const q = new T.InstancedMesh(m.geometry, m.material, n); q.frustumCulled = false; return q; }); }, parts = f => { const l = []; f((geo, c, x, y, z, o = {}) => l.push(mesh(geo, c, { at: [x, y, z], ...o }))); return l; };
-    this.roll = copies([mesh(rbox(.8, 1.18, .025, .008), 0xb9c4c9, { at: [0, -.59, 0], line: false }), ...Array.from({ length: 9 }, (_, j) => mesh(rbox(.79, .014, .035, .004), 0x8f989e, { at: [0, -.08 - j * .125, 0], line: false })), mesh(rbox(.4, .04, .06, .012), 0x20242c, { at: [0, -1.14, 0], line: false })], 4)[0]; this.hung = [AXEPARTS, BARPARTS].flatMap(f => copies(parts(f), 4)); this.rollK = [];
+    const copies = (make, n) => { const m = new T.Group(); m.add(...Art.lite(make, 1)); return Scenery.bake(m).children.slice().map(m => { const q = new T.InstancedMesh(m.geometry, m.material, n); q.frustumCulled = false; return q; }); }, parts = f => { const l = []; f((geo, c, x, y, z, o = {}) => l.push(mesh(geo, c, { at: [x, y, z], ...o }))); return l; };
+    this.roll = copies(() => [mesh(new T.BoxGeometry(.8, 1.18, .025), 0xb9c4c9, { at: [0, -.59, 0], line: false }), ...Array.from({ length: 9 }, (_, j) => mesh(new T.BoxGeometry(.79, .014, .035), 0x8f989e, { at: [0, -.08 - j * .125, 0], line: false })), mesh(rbox(.4, .04, .06, .012), 0x20242c, { at: [0, -1.14, 0], line: false })], 4)[0]; this.hung = [AXEPARTS, BARPARTS].flatMap(f => copies(() => parts(f), 4)); this.rollK = [];
   }
   stow(s) { // the shutters, and what hangs behind them
     s.bays.forEach((b, i) => { const key = b.k + b.axe * 2 + b.bar * 4; if (this.rollK[i] === key) return; this.rollK[i] = key; const q = Fire.BAY(i); this.roll.setMatrixAt(i, M4.makeScale(1, Math.max(.06, 1 - .94 * b.k), 1).setPosition(q.x, 2.04, 12.3)); this.roll.instanceMatrix.needsUpdate = true; this.hung.forEach((m, j) => { const axe = j < this.hung.length / 2, on = axe ? b.axe : b.bar; M4.makeBasis(P1.set(0, 0, -1), P2.set(1, 0, 0), S1.set(0, -1, 0)); if (!on) M4.makeScale(0, 0, 0); M4.setPosition(q.x + (axe ? -.19 : .19), axe ? 1.36 : 1.45, 12.68); m.setMatrixAt(i, M4); m.instanceMatrix.needsUpdate = true; }); });
