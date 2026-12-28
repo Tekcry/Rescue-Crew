@@ -15,6 +15,8 @@ sob: [['suck', .3, 1.7], ['suck', .22, 2, .22], ['suck', .25, 1.5, .5]], bang: [
   bang: [['steel', .5, .5, 0, 2500], ['sheet', .22, .55, .03, 3500], ['deep', .5, .6]], lash: [['ring', .4, 1.6], ['clip', .4, 1.5], ['strap', .4, 1.4]], lurch: [['groan', .55, .3, 0, 1200], ['steel', .4, .36, .25, 900], ['boom', .3, .45, 0, 220]], strain: [['groan', .6, .24, 0, 1000]], plate: [['sheet', .5, .7], ['steel', .3, .7, .1, 2500]],
   hull: [['sheet', .4, .8, 0, 3000], ['body', .5, .8]], crash: [['boom', .7, .9], ['sheet', .7, .7], ['steel', .6, .5, .05], ['splash', .8, .6, .15], ['rubble', .5, .6, .1]], fall: [['boom', .6, .5, 0, 400], ['groan', .6, .35, 0, 1600], ['steel', .5, .38, .2, 1500], ['sheet', .4, .45, .45], ['rubble', .5, .45, .3], ['steel', .4, .45, .9, 1500]],
   blast: [['boom', 1, .8], ['boom', .7, .5, .04, 500], ['rubble', .45, .7, .3], ['sheet', .25, .7, .55, 5000]],
+  // a rig coming down: rivets letting go, tons of steel landing on steel, burning steel going under, and the sea closing over something huge
+  rivet: [['steel', .4, 1.7], ['ring', .22, .8, .02, 3500]], smashdown: [['boom', .75, .55, 0, 500], ['steel', .7, .4, .02, 2200], ['sheet', .5, .5, .06], ['deep', .6, .5], ['rubble', .4, .5, .25], ['groan', .4, .4, .3, 1400]], quench: [['air', .3, .7], ['puff', .25, .6]], deepwave: [['boom', .5, .35, .1, 260], ['wave', .8, .4, .3], ['wave', .5, .55, 1.1]],
   // people
   knock: [['body', .6, .9], ['deep', .5], ['cloth', .4, 1, .05]], thud: [['body', .5, .8], ['deep', .5, .8]], drop: [['body', .8, .7], ['deep', .9, .6], ['timber', .3, .7, .05], ['cloth', .4]], limp: [['body', .4, .85], ['cloth', .5, .8]], sigh: [['out', .3, .8, 0, 900]], cough: [['cough', .5]], bark: [['bark', .5]],
   // the building

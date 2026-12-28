@@ -1,7 +1,7 @@
 // "Dead Air" as people play it: hand over hand on two buttons, people tied to the waist two at a time. One or two of them, and how long it takes from the first second to the last.
 // node test/dead-hands.js [squall|storm|monster] [seed] [players, 1 to 4]     LOG=30 prints where everybody is every so many seconds
 const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
-for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai', 'dead/hulk', 'dead/power', 'dead/sim', 'dead/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
+for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai', 'dead/hulk', 'dead/power', 'dead/sim', 'dead/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
 const [, , w = 'storm', seed = '1', np = '2'] = process.argv, D = Space.Dead, n = +np, near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 // Knows what the AI knows of what to do next, but has only two hands, a look and one button to do it with
 class Player extends D.Mate {
