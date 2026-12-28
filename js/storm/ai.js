@@ -221,8 +221,11 @@ const WET = { water: 1, hull: 1, raft: 1 }; Object.assign(Mate.prototype, town);
 {
 const swim = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) {
   const o = swim.call(this, s), L = s.line, sw = s.swimmer; if (!o || !L || L.wind || !s.loose || sw.haul || sw.down > 0 || sw.own.fade !== null) return o;
-  if (L.by === sw) { o.float = false; if (!(sw.g && sw.wet < .3) && s.grip > .1) { o.handR = true; if (o.hold) { o.hold = false; o.handL = true; } } return o; }
+  if (L.by === sw) { o.float = false; if (!(sw.g && sw.wet < .3)) { if (s.grip > .1) { o.handR = true; if (o.hold) { o.hold = false; o.handL = true; } } return o; }
+    /* on their feet the line is round the waist, and the right hand hauls on it as a person's does when "Haul in" comes up: it brings the hook to them, they do not walk after it. Not with that hand full, with a strop to fit, or once the hook is in reach */
+    const gap = s.hookGap(), busy = o.clip || o.clipHold || o.grab || s.arm.R || s.hung || s.lead || s.grip < .3 || s.people.some(d => Rescue.OUT[d.state] && d !== s.tow && d.f.c.distanceTo(sw.f.c) < 2.2); this.hauls = !busy && gap > (this.hauls ? 2.3 : 2.9);
+    if (this.hauls) { o.handR = true; if (o.hold) { o.hold = false; if (s.tow) o.handL = true; } if (!s.tow || s.hook.y - sw.f.c.y < 2.5) o.x = o.y = 0; } return o; }
   if (L.by || s.tow || o.grab || s.grip < .25 || s.t < (this.lineT || 0)) return o; if (s.lineNear() >= 0) { o.x = o.y = 0; o.hold = o.handL = false; o.handR = this.n % 20 > 3; o.float = false; return o; } // the hand has to open before it can take hold
-  const e = L.end, c = sw.f.c, n = Math.hypot(e.x - c.x, e.z - c.z), v = sw.g; if (n > (v ? 18 : 7) || e.y - c.y > (n < 3 ? 1.8 : 5) || c.y - e.y > 2.6) return o; let to = e; if (v) { const l = v.local(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3()); if (v.floor(l.x, Math.max(l.y, 0) + 1, l.z) < -50) return o; if (v.T && n > 2) { const q = v.route(v.local(c, new THREE.Vector3()), l, new THREE.Vector3()); to = v.world(q.x, v.level(q.x, q.z) + 1, q.z, new THREE.Vector3()); } } /* hanging out over the side */
+  const e = L.end, c = sw.f.c, n = Math.hypot(e.x - c.x, e.z - c.z), v = sw.g; if (n > (v ? 18 : 12) || e.y - c.y > (n < 3 ? 1.8 : 5) || c.y - e.y > 2.6) return o; let to = e; if (v) { const l = v.local(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3()); if (v.floor(l.x, Math.max(l.y, 0) + 1, l.z) < -50) return o; if (v.T && n > 2) { const q = v.route(v.local(c, new THREE.Vector3()), l, new THREE.Vector3()); to = v.world(q.x, v.level(q.x, q.z) + 1, q.z, new THREE.Vector3()); } } /* hanging out over the side */
   this.steer(s, o, to); o.hold = false; return o;
 }; }
