@@ -1,7 +1,7 @@
 // Orders for an AI partner. Tap the button and they see to whatever you are looking at. Hold it for a wheel of six.
-// Works out what the order is and who gets it, and draws the wheel. js/fire/led.js and js/storm/led.js carry orders out.
+// Works out what the order is and who gets it, and draws the wheel. js/fire/led.js, js/storm/led.js and js/space/ai.js carry orders out.
 (function () {
-const HOLD = .22, KINDS = { follow: 1, wait: 1, fire: 1, person: 1, out: 1, door: 1, hose: 1, pipe: 1, mains: 1, search: 1, ride: 1, ladder: 1, spray: 1, over: 1, there: 1, hold: 1, base: 1, jet: 1, winch: 1, line: 1, back: 1, get: 1, gather: 1, down: 1, stay: 1, flare: 1, raft: 1, toraft: 1 };
+const HOLD = .22, KINDS = { follow: 1, wait: 1, fire: 1, person: 1, out: 1, door: 1, hose: 1, pipe: 1, mains: 1, search: 1, ride: 1, ladder: 1, spray: 1, over: 1, there: 1, hold: 1, base: 1, jet: 1, winch: 1, line: 1, back: 1, get: 1, gather: 1, down: 1, stay: 1, flare: 1, raft: 1, toraft: 1, reel: 1, shut: 1, open: 1 };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), plain = p => ({ x: p.x, y: p.y, z: p.z }), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), now = () => performance.now() / 1000;
 const box = document.createElement('div'); box.id = 'orders'; box.setAttribute('aria-hidden', 'true'); document.getElementById('play').append(box); const el = c => { const e = document.createElement('div'); e.className = c; e.style.display = 'none'; box.append(e); return e; };
 const seats = {}, seat = id => seats[id] || (seats[id] = { on: false, t: 0, pick: -1, gone: 0 });
@@ -30,6 +30,15 @@ function fireWheel(g, me, to, c) {
   const z = best(T.zones.filter(z => z.burning), z => Math.abs(z.k - k) * 14 + Math.hypot(z.x - p.x, z.z - (inn ? p.z : z.z))), hot = aloft && best(W.filter(q => roomOf(q)?.burning), q => Math.abs(q.k - k) * 9 + Math.abs(q.x - p.x)), near = inn ? best(W.filter(q => q.k === k), q => Math.hypot(q.x - p.x, q.z - p.z) - (roomOf(q) === T.zoneAt(p.x, p.y, p.z) ? 50 : 0)) : seen;
   return [{ label: up ? 'Come to me' : 'Follow me', o: { kind: 'follow' } }, { label: 'Fight fire', none: 'No fire', o: hot ? { kind: 'spray', port: T.ports.indexOf(hot) } : z && { kind: 'fire', zone: z.id } }, { label: 'Search floor ' + (k + 1), o: { kind: 'search', zones: T.zones.filter(z => z.k === k && z.n > 2).map(z => z.id) } }, { label: 'Wait', o: { kind: 'wait', at: { x: at.x, y: s.inHouse(a) ? T.storey(at.y - .5) * F : 0, z: at.z } } }, { label: 'Take a hose', o: { kind: 'hose' } }, up ? { label: 'Ride ladder', o: { kind: 'ride' } } : { label: 'Ladder here', o: near && { kind: 'ladder', port: T.ports.indexOf(near) } }];
 }
+// The space station: hatches, and people to fetch
+const folkIn = (s, d) => s.people.filter(m => (m.state === 'in' || m.state === 'drift') && !m.gone), hatchName = (h, want) => (want ? 'Open ' : 'Shut ') + (h.id === 'outer' ? 'outer door' : h.id === 'inner' ? 'airlock' : 'that hatch');
+function spaceLook(g, me, to, c) {
+  const s = g.s, d = s.crew[me], l = folkIn(s, d).filter(m => m.z.room === d.z.room || m.z.room < 0 || d.z.room < 0).map(m => ({ p: m.f.c, r: .9, far: 45, bias: -.05, label: 'Get them', o: { kind: 'get', who: s.people.indexOf(m) } })); for (const h of s.st.hatches) for (const e of [0, 1]) { if (h.sides[e] !== d.z.room) continue; const want = h.k > .5 ? 0 : 1, o = { kind: want ? 'open' : 'shut', hatch: h.id }; l.push({ p: h.lev[e], r: .5, far: 14, label: hatchName(h, want), o }, { p: V(h.c.x, h.c.y, h.c.z), r: .8, far: 14, label: hatchName(h, want), o }); }
+  return middle(c, l) || { label: 'Follow me', o: { kind: 'follow' } };
+}
+function spaceWheel(g, me, to) {
+  const s = g.s, d = s.crew[me], S = s.st, h = best(S.hatches.filter(h => h.sides.includes(d.z.room)), h => d.f.c.distanceTo(h.c)) || S.hatches[1], m = best(folkIn(s, d), m => m.f.c.distanceTo(d.f.c) + (m.z.room === d.z.room ? 0 : 12)); return [{ label: 'Follow me', o: { kind: 'follow' } }, { label: 'Shut hatch', none: 'It is shut', o: h.k > .02 && { kind: 'shut', hatch: h.id } }, { label: 'Get them', none: 'Nobody left', o: m && { kind: 'get', who: s.people.indexOf(m) } }, { label: 'Wait', o: { kind: 'wait' } }, { label: 'Open hatch', none: 'It is open', o: h.k < .98 && { kind: 'open', hatch: h.id } }, { label: 'Reel me in', none: 'Not on a line', o: d.line && { kind: 'reel' } }];
+}
 // People out there who could be pointed at: at night, only those close by or with a light on
 const spotted = (g, c, far, f) => g.s.people.map((d, i) => ({ d, i })).filter(({ d }) => Rescue.OUT[d.state] && (!g.night || d.sos || d.f.c.distanceTo(c.position) < 25)).map(({ d, i }) => ({ p: d.f.c, r: 1.6, far, bias: -.04, ...f(d, i), sees: o => !g.s.rig || g.s.rig.sees(o, d.f.c) }));
 function pilotLook(g, me, c) {
@@ -49,14 +58,14 @@ const Orders = globalThis.Orders = {
   game: null, // main.js: { s, stage, night, live, eye(id) -> { c: camera, r: rectangle }, hand(to) -> the AI }
   // Which AI this player gives orders to, if there is one
   partner(id) {
-    const m = Crew.members.get(id), g = this.game, s = g.s; if (!m) return null; if (s.fire) { const l = g.stage.ids(), me = l.indexOf(id), to = s.crew.findIndex((d, i) => !l[i]); return me < 0 || to < 0 || !s.crew[me] ? null : { fire: true, me, to }; }
+    const m = Crew.members.get(id), g = this.game, s = g.s; if (!m) return null; if (s.staged) { const l = g.stage.ids(), me = l.indexOf(id), to = s.crew.findIndex((d, i) => !l[i]); return me < 0 || to < 0 || !s.crew[me] ? null : { fire: !s.space, space: !!s.space, me, to }; }
     if (m.role === 'boat') return null; const l = Crew.bodies(); if (m.role === 'swimmer') return Crew.holder('pilot') || !s.swimmers[l.indexOf(id)] ? null : { to: 'pilot', me: l.indexOf(id) }; const to = s.swimmers.findIndex((d, k) => !l[k]); return to < 0 ? null : { to, me: 0 };
   },
   open: id => !!(seats[id] && seats[id].open),
   // Pilots, winch and lookout have their fingers full, so theirs is on the D-pad
   key(id) { const m = Crew.members.get(id); return m && ['pilot', 'winch', 'lookout'].includes(m.role) ? 'order2' : 'order'; },
-  look(id, w, c) { const g = this.game; return w.fire ? fireLook(g, w.me, w.to, c) : w.to === 'pilot' ? pilotLook(g, w.me, c) : swimLook(g, w.to, c); },
-  wheel(id, w, c) { const g = this.game; return w.fire ? fireWheel(g, w.me, w.to, c) : w.to === 'pilot' ? pilotWheel(g, w.me) : swimWheel(g, w.to); },
+  look(id, w, c) { const g = this.game; return w.space ? spaceLook(g, w.me, w.to, c) : w.fire ? fireLook(g, w.me, w.to, c) : w.to === 'pilot' ? pilotLook(g, w.me, c) : swimLook(g, w.to, c); },
+  wheel(id, w, c) { const g = this.game; return w.space ? spaceWheel(g, w.me, w.to) : w.fire ? fireWheel(g, w.me, w.to, c) : w.to === 'pilot' ? pilotWheel(g, w.me) : swimWheel(g, w.to); },
   // Once a frame, before the controls are read
   update() {
     const g = this.game, t = now(), live = g && g.live; let any = false; for (const [id] of Crew.members) {
@@ -75,7 +84,7 @@ const Orders = globalThis.Orders = {
   say(id, text, back) { const q = seat(id); q.chip = { text, t: now(), back: !!back }; },
   // What an AI has to report goes to whoever it works for
   notes() {
-    const g = this.game; if (Net.guest) return; const hear = (a, to) => { if (!a || !a.led || !a.note || a.note === a.heard) return; a.heard = a.note; if (!a.note.text) return; this.reply(to, a.note.text); if (Net.host) Net.all({ t: 'say', to, text: a.note.text }); }; if (g.s.fire) g.s.crew.forEach((d, i) => hear(g.hand(i), i)); else { hear(g.hand('pilot'), 'pilot'); g.s.swimmers.forEach((d, k) => hear(g.hand(k), k)); }
+    const g = this.game; if (Net.guest) return; const hear = (a, to) => { if (!a || !a.led || !a.note || a.note === a.heard) return; a.heard = a.note; if (!a.note.text) return; this.reply(to, a.note.text); if (Net.host) Net.all({ t: 'say', to, text: a.note.text }); }; if (g.s.staged) g.s.crew.forEach((d, i) => hear(g.hand(i), i)); else { hear(g.hand('pilot'), 'pilot'); g.s.swimmers.forEach((d, k) => hear(g.hand(k), k)); }
   },
   reply(to, text) { for (const [id] of Crew.members) if (Net.mine(id) && this.partner(id)?.to === to) this.say(id, text, true); },
   draw() {
