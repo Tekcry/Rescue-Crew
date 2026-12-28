@@ -11,7 +11,7 @@ const ICON = {
   cable: '<path d="M2 12h6l2-4 3 9 2-5h7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/>', wing: '<path d="M2 5h8v6H2zM14 5h8v6h-8zM2 13h8v6H2zM14 13h8v6h-8zM11 3h2v18h-2z"/>', pod: '<path d="M8 2h8v3H8zM6 7h12v11a4 4 0 01-4 4h-4a4 4 0 01-4-4z"/>', life: '<path d="M12 21C5 15 2 12 2 8a5 5 0 0110-1 5 5 0 0110 1c0 4-3 7-10 13z"/>', fire: '<path d="M13 2c1 4 6 6 6 12a7 7 0 01-14 0c0-3 2-5 3-7 1 2 2 2 2 2 1-2 2-4 3-7z"/>'
 };
 // Everything there is to do, the most pressing for this person first: { kind, label, room, p, rank, shut, dim }. shut: nobody can get there yet. dim: worth knowing, but not theirs to go to now. Only what the crew have found is here
-const name = m => m === OUT ? 'Outside' : m === BOAT ? SHIP.name : MODS[m].name;
+const name = m => m === OUT ? 'Outside' : m === BOAT ? SHIP.name : (Visor.mods || MODS)[m].name;
 function goals(s, d) {
   const S = s.st, z = d.z, B = s.ship, l = [], F = s.faults || [], known = f => f.found && !f.done, big = h => h.r >= .18, found = h => F.some(f => f.hole === h && known(f)), spot = SPOTS[d.own.spot], hands = ['L', 'R'].map(k => z.g[k] && z.g[k].d).filter(q => q && !q.own), add = (rank, kind, label, room, p, shut, dim) => l.push({ rank, kind, label, room, p, shut: !!shut, dim: !!dim });
   if (!B.held && (spot || z.afloat)) { // still in the ship: the port to join on to, the shaft when it is wanted, and what has been found so far

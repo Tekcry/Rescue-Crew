@@ -44,7 +44,7 @@ const TOUCH = {
   shaft: () => ({ stick: ['Slide the ring', 'Then wind the hooks'], rows: [['Out', 'Shaft out'], ['In', 'Shaft in'], ['Use', 'Hooks, slowly'], ['Seat', 'Change seat'], ['Orders', 'Orders']] }),
   truck: () => ({ stick: ['Turn / raise ladder'], drag: 'Drag: aim water', rows: [['Extend', 'Extend'], ['Retract', 'Retract'], ['Water', 'Spray'], ['On / off', 'Get on / off'], ['Orders', 'Orders']] })
 };
-const TABS = { sea: [['Pilot', 'pilot'], ['Swimmer', 'swimmer'], ['Camera seat', 'camera']], flood: [['Pilot', 'pilot'], ['Swimmer', 'swimmer'], ['Camera seat', 'camera'], ['Boat', 'boat']], fire: [['Firefighter', 'firefighter'], ['Truck', 'truck']], space: [['Ship', 'shipper'], ['Camera', 'shipcam'], ['Shaft', 'shaft'], ['On foot', 'astronaut']] }, NAMES = { pad: 'Controller', keysL: 'W A S D', keysR: 'Arrows', touch: 'Touch' };
+const TABS = { sea: [['Pilot', 'pilot'], ['Swimmer', 'swimmer'], ['Camera seat', 'camera']], flood: [['Pilot', 'pilot'], ['Swimmer', 'swimmer'], ['Camera seat', 'camera'], ['Boat', 'boat']], fire: [['Firefighter', 'firefighter'], ['Truck', 'truck']], space: [['Ship', 'shipper'], ['Camera', 'shipcam'], ['Shaft', 'shaft'], ['On foot', 'astronaut']], get dead() { return this.space; } }, NAMES = { pad: 'Controller', keysL: 'W A S D', keysR: 'Arrows', touch: 'Touch' };
 
 // ---------- Drawing ----------
 const W = 900, H = 270;
