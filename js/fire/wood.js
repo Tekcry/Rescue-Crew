@@ -30,7 +30,7 @@ Object.assign(Tower.prototype, {
   },
   part(p, was) {
     const w = p.wood, k = this.gapIn(p); if (p.locked) { const i0 = NU - 1, j0 = Math.floor(KNOB / p.y1 * NV); for (const [i, j] of [[0, 0], [-1, 0], [0, 1], [0, -1]]) if (w.g[(j0 + j) * NU + i0 + i] >= 1) { p.locked = false; p.tried = false; this.emit('unlock', ...Object.values(this.off(p, p.w - .14, KNOB)), 1); break; } }
-    if (!w.knob) { const i = Math.min(NU - 1, Math.floor((p.w - .11) / p.w * NU)), j = Math.floor(1.035 / p.y1 * NV), gone = (a, b) => a < 0 || a >= NU || w.g[b * NU + a] >= 1; if (gone(i, j) || gone(i - 1, j) + gone(i, j - 1) + gone(i, j + 1) > 1) { w.knob = true; const a = this.off(p, p.w - .11, 1.035); this.emit('knob', a.x, a.y, a.z, 1, { port: p }); } } // the handle goes with the wood it was screwed to
+    if (!w.knob) { const i = Math.min(NU - 1, Math.floor((p.w - .11) / p.w * NU)), j = Math.floor(1.035 / p.y1 * NV), gone = (a, b) => a < 0 || a >= NU || w.g[b * NU + a] >= 1; if (gone(i, j) || gone(i - 1, j) + gone(i, j - 1) + gone(i, j + 1) > 1) { w.knob = true; p.locked = p.tried = false; /* the latch and the lock went with it: nothing holds the door now but its hinges */ const a = this.off(p, p.w - .11, 1.035); this.emit('knob', a.x, a.y, a.z, 1, { port: p }); } } // the handle goes with the wood it was screwed to
     if (w.n !== was) { this.wm = null; if (was / ALL < .06 && k >= .06) this.breath(p); }
     if (k < .25) return true; p.hp = 0; p.locked = false; p.burnt = true; p.open = 1; const a = this.off(p, p.w / 2, 1); this.remap(p.k); this.emit('burst', a.x, a.y, a.z, 1, { port: p, tint: TINT(p), left: 1 - k }); return 'door';
   }
