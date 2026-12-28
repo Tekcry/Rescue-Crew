@@ -15,7 +15,7 @@ function wrap(p) {
   return { id: 'pad' + p.index, axes: sony && p.axes.length > 5 ? [p.axes[0], p.axes[1], p.axes[2], p.axes[5]] : p.axes, b: n => n > 11 && hat !== null && Math.abs(hat) <= 1.01 ? +HAT[n].some(v => Math.abs(v - hat) < .08) : raw(sony && n in SONY ? SONY[n] : n), vib: p.vibrationActuator, sony: /054c|sony|dualshock|dualsense|playstation|wireless controller/i.test(p.id) };
 }
 const Input = globalThis.Input = {
-  pads: [], blocked: false, hits: [], touch: { touchP: { x: 0, y: 0, turn: 0, lift: 0, look: 0, winch: 0 }, touchS: { x: 0, y: 0, turn: 0, lift: 0, look: 0, act: 0, clip: 0, handL: 0, handR: 0, winch: 0 } },
+  pads: [], blocked: false, hits: [], touch: { touchP: { x: 0, y: 0, turn: 0, lift: 0, look: 0, winch: 0 }, touchS: { x: 0, y: 0, turn: 0, lift: 0, look: 0, act: 0, clip: 0, handL: 0, handR: 0, winch: 0, use: 0, top: 0 } },
   kind: id => id.startsWith('pad') ? 'pad' : id.startsWith('touch') ? 'touch' : id,
   name: id => id.startsWith('pad') ? 'Controller ' + (+id.slice(3) + 1) : NAMES[id],
   short: id => id.includes('/') ? 'Online' : ({ keysL: 'WASD', keysR: 'Arrows' })[id] || (id.startsWith('pad') ? 'Pad ' + (+id.slice(3) + 1) : 'Touch'),
@@ -35,7 +35,7 @@ const Input = globalThis.Input = {
       const [x, y] = p.axes, far = Math.max(Math.abs(x), Math.abs(y)), s = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up'); if (far > .6 && !w.s) { this.hit(p.id, 'stick-' + s); w.s = true; } else if (far < .35) w.s = false; } // the stick must come back before it moves again
     return { gone: old.filter(i => !ids.includes(i)), came: ids.filter(i => !old.includes(i)) };
   },
-  // x, y: main stick. lift: power. turn: pedals. winch: up or down. handL, handR, act, clip: held buttons. look, tilt: the camera, never the helicopter.
+  // x, y: main stick. lift: power. turn: pedals. winch: up or down. handL, handR, act, clip, use, top: held buttons. look, tilt: the camera, never the helicopter.
   // Orders for an AI partner: is the button down, and which way is the player pointing? While the wheel is open the pointing hand moves nothing else.
   quiet: {},
   order(id, shoulder) { if (this.touch[id]) return !!this.touch[id].order; if (MAP[id]) return !!down[MAP[id].order]; const p = this.pads.find(p => p.id === id); return !!p && (p.b(15) > .5 || shoulder && p.b(4) > .5); },
@@ -43,9 +43,9 @@ const Input = globalThis.Input = {
   read(id) { const o = this.sense(id); return !this.quiet[id] || this.touch[id] ? o : MAP[id] ? { ...o, x: 0, y: 0 } : { ...o, look: 0, tilt: 0, stick: 0, winch: o.face || 0 }; },
   sense(id) {
     if (this.touch[id]) return this.touch[id];
-    const m = MAP[id]; if (m) { const o = {}; for (const k of ['x', 'y', 'turn', 'lift', 'look', 'winch']) o[k] = (down[m[k][0]] ? 1 : 0) - (down[m[k][1]] ? 1 : 0); for (const k of ['act', 'clip']) o[k] = Object.keys(m.hit).some(c => m.hit[c] === k && down[c]); o.handL = !!down[m.turn[1]]; o.handR = !!down[m.turn[0]]; return o; }
+    const m = MAP[id]; if (m) { const o = {}; for (const k of ['x', 'y', 'turn', 'lift', 'look', 'winch']) o[k] = (down[m[k][0]] ? 1 : 0) - (down[m[k][1]] ? 1 : 0); for (const k of ['act', 'clip']) o[k] = Object.keys(m.hit).some(c => m.hit[c] === k && down[c]); o.handL = !!down[m.turn[1]]; o.handR = !!down[m.turn[0]]; o.use = !!down[m.lift[0]]; o.top = Object.keys(m.hit).some(c => m.hit[c] === 'top' && down[c]); return o; }
     const p = this.pads.find(p => p.id === id); if (!p) return { x: 0, y: 0, turn: 0, lift: 0, look: 0 }; const [x, y, u, v] = [0, 1, 2, 3].map(n => dead(p.axes[n] || 0));
-    return { x, y: -y, act: p.b(0) > .5, clip: p.b(2) > .5, handL: p.b(6) > .3, handR: p.b(7) > .3, winch: clamp(p.b(3) + p.b(12) - p.b(0) - p.b(13), -1, 1), stick: Math.abs(v) > Math.abs(u) * 1.2 ? -v : 0, dpad: p.b(13) - p.b(12), face: p.b(3) - p.b(0), turn: p.b(5) - p.b(4), lift: clamp(p.b(7) - p.b(6), -1, 1), look: u, tilt: v };
+    return { x, y: -y, act: p.b(0) > .5, top: p.b(3) > .5, use: p.b(5) > .5, clip: p.b(2) > .5, handL: p.b(6) > .3, handR: p.b(7) > .3, winch: clamp(p.b(3) + p.b(12) - p.b(0) - p.b(13), -1, 1), stick: Math.abs(v) > Math.abs(u) * 1.2 ? -v : 0, dpad: p.b(13) - p.b(12), face: p.b(3) - p.b(0), turn: p.b(5) - p.b(4), lift: clamp(p.b(7) - p.b(6), -1, 1), look: u, tilt: v };
   },
   rumble(id, strong, weak, ms) { try { this.pads.find(p => p.id === id)?.vib?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) })?.catch?.(() => {}); } catch {} }
 };

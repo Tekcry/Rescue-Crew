@@ -46,11 +46,13 @@ class SpaceSim {
     this.st = new Station(L, rnd); (o.crew || ['engineer', 'spacewalker']).forEach(r => this.recruit(r)); if (!o.empty) this.settle(o); this.remember();
   }
   body(o) { const d = new Doll(o); d.dry = 1; d.life = d.warm = 1; d.z = fresh(); this.dolls.push(d); return d; }
-  put(d, p, fwd, up = UP) { d.place(p, fwd, up); const z = d.z; z.eye.set(d.p.hd.x, d.p.hd.y, d.p.hd.z); z.spine.copy(up); const g = Math.abs(up.y) > .3 || fwd.x * fwd.x + fwd.z * fwd.z > .1 ? Math.atan2(-fwd.x, -fwd.z) : 0; z.F.setFromAxisAngle(UP, g); this.gaze(z, 0, 0); z.yaw0 = 0; z.face.set(0, 0, 1); z.room = this.st.at(d.f.c); z.g.L = z.g.R = z.sw = z.kick = z.clip = null; z.wind = 0; this.sense(d); }
+  put(d, p, fwd, up = UP) { d.place(p, fwd, up); const z = d.z; z.eye.set(d.p.hd.x, d.p.hd.y, d.p.hd.z); z.spine.copy(up); const g = Math.abs(up.y) > .3 || fwd.x * fwd.x + fwd.z * fwd.z > .1 ? Math.atan2(-fwd.x, -fwd.z) : 0; z.F.setFromAxisAngle(UP, g); this.gaze(z, 0, 0); z.yaw0 = 0; z.face.set(0, 0, 1); z.room = this.st.at(d.f.c); z.g.L = z.g.R = z.sw = z.kick = z.clip = null; z.wind = 0; z.born = (z.born || 0) + 1; this.sense(d); }
   recruit(r) { const i = this.crew.length, d = this.body({ name: 'Crew ' + (i + 1), look: r === 'engineer' ? 'station' : 'walker' + ((i + 2) % 3 + 1), i, vest: 0 }); d.role = r; d.state = 'crew'; d.suit = r !== 'engineer'; d.own = { mode: 'on', air: 1, mask: 1, jets: d.suit ? 6 : 0, back: 0, down: 0, wound: 0, plate: null }; this.crew.push(d); this.home(d, true); this.pts = this.keep = null; return d; }
   // Spacewalkers begin beside the open outer door with a rail at hand, and everyone else in the Hub
   home(d, first) { const suits = this.crew.filter(c => c.suit), k = suits.indexOf(d); if (d.suit && first) this.put(d, V(Space.LX + [.62, -.62, .62, -.62][k], [-.5, -.5, .6, .6][k], 5.3 - (k > 1 ? .7 : 0)), V(0, -.85, .5).normalize(), V(0, .5, .85).normalize()); else this.put(d, V(2.6 - Math.max(0, this.crew.indexOf(d)) * .9, -.35, -.5 + .5 * (k + 1)), V(1, 0, 0)); }
   settle() {}
+  asks() { return { l: [], dots: [] }; }
+  hands() { return []; }
   emit(type, p, s = 1, o) { if (this.events.length < 80) this.events.push({ type, x: p.x, y: p.y, z: p.z, s, ...o }); }
   limp(d) { return d.state === 'lost' || d.state === 'out' || !!(d.own && d.own.mode !== 'on'); }
   sense(d) { const z = d.z, S = this.st, c = d.f.c, m = S.at(c); z.room = m; S.near(c, 1.7, z.rooms); S.about(c, 1.7, z.hulls); }
