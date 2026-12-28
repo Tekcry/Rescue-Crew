@@ -241,15 +241,19 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 
 ## Space station
 
-Up to four astronauts, all in the same suit with the same abilities. Who goes out and who stays in is up to the team. One player gets an AI partner, who follows, brings in anyone of the crew who has passed out, and takes orders. Bring people to the Hub.
+A pilot and up to three astronauts, all in the same suit with the same abilities on foot. One player on their own gets an AI partner, who follows, brings in anyone of the crew who has passed out, and takes orders. Two or more have no AI with them. Bring people to the ship.
 
-**The start.** Everyone floats in the airlock in a ring, facing one another, beside a lit map of the station. White is air, dark is vacuum, a red burst is a hole, small figures are people, and each hatch shows green or red. The same map hangs in every module.
+**The way in.** Everyone starts seated in the rescue ship, about 90 metres out. One flies, the others have a camera each. Y changes to the next free seat, and while nobody is flying the ship keeps its place by itself. The station turns slowly. The Settings row *Flying* chooses between a helper that stops and levels the ship when the sticks are let go, and none. Hard knocks dent it, harder ones hole it, and a crash ends the rescue.
+
+**The list.** Hold a fault in the middle of a camera's picture for a second and it goes on the crew's list. People inside show only in the heat picture. Going close to something on foot finds it too. Hold down on the D-pad to see the list. The maps on the walls show only what has been found.
+
+**Joining on.** The port is under the Hub. Fly the ring to within a couple of metres, slowly and square, by the picture over the window. Somebody at the shaft (Y again, once it is near) runs it out and slides its ring over the middle. The petals catch, the ship swings to rest, and winding the left stick round closes the twelve hooks. When the pressures match the hatch can be opened. One person can do all of it, a step at a time. After that everybody can get up (RB). *Go through* takes you along the shaft. People are safe once they are aboard the ship.
 
 **Moving.** You hold on by yourself. The left stick takes you along hand over hand, the way you look, round corners and through doorways. Hold A and let go to push off; you drift until something is in reach and take hold of it by yourself. LT and RT take hold of a person or a line, one hand each. Outside, a 26 metre safety line hooks on and comes off by itself: Y winds you in, or whoever is on the line you hold. B is a short burst of jet, six in all, refilled indoors. Speeds are 0.6 m/s outside and 0.9 inside.
 
 **The Lab** is already open to space. Its hatch, and any other, cannot be moved while the pressure on its two sides differs. Take a plate from beside the outer door, put it over the hole from outside, tack the four corners, then run the tool round the edge. RT is the tool's power and the left stick walks it. Too fast or too weak leaves a dull gap, too slow burns through, and both have to be gone over again. Somebody holding you makes it steadier, and a second person can start from the other side. Once the plate is tacked the tanks begin to fill the Lab, as far as the seam holds.
 
-**The Habitat** has air for 6, 5 or 4 minutes by difficulty. Without a suit a person in a vacuum passes out in 12 seconds and dies in 90. Those who can walk go to the Hub by themselves once there is air all the way. Others have to be led, and one is behind a rack that must be worked loose. One more is adrift outside.
+**The Habitat** has air for 6, 5 or 4 minutes by difficulty. Without a suit a person in a vacuum passes out in 12 seconds and dies in 90. Those who can walk go to the ship by themselves once there is air all the way. Others have to be led, and one is behind a rack that must be worked loose. One more is adrift outside.
 
 **The second shower** comes soon after the Habitat is opened and makes a small new hole, two in Monster. Hold Use on it from inside for three seconds, or shut a hatch.
 
@@ -377,6 +381,19 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Change tool, put the reel down | Y | R | I |
 | Jet or fog | B | F | K |
 
+| Rescue ship | Controller | Keyboard left | Keyboard right |
+|---|---|---|---|
+| Slide sideways | Left stick | A / D | Left / right |
+| Ahead, back | RT / LT | W / S | Up / down |
+| Up, down | RB / LB, or left stick | R / F | I / K |
+| Turn, aim a camera | Right stick | Z / C, T / G | , / ., Y / H |
+| Change seat | Y | B | N |
+| Camera on, off. Heat picture | A. B | Space. F | L. K |
+| Zoom, or the shaft out and in | RT / LT | E / Q | O / U |
+| Slide the ring, then wind the hooks | Left stick | W A S D | Arrows |
+| Get up, once joined on | RB | R | I |
+| The list (hold) | D-pad down | X | J |
+
 | Space station | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
 | Along what you hold | Left stick | W A S D | Arrows |
@@ -443,6 +460,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/fire/art.js` | Building, flames, smoke, truck and street |
 | `js/fire/stage.js` | Cameras, controls and sound for the fire |
 | `js/feedback.js` | The Feedback panel: notes with a photo, kept on the device, copied out as text and one sheet of photos |
+| `js/space/ship.js` | The rescue ship: flight, seats, cameras, what has been found, joining on |
 | `js/space/station.js` | The space station: walls, rails, hatches, air |
 | `js/space/move.js` | Holding on, hand over hand, pushing off, and where arms and legs go: how a body moves with no weight |
 | `js/space/sim.js` | Bodies, safety lines and loose racks on the station |
@@ -461,6 +479,6 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/menu.js` | Directional menu movement |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points, `node test/seats.js`, `node test/parked.js` and `node test/scan.js` the seats, the parked helicopter and the camera. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points, `node test/seats.js`, `node test/parked.js` and `node test/scan.js` the seats, the parked helicopter and the camera. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ship.js` the ship and joining on, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.
