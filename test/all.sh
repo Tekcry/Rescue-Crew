@@ -21,6 +21,7 @@ node test/calm.js > "$T/calm.log" 2>&1 || E=1
 node test/solo-winch.js > "$T/solo-winch.log" 2>&1 || E=1
 node test/boat.js > "$T/boat.log" 2>&1 || E=1
 node test/line.js > "$T/line.log" 2>&1 || E=1
+for w in squall storm monster; do node test/slack.js $w || E=1; done > "$T/slack.log" 2>&1
 node test/swept.js > "$T/swept.log" 2>&1 || E=1
 for m in trawler tanker; do node test/drift.js $m storm || E=1; done > "$T/drift.log" 2>&1
 for w in squall storm monster; do node test/town.js $w || E=1; done > "$T/town.log" 2>&1
