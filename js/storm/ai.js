@@ -8,7 +8,7 @@ class Mate {
   // The pilot has the stick, the pedals, the power and the winch. fly() decides the tilt it wants and where the nose should point; this turns that into the controls.
   pilot(s) { const p = s.parked; if (!p) this.stood = false; else { if (!this.stood) { this.stood = true; this.go = false; } if (this.manned && !this.go && !this.shaky(s, p.v)) return { x: 0, y: 0, yaw: 0, up: 0, winch: 0, line: false }; } return s.as(s.focus, () => this.drive(s)); }
   // Somebody parked it here and got out (manned: a person has flown it in this rescue). It is theirs, and stays where they left it until they come back, unless it is ordered away or what it stands on is going
-  shaky(s, v) { if (v.gone || v.tilt > .36 || v.bay && (v.bay.fell || v.bay.lean > .6) || s.heli.pos.y - 2.6 < s.sea.at(s.heli.pos.x, s.heli.pos.z, s.t, {}).h) this.go = true; return !!this.go; }
+  shaky(s, v) { if (v.gone || v.tilt > .36 || v.bay && (s.rig ? s.rig.going(v.bay, .6) : v.bay.fell || v.bay.lean > .6) || s.heli.pos.y - 2.6 < s.sea.at(s.heli.pos.x, s.heli.pos.z, s.t, {}).h) this.go = true; return !!this.go; }
   drive(s) {
     this.nose = null; const o = this.fly(s), h = s.heli, T = s.tip || { x: 0, y: 0 }, soft = v => v * (.45 + .55 * Math.abs(v)), K = this.quick, still = s.hold && Math.abs(o.x) + Math.abs(o.y) < .02;
     const stick = (want, now, most) => clamp(FLY.stick((now + (want - now) * Math.max(1, K / FLY.ease)) / most), -1, 1); const c = Math.cos(s.yaw), n = Math.sin(s.yaw), gk = 9.81 * (1 + FLY.push), wr = -(s.air.x * c - s.air.z * n) / gk, wp = (s.air.x * n + s.air.z * c) / gk; if (!still) { o.x = stick(soft(o.x) * .34 + wr, T.x, FLY.roll); o.y = stick(soft(o.y) * .36 + wp, T.y, FLY.pitch); } // and leans into whatever the wind is doing

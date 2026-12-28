@@ -1,7 +1,7 @@
 // The rescue boat in the flooded town: driving, bumping, picking people up by hand and with the ring, and landing them at the wharf.
 // node test/boat.js [part ...]   Parts: drive crew walk hand ring wharf shove end join roof
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
-const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'town', 'rib', 'pour', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); const clampz = z => Math.max(-1.6, Math.min(1.6, z)); let bad = 0; const say = (ok, t) => { console.log((ok ? 'ok   ' : 'FAIL ') + t); if (!ok) bad++; };
 const parts = process.argv.slice(2), want = p => !parts.length || parts.includes(p);
 const make = (w, n, rib, o = {}) => { Dice.seed(o.seed || 7); const s = new Sim(w, { mission: 'flood', boat: true, hold: true, swimmers: n, rib, ...o }); s.mate = new Mate(); s.mates = s.swimmers.map(() => new Mate()); s.idle = Object.fromEntries(rib.map(k => [k, {}])); return s; };

@@ -45,7 +45,7 @@ Object.assign(Mate.prototype, {
   // Puts the hook over a point. v: what the point is on. Returns how far there is to go.
   over(s, o, f, p, v, land, steer) {
     this.keepAt = null; const h = s.heli, R = s.rig; let at = p, y;
-    if (R) { if (land) { const q = v.world(-1.5, 0, 0, V()), n = flat(h.pos, q); if (n < 4) { f.go(q.x, q.z, 0, .3); o.up = clamp((3.5 - (h.pos.y - q.y)) * .3 - h.v.y * .06, -.45, 1); } else f.travel(q, q.y + 9); return n; } if (v && v.rig) at = R.spot(p, v) || p; else if (R.roofed(p, null, 7)) at = R.open(p); const t = R.top(at, 8); y = v && v.rig ? Math.max(t + 8, at.y + 9) : Math.max(f.base, t ? t + 7 : 0); }
+    if (R) { if (land) { const q = v.world(-1.5, 0, 0, V()), n = flat(h.pos, q); if (n < 4) { f.go(q.x, q.z, 0, .3); o.up = clamp((3.5 - (h.pos.y - q.y)) * .3 - h.v.y * .06, -.45, 1); } else f.travel(q, q.y + 9); return n; } if (v && v.rig) at = R.spot(p, v) || p; else if (R.under(p, 7)) at = R.open(p); const t = R.top(at, 8); y = v && v.rig ? Math.max(t + 8, at.y + 9) : Math.max(f.base, t ? t + 7 : 0); }
     else { if (v && v.open) at = Mate.meet(v, p); y = f.want; const T = s.tanker; if (T && !T.gone && flat(at, T.pos) < T.half + 6) y = Math.max(y, T.top(at) + 11); }
     let x = at.x, z = at.z; if (steer) { const k = s.hook, d = this.drift || (this.drift = V()), low = s.L > 7 && Math.abs(k.y - at.y) < 9; d.x += ((low ? k.x - s.hoistNow.x : 0) - d.x) * .03; d.z += ((low ? k.z - s.hoistNow.z : 0) - d.z) * .03; const l = Math.hypot(d.x, d.z), m = l > 8 ? 8 / l : 1; x -= d.x * m; z -= d.z * m; }
     const n = f.travel(V(x, 0, z), y, HOIST.x); if (n < 1.1 && s.hold) o.x = o.y = 0; return n;
