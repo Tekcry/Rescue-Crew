@@ -8,7 +8,7 @@ const c1 = V(), c2 = V(), c3 = V(), c4 = V(), c5 = V(), c6 = V(), nn = V(), up1 
 const PULL = 1.25, HAUL = 2.5, LADEN = .78, BARE = .7, STOP = 2.6, ARM = 1.22, SPAN = .735, TETHER = 1.15; // ARM: how far off a hold may be for a hand to set out to it, the body coming after. SPAN: how far an arm really is, from the shoulder to what it holds
 // The parts of a body that knock against things: how far up the spine from the chest, and how big
 // SHO: how far above the chest a hold is kept as it goes by (shoulder height, where whoever looks out of the helmet can see their hand on it). END: how far past it a pull goes. OFF: how far to the side it is kept. FAIR: the share of full pace at which they are under way. SEE: how far off the middle of the picture a hand can be seen, up and down and to the side, as slopes
-const SHO = .3, END = [.3, .52], OFF = .36, FAIR = .75, SEE = [.78, .84], SWAY = .002; // SWAY: how far a wall turns a body in one step, by its head or its knees (rad)
+const SHO = .3, END = [.3, .52], OFF = .36, FAIR = .75, SEE = [.78, .84], SWAY = .001; // SWAY: how far a wall turns a body in one step, by its head or its knees (rad)
 const PARTS = [[.6, .19], [.14, .27], [-.3, .23], [-.66, .16]];
 
 const auto = Move.move;
