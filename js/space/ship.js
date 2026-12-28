@@ -14,9 +14,9 @@ const SPAN = Math.max(...SKIN.map(p => p.length()));
 
 class Ship {
   constructor(sim, o) {
-    const r = sim.rnd, a = r() * Math.PI * 2, far = o.far ?? 88, h = (r() - .4) * 26; this.sim = sim; this.P = V(Math.cos(a) * far, h, Math.sin(a) * far).add(MID); this.Q = Q(); this.v = V(); this.w = V(); this.mode = 'free'; this.hull = 1; this.air = 1; this.leak = 0; this.assist = o.hold !== false; this.spin = .8 * Math.PI / 180 * (r() < .5 ? -1 : 1) * (.75 + r() * .5); this.turned = 0;
+    const r = sim.rnd, a = r() * Math.PI * 2, far = o.far ?? (o.n === 1 ? 68 : 88), /* somebody on their own has all of it to do */ h = (r() - .4) * 26; this.sim = sim; this.P = V(Math.cos(a) * far, h, Math.sin(a) * far).add(MID); this.Q = Q(); this.v = V(); this.w = V(); this.mode = 'free'; this.hull = 1; this.air = 1; this.leaks = []; this.assist = o.hold !== false; this.spin = .8 * Math.PI / 180 * (r() < .5 ? -1 : 1) * (.75 + r() * .5); this.turned = 0;
     this.v.copy(MID).sub(this.P).setLength(1.5); this.face(a1.copy(MID).sub(this.P)); this.acc = V(); this.tq = V(); this.tun = { reach: TN.reach[0], sx: 0, sz: 0, bx: 0, bz: 0, petals: 0 }; this.hooks = 0; this.crank = null; this.calm = 0; this.touched = false; this.pose = null; this.gap = this.far = 99; this.cams = SHIP.cams.map(() => ({ y: 0, p: 0, z: 1, ir: 0, on: 0 })); this.hitT = -9;
-    this.inside = new Inside(SHIP);
+    this.inside = new Inside(SHIP); this.inside.holes = this.leaks;
     this.wreck = Array.from({ length: 11 }, (_, i) => { const k = (i + .7) / 11, side = (r() - .5) * 26, p = V().copy(this.P).lerp(MID, .12 + k * .72); p.x += side; p.y += (r() - .5) * 16; p.z += (r() - .5) * 26; return { p, v: V(r() - .5, r() - .5, r() - .5).multiplyScalar(.24), r: .35 + r() * r() * 1.5, q: Q(), spin: V(r() - .5, r() - .5, r() - .5).multiplyScalar(.5), kind: i % 3 }; }).filter(w => near(w.p, this.P) > 14 && sim.st.clear(w.p.x, w.p.y, w.p.z) > 4);
   }
   // Nose along f, level
@@ -35,7 +35,7 @@ class Ship {
   // ---------- One step ----------
   // c: the pilot's hands, or null when the seat is empty and the ship keeps its place by itself
   step(c) {
-    const S = this.sim, st = S.st; this.turned += this.spin * DT; for (const w of this.wreck) { w.p.addScaledVector(w.v, DT); const l = w.spin.length(); w.q.premultiply(q1.setFromAxisAngle(a1.copy(w.spin).divideScalar(l), l * DT)).normalize(); } this.air = Math.max(0, this.air - this.leak * DT);
+    const S = this.sim, st = S.st; this.turned += this.spin * DT; for (const w of this.wreck) { w.p.addScaledVector(w.v, DT); const l = w.spin.length(); w.q.premultiply(q1.setFromAxisAngle(a1.copy(w.spin).divideScalar(l), l * DT)).normalize(); } this.breathe();
     this.acc.set(0, 0, 0); this.tq.set(0, 0, 0); if (this.mode === 'hard') { const h = st.hatch; h.tube = Math.min(1, h.tube + DT / TUBE); if (h.tube >= 1 && !this.said) { this.said = true; S.emit('match', h.c, 1, { solid: 1 }); } return; }
     if (c && (Math.abs(c.x) + Math.abs(c.y) + Math.abs(c.lift) + Math.abs(c.up) + Math.abs(c.u) + Math.abs(c.v) > .1)) this.touched = true; this.gap = near(this.P, MID) < 60 ? this.range() : 60; { const t = this.tun; this.far = this.portGap(); t.petals = clamp(t.petals + (this.far < 6 ? 1 : -1) * DT / 1.5, 0, 1); } // they come up by themselves near a port
     // what the turning does to it, and what the thrusters are asked for, both as the ship has them
@@ -48,6 +48,11 @@ class Ship {
     T.x = clamp(T.x, -FLY.turn, FLY.turn); T.y = clamp(T.y, -FLY.turn, FLY.turn); T.z = clamp(T.z, -FLY.turn, FLY.turn); if (soft) T.multiplyScalar(.4); this.w.addScaledVector(this.dir(T, a1), DT); if (soft) this.sway();
     this.P.addScaledVector(this.v, DT); const l = this.w.length(); if (l > 1e-6) this.Q.premultiply(q1.setFromAxisAngle(a1.copy(this.w).divideScalar(l), l * DT)).normalize(); this.touch(); this.join();
   }
+  // ---------- Its own air ----------
+  // A hard knock lets some of it out, through a hole small enough for a patch. While it is joined on the hole is in the station's books, and drinks from the station's tanks
+  breathe() { const st = this.sim.st; if (this.held) { this.air = st.p[BOAT]; return; } let f = 0; for (const h of this.leaks) { if (h.open) f += h.flow * (1 - h.patch); } this.air = clamp(this.air + (f ? -f / 45 : 1 / 90) * DT, 0, 1); st.p[BOAT] = this.inside.p[BOAT] = this.air; }
+  puncture(p, u) { const l = this.back(p, V()), R = this.rooms || (this.rooms = SHIP.rooms || [SHIP.cabin]); let b = null, bn = 1e9; for (const o of R) { const d = Math.hypot(Math.max(o.x0 - l.x, 0, l.x - o.x1), Math.max(o.y0 - l.y, 0, l.y - o.y1), Math.max(o.z0 - l.z, 0, l.z - o.z1)); if (d < bn) { bn = d; b = o; } } const s = l.x < (b.x0 + b.x1) / 2 ? -1 : 1, at = V(s < 0 ? b.x0 : b.x1, clamp(l.y, b.y0 + .7, Math.min(b.y1 - .5, b.y0 + 1.9)), clamp(l.z, b.z0 + .5, b.z1 - .5)); if (this.leaks.length > 3 || this.leaks.some(h => h.open && near(h.loc.in, at) < .7)) return; const h = { m: BOAT, ship: true, x: at.x, y: at.y, s, r: .08, flow: .08 + .05 * u, open: true, patch: 0, side: null, in: at, out: V(at.x + s * .25, at.y, at.z), q: V(-s, 0, 0), n: V(s, 0, 0) }; h.loc = { in: h.in.clone(), out: h.out.clone(), q: h.q.clone(), n: h.n.clone() }; this.leaks.push(h); if (this.held) this.landed(h); const S = this.sim; if (S.holed) { const f = S.holed(h); f.p = () => this.held ? h.out : this.at(h.loc.out, f.at || (f.at = V())); f.found = true; f.t = S.t; f.room = BOAT; } }
+  landed(h) { const k = h.loc; this.at(k.in, h.in); this.at(k.out, h.out); this.dir(k.q, h.q); this.dir(k.n, h.n); h.x = h.in.x; this.sim.st.holes.push(h); }
   range() { let b = 60; const c = this.sim.st; const m = c.clear(this.P.x, this.P.y, this.P.z); if (m > SPAN + 14) return m - SPAN; for (let i = 0; i < SKIN.length; i += 3) { this.at(SKIN[i], a1); const d = c.clear(a1.x, a1.y, a1.z); if (d < b) b = d; } return b; }
   portGap() { return near(this.ring(a1), this.sim.st.port.p); }
 
@@ -58,7 +63,7 @@ class Ship {
   }
   closing(p, n, v) { const r = b1.copy(p).sub(this.P), k = b2.crossVectors(this.w, r).add(this.v); if (v) k.sub(v); return -(k.x * n.x + k.y * n.y + k.z * n.z); }
   bounce(p, n) { const u = this.closing(p, n); if (u <= 0) return; const r = b1.copy(p).sub(this.P), c = V().crossVectors(r, n), k = 1 + c.lengthSq() / (SHIP.length * SHIP.length / 9), j = u * 1.35 / k; this.v.addScaledVector(n, j); this.w.addScaledVector(c, j / (SHIP.length * SHIP.length / 9)); this.v.multiplyScalar(.96); this.knock(u, p); }
-  knock(u, p) { const S = this.sim; if (u < .06 || S.t - this.hitT < .15 && u < .5) return; this.hitT = S.t; S.emit('knock', p, Math.min(1, u / 1.5), { solid: 1, ship: 1 }); if (u < FLY.dent) return; const k = (u - FLY.dent) / (FLY.wreck - FLY.dent); this.hull -= k * k * 1.02 + k * .05; if (u > FLY.hole) { this.leak += .0009 * u; S.emit('holed', p, 1, { solid: 1, ship: 1 }); } if (this.hull <= 0) { this.hull = 0; S.emit('burst', this.P, 1, { solid: 1 }); S.end('ship'); } }
+  knock(u, p) { const S = this.sim; if (u < .06 || S.t - this.hitT < .15 && u < .5) return; this.hitT = S.t; S.emit('knock', p, Math.min(1, u / 1.5), { solid: 1, ship: 1 }); if (u < FLY.dent) return; const k = (u - FLY.dent) / (FLY.wreck - FLY.dent); this.hull -= k * k * 1.02 + k * .05; if (u > FLY.hole) { this.puncture(p, u); S.emit('holed', p, 1, { solid: 1, ship: 1 }); } if (this.hull <= 0) { this.hull = 0; S.emit('burst', this.P, 1, { solid: 1 }); S.end('ship'); } }
 
   // ---------- Joining on ----------
   // The one at the shaft: runs it out and in, slides its ring about and leans it. With the helper on it leans to the port by itself. i.x, i.y: across, i.lift: out and in, i.u, i.v: lean
@@ -67,6 +72,10 @@ class Ship {
     if (this.mode !== 'soft' || this.calm < 1) { this.crank = null; return; } // the hooks: one after another round the ring, by winding
     const was = Math.floor(this.hooks), r = Math.hypot(i.x || 0, i.y || 0); if (r > .55) { const a = Math.atan2(i.y, i.x); if (this.crank !== null) { const e = wrap(a - this.crank); if (Math.abs(e) < 2.2) this.hooks += Math.min(Math.abs(e), 1.6) * HOOKS / (Math.PI * 2 * TURNS); } this.crank = a; } else this.crank = null; if (i.use) this.hooks += DT / .9; if (Math.floor(this.hooks) > was) this.sim.emit('hook', this.ring(a1), 1, { solid: 1, ship: 1 }); if (this.hooks >= HOOKS) { this.hooks = HOOKS; this.fast(); }
   }
+  // How nearly the ring looks at the port: 1 is straight at it
+  ahead() { const r = this.ring(a1), p = a2.copy(this.sim.st.port.p).sub(r).normalize(); return p.dot(this.faces(a3)); }
+  // How fast the ring and the port are coming together, and how fast is still safe from here
+  closeUp() { const p = this.sim.st.port, r = this.ring(V()); return { v: this.closing(r, p.n), safe: CATCH.speed * .9 + Math.max(0, near(r, p.p) - 1.2) * .11 }; }
   // Has the ring found the port, or only hit it?
   join() {
     if (this.mode !== 'free' || this.gap > 9) return; const S = this.sim, p = S.st.port, r = this.ring(V()), d = a2.copy(r).sub(p.p), out = d.dot(p.n), side = Math.sqrt(Math.max(0, d.lengthSq() - out * out)); if (out > CATCH.along || out < -.5 || side > .9) return; const lean = Math.acos(clamp(-this.faces(a3).dot(p.n), -1, 1)), sq = this.square(), v = this.closing(r, p.n), wide = S.level.wide; this.tried = { side, lean, turn: sq.off, v };
@@ -80,7 +89,7 @@ class Ship {
     this.v.addScaledVector(d, .95 * DT).multiplyScalar(1 - .62 * DT); this.w.addScaledVector(e, 1.3 * DT).multiplyScalar(1 - .8 * DT); this.calm = far < .05 && this.v.length() < .05 && e.length() < .06 ? Math.min(2, this.calm + DT) : Math.max(0, this.calm - DT * 2);
   }
   // All hooks home: ship and station are one piece from here on
-  fast() { const S = this.sim, p = S.st.port, t = this.tun; t.sx = t.sz = t.bx = t.bz = 0; this.Q.copy(this.aim); this.P.copy(p.p).sub(this.dir(a5.copy(TN.at).addScaledVector(TN.axis, t.reach), a1)); this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.mode = 'hard'; this.pose = { P: this.P.clone(), q: this.Q.clone() }; S.st.dock(SHIP, this.pose); S.pts = null; S.dockT = S.t; S.ashore(); S.emit('fast', p.p, 1, { solid: 1, ship: 1 }); }
+  fast() { const S = this.sim, p = S.st.port, t = this.tun; t.sx = t.sz = t.bx = t.bz = 0; this.Q.copy(this.aim); this.P.copy(p.p).sub(this.dir(a5.copy(TN.at).addScaledVector(TN.axis, t.reach), a1)); this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.mode = 'hard'; this.pose = { P: this.P.clone(), q: this.Q.clone() }; S.st.dock(SHIP, this.pose); S.st.p[BOAT] = this.air; for (const h of this.leaks) this.landed(h); S.pts = null; S.dockT = S.t; S.ashore(); S.emit('fast', p.p, 1, { solid: 1, ship: 1 }); }
 }
 
 const Aboard = {
@@ -115,13 +124,14 @@ const Aboard = {
   // The hands of somebody in a seat
   seated(d, i) {
     const o = d.own, z = d.z, S = this.ship, k = SPOTS[o.spot]; if (i.yaw !== undefined && !o.glide) { z.yaw = i.yaw; z.pitch = clamp(i.pitch || 0, -1.2, 1.2); } this.gazeIn(z, S.Q); if (i.seat && !o.glide && this.t > (o.seatT || 0)) { const n = i.k !== undefined && this.vacant(i.k, d) ? i.k : this.nextSpot(d); if (n >= 0) { o.seatT = this.t + SWAP + .1; this.sit(d, n); return; } }
-    if (i.use && !o.spent && !o.glide && k.role === 'camera' || S.held && i.use && !o.spent && !o.glide) { o.spent = true; if (this.rise(d)) return; } if (!i.use) o.spent = false; if (k.cam !== undefined && !o.glide) { const c = S.cams[k.cam], q = SHIP.cams[k.cam]; if (i.act) o.scope = o.scope ? 0 : 1; c.on = o.scope; if (o.scope && i.cam) { const a = q.fov, M = a[0] / a[1]; c.z = clamp(i.cam.z || 1, 1, M); c.y = clamp(i.cam.y, ...q.yaw); c.p = clamp(i.cam.p, ...q.pitch); c.ir = i.cam.ir ? 1 : 0; } } this.pin(d, DT);
+    if (i.use && !o.spent && !o.glide && k.role === 'camera' || S.held && i.use && !o.spent && !o.glide) { o.spent = true; if (this.rise(d)) return; } if (!i.use) o.spent = false; if (k.role === 'pilot' && i.act && !S.held && !o.glide) o.scope = o.scope ? 0 : 1; if (k.cam !== undefined && !o.glide) { const c = S.cams[k.cam], q = SHIP.cams[k.cam]; if (i.act) o.scope = o.scope ? 0 : 1; c.on = o.scope; if (o.scope && i.cam) { const a = q.fov, M = a[0] / a[1]; c.z = clamp(i.cam.z || 1, 1, M); c.y = clamp(i.cam.y, ...q.yaw); c.p = clamp(i.cam.p, ...q.pitch); c.ir = i.cam.ir ? 1 : 0; } } this.pin(d, DT);
   },
   // Which way they look when their up is the ship's
   gazeIn(z, q) { const c = Math.cos(z.pitch); z.look.set(-Math.sin(z.yaw) * c, Math.sin(z.pitch), -Math.cos(z.yaw) * c).applyQuaternion(q); z.flat.set(-Math.sin(z.yaw), 0, -Math.cos(z.yaw)).applyQuaternion(q); z.side.set(Math.cos(z.yaw), 0, -Math.sin(z.yaw)).applyQuaternion(q); },
   // The ship first, then everybody in it
   sail() {
     const S = this.ship, by = r => this.crew.find(d => d.own.mode === 'on' && d.own.spot === (r === 'pilot' ? PILOT : TUNNEL) && !d.own.glide), hand = d => { const i = d && d.i || {}; return { x: i.x || 0, y: i.y || 0, lift: i.lift || 0, up: i.up || 0, u: i.u || 0, v: i.v || 0, use: i.use, help: i.help }; }, p = by('pilot'), t = by('tunnel'); S.cams.forEach((c, k) => { if (!this.crew.some(d => d.own.scope && SPOTS[d.own.spot] && SPOTS[d.own.spot].cam === k)) c.on = 0; });
+    if (p) { const o = p.own; if (S.mode === 'free' && S.far < 15 && !o.close && S.ahead() > .82) { o.close = true; o.scope = 1; } else if (S.far > 20) o.close = false; if (S.held) o.scope = 0; } /* the last of the way in is flown by the picture from the ring, which comes up by itself once */
     if (t) S.shaft(hand(t)); S.step(p ? hand(p) : null); this.find();
   },
 
@@ -133,7 +143,7 @@ const Aboard = {
   sees(a, b, r) { const n = 14, S = this.st; for (let i = 1; i < n; i++) { const u = i / n; if (near(a, b) * (1 - u) < r + .35) return true; if (S.clear(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u) < -.12) return false; } return true; },
   find() {
     const L = this.faults; if (!L) return; for (const f of L) { if (!f.done && f.over && f.over()) { f.done = true; if (f.found) this.emit('ticked', f.p(), 1); } if (f.found || f.done) continue; const p = f.p(); let on = false, e = 0; for (let k = 0; k < this.ship.cams.length; k++) { const c = this.ship.cams[k]; if (!c.on || f.heat && !c.ir) continue; this.eyeOf(k, a1, a2); const d = a3.copy(p).sub(a1), l = d.length(), half = Math.atan(Math.tan(SHIP.cams[k].fov[0] * Math.PI / 360) / c.z), off = Math.acos(clamp(d.dot(a2) / l, -1, 1)); if (off > half * .4 || l > 95 || f.r / (l * Math.tan(half)) < .05) continue; if (this.sees(a1, p, f.heat ? 2.6 : f.r)) { on = true; f.cam = k; } } e = on ? DT / LOG : -DT;
-      for (const d of this.crew) if (d.own.spot < 0 && d.own.mode === 'on') { const z = d.z, l = near(z.c, p); if ((f.room === undefined ? l < 5 && (z.room === OUT) === (f.out !== false) : z.room === f.room) && (l < 2 || a3.copy(p).sub(z.c).dot(z.look) > l * .5)) e = DT / .5; } f.k = clamp(f.k + e, 0, 1); if (f.k >= 1) { f.found = true; f.t = this.t; this.emit('found', p, 1); } }
+      for (const d of this.crew) if (d.own.spot < 0 && d.own.mode === 'on') { const z = d.z, l = near(z.c, p); if (f.close) { if (f.close(d)) e = DT / .5; } else if ((f.room === undefined ? l < 5 && (z.room === OUT) === (f.out !== false) : z.room === f.room) && (l < 2 || a3.copy(p).sub(z.c).dot(z.look) > l * .5)) e = DT / .5; } f.k = clamp(f.k + e, 0, 1); if (f.k >= 1) { f.found = true; f.t = this.t; this.emit('found', p, 1); } }
   }
 };
 Object.assign(Space, { Ship, Aboard, SPOTS, TUNNEL, PILOT, SKIN, CATCH, MID });

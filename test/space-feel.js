@@ -1,7 +1,7 @@
 // How moving about the space station feels, in numbers: slow, heavy and calm, for whoever is playing, for the AI and for the people being rescued.
 // node test/space-feel.js
 const fs = require('fs'), path = require('path'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn;
-for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
+for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
 const { SpaceSim, LX, DZ, SILL, OUT } = Space, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), DT = 1 / 60, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let bad = 0; const ok = (n, t, x = '') => { console.log(t ? 'ok  ' : 'FAIL', n, x); if (!t) bad++; };
 // What each may do at the 95th percentile and at the very most: metres a second against the body, the body itself, what a catch or a start pulls (m/s2, over a tenth of a second), and turning (rad/s)
 const LIMIT = { hands: [1.15, 1.35], elbows: [1.15, 1.35], legs: [.9, 1.2], body: [1.25, 1.42], pull: [1.5, 1.8], turning: [.7, 1.2] };

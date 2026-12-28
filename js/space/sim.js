@@ -2,11 +2,11 @@
 // No drawing in here. The station is in station.js, how a body gets about with no weight is in move.js, and the rescue itself in rescue.js.
 (function () {
 const { DT, clamp, _ } = Rescue, { V, Q, Doll } = _, { Station, Move, Ship, SPOTS, PILOT, SHIP, PLAN, OUT, BOAT, LX, SIDES, fresh } = Space, a1 = V(), a2 = V(), b1 = V(), nn = V(), q1 = Q(), LINE = 26, NODES = 27;
-// wide: how far off the middle the shaft may meet the port and still catch (m). air: seconds until the Habitat is down to thin air. last: how long the air holds once the second shower has made its hole. soon: how long after the Habitat is opened it comes, and late: the latest. holes: how many it makes. rack: seconds to work the rack loose. hot: how much heat the seam of a plate takes before it burns through (1 is right). drift: how fast the one outside is leaving. wave: how likely it is to hurt somebody in the open
+// wide: how far off the middle the shaft may meet the port and still catch (m). air: seconds until the Habitat is down to thin air. last: how long the air holds once the second shower has made its hole. soon: how long after the Habitat is opened it comes, and late: the latest. holes: how many it makes. rack: seconds to work the rack loose. hot: how much heat the seam of a plate takes before it burns through (1 is right). drift: how fast the one outside is leaving. tank: what the station has left to fill its rooms with (cubic metres), use: what goes by itself each second, bat: how long its battery lasts without the sun, foul: how long before air nobody moves is too foul to breathe, thin: how long the rooms hold once the tanks are empty (s). wave: how likely it is to hurt somebody in the open
 const LEVELS = {
-  squall: { name: 'Slow leak', people: 5, wide: .3, air: 360, last: 90, soon: 13, rack: 4, holes: 1, late: 300, hot: 1.7, drift: .035, wave: .15 },
-  storm: { name: 'Breach', people: 6, wide: .25, air: 300, last: 75, soon: 8, rack: 6, holes: 1, late: 250, hot: 1.55, drift: .055, wave: .35 },
-  monster: { name: 'Debris storm', people: 7, wide: .2, air: 240, last: 60, soon: 3, rack: 9, holes: 2, late: 205, hot: 1.4, drift: .1, wave: .55, dark: 40 }
+  squall: { name: 'Slow leak', people: 5, tank: 760, use: .3, bat: 420, foul: 300, thin: 240, wide: .3, air: 360, last: 90, soon: 13, rack: 4, holes: 1, late: 300, hot: 1.7, drift: .035, wave: .15 },
+  storm: { name: 'Breach', people: 6, tank: 620, use: .35, bat: 330, foul: 230, thin: 200, wide: .25, air: 300, last: 75, soon: 8, rack: 6, holes: 1, late: 250, hot: 1.55, drift: .055, wave: .35 },
+  monster: { name: 'Debris storm', people: 7, tank: 500, use: .4, bat: 260, foul: 180, thin: 160, wide: .2, air: 240, last: 60, soon: 3, rack: 9, holes: 2, late: 205, hot: 1.4, drift: .1, wave: .55, dark: 40 }
 };
 // A rack torn off its wall, turning slowly on the end of a cable
 class Crate {
@@ -36,12 +36,13 @@ class Line {
 
 class SpaceSim {
   constructor(level = 'storm', o = {}) {
-    const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Dice.roll; Object.assign(this, { staged: true, space: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], crates: [], lines: [], people: [], crew: [], dolls: [], seats: 4 });
-    this.st = new Station(L, rnd); this.ship = new Ship(this, o); if (o.moored) this.moor(); const n = (o.crew || [1, 2]).length, fly = o.pilot ?? 0; for (let i = 0; i < n; i++) this.recruit(n, i === fly); if (!o.empty) this.settle(o); this.remember();
+    const L = this.level = LEVELS[level], rnd = this.rnd = o.rnd || Dice.roll; Object.assign(this, { staged: true, space: true, weather: level, t: 0, ot: 0, over: null, overT: 0, events: [], crates: [], lines: [], jobs: [], people: [], crew: [], dolls: [], seats: 4 });
+    // o.n: how many people play. o.faults: what is to be wrong, whatever the dice say
+    const n0 = o.n || (o.crew || [1, 2]).length, P = o.empty && !o.faults ? undefined : Space.draw(level, n0, rnd, o.faults); this.st = new Station(L, rnd, P); this.n = n0; this.ship = new Ship(this, o); if (o.moored) this.moor(); const n = (o.crew || [1, 2]).length, fly = o.pilot ?? 0; for (let i = 0; i < n; i++) this.recruit(n, i === fly); if (!o.empty) this.settle(o); this.remember();
   }
   body(o) { const d = new Doll(o); d.dry = 1; d.life = d.warm = 1; d.z = fresh(); this.dolls.push(d); return d; }
   // Everybody begins together in the ship, each in a seat of their own. Whoever steps in later takes a free one, or, once the ship is joined on, comes in through its cabin
-  recruit(n = 0, fly = false) { const i = this.crew.length, d = this.body({ name: 'Crew ' + (i + 1), look: 'walker' + (i % 4 + 1), i, vest: 0 }); d.state = 'crew'; d.suit = true; d.own = { mode: 'on', spot: -1, lc: V(), ly: 0, glide: null, step: null, scope: 0, air: 1, jets: 6, back: 0, down: 0, wound: 0, plate: null, job: null, weld: null }; this.crew.push(d); this.home(d, fly); this.pts = this.keep = null; return d; }
+  recruit(n = 0, fly = false) { const i = this.crew.length, d = this.body({ name: 'Crew ' + (i + 1), look: 'walker' + (i % 4 + 1), i, vest: 0 }); d.state = 'crew'; d.suit = true; d.own = { mode: 'on', spot: -1, lc: V(), ly: 0, glide: null, step: null, scope: 0, air: 1, jets: 6, back: 0, down: 0, wound: 0, plate: null, cable: null, job: null, weld: null }; this.crew.push(d); this.home(d, fly); this.pts = this.keep = null; return d; }
   home(d, fly) { const S = this.ship; if (S.held) { const c = this.berth(4 + this.crew.indexOf(d) % 4), f = S.dir(V(0, 0, -1)); return this.put(d, c, f); } const k = fly ? PILOT : SPOTS.findIndex((q, k) => k !== PILOT && this.vacant(k, d)); this.sit(d, k, true); }
   // Where somebody may float in the cabin, out of the way of the seats
   berth(k) { return this.ship.at(SHIP.places[k % SHIP.places.length], V()); }
@@ -53,7 +54,7 @@ class SpaceSim {
 
   // ---------- One step ----------
   step(inp) {
-    this.ot = this.t; this.t += DT; if (this.over) this.overT += DT; const ins = inp.crew || [], S = this.st; for (const h of S.hatches) if (h.to === 0 && h.k > .02 && this.doorway(h)) h.stuck = .3; S.step(this.dolls.some(d => !d.gone && !d.suit && d.z.room === Space.LOCK)); for (const e of S.events) this.events.push(e); S.events.length = 0; for (const b of this.crates) b.step(S);
+    this.ot = this.t; this.t += DT; if (this.over) this.overT += DT; const ins = inp.crew || [], S = this.st; for (const h of S.hatches) if (h.to === 0 && h.k > .02 && this.doorway(h)) h.stuck = .3; { const h = S.heads || (S.heads = [0, 0, 0, 0, 0]); h.fill(0); for (const d of this.people) if (!d.gone && !d.suit && d.state === 'in' && d.z.room >= 0) h[d.z.room]++; } S.step(this.bare()); for (const e of S.events) this.events.push(e); S.events.length = 0; for (const b of this.crates) b.step(S); for (const j of this.jobs) j.step();
     this.crew.forEach((d, i) => { d.i = this.over ? {} : ins[i] || {}; }); this.sail(); for (const d of this.crew) if (!d.z.afloat) this.act(d, d.i); if (this.dolls.some(d => d.z.afloat)) this.dive(() => { const l = this.crew.filter(d => d.z.afloat); for (const d of l) this.act(d, d.i); for (const d of l) if (d.z.afloat && !d.gone) this.limbs(d); }, true); for (const d of this.people) if (!d.gone) this.folk(d);
     for (const d of this.dolls) if (!d.gone) { const z = d.z; if (z.afloat) continue; if (z.room !== OUT && !z.task && !z.base) { S.wind(z.c, z.room, a2); z.v.addScaledVector(a2, (z.held ? .25 : 1) * DT); } if (z.jet) { z.v.addScaledVector(z.jet.v, DT); if ((z.jet.t -= DT) <= 0) z.jet = null; } if (d.line && d.line.on) d.line.draw(d.i || {}); this.pullIn(d); }
     for (const d of this.dolls) if (!d.gone && !d.z.afloat) this.limbs(d); this.rope(); if (!this.over) this.rules();
