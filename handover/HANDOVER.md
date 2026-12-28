@@ -86,12 +86,12 @@ Live v4.51-4.54 for comparison: Squall 12/12, Storm 9-11, Monster 5-9.
 State on branch `station` (29 Dec 2026, before build 2 is merged in):
 - Done: hatch and people names of its own, mission control silent, the solo stall, the lamp behind the eye (396 views measured in two weathers, none black), the crawlway lever, the falling glow, the fuse box, the lifeboat charge for crews (twice as long, so the second blackout has to be mended), the falling station (165 s, AI lets people off its line before sitting), the hull left out of views from inside.
 - Simulated players, seeds 1-4, three storms: one player 10.2-12.8 min, two 9.3-11.9, four 10.3-12.5; 35 of 36 runs end. Two-player seed 3 on Storm and Monster loses three people in a shut room before anybody gets there (5/8 in 6.6-7.4 min).
-- Still open: Storm, two players, seed 1 stalls at the airlock rim outside (shared hand-over-hand code, look again after build 2). Four players draw about 300k triangles inside the station, 631k while the crew are in or at the docked ship (the ship is 39k a view). The five radio calls are not recorded (needs Python and piper). Dead Air shows visor marks and a found-list; the owner allowed those only for the small station: ask.
+- Still open: Storm, two players, seed 1 stalls at the airlock rim outside (shared hand-over-hand code, look again after build 2). Four players draw about 300k triangles inside the station, 631k while the crew are in or at the docked ship (the ship is 39k a view). The five radio calls are recorded (29 Dec 2026, `bash ../voice/record.sh tools/radio.py`), each said as one plain sentence; nobody has listened to them. Dead Air shows visor marks and a found-list; the owner allowed those only for the small station: ask.
 - Pictures: `handover/pictures/station/` (a whole rescue, 21 stages) and `handover/pictures/station/faults/` (24). Tool: `handover/tools/dead-pics.js`.
 
 Left to do, in order:
 1. Merge `main` once build 2 is live (shared movement code), run every test again, and look at the outside job with lanyards and at the stall above.
-2. Record the five radio calls (`CALLS` in js/dead/stage.js).
+2. Listen to the five radio calls (`CALLS` in js/dead/stage.js; what is said is in `LINES` in js/radio.js). After a merge that brings other new lines, record again: js/radio-data.js is made whole each time.
 3. `arrange()` in js/dead/hulk.js moves rooms every run: never hard-code a room's number.
 Send me pictures before release.
 
