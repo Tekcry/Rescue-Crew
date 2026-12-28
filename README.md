@@ -423,7 +423,9 @@ Winch and lookout aim the light with the left stick and throw life rings with A 
 | `js/space/sim.js` | Bodies, safety lines and loose racks on the station |
 | `js/space/rescue.js` | People, the leak, patches, the shower, going down and coming back |
 | `js/space/ai.js` | AI engineer and spacewalker |
-| `js/space/art.js` | How the station, the Earth and the sky look |
+| `js/space/sky.js` | The Earth, the sun, the stars, and the light they throw on everything |
+| `js/space/art.js` | How the station looks |
+| `js/space/shipart.js` | Rescue 11: its measurements for the game, and how it looks |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
 | `js/music.js` | Plays the chosen score's layers, fetches a score when it is picked |
 | `js/score-clock.js` | The rendered Driving and Clock scores |
