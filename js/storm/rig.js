@@ -165,6 +165,8 @@ class Rig {
     this.spots = []; for (const m of this.mods) { if (m.rise || m.bridge) continue; const l = []; for (let k = m.g0; k < m.g0 + m.gx * m.gz; k++) { const c = C[k]; if (this.shut[k] || Math.abs(c.x) > m.hw - 2.6 || Math.abs(c.z) > m.half - 2.6 || this.roofed(this.w[k], m, 5.5) || m.solid.some(b => c.x > b.x0 - 2.7 && c.x < b.x1 + 2.7 && c.z > b.z0 - 2.7 && c.z < b.z1 + 2.7) || m.solid.some(b => b.y1 > 6 && c.x > b.x0 - 8.5 && c.x < b.x1 + 8.5 && c.z > b.z0 - 8.5 && c.z < b.z1 + 8.5) || this.mods.some(o => o.rise && Math.hypot(...((p) => [Math.max(0, Math.abs(p.x) - o.hw), Math.max(0, Math.abs(p.z) - o.half)])(o.local(this.w[k], m2))) < 2)) continue; if (!l.some(q => Math.hypot(C[q].x - c.x, C[q].z - c.z) < 11)) l.push(k); } this.spots.push(...l); } this.isSpot = new Uint8Array(N); for (const k of this.spots) this.isSpot[k] = 1;
   }
   // Is there something above this point, within r of it?
+  // Steel overhead of any kind, for whoever picks a place to hover or to be lifted from: a floor, the boom, the derrick, the flare, wreckage
+  under(p, r = 9) { return this.roofed(p, null, r) || this.top(p, r) > p.y + 10; }
   roofed(p, m, r = 1.2) { for (const o of this.mods) { if (o === m || o.gone) continue; const l = o.local(p, m4); if (l.y < -2.5 && Math.abs(l.x) < o.hw + r && Math.abs(l.z) < o.half + r) return true; } if (this.fall && this.fall.over_(p.x, p.z, r, p.y + 2.5)) return true; const l = m && m.local(p, m4); return !!l && m.solid.some(b => b.y0 > 2 && l.x > b.x0 - r && l.x < b.x1 + r && l.z > b.z0 - r && l.z < b.z1 + r); }
   live(k) { const m = this.cells[k].m; return !m.bay.fell && !this.shut[k] && !this.block[k] && !(m.holes && m.hole[this.cells[k].c]); }
   near(p, m) { // the open cell someone at p is standing in, or next to
@@ -218,13 +220,13 @@ class Rig {
   space(c) { if (c.y < 12) return false; for (const m of this.mods) { if (m.gone || Math.abs(c.x - m.pos.x) > m.span + 9 || Math.abs(c.z - m.pos.z) > m.span + 9) continue; const l = m.local(c, m5), hit = (x0, x1, z0, z1, y0, y1) => l.y > y0 - 6 && l.y < y1 + 4.6 && Math.hypot(l.x - clamp(l.x, x0, x1), l.z - clamp(l.z, z0, z1)) < 7.5; if (hit(-m.hw, m.hw, -m.half, m.half, -1, m.rise)) return false; for (const b of m.solid) if (hit(b.x0, b.x1, b.z0, b.z1, b.y0, b.y1)) return false; } return this.fall.over_(c.x, c.z, 7.5) < c.y - 4; }
   sees(a, b) { const n = Math.ceil(a.distanceTo(b) / 1.2); for (let i = 1; i < n; i++) { const p = m1.copy(a).lerp(b, i / n); if (p.distanceTo(b) < 3) break; if (this.solidAt(p)) return false; } return true; }
   // The nearest open water: the current carries people out from under the decks
-  open(p) { const q = m2.set(p.x, 0, p.z).clone(); for (let r = 0; r < 60; r += 5) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; q.set(p.x + Math.cos(a) * r, 0, p.z + Math.sin(a) * r); if (!this.roofed(q, null, 9)) return q; } return q.set(p.x, 0, p.z); }
+  open(p) { const q = m2.set(p.x, 0, p.z).clone(); for (let r = 0; r < 60; r += 5) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; q.set(p.x + Math.cos(a) * r, 0, p.z + Math.sin(a) * r); if (!this.under(q, 9)) return q; } return q.set(p.x, 0, p.z); }
   // Rough, rising air over a fire: 0 to 1
   stir(h) { if (this.n % 10 && this.air_ !== undefined) return this.air_; let k = 0; for (const a of this.fire) { const f = a.m.f[a.c]; if (f < .1 || a.m.gone) continue; const y = h.y - a.w.y, d = Math.hypot(h.x - a.w.x, h.z - a.w.z); if (y > 0 && y < 24 && d < 9) k += f * (1 - d / 9) * (1 - y / 24); } return this.air_ = Math.min(.8, k / 5); }
   // The highest thing within reach of a helicopter here
   top(p, r = 10) { let t = 0; for (const m of this.mods) { if (m.gone || Math.abs(p.x - m.pos.x) > m.span + r || Math.abs(p.z - m.pos.z) > m.span + r) continue; const l = m.local(p, m5), far = (x0, x1, z0, z1) => Math.hypot(l.x - clamp(l.x, x0, x1), l.z - clamp(l.z, z0, z1)); if (far(-m.hw, m.hw, -m.half, m.half) < r) t = Math.max(t, m.pos.y + m.rise); for (const b of m.solid) if (far(b.x0, b.x1, b.z0, b.z1) < r) t = Math.max(t, m.pos.y + b.y1 + (b.flare ? 5 : 0)); } return Math.max(t, this.fall.over_(p.x, p.z, r)); }
   step(t) {
-    const s = this.s; this.t = t; for (const k in this.bays) this.bays[k].step(s, t, this); this.fall.step(t); this.n = (this.n || 0) + 1; if (this.n % 6 === 0) this.burn(.1); if (this.n % 30 === 0) this.heatmap();
+    const s = this.s; this.t = t; for (const k in this.bays) this.bays[k].step(s, t, this); this.fall.step(t); this.n = (this.n || 0) + 1; if (this.n % 6 === 0) this.burn(.1); if (this.n % 30 === 3) this.heatmap();
     if (t > this.blast) { this.blast = t + (17 + Dice.roll() * 20) * this.last; const l = this.fire.filter(a => a.m.f[a.c] > .55 && !a.m.rise && !a.m.bridge); if (l.length) { const a = l[Dice.roll() * l.length | 0]; this.boom(a.m, a.c, .6 + Dice.roll() * .5); } }
   }
   boom(m, c, k) {
