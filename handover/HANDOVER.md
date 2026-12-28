@@ -67,6 +67,8 @@ Never release on a failing test you have not explained. Never force-push.
 ## 5. The builds, in release order
 
 ### 1st: Oil rig collapse (branch `collapse`)
+Read `handover/rig-notes.md` first: it is newer than this section.
+
 Built (js/storm/collapse.js, wreck.js, crashart.js; README "Coming down" and "In the sea"): every floor, tank, leg and length of crane boom is a solid block that can tear loose, fall, hit and float. Sections groan and lean for half a minute or more, topple about the legs that still hold, break up on what they hit, throw up a crown and column of water and a ring wave that lifts boats and swimmers. Wreckage floats, can be held and climbed on, then sinks. v4.54 is merged in. The spray was just changed from round white puffs to torn streaks, and I have not reviewed the new pictures. Progress picture: `handover/pictures/rig-collapse.jpg`.
 
 Results on the merged code: basket, cable, calm, lee, monitor, parked, plights, pour, respawn rig, roofs, seats, snag, step, and `same.js` for rig and tanker all pass. test/collapse.js passes 19 checks and fails one, step cost.
