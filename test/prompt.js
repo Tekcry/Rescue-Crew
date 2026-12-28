@@ -1,0 +1,11 @@
+// Where the labels go: never on a touch screen's stick or buttons, never on one another, and never down on the row of tools.
+// node test/prompt.js
+const fs = require('fs'), path = require('path'), R = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)); void clamp;
+const src = R('prompt.js'), i = src.indexOf('const settle = '), j = src.indexOf('\nconst Ask = '), settle = (0, eval)('(() => { ' + src.slice(i, j) + ' return settle; })()'); let bad = 0; const ok = (n, t, x = '') => { console.log(t ? 'ok  ' : 'FAIL', n, x); if (!t) bad++; };
+for (const [name, W, Hh, z] of [['phone', 844, 390, 1], ['small phone', 667, 375, 1], ['iPad', 1180, 820, 1], ['big iPad', 1366, 1024, 1.07]]) {
+  const B = { x: 0, y: 0, w: W, h: Hh }, D = 33 * z, H = D * 1.25, low = Hh - 150 * z, nb = 5, solid = [{ x0: W / 2 - 225, x1: W / 2 + 225, y0: Hh - 148 * z, y1: Hh - 118 * z }, { x0: 10, x1: 122, y0: Hh - 122, y1: Hh - 10 }, { x0: W - 145, x1: W - 10, y0: Hh - 10 - nb * 59, y1: Hh - 10 }], g = 6 * z; let on = 0, over = 0, out = 0, deep = 0, n = 0;
+  for (let px = 10; px < W; px += 17) for (let py = 10; py < Hh; py += 13) for (const w of [90, 150, 210]) { const set = [], h = D * 1.3; for (const add of [0, 9]) { const side = px + add < W / 2 ? 1 : -1, x0 = clamp(side > 0 ? px + add - D / 2 : px + add + D / 2 - w, 8, W - w - 8), [x, y] = settle(x0, clamp(py + add, H * 2, low), w, h, H, B, low, solid, set, g); n++; if (solid.some(s => x < s.x1 && x + w > s.x0 && y - h / 2 < s.y1 && y + h / 2 > s.y0)) on++; if (set.some(u => Math.abs(u.y - y) < H - 1.5 && x < u.x1 && x + w > u.x0)) over++; if (x < 0 || x + w > W || y - h / 2 < 0) out++; if (y > low + .01) deep++; set.push({ x0: x, x1: x + w, y }); } }
+  ok(`${name}: no label on the stick, the buttons or what is being said`, !on, `${n} places, ${on}`); ok(`${name}: none on another`, !over, over); ok(`${name}: all in the picture, above the tools`, !out && !deep, `${out}, ${deep}`);
+}
+{ const [x, y] = settle(400, 200, 120, 43, 41, { x: 0, y: 0, w: 1180, h: 820 }, 670, [], [], 6); ok('with nothing in the way a label stays where the thing is', x === 400 && y === 200); }
+process.exit(bad ? 1 : 0);

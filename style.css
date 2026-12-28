@@ -176,4 +176,4 @@ body:not(.own) #waits{bottom:62px}
 #said{position:absolute;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;opacity:0;transition:opacity .35s;text-align:center;zoom:var(--z,1)}
 #said.on{opacity:1}
 #said{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 118px + var(--my,0px));max-width:min(620px,78%);width:max-content;padding:7px 14px;border-radius:12px;background:#0b1824d9;font:700 16px/1.3 Nunito,system-ui,sans-serif;color:#eef5f8}#said b{margin-right:8px;font:400 15px "Lilita One",Impact,sans-serif;color:#ffd21f}#said b.p0{color:#ffd21f}#said b.c{color:#6fd6ff}#said b.p1{color:#5cc4ff}#said b.p2{color:#ff9ad0}#said b.p3{color:#9be564}
-@media(max-height:480px){#said{font-size:13px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 88px)}}
+@media(max-height:480px){#said{font-size:13px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 108px)}}
