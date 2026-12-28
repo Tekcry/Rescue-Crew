@@ -72,7 +72,7 @@ const Orders = globalThis.Orders = {
     return { to: 'pilot', me, aft: to >= 0 && ['gun', 'fly'].includes(s.seatOf(d)) ? to : undefined };
   },
   // With nobody but people about there is no one to order, but there is the radio: the same button and the same wheel, with things to say to each other
-  talker(id) { const m = Crew.members.get(id), g = this.game, s = g.s; if (!m || m.role === 'boat' || Crew.members.size < 2) return null; const l = s.staged ? g.stage.ids() : Crew.bodies(), me = l.indexOf(id); return me < 0 ? null : { talk: s.space ? 'space' : s.staged ? 'fire' : s.swimmers[me] && s.seatOf(s.swimmers[me]) === 'fly' ? 'pilot' : 'swimmer', me }; },
+  talker(id) { const m = Crew.members.get(id), g = this.game, s = g.s; if (!m || m.role === 'boat' || Crew.members.size < 2) return null; const l = s.staged ? g.stage.ids() : Crew.bodies(), me = l.indexOf(id); return me < 0 ? null : { talk: s.staged ? s.space ? 'space' : 'fire' : s.swimmers[me] && s.seatOf(s.swimmers[me]) === 'fly' ? 'pilot' : 'swimmer', me }; },
   word(id) { return this.partner(id) ? 'Orders' : this.talker(id) ? 'Radio' : ''; },
   open: id => !!(seats[id] && seats[id].open),
   // At the controls and at the camera the shoulder buttons are taken, so theirs is on the D-pad

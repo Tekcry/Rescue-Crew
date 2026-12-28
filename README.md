@@ -24,6 +24,7 @@ The game never tells players what to do. Working it out is part of it. The butto
 - **Compass**, along the top of each picture, a quarter of the horizon wide. Degrees and points, centred on the way that player looks. On it: the wind (a small arrow, where it comes from), home base, people the camera has found (yellow), pings and team mates in their own colours. The one nearest the middle shows how far off it is, in metres.
 - **Fuel** is the fine line under the pilot's compass, with the water tank above it on the oil rig. It colours when it runs low. The small dot on it is how fast the helicopter is slipping sideways.
 - **Button labels.** Whatever you can use has a round picture on the middle of it, with your button on its corner and a word beside it, on doors, people and hatches. One picture for each kind of action. What your own hands can do stands along the bottom as a button and a word, and stays there. In the helicopter, the ship and on the fire truck everything you can do is one list at the right-hand edge, with a tag for each player when several of you share the view.
+- **Radio.** Orders and answers are spoken, each person with their own voice. With no AI partner about, the same button opens a wheel of calls to the other players, on this screen and online. An AI kept waiting says what it is waiting for, and says it again less and less often. Settings > Sound turns it off.
 - **Settings > Display** moves all of it in from the edges: side margins, and top and bottom. On Auto, a screen much wider than 16 by 9 keeps it near the middle.
 - **Ping.** Everyone has a button that marks the spot they are looking at, or the person or helicopter nearest the middle of their view: a pin in their colour for the whole crew, in the world and on every compass. It holds for five seconds, and there is no other until it has faded.
 - **Bar beside the swimmer**: grip.
@@ -494,6 +495,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/fire/sim.js` | Firefighters, ladder, truck, carrying, dragging |
 | `js/fire/reel.js` | Hose reels and falling rubble |
 | `js/prompt.js` | Button badges on things you can use |
+| `js/radio.js`, `js/radio-data.js` | The radio, and its recordings made by `tools/radio.py`. Voices: [LibriTTS](http://www.openslr.org/60/) (CC BY 4.0), spoken by [Piper](https://github.com/rhasspy/piper) |
 | `js/fire/ai.js` | AI firefighter and truck |
 | `js/fire/art.js` | Building, flames, smoke, truck and street |
 | `js/fire/stage.js` | Cameras, controls and sound for the fire |
