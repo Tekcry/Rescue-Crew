@@ -9,6 +9,7 @@ const PULL = 1.25, HAUL = 2.5, LADEN = .78, BARE = .7, STOP = 2.6, ARM = 1.22, S
 // The parts of a body that knock against things: how far up the spine from the chest, and how big
 // SHO: how far above the chest a hold is kept as it goes by (shoulder height, where whoever looks out of the helmet can see their hand on it). END: how far past it a pull goes. OFF: how far to the side it is kept. FAIR: the share of full pace at which they are under way. SEE: how far off the middle of the picture a hand can be seen, up and down and to the side, as slopes
 const SHO = .3, END = [.3, .52], OFF = .36, FAIR = .75, SEE = [.78, .84];
+const HEAD = .2; // a head, in body lengths: as it is drawn
 const PARTS = [[.6, .19], [.14, .27], [-.3, .23], [-.66, .16]];
 
 const auto = Move.move;
@@ -55,7 +56,7 @@ Object.assign(Move, {
   lineUp(z) { for (const h of this.st.ways) { if (h.k < .6) continue; const a = this.st.along(h, z.c), L = (h.s1 - h.s0) / 2, r = this.st.aside(h, z.c), into = z.v[h.ax] * (a > 0 ? -1 : 1); if (Math.abs(a) > L + 1.2 || r > h.half + .7 || Math.abs(a) > L && into < .12) continue; const room = clamp(h.half - .62, 0, .34); for (const k of ['x', 'y', 'z']) if (k !== h.ax) { const e = z.c[k] - h.c[k], m = Math.sign(e) * Math.max(0, Math.abs(e) - room); if (m) z.v[k] += (clamp(-m * 2.4, -.6, .6) - z.v[k]) * Math.min(1, DT * 5); } } },
 
   // How much of a squeeze the opening they are in or just before is: 1 for one that nobody goes through but head first
-  tight(z) { let k = 0; if (z.room !== OUT || z.inn) for (const h of this.st.ways) { if (h.k < .6 || h.half > .95) continue; const a = Math.abs(this.st.along(h, z.c)) - (h.s1 - h.s0) / 2, r = this.st.aside(h, z.c); if (a < 1.1 && r < h.half + .6) { z.within = this.t; z.wax = h.ax; } if (h.ax === 'y' || h.half > .8) continue; /* up or down a shaft they are the right way round already */ if (a < 1.1 && r < h.half + .6) k = Math.max(k, clamp((1.1 - a) * 2, 0, 1)); } return k; },
+  tight(z) { let k = 0; if (z.room !== OUT || z.inn) for (const h of this.st.ways) { if (h.k < .6 || h.half > .95) continue; const a = Math.abs(this.st.along(h, z.c)) - (h.s1 - h.s0) / 2, r = this.st.aside(h, z.c); if (a < 1.1 && r < h.half + .6) { z.within = this.t; z.wax = h.ax; z.wway = h; } if (h.ax === 'y' || h.half > .8) continue; /* up or down a shaft they are the right way round already */ if (a < 1.1 && r < h.half + .6) k = Math.max(k, clamp((1.1 - a) * 2, 0, 1)); } return k; },
 
   // ---------- Solid ----------
   part(z, S, k, o) { return o.copy(z.c).addScaledVector(up1, PARTS[k][0] * S); },
