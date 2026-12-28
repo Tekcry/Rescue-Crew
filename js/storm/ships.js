@@ -585,7 +585,7 @@ const extra = {
   // ---- Solid ships ----
   hitShip(v, q, rub, near) {
     if (q.doll && q.doll.snag && q.doll.snag.hid) return; // somebody inside it: under the upturned hull, or in the attic under the slates
-    l1.set(q.x, q.y, q.z).sub(v.sp).applyQuaternion(v.sqi); const deep = v.out(l1, q.r, l2, q.doll && !q.doll.leap, near); if (deep <= 0) return; const c = v.hitBy, d = Math.min(q.doll ? .025 : .1, deep), /* a wire has no weight to speak of: it is put back outside at once */ nl = c && l2.x * c.vx + l2.y * c.vy + l2.z * c.vz; l2.applyQuaternion(v.sq); q.x += l2.x * d; q.y += l2.y * d; q.z += l2.z * d; ease_(q, l2, d); if (v.raft && q.doll) q.doll.hullT = this.t;
+    l1.set(q.x, q.y, q.z).sub(v.sp).applyQuaternion(v.sqi); const deep = v.out(l1, q.r, l2, q.doll && !q.doll.leap, near); if (deep <= 0) return; const c = v.hitBy, d = Math.min(q.doll ? .025 : .1, deep), /* a wire has no weight to speak of: it is put back outside at once */ nl = c && l2.x * c.vx + l2.y * c.vy + l2.z * c.vz; l2.applyQuaternion(v.sq); if (q === this.hook) { this.touchV = v; this.touchN = l2.y; } q.x += l2.x * d; q.y += l2.y * d; q.z += l2.z * d; ease_(q, l2, d); if (v.raft && q.doll) q.doll.hullT = this.t;
     if (nl > .9 && q.doll && q.m > 5) this.shove = [q.doll, l2.x * nl, l2.z * nl]; // hit by a sliding container
     if (!rub) return; const H = _.H, u = v.velAt(l3.set(q.x, q.y, q.z), l4), x = q.x - q.px - u.x * H, y = q.y - q.py - u.y * H, z = q.z - q.pz - u.z * H, n = x * l2.x + y * l2.y + z * l2.z; q.x -= (x - l2.x * n) * rub; q.y -= (y - l2.y * n) * rub; q.z -= (z - l2.z * n) * rub;
   },

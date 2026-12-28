@@ -356,7 +356,7 @@ class Sim {
   // The swimmer can climb back on once they are reeled right up beside the door
   get canClimb() { const s = this.swimmer; if (s.mode === 'skid') return this.downT === null && this.t > (this.lockT || 0); return this.downT === null && s.mode === 'off' && !this.carry && this.home(s) && (this.byDoor(s)); }
   // The hook can be taken from the doorway when it is wound in and nobody is on it
-  claim(d) { if (this.downT !== null) return false; const l = this.lead; if (l === d) return true; if ((l && l.mode !== 'sill') || this.hung || this.L > this.C.home + (2.2)) return false; this.lead = d; this.tie(d); return true; }
+  claim(d) { if (this.downT !== null || this.wireOff) return false; const l = this.lead; if (l === d) return true; if ((l && l.mode !== 'sill') || this.hung || this.L > this.C.home + (2.2)) return false; this.lead = d; this.tie(d); return true; }
   letHook() { this.lead = null; this.freeHook(); } // leaves the hook hanging for whoever needs it
   // A deck close enough below the door to step down onto, so the whole crew can get out without waiting for the winch. Returns where their hips end up, seen from the helicopter
   ledge(d, at) { // at: some other door than the one they sit in
@@ -420,7 +420,7 @@ class Sim {
     for (const m of this.swimmers) this.as(m, () => { const i = this.inputOf(inp, m), w = this.want, d = this.tow; w.L = !!i.handL; w.R = !!i.handR; if (i.hold && !w.L && !w.R) { const k = d ? this.arm.L ? 'L' : 'R' : (d => d && this.nearHand(d.d, 'L') < this.nearHand(d.d, 'R'))(this.target()) ? 'L' : 'R'; w[k] = true; } this.wantUp = !!i.up; });
     this.weatherStep(t);
     const up = this.downT === null; this.heliStep(live && up ? inp.pilot : { x: 0, y: 0, yaw: 0, up: up ? .5 : 0 }, t);
-    this.boatStep(t); if (this.parked) this.ride(); if (this.rib) this.ribStep(inp); if (live) { this.blast(); this.unload(); } if (this.rig) this.rigStep(live ? inp : {}); if (this.town && live) this.town.step(this, t);
+    this.boatStep(t); if (this.parked) this.ride(); if (this.rib) this.ribStep(inp); if (live) { this.blast(); this.unload(); this.catchStep(inp); } if (this.rig) this.rigStep(live ? inp : {}); if (this.town && live) this.town.step(this, t);
     // winch motor ramps up and down
     if (live && this.lead && this.lead.mode === 'sill' && inp.winch > .3 && this.swimmers.some(d => d.mode === 'free' && !d.own.crewed)) this.letHook(); if (live && up && this.lead && this.lead.mode === 'skid' && inp.winch > .3 && this.t > (this.lead.own.lockT || 0)) this.as(this.lead, () => this.skidOff()); /* the winch pays out: off the skid and onto the wire */ const lead = this.lead, seated = !!lead && lead.mode !== 'off'; if (lead && lead.own.left && this.L > OFFL + .75) lead.own.left = false;
     const want = live && up && !seated ? clamp(inp.winch || 0, -1, 1) * (!lead && !this.hung ? 6 : 4.2) * (inp.winch < 0 ? clamp((this.L - (LMIN)) / 2.6, .3, 1) : 1) : 0; this.reel += clamp(want - this.reel, -.14, .09);
@@ -720,6 +720,7 @@ class Sim {
       { // the hook carries the load, with a little spring in the winch
         const dx = k.x - top.x, dy = k.y - top.y, dz = k.z - top.z, d = Math.hypot(dx, dy, dz) || 1e-6, e = d - this.L;
         if (e > 0 && k.w) { const c = e / d * Math.min(1, .06 + Math.max(0, e - .15) * .5); k.x -= dx * c; k.y -= dy * c; k.z -= dz * c; Jx -= dx * c * k.m; Jy -= dy * c * k.m; Jz -= dz * c * k.m; }
+        if (this.wireBit) this.gnaw(top);
         if (tied) for (const st of this.harness) solve(st); for (const st of this.links) solve(st); for (const st of this.links2) solve(st);
       }
       for (const [b, l] of boatNear) for (const d of l) for (const q of d.all) this.hitHull(q, b);
@@ -738,7 +739,7 @@ class Sim {
     // reaction on the helicopter, averaged over the step. The load is estimated from what actually hangs on the hook.
     const inv = 1 / (H * H * SUB), hung = Math.max(30, (this.lead ? this.lead.mass : 0) + (this.carry ? this.carry.mass : 0) + (this.hung ? this.hung.mass : 0));
     this.pullRaw = Math.hypot(Jx, Jy, Jz) * inv; const cap = 9000, sc = Math.min(1, cap / (this.pullRaw || 1));
-    if (!this.pull) this.pull = V(); a1.set(-Jx * inv * sc, -Jy * inv * sc, -Jz * inv * sc); this.pull.lerp(a1, .25);
+    if (!this.pull) this.pull = V(); a1.set(-Jx * inv * sc, -Jy * inv * sc, -Jz * inv * sc); if (this.wireBit) a1.copy(this.wireBit.F); this.pull.lerp(a1, .25);
     this.tension = this.pull.length(); this.load = this.tension / (hung * G); this.sat = this.basket && this.lead && this.lead.mode === 'off' && this.load < .3 && this.L > 4 ? this.sat + DT : 0; /* how long the basket has sat on something with its rider in it: an upturned hull, a rock */
   }
   hitHull(q, b) { if (q.doll && q.doll.snag && q.doll.snag.hid) return; /* somebody inside it */
@@ -820,7 +821,7 @@ class Sim {
   }
   fresh() {
     const h = this.heli, b = this.base; h.pos.copy(b ? b.world(0, 10, b.pad, V()) : V(0, this.wx.base ? 27 : 24, 112)); h.q.identity(); for (const v of [h.v, h.w, h.f, h.tq, this.air]) v.set(0, 0, 0); this.yaw = this.yawR = 0; this.tip?.set(0, 0, 0); this.stick.set(0, 0, 0); this.alt = h.pos.y; this.holdAt.copy(h.pos); this.thrust = G; this.engine = this.rotor = this.hull = 1; this.wetT = 0; this.fuel = this.fuelMax; this.lines = 3; if (this.rig) this.tank = 1;
-    this.downT = null; h.point(this.C.hoist, this.hoistNow); this.hoistPrev.copy(this.hoistNow); const p = this.hoistNow; this.L = this.C.home; this.reel = 0; this.pull = null; this.cable.forEach((c, i) => { c.x = c.px = p.x; c.y = c.py = p.y - this.L * (i + 1) / ROPE; c.z = c.pz = p.z; c.vx = c.vy = c.vz = 0; }); if (!this.lead) this.freeHook();
+    this.wireBit = this.wireOff = this.wireFall = null; this.downT = null; h.point(this.C.hoist, this.hoistNow); this.hoistPrev.copy(this.hoistNow); const p = this.hoistNow; this.L = this.C.home; this.reel = 0; this.pull = null; this.cable.forEach((c, i) => { c.x = c.px = p.x; c.y = c.py = p.y - this.L * (i + 1) / ROPE; c.z = c.pz = p.z; c.vx = c.vy = c.vz = 0; }); if (!this.lead) this.freeHook();
     this.pin(this.pilot, this.C.pilot, V(0, 0, -1)); this.pin(this.crew, this.C.crew, V(1, 0, 0)); for (const d of this.swimmers) if (d.mode === 'dead' && d.own.withHeli) this.revive(d); this.emit('back', h.pos, 1);
   }
   // Someone within arm's reach in the water who could do with the ring

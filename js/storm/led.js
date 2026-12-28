@@ -120,6 +120,8 @@ Object.assign(Mate.prototype, {
     return null; // back: with nobody to get, the ordinary swimmer goes to the hook, clips on and climbs in
   }
 });
+{ // the hook has caught: let out wire, stay over it, and it comes free. With the wire cut there is only one place to go
+  const fly = Mate.prototype.pilot; Mate.prototype.pilot = function (s) { if (s.wireOff && !s.parked && (!this.order || this.order.kind !== 'base')) this.tell({ kind: 'base' }); const o = fly.call(this, s); if (s.wireBit && o) { const S = s.wireBit.at, h = s.heli, x = S.x - s.hoistNow.x - h.v.x * 1.6, z = S.z - s.hoistNow.z - h.v.z * 1.6, c = Math.cos(s.yaw), n = Math.sin(s.yaw); o.winch = 1; o.x = Rescue.clamp((x * c - z * n) * .12, -.5, .5); o.y = Rescue.clamp((x * n + z * c) * -.12, -.5, .5); } return o; }; }
 { const go = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) { const o = go.call(this, s); if (o) o.calm = true; return o; }; }
 Sim.prototype.holds2 = function (v, p) { const l = v.local(p, V()); return Math.abs(l.x) < (v.hw || 8) + 1 && Math.abs(l.z) < (v.half || 10) + 1 && l.y > -4 && l.y < 30; };
 })();

@@ -12,14 +12,14 @@ const LINES = /*[*/{
   "No raft aboard": "We have no raft.", "No room in a raft": "The raft is full.", "Nobody in the water": "Nobody in the water.", "Nobody left here": "Nobody left here.", "Nowhere to land": "There is nowhere to land.", "Nowhere to drop it": "Nowhere to drop it.",
   "Out of reach": "They are out of reach.", "Out of water": "We are out of water.", "Ready": "Ready when you are.", "Fire out": "The fire is out.", "Can't reach it": "I can't reach it.", "Lost them": "We lost them.", "Done": "All done.", "No plates left": "No plates left.",
   "Too hot in there": "It's too hot in there.", "Floor clear": "This floor is clear.", "It will not move": "It will not move.", "Nobody close": "Nobody close.", "Not from here": "Not from here.", "Nothing there": "Nothing there.",
-  "Hook closer": "Bring the hook closer.", "Send the hook down": "Send the hook down.", "Ready to go down": "Ready to go down.", "Move me on": "Nobody here. Move me on.", "Getting tired": "I'm getting tired down here.", "Standing by": "Standing by.", "Where to": "Where to next?",
+  "Hook closer": "Bring the hook closer.", "Send the hook down": "Send the hook down.", "Ready to go down": "Ready to go down.", "Move me on": "Nobody here. Move me on.", "Getting tired": "I'm getting tired down here.", "Standing by": "Standing by.", "Where to": "Where to next?", "Hook caught": "The hook is caught. Give me some slack.", "Slack": "Give me slack.", "Cut it": "Cut the cable. Cut it now.", "New cable": "We need a new cable. Head back to the pad.",
   "Copy": "Copy that.", "On my way": "On my way.", "Need help": "I need help here.", "Moving in": "Moving in.", "Hold on": "Hold on tight.", "Big wave": "Big wave coming. Hold on.", "Where are you": "Where are you?", "Fuel low": "We are low on fuel.",
   "Water here": "I need water here.", "Coming out": "Coming out with someone.", "Low on air": "I'm low on air.", "Get out": "Get out of there. Now.", "Debris": "Debris coming. Take cover."
 }/*]*/;
 const key = t => LINES[t] ? t : /^Search floor/.test(t) ? 'Search floor' : null;
 // What players can say to each other: eight at most, by what they are doing
 const TALK = {
-  pilot: ['Copy', 'Moving in', 'Big wave', 'Hold on', 'Cabin full', 'Taking them in', 'Where are you', 'Fuel low'], swimmer: ['Take them up', 'Over me', 'Winch down', 'Need help', 'Copy', 'Getting tired', 'Winch up', 'Hold here'],
+  pilot: ['Copy', 'Moving in', 'Big wave', 'Hold on', 'Cabin full', 'Taking them in', 'Where are you', 'Fuel low'], swimmer: ['Take them up', 'Over me', 'Winch down', 'Need help', 'Copy', 'Slack', 'Winch up', 'Cut it'],
   fire: ['Copy', 'Water here', 'Need help', 'Get out', 'Coming out', 'Low on air', 'Floor clear', 'Ladder here'], space: ['Copy', 'On my way', 'Need help', 'Debris', 'Hold here', 'Low on air', 'Open hatch', 'Shut hatch']
 };
 const Radio = globalThis.Radio = {
@@ -41,7 +41,7 @@ const Radio = globalThis.Radio = {
     if (s.staged) { s.crew.forEach((d, i) => { const a = hand(i), O = a && a.order; call(i, a, [['Standing by', !!a && d.own.mode === 'on' && (!O || O.kind === 'follow' || O.kind === 'wait' || O.kind === 'hold') && Math.hypot(d.f ? d.f.v.x : 0, d.f ? d.f.v.z : 0) < .3, 40]]); }); return; }
     const flown = !!s.flyer, still = s.reel > -.05, idle = Math.abs(s.reel) < .05; s.swimmers.forEach((d, k) => {
       const a = hand(k); if (!a || d.mode === 'dead') return; s.as(d, () => { const work = a.order && a.order.kind === 'work', gap = d.mode === 'free' ? s.hookGap() : 0, ready = d.mode === 'free' && s.tow && !s.tow.own && s.tow.strop >= 1; call(k, a, !flown ? [] : [
-        ['Take them up', !!s.hung && !s.hung.own && still && s.L > 4 && d.mode === 'free', 7], ['Bring us up', d.mode === 'off' && !!s.carry && s.latched && still && s.L > 4, 6], ['Getting tired', d.mode === 'free' && d.wet > .3 && d.own.grip < .4, 1],
+        ['Hook caught', !!s.wireBit, 1.5], ['New cable', !!s.wireOff && !s.wireFall, 2], ['Take them up', !!s.hung && !s.hung.own && still && s.L > 4 && d.mode === 'free', 7], ['Bring us up', d.mode === 'off' && !!s.carry && s.latched && still && s.L > 4, 6], ['Getting tired', d.mode === 'free' && d.wet > .3 && d.own.grip < .4, 1],
         ['Send the hook down', ready && !s.hung && s.L < 5 && idle, 6], ['Hook closer', ready && !s.hung && s.L >= 5 && gap > 5, 9], ['Ready to go down', d.mode === 'skid' && !d.own.skidUp && idle, 8], ['Move me on', work && d.mode === 'off' && !s.carry && idle && s.L > 6 && !a.round(s, d).length, 9]]); });
     });
     if (!flown) { const a = hand('pilot'), O = a && a.order; call('pilot', a, [['Where to', !!a && !s.loose && !s.carry && !s.hung && !s.parked && (!O || O.kind === 'over' || O.kind === 'hold') && s.swimmers.every(d => s.seated(d) || d.mode === 'dead'), 25], ['Standing by', !!a && !!O && (O.kind === 'over' || O.kind === 'hold') && s.loose && idle, 45]]); }
