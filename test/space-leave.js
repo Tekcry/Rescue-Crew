@@ -1,7 +1,7 @@
 // Letting go of the station and what for: catching somebody adrift with the ring, pulling the propellant module clear, joining on again, sheltering people, and leaving for good.
 // node test/space-leave.js
 const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
-for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
+for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
 let bad = 0; const ok = (n, t, x = '') => { console.log(t ? 'ok  ' : 'FAIL', n, x); if (!t) bad++; }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const make = faults => { Dice.seed(7); const s = new Space.SpaceSim('squall', { crew: [1, 2], n: 2, faults, moored: true }); s.wave.t = 1e9; s.seen = {}; s.run = (sec, f = () => ({}), g = () => ({}), done) => { const t = s.t; for (let i = 0; i < sec * 60 && !(done && done()); i++) { s.step({ crew: [f(i), g(i)] }); for (const e of s.events) s.seen[e.type] = (s.seen[e.type] || 0) + 1; s.events.length = 0; } return s.t - t; }; s.sit(s.crew[0], Space.PILOT, true); s.run(.1); return s; };
 { // letting go, and back
