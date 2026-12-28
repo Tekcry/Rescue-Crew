@@ -15,7 +15,7 @@ function fetchScore(name) {
 }
 class Score {
   constructor(x, out, name) {
-    this.x = x; this.level = -1; this.t0 = 0; this.playing = false; this.cur = null; this.sets = {}; this.bufs = new Map(); this.name = FILE[name] ? name : 'drive'; this.g = (v, to) => { const n = x.createGain(); n.gain.value = v; n.connect(to); return n; };
+    this.x = x; this.level = -1; this.t0 = 0; this.playing = false; this.cur = null; this.sets = {}; this.bufs = new Map(); this.name = this.pick = FILE[name] ? name : 'drive'; this.g = (v, to) => { const n = x.createGain(); n.gain.value = v; n.connect(to); return n; };
     this.vol = this.g(LEVEL.low, out); const eq = x.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = 1900; eq.Q.value = .6; eq.gain.value = -5; eq.connect(this.vol); // room for voices
     this.shots = this.g(1, eq); this.fade = this.g(1, eq);
   }
@@ -28,7 +28,10 @@ class Score {
   }
   // Change score. Mid-rescue the new one fades in while the old one fades out, on the level the music is already at
   use(name) {
-    if (!FILE[name]) return; this.name = name; if (this.asking === name) return; this.asking = name;
+    if (!FILE[name]) return; this.pick = name; this.play(name);
+  }
+  play(name) {
+    this.name = name; if (this.asking === name) return; this.asking = name;
     this.set(name).then(set => { if (this.name !== name || this.cur === set) return; const was = this.cur; this.cur = set; if (this.playing) { this.run(set, true); this.drop(was); } }).catch(() => 0).then(() => { if (this.asking === name) this.asking = null; });
   }
   run(set, cross) {
@@ -44,10 +47,11 @@ class Score {
     const up = level > this.level; for (const k in D.mix) gains[k].gain.setTargetAtTime(D.mix[k][level], t, up ? .03 : .7); if (up && !first && level > 1) this.shot('hit', t); this.level = level;
   }
   shot(k, t) { const s = this.x.createBufferSource(); s.buffer = this.cur.buf[k]; s.connect(this.shots); s.start(t, this.cur.D.lead + .15); } // one-shots carry .15 s of run-up
-  follow(mode, paused, s) {
-    if (this.x.state !== 'running') return; if (!this.cur) return void this.use(this.name); if (mode === 'end') return; if (!this.playing) this.begin();
+  // own: a rescue that has a score of its own, whatever has been picked for the others, and says itself how much of it is to be heard
+  follow(mode, paused, s, own) {
+    if (this.x.state !== 'running') return; { const w = own ? own.name : this.pick; if (w !== this.name) this.play(w); } if (!this.cur) return void this.use(this.name); if (mode === 'end') return; if (!this.playing) this.begin();
     const left = s.outside, out = !!s.staged || !s.seated(s.swimmer);
-    const held = s.carry || s.hung || s.tow; this.to(mode === 'title' ? 0 : s.over ? 1 : left === 1 && (held || out) ? 4 : held ? 3 : out ? 2 : 1); this.fade.gain.setTargetAtTime(paused ? .35 : 1, this.x.currentTime, .3);
+    const held = s.carry || s.hung || s.tow; this.to(mode === 'title' ? 0 : own ? own.level : s.over ? 1 : left === 1 && (held || out) ? 4 : held ? 3 : out ? 2 : 1); this.fade.gain.setTargetAtTime(paused ? .35 : 1, this.x.currentTime, .3);
   }
   finish(won) { if (!this.playing) return; const t = this.x.currentTime; this.playing = false; this.fade.gain.setTargetAtTime(0, t, .12); for (const k in this.sets) { const e = this.sets[k]; for (const s of [...e.src || [], ...e.dying || []]) s.stop(t + 1); e.src = e.dying = null; } this.shot(won ? 'win' : 'lose', t + .05); }
 }

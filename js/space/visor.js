@@ -33,7 +33,7 @@ const Visor = globalThis.Visor = {
   begin(t) { this.seen.clear(); this.now = t * 1000; },
   // i: whose glass. c: their camera. r: their part of the screen in pixels
   show(i, s, d, c, r, cam = {}) {
-    if (d.own.mode !== 'on' || s.over || d.own.weld || d.own.glide || cam.scope && cam.eye === 'dock') return; const lens = !!cam.scope; /* through a camera the marks stand on what is in the picture, and none is bright */ const all = goals(s, d), by = new Map(); for (const g of all) { const w = lead(s, d, g), k = w.key || g.kind + (g.kind === 'people' ? g.room : all.filter(q => q.kind === g.kind).indexOf(g)), o = by.get(k); if (o) o.l.push(g); else by.set(k, { l: [g], w }); }
+    if (d.own.mode !== 'on' || s.over || d.own.weld || d.own.glide || cam.scope && (cam.dock || cam.eye === 'dock')) return; const lens = !!cam.scope; /* through a camera the marks stand on what is in the picture, and none is bright */ const all = goals(s, d), by = new Map(); for (const g of all) { const w = lead(s, d, g), k = w.key || g.kind + (g.kind === 'people' ? g.room : all.filter(q => q.kind === g.kind).indexOf(g)), o = by.get(k); if (o) o.l.push(g); else by.set(k, { l: [g], w }); }
     const first = lens || !all[0] || all[0].dim ? null : all[0]; M.copy(c.matrixWorld).invert(); const e5 = c.projectionMatrix.elements;
     for (const [k, o] of by) {
       const g = o.l[0], main = g === first, id = i + k, T = pool[id] || (pool[id] = this.make()), fresh = this.now - T.t > 400 || this.now < T.t, dt = Math.min(.1, (this.now - T.t) / 1000); T.t = this.now; this.seen.add(id); const n = near(o.w.p, d.z.c), far = n + (o.w.key ? near(o.w.p, g.p) : 0);
