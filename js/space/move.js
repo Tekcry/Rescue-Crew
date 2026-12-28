@@ -85,7 +85,7 @@ const Move = {
   brace(d) { const z = d.z, k = z.task; z.held = true; const to = b1.copy(k.p).addScaledVector(k.n, k.near ?? (k.low ? .74 : .82)).sub(z.c); to.y -= k.low || .1; if (k.aside) to.x += k.aside; const l = to.length(), v = Math.min(.55, l * 1.5); to.multiplyScalar(l > .001 ? v / l : 0); this.ease(z, to, EASE, 3.2); this.go(d, z.gap); this.turn(d); },
   // Moves the whole body, and keeps it out of what is solid and off everybody else
   go(d, wall) {
-    const z = d.z, c = z.c, S = this.st, sp = z.v.length(), top = 1.38; if (sp > top && !(this.t < (z.thrown || 0))) z.v.multiplyScalar(Math.max(top / sp, 1 - 1.5 * DT / sp)); c.addScaledVector(z.v, DT);
+    const z = d.z, c = z.c, S = this.st; if (z.strait) this.strait(z); const sp = z.v.length(), top = 1.38; if (sp > top && !(this.t < (z.thrown || 0))) z.v.multiplyScalar(Math.max(top / sp, 1 - 1.5 * DT / sp)); c.addScaledVector(z.v, DT);
     const out = !z.inn, g = out ? S.off(c, nn) - .46 : S.room(c.x, c.y, c.z, d.S < 1.1 ? .4 : .44, S.open, nn); const closing = -away(z.v, nn); if (closing > .04 && g > 0 && g < closing * closing / 2.6) z.v.addScaledVector(nn, Math.min(closing, 1.4 * DT)); /* hands, knees or a slack shoulder give before the wall does */ if (g < 0 && g > -1.2) { const u = away(z.v, nn); if (u < 0) { if (u < -.35) this.emit('thud', c, Math.min(1, -u), { m: z.room }); z.v.addScaledVector(nn, -u * (z.held ? .25 : .35)); } c.addScaledVector(nn, Math.min(-g, .5 * DT + .012 * (g < -.2 ? 3 : 1))); } void wall;
     if (this.solid) this.solid(d); // js/space/climb.js: nobody goes through anybody or anything
   },
