@@ -14,7 +14,7 @@ const ICON = {
 const name = m => m === OUT ? 'Outside' : m === BOAT ? SHIP.name : MODS[m].name;
 function goals(s, d) {
   const S = s.st, z = d.z, B = s.ship, l = [], F = s.faults || [], known = f => f.found && !f.done, big = h => h.r >= .18, found = h => F.some(f => f.hole === h && known(f)), spot = SPOTS[d.own.spot], hands = ['L', 'R'].map(k => z.g[k] && z.g[k].d).filter(q => q && !q.own), add = (rank, kind, label, room, p, shut, dim) => l.push({ rank, kind, label, room, p, shut: !!shut, dim: !!dim });
-  if (!B.held) { // still in the ship: the port to join on to, the shaft when it is wanted, and what has been found so far
+  if (!B.held && (spot || z.afloat)) { // still in the ship: the port to join on to, the shaft when it is wanted, and what has been found so far
     const free = s.vacant(TUNNEL, d) && s.worth(TUNNEL), wanted = free && d.own.spot !== TUNNEL && (B.mode === 'soft' || B.far < 2 && s.crew.filter(m => m.own.mode === 'on' && m.own.spot !== PILOT).length === 0 || B.far < 6 && d.own.spot !== PILOT); if (wanted) add(0, 'shaft', 'Shaft', BOAT, B.at(SPOTS[TUNNEL].c, V()));
     if (spot && spot.role === 'pilot' || d.own.scope) add(1, 'port', 'Port', OUT, S.port.p, false, !spot || spot.role !== 'pilot'); for (const f of F) if (known(f)) add(f.kind === 'adrift' ? 3 : 4, f.kind, f.place, OUT, f.p(), false, true); return l.sort((a, b) => a.rank - b.rank);
   }
@@ -36,7 +36,7 @@ const Visor = globalThis.Visor = {
   begin(t) { this.seen.clear(); this.now = t * 1000; },
   // i: whose glass. c: their camera. r: their part of the screen in pixels
   show(i, s, d, c, r, cam = {}) {
-    if (d.own.mode !== 'on' || s.over || d.own.weld || d.own.glide || cam.scope && (cam.dock || cam.eye === 'dock')) return; const lens = !!cam.scope; /* through a camera the marks stand on what is in the picture, and none is bright */ const all = goals(s, d), by = new Map(); for (const g of all) { const w = lead(s, d, g), k = w.key || g.kind + (g.kind === 'people' ? g.room : all.filter(q => q.kind === g.kind).indexOf(g)), o = by.get(k); if (o) o.l.push(g); else by.set(k, { l: [g], w }); }
+    if (d.own.mode !== 'on' || s.over || d.own.weld || d.own.glide || cam.scope && (cam.dock || cam.eye === 'dock') && s.dockT === undefined) return; const lens = !!cam.scope; /* through a camera the marks stand on what is in the picture, and none is bright */ const all = goals(s, d), by = new Map(); for (const g of all) { const w = lead(s, d, g), k = w.key || g.kind + (g.kind === 'people' ? g.room : all.filter(q => q.kind === g.kind).indexOf(g)), o = by.get(k); if (o) o.l.push(g); else by.set(k, { l: [g], w }); }
     const first = lens || !all[0] || all[0].dim ? null : all[0]; M.copy(c.matrixWorld).invert(); const e5 = c.projectionMatrix.elements;
     for (const [k, o] of by) {
       const g = o.l[0], main = g === first, id = i + k, T = pool[id] || (pool[id] = this.make()), fresh = this.now - T.t > 400 || this.now < T.t, dt = Math.min(.1, (this.now - T.t) / 1000); T.t = this.now; this.seen.add(id); const n = near(o.w.p, d.z.c), far = n + (o.w.key ? near(o.w.p, g.p) : 0);

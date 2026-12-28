@@ -17,7 +17,7 @@ class Pod extends Job {
   }
   get due() { return this.order.find(i => !this.clamps[i].off); } // the one with its lamp lit
   get loose() { return this.due === undefined; }
-  open(q) { if (this.done || this.go) return false; return q === this.valve ? !this.shut : q.push ? this.loose : this.shut && !q.off && !(this.rest > this.s.t); }
+  open(q) { if (this.done || this.go) return false; return q === this.valve ? !this.shut : q.push ? this.loose && !this.towed : this.shut && !q.off && !(this.rest > this.s.t); }
   dead(q) { return this.done || this.go || q.off || q === this.valve || q.push ? null : this.shut ? 'Jammed' : 'Under pressure'; }
   hold(d, j) {
     const q = j.ref, s = this.s; if (!this.open(q)) return true; if (q === this.valve) { if (j.t < q.take) return false; this.shut = true; s.emit('valve', q.p, 1, { m: this.m, solid: 1 }); return true; }
@@ -28,8 +28,8 @@ class Pod extends Job {
   }
   step() {
     const s = this.s, S = s.st, L = s.level, B = this.body; if (this.gone) return; if (!this.go) {
-      if (this.work && s.t - (this.pushed || 0) > .3) { this.work = 0; for (const p of this.pushes) p.k = 0; } if (!this.work) { this.tx += this.kick.x * DT * 2 - this.tx * DT * 1.6; this.ty += this.kick.y * DT * 2 - this.ty * DT * 1.6; this.kick.multiplyScalar(1 - DT * 2.5); }
-      this.heat += DT / L.pod * (s.dockT === undefined ? .1 : 1) * (this.shut ? .45 : 1); if (this.heat > .35 && s.t > (this.groan || 0)) { this.groan = s.t + 9 - 7 * Math.min(1, this.heat) + s.rnd() * 3; s.emit('groan', this.where(), this.heat, { solid: 1 }); } if (this.heat >= 1) this.blow(false); return; }
+      if (this.towed); else if (this.work && s.t - (this.pushed || 0) > .3) { this.work = 0; for (const p of this.pushes) p.k = 0; } if (!this.work && !this.towed) { this.tx += this.kick.x * DT * 2 - this.tx * DT * 1.6; this.ty += this.kick.y * DT * 2 - this.ty * DT * 1.6; this.kick.multiplyScalar(1 - DT * 2.5); }
+      this.heat += DT / L.pod * (s.dockT === undefined ? .1 : 1) * (this.shut ? .45 : 1); if (this.heat > .35 && s.t > (this.groan || 0)) { this.groan = s.t + 9 - 7 * Math.min(1, this.heat) + s.rnd() * 3; s.emit('groan', this.where(), this.heat, { solid: 1 }); } if (this.heat >= 1) this.blow(this.out > 9); return; }
     this.v = Math.min(1.6, this.v + DT * .05); this.out += this.v * DT; B.a = -HULL - LONG - this.out; B.b = -HULL - .25 - this.out; this.tx += this.tx * .1 * DT; if (this.out > 2.5 && !this.clear) { this.clear = true; S.chain(); } if (this.out > 6) this.done = true; /* well away: that is all there was to do */ if (this.out > (this.heat > .5 ? 16 : 34)) this.blow(true);
   }
   // Out there it is only a flash. Against the hull it takes the wall with it, and whoever is near
@@ -39,7 +39,7 @@ class Pod extends Job {
   }
   right() { return { x: clamp(-this.tx * 7, -1, 1), y: clamp(-this.ty * 7, -1, 1) }; } // what a careful hand does about it
   next(d) { if (this.done || this.go) return null; if (!this.shut) return this.valve; if (this.loose) return this.pushes.slice().sort((a, b) => near(a.p, d.z.c) - near(b.p, d.z.c))[0]; return this.clamps[this.due]; }
-  where() { return V(this.x + this.tx * 2, this.ty * 2, -HULL - LONG / 2 - this.out); }
+  where() { return V(this.x + (this.slide || 0) + this.tx * 2, this.ty * 2, -HULL - LONG / 2 - this.out); }
   sum(add) { for (const v of [this.heat, this.tx, this.ty, this.out, this.work || 0]) add(v); }
 }
 

@@ -257,6 +257,8 @@ A pilot and up to three astronauts, all in the same suit with the same abilities
 
 **Joining on.** The port is at the end of the Hub, and the shaft is in the ship's tail, so the pilot backs in. Within about 15 metres of the port the view flies over to the camera on the ring by itself (A changes back and forth). While it does, the sticks act as seen in that picture. Its brackets draw together the faster you close, and turn amber when that is too fast to be caught. Bring the ring to within a couple of metres, slowly and square. Somebody at the shaft (Y again, once it is near) runs it out and slides its ring over the middle. The petals catch, the ship swings to rest, and winding the left stick round closes the twelve hooks. When the pressures match the hatch can be opened. One person can do all of it, a step at a time. After that everybody can get up (RB) and float through. People are safe once they are aboard the ship.
 
+**Flying again.** With its hatch shut, the pilot can let go of the station (A in the seat), and come back as often as they like. The ring at the end of the shaft catches anybody adrift within a metre and a half, if they are not going by too fast. It takes hold of a propellant module whose clamps are off, which can then be pulled away straight. The hull shelters whoever is behind it from a shower, and the lamps light the dark side. Flying off for good, 75 metres out, ends the rescue with whoever is aboard, once nobody of the crew is left on the station.
+
 **The ship** has four rooms in a line: the cockpit, the rescue bay with the tools, the bay for people and the airlock. A hard knock lets air out through a small hole in its side, which any suit can patch (hold Use). It goes on the list and the maps by itself. While the ship is joined on, the hole drinks from the station's tanks.
 
 **Moving.** Hand over hand, and no other way. Push the left stick and a hand leaves its hold, reaches for the next one that way, closes on it and draws you past; then the other follows. Short handrails, door frames, seat backs and the rails outside are holds. A bare wall is not: a flat hand stops you there and pushes you off. With nothing to climb by the way you press, a soft shove takes you straight across to whatever is there, and a hand comes up and catches. Hold A and let go for a harder push. Let go of everything and you drift as you were going: the stick does nothing. LT and RT take hold of a person or a line, one hand each, and the other hand climbs on alone.
@@ -503,6 +505,8 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/space/art.js` | How the station looks |
 | `js/space/fixart.js` | How torn cables, a jammed wing and life support look |
 | `js/space/faults.js` | What is wrong this time, and how each thing is put right |
+| `js/space/perils.js` | The propellant module and the fire |
+| `js/space/leave.js` | Letting go of the station, catching and towing with the ring, and leaving |
 | `js/space/shipart.js` | Rescue 11: its rooms, doors, seats, tools and measurements for the game, and how it looks |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
 | `js/space/view.js` | The ship seen from behind, its lamps, the station's windows at night, and how tense the music is |

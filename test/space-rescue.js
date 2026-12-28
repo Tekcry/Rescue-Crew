@@ -1,7 +1,7 @@
 // The rescue on the space station: air, doors, plates and the seam round them, the people, the second shower, and how it ends.
 // node test/space-rescue.js
 const fs = require('fs'), path = require('path'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn;
-for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
+for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
 Space.FULL = false; // the same hole and the same person adrift every time: these checks know their way about
 const { SpaceSim, OUT, HUB, LOCK, LAB, HAB, BOAT, SPOTS, DZ, LX, SILL, SEGS } = Space, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); let bad = 0; const ok = (n, t, x = '') => { console.log(t ? 'ok  ' : 'FAIL', n, x); if (!t) bad++; }, E = -Math.PI / 2, near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const make = (w = 'squall', o = {}) => { Dice.seed(o.seed || 1); const s = new SpaceSim(w, { moored: true, crew: [1, 2], ...o }); s.seen = []; s.run = (sec, f = () => ({}), g = () => ({})) => { for (let i = 0; i < sec * 60; i++) { s.step({ crew: [f(i), g(i)] }); for (const e of s.events) s.seen.push(e.type); s.events.length = 0; } }; return s; };
