@@ -91,11 +91,11 @@ class Fall {
     if (!c.t) return; const e = clamp((t - c.t) / 11, 0, 1); c.k = c.to * (e * e * (3 - 2 * e) + .05 * Math.sin(e * 9.42) * (1 - e)); J.slew = c.k; b.still = false; if (e >= 1) { c.k = c.to + .012 * Math.sin((t - c.t) * 1.7); J.slew = c.k; if (b.lean > .5) this.dropBoom(); }
   }
   dropBoom() {
-    const R = this.R, J = R.by.JB, c = this.crane; if (c.down) return; c.down = R.t || .01; const f = this.holder(this.boom[0]), b = this.free(this.boom.slice(), f, 'boom'), h = this.single(this.hook, f); for (const p of this.boom) { p.off = true; p.body = b; } const rest = f.parts.filter(p => !this.boom.includes(p) && p !== this.hook); J.solid = J.solid.filter(q => !q.boom); f.parts = rest; f.weigh(); if (f.stands) this.place(J); b.boom = true; b.mate = J; h.mate = J; b.s[4] += luck(.02, .08); const cab = J.parts.find(p => p.wreck === 'cab');
+    const R = this.R, J = R.by.JB, c = this.crane; if (c.down) return; c.down = R.t || .01; const f = this.holder(this.boom[0]), b = this.free(this.boom.slice(), f, 'boom'), h = this.single(this.hook, f); for (const p of this.boom) { p.off = true; p.body = b; p.gone = false; p.move(); p.pp.copy(p.pos); } const rest = f.parts.filter(p => !this.boom.includes(p) && p !== this.hook); J.solid = J.solid.filter(q => !q.boom); f.parts = rest; f.weigh(); if (f.stands) this.place(J); b.boom = true; b.mate = J; h.mate = J; b.s[4] += luck(.02, .08); const cab = J.parts.find(p => p.wreck === 'cab');
     for (const x of [-1.1, 1.1]) this.pin(this.boom[0], V(16 + x, 58.4, -7.6), cab, 60, { foot: true }); this.pin(this.boom[2], V(16, 84.6, -56.3), this.hook, 200, { r2: V(16, 75.4, -56.4), rope: 9.2 }); R.bays.cr.hurry = luck(9, 13); this.s.emit('part', b.spot(BOOM.e, a3), 1); this.s.emit('collapse', J.pos, .7);
   }
   // The boom folds where it was hit, and hangs together by its chords for a while
-  buckle(b) { const f = this.boom, d = f.dir; if (!b.boom || b.dead) return; this.drop(b); const l = f.filter(p => p.body === b); b.boom = false; for (const p of l) { const c = this.free([p], b, 'boom'); p.body = c; p.gone = false; c.mate = b.mate; p.move(); p.pp.copy(p.pos); this.jog(c, .25); } for (let k = 1; k < 3; k++) { const at = BOOM.a.clone().addScaledVector(d, f.len * k / 3), u = V(0, -d.z, d.y).multiplyScalar(-1.1); for (const x of [-1, 1]) this.pin(f[k - 1], at.clone().add(u).setX(16 + x), f[k], luck(7, 16), { soft: true }); } }
+  buckle(b) { const f = this.boom, d = f.dir; if (!b.boom || b.dead) return; this.drop(b); const l = f.filter(p => p.body === b); b.boom = false; for (const p of l) { const c = this.free([p], b, 'boom'); p.body = c; p.up = -1; c.mate = b.mate; p.move(); p.pp.copy(p.pos); this.jog(c, .25); } for (let k = 1; k < 3; k++) { const at = BOOM.a.clone().addScaledVector(d, f.len * k / 3), u = V(0, -d.z, d.y).multiplyScalar(-1.1); for (const x of [-1, 1]) this.pin(f[k - 1], at.clone().add(u).setX(16 + x), f[k], luck(7, 16), { soft: true }); } }
 
   // ---- What a falling piece does to whatever is still standing ----
   strike(m) {
@@ -113,7 +113,7 @@ class Fall {
 
   // ---- The sea ----
   splash(b, v, size) {
-    const s = this.s, x = b.pos.x, z = b.pos.z, h = s.sea.at(x, z, s.t, W).h; s.emit('sploosh', { x, y: h, z }, size); if (this.log) this.log.push({ t: this.R.t, splash: size, tag: b.tag }); if (size > .8) { const l = s.sea.rings; l.push({ x, z, t: s.t, a: Math.min(2.8, size * .62) }); if (l.length > 4) l.shift(); }
+    const s = this.s, x = b.pos.x, z = b.pos.z, h = s.sea.at(x, z, s.t, W).h; s.emit('sploosh', { x, y: h, z }, size); if (this.log) this.log.push({ t: this.R.t, splash: size, tag: b.tag }); const l = s.sea.rings; if (size > .8 && !l.some(r => s.t - r.t < 1.5 && Math.hypot(r.x - x, r.z - z) < 22)) { l.push({ x, z, t: s.t, a: Math.min(2.6, size * .62) }); if (l.length > 4) l.shift(); }
   }
   float(b) {
     const s = this.s; if (b.asleep || b.ab[1] > 9 + s.sea.amp) return; if (b.ab[4] < -14) { b.s[0] *= .985; b.s[2] *= .985; b.s[1] += (-4.6 - b.s[1]) * .03; b.s[3] *= .985; b.s[4] *= .985; b.s[5] *= .985; b.s[1] += G * DT; return; } // far down: only sinking
@@ -124,7 +124,7 @@ class Fall {
     for (const p of b.parts) if (p.soak) p.wetT += DT * Math.min(1, .3 + p.soak); if (sum > .015) { const down = -b.s[1] + w.vy; if (b.dry !== 0 && down > 3.5) this.enter(b, down); b.dry = 0; } else if (b.dry !== undefined) { b.dry += DT; if (b.dry > 2) b.dry = undefined; } b.wet = sum; if (!sum) return;
     const I = b.I; v[0] += fx * b.im * DT; v[1] += fy * b.im * DT; v[2] += fz * b.im * DT; v[3] += (I[0] * tx + I[1] * ty + I[2] * tz) * DT; v[4] += (I[3] * tx + I[4] * ty + I[5] * tz) * DT; v[5] += (I[6] * tx + I[7] * ty + I[8] * tz) * DT; const k = 1 - .9 * sum * DT; v[3] *= k; v[4] *= k; v[5] *= k;
   }
-  enter(b, v) { const size = clamp(Math.sqrt(b.m / 1000) * v / 62, .12, 4); if (size > .25 || !b.said) this.splash(b, v, size); b.said = true; if (v > 5) b.broke = Math.max(b.broke || 0, v); }
+  enter(b, v) { let size = clamp(Math.sqrt(b.m / 1000) * v / 85, .12, 3.6); { const l = this.wets || (this.wets = []), t = this.R.t; this.wets = l.filter(q => t - q.t < .7); if (this.wets.some(q => Math.hypot(q.x - b.pos.x, q.z - b.pos.z) < 11)) size *= .45; /* into the hole the last one made */ else this.wets.push({ t, x: b.pos.x, z: b.pos.z }); } if (size > .25 || !b.said) this.splash(b, v, size); b.said = true; if (v > 5) b.broke = Math.max(b.broke || 0, v); }
 
   // ---- One step of everything that is loose ----
   step(t) {
@@ -156,7 +156,7 @@ class Fall {
       if (b.dead) continue; const dv = b.jolt * b.im, tilt = b.R[4], v = b.s; if (b.over > this.over) this.over = b.over;
       if (dv > .5 && t > (b.noiseT || 0)) { b.noiseT = t + .22; s.emit('crunch', b.at, clamp(Math.sqrt(b.jolt) / 900, .15, 1.4)); if (dv > 2) this.litter(b.at, 2, 1.5); if (this.log) this.log.push({ t, dv, tag: b.tag, n: b.parts.length }); }
       if (b.mods) { // a section still in one piece: loose things go over the side first, then it breaks up
-        if (tilt < .97 && this.blocks.length < MOST && Dice.roll() < .2) { const p = b.parts.find(p => (p.wreck === 'box' || p.wreck === 'tank') && tilt < (p.hold ??= luck(.8, .955))); if (p) this.loosen(p, .3); } if (dv > .9 && b.jv > 2 || b.broke || tilt < Math.cos(b.lim)) this.sever(b, clamp(.4 + dv * .25, .4, 1.4)); continue; }
+        if (tilt < .97 && this.blocks.length < MOST && Dice.roll() < .2) { const p = b.parts.find(p => (p.wreck === 'box' || p.wreck === 'tank') && tilt < (p.hold ??= luck(.8, .955))); if (p) this.loosen(p, .3); } if (dv > .9 && b.jv > 2 || b.broke || tilt < Math.cos(b.lim)) this.sever(b, clamp(.9 + dv * .25, .9, 1.8)); continue; }
       if (b.mod) { if (dv > 1.7 || b.broke > 6 || !b.hinged && tilt < .45 || b.hinged && tilt < -.1) this.crack(b, clamp(.5 + dv * .2, .5, 1.8)); continue; }
       if (b.boom && (dv > 1.6 || b.broke)) { this.buckle(b); continue; }
       const p = b.parts[0]; if (b.ab[4] < GONE) { for (const q of b.parts) { q.sunk = q.gone = true; q.body = null; q.pos.y = -900; q.pp.copy(q.pos); } this.drop(b); continue; }
