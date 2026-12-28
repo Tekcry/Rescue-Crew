@@ -279,13 +279,17 @@ Up to four astronauts, all in the same suit. One player on their own gets an AI 
 
 **The ship** has four rooms in a line: the cockpit, the rescue bay with the tools, the bay for people and the airlock. A hard knock lets air out through a small hole in its side, which any suit can patch (hold Use). It goes on the list and the maps by itself. While the ship is joined on, the hole drinks from the station's tanks.
 
-**Moving.** LT and RT (Q and E, U and O) are your left and right hand. Squeeze one and it reaches for the best hold ahead, closes on it and draws you past. Let go and you glide on as you were going. So: left, right, left, right. Both together stop you and hold you still. You go where you look, or the way the left stick says. A hold beside or behind you is something to push off from. Held on to for too long, the arm runs out and stops you. Hold A and let go for a push with the legs. Settings > Controls > **In space** has an automatic way instead, which is also how the touch screen and the AI climb.
+**Moving.** LT and RT (Q and E, U and O) are your left and right hand. Squeeze one and it reaches for the best hold ahead, closes on it and draws you past. Let go and you glide on as you were going. So: left, right, left, right. Both together stop you and hold you still. You go where you look, or the way the left stick says. A hold beside or behind you is something to push off from. Indoors a hand lets go by itself once the pull is made and its hold has gone out of your sight, and you glide on; it takes nothing else until you squeeze again. Outside no hand ever lets go by itself: held on to for too long, the arm runs out and stops you. In your own picture your hands stay where you can see them, at rest and through a pull. Hold A and let go for a push with the legs. Settings > Controls > **In space** has an automatic way instead, which is also how the touch screen and the AI climb.
 
-**Solid.** Nobody goes through anybody, through a loose rack or through a wall. Two pass easily in a room and in a wide hatch, but not in the shaft or the ship's own doorways: those are taken head first, one at a time. AI crew give way there, first to people playing, then to whoever is bringing somebody.
+**Solid.** Nobody goes through anybody, through a loose rack or through a wall. Two pass easily in a room and in a wide hatch, but not in the shaft or the ship's own doorways: those are taken head first, one at a time, and nobody goes into one faster than a crawl until they have come round to it. AI crew give way there, first to people playing, then to whoever is bringing somebody.
+
+**Arms and legs** are the body's own: bones of a fixed length, an elbow and a knee that swing no faster than a joint does, a hand that closes round the rail it holds or lies flat on a wall or a door. A limb that would be inside a wall, a rail or somebody else swings its joint round to where there is room, and folds in against the body when there is none. It is not perfect yet: in the shaft and against a door frame a limb, or the head of somebody being led, can still be in the wall for a moment (`node test/space-limbs.js` counts how often and how far).
 
 **Bringing people.** Hold Use on somebody who cannot move and they are tied to your waist, two at most. They trail behind on a short line and both your hands stay free. Hold Use on them again to untie them. A hand squeezed while looking straight at somebody close by takes hold of them instead.
 
-**Two lines outside.** The long one hooks itself to each yellow ring you pass, so it always leads back to the last one: Y winds you in to it, or whoever is on the line you hold. The short one at your waist goes from rail to rail with your hand and holds you if you are knocked off. Pushing off lets it go. B is a short burst of jet, six in all, refilled indoors.
+**Two lanyards outside.** Nothing is automatic. Two short lanyards hang at your waist, each with a hook. X clips one on to the rail in reach, and the second on to the next rail before the first comes off: hold X to take off the one further back. A hook slides along its rail with you and stops at the rail's end. The two marks at the lower left show them: a closed yellow hook round a bar is on, a faint open hook is off, a red broken one has been parted by debris. Y pulls you in on a lanyard. There is no jet. With no hook on and both hands open you drift, and there is no way back by yourself: once you are lost for good you start again aboard the ship, as anybody of the crew who is lost does.
+
+**The long line.** One 25 metre line is on a reel by the outer door. Hold Use there to take it, and again to stow it. Y winds in whoever is on it. It is how one of the crew goes out after another who is adrift, takes hold of them and brings them back. The AI partner does this by itself, and works its own hooks.
 
 **Lights.** Each room has its own light, the same seen from inside it or from next door. A room with no air or no power is dark but for red lamps and a strip or two that flicker, and the lamp on your helmet comes on. The rest of the station is dim and uneven until what is wrong has been mended.
 
@@ -458,8 +462,8 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Push off (hold, let go) | A | Space | L |
 | Levers, plates, patches (hold). At a seam: leave it | RB | R | I |
 | Power of the sealing tool | RT | E, or Q for half | O, or U for half |
-| Reel in (hold) | Y | B | N |
-| Jet | B | F | K |
+| Clip a hook on to a rail. Hold: take off the one further back | X | X | J |
+| Pull in on a lanyard, wind in the long line (hold) | Y | B | N |
 
 | Truck | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
