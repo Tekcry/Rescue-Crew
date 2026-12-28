@@ -103,7 +103,7 @@ class Mod extends Ship {
       if (m === up) n.set(0, 1, 0); else if (m === dn) n.set(0, -1, 0); else if (m === a) n.set(-1, 0, 0); else if (m === c) n.set(1, 0, 0); else n.set(0, 0, m === d ? -1 : 1); return m; }
     if (ax > this.hw || az > this.half) return 0; const h = this.slope(p.x, p.z), y = p.y - h; if (y > 1.1 || y < -this.thick - r) return 0;
     if (body && y > .1 && y < 1.05) { const g = .3 + r; for (const [d, k, a, x, z] of [[this.hw - p.x, 0, p.z + this.half, -1, 0], [this.hw + p.x, 1, p.z + this.half, 1, 0], [this.half - p.z, 2, p.x + this.hw, 0, -1], [this.half + p.z, 3, p.x + this.hw, 0, 1]]) if (d < g && d > .1 && this.fence(k, a)) { n.set(x, 0, z); return g - d; } }
-    if (y >= r || (this.holes && this.hole[this.cell(p.x, p.z)])) return 0; if (y > -this.thick * .55) { n.set(0, 1, 0); return r - y; } n.set(0, -1, 0); return y + this.thick + r;
+    if (y >= r || (this.holes && this.hole[this.cell(p.x, p.z)])) return 0; if (body === undefined && y < 0) { const ex = this.hw - ax, ez = this.half - az, e = Math.min(ex, ez); if (e < Math.min(-y, y + this.thick)) { ex < ez ? n.set(p.x < 0 ? -1 : 1, 0, 0) : n.set(0, 0, p.z < 0 ? -1 : 1); return e + r; } } /* a wire over the edge of a floor goes round the edge */ if (y > -this.thick * .55) { n.set(0, 1, 0); return r - y; } n.set(0, -1, 0); return y + this.thick + r;
   }
   // Where a rope can come down for someone here: the nearest pick-up point on foot, in this floor's own metres
   open(l, o) { const w = this.world(l.x, l.y, l.z, m1), s = this.set.spot(w, this); return s ? this.local(s, o) : o.copy(l); }

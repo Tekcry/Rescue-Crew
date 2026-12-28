@@ -521,7 +521,7 @@ const extra = {
     }
   },
   hitCrate(q, b) {
-    const p = l1.set(q.x - b.pos.x, q.y - b.pos.y, q.z - b.pos.z).applyQuaternion(b.qi), r = q.r, x = BOX.x + r - Math.abs(p.x), y = BOX.y / 2 + r - Math.abs(p.y), z = BOX.z + r - Math.abs(p.z); if (x <= 0 || y <= 0 || z <= 0) return; const m = Math.min(x, y, z), n = l2.set(m === x ? Math.sign(p.x) : 0, m === y ? Math.sign(p.y) : 0, m === z ? Math.sign(p.z) : 0).applyQuaternion(b.q), d = Math.min(.03, m); q.x += n.x * d; q.y += n.y * d; q.z += n.z * d; ease_(q, n, d);
+    const p = l1.set(q.x - b.pos.x, q.y - b.pos.y, q.z - b.pos.z).applyQuaternion(b.qi), r = q.r, x = BOX.x + r - Math.abs(p.x), y = BOX.y / 2 + r - Math.abs(p.y), z = BOX.z + r - Math.abs(p.z); if (x <= 0 || y <= 0 || z <= 0) return; const m = Math.min(x, y, z), n = l2.set(m === x ? Math.sign(p.x) : 0, m === y ? Math.sign(p.y) : 0, m === z ? Math.sign(p.z) : 0).applyQuaternion(b.q), d = Math.min(q.doll ? .03 : .1, m); q.x += n.x * d; q.y += n.y * d; q.z += n.z * d; ease_(q, n, d);
   },
 
   // ---- How people behave on a deck, in a raft, in hand or on the hook ----
@@ -585,7 +585,7 @@ const extra = {
   // ---- Solid ships ----
   hitShip(v, q, rub, near) {
     if (q.doll && q.doll.snag && q.doll.snag.hid) return; // somebody inside it: under the upturned hull, or in the attic under the slates
-    l1.set(q.x, q.y, q.z).sub(v.sp).applyQuaternion(v.sqi); const deep = v.out(l1, q.r, l2, q.doll && !q.doll.leap, near); if (deep <= 0) return; const c = v.hitBy, d = Math.min(.025, deep), nl = c && l2.x * c.vx + l2.y * c.vy + l2.z * c.vz; l2.applyQuaternion(v.sq); q.x += l2.x * d; q.y += l2.y * d; q.z += l2.z * d; ease_(q, l2, d); if (v.raft && q.doll) q.doll.hullT = this.t;
+    l1.set(q.x, q.y, q.z).sub(v.sp).applyQuaternion(v.sqi); const deep = v.out(l1, q.r, l2, q.doll && !q.doll.leap, near); if (deep <= 0) return; const c = v.hitBy, d = Math.min(q.doll ? .025 : .1, deep), /* a wire has no weight to speak of: it is put back outside at once */ nl = c && l2.x * c.vx + l2.y * c.vy + l2.z * c.vz; l2.applyQuaternion(v.sq); q.x += l2.x * d; q.y += l2.y * d; q.z += l2.z * d; ease_(q, l2, d); if (v.raft && q.doll) q.doll.hullT = this.t;
     if (nl > .9 && q.doll && q.m > 5) this.shove = [q.doll, l2.x * nl, l2.z * nl]; // hit by a sliding container
     if (!rub) return; const H = _.H, u = v.velAt(l3.set(q.x, q.y, q.z), l4), x = q.x - q.px - u.x * H, y = q.y - q.py - u.y * H, z = q.z - q.pz - u.z * H, n = x * l2.x + y * l2.y + z * l2.z; q.x -= (x - l2.x * n) * rub; q.y -= (y - l2.y * n) * rub; q.z -= (z - l2.z * n) * rub;
   },

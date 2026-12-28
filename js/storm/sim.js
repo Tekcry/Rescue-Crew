@@ -725,7 +725,7 @@ class Sim {
       for (const [b, l] of boatNear) for (const d of l) for (const q of d.all) this.hitHull(q, b);
       for (const [v, l, near] of ships) { v.sub(u); for (const [d, b] of l) { const rub = d.down > 0 ? .06 : d.g ? 0 : .02; for (const q of d.all) this.hitShip(v, q, rub, b); } for (let i = 0; i < n; i++) if (this.cable[i].w && near[i]) this.hitShip(v, this.cable[i], .14, near[i]); }
       if (wide) for (const e of ships) { const v = e[0], mid = e[3]; for (let i = 0; i < n; i++) { const q = this.cable[i], a = i ? this.cable[i - 1] : top, bx = mid[i]; if (!bx || !q.w && !a.w) continue; for (const f of fr) { const x = a.x + (q.x - a.x) * f, y = a.y + (q.y - a.y) * f, z = a.z + (q.z - a.z) * f; span.x = span.px = x; span.y = span.py = y; span.z = span.pz = z; this.hitShip(v, span, 0, bx); const dx = span.x - x, dy = span.y - y, dz = span.z - z; if (!dx && !dy && !dz) continue; const wa = a.w ? 1 - f : 0, wq = q.w ? f : 0, c = 1 / (wa * (1 - f) + wq * f); if (a.w) { a.x += dx * wa * c; a.y += dy * wa * c; a.z += dz * wa * c; a.px += dx * wa * c; a.py += dy * wa * c; a.pz += dz * wa * c; } if (q.w) { q.x += dx * wq * c; q.y += dy * wq * c; q.z += dz * wq * c; q.px += dx * wq * c; q.py += dy * wq * c; q.pz += dz * wq * c; } } } }
-      for (const [b, l] of ropeBoats) for (const q of l) this.hitHull(q, b); for (const [b, l] of ropeCrates) for (const q of l) this.hitCrate(q, b); for (const q of ropeHeli) this.hitHeli(q, hq);
+      for (const [b, l] of ropeBoats) for (const q of l) this.hitHull(q, b); for (const [b, l] of ropeCrates) for (const q of l) this.hitCrate(q, b); if (wide) { for (const [b, l] of ropeBoats) this.along(l, top, fr, q => this.hitHull(q, b)); for (const [b, l] of ropeCrates) this.along(l, top, fr, q => this.hitCrate(q, b)); } for (const q of ropeHeli) this.hitHeli(q, hq);
       for (const [b, l] of crates) for (const d of l) for (const q of d.all) this.hitCrate(q, b);
       for (const d of heliNear) for (const q of d.all) this.hitHeli(q, hq, d.own && d.own.dive);
       for (const d of solid) for (const q of d.core) for (const j of this.junk) { if (j.on || j.stowed) continue; const dx = q.x - j.pos.x, dy = q.y - j.pos.y, dz = q.z - j.pos.z, l = Math.hypot(dx, dy, dz), r = j.r + q.r; if (l < r && l > .01) { const c = Math.min(r - l, .012) / l, sh = j.m / (j.m + q.m); q.x += dx * c * sh; q.y += dy * c * sh; q.z += dz * c * sh; const g = c * (1 - sh); j.pos.x -= dx * g; j.pos.y -= dy * g; j.pos.z -= dz * g; } }
@@ -744,12 +744,16 @@ class Sim {
   hitHull(q, b) { if (q.doll && q.doll.snag && q.doll.snag.hid) return; /* somebody inside it */
     a1.set(q.x, q.y, q.z).sub(b.pos).applyQuaternion(r1.copy(b.q).conjugate()).applyQuaternion(qRollI);
     const z = Math.abs(a1.z) / HULL.half; if (z >= 1) return; const f = Math.sqrt(1 - z * z * z), a = HULL.beam * f + q.r, d = HULL.deep * f + q.r, x = a1.x, y = a1.y - HULL.cy, s = Math.sqrt(x * x / (a * a) + y * y / (d * d)); if (s >= 1) return;
-    let nx = x / (a * a), ny = y / (d * d); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; const depth = Math.min(.02, (1 - s) * Math.min(a, d));
+    let nx = x / (a * a), ny = y / (d * d); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; const depth = Math.min(q.doll ? .02 : .08, (1 - s) * Math.min(a, d));
     a2.set(nx, ny, 0).applyQuaternion(qRoll).applyQuaternion(b.q); q.x += a2.x * depth; q.y += a2.y * depth; q.z += a2.z * depth; ease_(q, a2, depth);
     if (q.doll) q.doll.hullT = this.t;
     const v = b.velAt(a3.set(q.x, q.y, q.z), a4), tx = q.x - q.px - v.x * H, ty = q.y - q.py - v.y * H, tz = q.z - q.pz - v.z * H, m = q.doll && q.doll.g && q.doll.g.keel && q.doll.planted ? 0 : .12, nn = tx * a2.x + ty * a2.y + tz * a2.z; // wet-steel friction
     q.x -= (tx - a2.x * nn) * m; q.y -= (ty - a2.y * nn) * m; q.z -= (tz - a2.z * nn) * m;
-    const im = q.m * depth / (H * SUB) * .5; b.v.addScaledVector(a2, -im / b.m);
+    const im = q.m * Math.min(.02, depth) / (H * SUB) * .5; b.v.addScaledVector(a2, -im / b.m);
+  }
+  // Try the wire part of the way along each stretch as well as at its joints, and share out what comes of it between the two ends
+  along(l, top, fr, hit) {
+    for (const q of l) { const i = this.cable.indexOf(q), a = i ? this.cable[i - 1] : top; for (const f of fr) { const x = a.x + (q.x - a.x) * f, y = a.y + (q.y - a.y) * f, z = a.z + (q.z - a.z) * f; span.x = span.px = x; span.y = span.py = y; span.z = span.pz = z; hit(span); const dx = span.x - x, dy = span.y - y, dz = span.z - z; if (!dx && !dy && !dz) continue; const wa = a.w ? 1 - f : 0, wq = q.w ? f : 0, c = 1 / (wa * (1 - f) + wq * f); for (const [p, k] of [[a, wa * c], [q, wq * c]]) if (k) { p.x += dx * k; p.y += dy * k; p.z += dz * k; p.px += dx * k; p.py += dy * k; p.pz += dz * k; } } }
   }
   hitHeli(q, qi, slide) {
     const h = this.heli; a1.set(q.x, q.y, q.z).sub(h.pos).applyQuaternion(qi); if (a1.y > 2.2 || a1.y < -2 || Math.abs(a1.z) > 3.9 || Math.abs(a1.x) > 1.86 + q.r) return;
