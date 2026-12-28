@@ -240,15 +240,15 @@ Up to three spacewalkers start in suits beside the airlock's open outer door, an
 
 **Lines.** Outside, a 26 metre safety line runs from the reel by the door. It drags a little, brakes over the last few metres and winds you gently back. Hold Y to be reeled in, or hold someone else's line and Y brings them to you. X fastens your short tether to whoever you hold, or to a rail.
 
-**Air.** Open hatches share it. Left alone the leak empties the Lab in about 4 minutes, 3 or 2.2 by difficulty, and everything joined to it. Whatever is shut tight fills up again from the tanks, while they last. In thin air anyone without a helmet passes out, and dies later. Suits hold six minutes and fill up in the airlock. The engineer's mask holds two. Moving air pulls people and loose things towards the hole.
+**Air.** Open hatches share it. Left alone the leak empties the Lab in about 4 minutes, 2.2 or 1.6 by difficulty, and everything joined to it. Whatever is shut tight fills up again from the tanks, while they last. In thin air anyone without a helmet passes out, and dies later. Suits hold six minutes and fill up in the airlock. The engineer's mask holds two. Moving air pulls people and loose things towards the hole.
 
 | | |
 |---|---|
-| The leak | Take a plate from the rack in the airlock (X). At the hole, from either side, hold RB to fix it: about seven seconds, but only with your feet in the loops (X) or with somebody holding you. Otherwise driving the bolts pushes you away |
+| The leak | Take a plate from the rack in the airlock (X). At the hole, from either side, hold RB to fix it: seven, nine or eleven seconds by difficulty, but only with your feet in the loops (X) or with somebody holding you. Otherwise driving the bolts pushes you away |
 | Hatches | Hold RB at the red crank, three seconds each way. With the pressures apart a hatch will not open: the crank lets air through first, which takes about ten seconds. Shutting one saves the air behind you, and leaves whoever is in front |
 | Airlock | Neither door lets air through while that would open the Hub to space |
 | People | Those who can move come by themselves while there is air all the way, or beside you where it is thin. One is out cold, one is shut in behind a rack that has to be hauled off its cable, and one is drifting away outside, trailing the cut end of a line you can catch |
-| Second shower | Once, after two and a half to four minutes. Flashes and pings come first. In the open it hurts, or cuts lines. Behind the hull you are safe. At its worst it makes a second hole and puts out the lights |
+| Second shower | Once, two to three minutes in, sooner in worse weather: within about a minute at the hardest. Flashes and pings come first. In the open it hurts, or cuts lines. Behind the hull you are safe. In a Storm or Monster it makes a second hole, in the Habitat, and in a Monster the lights go out |
 
 The station goes round into the Earth's shadow and out again: about 100 seconds of sun, 60 of dark. It ends when everyone is safe or lost, or when the Hub loses its air.
 

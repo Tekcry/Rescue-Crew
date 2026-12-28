@@ -4,10 +4,11 @@
 const { DT, clamp, _ } = Rescue, { V, Q, H, Doll, part, stick, solve, settle, dist, ease_ } = _, { Station, Move, MODS, RING, HUB, LOCK, LAB, HAB, OUT, HALF, SIDES, joint, chest, spot, where, speed, tie, balance, still, fresh } = Space;
 const SUB = Math.round(DT / H), a1 = V(), a2 = V(), a3 = V(), a4 = V(), nn = V(), UP = V(0, 1, 0);
 const LINE = 26, NODES = 27, RESPAWN = 30;
+// leak: how fast the hole empties the Lab. soon: when the second shower comes, and how much that varies, early enough that the crew is still at work. fix: seconds to fasten a plate. second: the size of the hole the shower makes in the Habitat
 const LEVELS = {
-  squall: { name: 'Slow leak', people: 5, leak: 1.2, tank: 210, fill: 2.2, drift: .1, wave: .35 },
-  storm: { name: 'Breach', people: 6, leak: 1.5, tank: 170, fill: 2, drift: .12, wave: .5 },
-  monster: { name: 'Debris storm', people: 7, leak: 1.95, tank: 150, fill: 2, drift: .13, wave: .7, second: true }
+  squall: { name: 'Slow leak', people: 5, leak: 1.2, tank: 210, fill: 2.2, drift: .1, wave: .35, soon: [120, 50], fix: 7 },
+  storm: { name: 'Breach', people: 6, leak: 1.9, tank: 160, fill: 2, drift: .12, wave: .5, soon: [70, 35], fix: 9, second: .13 },
+  monster: { name: 'Debris storm', people: 7, leak: 2.5, tank: 140, fill: 2, drift: .13, wave: .7, soon: [50, 30], fix: 11, second: .17, dark: 55 }
 };
 
 // A heavy thing adrift. Four weights at the corners of a tetrahedron inside it, which turn and stop exactly as the box would.
