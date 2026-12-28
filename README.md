@@ -1,5 +1,7 @@
 # Rescue Crew
 
+> **Work in progress.** Unfinished builds and how to go on with them are in `handover/`. Whoever takes over the oil rig: read `handover/rig-notes.md` too, it is newer than the handover's own section. Take this note out when that folder goes.
+
 Couch co-op rescues at sea, on a burning oil rig, in a burning building and on a holed space station, for one to four players on one screen. Cartoon 3D, physics-driven, built around teamwork and talking to each other.
 
 ## Play
