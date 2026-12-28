@@ -13,6 +13,7 @@ node test/strop.js > "$T/strop.log" 2>&1 || E=1
 node test/grab.js > "$T/grab.log" 2>&1 || E=1
 node test/axe.js > "$T/axe.log" 2>&1 || E=1
 for t in apart hoist winch-call carry; do node test/$t.js || E=1; done > "$T/winch.log" 2>&1
+node test/radio.js > "$T/radio.log" 2>&1 || E=1
 node test/skid.js > "$T/skid.log" 2>&1 || E=1
 node test/load.js > "$T/load.log" 2>&1 || E=1
 node test/calm.js > "$T/calm.log" 2>&1 || E=1

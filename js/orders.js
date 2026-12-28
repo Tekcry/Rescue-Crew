@@ -71,15 +71,18 @@ const Orders = globalThis.Orders = {
     if (m.role === 'boat') return null; const l = Crew.bodies(), me = l.indexOf(id), d = s.swimmers[me]; if (!d) return null; const to = s.swimmers.findIndex((d, k) => !l[k] && d.mode !== 'dead'), fly = s.flyer; /* what they can order depends on where they sit, not on where they started */ if (fly && l[fly.n]) return to < 0 ? null : { to, me };
     return { to: 'pilot', me, aft: to >= 0 && ['gun', 'fly'].includes(s.seatOf(d)) ? to : undefined };
   },
+  // With nobody but people about there is no one to order, but there is the radio: the same button and the same wheel, with things to say to each other
+  talker(id) { const m = Crew.members.get(id), g = this.game, s = g.s; if (!m || m.role === 'boat' || Crew.members.size < 2) return null; const l = s.staged ? g.stage.ids() : Crew.bodies(), me = l.indexOf(id); return me < 0 ? null : { talk: s.staged ? s.space ? 'space' : 'fire' : s.swimmers[me] && s.seatOf(s.swimmers[me]) === 'fly' ? 'pilot' : 'swimmer', me }; },
+  word(id) { return this.partner(id) ? 'Orders' : this.talker(id) ? 'Radio' : ''; },
   open: id => !!(seats[id] && seats[id].open),
   // At the controls and at the camera the shoulder buttons are taken, so theirs is on the D-pad
   key(id) { const m = Crew.members.get(id), s = this.game.s, d = m && !s.staged && s.swimmers[m.body]; if (m && s.space && s.crew[m.body] && s.crew[m.body].own.spot >= 0) return 'order2'; return d && ['gun', 'fly'].includes(s.seatOf(d)) ? 'order2' : 'order'; },
-  look(id, w, c) { const g = this.game; return w.space ? spaceLook(g, w.me, w.to, c) : w.fire ? fireLook(g, w.me, w.to, c) : w.to === 'pilot' ? pilotLook(g, w.me, c, w.aft) : swimLook(g, w.to, c); },
-  wheel(id, w, c) { const g = this.game; return w.space ? spaceWheel(g, w.me, w.to) : w.fire ? fireWheel(g, w.me, w.to, c) : w.to === 'pilot' ? pilotWheel(g, w.me, c, w.aft) : swimWheel(g, w.to); },
+  look(id, w, c) { const g = this.game; return w.talk ? { label: 'Copy', talk: true } : w.space ? spaceLook(g, w.me, w.to, c) : w.fire ? fireLook(g, w.me, w.to, c) : w.to === 'pilot' ? pilotLook(g, w.me, c, w.aft) : swimLook(g, w.to, c); },
+  wheel(id, w, c) { const g = this.game; return w.talk ? Radio.TALK[w.talk].map(label => ({ label, talk: true, o: {} })) : w.space ? spaceWheel(g, w.me, w.to) : w.fire ? fireWheel(g, w.me, w.to, c) : w.to === 'pilot' ? pilotWheel(g, w.me, c, w.aft) : swimWheel(g, w.to); },
   // Once a frame, before the controls are read
   update() {
     const g = this.game, t = now(), live = g && g.live; let any = false; for (const [id] of Crew.members) {
-      if (!Net.mine(id)) continue; const q = seat(id), w = live && this.partner(id); if (!w) { q.on = q.open = false; q.held = true; q.mute = false; delete Input.quiet[id]; continue; } any = true; const on = Input.order(id, this.key(id) === 'order'); if (!on) q.held = false; if (q.held) continue;
+      if (!Net.mine(id)) continue; const q = seat(id), w = live && (this.partner(id) || this.talker(id)); if (!w) { q.on = q.open = false; q.held = true; q.mute = false; delete Input.quiet[id]; continue; } any = true; const on = Input.order(id, this.key(id) === 'order'); if (!on) q.held = false; if (q.held) continue;
       if (q.mute && !q.open) { const [x, y] = Input.point(id); if (Math.hypot(x, y) < .2) { q.mute = false; delete Input.quiet[id]; } } // the stick that picked an order turns nothing until it is back in the middle
       if (on && !q.on) { q.on = true; q.t = t; q.open = false; q.pick = -1; q.gone = 0; const e = g.eye(id); q.smart = e && this.look(id, w, e.c); }
       if (on && !q.open && t - q.t > HOLD) { const e = g.eye(id); if (e) { q.open = true; q.l = this.wheel(id, w, e.c); Input.quiet[id] = q.mute = true; q.from = Input.point(id).join(); } }
@@ -88,24 +91,26 @@ const Orders = globalThis.Orders = {
     }
     document.body.classList.toggle('lead', any);
   },
-  give(id, w, e) { const q = seat(id); if (!e.o && !e.aft) { this.say(id, e.none || 'Not from here', true); return; } this.say(id, e.label); q.mark = e.p ? { p: V(e.p.x, e.p.y, e.p.z), t: now() } : null; for (const [to, o] of [[w.to, e.o], [w.aft, e.aft]]) { if (!o) continue; const m = { ...o, by: w.me }; if (Net.guest) Net.order(to, m); else this.obey(to, m); } },
+  give(id, w, e) { const q = seat(id); if (e.talk) { this.say(id, e.label); this.talk({ who: w.me, text: e.label }); Net.talk?.({ who: w.me, text: e.label }); return; } if (e.o || e.aft) { Radio.say(e.label, w.me); Net.talk?.({ who: w.me, text: e.label, quiet: true }); } if (!e.o && !e.aft) { this.say(id, e.none || 'Not from here', true); return; } this.say(id, e.label); q.mark = e.p ? { p: V(e.p.x, e.p.y, e.p.z), t: now() } : null; for (const [to, o] of [[w.to, e.o], [w.aft, e.aft]]) { if (!o) continue; const m = { ...o, by: w.me }; if (Net.guest) Net.order(to, m); else this.obey(to, m); } },
   // On the computer that runs the AI
   obey(to, o) { if (!o || !KINDS[o.kind]) return; const a = this.game.hand(to); if (a && a.led) a.tell(o); },
+  // Somebody on the radio: everyone hears it, and everyone but them sees it
+  talk(m) { Radio.say(m.text, m.who || 0); if (m.quiet) return; const g = this.game, l = g.s.staged ? g.stage.ids() : Crew.bodies(); for (const [id] of Crew.members) if (Net.mine(id) && l.indexOf(id) !== m.who) { const from = Crew.members.get(l[m.who]); this.say(id, (from ? 'P' + (from.n + 1) + ': ' : '') + m.text, true); } },
   say(id, text, back) { const q = seat(id); q.chip = { text, t: now(), back: !!back }; },
   // What an AI has to report goes to whoever it works for
   notes() {
     const g = this.game; if (Net.guest) return; const hear = (a, to) => { if (!a || !a.led || !a.note || a.note === a.heard) return; a.heard = a.note; if (!a.note.text) return; this.reply(to, a.note.text); if (Net.host) Net.all({ t: 'say', to, text: a.note.text }); }; if (g.s.staged) g.s.crew.forEach((d, i) => hear(g.hand(i), i)); else { hear(g.hand('pilot'), 'pilot'); g.s.swimmers.forEach((d, k) => hear(g.hand(k), k)); }
   },
-  reply(to, text) { for (const [id] of Crew.members) if (Net.mine(id) && this.partner(id)?.to === to) this.say(id, text, true); },
+  reply(to, text) { Radio.say(text, to === 'pilot' ? 3 : +to || 0); for (const [id] of Crew.members) if (Net.mine(id) && this.partner(id)?.to === to) this.say(id, text, true); },
   draw() {
-    const g = this.game, t = now(); this.notes(); for (const id in seats) {
+    const g = this.game, t = now(); if (g.live && !Net.guest) Radio.wait(g.s, to => g.hand(to)); this.notes(); Radio.tick(); for (const id in seats) {
       const q = seats[id], e = g.live && Crew.members.has(id) && Net.mine(id) ? g.eye(id) : null, r = e && e.r, z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; const show = (k, on, make) => { let n = q[k]; if (!on) { if (n && n.on) { n.style.display = 'none'; n.on = false; } return null; } if (!n) n = q[k] = make(); if (!n.on) { n.style.display = ''; n.on = true; } return n; };
       const wh = show('wh', r && q.open, () => { const n = el('wheel'); n.m = document.createElement('u'); n.append(n.m); n.l = [0, 1, 2, 3, 4, 5, 6, 7].map(() => { const b = document.createElement('b'); n.append(b); return b; }); return n; }); if (wh) { const R = Math.min(118 * z, r.w * .27, r.h * .33); wh.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h / 2}px)`; wh.m.style.width = wh.m.style.height = R * 2.9 + 'px'; wh.l.forEach((b, i) => { const o = q.l[i], a = i * Math.PI * 2 / q.l.length; b.style.display = o ? '' : 'none'; if (!o) return; if (b.textContent !== o.label) b.textContent = o.label; const c = (i === q.pick ? 'on' : '') + (o.o || o.aft ? '' : ' no'); if (b.className !== c) b.className = c; b.style.transform = `translate(${Math.sin(a) * R * (q.l.length > 6 ? 1.3 : 1.12)}px,${-Math.cos(a) * R * .92}px) translate(-50%,-50%)`; }); }
       const ch = show('ch', r && !q.open && q.chip && t - q.chip.t < 2.6, () => el('chip')); if (ch) { if (ch.textContent !== q.chip.text) ch.textContent = q.chip.text; const c = 'chip' + (q.chip.back ? ' back' : ''); if (ch.className !== c) ch.className = c; ch.style.opacity = clamp((2.6 - (t - q.chip.t)) * 3, 0, 1); ch.style.transform = `translate(${r.x + r.w / 2}px,${r.y + r.h * .7}px) translate(-50%,-50%)`; }
       let m = null; if (r && q.mark && t - q.mark.t < 1.1) { m = q.mark.p.clone().project(e.c); if (m.z > 1 || Math.abs(m.x) > 1 || Math.abs(m.y) > 1) m = null; } const mk = show('mk', m, () => el('mark')); if (mk) { const k = t - q.mark.t; mk.style.opacity = clamp((1.1 - k) * 2, 0, 1); mk.style.transform = `translate(${r.x + r.w * (m.x * .5 + .5)}px,${r.y + r.h * (.5 - m.y * .5)}px) translate(-50%,-50%) scale(${1.6 - Math.min(.6, k * 3)})`; }
     }
   },
-  clear() { for (const id in seats) { const q = seats[id]; q.on = q.open = false; q.held = true; q.mute = false; q.chip = q.mark = null; delete Input.quiet[id]; } if (this.game) this.draw(); }
+  clear() { Radio.clear(); for (const id in seats) { const q = seats[id]; q.on = q.open = false; q.held = true; q.mute = false; q.chip = q.mark = null; delete Input.quiet[id]; } if (this.game) this.draw(); }
 };
 // On a touch screen the finger slides from the button towards the order
 for (const e of document.querySelectorAll('[data-b$=" order 1"]')) { const t = Input.touch[e.dataset.b.split(' ')[0]]; let a = null; e.addEventListener('pointerdown', p => { a = [p.clientX, p.clientY]; t.ox = t.oy = 0; }); e.addEventListener('pointermove', p => { if (!a) return; t.ox = clamp((p.clientX - a[0]) / 55, -1, 1); t.oy = clamp((a[1] - p.clientY) / 55, -1, 1); }); for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => { a = null; }); }
