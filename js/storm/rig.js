@@ -10,18 +10,18 @@ const box = (x0, x1, y0, y1, z0, z1, o) => ({ x0, x1, y0, y1, z0, z1, ...o }), l
 // quarters with the helipad (Q, H), the wells (W) and the flare (F). Catwalks one person wide join them. Pick-up points are mostly small ledges hung off the sides.
 // Bays, and how many seconds each one has in a storm if half of it is alight. Water buys time, but the whole rig goes in the end.
 const BAYS = {
-  pad: { life: 92, fixed: 1, foot: 40, out: [-.2, -1] }, // the helipad hangs over the sea, and is the first thing to go
+  pad: { life: 92, fixed: 1, foot: 40, out: [-.2, -1], on: 'qu' }, // the helipad hangs over the sea, and is the first thing to go
   qu: { life: 640, out: [-1, -.2] }, mn: { life: 900, out: [.15, 1] }, we: { life: 600, out: [1, .3] }, fl: { life: 520, out: [-.3, -1] },
-  cr: { life: 330, foot: 38, out: [1, -.35] }, dk: { life: 470, foot: 44, out: [-.75, -.65] }, // the crane, then the drill floor and derrick, go over long before the rest
+  cr: { life: 330, foot: 38, out: [1, -.1], on: 'mn' }, dk: { life: 470, foot: 44, out: [-1, -.1], on: 'mn' }, // the crane, then the drill floor and derrick, go over long before the rest
   c1: { life: 330, link: ['qu', 'mn'] }, c2: { life: 520, link: ['qu', 'mn'] }, c3: { life: 210, link: ['qu', 'mn'] }, c4: { life: 560, link: ['mn', 'we'] }, c5: { life: 380, link: ['mn', 'we'] }, c6: { life: 250, link: ['mn', 'we'] }, c7: { life: 540, link: ['mn', 'fl'] },
-  // The pick-up ledges on the middle block tear off one by one, and the jib comes off the crane, whatever the fire does. Water cannot buy these any time
-  pS: { life: 260, fixed: 1, foot: 26, out: [0, 1], link: ['mn'] }, pE: { life: 400, fixed: 1, foot: 34, out: [1, 0], link: ['mn'] }, pN: { life: 9999, fixed: 1, foot: 42, out: [0, -1], link: ['mn'] }, bm: { life: 210, fixed: 1, foot: 60, out: [0, -1], link: ['cr'] }
+  // The pick-up ledges on the middle block tear off one by one, whatever the fire does. Water cannot buy these any time. on: what it stands on, and goes down with
+  pS: { life: 260, fixed: 1, foot: 26, out: [0, 1], link: ['mn'], on: 'mn' }, pE: { life: 400, fixed: 1, foot: 34, out: [1, 0], link: ['mn'], on: 'mn' }, pN: { life: 9999, fixed: 1, foot: 42, out: [0, -1], link: ['mn'], on: 'mn' }
 };
 // No two rescues come apart in the same order. The blocks swap times with each other, and so do the catwalks between the same two blocks, so a way across is always
 // left while there is somewhere to cross to, but never the one you used last time. The helipad still goes first and the middle, where everything joins, still goes last
 function lives() {
   const n = {}, mix = (...l) => { const v = l.map(k => BAYS[k].life); for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Dice.roll() * (i + 1)), a = v[i]; v[i] = v[j]; v[j] = a; } l.forEach((k, i) => n[k] = v[i] * (.85 + Dice.roll() * .3)); };
-  for (const k in BAYS) n[k] = BAYS[k].life * (.88 + Dice.roll() * .3); mix('qu', 'we', 'fl'); mix('cr', 'dk'); mix('c1', 'c2', 'c3'); mix('c4', 'c5', 'c6'); mix('pS', 'pE', 'pN'); /* one of the three ledges lasts as long as the block does */ n.bm = 120 + Dice.roll() * 190; return n;
+  for (const k in BAYS) n[k] = BAYS[k].life * (.88 + Dice.roll() * .3); mix('qu', 'we', 'fl'); mix('cr', 'dk'); mix('c1', 'c2', 'c3'); mix('c4', 'c5', 'c6'); mix('pS', 'pE', 'pN'); /* one of the three ledges lasts as long as the block does */ return n;
 }
 const deck = (id, bay, x, y, z, hw, half, solid = [], o = {}) => ({ id, bay, x, y, z, hw, half, solid, ...o }), WALK = 1.1, E = Math.PI / 2;
 // A catwalk or a flight of stairs, from its low end to its high end
@@ -45,7 +45,7 @@ const PLAN = [
   deck('M3s', 'mn', 0, 32, 9, 17, 6, [leg(-7, -3), leg(7, -3), box(-12, -4, 0, 4, -1.6, 2.2, { tank: 1 }), box(5, 11, 0, 3, -1.6, 2.4, { tint: 2 })]),
   deck('M4', 'mn', -2, 40, 0, 14, 12, [leg(-10.4, -9), leg(6.4, -9), leg(-10.4, 7), leg(6.4, 7), box(-8, -2, 0, 4, -5.6, -1.8, { tank: 1 }), box(-8, -2, 0, 3, 1, 5.2, { tint: 2 }), box(1, 5, 0, 3.2, -5.6, -1, { tint: 3 }), box(1, 5, 0, 3, 2, 5.4, { tint: 1 })]),
   deck('M5', 'dk', -4, 48, -1, 9, 9, [box(-5.4, -4.4, 0, 10, -5.4, -4.4, { leg: 1 }), box(4.4, 5.4, 0, 10, -5.4, -4.4, { leg: 1 }), box(-5.4, -4.4, 0, 10, 4.4, 5.4, { leg: 1 }), box(4.4, 5.4, 0, 10, 4.4, 5.4, { leg: 1 }), box(-4.4, 4.4, 10, 40, -4.4, 4.4, { derrick: 1, open: 1 }), box(-1, 1, 0, 3.4, -1, 1, { tree: 1 })]),
-  deck('CR', 'cr', 16, 40, -4, 4, 4, [box(-1.6, 1.6, 0, 16, -1.6, 1.6, { post: 1 }), box(-3.4, 3.4, 16, 22, -4, 4.4, { cab: 1 })], { hang: [-1, 0] }), deck('JB', 'bm', 16, 62.4, -4, 1.6, 1.6, boom.map(b => ({ ...b, y0: b.y0 - 22.4, y1: b.y1 - 22.4 })), { hang: [0, 1] }),
+  deck('CR', 'cr', 16, 40, -4, 4, 4, [box(-1.6, 1.6, 0, 16, -1.6, 1.6, { post: 1 })], { hang: [-1, 0] }), deck('JB', 'cr', 16, 62.4, -4, 1.6, 1.6, [box(-3.4, 3.4, -6.4, -.4, -4, 4.4, { cab: 1 }), ...boom.map(b => ({ ...b, y0: b.y0 - 22.4, y1: b.y1 - 22.4 }))], { hang: [0, 1] }),
   deck('PS', 'pS', 10, 24, 21, 5, 6, [], { hang: [0, -1] }), deck('PE', 'pE', 23, 32, 9, 6, 5, [], { hang: [-1, 0] }), deck('PN', 'pN', -2, 40, -18, 5, 6, [], { hang: [0, 1] }),
   walk('X2n', 'mn', -2, 24, -9, 2, 24, -9), walk('X2s', 'mn', -2, 24, 9, 2, 24, 9), walk('X3', 'mn', 0, 32, -3, 0, 32, 3),
   stairX('S1a', 'mn', -10, 16, 16.1, -1), stairX('S1b', 'mn', 10, 16, -16.1, 1), stairX('S2a', 'mn', -10, 24, -1.9, 1), stairX('S2b', 'mn', 10, 24, 1.9, -1), stairX('S3a', 'mn', -6, 32, 13.1, -1), stairX('S3b', 'mn', 4, 32, -13.1, 1), stairZ('S4a', 'dk', -14.1, 40, 0, 1), stairZ('S4b', 'dk', 6.1, 40, 0, -1),
@@ -88,11 +88,11 @@ class Mod extends Ship {
   mid(c, o) { const x = (c % this.nx + .5) / this.nx * this.hw * 2 - this.hw, z = ((c / this.nx | 0) + .5) / this.nz * this.half * 2 - this.half; return o.set(x, this.slope(x, z), z); }
   heat(x, z) { return Math.abs(x) > this.hw || Math.abs(z) > this.half ? 0 : this.f[this.cell(x, z)]; }
   floor(x, y, z) {
-    if (Math.abs(z) > this.half || Math.abs(x) > this.hw) return -99; const h = this.slope(x, z); let f = y > h - .9 && !(this.holes && this.hole[this.cell(x, z)]) ? h : -99; for (const b of this.solid) if (b.y1 > f && y > b.y1 - .9 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) f = b.y1; return f;
+    if (Math.abs(z) > this.half || Math.abs(x) > this.hw || this.n.y < .35) return -99; const h = this.slope(x, z); let f = y > h - .9 && !(this.holes && this.hole[this.cell(x, z)]) ? h : -99; for (const b of this.solid) if (b.y1 > f && y > b.y1 - .9 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) f = b.y1; return f;
   }
   move(t, sea, still, s) { // carried by its bay
-    this.pp.copy(this.pos); this.pq.copy(this.q); const b = this.bay; if (b.still && this.settled) { return; } b.pose(this.at, this.pos); this.q.copy(b.q).multiply(this.hq); if (b.fell && !this.sunk) { this.sunk = true; } this.gone = b.gone; if (this.gone) this.pos.y = -300;
-    this.v.copy(this.pos).sub(this.pp).divideScalar(DT); qa.copy(this.pq).conjugate().premultiply(this.q); if (qa.w < 0) qa.set(-qa.x, -qa.y, -qa.z, -qa.w); this.w.set(qa.x, qa.y, qa.z).multiplyScalar(2 / DT); if (this.gone) { this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.pp.copy(this.pos); } this.k = b.lean; this.quake = b.quake; this.settled = b.still; this.done(); if (this.settled) { this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.pp.copy(this.pos); this.pq.copy(this.q); }
+    this.pp.copy(this.pos); this.pq.copy(this.q); const b = this.bay, B = this.body; if (b.still && this.settled && !B && !this.gone) return; /* once it has gone it is part of a block, or in pieces: see collapse.js */ if (this.gone) this.pos.y = -300; else if (B) { this.q.copy(B.q).multiply(this.hq); this.pos.copy(this.at).sub(B.c0).applyQuaternion(B.q).add(B.pos); } else { b.pose(this.at, this.pos); this.q.copy(b.q); if (this.slew) this.q.multiply(qa.setFromAxisAngle(UP, this.slew)); this.q.multiply(this.hq); }
+    this.v.copy(this.pos).sub(this.pp).divideScalar(DT); qa.copy(this.pq).conjugate().premultiply(this.q); if (qa.w < 0) qa.set(-qa.x, -qa.y, -qa.z, -qa.w); this.w.set(qa.x, qa.y, qa.z).multiplyScalar(2 / DT); if (this.gone) { this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.pp.copy(this.pos); } this.k = b.lean; this.quake = b.quake; this.settled = b.still && !B; this.done(); if (this.settled || this.gone) { this.v.set(0, 0, 0); this.w.set(0, 0, 0); this.pp.copy(this.pos); this.pq.copy(this.q); }
   }
   holds(p) { const l = this.local(p, m5); return Math.abs(l.x) < this.ex + 2.6 && Math.abs(l.z) < this.ez + 2.6 && l.y > -4 && l.y < this.tall + 2; } // near enough to touch
   close(p, r = 3) { const o = super.close(p, r); if (r > 8 && this.slab) o.push(this.slab); return o; }
@@ -118,17 +118,17 @@ class Mod extends Ship {
 }
 // ---------- A bay: everything that stands or falls together ----------
 class Bay {
-  constructor(id, d) { Object.assign(this, { id, mods: [], hp: 1, lean: 0, jx: 0, jv: 0, quake: 0, still: false, fell: false, gone: false, drop: 0, fv: 0, turn: 0, tv: 0, next: 0, burn: 0, ...d }); this.q = Q(); this.piv = V(); this.axis = V(1, 0, 0); this.o = V(); }
+  constructor(id, d) { Object.assign(this, { id, mods: [], hp: 1, lean: 0, jx: 0, jv: 0, quake: 0, still: false, fell: false, gone: false, drop: 0, turn: 0, next: 0, burn: 0, ...d }); this.q = Q(); this.piv = V(); this.axis = V(1, 0, 0); this.o = V(); }
   settle() { const n = this.mods.length; for (const m of this.mods) this.piv.add(m3.set(m.at.x / n, 0, m.at.z / n)); this.piv.y = this.foot || 4; const o = this.out || [rnd(this.life) - .5, rnd(this.life + 1) - .5], l = Math.hypot(...o); this.o.set(o[0] / l, 0, o[1] / l); this.axis.set(this.o.z, 0, -this.o.x); }
   pose(p, o) { return o.copy(p).sub(this.piv).applyQuaternion(this.q).add(this.piv).addScaledVector(this.o, this.jx).setY(o.y - this.drop); }
   shake(s, g) { this.jv += (Dice.roll() < .5 ? -1 : 1) * g * .8; this.quake = Math.max(this.quake, g); const m = this.mods[0]; s.emit('lurch', m.world(0, 0, 0, m3), g); }
   step(s, t, rig) {
     if (this.gone) return; const before = this.lean + this.turn + this.drop;
     if (!this.fell) {
-      const end = Math.max(0, t - rig.T) / 70, held = this.link && this.link.some(k => rig.bays[k].fell || rig.bays[k].lean > .75), rate = this.fixed ? 1 : .3 + 1.25 * Math.min(1, this.burn * 2.1) + end; this.hp -= DT / (this.life * rig.last) * rate; if (held) this.hp = Math.min(this.hp, .2) - DT / 14;
-      this.lean = clamp((.22 - this.hp) / .22, 0, 1); const e = this.lean * this.lean; this.turn = e * (this.link ? .03 : .075); this.drop = e * .45;
-      if (this.lean > 0 && t > this.next) { this.next = t + (9 - 6 * this.lean) * (.6 + Dice.roll() * .7); this.shake(s, .35 + this.lean * .6); } if (this.hp <= 0) { this.fell = true; this.tv = .02; s.emit('collapse', this.mods[0].world(0, 0, 0, m3), this.link ? .5 : 1); }
-    } else { this.fv = Math.min(11, this.fv + 3.6 * DT); this.drop += this.fv * DT; this.tv += .07 * DT; this.turn = Math.min(1.2, this.turn + this.tv * DT); this.quake = 1; if (this.drop > 85) this.gone = true; if (!this.wash && this.mods.some(m => m.pos.y < 3)) { this.wash = true; const m = this.mods[0]; s.emit('plunder', m3.set(m.pos.x, 0, m.pos.z), this.link ? .4 : 1); } }
+      const end = Math.max(0, t - rig.T) / 70, held = this.link && this.link.some(k => rig.bays[k].fell || rig.bays[k].lean > .75), rate = this.fixed ? 1 : .3 + 1.25 * Math.min(1, this.burn * 2.1) + end; this.hp -= DT / (this.life * rig.last) * rate; if (held) this.hp = Math.min(this.hp, .2) - DT / 14; if (this.hurry) this.hp -= DT * .1 / this.hurry;
+      this.lean = clamp((.22 - this.hp) / .22, 0, 1); const u = clamp(this.lean + Math.sin(this.lean * 18.85) * .045, 0, 1), e = u * u; /* it gives, stops as if it might hold, and gives again */ this.turn = e * (this.link ? .03 : .075); this.drop = e * .45;
+      if (this.lean > 0 && t > this.next) { this.next = t + (9 - 6 * this.lean) * (.6 + Dice.roll() * .7); this.shake(s, .35 + this.lean * .6); } if (this.lean > .05 && t > (this.popT || 0)) { this.popT = t + (2.6 - 2.2 * this.lean) * (.3 + Dice.roll()); const m = this.mods[Dice.roll() * this.mods.length | 0], a = Dice.roll() < .5 ? -1 : 1, c = Dice.roll() < .5 ? -1 : 1; s.emit('rivet', m.world(a * m.hw, m.slope(0, c * m.half) - .8, c * m.half, m3), this.lean); } /* rivets */ if (this.hp <= 0) { this.fell = true; s.emit('collapse', this.mods[0].world(0, 0, 0, m3), this.link ? .5 : 1); rig.fall.topple(this); }
+    } else { this.quake = 1; this.still = false; if (this.mods.every(m => m.parts.every(p => p.sunk))) this.gone = true; return; }
     this.jv += (-this.jx * 52 - this.jv * 2) * DT; this.jx += this.jv * DT; this.quake *= 1 - DT * .8; if (Math.abs(this.jx) < .0004 && Math.abs(this.jv) < .002) this.jx = this.jv = 0;
     this.still = this.lean + this.turn + this.drop === before && !this.jx && !this.jv; if (!this.still) this.q.setFromAxisAngle(this.axis, this.turn);
   }
@@ -138,10 +138,14 @@ class Rig {
   constructor(s) {
     this.s = s; this.pos = V(0, 0, -30); this.half = 90; this.gone = false; const w = s.weather; this.last = { squall: 1, storm: .8, monster: .7 }[w]; this.T = 640 * this.last; this.rate = { squall: .0062, storm: .009, monster: .012 }[w]; this.t = 0; this.blast = 24; this.leaks = [];
     this.bays = {}; { const n = lives(); for (const k in BAYS) this.bays[k] = new Bay(k, { ...BAYS[k], life: n[k] }); } this.by = {}; this.mods = PLAN.map(p => { const m = new Mod(p, this.bays[p.bay]); m.set = this; return this.by[p.id] = m; }); for (const k in this.bays) this.bays[k].settle();
-    this.fences(); this.grid(); this.lay(); if (Rescue.Pour) this.pour = new Rescue.Pour(this);
+    this.fall = new Rescue.Fall(this); this.fences(); this.grid(); this.lay(); if (Rescue.Pour) this.pour = new Rescue.Pour(this);
     for (const [id, x, z] of START) this.light(this.by[id], x, z, .75); for (const [id, x, z] of LEAKS) { const m = this.by[id], c = m.cell(x, z); this.leaks.push([m, c]); m.fuel[c] = 1; m.f[c] = .8; m.leak = m.leak || new Set(); m.leak.add(c); }
     for (let i = 0; i < 240; i++) this.burn(.1); this.heatmap(); // it has been burning for a while when the call comes
   }
+  // A floor torn out of its section gets a section of its own
+  lone(was, m) { const b = new Bay('x' + m.id, { life: was.life, out: [was.o.x, was.o.z], link: ['mn'] }); b.mods.push(m); b.settle(); b.hp = 0; b.q.copy(was.q); return this.bays[b.id] = b; }
+  // Where a square of deck is now, though the floor it was part of has broken up. Nothing if it lies on the sea bed
+  cellAt(a, o) { if (!a.m.gone) return a.m.world(...a.m.mid(a.c, m4).toArray(), o); const p = a.p; return p.off && !p.sunk ? p.where(a.w, o) : null; }
   light(m, x, z, k) { const c = m.cell(x, z); m.f[c] = Math.max(m.f[c], k); }
   // Rails go wherever there is no other floor to step onto
   fences() {
@@ -151,7 +155,7 @@ class Rig {
   // ---- Getting about: a grid over every floor, joined up wherever two floors meet ----
   grid() {
     const C = this.cells = []; for (const m of this.mods) { m.gx = Math.max(1, Math.round(m.hw * 2 / S)); m.gz = Math.max(2, Math.round(m.half * 2 / S)); m.g0 = C.length; for (let j = 0; j < m.gz; j++) for (let i = 0; i < m.gx; i++) { const x = (i + .5) / m.gx * m.hw * 2 - m.hw, z = (j + .5) / m.gz * m.half * 2 - m.half; C.push({ m, x, z, y: m.slope(x, z), i, j, nb: [], far: null, c: m.cell(x, z) }); } }
-    const N = C.length; this.shut = new Uint8Array(N); this.hot = new Uint8Array(N); this.prev = new Int32Array(N); this.q = new Int32Array(N); this.w = C.map(c => c.m.world(c.x, c.y, c.z, V()));
+    const N = C.length; this.shut = new Uint8Array(N); this.block = new Uint8Array(N); /* squares with wreckage lying on them */ this.hot = new Uint8Array(N); this.prev = new Int32Array(N); this.q = new Int32Array(N); this.w = C.map(c => c.m.world(c.x, c.y, c.z, V()));
     C.forEach((c, k) => { const m = c.m, p = this.w[k]; if (m.solid.some(b => b.y0 < 2 && c.x > b.x0 - .55 && c.x < b.x1 + .55 && c.z > b.z0 - .55 && c.z < b.z1 + .55)) this.shut[k] = 1; else for (const o of this.mods) if (o !== m && o.rise) { const l = o.local(p, m2), h = o.slope(l.x, l.z); if (Math.abs(l.x) < o.hw + .3 && Math.abs(l.z) < o.half && h - l.y > .55 && h - l.y < 2.3) this.shut[k] = 1; } }); // not into the underside of a stair
     C.forEach((c, k) => { if (this.shut[k]) return; const m = c.m, at = (i, j) => i < 0 || j < 0 || i >= m.gx || j >= m.gz ? -1 : m.g0 + j * m.gx + i; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const o = at(c.i + a, c.j + b); if (o >= 0 && !this.shut[o]) c.nb.push(o); } for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const o = at(c.i + a, c.j + b), u = at(c.i + a, c.j), v = at(c.i, c.j + b); if (o >= 0 && !this.shut[o] && !this.shut[u] && !this.shut[v]) c.nb.push(o); } });
     const edge = C.map((c, k) => k).filter(k => { const c = C[k]; return !this.shut[k] && (c.i < 1 || c.j < 1 || c.i >= c.m.gx - 1 || c.j >= c.m.gz - 1 || c.m.rise); });
@@ -162,7 +166,7 @@ class Rig {
   }
   // Is there something above this point, within r of it?
   roofed(p, m, r = 1.2) { for (const o of this.mods) { if (o === m || o.gone) continue; const l = o.local(p, m4); if (l.y < -2.5 && Math.abs(l.x) < o.hw + r && Math.abs(l.z) < o.half + r) return true; } const l = m && m.local(p, m4); return !!l && m.solid.some(b => b.y0 > 2 && l.x > b.x0 - r && l.x < b.x1 + r && l.z > b.z0 - r && l.z < b.z1 + r); }
-  live(k) { const m = this.cells[k].m; return !m.bay.fell && !this.shut[k] && !(m.holes && m.hole[this.cells[k].c]); }
+  live(k) { const m = this.cells[k].m; return !m.bay.fell && !this.shut[k] && !this.block[k] && !(m.holes && m.hole[this.cells[k].c]); }
   near(p, m) { // the open cell someone at p is standing in, or next to
     if (!m || !m.rig) { let b = null, bd = 1e9; for (const o of this.mods) { if (o.bay.fell) continue; const l = o.local(p, m4), y = Math.abs(l.y - o.slope(l.x, l.z)), d = Math.max(0, Math.abs(l.x) - o.hw) + Math.max(0, Math.abs(l.z) - o.half) + y; if (d < bd) { bd = d; b = o; } } m = b; if (!m || bd > 6) return -1; }
     const l = m.local(p, m4), i = clamp(Math.floor((l.x + m.hw) / (m.hw * 2) * m.gx), 0, m.gx - 1), j = clamp(Math.floor((l.z + m.half) / (m.half * 2) * m.gz), 0, m.gz - 1); let b = -1, bd = 99; for (let q = -3; q <= 3; q++) for (let r = -3; r <= 3; r++) { const x = i + r, z = j + q; if (x < 0 || z < 0 || x >= m.gx || z >= m.gz) continue; const k = m.g0 + z * m.gx + x, d = r * r + q * q; if (d < bd && this.live(k)) { bd = d; b = k; } } return b;
@@ -189,21 +193,23 @@ class Rig {
   }
   // ---- Fire: a grid of three metre squares on every floor. It climbs, spreads with the wind, dies when wet and comes back where something is leaking ----
   lay() {
-    let n = 0; const all = this.fire = []; for (const m of this.mods) { m.f0 = all.length; for (let c = 0; c < m.f.length; c++) { const p = m.mid(c, V()), w = m.world(p.x, p.y, p.z, V()); m.fuel[c] = (m.bridge ? .5 : m.rise ? .42 : m.helipad ? .55 : .62) + rnd(n++) * .3; all.push({ m, c, w, nb: [], up: [] }); } }
+    let n = 0; const all = this.fire = []; for (const m of this.mods) { m.f0 = all.length; for (let c = 0; c < m.f.length; c++) { const p = m.mid(c, V()), w = m.world(p.x, p.y, p.z, V()); m.fuel[c] = (m.bridge ? .5 : m.rise ? .42 : m.helipad ? .55 : .62) + rnd(n++) * .3; all.push({ m, c, w, nb: [], up: [], p: this.fall.bit(m, p.x, p.z) }); } }
     for (const c of MISSIONS.rig.cast) for (const a of all) if (a.m.id === c.rig[0]) { const p = a.m.mid(a.c, m3); if (Math.hypot(p.x - c.rig[1], p.z - c.rig[2]) < 5) a.m.fuel[a.c] *= .4; } // they have found the barest bit of deck
     for (const a of all) for (const b of all) { if (a === b) continue; const x = b.w.x - a.w.x, z = b.w.z - a.w.z, y = b.w.y - a.w.y, d = Math.hypot(x, z); if (d < (a.m === b.m ? 3.3 : 3.6) && Math.abs(y) < 3) a.nb.push([b, x / (d || 1), z / (d || 1)]); else if (y > 4 && y < 11 && d < 2.2) a.up.push(b); }
   }
   burn(dt) {
     const wx = this.s.meanWind, wl = Math.hypot(wx.x, wx.z) || 1; let lit = 0; for (const a of this.fire) if (a.m.f[a.c] > .1) lit++; const R = this.rate * clamp(1.3 - lit / this.fire.length * 2.6, .06, 1); for (const a of this.fire) {
-      const { m, c } = a; if (m.bay.fell || m.hole[c]) { m.f[c] = 0; continue; } if (m.wet_[c] > 0) m.wet_[c] = Math.max(0, m.wet_[c] - dt / 30); let f = m.f[c]; const wet = m.wet_[c], leak = m.leak && m.leak.has(c);
+      const { m, c } = a; if (m.hole[c]) { m.f[c] = 0; continue; } if (m.bay.fell) { this.quench(a, dt); continue; } if (m.wet_[c] > 0) m.wet_[c] = Math.max(0, m.wet_[c] - dt / 30); let f = m.f[c]; const wet = m.wet_[c], leak = m.leak && m.leak.has(c);
       if (f <= .02) { if (leak && wet < .12) f = .16; else if (f) f = 0; if (!f) continue; } const top = m.fuel[c] * (1 - .75 * Math.max(0, m.char[c] - .85) * (leak ? 0 : 1)); f += wet > .25 ? -dt * .35 : (top - f) * dt * .22; if (top < .12 && !leak) f -= dt * .05; m.f[c] = f = clamp(f, 0, 1); m.char[c] = Math.min(1.6, m.char[c] + f * dt / 150);
       if (f > .32) { for (const [b, x, z] of a.nb) if (b.m.f[b.c] < .05 && b.m.wet_[b.c] < .1 && b.m.char[b.c] < 1.1 && !b.m.bay.fell && Dice.roll() < dt * R * f * b.m.fuel[b.c] * 1.6 * (1 + .7 * (x * wx.x + z * wx.z) / wl)) b.m.f[b.c] = .09; for (const b of a.up) if (b.m.f[b.c] < .05 && b.m.wet_[b.c] < .1 && !b.m.bay.fell && Dice.roll() < dt * R * f * .3) b.m.f[b.c] = .09; }
       if (m.char[c] > 1.05 && !m.rise && !m.bridge && !m.hole[c] && Dice.roll() < dt * .02 && this.mayDrop(m, c)) this.dropPanel(m, c);
     }
   }
+  // Falling, and afloat, it goes on burning until the sea gets to it
+  quench(a, dt) { const { m, c } = a, f = m.f[c]; if (!f) return; const p = this.cellAt(a, m1); if (!p) { m.f[c] = 0; return; } const h = p.y < 9 + this.s.sea.amp ? this.s.sea.at(p.x, p.z, this.s.t, W).h : -99; if (p.y < h + .15) { if (f > .25 && this.s.events.length < 80) this.s.emit('steam', p.setY(h), f); m.f[c] = 0; } else { m.f[c] = Math.max(0, f - dt * .008); m.char[c] = Math.min(1.6, m.char[c] + f * dt / 150); } }
   mayDrop(m, c) { const x = c % m.nx, z = c / m.nx | 0; if (x < 1 || z < 1 || x > m.nx - 2 || z > m.nz - 2 || m.holes > m.f.length * .1) return false; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (m.hole[(z + j) * m.nx + x + i]) return false; const p = m.mid(c, m3); return !m.solid.some(b => p.x > b.x0 - 2.4 && p.x < b.x1 + 2.4 && p.z > b.z0 - 2.4 && p.z < b.z1 + 2.4) && !this.mods.some(o => { if (!o.rise) return false; const w = m.world(p.x, 0, p.z, m4), l = o.local(w, m4); return Math.abs(l.x) < o.hw + 3 && Math.abs(l.z) < o.half + 3; }); }
   dropPanel(m, c) { m.hole[c] = 1; m.holes++; m.f[c] = 0; const p = m.mid(c, m3); m.fresh = true; this.s.emit('panel', m.world(p.x, p.y, p.z, m3), 1); this.s.scrap.push({ p: m3.clone(), v: V(0, -1, 0), a: 0, w: V(rnd(c) - .5, 0, rnd(c + 1) - .5), s: 1.4, t: 0 }); }
-  heatmap() { const C = this.cells, N = C.length; if (!this.fit) { this.fit = new Uint8Array(N); this.sound = new Uint8Array(N); } this.memo?.clear(); for (let k = 0; k < N; k++) { this.hot[k] = C[k].m.f[C[k].c] > .2 ? 1 : 0; this.sound[k] = this.live(k) ? 1 : 0; this.fit[k] = this.isSpot[k] && !this.hot[k] && C[k].m.bay.lean < .8 ? 1 : 0; } for (const k in this.bays) { const b = this.bays[k]; let n = 0, f = 0; for (const m of b.mods) { n += m.f.length; for (const v of m.f) f += v; } b.burn = f / n; }
+  heatmap() { const C = this.cells, N = C.length; if (!this.fit) { this.fit = new Uint8Array(N); this.sound = new Uint8Array(N); } this.memo?.clear(); this.fall.lying(); for (let k = 0; k < N; k++) { this.hot[k] = C[k].m.f[C[k].c] > .2 ? 1 : 0; this.sound[k] = this.live(k) ? 1 : 0; this.fit[k] = this.isSpot[k] && !this.hot[k] && C[k].m.bay.lean < .8 ? 1 : 0; } for (const k in this.bays) { const b = this.bays[k]; let n = 0, f = 0; for (const m of b.mods) { n += m.f.length; for (const v of m.f) f += v; } b.burn = f / n; }
     this.cut.clear(); for (const [a, b] of this.links) { const A = C[a], B = C[b]; if (A.m.bay.fell || B.m.bay.fell || A.m.world(A.x, A.y, A.z, m1).distanceTo(B.m.world(B.x, B.y, B.z, m2)) > 2.9) this.cut.add(a * 1e5 + b); } }
   wetAt(p, r, k) { let n = 0; for (const m of this.mods) { if (m.gone || !m.holds(p)) continue; const l = m.local(p, V()); if (Math.abs(l.y - m.slope(l.x, l.z)) > 3.4) continue; const X = m.hw * 2 / m.nx, Z = m.half * 2 / m.nz, i0 = Math.floor((l.x - r + m.hw) / X), i1 = Math.floor((l.x + r + m.hw) / X), j0 = Math.floor((l.z - r + m.half) / Z), j1 = Math.floor((l.z + r + m.half) / Z); for (let j = Math.max(0, j0); j <= Math.min(m.nz - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(m.nx - 1, i1); i++) { const c = j * m.nx + i, q = m.mid(c, m3), d = Math.hypot(q.x - l.x, q.z - l.z), g = clamp(1.25 - d / r, 0, 1) * k; if (!g) continue; if (m.f[c] > .1) n += g; m.f[c] = Math.max(0, m.f[c] - g * .06); m.wet_[c] = Math.min(1, m.wet_[c] + g * .075); } } return n; }
   // Is this point inside steel? Used by the water and the pilot's aim
@@ -218,7 +224,7 @@ class Rig {
   // The highest thing within reach of a helicopter here
   top(p, r = 10) { let t = 0; for (const m of this.mods) { if (m.gone || Math.abs(p.x - m.pos.x) > m.span + r || Math.abs(p.z - m.pos.z) > m.span + r) continue; const l = m.local(p, m5), far = (x0, x1, z0, z1) => Math.hypot(l.x - clamp(l.x, x0, x1), l.z - clamp(l.z, z0, z1)); if (far(-m.hw, m.hw, -m.half, m.half) < r) t = Math.max(t, m.pos.y + m.rise); for (const b of m.solid) if (far(b.x0, b.x1, b.z0, b.z1) < r) t = Math.max(t, m.pos.y + b.y1 + (b.flare ? 5 : 0)); } return t; }
   step(t) {
-    const s = this.s; this.t = t; for (const k in this.bays) this.bays[k].step(s, t, this); this.n = (this.n || 0) + 1; if (this.n % 6 === 0) this.burn(.1); if (this.n % 30 === 0) this.heatmap();
+    const s = this.s; this.t = t; for (const k in this.bays) this.bays[k].step(s, t, this); this.fall.step(t); this.n = (this.n || 0) + 1; if (this.n % 6 === 0) this.burn(.1); if (this.n % 30 === 0) this.heatmap();
     if (t > this.blast) { this.blast = t + (17 + Dice.roll() * 20) * this.last; const l = this.fire.filter(a => a.m.f[a.c] > .55 && !a.m.rise && !a.m.bridge); if (l.length) { const a = l[Dice.roll() * l.length | 0]; this.boom(a.m, a.c, .6 + Dice.roll() * .5); } }
   }
   boom(m, c, k) {
@@ -229,7 +235,7 @@ class Rig {
 // ---------- The supply ship: rides the swell, takes people off and fills the tank ----------
 class Tender extends Ship {
   constructor(o) { super({ kind: 'tender', half: 36, hw: 9, deep: 9, taper: 20, house: { x: 7, z0: -20, z1: -7, h: 8, top: 18 }, ramp: null, calm: .45, solid: [box(-7, 7, -1, 8, -20, -7, { house: 1 }), box(-5, 5, 8, 11.5, -18, -10), box(-1.4, 1.4, 11.5, 18, -14, -11)], pipes: null, rails: false, pad: 13, ...o }); }
-  move(t, sea, still) { super.move(t, sea, still, null); }
+  move(t, sea, still) { this.jv = (this.jv || 0) + (-this.jx * 30 - (this.jv || 0) * 2) * DT; this.jx += this.jv * DT; this.quake *= 1 - DT; super.move(t, sea, still, null); }
 }
 
 // ---------- What the simulation gains ----------
@@ -274,9 +280,9 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), extra = {
     if (this.loose_ && t > this.loose_.t) { const o = this.loose_; this.loose_ = null; for (let i = 0; i < o.n; i++) this.scrap.push({ p: V(o.p.x + (Dice.roll() - .5) * 2.4, o.p.y - i * .9, o.p.z + (Dice.roll() - .5) * 2.4), v: V((Dice.roll() - .5) * 2, -.5, (Dice.roll() - .5) * 2), a: Dice.roll() * 6, w: V(Dice.roll() - .5, Dice.roll() * .3, Dice.roll() - .5), s: 1.1, t: 0, k: 1 + (Dice.roll() * 2 | 0), hits: 0 }); }
     if (!this.scrap.length) return; const h = this.heli;
     for (const c of this.scrap) {
-      c.t += DT; if (c.on) { if (c.on.gone || c.on.bay.fell) c.on = null; else { c.on.world(c.l.x, c.l.y, c.l.z, c.p); continue; } } // come to rest on a floor, and goes with it
-      const y0 = c.p.y; c.v.y -= G * DT; c.v.multiplyScalar(1 - .12 * DT); c.p.addScaledVector(c.v, DT); c.a += DT * 2; if (!c.k) continue;
-      for (const m of R.mods) { if (m.gone || m.rise || Math.abs(c.p.x - m.pos.x) > m.span || Math.abs(c.p.z - m.pos.z) > m.span) continue; const l = m.local(c.p, m1); if (Math.abs(l.x) > m.hw || Math.abs(l.z) > m.half || l.y > .12 || l.y < -1.2 || y0 < m.pos.y - .6 || c.v.y > 0 || m.hole[m.cell(l.x, l.z)]) continue; const v = -c.v.y; c.p.y += .14 - l.y; c.v.y = v * .24; c.v.x = (c.v.x + (Dice.roll() - .5) * v * .4) * .7; c.v.z = (c.v.z + (Dice.roll() - .5) * v * .4) * .7; c.hits++; if (v > 3) this.emit('clang', c.p, Math.min(1, v / 14)); if (v < 2.6 || c.hits > 3) { c.on = m; c.l = m.local(c.p, V()); c.v.set(0, 0, 0); } break; }
+      c.t += DT; if (c.on) { if (c.on.gone || c.on.bay.fell) { c.on = null; c.hits = 0; } else { c.on.world(c.l.x, c.l.y, c.l.z, c.p); continue; } } // come to rest on a floor, and goes with it
+      const y0 = c.p.y; if (y0 < 3 + this.sea.amp && !c.wet && y0 < this.sea.at(c.p.x, c.p.z, t, W).h) { c.wet = true; c.v.multiplyScalar(.25); this.emit('splash', c.p, 1.6); } if (c.wet) c.v.y += (-1.2 - c.v.y) * .05 + G * DT; c.v.y -= G * DT; c.v.multiplyScalar(1 - .12 * DT); c.p.addScaledVector(c.v, DT); c.a += DT * 2; if (!c.k) continue;
+      for (const m of R.mods) { if (m.gone || m.rise || m.bay.fell || Math.abs(c.p.x - m.pos.x) > m.span || Math.abs(c.p.z - m.pos.z) > m.span) continue; const l = m.local(c.p, m1); if (Math.abs(l.x) > m.hw || Math.abs(l.z) > m.half || l.y > .12 || l.y < -1.2 || y0 < m.pos.y - .6 || c.v.y > 0 || m.hole[m.cell(l.x, l.z)]) continue; const v = -c.v.y; c.p.y += .14 - l.y; c.v.y = v * .24; c.v.x = (c.v.x + (Dice.roll() - .5) * v * .4) * .7; c.v.z = (c.v.z + (Dice.roll() - .5) * v * .4) * .7; c.hits++; if (v > 3) this.emit('clang', c.p, Math.min(1, v / 14)); if (v < 2.6 || c.hits > 3) { c.on = m; c.l = m.local(c.p, V()); c.v.set(0, 0, 0); } break; }
       const sp = c.v.length(); if (c.on || sp < 4 || !live) continue;
       for (const d of this.dolls) { if (d.p.hL.w === 0 || d.state === 'lost' || d.state === 'safe' || d.down > 0) continue; const f = d.f.c, x = f.x - c.p.x, z = f.z - c.p.z; if (x * x + z * z > 1 || Math.abs(f.y - c.p.y) > 1.1) continue; this.knock(d, { x: c.v.x * .2 + x * 2, y: -1, z: c.v.z * .2 + z * 2 }, 2); if (d.own) d.own.grip = Math.max(0, d.own.grip - .35); else if (!d.dog && !d.hurt && Dice.roll() < .35) d.hurt = true; /* that one will need carrying */ this.emit('clang', c.p, 1); c.v.multiplyScalar(.4); }
       if (this.downT === null) { const l = m1.copy(c.p).sub(h.pos).applyQuaternion(qa.copy(h.q).conjugate()), r = Math.hypot(l.x, l.z), disc = Math.abs(l.y - 3.4) < .5 && r < 8.4, hull = Math.abs(l.x) < 2 && l.z > -5 && l.z < 5.8 && l.y > -1.7 && l.y < 2.6; if (disc || hull) { this.damage((disc ? .16 : .08) * (c.k === 2 ? 1.3 : 1), 'wreck'); this.emit('clang', c.p, 1); this.emit('hit', h.pos, .2); h.v.y -= disc ? 1.2 : .7; h.v.x += (Dice.roll() - .5) * 2; c.v.x += (l.x || 1) * (disc ? 1.6 : .5); c.v.z += (l.z || 1) * (disc ? 1.6 : .5); c.v.y = disc ? 3 : 1; } }
