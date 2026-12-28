@@ -378,7 +378,7 @@ class Sim {
   toSkid(s, dur, up, arc) { const to = this.C.skid[s.bay]; s.own.step = 'skid'; s.own.skidUp = up; this.lockT = this.t + dur + .3; s.own.hookTo = V(to.x + .18, to.y + .98, to.z); s.own.fresh = s.own.turned = false; s.own.wind = 0; this.clipped = true; /* a button still held from before does nothing out here */ if (this.lead === s) this.holdHook(s.own.hookTo.clone(), dur); this.glide(s, to, V(-1, 0, 0), dur, () => { s.mode = 'skid'; s.own.step = null; s.own.skidT = this.t; }, arc); }
   skidOff() { const s = this.swimmer, C = this.C, y = C.hoist.y - OFFL * 1.02 + .02; s.mode = 'out'; s.own.step = 'off'; s.own.left = true; this.lockT = this.t + 1.1; this.emit('climb', s.f.c, .6); this.holdHook(V(C.hoist.x, y, C.hoist.z + .02), .8); this.glide(s, V(C.hoist.x, y - 1, C.off.z), V(-1, 0, 0), .8, () => { s.mode = 'off'; s.own.step = null; this.freeHook(); s.seat = null; for (const q of [s.p.hL, s.p.hR]) q.w = 1 / q.m; }, -.05); }
   skidOn() { const s = this.swimmer; s.own.float = false; this.rail.L = this.rail.R = null; s.brace = 0; s.mode = 'in'; this.emit('climb', s.f.c, .6); this.toSkid(s, .8, true, .1); }
-  restL(d) { const k = d.own.step; return d.mode === 'skid' || k === 'skid' ? this.C.hoist.distanceTo(d.own.hookTo) + .05 : k === 'off' ? OFFL : d.mode === 'out' ? this.C.reeled + .15 : this.C.home; } /* how much wire is out while whoever has the hook is on the helicopter */
+  restL(d) { const k = d.own.step; return d.mode === 'skid' || k === 'skid' ? this.C.hoist.distanceTo(d.own.hookTo) + .01 : k === 'off' ? OFFL : d.mode === 'out' ? this.C.reeled + .15 : this.C.home; } /* how much wire is out while whoever has the hook is on the helicopter */
   skidPose(s) { const h = this.heli, P = this.skP || (this.skP = { k: this.hook, by: V(), sill: V(), feet: [V(), V()] }), to = this.C.skid[s.bay]; P.k = this.lead === s ? this.hook : h.point(P.by.set(1.92, -.5, to.z + .3), P.by); h.point(P.sill.set(1.9, -.97, to.z - .3), P.sill); h.point(P.feet[0].set(STEP.x, STEP.y, to.z + .15), P.feet[0]); h.point(P.feet[1].set(STEP.x, STEP.y, to.z - .15), P.feet[1]); return P; }
   // Sitting in the helicopter, wherever. The seat beside the pilot has the camera, and the water cannon where there is one: see seats.js
   seated(d) { return d.mode === 'sill' || d.mode === 'gun' || d.mode === 'fly'; }
@@ -699,6 +699,7 @@ class Sim {
     const boatNear = this.boats.map(b => [b, solid.filter(d => (d.state !== 'hull' || this.t > 1.2) && d.f.c.distanceTo(b.pos) < 17)]), heliNear = solid.filter(d => d.f.c.distanceTo(h.pos) < this.C.near), crates = this.adrift.filter(b => !b.gone).map(b => [b, solid.filter(d => d.f.c.distanceTo(b.pos) < 6)]).filter(c => c[1].length), hq = r2.copy(h.q).conjugate();
     const slack = solid.filter(d => { const l = (d.down > 0 || d.mode === 'dead' || d.warm === 0 && !d.own) && d !== this.carry && d !== this.hung && d !== this.hung2; if (!l) d.gone0 = 0; return l; });
     const guide = V(0, -1, 0).applyQuaternion(h.q);
+    this.rolled = k.w ? Math.min(1, (this.rolled ?? 1) + DT * 1.6) : 0; const loose_ = (1 - this.rolled) * 2.2; /* while somebody has the hook in their hand the wire runs straight to them. Let go of, it settles under the winch, it does not jump there */
     for (let s = 1; s <= SUB; s++) {
       const u = s / SUB; top.x = this.hoistPrev.x + (this.hoistNow.x - this.hoistPrev.x) * u; top.y = this.hoistPrev.y + (this.hoistNow.y - this.hoistPrev.y) * u; top.z = this.hoistPrev.z + (this.hoistNow.z - this.hoistPrev.z) * u;
       for (const q of parts) { q.px = q.x; q.py = q.y; q.pz = q.z; if (!q.w) continue; q.vx += q.ax * H; q.vy += q.ay * H; q.vz += q.az * H; q.x += q.vx * H; q.y += q.vy * H; q.z += q.vz * H; }
@@ -711,8 +712,8 @@ class Sim {
       }
       for (let i = n - 2; i > 0; i--) solve(stick(this.cable[i - 1], this.cable[i], seg, 1)); for (let i = 1; i < n - 1; i++) solve(stick(this.cable[i - 1], this.cable[i], seg, 1)); /* twice more over the wire between the two ends, so it hangs taut under its load instead of trailing after it. The load itself is carried as before */
       for (const st of sticks) solve(st); for (const d of slack) Rescue.joints(d);
-      { // The wire leaves the winch between rollers, under the arm: it can lean away from there, but never swing up and round it. As it is wound in there is less and less of it to swing, and right up the hook is drawn snug against the housing and stays there
-        const c = clamp((this.L - LMIN - .06) / 2.4, 0, 1), lim = .04 + 1.9 * c * c * (3 - 2 * c), D = guide; for (let i = 0; i < n && (i + 1) * seg < 3.5; i++) {
+      if (this.rolled > 0) { // The wire leaves the winch between rollers, under the arm: it can lean away from there, but never swing up and round it. As it is wound in there is less and less of it to swing, and right up the hook is drawn snug against the housing and stays there
+        const c = clamp((this.L - LMIN - .06) / 2.4, 0, 1), lim = .04 + 1.9 * c * c * (3 - 2 * c) + loose_, D = guide; for (let i = 0; i < n && (i + 1) * seg < 3.5; i++) {
           const q = this.cable[i]; if (!q.w) continue; const x = q.x - top.x, y = q.y - top.y, z = q.z - top.z, down = Math.max(.02, x * D.x + y * D.y + z * D.z), X = x - D.x * down, Y = y - D.y * down, Z = z - D.z * down, side = Math.sqrt(X * X + Y * Y + Z * Z), most = down * lim + .01; if (side <= most) continue; const f = most / side; q.x = top.x + D.x * down + X * f; q.y = top.y + D.y * down + Y * f; q.z = top.z + D.z * down + Z * f;
         }
       }
