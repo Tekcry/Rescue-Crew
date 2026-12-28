@@ -5,9 +5,9 @@ const { DT, clamp, _ } = Rescue, { V, Q, H, Doll, part, stick, solve, settle, di
 const SUB = Math.round(DT / H), a1 = V(), a2 = V(), a3 = V(), a4 = V(), nn = V(), UP = V(0, 1, 0);
 const LINE = 26, NODES = 27, RESPAWN = 30;
 const LEVELS = {
-  squall: { name: 'Slow leak', people: 5, leak: 1.39, tank: 210, fill: 2.2, drift: .1, wave: .35 },
-  storm: { name: 'Breach', people: 6, leak: 1.85, tank: 170, fill: 2, drift: .12, wave: .5 },
-  monster: { name: 'Shower', people: 7, leak: 2.53, tank: 150, fill: 2, drift: .14, wave: .7, second: true }
+  squall: { name: 'Slow leak', people: 5, leak: 1.2, tank: 210, fill: 2.2, drift: .1, wave: .35 },
+  storm: { name: 'Breach', people: 6, leak: 1.5, tank: 170, fill: 2, drift: .12, wave: .5 },
+  monster: { name: 'Shower', people: 7, leak: 1.95, tank: 150, fill: 2, drift: .13, wave: .7, second: true }
 };
 
 // A heavy thing adrift. Four weights at the corners of a tetrahedron inside it, which turn and stop exactly as the box would.
@@ -50,9 +50,6 @@ class SpaceSim {
   recruit(r) { const i = this.crew.length, d = this.body({ name: 'Crew ' + (i + 1), look: r === 'engineer' ? 'station' : 'walker' + ((i + 2) % 3 + 1), i, vest: 0 }); d.role = r; d.state = 'crew'; d.suit = r !== 'engineer'; d.own = { mode: 'on', air: 1, mask: 1, jets: d.suit ? 6 : 0, back: 0, down: 0, wound: 0, plate: null }; this.crew.push(d); this.home(d, true); this.pts = this.keep = null; return d; }
   // Spacewalkers begin beside the open outer door with a rail at hand, and everyone else in the Hub
   home(d, first) { const suits = this.crew.filter(c => c.suit), k = suits.indexOf(d); if (d.suit && first) this.put(d, V(Space.LX + [.62, -.62, .62, -.62][k], [-.5, -.5, .6, .6][k], 5.3 - (k > 1 ? .7 : 0)), V(0, -.85, .5).normalize(), V(0, .5, .85).normalize()); else this.put(d, V(2.6 - Math.max(0, this.crew.indexOf(d)) * .9, -.35, -.5 + .5 * (k + 1)), V(1, 0, 0)); }
-  settle() {}
-  asks() { return { l: [], dots: [] }; }
-  hands() { return []; }
   emit(type, p, s = 1, o) { if (this.events.length < 80) this.events.push({ type, x: p.x, y: p.y, z: p.z, s, ...o }); }
   limp(d) { return d.state === 'lost' || d.state === 'out' || !!(d.own && d.own.mode !== 'on'); }
   sense(d) { const z = d.z, S = this.st, c = d.f.c, m = S.at(c); z.room = m; S.near(c, 1.7, z.rooms); S.about(c, 1.7, z.hulls); }
@@ -62,32 +59,33 @@ class SpaceSim {
   step(inp) {
     this.ot = this.t; this.t += DT; if (this.over) this.overT += DT; const ins = inp.crew || [], S = this.st; S.step(!this.over); for (const e of S.events) this.events.push(e); S.events.length = 0;
     for (const d of this.dolls) { for (const q of d.all) q.ax = q.ay = q.az = 0; d.frame(); this.sense(d); } for (const b of this.crates) { for (const q of b.all) q.ax = q.ay = q.az = 0; b.frame(); S.near(b.p, b.R + .3, b.rooms); S.about(b.p, b.R + .3, b.hulls); }
-    const live = this.dolls.filter(d => !d.gone); this.crew.forEach((d, i) => { const n = this.over ? {} : ins[i] || {}; d.i = n; if (d.own.mode === 'on') this.act(d, n); else this.letAll(d); }); for (const d of this.people) if (!d.gone) this.folk(d);
+    let live = this.dolls.filter(d => !d.gone); this.crew.forEach((d, i) => { const n = this.over ? {} : ins[i] || {}; d.i = n; this.act(d, n); }); for (const d of this.people) if (!d.gone) this.folk(d); live = live.filter(d => !d.gone);
     // what people do to each other and to themselves cannot move the lot of them, unless one of them has hold of the station
     const done = new Set(); this.adrift = []; for (const d of live) { if (done.has(d)) continue; const l = this.group(d); let fix = false; for (const m of l) { done.add(m); if (m.z && this.fixed(m)) fix = true; } if (!fix) { const a = l.length > 1 ? l.flatMap(m => m.all) : d.all; if (l.length > 1 || !this.limp(d)) this.adrift.push(a); } }
     this.rope(); for (const q of this.parts(live)) { q.ux = q.ax; q.uy = q.ay; q.uz = q.az; q.ax = q.ay = q.az = 0; } for (const d of live) this.outer(d); this.solveAll(live); for (const d of this.dolls) d.frame(); for (const b of this.crates) b.frame(); if (!this.over) this.rules();
   }
   parts(live) { const l = []; for (const d of live) for (const q of d.all) l.push(q); for (const b of this.crates) for (const q of b.all) l.push(q); return l; }
-  act(d, i) { this.move(d, i); }
-  folk(d) { void d; }
   // Pushes that come from outside a body: legs against a wall, moving air, the line, a jet
   outer(d) {
     const z = d.z, k = z.kick, S = this.st; if (k) { const l = this.group(d), m = l.reduce((s, b) => s + b.all.reduce((n, q) => n + q.m, 0), 0); const w = still(l.flatMap(b => b.all), 14), n = Math.max(DT, k.T - k.t + DT), v = (a, b) => clamp((a - b) / n, -40, 40); k.a.set(v(k.v.x, w.v.x), v(k.v.y, w.v.y), v(k.v.z, w.v.z)); /* squared up by the arms and legs as they go */ for (const b of l) for (const q of b.all) { q.ax += k.a.x; q.ay += k.a.y; q.az += k.a.z; } if (k.off) { const n = m / k.off.all.reduce((s, q) => s + q.m, 0); for (const q of k.off.all) { q.ax -= k.a.x * n; q.ay -= k.a.y * n; q.az -= k.a.z * n; } } }
     if (z.room !== OUT) { S.wind(d.f.c, z.room, a1); if (a1.lengthSq() > 1e-5) for (const q of d.all) { q.ax += a1.x; q.ay += a1.y; q.az += a1.z; } }
+    if (z.jet) for (const q of d.all) { q.ax += z.jet.v.x; q.ay += z.jet.v.y; q.az += z.jet.v.z; } if (z.recoil) { for (const q of d.all) { q.ax += z.recoil.x; q.ay += z.recoil.y; q.az += z.recoil.z; } z.recoil = null; }
     const h = this.hauls(d); if (h) { const o = h.line.d, u = a1.copy(d.f.c).sub(o.f.c), l = u.length(); if (d.i && d.i.reel && l > 1) { u.divideScalar(l); const v = (o.f.v.x - d.f.v.x) * u.x + (o.f.v.y - d.f.v.y) * u.y + (o.f.v.z - d.f.v.z) * u.z, F = clamp((1.15 - v) * 130, 0, 190); for (const q of o.all) { q.ax += u.x * F / o.mass; q.ay += u.y * F / o.mass; q.az += u.z * F / o.mass; } for (const q of d.all) { q.ax -= u.x * F / d.mass; q.ay -= u.y * F / d.mass; q.az -= u.z * F / d.mass; } } if (l < h.now) h.now = Math.max(1, l); }
     if (d.line && d.line.on) d.line.draw(d.i || {});
   }
+  // The plate somebody has with them goes where they go
+  stow() { if (this.plates) for (const q of this.plates) if (q.at === 'belt') { const d = this.crew.find(c => c.own.held === q); if (d) q.p.copy(d.f.hip); } }
   // The safety line clips on by itself at the outer door, and comes off when they are back in
   rope() {
-    for (const d of this.crew) { const z = d.z, L = d.line; if (!L && d.suit && z.room === OUT && d.own.mode === 'on' && !d.own.cut) { d.line = new Line(this, d); this.lines.push(d.line); this.pts = null; this.emit('clip', d.f.c, .6, { m: OUT }); } else if (L && z.room !== OUT) this.unline(d); if (z.room !== OUT) d.own.cut = false; }
+    for (const d of this.crew) { const z = d.z, L = d.line; if (!L && d.suit && z.room === OUT && d.own.mode === 'on' && !d.own.cut && !d.tail) { d.line = new Line(this, d); this.lines.push(d.line); this.pts = null; this.emit('clip', d.f.c, .6, { m: OUT }); } else if (L && z.room !== OUT) this.unline(d); if (z.room !== OUT) d.own.cut = false; } this.stow();
     for (const L of this.lines) L.step();
   }
   unline(d) { const L = d.line; if (!L) return; L.on = false; d.line = null; this.lines = this.lines.filter(l => l !== L); this.pts = null; }
 
   // ---------- Bodies ----------
   solveAll(live) {
-    const S = this.st, slack = live.filter(d => this.limp(d) || ((d.gone0 = 0), false)), parts = this.parts(live), sticks = [], grips = [], clips = []; for (const d of live) { for (const s of slack.includes(d) ? Rescue.loose(d) : d.links) sticks.push(s); } for (const b of this.crates) { for (const s of b.links) sticks.push(s); }
-    for (const d of live) { const z = d.z; for (const s of SIDES) { const g = z.g[s]; if (!g) continue; grips.push([joint(d.p['a' + s]), g.k === 'line' ? chest(g.line.d) : g.p, g]); } if (z.clip) clips.push([chest(d), z.clip.d ? chest(z.clip.d) : z.clip.p, z.clip.l]); }
+    const S = this.st, slack = live.filter(d => this.limp(d) || ((d.gone0 = 0), false)), parts = this.parts(live), sticks = [], grips = [], clips = []; for (const d of live) { for (const s of slack.includes(d) ? Rescue.loose(d) : d.links) sticks.push(s); } for (const b of this.crates) { for (const s of b.links) sticks.push(s); if (b.moor) clips.push([b.moor.at, b.moor.p, b.moor.l]); }
+    for (const d of live) { const z = d.z; for (const s of SIDES) { const g = z.g[s]; if (!g) continue; grips.push([joint(d.p['a' + s]), g.k === 'line' ? chest(g.line.d) : g.p, g]); } if (z.clip && z.clip.d && (z.clip.d.gone || z.clip.d.state === 'lost')) z.clip = null; if (z.clip) clips.push([chest(d), z.clip.d ? chest(z.clip.d) : z.clip.p, z.clip.l]); }
     const pairs = [], near = []; for (let i = 0; i < live.length; i++) { for (let j = i + 1; j < live.length; j++) if (live[i].f.c.distanceToSquared(live[j].f.c) < 2.6) pairs.push([live[i].core.concat(live[i].p.hd), live[j].core.concat(live[j].p.hd)]); for (const b of this.crates) if (live[i].f.c.distanceTo(b.p) < b.R + 1.4) near.push([live[i], b]); }
     for (let n = 0; n < SUB; n++) {
       for (const l of this.adrift) balance(l); // muscles are ux, uy, uz; pushes from outside are ax, ay, az
@@ -109,7 +107,6 @@ class SpaceSim {
   get saved() { return this.people.filter(d => d.state === 'safe').length; }
   get left() { return this.people.filter(d => d.state !== 'safe' && d.state !== 'lost'); }
   get outside() { return this.left.length; } get swimmer() { return this.cue || (this.cue = { mode: 'sill' }); } get swimmers() { return this.crew; } get carry() { return this.crew.some(d => SIDES.some(s => d.z.g[s] && d.z.g[s].k === 'doll')); } // what the music listens to
-  rules() {}
   end(why) { this.over = why; this.overT = 0; }
 
   // ---------- Pictures between steps ----------

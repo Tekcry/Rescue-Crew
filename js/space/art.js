@@ -140,19 +140,20 @@ function sky() {
 float hs(vec3 q){q=fract(q*.1031);q+=dot(q,q.zyx+31.32);return fract((q.x+q.y)*q.z);}
 float ns(vec3 q){vec3 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 q){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(q);q=q*2.07+7.1;a*=.5;}return s;}
+float cloud(vec3 r){float wm=fb(r*2.3+vec3(4.,t*.0015,2.));vec3 q=vec3(r.x*5.2+wm*3.,r.y*8.,r.z*5.2)+vec3(t*.004,0.,9.);return fb(q)*.72+wm*.34+(ns(q*17.)-.5)*.1+(ns(q*36.)-.5)*.05;}
 void main(){vec3 d=normalize(p);const float C=-1.0642;/* how far below the middle of the Earth is, when its edge stands 70 degrees from straight down */float b=d.y*C,q=b*b-(C*C-1.),e=sqrt(max(0.,C*C-b*b));
 vec3 c;float ns0=dot(d,sun);
 if(q>0.&&b>0.){vec3 n=d*(b-sqrt(q))-vec3(0.,C,0.);float a=t*.006;vec3 r=vec3(n.x,n.y*cos(a)-n.z*sin(a),n.y*sin(a)+n.z*cos(a));float day=smoothstep(-.12,.22,dot(n,sun)),nv=max(0.,-dot(n,d));
-float l=fb(r*3.1+1.7)+.22*(fb(r*11.)-.5),land=smoothstep(.5,.53,l),wm=fb(r*2.3+vec3(4.,t*.0015,2.)),cl=smoothstep(.47,.72,fb(vec3(r.x*5.2+wm*3.,r.y*8.,r.z*5.2)+vec3(t*.004,0.,9.))*.72+wm*.34);
-vec3 sea=mix(vec3(.02,.09,.24),vec3(.05,.24,.42),smoothstep(.35,.5,l)),gr=mix(vec3(.13,.26,.11),vec3(.5,.4,.22),smoothstep(.45,.62,fb(r*5.+3.)));gr=mix(gr,vec3(.86,.9,.92),smoothstep(.83,.93,abs(r.x)));
-vec3 g=mix(sea,gr,land);g+=vec3(.9,.85,.7)*pow(max(0.,dot(reflect(d,n),sun)),40.)*(1.-land)*.5;g=mix(g,vec3(.93,.96,.98),cl*.92);
+float l=fb(r*3.1+1.7)+.24*(fb(r*11.)-.5)+.09*(ns(r*90.)-.5),land=smoothstep(.503,.509,l),k0=cloud(r),cl=smoothstep(.555,.585,k0),thick=smoothstep(.56,.75,k0),sh=smoothstep(.545,.6,cloud(r-(sun-n*dot(sun,n))*.012)); /* cloud, how deep it is, and the shadow it throws on what is under it */
+vec3 sea=mix(mix(vec3(.02,.09,.24),vec3(.04,.19,.38),smoothstep(.38,.49,l)),vec3(.1,.42,.52),smoothstep(.478,.503,l)),gr=mix(vec3(.13,.26,.11),vec3(.5,.4,.22),smoothstep(.45,.62,fb(r*5.+3.)));gr=mix(gr,gr*.62,smoothstep(.02,.0,abs(ns(r*24.)-.5))*.7);gr=mix(gr,vec3(.86,.9,.92),smoothstep(.83,.93,abs(r.x)));
+vec3 g=mix(sea,gr,land);g+=vec3(.9,.85,.7)*pow(max(0.,dot(reflect(d,n),sun)),40.)*(1.-land)*.5;g*=1.-.45*sh*(1.-cl);g=mix(g,mix(vec3(.74,.81,.88),vec3(.98,.99,1.),thick),cl*(.72+.26*thick));
 vec3 dusk=mix(vec3(1.,.5,.2),vec3(1.),smoothstep(.0,.4,dot(n,sun)));c=g*dusk*day*1.05+vec3(.006,.01,.02);
 float city=step(.62,l)*smoothstep(.62,.8,ns(r*70.))*(1.-cl)*(1.-day);c+=vec3(1.,.66,.3)*city*.55;
-float rim=pow(1.-nv,3.2);c=mix(c,vec3(.32,.62,1.)*(day*1.1+.02),rim*.85);}
+float rim=pow(1.-nv,4.2);c=mix(c,vec3(.36,.6,.9)*(day*.95+.02),rim*.72);}
 else{c=vec3(.0015,.002,.005);
 vec3 k=d*78.,i=floor(k);float h=hs(i),s=length(fract(k)-.3-.4*vec3(hs(i+3.),hs(i+5.),hs(i+8.)));c+=mix(vec3(.75,.85,1.),vec3(1.,.86,.7),hs(i+11.))*smoothstep(.987,1.,h)*(1.-smoothstep(.0,.16+.14*hs(i+2.),s))*(1.-.45*lit);
 float mw=exp(-abs(dot(d,normalize(vec3(.45,.5,.74))))*5.);c+=vec3(.05,.055,.085)*mw*(.3+.9*fb(d*9.))*(1.-.6*lit);
-float h2=b>0.?max(0.,e-1.):9.;float dl=smoothstep(-.35,.25,dot(normalize(vec3(d.x,.34,d.z)),sun));c+=(vec3(.25,.55,1.)*exp(-h2*70.)*1.05+vec3(.6,.85,1.)*exp(-h2*260.)*.6)*(dl+.015);c+=vec3(1.,.42,.12)*exp(-h2*46.)*pow(max(0.,ns0),6.)*1.5*(1.-smoothstep(.0,.6,sun.y+.34));
+float h2=b>0.?max(0.,e-1.):9.;float dl=smoothstep(-.35,.25,dot(normalize(vec3(d.x,.34,d.z)),sun));c+=(vec3(.25,.55,1.)*exp(-h2*120.)*.6+vec3(.6,.85,1.)*exp(-h2*420.)*.45)*(dl+.015);c+=vec3(1.,.42,.12)*exp(-h2*46.)*pow(max(0.,ns0),6.)*1.5*(1.-smoothstep(.0,.6,sun.y+.34));
 float sd=acos(clamp(ns0,-1.,1.)),up=smoothstep(-.02,.02,sun.y+.342);c+=(vec3(1.,.97,.9)*(1.-smoothstep(.026,.034,sd))*4.+vec3(1.,.9,.72)*exp(-sd*17.)*.8+vec3(.5,.6,.8)*exp(-sd*4.5)*.12)*up;}
 gl_FragColor=vec4(c,1.);}` })); m.frustumCulled = false; m.renderOrder = -10; return { m, u };
 }

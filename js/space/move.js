@@ -3,7 +3,7 @@
 (function () {
 const { DT, clamp, _ } = Rescue, { V, Q, H } = _, { OUT, DOOR } = Space;
 const a1 = V(), a2 = V(), a3 = V(), a4 = V(), a5 = V(), a6 = V(), q1 = Q(), UP = V(0, 1, 0), SIDES = ['L', 'R'], sgn = s => s === 'L' ? -1 : 1, other = s => s === 'L' ? 'R' : 'L';
-const REACH = 1.2, STRIDE = .27, SPEED = 1.55, PULL = 13, LEAP = [.55, 2.4], CHARGE = .75; // how far a hand gets, one swing of the arm (s), hand over hand (m/s), the arms' strongest pull (m/s2), pushing off (m/s), and how long the strongest push takes to wind up
+const REACH = 1.2, STRIDE = .34, SPEED = 1.15, PULL = 13, LEAP = [.55, 2.4], CHARGE = .75; // how far a hand gets, one swing of the arm (s), hand over hand (m/s), the arms' strongest pull (m/s2), pushing off (m/s), and how long the strongest push takes to wind up
 
 // ---------- Points that ropes and hands pull on: a joint, the middle of a body, a spot on a crate, or a place on the station ----------
 const joint = q => ({ q: [q], b: [1] }), chest = d => d.mid || (d.mid = { q: d.core, b: [.25, .25, .25, .25] }), spot = (x, y, z) => ({ q: null, x, y, z });
@@ -28,7 +28,7 @@ function turning(l, o) {
   for (const q of l) { const rx = q.x - x, ry = q.y - y, rz = q.z - z, vx = q.vx - X, vy = q.vy - Y, vz = q.vz - Z; o.x += q.m * (ry * vz - rz * vy); o.y += q.m * (rz * vx - rx * vz); o.z += q.m * (rx * vy - ry * vx); a += q.m * (ry * ry + rz * rz); b += q.m * (rx * rx + rz * rz); c += q.m * (rx * rx + ry * ry); d -= q.m * rx * ry; e -= q.m * rx * rz; f -= q.m * ry * rz; } o.applyMatrix3(I3.set(a, d, e, d, b, f, e, f, c).invert()); o.c = o.c || V(); o.c.set(x, y, z); o.v = o.v || V(); o.v.set(X, Y, Z); return o;
 }
 const spun = V(); function still(l, k) { const w = turning(l, spun), c = w.c; for (const q of l) { const x = q.x - c.x, y = q.y - c.y, z = q.z - c.z; q.ax -= (w.y * z - w.z * y) * k; q.ay -= (w.z * x - w.x * z) * k; q.az -= (w.x * y - w.y * x) * k; } return w; }
-const fresh = () => ({ F: Q(), up: V(0, 1, 0), look: V(0, 0, -1), flat: V(0, 0, -1), side: V(1, 0, 0), yaw: 0, pitch: 0, yaw0: 0, face: V(0, 0, 1), eye: V(), v: V(), ev: V(), spine: V(0, 1, 0), way: V(), g: { L: null, R: null }, sw: null, was: { L: false, R: false }, wind: 0, kick: null, free: 9, loop: null, mag: 0, none: 0, glide: -9, room: 0, rooms: [], hulls: [], idle: 0, near: null, clip: null, lockT: 0, n: V(0, 1, 0) });
+const fresh = () => ({ F: Q(), up: V(0, 1, 0), look: V(0, 0, -1), flat: V(0, 0, -1), side: V(1, 0, 0), yaw: 0, pitch: 0, yaw0: 0, face: V(0, 0, 1), eye: V(), v: V(), ev: V(), spine: V(0, 1, 0), way: V(), g: { L: null, R: null }, sw: null, was: { L: false, R: false }, wind: 0, kick: null, free: 9, loop: null, mag: 0, none: 0, jam: 0, glide: -9, room: 0, rooms: [], hulls: [], idle: 0, near: null, clip: null, lockT: 0, n: V(0, 1, 0) });
 
 const Move = {
   // The way the head looks, out of where it is turned to on its own shoulders
@@ -57,6 +57,7 @@ const Move = {
     if (seek !== 2) { const P = a2.copy(eye).addScaledVector(z.look, .55).addScaledVector(z.side, sgn(s) * .2).clone(), r = this.hold(d, P, REACH + .1, o) || this.hold(d, eye, REACH + .1, o); if (r) offer(o.x, o.y, o.z, 0, () => ({ k: 'rail', r, p: spot(o.x, o.y, o.z), l: .02 }), REACH + .15); }
     return best && best();
   },
+  railOnly(d, s) { const z = d.z, h = d.p.hd, o = V(), P = a2.set(h.x, h.y, h.z).addScaledVector(z.look, .5).addScaledVector(z.side, sgn(s) * .2).clone(), r = this.hold(d, P, REACH + .1, o); return r && { k: 'rail', r, p: spot(o.x, o.y, o.z), l: .02 }; }, // for somebody who means to get along, and to leave whoever is beside them alone
   take(d, s, g) { const z = d.z, q = d.p['a' + s]; where(g.k === 'line' ? joint(g.line.n[g.i]) : g.p, a1); g.d0 = Math.hypot(q.x - a1.x, q.y - a1.y, q.z - a1.z); if (g.k !== 'line') g.now = Math.max(g.l, g.d0); else { g.now = Math.max(1, a1.distanceTo(g.line.d.f.c)); g.l = 1.1; } g.t = 0; if (!this.held(d)) { z.eye.set(d.p.hd.x, d.p.hd.y, d.p.hd.z); z.v.copy(d.f.v); z.ev.copy(d.f.v); } z.g[s] = g; if (g.r) z.last = g.r; if (!g.auto) this.emit(g.k === 'doll' ? 'take' : g.k === 'line' ? 'line' : 'hold', q, clamp(d.f.v.length() / 2, .15, 1), { m: z.room }); },
   drop(d, s) { d.z.g[s] = null; },
   unhold(d) { const z = d.z; for (const s of SIDES) if (z.g[s] && z.g[s].k === 'rail') z.g[s] = null; z.sw = null; if (z.loop) { z.loop.by = null; z.loop = null; } }, // lets go of the station, and of nothing else
@@ -73,9 +74,9 @@ const Move = {
     this.limbs(d, i);
   },
   grips(d, i) {
-    const z = d.z, want = !!(i.L || i.R), lock = this.t < z.lockT; for (const s of SIDES) { const g = z.g[s], w = !!i[s], hit = w && !z.was[s]; z.was[s] = w;
-      if (g) { g.t += DT; if (g.k === 'rail') { if (!want || lock) this.drop(d, s); else if (w) { if (hit && g.auto && !z.sw) { const n = this.grasp(d, s, 2); if (n) { this.drop(d, s); this.take(d, s, n); } else g.auto = false; } } else if (z.mag < .1 && z.idle > .5 && !z.sw && z.g[other(s)] && z.g[other(s)].k === 'rail') this.drop(d, s); } else if (!w || g.k === 'doll' && (g.d.state === 'lost' || g.d.gone) || g.k === 'line' && !g.line.on) this.drop(d, s); }
-      else if (w && !lock && !i.use && !(z.sw && z.sw.s === s)) { const n = this.grasp(d, s, hit ? 1 : 0); if (n) this.take(d, s, n); } }
+    const z = d.z, want = !!(i.L || i.R || z.lever), lock = this.t < z.lockT; for (const s of SIDES) { const g = z.g[s], w = !!i[s], hit = w && !z.was[s]; z.was[s] = w;
+      if (g) { g.t += DT; if (g.lev) continue; if (g.k === 'rail') { if (!want || lock) this.drop(d, s); else if (w) { if (hit && g.auto && !z.sw) { const n = this.grasp(d, s, 2); if (n) { this.drop(d, s); this.take(d, s, n); } else g.auto = false; } } else if (z.mag < .1 && z.idle > .5 && !z.sw && z.g[other(s)] && z.g[other(s)].k === 'rail') this.drop(d, s); } else if (!w || g.k === 'doll' && (g.d.state === 'lost' || g.d.gone) || g.k === 'line' && !g.line.on) this.drop(d, s); }
+      else if (w && !lock && !i.use && !(z.sw && z.sw.s === s)) { const n = i.rail ? this.railOnly(d, s) : this.grasp(d, s, hit ? 1 : 0); if (n) this.take(d, s, n); } }
     if (z.sw && (!want || lock)) z.sw = null;
   },
   // Hand over hand. One hand holds while the other swings on to the next place, by turns. With one hand full, the other lets go for a moment and catches hold further on.
@@ -107,7 +108,7 @@ const Move = {
     for (const s of SIDES) { const g = G[s]; if (!g || g.k !== 'rail' || two && g.r !== z.last) continue; S.on(g.r, E, a1); const lx = a1.x - g.p.x, ly = a1.y - g.p.y, lz = a1.z - g.p.z, l = Math.hypot(lx, ly, lz), k = l > .42 ? .42 / l : 1; at.x += g.p.x + lx * k; at.y += g.p.y + ly * k; at.z += g.p.z + lz * k; S.out(g.r, g.p, a1); n.add(a1); up.add(g.r.kind === 'hoop' ? a1 : g.r.up); st += g.r.st; cnt++; one = g; }
     if (z.loop) { const o = z.loop, lean = a1.copy(z.side).multiplyScalar((i.x || 0) * .3).addScaledVector(z.flat, (i.y || 0) * .3), tall = d.S * .72; if (i.use || z.mag < .1) lean.multiplyScalar(0); at.copy(o.p).addScaledVector(o.up, tall + .3 * d.S).add(lean); const sp = a2.copy(o.up).addScaledVector(lean, .5).normalize().clone(), look = V().copy(z.flat).addScaledVector(o.up, -z.flat.dot(o.up)); if (look.lengthSq() < .1 || look.dot(o.fwd) < -.2) look.copy(o.fwd); this.pull(d, at, null, 40, 11); d.orient(sp, look.normalize(), 40, 10); this.tilt(z, o.up, 1.2); E.set(d.p.hd.x, d.p.hd.y, d.p.hd.z); z.n.copy(o.up); return; }
     n.normalize(); st /= cnt; if (n.lengthSq() < .5) S.out(one.r, one.p, n); z.n.lerp(n, .12).normalize(); up.normalize(); if (up.lengthSq() < .5) up.copy(one.r.up); this.tilt(z, up, 1.4);
-    const both = SIDES.every(s => !G[s] || G[s].k === 'rail'), go = a5.copy(z.way).multiplyScalar(z.mag > .1 ? SPEED * (both ? 1 : .55) * z.mag : 0), inn = z.room >= 0; let thru = null; for (const h of S.hatches) if (z.mag > .1 && h.k > .9 && Math.abs((h.ax === 'x' ? E.x : E.z) - h.mid) < 1.9 && Math.abs((h.ax === 'x' ? E.z : E.x) - h.t) < 1.5 && Math.abs(h.ax === 'x' ? z.way.x : z.way.z) > .5) thru = h;
+    const both = SIDES.every(s => !G[s] || G[s].k === 'rail'), go = a5.copy(z.way).multiplyScalar(z.mag > .1 ? SPEED * (both ? 1 : .55) * z.mag : 0), inn = z.room >= 0; let thru = null; for (const h of S.hatches) if (z.mag > .1 && h.k > .9 && Math.abs(((h.ax === 'x' ? E.x : E.z) - h.mid) * Math.sign(h.ax === 'x' ? z.way.x : z.way.z) + .55) < 1.3 && Math.abs((h.ax === 'x' ? E.z : E.x) - h.t) < 1.5 && Math.abs(h.ax === 'x' ? z.way.x : z.way.z) > .5) thru = h;
     if (thru) { const X = thru.ax === 'x', t = (X ? E.z : E.x) - thru.t, e = Math.abs(t) > .12 ? clamp(t - .12 * Math.sign(t), -.3, .3) * .1 : 0; if (X) E.z -= e; else E.x -= e; if (Math.abs(E.y) > .2) E.y -= clamp(E.y - .2 * Math.sign(E.y), -.3, .3) * .1; } /* lines up with a hatchway on the way through it */
     const m = V().copy(go); if (m.lengthSq() > .001) m.normalize(); z.v.lerp(go, .12); E.addScaledVector(z.v, DT); // where the head means to be: it goes with the stick, as far from a rail as an arm allows, and settles beside it
     if (!thru) { const e = st - a1.copy(E).sub(at.divideScalar(cnt)).dot(z.n); E.addScaledVector(z.n, e * (inn && z.mag > .1 ? .012 : .06)); } else at.divideScalar(cnt);
@@ -119,6 +120,7 @@ const Move = {
     const h = V().copy(z.mag > .2 ? m.lengthSq() > .5 && m.dot(z.flat) > -.25 ? m : z.flat : z.flat); if (thru) { const X = thru.ax === 'x', g = X ? f.up.x : f.up.z, k = Math.sign(X ? z.way.x : z.way.z) * (g * (X ? z.way.x : z.way.z) < -.35 && Math.abs((X ? f.c.x : f.c.z) - thru.mid) < 1 ? -1 : 1); h.set(X ? k : 0, 0, X ? 0 : k); } else h.addScaledVector(z.n, -h.dot(z.n)); /* head first through a hatch, or feet first for somebody already in it that way round */ if (h.lengthSq() > .12) z.spine.lerp(h.normalize(), thru ? .11 : .07).normalize(); const room = inn ? clamp((E.y + .75) / .7, 0, 1) * clamp(z.idle * 1.5 - .6, 0, 1) : 0, sp = V().copy(z.spine).multiplyScalar(1 - .45 * room).addScaledVector(inn ? z.up : z.n, inn ? .16 + .7 * room : .1).normalize();
     const fw = inn ? V().copy(z.n).multiplyScalar(-.35).addScaledVector(z.up, -1 + room).addScaledVector(z.flat, room * 1.4) : V().copy(z.n).multiplyScalar(-1); if (z.kick || z.wind) { sp.lerp(z.look, .5 * (z.wind || 1)).normalize(); } fw.addScaledVector(sp, -fw.dot(sp)); d.orient(sp, fw.lengthSq() > .05 ? fw.normalize() : null, 52, 12);
     const tuck = z.wind * .22; at.copy(E).addScaledVector(sp, -.62 * d.S).addScaledVector(z.look, -tuck); for (const s of SIDES) { const g = G[s]; if (!g || g.k !== 'rail') continue; const x = at.x + sp.x * .24 - g.p.x, y = at.y + sp.y * .24 - g.p.y, w = at.z + sp.z * .24 - g.p.z, l = Math.hypot(x, y, w); if (l > .7) { const k = (l - .7) / l; at.x -= x * k; at.y -= y * k; at.z -= w * k; } } // no further than the arms go
+    if (z.mag > .3 && E.distanceTo(a1.set(d.p.hd.x, d.p.hd.y, d.p.hd.z)) > .33) z.jam += DT; else z.jam = Math.max(0, z.jam - DT * 2); if (z.jam > .8) { at.copy(f.c).addScaledVector(z.n, .55).addScaledVector(z.way, -.12); if (z.jam > 1.35) z.jam = 0; } // caught on an edge: ease off it, and try again
     if (!z.kick) this.pull(d, at, z.ev, 34, 8.4);
   },
   // The arms' pull on the whole body towards a place, as strong as arms are
