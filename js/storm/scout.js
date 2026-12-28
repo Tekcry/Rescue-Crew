@@ -38,9 +38,11 @@ const extra = {
   // The way it looks: y turned, p down from level
   camDir(y, p, o) { const c = Math.cos(p); return o.set(-Math.sin(y) * c, -Math.sin(p), -Math.cos(y) * c); },
   scoutStep(inp) {
-    this.pingStep(inp); const g = this.downT === null ? this.gunner : null, S = this.scan || (this.scan = []); if (!g) { this.aim = null; S.length = 0; return; }
-    const i = inp.crew && inp.crew[g.n] && inp.crew[g.n].cam, w = g.own.cam || (g.own.cam = { y: this.yaw, p: .3, z: 1, a: 1.6, ir: 0, turn: 0 }); if (i) { const e = Math.abs(Math.atan2(Math.sin(i.y - w.y), Math.cos(i.y - w.y))) + Math.abs(i.p - w.p); w.turn += (e / DT - w.turn) * .1; w.y = i.y; w.p = clamp(i.p, -.6, 1.55); w.z = clamp(i.z, 1, ZOOM); w.a = clamp(i.a || 1.6, .4, 4); w.ir = i.ir ? 1 : 0; } else w.turn = 0;
-    this.camEye(eye); this.camDir(w.y, w.p, f); if (this.n % 4 === 1 || !this.aim) { const a = this.aim || (this.aim = V()); this.ray(eye, f, 170, a); }
+    this.pingStep(inp); const g = this.downT === null ? this.gunner : null, S = this.scan || (this.scan = []); if (!g) { this.aim = this.laser = null; S.length = 0; return; }
+    const i = inp.crew && inp.crew[g.n] && inp.crew[g.n].cam, w = g.own.cam || (g.own.cam = { y: this.yaw, p: .3, z: 1, a: 1.6, ir: 0, turn: 0, idle: 1 }); if (i) { const e = Math.abs(Math.atan2(Math.sin(i.y - w.y), Math.cos(i.y - w.y))) + Math.abs(i.p - w.p); w.turn += (e / DT - w.turn) * .1; w.y = i.y; w.p = clamp(i.p, -.6, 1.55); w.z = clamp(i.z, 1, ZOOM); w.a = clamp(i.a || 1.6, .4, 4); w.ir = i.ir ? 1 : 0; w.l = i.l ? 1 : 0; w.idle = 0; } else { w.turn = w.l = 0; w.idle = (w.idle === undefined ? 1 : w.idle) + DT; } if (w.idle > .3) { this.aim = this.laser = null; S.length = 0; return; } /* sitting there, not looking */
+    this.camEye(eye); this.camDir(w.y, w.p, f); if (this.n % 4 === 1 || !this.aim || w.l && this.n % 2) { const a = this.aim || (this.aim = V()); this.aimed = this.ray(eye, f, w.l ? 420 : 170, a); }
+    this.laser = w.l && this.aimed ? this.aim : null; // the green pointer: where the camera looks, for everyone to see
+    if (!this.scanner) { S.length = 0; return; } // only the gentlest weather has the scanner that finds people by itself. Otherwise somebody has to see them, and say so or point
     if (this.n % 6) return; const dt = DT * 6; r.crossVectors(f, UP).normalize(); u.crossVectors(r, f); const steady = clamp(1.7 - w.turn * w.z * 1.1, 0, 1), look = (key, d, j) => { const see = this.makesOut(w, d, j); let e = S.find(e => e.key === key); if (!e) { if (!see) return; S.push(e = { key, i: d ? this.dolls.indexOf(d) : -1, j, k: 0 }); } e.on = see; if (see) e.k = Math.min(1, e.k + dt / FIRM * Math.min(1, see) * steady); else e.k -= dt / .7; };
     this.people.forEach((d, i) => look('p' + i, d)); this.swimmers.forEach((d, i) => { if (d !== g) look('s' + i, d); }); this.junk.forEach((j, i) => { if (this.lukewarm(j, i)) look('j' + i, null, i); });
     for (let i = S.length - 1; i >= 0; i--) { const e = S[i]; if (e.j !== undefined && (e.k > .8 || !this.lukewarm(this.junk[e.j], e.j))) { this.junk[e.j].no = this.t + 14; e.k = 0; } /* a second look says it is only wreckage */ if (e.k <= 0 && !e.on || e.k <= 0 && e.j !== undefined) { S.splice(i, 1); continue; } const d = e.i >= 0 && this.dolls[e.i]; if (e.k >= 1 && d && !d.own && OUT[d.state]) { if (!(d.tagT > this.t)) this.emit('spot', d.f.c, 1); d.tagT = this.t + HELD; } }
@@ -54,6 +56,7 @@ const extra = {
     const far = Math.sqrt(x * x + y * y + z * z), size = !d ? .7 : (d.dog ? .4 : d.wet > .3 ? .55 : 1.1), px = size / far * PX * w.z * Math.exp(-far * HAZE[this.weather]); let need = SEEN * ROUGH[this.weather]; if (this.dark && !w.ir) { if (Math.hypot(X, Y) > .2 || far > 140) return 0; need *= 1.3; } else if (w.ir) need *= .9;
     if (px < need || this.drowned(eye, at) || this.unseen(eye, at)) return 0; return clamp(.45 + (px / need - 1) * .8, 0, 1);
   },
+  get scanner() { return this.weather === 'squall' || this.allScan; },
   tagged(d) { return d.tagT > this.t && !!OUT[d.state]; },
 
   // ---------- Pings ----------
