@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), warn = console.warn; console.w
 for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
 Space.FULL = false; // the same hole and the same person adrift every time: these checks know their way about
 const { SpaceSim, OUT, HUB, LOCK, LAB, HAB, BOAT, TUNNEL, DZ, SILL } = Space, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), DT = 1 / 60, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), [, , level = 'squall', seed = 1] = process.argv;
-Dice.seed(+seed); const s = new SpaceSim(level, { crew: [1, 2] }), d = s.crew[0], z = d.z, S = s.st, mate = new SpaceMate(1); mate.led = true; const a = { yaw: z.yaw, pitch: 0 }, H = Object.fromEntries(S.hatches.map(h => [h.id, h])), log = [], near = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z); let hold = false, wait = 0, over = 0, last = '', use = 0;
+Dice.seed(+seed); const s = new SpaceSim(level, { crew: [1, 2], n: 1 }), d = s.crew[0], z = d.z, S = s.st, mate = new SpaceMate(1); mate.led = true; const a = { yaw: z.yaw, pitch: 0 }, H = Object.fromEntries(S.hatches.map(h => [h.id, h])), log = [], near = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z); let hold = false, wait = 0, over = 0, last = '', use = 0;
 // What the map shows: the way from room to room
 const step = i => { s.step({ crew: [{ yaw: a.yaw, pitch: a.pitch, ...i }, mate.think(s)] }); s.events.length = 0; };
 // Steers with the left stick only: a push sideways also brings the view round. A new player is not exact, and stops to think
