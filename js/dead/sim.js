@@ -12,18 +12,19 @@ const NAMES = [['Mara', 'astro1'], ['Idris', 'astro2'], ['Lena', 'astro5'], ['To
 const BAR = 'crowbar', FAN = 'fan', FLASK = 'air flask';
 
 class DeadSim extends SpaceSim {
+  constructor(level, o = {}) { super(level, o.demo || o.front ? o : { ...o, atHatch: true }); } // it begins aboard, already joined on to the dark station, with its hatch still shut
   get levels() { return LEVELS; } get stride() { return 1.35; } /* it is a long way from one end to the other */ get scene() { return 'dead'; } get Brain() { return Space.Dead.Mate; }
   chosen(level, n, r, o) { return draw(level, n, r, o.plan); }
   built(L, r, P) { return new Hulk(L, r, P); }
   // ---------- Who is where ----------
   settle(o) {
-    const S = this.st, L = this.level, r = this.rnd, P = S.plan, names = mix(NAMES, r), I = ID; this.plates = []; this.tools = []; this.jobs = []; this.wave = null; S.pace = L.solo ? .62 : (o.n || 2) > 2 ? 1.1 : 1; /* one person alone has longer */ this.panel = null; this.faults = []; this.groups = [];
+    const S = this.st, L = this.level, r = this.rnd, P = S.plan, names = mix(NAMES, r), I = ID; this.plates = []; this.tools = []; this.jobs = []; this.wave = null; S.pace = L.solo ? .5 : (o.n || 2) > 2 ? 1.1 : 1; /* one person alone has longer */ this.panel = null; this.faults = []; this.groups = [];
     // Three pockets of people, in the rooms that were drawn, and one or two who have wandered off
     const spots = m => { const M = LIST[m], X = M.ax === 'x', l = []; for (let i = 0; i < 6; i++) { const s = M.a + 1.6 + (M.b - M.a - 3.2) * (i + .5) / 6, t = (i % 2 ? .5 : -.5) * M.h, y = [.2, -.5, .6, -.2, .45, -.6][i]; l.push(X ? V(s, y, M.t + t) : V(M.t + t, y, s)); } return mix(l, r); }, add = (m, plight, p) => { const n = this.people.length, [name, look] = names[n % names.length], d = this.body({ name, look, i: n + 5, vest: 0, scale: 1.1 + r() * .1 }); d.plight = plight; d.state = 'in'; d.out = plight === 'faint'; d.wait = 1; d.low = d.out ? 1 : .2; d.vac = 0; d.suit = false; d.calls = 3 + r() * 6; this.put(d, p, V(r() - .5, 0, r() - .5).normalize()); d.home = d.z.room; d.z.held = !d.out; d.slow = .6 + r() * .16; if (d.out) d.z.spin.set(r() - .5, r() - .5, r() - .5).multiplyScalar(.1); this.people.push(d); return d; };
     const pocket = [...P.more.slice(0, 2), P.life, ...P.more.slice(2)].map(id => I[id]), sizes = pocket.length > 3 ? [3, 2, 1, 1] : [3, 2, 2], some = [];
-    pocket.slice(0, sizes.length).forEach((m, k) => { const l = spots(m), g = { m, who: [] }; for (let i = 0; i < sizes[k]; i++) g.who.push(add(m, i === 0 ? 'faint' : i === 1 && r() < .5 ? 'hide' : 'still', l[i])); this.groups.push(g); }); while (this.people.length < PEOPLE) { const m = r() < .5 ? I.crawl : I.west, l = m === I.crawl ? [V(-12.5 + r() * 40, 0, -14.75)] : [V(-20 - r() * 12, .3, .6)], d = add(m, 'stray', l[0]); some.push(d); this.groups.push({ m, who: [d] }); }
+    pocket.slice(0, sizes.length).forEach((m, k) => { const l = spots(m), g = { m, who: [] }; for (let i = 0; i < sizes[k]; i++) g.who.push(add(m, i === 0 ? 'faint' : i === 1 && r() < .5 ? 'hide' : 'still', l[i])); this.groups.push(g); }); while (this.people.length < PEOPLE) { const m = r() < .5 || (o.n || 2) === 1 ? I.crawl : I.west, l = m === I.crawl ? [V(-12.5 + r() * 40, 0, -14.75)] : [V(-20 - r() * 12, .3, .6)], d = add(m, 'stray', l[0]); some.push(d); this.groups.push({ m, who: [d] }); }
     // What lies ready: crowbars, fans and flasks of air in the hall, and in one or two of the rooms
-    const hang = (kind, m, s, t, y = -.1) => { const M = LIST[m], X = M.ax === 'x', w = M.h - .14, p = X ? V(s, y, M.t + t * w) : V(M.t + t * w, y, s), n = X ? V(0, 0, -t) : V(-t, 0, 0); this.tools.push({ i: this.tools.length, kind, m, p, n, at: 'rack', home: p.clone() }); }; hang(BAR, I.hall, 63.4, 1); hang(BAR, I.hall, 64.4, 1); hang(FAN, I.hall, 65.8, 1); hang(FAN, I.hall, 66.9, 1); hang(FLASK, I.hall, 68.4, 1); hang(FLASK, I.hall, 69.4, 1); hang(BAR, I.mid, -1.5, 1); hang(FLASK, I.mid, 1.5, 1); hang(FAN, I.power, -5.2, 1); if (P.more.length) hang(FLASK, I[P.more[0]], LIST[I[P.more[0]]].s < 0 ? -11.8 : 11.8, 1);
+    const hang = (kind, m, s, t, y = -.1) => { const M = LIST[m], X = M.ax === 'x', w = M.h - .14, p = X ? V(s, y, M.t + t * w) : V(M.t + t * w, y, s), n = X ? V(0, 0, -t) : V(-t, 0, 0); this.tools.push({ i: this.tools.length, kind, m, p, n, at: 'rack', home: p.clone() }); }; [BAR, BAR, FAN, FAN, FLASK, FLASK].forEach((k, i) => hang(k, I.hall, 60.2 + i * .82, 1)); hang(BAR, I.mid, -1.5, 1); hang(FLASK, I.mid, 1.5, 1); hang(FAN, I.power, -5.2, 1); if (P.more.length) hang(FLASK, I[P.more[0]], LIST[I[P.more[0]]].s < 0 ? -11.8 : 11.8, 1);
     S.p[I.hall] = .8; if (this.ship.held) this.rackUp(); /* thinner in there than in the ship: it has to be let through by hand first */ this.list(); if (o.safe) for (const d of this.people) if (o.safe.includes(d.name)) this.free(d, true);
   }
   list() {
@@ -32,7 +33,7 @@ class DeadSim extends SpaceSim {
   heard(f) { if (this.dockT === undefined || this.t < this.dockT + 4) return false; return f.near || this.t > this.dockT + 240 || !this.faults.some(q => q.found && !q.done); } // those close by hear the ship come and knock on the wall; the others are heard once it is quieter, or later on
 
   // ---------- What can be done with what is in reach ----------
-  blocked(h, p, n, add) { add('unjam', h, h.block === 'ice' ? 'Break the ice' : 'Force the crank', p, n, 1e9, { done: h.hold < 1 ? 1 - h.hold : undefined }); }
+  blocked(h, p, n, add) { if (h.block === 'sealed') return add('need', h, 'Sealed off', p, n, 0, { dead: true }); add('unjam', h, h.block === 'ice' ? 'Break the ice' : 'Force the crank', p, n, 1e9, { done: h.hold < 1 ? 1 - h.hold : undefined }); }
   can(d, far) {
     const l = super.can(d, far), z = d.z, o = d.own, c = z.c, S = this.st, R = far || Space.REACH, add = (kind, ref, label, p, n, take, more) => { const x = near(p, c); if (x > R) return; const f = ((p.x - c.x) * z.look.x + (p.y - c.y) * z.look.y + (p.z - c.z) * z.look.z) / (x || 1); if (f < .3) return; l.push({ kind, ref, label, p, n, take, n0: x - f * .35, x, ...more }); }, out = p => a1.copy(c).sub(p).normalize().clone();
     if (z.afloat) return l; for (const p of this.people) if (p.state === 'in' && !p.out && !p.gone && !p.z.by && p.z.room === z.room && p.lead !== this.crew.indexOf(d) && !(this.has(d, 'hoods') && !p.hood)) add('lead', p, 'Come with me', p.z.c, out(p.z.c), .7);
@@ -49,6 +50,9 @@ class DeadSim extends SpaceSim {
       case 'flask': if (j.t >= j.take && o.tool === j.ref) { const m = d.z.room; S.stale[m] = Math.max(.03, S.stale[m] - 60 / (m === BOAT ? 45 : Math.min(240, LIST[m].vol))); o.tool.at = 'gone'; o.tool = null; this.emit('vent', j.p, 1, { m, solid: 1 }); end(); } return true;
     } return false;
   }
+
+  // In a wide room a hatch can be passed close by along its own wall: then it is out from the wall first, in front of it, and through
+  steer(m, d, room, p, slow = 1) { const S = this.st, z = d.z, c = z.c; if (z.room >= 0 && room !== z.room) { const next = S.route(z.room, room)[1], g = next === undefined ? null : S.between(z.room, next); if (g && g.k >= .9) { const side = next === g.b ? 1 : -1, L = (g.s1 - g.s0) / 2, a = S.along(g, c) * side; if (a < 0 && a > -(L + .85) && S.aside(g, c) > g.half * .8) { const q = V().copy(g.c); q[g.ax] = g.mid - side * (L + 1.1); return super.steer(m, d, z.room, q, slow); } } } return super.steer(m, d, room, p, slow); }
 
   // ---------- The people ----------
   // They have a headache, it is dark and they are cold. Some stay where they are, some hide, some wander the wrong way. Spoken to, they come along, slowly, and in bad air they forget again what they were doing

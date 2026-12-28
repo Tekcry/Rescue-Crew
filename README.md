@@ -309,6 +309,22 @@ The tanks fill whatever is sound, and every leak drinks from them. Without the w
 | Outer and inner door | Each shuts the other first, then lets the air out or in |
 | Plates and welders, beside the outer door and in the ship | Hold Use to take one, or the two together |
 
+## Dead Air
+
+A second rescue in space, still being built: what is here is the way in, the dark rooms and the people. A station of a hundred and fifty metres has been silent for five days. Eight people are somewhere in it. The ship has five spare seats and the lifeboat three. It begins aboard Rescue 11, already joined on to the side of the docking hall with the hatch still shut: gear from the racks, let the pressure through, crank the hatch. The station lies across the ship's windows, and the ship's searchlight goes slowly along it.
+
+**The station.** A docking hall, a long corridor with sixteen rooms off it in two rows, an engine block, a beam of 122 m with eight wings across the middle, and a crawlway 1.7 m wide along the backs of the rooms on one side: the second way round. Six or seven rooms can be got into in any one rescue and the rest are sealed off. Which ones is drawn afresh each time, always with a way from the hall to the power room, the suit room, a life support room and a lifeboat. Somebody playing alone has all of it on the near side. There is no up in there: hand holds run along every side, never more than an arm's length apart, and there are loops for the feet on the floor and on the ceiling.
+
+**Dark.** There is no light but the lamps on the helmets, a torch or two that somebody left on, and the ship's own through its hatch. Signs over the hatches go on glowing: a room's name in its colour, a green line round a hatch that can be worked and a red one round a hatch that is sealed off. Small green arrows on the walls always point back to the ship.
+
+**Hatches** need no power. One is held by ice (break it), by a seized crank (force it) or by the air on the far side (let it through by hand). A crowbar is about two and a half times as quick as bare hands.
+
+**Air.** Nobody is short of oxygen. What harms them is what they breathe out, which stays round them with no fan to move it: a shut room with three people in it goes bad in a few minutes. An open hatch helps very little. A fan set in an open hatch clears the room, and so, once, does a flask of air opened in it. The haze shows how bad a room is.
+
+**The people** are cold and muddled. Some have passed out and have to be towed, some stay where they are, some hide until a rescuer is close, and some wander off. Whoever is awake comes along, slowly, when they are told to, and in bad air may forget what they were doing.
+
+js/dead/hulk.js is the station and its air, sim.js the rescue, ai.js the partner, outside.js and inside.js how it looks, stage.js the light and what is drawn. Everything about bodies, hands, lines and the ship is shared with the space station (js/space).
+
 ## Weather and air
 
 Effects follow the conditions, so they only show when they would in real life.
@@ -530,6 +546,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/space/shipart.js` | Rescue 11: its rooms, doors, seats, tools and measurements for the game, and how it looks |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
 | `js/space/view.js` | The ship seen from behind, its lamps, the station's windows at night, and how tense the music is |
+| `js/dead/` | Dead Air: the big silent station, its rooms, air and people, and how it is drawn and lit |
 | `js/music.js` | Plays the chosen score's layers, fetches a score when it is picked |
 | `js/score-clock.js` | The rendered Driving and Clock scores |
 | `js/score-data.js` | The rendered Original score |

@@ -16,7 +16,7 @@ const LIST = [
   { id: 'engine', name: 'Engine room', ax: 'x', a: -72, b: -58.2, t: 0, h: 3.4, hy: 2.9, c: 5, vol: 430, kind: 'engine' },
   { id: 'boatE', name: 'Lifeboat', ax: 'z', a: -9.6, b: -4.7, t: 67.6, h: 1.25, hy: 1.25, c: 1.95, vol: 18, kind: 'boat' }, { id: 'boatW', name: 'Lifeboat', ax: 'z', a: 14.8, b: 19.7, t: -38.5, h: 1.25, hy: 1.25, c: 1.95, vol: 18, kind: 'boat' }
 ]; LIST.forEach((m, i) => { if (m) m.i = i; }); const ID = Object.fromEntries(LIST.filter(Boolean).map(m => [m.id, m.i]));
-const PORT = { id: 'east', m: ID.hall, p: V(73.1, 0, 0), n: V(1, 0, 0) }, SKIN = { spine: 2.15, side: 2.95, end: 3.95, crawl: 1.08, boat: 1.6 };
+const PX = 67.4, PORT = { id: 'south', m: ID.hall, p: V(PX, 0, 4.5), n: V(0, 0, 1) } /* in the side of the hall, so that the rooms, the beam and the wings all lie across the ship's windows */, SKIN = { spine: 2.15, side: 2.95, end: 3.95, crawl: 1.08, boat: 1.6 };
 
 // ---------- The draw ----------
 // Always a way from the docking hall to the power room, the suit room beside it, one of the two life support rooms and one of the two lifeboats. Then two or three rooms more, each with somebody in it. The rest is sealed, and nothing behind it
@@ -24,7 +24,7 @@ const FAR = ['workshop', 'stores', 'gym', 'wash', 'mech'], CLOSE = ['command', '
 // how a hatch may be held: by ice round it, by a crank that has seized, or by the air on one side of it
 const HOLD = { squall: ['ice', 'free'], storm: ['ice', 'jam', 'free'], monster: ['ice', 'jam', 'air'] };
 function draw(level, n, r, want = {}) {
-  const life = want.life || (r() < .6 ? 'lifeA' : 'lifeB'), far = r() < .55, boat = want.boat || (life === 'lifeB' || far ? 'boatW' : 'boatE') /* the lifeboat is on the side where the long way back is */, more = want.rooms || [...mix(CLOSE, r).slice(0, far && life === 'lifeA' && n > 1 ? 1 : 2), ...far && life === 'lifeA' && n > 1 ? [mix(FAR.filter(q => q !== 'wash'), r)[0]] : []]; if (boat === 'boatW' && !more.includes('wash')) more.push('wash');
+  const life = want.life || (r() < .6 || n === 1 ? 'lifeA' : 'lifeB'), far = r() < .55 && n > 1, /* somebody alone has all of it on the near side */ boat = want.boat || (life === 'lifeB' || far ? 'boatW' : 'boatE') /* the lifeboat is on the side where the long way back is */, more = want.rooms || [...mix(CLOSE, r).slice(0, far && life === 'lifeA' && n > 1 ? 1 : 2), ...far && life === 'lifeA' && n > 1 ? [mix(FAR.filter(q => q !== 'wash'), r)[0]] : []]; if (boat === 'boatW' && !more.includes('wash')) more.push('wash');
   const open = ['hall', 'east', 'mid', 'west', 'crawl', 'link', 'power', 'suits', life, boat, ...more], hold = {}, kinds = mix([...HOLD[level], ...HOLD[level]], r); for (const id of ['mid', 'west', 'power', life, ...more]) hold[id] = kinds[Math.floor(r() * kinds.length)]; if (hold.mid === 'free' && hold.west === 'free') hold.west = 'ice'; if (want.hold) Object.assign(hold, want.hold);
   return { dead: true, fix: [], full: false, life, boat, more, open, has: () => false, hold, crawl: hold.mid !== 'free' && r() < .5, want: !!want.rooms };
 }
@@ -32,7 +32,7 @@ function draw(level, n, r, want = {}) {
 class Hulk {
   constructor(L, rnd, plan) {
     this.L = L; this.plan = plan; this.mods = LIST; this.port = PORT; this.boat = null; this.arches = []; this.fixed = []; this.holes = []; this.events = []; this.dark = 0; this.lock = null; this.life = this.wing = false; this.sw = [false, false, false]; this.torn = [false, false, false]; this.bat = 0; this.tank = 1e9; this.flick = 0; this.plates = [];
-    this.isOpen = LIST.map(m => !!m && plan.open.includes(m.id)); this.isOpen[BOAT] = true; const N = LIST.length; this.p = Array.from({ length: N }, (_, i) => this.isOpen[i] ? 1 : 0); this.stale = LIST.map((m, i) => !m ? 0 : this.isOpen[i] ? m.kind === 'spine' || m.kind === 'hall' ? .22 + rnd() * .1 : m.kind === 'crawl' ? .3 : .36 + rnd() * .16 : 0); this.fans = []; this.middle = V(); this.span = 125; this.round = [[96, 0, 0], [92, 0, 24], [92, 0, -26], [60, 0, 34], [60, 0, -36], [92, 16, 0], [92, -16, 0], [20, -26, 0]]; /* places well clear of it, for a ship to go round by */ this.cold = LIST.map((m, i) => m ? .55 + .4 * rnd() : 0);
+    this.isOpen = LIST.map(m => !!m && plan.open.includes(m.id)); this.isOpen[BOAT] = true; const N = LIST.length; this.p = Array.from({ length: N }, (_, i) => this.isOpen[i] ? 1 : 0); this.stale = LIST.map((m, i) => !m ? 0 : this.isOpen[i] ? m.kind === 'spine' || m.kind === 'hall' ? .22 + rnd() * .1 : m.kind === 'crawl' ? .3 : .36 + rnd() * .16 : 0); this.fans = []; this.middle = V(); this.span = 125; this.round = [[PX, 0, 32], [30, 0, 36], [96, 0, 22], [96, 0, -22], [60, 0, -36], [PX, 16, 24], [PX, -16, 24], [20, -26, 0]]; /* places well clear of it, for a ship to go round by */ this.cold = LIST.map((m, i) => m ? .55 + .4 * rnd() : 0);
     this.hatches = []; this.join(rnd); this.solid = this.skins(); this.rails = []; this.rig(); this.sort(); this.anchors = [{ p: V(-9.4, 1.2, 9), n: V(1, 0, 0) }]; this.outer = []; this.net = []; this.chain(); this.count = this.rails.length;
   }
   get big() { return null; } get dead() { return true; } feed() { return false; } fan() { return false; } get sunny() { return false; }
@@ -45,6 +45,7 @@ class Hulk {
     this.hatch0('hall', I.east, I.hall, 'x', 58, 59.2, 0); held(this.hatch0('mid', I.mid, I.east, 'x', 4.2, 5.4, 0), 'mid'); held(this.hatch0('west', I.west, I.mid, 'x', -5.4, -4.2, 0), 'west'); this.hatch0('engine', I.engine, I.west, 'x', -58.2, -57, 0);
     for (const m of LIST) { if (!m || !m.s) continue; const spine = m.t > 0 ? I.east : I.west; held(m.s < 0 ? this.hatch0(m.id, m.i, spine, 'z', -3, -SP, m.t) : this.hatch0(m.id, spine, m.i, 'z', SP, 3, m.t), m.id); if (m.s < 0) this.hatch0('back_' + m.id, I.crawl, m.i, 'z', -13.89, -13.5, m.t, .7); }
     this.hatch0('bend', I.crawl, I.link, 'x', 59, 59.79, -14.75, .72, { k: 1, to: 1, arch: true }); this.hatch0('link', I.link, I.hall, 'z', -3.95, -3.4, 60.65, .72); this.hatch0('boatE', I.boatE, I.hall, 'z', -4.7, -3.4, 67.6, .75); this.hatch0('boatW', I.wash, I.boatW, 'z', 13.5, 14.8, -38.5, .75);
+    for (const h of this.hatches) if (this.isOpen[h.a] !== this.isOpen[h.b]) h.block = 'sealed';
     // somebody went this way before the lights went out, and left a hatch open here and there
     for (const id of ['hall', ...rnd() < .5 ? ['link'] : []]) { const h = this.hatches.find(h => h.id === id); h.k = h.to = 1; } for (const h of this.hatches) if (h.id.startsWith('back_') && this.isOpen[h.b] && rnd() < .3) h.k = h.to = 1;
   }
@@ -52,13 +53,13 @@ class Hulk {
   rail(a, b, n, m, kind = 'rail', h) { const d = sub(b, a), l = d.length(); this.rails.push({ a, b, d: d.divideScalar(l), l, n, m, kind, h, c: V((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2) }); }
   rig() {
     for (const m of LIST) { if (!m || !this.isOpen[m.i]) continue; const X = m.ax === 'x', P = (s, t, y) => X ? V(s, y, m.t + t) : V(m.t + t, y, s), N = (t, y) => X ? V(0, y, t) : V(t, y, 0), cut = (t, y) => this.hatches.filter(h => h.ax !== m.ax && (h.a === m.i || h.b === m.i) && !y && ((X ? h.c.z : h.c.x) - m.t) * t > 0).map(h => [h.t - h.half - .75, h.t + h.half + .75]), row = (t, y, n, every, len, y0 = 0) => { const holes = cut(t, y); for (let s = m.a + .5; s < m.b - .45 - len; s += every) { if (holes.some(q => s + len > q[0] && s < q[1])) continue; this.rail(P(s, t, y0 + y), P(s + len, t, y0 + y), n, m.i); } };
-      if (m.kind === 'crawl') { for (const t of [-1, 1]) row(t * (m.h - .1), 0, N(-t, 0), 1.25, .8); continue; } const w = m.h - .13, hy = m.hy - .13; for (const t of [-1, 1]) row(t * w, 0, N(-t, 0), 1.4, .8, .1); for (const y of [-1, 1]) for (const t of m.h > 2 ? [-m.h * .42, m.h * .42] : [0]) row(t, y * hy, N(0, -y), 2.1, .85);
+      if (m.kind === 'crawl') { for (const t of [-1, 1]) row(t * (m.h - .1), 0, N(-t, 0), .72, .4); continue; } /* one hold is never more than an arm's length from the next, and always on more than one side */ const w = m.h - .13, hy = m.hy - .13; for (const t of [-1, 1]) row(t * w, 0, N(-t, 0), .74, .42, .1); for (const y of [-1, 1]) for (const t of m.h > 2 ? [-m.h * .42, m.h * .42] : [0]) row(t, y * hy, N(0, -y), .8, .46);
       for (const [s, e] of [[m.a + .13, 1], [m.b - .13, -1]]) if (!this.hatches.some(h => h.ax === m.ax && (h.a === m.i || h.b === m.i) && Math.abs(h.mid - s) < 1.4 && Math.abs((X ? h.c.z : h.c.x) - m.t) < .1) && !(m.id === 'hall' && e < 0)) this.rail(P(s, -.5, -.2), P(s, .5, -.2), X ? V(e, 0, 0) : V(0, 0, e), m.i); }
     for (const h of this.hatches) for (const e of [0, 1]) { const m = h.sides[e]; if (!this.isOpen[m]) continue; const s = e ? h.s1 + .1 : h.s0 - .1, q = h.half + .1, l = h.half * .62, P = (t, y) => h.ax === 'x' ? V(s, y, h.t + t) : V(h.t + t, y, s), n = h.ax === 'x' ? V(e ? 1 : -1, 0, 0) : V(0, 0, e ? 1 : -1); for (const [t0, y0, t1, y1] of [[-l, q, l, q], [-l, -q, l, -q], [q, -l, q, l], [-q, -l, -q, l]]) this.rail(P(t0, y0), P(t1, y1), n, m, 'rim', h); }
   }
   // ---------- What is solid ----------
   skins() {
-    const cyl = (ax, a, b, t, r) => ({ ax, a, b, t, r }), box = (x0, x1, y0, y1, z0, z1) => ({ x0, x1, y0, y1, z0, z1 }), L = [cyl('x', -58.2, 59.2, 0, SKIN.spine), cyl('x', 59.2, 72.4, 0, SKIN.end), cyl('x', -72.2, -58.2, 0, SKIN.end), cyl('x', -57.6, 61.6, -14.75, SKIN.crawl), cyl('z', -14.75, -3.4, 60.65, SKIN.crawl), box(72.4, 73.1, -.95, .95, -.95, .95)];
+    const cyl = (ax, a, b, t, r) => ({ ax, a, b, t, r }), box = (x0, x1, y0, y1, z0, z1) => ({ x0, x1, y0, y1, z0, z1 }), L = [cyl('x', -58.2, 59.2, 0, SKIN.spine), cyl('x', 59.2, 72.4, 0, SKIN.end), cyl('x', -72.2, -58.2, 0, SKIN.end), cyl('x', -57.6, 61.6, -14.75, SKIN.crawl), cyl('z', -14.75, -3.4, 60.65, SKIN.crawl), box(PX - .95, PX + .95, -.95, .95, 3.3, 4.5), cyl('x', 73, 82.5, 0, 1.75)];
     for (const m of LIST) if (m && m.s) L.push(cyl('z', m.s < 0 ? -13.7 : 2, m.s < 0 ? -2 : 13.7, m.t, SKIN.side)); else if (m && m.kind === 'boat') L.push(cyl('z', m.a - .3, m.b + .3, m.t, SKIN.boat));
     L.push(box(-2.2, 2.2, 3.4, 6.2, -61, 61)); for (const w of Space.Dead.WINGS) L.push(box(w.x0, w.x1, 4.6, 5, w.z0, w.z1)); for (const q of Space.Dead.COOLERS) L.push(box(q.x0, q.x1, 5.1, 5.3, q.z0, q.z1)); return L;
   }
@@ -91,5 +92,5 @@ class Hulk {
 }
 Object.setPrototypeOf(Hulk.prototype, Station.prototype);
 const WINGS = [], COOLERS = []; for (const z of [-60, -46, 34, 48]) for (const s of [-1, 1]) WINGS.push({ x0: s < 0 ? -41 : 6, x1: s < 0 ? -6 : 41, z0: z, z1: z + 12, s }); for (const z of [-26, 22.6]) for (const s of [-1, 1]) COOLERS.push({ x0: s < 0 ? -24 : 4, x1: s < 0 ? -4 : 24, z0: z, z1: z + 3.4 });
-Space.Dead = { LIST, ID, PORT, SKIN, SP, WINGS, COOLERS, Hulk, draw, mix, CLOSE, FAR }; void near; void n1;
+Space.Dead = { LIST, ID, PORT, PX, SKIN, SP, WINGS, COOLERS, Hulk, draw, mix, CLOSE, FAR }; void near; void n1;
 })();
