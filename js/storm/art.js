@@ -177,7 +177,7 @@ class Figure {
   // Beyond about 45 m the outline is thinner than a pixel: leave it out, and bring it back when they come near
   far(v) { if (v === this.isFar) return; this.isFar = v; if (!this.ink) { this.ink = []; this.g.traverse(m => { if (m.isMesh && m.material === lineMat) this.ink.push(m); }); } for (const m of this.ink) m.visible = !v; }
   update(t, look, dt) {
-    const d = this.d, f = d.f, S = d.S; this.g.visible = d.state !== 'lost' && !d.inside; if (!this.g.visible) return;
+    const d = this.d, f = d.f, S = d.S; this.g.visible = (d.state !== 'lost' || !!d.corpse) && !d.inside; /* the dead who lie out here are still to be seen */ if (!this.g.visible) return;
     for (const [m, p, q] of this.bones) { a.set(p.x, p.y, p.z); b.set(q.x, q.y, q.z); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(YU, b.sub(a).normalize()); }
     M4.makeBasis(f.right, f.up, c.copy(f.fwd).negate()); this.torso.matrix.copy(M4).setPosition(f.hip);
     if (this.spare) { const n = d.own.strops; this.spare.forEach((m, i) => { m.visible = i < n; }); this.inHand.visible = !this.pistol.visible; if (this.inHand.visible) { this.inHand.position.set(d.p.hR.x, d.p.hR.y + .08, d.p.hR.z); this.inHand.rotation.set(Math.PI / 2, 0, 0); } }
