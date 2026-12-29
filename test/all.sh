@@ -48,6 +48,7 @@ node test/collapse.js > "$T/collapse.log" 2>&1 || E=1
 node test/rotor.js > "$T/rotor.log" 2>&1 || E=1
 node test/strike.js > "$T/strike.log" 2>&1 || E=1
 node test/tail.js > "$T/tail.log" 2>&1 || E=1
+node test/body.js > "$T/body.log" 2>&1 || E=1
 node test/space.js > "$T/space.log" 2>&1 || E=1
 node test/space-rescue.js > "$T/space-rescue.log" 2>&1 || E=1
 node test/space-open.js > "$T/space-open.log" 2>&1 || E=1
