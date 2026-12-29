@@ -61,4 +61,5 @@ NOCRASH=1 node test/same.js flood monster 420 >> "$T/same.log" 2>&1 || E=1
 SOLO=1 NOCRASH=1 node test/same.js trawler storm 90 >> "$T/same.log" 2>&1 || E=1
 for m in rig trawler tanker flood; do SEATS=1 NOCRASH=1 node test/same.js $m storm 120 || E=1; done >> "$T/same.log" 2>&1
 for t in seats parked scan; do node test/$t.js > "$T/$t.log" 2>&1 || E=1; done
+node test/smoke.js > "$T/smoke.log" 2>&1 || E=1 # every rescue in a real browser: needs playwright, and SOFT=1 where there is no graphics card
 cat "$T"/*.log; rm -r "$T"; exit $E
