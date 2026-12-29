@@ -60,7 +60,7 @@ class Reel {
       // Doubled back on itself, or crossed by whoever holds it: a loop with nothing solid inside it is only slack, and the spool draws it in, from
       // the far bend. With a wall or a post in the loop it stays, and the way out is back the way you came
       if (feed >= 0 && this.src && !this.fixed) {
-        const E = n.length - (this.loose ? 2 : 1); let cut = 0, many = 1; for (let m = 8; m > 1 && !cut; m--) for (let j = E - m; j >= 0; j--) { const a = n[j], b = n[j + m], x = b.x - a.x, y = b.y - a.y, z = b.z - a.z; if (x * x + y * y + z * z < SEG * SEG * (m === 2 ? 2.4 : 1.96) && this.sight(T, a, b)) { cut = j + 1; many = m - 1; break; } } // a small coil comes out all at once: drawn in slowly it would only pull into a kink
+        const E = n.length - (this.loose ? 2 : 1); let cut = 0, many = 1; for (let m = 8; m > 1 && !cut; m--) for (let j = E - m; j >= 0; j--) { const a = n[j], b = n[j + m], x = b.x - a.x, y = b.y - a.y, z = b.z - a.z; if (x * x + y * y + z * z < SEG * SEG * (m === 2 ? 2.4 : 1.1) && this.sight(T, a, b)) { cut = j + 1; many = m - 1; break; } } // a small coil comes out all at once: drawn in slowly it would only pull into a kink. Only where its two sides already meet, or the length that joins them would have to stretch
         if (!cut && d && E > 8 && (this.look = (this.look || 0) + 1) % 3 === 0) { const H = d.f.hip, y = H.y - d.tall; for (let j = 0; j < E - 8; j++) { const a = n[j]; if (Math.hypot(a.x - H.x, a.z - H.z) < 1.5 && Math.abs(a.y - y) < .6 && this.empty(T, j, E)) { cut = j + E >> 1; break; } } }
         if (cut) { n.splice(cut, many); feed = -1; }
       }
