@@ -1,7 +1,7 @@
 // The first minute: how long from the start until the ship is held fast and until the first of the crew is in the station, for one to four people; and starting again at the hatch.
 // node test/space-open.js
 const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
-for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
+for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai', 'space/hazard']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
 let bad = 0; const ok = (n, t, x = '') => { console.log(t ? 'ok  ' : 'FAIL', n, x); if (!t) bad++; }, TIME = 1 / 60;
 // Somebody at the ship's hatch: turns to what is named and holds Use on it, or floats to it
 const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), hatch = (s, d, m) => { const h = s.st.hatch; if (h && h.k < 1) return m.to(0) || {}; return m.go(0, { x: 0, y: 0, z: 0 }); };

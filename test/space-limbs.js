@@ -1,7 +1,7 @@
 // Arms and legs: bones that keep their length, joints that stay within what a joint does, hands that are on what they hold,
 // and how far any of it is inside a wall, a rail or somebody else.  node test/space-limbs.js [seed ...]
 const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
-for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
+for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai', 'space/hazard']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
 Space.FULL = false; const { SpaceSim, PARTS } = Space, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), n = V(); let bad = 0; const say = (ok, t, m = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, m); };
 // What is allowed. IN: the share of samples more than 2 cm inside something, and more than 5 cm (the aim is none; these are where it stands, so that it gets no worse)
 const BONE = .012, FOLD = .45, HELD = .2, IN = { wall: [.012, .004], rail: [.009, .005], folk: [.003, .002], head: [.012, .008] };
