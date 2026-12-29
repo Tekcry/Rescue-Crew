@@ -28,6 +28,8 @@ node test/skid.js > "$T/skid.log" 2>&1 || E=1
 node test/load.js > "$T/load.log" 2>&1 || E=1
 node test/calm.js > "$T/calm.log" 2>&1 || E=1
 node test/solo-winch.js > "$T/solo-winch.log" 2>&1 || E=1
+node test/fall.js > "$T/fall.log" 2>&1 || E=1
+node test/noguard.js > "$T/noguard.log" 2>&1 || E=1
 node test/boat.js > "$T/boat.log" 2>&1 || E=1
 node test/line.js > "$T/line.log" 2>&1 || E=1
 for w in squall storm monster; do node test/slack.js $w || E=1; done > "$T/slack.log" 2>&1
@@ -39,6 +41,7 @@ node test/reel.js > "$T/reel.log" 2>&1 || E=1
 node test/hose.js > "$T/hose.log" 2>&1 || E=1
 node test/gear.js > "$T/gear.log" 2>&1 || E=1
 node test/escape.js > "$T/escape.log" 2>&1 || E=1
+node test/deadly.js > "$T/deadly.log" 2>&1 || E=1
 node test/shaft.js > "$T/shaft.log" 2>&1 || E=1
 node test/ruin.js > "$T/ruin.log" 2>&1 || E=1
 node test/nozzle.js > "$T/nozzle.log" 2>&1 || E=1
@@ -70,5 +73,7 @@ NOCRASH=1 node test/same.js flood monster 420 >> "$T/same.log" 2>&1 || E=1
 SOLO=1 NOCRASH=1 node test/same.js trawler storm 90 >> "$T/same.log" 2>&1 || E=1
 for m in rig trawler tanker flood; do SEATS=1 NOCRASH=1 node test/same.js $m storm 120 || E=1; done >> "$T/same.log" 2>&1
 for t in seats parked scan; do node test/$t.js > "$T/$t.log" 2>&1 || E=1; done
+node test/pilot-seat.js > "$T/pilot-seat.log" 2>&1 || E=1 # a person flying with an AI rescuer on the wire, in a real browser
 node test/smoke.js > "$T/smoke.log" 2>&1 || E=1 # every rescue in a real browser: needs playwright, and SOFT=1 where there is no graphics card
+node test/again.js > "$T/again.log" 2>&1 || E=1 # each rescue played twice with the menu in between: needs playwright as well
 cat "$T"/*.log; rm -r "$T"; exit $E
