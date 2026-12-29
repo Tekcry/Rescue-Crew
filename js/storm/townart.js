@@ -258,8 +258,8 @@ function valley() {
 }
 
 // What stands in the streets, and the country beyond the town
-function town(tw) {
-  const g = new T.Group(), add = adder(g), bed = tw.bed;
+function * townSteps(tw) {
+  const g = new T.Group(), add = adder(g), bed = tw.bed; yield;
   Art.lite(() => {
     for (const [kind, x, z, yaw, col] of tw.stuck) g.add(S.set(S.car(kind, col), x, bed + (kind === 'van' ? .12 : 0), z, yaw, kind === 'van' ? 1.12 : 1));
     for (const [x, z, sig] of tw.lamps) { const a = x > 0 && x < 20 || x < -20 ? -PI / 2 : PI / 2; g.add(S.set(S.item.lamp(5.6), x, bed, z, a)); if (sig) { const s = x > 0 ? -1 : 1; add(rod(.09, 4.1, .11, 8), steel, x + s * .5, bed + 2.05, z); add(rod(.075, 3.6, .075, 8), steel, x + s * 2.2, bed + 3.77, z, { rot: [0, 0, PI / 2] }); for (const u of [2.4, 3.6]) { add(rbox(.34, .95, .3, .06), 0x20242c, x + s * u, bed + 3.2, z); [0xff4a3a, 0xffb020, 0x35d07a].forEach((k, i) => add(rod(.09, .04, .09, 10), new T.Color(k).multiplyScalar(.45).getHex(), x + s * u, bed + 3.5 - i * .3, z - .16, { rot: [PI / 2, 0, 0], line: false })); } } }
@@ -269,9 +269,9 @@ function town(tw) {
     for (const [x, z, w, l] of [[-26, -40, 0, 14], [-27, 40, 10, 0], [-44, -62, 0, 10], [60, 4, 0, 12], [12, 40, 9, 0], [-58, 14, 0, 16], [40, 70, 0, 14]]) for (let u = -(w + l) / 2; u <= (w + l) / 2; u += 1.05) add(new T.IcosahedronGeometry(.72 + rnd(u + x) * .2, 0), 0x3f7f4a, x + (w ? u : 0) + rnd(u) * .2, bed + 1.62, z + (l ? u : 0), { line: false });
     for (const z of [34, 86]) { for (const s of [-1, 1]) add(rod(.09, 11, .09, 6), white, -104 + s * 2.8, bed + 5.5, z, { line: false }); add(rod(.08, 5.6, .08, 6), white, -104, bed + 3, z, { rot: [0, 0, PI / 2], line: false }); } /* the sports ground beside the school */ for (const [x, z] of [[-90, 36], [-118, 36], [-90, 84], [-118, 84]]) { add(rod(.14, 15, .2, 6), steel, x, bed + 7.5, z, { line: false }); add(box(2.2, 1.1, .3), 0x20242c, x, bed + 15.2, z, { rot: [.25, x > -100 ? -PI / 2 : PI / 2, 0], line: false }); } add(rbox(7, 3.2, 4, .08), 0xd9c7a0, -121, bed + 2.4, 60); add(rbox(7.6, .3, 4.8, .06), 0x7a3f36, -121, bed + 4.1, 60, { line: false });
     for (const [x, z] of [[-12, -84], [12, -40], [-42, 14], [41, 48], [58, -40], [-59, 52], [72, -4], [-60, -40], [10, 108]]) g.add(S.set(S.tree('pine', 1.5), x, bed, z, x));
-  });
-  S.bake(g);
-  g.add(valley());
+  }); yield;
+  S.bake(g); yield;
+  g.add(valley()); yield;
   // the live wire: from the transformer down into the water, and what it does to the surface when it arcs
   const L = tw.live; if (!L) return { g, update() {} };
   const N = 12, wire = new T.InstancedMesh(new T.CylinderGeometry(.03, .03, 1, 5), toon(0x15181c), N), hot = Art.glow('#bfe6ff', 2.6), pot = Art.glow('#9fd4ff', 2.2), arcs = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0xcdeeff, transparent: true, fog: false, depthWrite: false })), spots = [0, 1, 2, 3, 4].map(() => Art.glow('#a9d8ff', 1)); arcs.geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(30 * 6), 3)); arcs.frustumCulled = wire.frustumCulled = false; g.add(wire, hot, pot, arcs, ...spots);
@@ -282,6 +282,7 @@ function town(tw) {
     if (k > .12 && (t - was > .045 || t < was)) { was = t; const p = arcs.geometry.attributes.position; const up = (x, z) => sim ? sim.sea.at(x, z, sim.t, {}).h + .16 : L.e.y + .1; let n = 0; for (let b = 0; b < 5; b++) { let x = L.e.x, z = L.e.z, a = Math.random() * 6.28; for (let j = 0; j < 6; j++) { a += (Math.random() - .5) * 1.5; const s = .25 + Math.random() * .55, X = x + Math.cos(a) * s, Z = z + Math.sin(a) * s; p.setXYZ(n++, x, up(x, z), z); p.setXYZ(n++, X, up(X, Z), Z); x = X; z = Z; if (j === 3) { spots[b].position.set(x, up(x, z) + .05, z); spots[b].scale.setScalar(.7 + Math.random() * .9); } } } p.needsUpdate = true; }
   } };
 }
+function town(...a) { const g = townSteps(...a); let r; do r = g.next(); while (!r.done); return r.value; }
 // A car or a tree trunk that the water is carrying
 const junk0 = Art.junk, KINDS = ['sedan', 'hatch', 'suv'], PAINT = [0xd8563a, 0x4a8fc7, 0xf2e6c8, 0x5a9a6a];
 function junk(kind, i = 0) {
@@ -291,5 +292,5 @@ function junk(kind, i = 0) {
   if (kind === 'log') return Art.lite(() => { const g = new T.Group(); g.add(mesh(rod(.26, 4.6, .34, 9), wood, { rot: [PI / 2, 0, 0] })); for (const z of [-2.3, 2.3]) g.add(mesh(rod(.3, .03, .3, 9), 0xc9a27a, { at: [0, 0, z * 1.001], rot: [PI / 2, 0, 0], line: false })); for (const [z, a] of [[-1, .9], [.8, -1.2], [1.6, 2.4]]) { const m = mesh(rod(.05, .9, .09, 6), wood, { at: [Math.sin(a) * .5, Math.cos(a) * .5, z], line: false }); m.rotation.z = -a; g.add(m); } return S.bake(g); });
   return junk0(kind);
 }
-Object.assign(Art, { roof, hill, town, junk });
+Object.assign(Art, { roof, hill, town, townSteps, junk });
 })();

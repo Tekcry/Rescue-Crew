@@ -329,7 +329,7 @@ gl_FragColor=vec4(C,A);}` })); march.frustumCulled = false; this.sc.add(march);
 }
 
 // ---------- The street ----------
-function street() {
+function * streetSteps() {
   const g = new T.Group(), s = new Shape(), B = (...a) => s.box(...a), S = Scenery, I = S.item, props = [0, 1, 2, 3, 4].map(() => new T.Group()), near = x => props[x < -64 ? 0 : x < -22 ? 1 : x > 64 ? 4 : x > 22 ? 3 : 2], /* five stretches of street, so what is out of sight is not drawn, and the far ends throw no shadows nobody could see */ lamps = [], flash = [], glows = {};
   const hsh = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }, PAVE = [0xb7b3a8, 3, 0], ROAD = [-60, -52, 52, 60];
   const shine = (c, size, x, y, z, own) => { const b = glows[c] || (glows[c] = glow(c, 1)), m = new T.Sprite(own ? b.material.clone() : b.material); m.scale.setScalar(size); m.position.set(x, y, z); g.add(m); lamps.push(m); return m; };
@@ -349,7 +349,7 @@ function street() {
     line(sx > 0 ? 46.2 : -46.6, sx > 0 ? 46.6 : -46.2, sx > 0 ? 9.6 : 15.3, sx > 0 ? 14.8 : 20.3); }
   for (const [x, z] of [[-27, 13], [19, 17.5], [38, 12.4], [-8, 18.2], [-56, 14], [56, 16], [74, 13], [-92, 17]]) line(x - .45, x + .45, z - .45, z + .45, 0x474f57);
   // ---- buildings: brick, lit and dark windows, shops and awnings on the street, clutter on the roofs
-  const WARM = [0xffd98a, 0xffe9bd, 0xffc98a], SHOP = [0xfff0c8, 0xc9f2e4, 0xffd6dc, 0xdbe6ff, 0xffe2a8], AWN = [0xb0533f, 0x2f6a4a, 0x3f5f9a, 0xc98a2a, 0x7a3f6a, 0x2a7f86], DARKW = 0x27313f;
+  const WARM = [0xffd98a, 0xffe9bd, 0xffc98a], SHOP = [0xfff0c8, 0xc9f2e4, 0xffd6dc, 0xdbe6ff, 0xffe2a8], AWN = [0xb0533f, 0x2f6a4a, 0x3f5f9a, 0xc98a2a, 0x7a3f6a, 0x2a7f86], DARKW = 0x27313f; yield;
   Fire.BLOCKS.forEach(([x0, x1, h, z0, z1, col, shop], n) => {
     const far = n >= 26, mid = n >= 14 && !far, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     B(x0, x1, 0, h, z0, z1, ax => [ax === 1 ? 0x6d737a : col, ax === 1 ? 3 : 1, 0]); B(x0 - .2, x1 + .2, h, h + .5, z0 - .2, z1 + .2, [TRIM, 0, 0]);
@@ -379,7 +379,7 @@ function street() {
     for (let i = 0; i < 3; i++) { const x = x0 + 1.5 + r(10 + i) * (x1 - x0 - 3.4), z = z0 + 1.5 + r(20 + i) * (z1 - z0 - 3.4); B(x, x + 1.3, h, h + .85, z, z + 1.3, [0x9aa3ab, 0, 0]); }
     if (r(3) > .45) { const x = x0 + 2 + r(4) * (x1 - x0 - 5), z = z0 + 2 + r(5) * (z1 - z0 - 5); for (const [a, b] of [[0, 0], [1.7, 0], [0, 1.7], [1.7, 1.7]]) B(x + a, x + a + .15, h, h + 1.5, z + b, z + b + .15, [0x4a4038, 2, 0]); B(x - .15, x + 2, h + 1.5, h + 3.6, z - .15, z + 2, [0x7a5a3c, 2, 0]); B(x - .3, x + 2.15, h + 3.6, h + 3.8, z - .3, z + 2.15, [0x4a4038, 2, 0]); }
     if (r(6) > .5) B(x1 - 2.2, x1 - 1.3, h, h + 2.2, z0 + 1, z0 + 1.9, [0x7a4a3c, 1, 0]);
-  });
+  }); yield;
   for (const [x0, x1, z0, z1] of Fire.FENCES) B(x0, x1, 0, 2.1, z0, z1, [0x7a5a3c, 2, 0]);
   // the house itself: a canopy and a number over the door, drainpipes, and what stands on its roof
   B(-2.2, 1.2, 2.74, 2.88, Z1, Z1 + 1.45, [0x2f3b45, 0, 0]); B(-2.2, 1.2, 2.5, 2.74, Z1 + 1.38, Z1 + 1.45, [0xb0533f, 6, 0]); for (const x of [-2.1, 1.02]) B(x, x + .08, 2.3, 2.74, Z1, Z1 + .08, [0x2f3b45, 0, 0]); face(2, 1, Z1, .82, 1.22, 1.55, 1.85, 0xf4f6f4, 7, .03); face(2, 1, Z1, .9, 1.14, 1.62, 1.78, 0x23304f, 0, .04); face(2, 1, Z1, -1.72, -1.5, 1.2, 1.6, 0x8f979e, 0, .03);
@@ -391,41 +391,42 @@ function street() {
   // ---- the street's own things
   for (const [x, z, k] of [[-15.6, 7.6, 1], [16, 7.8, .9], [-22, 21.9, 1.1], [7, 22.2, 1], [24, 22, 1.15], [-9, -10, .8], [8, -10, .9], [-28, 7.5, 1], [-39, 7.6, .95], [27, 7.5, 1.05], [38.5, 7.6, .9], [-36, 22.1, 1], [37, 22, .95], [-46.5, 22.2, 1.1], [46, 7.4, 1]]) add(S.tree('round', k), x, 0, z);
   for (let x = -138; x < 140; x += 12.5) if (Math.abs(x) > 64) { add(S.tree(hsh(x, 1) > .7 ? 'tall' : 'round', .85 + hsh(x, 2) * .3), x, 0, 7.5); add(S.tree('round', .85 + hsh(x, 3) * .3), x + 5, 0, 22.1); }
-  for (const z of [-60, -44, -28, 44, 60, 78]) for (const sx of [-1, 1]) add(S.tree('round', .9), sx * 51, 0, z + (sx > 0 ? 3 : 0));
-  for (let x = -130; x <= 130; x += 26) for (const fs of [0, 1]) { const px = x + fs * 13 || -5.2, z = fs ? 21.2 : 8.7; /* not the one that would stand in the doorway */ if (Math.abs(Math.abs(px) - 56) < 6) continue; const m = add(I.lamp(), px, 0, z, fs ? Math.PI : 0), p = world(m, m.userData.light); shine('#ffdf9a', Math.abs(px) < 45 ? 1.8 : 1.5, p.x, p.y, p.z); }
-  Fire.PARKED.forEach(([x, z, yaw, kind, col]) => add(S.car(kind, col), x, 0, z, yaw));
+  for (const z of [-60, -44, -28, 44, 60, 78]) for (const sx of [-1, 1]) add(S.tree('round', .9), sx * 51, 0, z + (sx > 0 ? 3 : 0)); yield;
+  for (let x = -130; x <= 130; x += 26) for (const fs of [0, 1]) { const px = x + fs * 13 || -5.2, z = fs ? 21.2 : 8.7; /* not the one that would stand in the doorway */ if (Math.abs(Math.abs(px) - 56) < 6) continue; const m = add(I.lamp(), px, 0, z, fs ? Math.PI : 0), p = world(m, m.userData.light); shine('#ffdf9a', Math.abs(px) < 45 ? 1.8 : 1.5, p.x, p.y, p.z); } yield;
+  Fire.PARKED.forEach(([x, z, yaw, kind, col]) => add(S.car(kind, col), x, 0, z, yaw)); yield;
   // the police line: barriers, patrol cars with their lights going, officers, and people watching from behind it
   for (const sx of [-1, 1]) { const X = sx * Fire.CORDON;
     for (let z = 7.6; z < 24; z += 2.45) if (sx > 0 || Math.abs(z - 14.95) > 1) add(I.barrier(), X, 0, z, Math.PI / 2); /* a way through on the west side for the ambulances */ for (const z of sx > 0 ? [10.8, 15.2, 19.4] : [10.8, 19.4]) add(I.cone(), X - sx * 1.6, 0, z);
     for (const [z, yaw] of sx > 0 ? [[12.3, .55], [18, -.6]] : [[10.7, .2], [19.7, -.25]]) { const c = add(S.car('police', 0xf4f6f4), X + sx * 4.2, 0, z, (sx > 0 ? Math.PI : 0) + yaw * sx); for (const [x, y, zz, k] of c.userData.beacons) { const p = world(c, [x, y + .1, zz]), m = shine(k, 2.6, p.x, p.y, p.z, true); m.userData.w = 7.5; m.userData.ph = (k === '#4a8cff' ? 0 : 3.14) + z; flash.push(m); } }
-    add(S.person('police', 'stop', { yaw: sx * Math.PI / 2 }), X + sx * 1.1, 0, 11.5); add(S.person('police2', 'hips', { yaw: -sx * Math.PI / 2, gaze: .8 }), X + sx * 1.2, 0, 17.6); add(S.person(sx > 0 ? 'police' : 'police2', 'point', { yaw: sx * 2.2 }), X + sx * 2.4, 0, 22.3);
-    if (sx > 0) near(X).add(S.crowd(13, X + 2.2, 7, X + 2.2, 23.6, 0, 6, 3, 3.2)); else near(X).add(S.crowd(6, X - 2.2, 23.6, X - 2.2, 17.8, 0, 6, 8, 3.2), S.crowd(5, X - 2.2, 12.2, X - 2.2, 7, 0, 6, 9, 3.2));
-    near(X).add(S.crowd(5, sx * 46, sx > 0 ? 21.2 : 23.4, sx * 49.5, sx > 0 ? 23.4 : 21.2, 0, 6, 5 + sx, .8)); }
+    add(S.person('police', 'stop', { yaw: sx * Math.PI / 2 }), X + sx * 1.1, 0, 11.5); yield; add(S.person('police2', 'hips', { yaw: -sx * Math.PI / 2, gaze: .8 }), X + sx * 1.2, 0, 17.6); add(S.person(sx > 0 ? 'police' : 'police2', 'point', { yaw: sx * 2.2 }), X + sx * 2.4, 0, 22.3); yield;
+    if (sx > 0) { near(X).add(S.crowd(13, X + 2.2, 7, X + 2.2, 23.6, 0, 6, 3, 3.2)); yield; } else { near(X).add(S.crowd(6, X - 2.2, 23.6, X - 2.2, 17.8, 0, 6, 8, 3.2), S.crowd(5, X - 2.2, 12.2, X - 2.2, 7, 0, 6, 9, 3.2)); yield; yield; }
+    near(X).add(S.crowd(5, sx * 46, sx > 0 ? 21.2 : 23.4, sx * 49.5, sx > 0 ? 23.4 : 21.2, 0, 6, 5 + sx, .8)); yield; }
   // traffic held up either side, lights on, and a few cars out on the side streets
   const cols = [0x4a8fc7, 0xe0b23b, 0x5a9a6a, 0xb0533f, 0xf4f6f4, 0x8a8f96, 0x23304f, 0xd8563a], kinds = ['sedan', 'hatch', 'suv', 'van', 'sedan', 'pickup', 'taxi', 'hatch'];
-  const lights = (c, back) => { for (const l of c.userData.lamps) { const p = world(c, l); shine('#fff3cf', 1.5, p.x, p.y, p.z); } void back; };
+  const lights = (c, back) => { for (const l of c.userData.lamps) { const p = world(c, l); shine('#fff3cf', 1.5, p.x, p.y, p.z); } void back; }; yield;
   [[-65.5, 17.8, 0], [-72, 17.7, 0], [-79, 17.9, 0], [-86, 17.8, 0], [-94.5, 17.7, 0], [66, 12.2, Math.PI], [72.5, 12.3, Math.PI], [80, 12.1, Math.PI], [87, 12.2, Math.PI], [95.5, 12.3, Math.PI],
-    [-54, -22, -Math.PI / 2], [-58, 46, Math.PI / 2], [58, -34, Math.PI / 2], [54, 52, -Math.PI / 2], [-54, 33, -Math.PI / 2], [58, 30, Math.PI / 2]].forEach(([x, z, yaw], i) => lights(add(S.car(kinds[i % 8], cols[(i * 3 + 1) % 8], { on: true }), x, 0, z, yaw)));
-  [[-70, 10.6, 0], [-77, 10.5, 0], [-99, 10.6, 0], [-112, 10.5, 0], [71, 19.4, Math.PI], [84, 19.3, Math.PI], [100, 19.4, Math.PI], [112, 19.4, Math.PI], [-74, 19.4, Math.PI], [-104, 19.3, Math.PI], [76, 10.5, 0], [104, 10.6, 0]].forEach(([x, z, yaw], i) => add(S.car(kinds[(i + 3) % 8], cols[(i * 5 + 2) % 8]), x, 0, z, yaw));
+    [-54, -22, -Math.PI / 2], [-58, 46, Math.PI / 2], [58, -34, Math.PI / 2], [54, 52, -Math.PI / 2], [-54, 33, -Math.PI / 2], [58, 30, Math.PI / 2]].forEach(([x, z, yaw], i) => lights(add(S.car(kinds[i % 8], cols[(i * 3 + 1) % 8], { on: true }), x, 0, z, yaw))); yield;
+  [[-70, 10.6, 0], [-77, 10.5, 0], [-99, 10.6, 0], [-112, 10.5, 0], [71, 19.4, Math.PI], [84, 19.3, Math.PI], [100, 19.4, Math.PI], [112, 19.4, Math.PI], [-74, 19.4, Math.PI], [-104, 19.3, Math.PI], [76, 10.5, 0], [104, 10.6, 0]].forEach(([x, z, yaw], i) => add(S.car(kinds[(i + 3) % 8], cols[(i * 5 + 2) % 8]), x, 0, z, yaw)); yield;
   for (const [x, z, yaw, go] of [[-50.8, 20.9, -Math.PI / 2, 0], [50.8, 9, Math.PI / 2, 0], [-61.2, 9, 0, 1], [61.2, 20.9, Math.PI, 1]]) { const m = add(I.signal(go), x, 0, z, yaw), l = m.userData.light, p = world(m, l); shine(go ? '#35d07a' : '#ff4a3a', 1.1, p.x, p.y, p.z); }
   for (const [x, z] of [[-18.5, 7.2], [20.5, 7.1], [-31, 22.6], [29, 22.7], [44, 22.6], [-44, 7.1], [70, 7.2], [-72, 22.6], [96, 22.6], [-96, 7.2]]) add(I.bin(), x, 0, z);
   add(I.bench(), -26, 0, 23, Math.PI); add(I.bench(), 31.5, 0, 23, Math.PI); add(I.bench(), 34, 0, 7.1); add(I.bench(), -41.5, 0, 7.1); add(I.shelter(), -12, 0, 22.6, Math.PI); add(I.post(), 24.3, 0, 7.1); add(I.post(), -37.5, 0, 23);
   add(I.sign(0x3f7fe0), 15.4, 0, 9); add(I.sign(0xd8332a), -19.4, 0, 20.9, Math.PI); add(I.sign(0x3f7fe0), 36.2, 0, 20.9, Math.PI); add(I.sign(0xd8332a), 47.5, 0, 9.1, Math.PI / 2); add(I.sign(0xd8332a), -47.5, 0, 20.8, -Math.PI / 2);
   for (const [x, z] of [[-19.2, 9.9], [9.2, 16.2], [9.8, 10.8], [-22.6, 13]]) add(I.cone(), x, 0, z);
-  for (const [x, z] of [[-33, 7.3], [33.5, 22.6], [-41, 22.6]]) add(I.planter(), x, 0, z);
+  for (const [x, z] of [[-33, 7.3], [33.5, 22.6], [-41, 22.6]]) add(I.planter(), x, 0, z); yield;
   // what a street that is lived in has standing about: tables outside the cafes, bicycles, a stall, paper boxes, bollards, scooters
-  [[-17, 23.3, 0xb0533f], [-14.2, 23.4, 0xb0533f], [19.5, 23.3, 0x2f6a4a], [22.4, 23.4, 0x2f6a4a], [25.2, 23.3, 0x2f6a4a], [-27.5, 7.2, 0x3f5f9a], [-24.8, 7.1, 0x3f5f9a], [40, 23.3, 0xc98a2a], [-70, 23.3, 0xb0533f], [74, 7.2, 0x2f6a4a]].forEach(([x, z, c], i) => add(I.cafe(c), x, 0, z, i * 1.3));
-  add(I.rack(4), 12.5, 0, 22.4, Math.PI / 2); add(I.rack(3), -31.5, 0, 8.6, Math.PI / 2); add(I.rack(4), 44.5, 0, 8.5, Math.PI / 2); add(I.rack(3), -66, 0, 8.6, Math.PI / 2); add(I.stall(), 3.5, 0, 23.2, Math.PI); add(I.stall(), -58, 0, 23.3, Math.PI);
+  [[-17, 23.3, 0xb0533f], [-14.2, 23.4, 0xb0533f], [19.5, 23.3, 0x2f6a4a], [22.4, 23.4, 0x2f6a4a], [25.2, 23.3, 0x2f6a4a], [-27.5, 7.2, 0x3f5f9a], [-24.8, 7.1, 0x3f5f9a], [40, 23.3, 0xc98a2a], [-70, 23.3, 0xb0533f], [74, 7.2, 0x2f6a4a]].forEach(([x, z, c], i) => add(I.cafe(c), x, 0, z, i * 1.3)); yield;
+  add(I.rack(4), 12.5, 0, 22.4, Math.PI / 2); add(I.rack(3), -31.5, 0, 8.6, Math.PI / 2); add(I.rack(4), 44.5, 0, 8.5, Math.PI / 2); add(I.rack(3), -66, 0, 8.6, Math.PI / 2); add(I.stall(), 3.5, 0, 23.2, Math.PI); yield; add(I.stall(), -58, 0, 23.3, Math.PI);
   add(I.newsbox(), 10.3, 0, 21.1, Math.PI); add(I.newsbox(0xd8332a), 11, 0, 21.1, Math.PI); add(I.newsbox(0xe0b23b), -34.5, 0, 9, 0); add(I.scooter(), -19, 0, 21.2, .3); add(I.scooter(0x3f7fe0), 30.5, 0, 8.9, 2.9); add(I.scooter(0xe0b23b), -43.5, 0, 21.3, -.4);
-  for (const x of [-47.6, -46.2, 46.2, 47.6]) for (const z of [9.1, 20.8]) add(I.bollard(), x, 0, z);
+  for (const x of [-47.6, -46.2, 46.2, 47.6]) for (const z of [9.1, 20.8]) add(I.bollard(), x, 0, z); yield;
   // people who came out to look: in doorways, at the stall, on the far pavement inside the line
-  [['stand', -21.5, 23.6, .2], ['point', -8.6, 23.2, -.3], ['hips', 16.5, 23.5, .1], ['stand', 28, 23.7, -.2], ['stand', 2.2, 22.3, 2.6], ['point', 34.5, 7.2, 2.4], ['hips', -30, 7, -2.5], ['stand', -38.5, 8.2, -2.2]].forEach(([p, x, z, yaw], i) => add(S.person(S.CIVS[(i * 3 + 1) % S.CIVS.length], p, { yaw: yaw + Math.PI, gaze: .7, scared: i % 2 === 0, seed: 40 + i }), x, 0, z));
+  [['stand', -21.5, 23.6, .2], ['point', -8.6, 23.2, -.3], ['hips', 16.5, 23.5, .1], ['stand', 28, 23.7, -.2], ['stand', 2.2, 22.3, 2.6], ['point', 34.5, 7.2, 2.4], ['hips', -30, 7, -2.5], ['stand', -38.5, 8.2, -2.2]].forEach(([p, x, z, yaw], i) => add(S.person(S.CIVS[(i * 3 + 1) % S.CIVS.length], p, { yaw: yaw + Math.PI, gaze: .7, scared: i % 2 === 0, seed: 40 + i }), x, 0, z)); yield;
   // hydrant, spare bottles
   const h = new T.Group(); h.add(mesh(rod(.2, .7, .17, 14), 0xffd21f, { at: [0, .35, 0] }), mesh(new T.SphereGeometry(.2, 14, 10), 0xffd21f, { at: [0, .72, 0] }), mesh(rod(.09, .52, .09, 10), 0xe0a81c, { at: [0, .5, 0], rot: [1.57, 0, 0] })); h.position.copy(HYDRANT); props[2].add(h);
-  const r = new T.Group(); r.add(mesh(rbox(1.2, .1, .5, .03), 0x5d6b75, { at: [0, .1, 0] }), mesh(rbox(1.2, .06, .06, .02), 0x5d6b75, { at: [0, .62, -.2], line: false })); for (const x of [-.42, -.14, .14, .42]) r.add(mesh(new T.CapsuleGeometry(.11, .5, 5, 12), x < .3 ? 0x3f7fe0 : 0xd8332a, { at: [x, .5, 0] })); r.position.copy(RACK); props[2].add(r);
-  props.forEach((p, i) => { g.add(S.bake(p)); if (i % 4 === 0) p.traverse(m => { m.castShadow = false; }); });
+  const r = new T.Group(); r.add(mesh(rbox(1.2, .1, .5, .03), 0x5d6b75, { at: [0, .1, 0] }), mesh(rbox(1.2, .06, .06, .02), 0x5d6b75, { at: [0, .62, -.2], line: false })); for (const x of [-.42, -.14, .14, .42]) r.add(mesh(new T.CapsuleGeometry(.11, .5, 5, 12), x < .3 ? 0x3f7fe0 : 0xd8332a, { at: [x, .5, 0] })); r.position.copy(RACK); props[2].add(r); yield;
+  props.forEach((p, i) => { g.add(S.bake(p)); if (i % 4 === 0) p.traverse(m => { m.castShadow = false; }); }); yield;
   return { g, lamps, flash };
 }
+function street(...a) { const g = streetSteps(...a); let r; do r = g.next(); while (!r.done); return r.value; }
 
 // ---------- The second truck ----------
 // A plain pump, seen across the street: it brings the crew that takes over from the dead
@@ -736,5 +737,5 @@ class HeatCam {
     const keep = scene.children.map(o => o.visible); scene.children.forEach(o => o.visible = false); figs.forEach((f, k) => f.g.visible = vis[k] && !f.off); R.autoClear = false; scene.overrideMaterial = this.body; R.render(scene, c); scene.children.forEach((o, k) => o.visible = keep[k]); figs.forEach((f, k) => f.g.visible = vis[k]); scene.overrideMaterial = null; scene.fog = fog; R.autoClear = auto; R.setClearColor(clear); R.setRenderTarget(was); hands.g.visible = true;
   }
 }
-globalThis.FireArt = { HeatCam, House, Map1, Flames, Smoke, Truck, Pump, Lines, Spools, Bits, Drops, Cords, soot, Kit, Hands, street, U, wall, wood };
+globalThis.FireArt = { HeatCam, House, Map1, Flames, Smoke, Truck, Pump, Lines, Spools, Bits, Drops, Cords, soot, Kit, Hands, street, streetSteps, U, wall, wood };
 })();

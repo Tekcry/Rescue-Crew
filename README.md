@@ -609,18 +609,25 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 The main menu never waits for a rescue to be made. What used to freeze it was the graphics card building shaders: the first use of an unfinished one stops everything until it is done (on Windows the three that paint the Earth took twenty seconds each).
 
 - **Nothing is drawn with a shader that is not finished.** The card builds them in the background. Whatever needs a new one is left out of that picture and tried again in the next (`Shade` in `js/main.js`).
-- **Every rescue's title page is made ahead**, in idle time on the main menu, a slice a frame, nearest in the row first, and kept. Turning to one that is ready makes nothing: it is put up as it stands. The sea rescues keep up to twelve pages (one for each rescue and weather turned to); the fire and the two stations keep their scene.
+- **Every rescue's title page is made ahead**, in idle time on the main menu, a slice a frame, nearest in the row first, and kept. Nothing is made while a pointer or a key is moving about the menu. Turning to one that is ready makes nothing: it is put up as it stands. The sea rescues keep up to twelve pages (one for each rescue and weather turned to); the fire and the two stations keep their scene.
 - **Turned to before it is ready**, the picture in front stays up and alive, a little dimmed, and changes when the new one can be drawn whole.
-- **Starting a rescue** lowers a curtain until a whole picture can be drawn, three seconds at most. A crew by itself loses no time: the rescue waits.
+- **Starting a rescue** lowers a curtain until a whole picture can be drawn, three seconds at most. A crew by itself loses no time: the rescue waits, and its models are made behind the curtain a slice a frame (`pageLater`, `sceneLater`). Online everybody starts at once, as before.
+- **Back to the main menu** from the fire or a station, the scene has its title set out again behind the curtain a slice a frame, with the title it had before the rescue and not a new one.
+- **A frame has a share and no more** of what is new to the graphics card: so many shaders made or first used, so many thousandths of a second of models handed over (`CAP`, `FIRST` in `Shade`). The rest wait for the next frame.
 - Making a scene ahead leaves the dice and the hour as it found them, and a rescue is always started fresh: `test/again.js` plays each one twice with the menu in between and compares them.
 
-One slice is one call of a builder, so the longest frame while a page is made is the longest builder (the rig, the fire's street). `node tools/loadtime.js [slow] [day|night]` prints how long each change takes and the longest frame on the way; `test/smoke.js` fails if turning through a ready menu holds a frame for over 200 ms.
+**Builders that stop between their statements.** The big ones are generators with `Steps` on the end of the name, and the plain name runs one to the end, so nothing that calls them changed: `rigSteps` and `townSteps` (`js/storm`), `streetSteps` and the fire scene's `buildSteps` and `loadSteps` (`js/fire`), `Space.shipArtSteps`, `outsideSteps` and the station scenes' `buildSteps`, `loadSteps` and `makeSteps` (`js/space`, `js/dead`). A scene is made whole by `new FireStage(R, sound)`, or a step at a time by `new FireStage(Symbol.for('later'))` and then its `buildSteps(R, sound)`. A `yield;` in one of them is a place where the picture in front may have its frame: put one after anything new that takes more than a few thousandths of a second.
+
+A slice is as many steps as fit in what is left of a sixtieth of a second after the frame's own work. A frame held up by making is not counted as a slow frame, so it never turns the sharpness down. What cannot be cut from the menu's side is a rescue's sim being made (the fire's and the rig's take a fifth of a second) and a few single statements of the builders (a room of Dead Air, a figure, a truck).
+
+`node tools/loadtime.js [slow] [day|night]` prints how long each change takes and the longest frame on the way; `node tools/prepframes.js [slow] [times]` counts the long frames while everything is made ready after the page comes up; `test/smoke.js` fails if turning through a ready menu holds a frame for over 200 ms.
 
 ## Code
 
 | File | What it does |
 |---|---|
 | `tools/loadtime.js` | Times the main menu: each rescue chosen twice, started and left, with the processor slowed if asked |
+| `tools/prepframes.js` | Counts the long frames while every rescue is made ready behind the menu |
 | `test/again.js` | Plays each rescue, goes round the menu, plays it again: the same rescue and the same picture |
 | `js/rescues.js` | Roles for each rescue |
 | `js/keys.js` | The Controls panel: a drawing of each device and what every button does. Keep it in step with `js/input.js` |
