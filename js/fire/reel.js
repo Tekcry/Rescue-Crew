@@ -166,7 +166,7 @@ const Nozzle = {
   },
   // ---------- Backing somebody up ----------
   backAsk(d, add, foot) { const o = d.own; if (o.load || o.drag || o.hose || o.rear) return; for (const h of this.hoses) { const m = h.by; if (!m || m === d || !h.held || !h.wet || h.mate || m.own.mode !== 'on') continue; const f = m.face2 || m.f.fwd, q = { x: h.arm.x - f.x * .6, y: foot, z: h.arm.z - f.z * .6 }; if (Math.abs(m.f.hip.y - d.f.hip.y) < .9) add('backup', q, 1.6, () => this.backUp(d, h), .1, 'Back up', { x: h.arm.x - f.x * .1, y: m.f.c.y + .12, z: h.arm.z - f.z * .1 }); } },
-  backUp(d, h) { d.own.rear = h; h.mate = d; d.own.off = 0; this.emit('take', d.f.c); },
+  backUp(d, h) { if (d.own.can) this.setDown(d); d.own.rear = h; h.mate = d; d.own.off = 0; this.emit('take', d.f.c); },
   unback(d) { const h = d.own.rear; if (!h) return; d.own.rear = null; if (h.mate === d) h.mate = null; },
   // The line between the two of them: where whoever is behind has hold of it, and which way it runs from there to the one in front
   rearLine(d, h, a, l) { const f = d.f, m = h.by; a.copy(f.hip).addScaledVector(f.fwd, .2).addScaledVector(f.right, .17); a.y += .13; const g = m.f; l.set(g.hip.x + g.right.x * .25 - g.fwd.x * .1 - a.x, g.hip.y + .06 - a.y, g.hip.z + g.right.z * .25 - g.fwd.z * .1 - a.z); const n = l.length(); if (n > .01) l.divideScalar(n); else l.copy(f.fwd); return n; },

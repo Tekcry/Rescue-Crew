@@ -71,7 +71,8 @@ class Tower {
   }
   wear(c, n) { if (!n || !this.timber(c)) return; this.slab[c] = Math.max(this.ledge[c] ? .15 : 0, this.slab[c] - n); if (this.slab[c] <= 0) this.cave(c); }
   // A person standing on a floor that is nearly through finishes it off
-  tread(x, y, z, dt, weight = 1) { const c = this.cell(x, y + .1, z); if (c < 0 || !this.timber(c) || this.ledge[c] || this.slab[c] > .3) return false; this.wear(c, dt * .11 * weight); return true; }
+  // One that is burning now goes far sooner: brave: a firefighter, who walks on it all the same
+  tread(x, y, z, dt, weight = 1, brave = false) { const c = this.cell(x, y + .1, z); if (c < 0 || !this.timber(c) || this.ledge[c]) return false; const lit = brave && this.b[c] > .15; if (this.slab[c] > (lit ? .7 : .3)) return false; this.wear(c, dt * (lit ? .5 : .11) * weight); return true; }
   cave(c, bulk) { // bulk: one patch of a bigger piece, whose storeys are gone over once at the end
     if (!this.timber(c)) return; const d = c - PER, k = c / PER | 0; if (!bulk) this.shaky(k); const [x, y, z] = this.centre(c), hot = this.b[c] > .1 || this.b[d] > .1 || this.char[c] > .5; this.holes[c] = 1; this.slab[c] = 0; this.b[c] = this.h[c] = this.f[c] = 0; this.caves++;
     if (hot && this.wet[d] < .3) { this.f[d] = Math.max(this.f[d], .5); this.b[d] = Math.max(this.b[d], .35); } const drop = this.items.filter(b => b.zone.k === k && x + .5 > b.x0 && x - .5 < b.x1 && z + .5 > b.z0 && z - .5 < b.z1); if (drop.length) this.items = this.items.filter(b => !drop.includes(b));
@@ -275,7 +276,7 @@ class Tower {
   water(x, y, z, L, kind) {
     const c = this.cell(x, y, z); if (c < 0) return 0; const n = this.zones[this.zi[c]], u = UNIT / n.V, high = y - n.k * F > 2; let hit = 0;
     const cool = L * (kind === 'fog' ? 1.8 : 1) * (high ? 20 : 9) * u * clamp(n.T / 400, .1, 1.4); n.T = Math.max(0, n.T - cool); n.M = Math.min(1, n.M + cool * .0016 + (this.b[c] > .1 ? L * .022 * u : 0)); /* water on something hot goes up as steam */ if (kind === 'fog') { const w = n.ports.some(p => p.kind === 'window' && p.open) ? 2.6 : 1; n.S = Math.max(0, n.S - L * .0016 * u * w); } /* fog knocks smoke down, and through an open window it drives it out */ if (high) { n.S = Math.max(0, n.S - L * .0022 * u); n.U = Math.max(0, n.U - L * .02); n.was = n.U; L *= .3; }
-    const wetIt = (q, l) => { if (kind === 'fog') l *= .7; hit += this.b[q]; if (this.b[q] > .12) this.e[q] = 1; this.b[q] = Math.max(0, this.b[q] - l * .42); if (this.b[q] < .03) this.b[q] = 0; this.wet[q] = Math.min(1, this.wet[q] + l * .16); this.h[q] = Math.max(0, this.h[q] - l * .5); };
+    const wetIt = (q, l) => { if (kind === 'fog') l *= .7; if (kind === 'can') l *= 1.8; /* close to, and every drop of it where it is wanted */ hit += this.b[q]; if (this.b[q] > .12) this.e[q] = 1; this.b[q] = Math.max(0, this.b[q] - l * .42); if (this.b[q] < .03) this.b[q] = 0; this.wet[q] = Math.min(1, this.wet[q] + l * .16); this.h[q] = Math.max(0, this.h[q] - l * .5); };
     wetIt(c, L); const r = c % PER, i = r % NX, j = r / NX | 0; for (const [d, ok] of [[-1, i > 0], [1, i < NX - 1], [-NX, j > 0], [NX, j < NZ - 1]]) if (ok && this.zi[c + d] === n.id) wetIt(c + d, L * .4); return hit;
   }
   layer(z) { return Math.max(.7, F - .3 - (F - .85) * z.S); } // height of the bottom of the smoke

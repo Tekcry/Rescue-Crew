@@ -1,16 +1,10 @@
-// The truck's compartments, the crowbar, and the lift. Everyone has a compartment of their own on the truck, with an axe and a crowbar in it, and carries one of the two.
+// The crowbar, and the lift. Everyone carries an axe or a crowbar; both hang on the truck (rack.js).
 // An axe cuts. A crowbar parts things: it springs a locked door at the lock without cutting it, levers the landing doors of the lift apart, and gets a beam up sooner.
 // No drawing in here.
 (function () {
 const { DT, clamp, _ } = Rescue, { V, UP, G } = _, { Tower, FireSim, F, FLOORS, LIFT } = Fire;
-const BAY = i => V(-1.75 + i * .9, 0, 11.75), PRY = { door: 1.15, lift: .95 }, GAP = .34, REACH = 1.35; // where to stand at compartment i, how long one heave takes, and how far it parts the lift's doors
+const PRY = { door: 1.15, lift: .95 }, GAP = .34; // how long one heave takes, and how far it parts the lift's doors
 Object.assign(FireSim.prototype, {
-  // ---------- Compartments ----------
-  stock() { this.bays = [0, 1, 2, 3].map(() => ({ axe: 1, bar: 1, k: 0, near: false })); this.crew.forEach((d, i) => this.draw(d, i, 'axe')); },
-  draw(d, i, kind) { const o = d.own, b = this.bays[i % 4]; if (o.has) b[o.has] = 1; o.has = kind; b[kind] = 0; if (o.tool !== 'tic') o.tool = kind; }, // one on its hook, the other in the hand: never both
-  // A shutter rolls up for whoever it belongs to, and down again behind them
-  shutters() { for (let i = 0; i < 4; i++) { const b = this.bays[i], d = this.crew[i], q = BAY(i), near = !!d && d.own.mode === 'on' && d.f.hip.z > 8 && Math.hypot(d.f.hip.x - q.x, d.f.hip.z - q.z) < (b.near ? 3.2 : 2.6); if (near !== b.near) { b.near = near; this.emit('shutter', q, near ? 1 : .8); } b.k = clamp(b.k + (near ? DT * 1.6 : -DT * .8), 0, 1); } },
-  bayAsk(d, add) { const i = this.crew.indexOf(d), o = d.own, b = this.bays[i]; if (!b || o.load || o.drag || o.hose) return; const q = BAY(i), k = o.has === 'bar' ? 'axe' : 'bar'; add('bay', q, REACH, () => { if (b.k < .6) return; this.draw(d, i, k); o.tool = k; o.busy = .55; this.emit('stow', q); }, 0, k === 'bar' ? 'Take crowbar' : 'Take axe', { x: q.x, y: 1.55, z: 12.3 }); },
   // ---------- The crowbar ----------
   // What it could be set to from here: the doors of the lift, or a door that is locked
   pryable(d) {
@@ -56,5 +50,5 @@ Object.assign(FireSim.prototype, {
       else if (!o.load && !o.hose) { const m = this.within(q)[0]; if (m) add('out', { ...w, who: m }, 1.7, () => this.handOut(m, d, q), -1, (m.car ? T.car.y : this.sole(m)) < q.k * F - .3 ? 'Help up' : (m.car ? T.car.y : this.sole(m)) > q.k * F + .3 ? 'Help down' : 'Help out', { x: m.f.c.x, y: Math.max(q.k * F + .5, m.f.c.y), z: q.z }); } }
   }
 });
-Object.assign(Fire, { BAY, PRY }); void Tower; void UP;
+Object.assign(Fire, { PRY }); void Tower; void UP;
 })();
