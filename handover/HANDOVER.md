@@ -198,6 +198,8 @@ After v4.69, on branch `station3` cut from `main` v4.69:
 
   71 of 72 end. The one that does not: Cold station, two players, seed 5 (`DUMP=1150 node test/dead-hands.js squall 5 2`). A stand-in with two people on its line, on its way to the pilot's seat, comes to rest in the docking hall at about 66.5, -0.4, 2.8 with nothing in reach of a hand or a foot, and stays there: adrift nobody turns (js/space/move.js, the line with `z.gap > FOOTING`) and adrift there is no push to be had (js/space/climb.js, the line with `adrift there is no push`). On v4.69 the same happened at the same place in Bad air, two players, seed 3. Not mended: it is how a body moves, which is not Dead Air's.
 
+- Merged: main v4.74. The 22 stage pictures and the three in `belt/` are retaken on it (Bad air seed 2, one player with the AI: 8/8 in 17.3 minutes). `handover/tools/dead-pics.js` now plays ten steps in real time before each picture: a prompt eases to its place in real time, and with the game played fast it was caught half way, on the button row, where it does not stay (measured standing at a switch low in the picture: the prompt's box ends 25 pixels above the row).
+
 Left to do, in order:
 1. Play it, and decide from that whether Last breath is right now (the numbers are above). Listen to the five radio calls (`CALLS` in js/dead/stage.js; what is said is in `LINES` in js/radio.js): nobody has. After a merge that brings other new lines, record again: js/radio-data.js is made whole each time.
 2. The moments over 400k triangles with four players: a far version of people nearer than 4.5 m in four pictures, or fewer rooms through open hatches.
