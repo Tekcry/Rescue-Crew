@@ -32,8 +32,7 @@ class FireStage {
 
   // Somebody new steps down from the second truck, and the one they stand in for is left lying in the coat and mask they died in
   swap(i, body) {
-    const s = this.s, d = s.crew[i], old = this.figs.find(f => f.d === d); if (old) this.figs.splice(this.figs.indexOf(old), 1); for (const o of [old, this.kits[i], this.hands[i]]) if (o) this.scene.remove(o.g); if (this.kits[i]) this.scene.remove(this.kits[i].lamp); this.dress(d); this.cams.forEach(c => { if (c.d === d) c.fresh = true; }); if (!body) return;
-    const v = Object.create(body, { state: { value: 'crew' }, own: { value: { ...d.own, mode: 'dead', char: body.char, tool: null, has: null, hose: null, load: null, can: null, rope: 0, air: 0, aim: body.f.fwd } } }), f = new Art.Figure(v); f.soot = FireArt.soot(f.g); f.kit = new Kit(v); this.scene.add(f.g, f.kit.g); this.sheer(f.g); this.sheer(f.kit.g); this.figs.push(f);
+    const s = this.s, d = s.crew[i], old = this.figs.find(f => f.d === body), k = this.kits[i]; if (this.hands[i]) this.scene.remove(this.hands[i].g); if (k) { this.scene.remove(k.lamp); if (old) old.kit = k; else this.scene.remove(k.g); } this.dress(d); this.cams.forEach(c => { if (c.d === body) c.fresh = true; });
   }
   // Word over the radio that another truck has been sent, and roughly how long it will be
   told(e) { if (this.title) return; this.who?.forEach((id, i) => { if (id && (e.first || i === e.who)) Orders.say(id, `Second crew, ${e.s} seconds`, true); }); }
