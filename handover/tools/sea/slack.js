@@ -1,0 +1,4 @@
+// The winch wire slack: a rescuer stood on the upturned trawler, clipped on, with a few metres of wire to spare. SLACK=metres, OFF=metres the helicopter then moves to one side
+const o = await p.evaluate(([slack, off]) => { const s = S(), b = s.boats[0], d = s.swimmer; pin = V3(b.pos.x - 2.92, b.pos.y + 13, b.pos.z); go(30); tap(0); go(150); hold(13); let n = 0; while (!d.g && n++ < 1500) go(1); hold(13, false); go(30); for (let i = 0; i < 120; i++) { pin.x += off / 120; s.L += slack / 120; go(1); } go(240); const c = d.f.c, k = s.hook; return { c: [c.x, c.y, c.z], k: [k.x, k.y, k.z], h: [s.hoistNow.x, s.hoistNow.y, s.hoistNow.z], g: !!d.g, mode: d.mode, down: d.down || 0, L: s.L }; }, [+(process.env.SLACK || 2.5), +(process.env.OFF || 3)]);
+console.log(JSON.stringify(o)); const [x, y, z] = o.c;
+await shot('slack-a', [x - 3.2, y + .6, z + 4.6], [x + .8, y + .9, z], 55); await shot('slack-b', [x + 1, y + 1.2, z + 7], [x + 1.5, y + 3, z], 60); await snap('slack-c');
