@@ -276,3 +276,10 @@ The owner's rule (`feedback/test-rule.md`, last section): on the hardest setting
   - Storm, one expert with the AI: 8 on all six (9.8-11.9). Two experts: 8 on all six (9.1-11.6). Four experts: 8 on all six (8.6-9.8). All 100%, no crew lost.
   - Storm, stand-in, one player: 5, 5, 5, 8, 8, 8. Two: 6, 6, 5, 8, 5, 5. Four: 8 on all six. Two AI: 4, 4, 4, 3, 5, 3 (they were 8 on all six: the AI uses no fan or flask, so alone it now does no better on Storm than on Monster).
   - Monster for comparison (v4.89): stand-in, one player 5, 5, 5, 5, 7, 5; two 6, 6, 5, 4, 5, 3; two AI 4, 3, 3, 3, 3, 3.
+
+### The AI sets a fan (branch `station6`)
+
+- `fan1()` in `js/dead/ai.js`: an AI that is fetching takes a fan from a rack in the room it is in, and sets it in the door of the room with the most people in it (two or more, no fan there yet) before fetching. Never goes back for one. The player's AI partner under orders does not do it.
+- Two AI, saved of 8, seeds 1-6, before and after: Squall 8s and 8s; Storm 4, 4, 4, 3, 5, 3 and 6 on all six; Monster 4, 4, 4, 2, 3, 3 and 6, 6, 1, 6, 3, 5.
+- Monster seed 3 (4 to 1): the second fan went in three seconds before the two in that room died, and the AI at the cable hung outside the airlock door for four minutes with both lanyards hooked (`minded()` in `js/space/ai.js`, build 2's). Two rules against a late fan (not once the air is foul; not once somebody is more than half gone) made the whole table worse and are not in.
+- `test/dead.js`: the check of how fast a shut room goes foul names its setting and covers all three (27 checks).
