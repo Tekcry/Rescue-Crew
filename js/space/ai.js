@@ -7,7 +7,7 @@ class SpaceMate {
   tell(o) { this.order = o; this.jump = undefined; }
   done(text) { this.order = null; if (text) this.note = { text }; }
   think(s) { this.dest = null; this.free = false; const o = this.plan(s); return this.d ? this.minded(o) : o; }
-  plan(s) { const d = this.d = s.crew[this.i]; this.s = s; this.t = s.t; if (d.own.mode !== 'on' || s.over) return REST; if (d.own.spot >= 0) return this.aboard() || REST; if (!this.order) { const p = this.prep(); if (p) return p; } { const z = d.z, k = this.order && this.order.kind; if (z.room === OUT && !z.held && !z.wind && !z.by && z.gap > 1.3 && s.t - z.pushT > 3.5 && this.jump === undefined && !this.towing() && (k ? k !== 'get' && k !== 'reel' : this.led)) return this.back(); } /* whatever they were told, nobody drifts off without winding themselves in */ return (this.order ? this.obey(this.order) : this.led ? this.beside() : this.alone()) || this.rest(); }
+  plan(s) { const d = this.d = s.crew[this.i]; this.s = s; this.t = s.t; if (d.own.mode !== 'on' || s.over) return REST; if (d.own.spot >= 0) return this.aboard() || REST; if (d.own.job && d.own.job.kind === 'strap') return { use: true, ...this.look(d.own.job.p) }; /* half way into a seat is no place to leave anybody */ if (!this.order) { const p = this.prep(); if (p) return p; } { const z = d.z, k = this.order && this.order.kind; if (z.room === OUT && !z.held && !z.wind && !z.by && z.gap > 1.3 && s.t - z.pushT > 3.5 && this.jump === undefined && !this.towing() && (k ? k !== 'get' && k !== 'reel' : this.led)) return this.back(); } /* whatever they were told, nobody drifts off without winding themselves in */ return (this.order ? this.obey(this.order) : this.led ? this.beside() : this.alone()) || this.rest(); }
 
   // Before the way in is open: a helmet on, and then one of the two jobs at the hatch, whichever a person is not at
   prep() { const { s, d } = this, B = s.ship; if (!s.begun || !s.st.hatch || s.st.hatch.k > .1 || s.st.hatch.to) return null; if (d.nohat) { const q = SHIP.lockers.find(q => q.id === 'suit' + this.i % 4); return this.use(q, BOAT, B.at(V(q.p.x, .45, q.p.z), V()), B.dir(q.n, V())); } const at = (p, n) => this.use(B, BOAT, B.at(p, V()), B.dir(n, V())), bolts = B.dogs < 1, air = B.bleed < 1, busy = k => s.crew.some(c => c !== d && c.own.job && c.own.job.kind === k); if (air && !busy('bleed') && (this.led || this.i % 2 || !bolts)) return at(V(-1.17, -.09, 6.98), V(1, 0, 0)); if (bolts && !busy('dogs') && !this.led) return at(V(1.02, .05, 8.2), V(0, 0, -1)); return null; }
@@ -30,7 +30,7 @@ class SpaceMate {
   // Takes hold of somebody
   fetch(m) { const { s, d } = this, z = d.z; if (this.towing() === m) return null; const o = this.to(m.z.room); if (o) return o; if (near(m.z.c, z.c) > 1.4) return this.go(m.z.room, m.z.c); const l = this.look(m.z.c), g = s.grasp(d); return { ...l, L: l.off < .9 && !!g && !!g.d && (g.d === m || !g.d.own && (g.d.out || g.d.plight === 'hurt')) && !(this.t % 1 < .05) }; }
   // Brings whoever is in hand to the ship
-  bring() { return this.to(BOAT) || this.go(BOAT, this.s.berth(0)); }
+  bring() { const w = this.to(BOAT); if (w) return w; const { s } = this, m = this.towing(), k = s.benches()[0]; if (!m || m.own || !s.helpless(m) || k === undefined) return this.go(BOAT, s.berth(0)); const q = s.chair(k); return this.use(m, BOAT, q.p, q.n); } // and into a seat
   waiting() { const { s, d } = this; let b = null, bn = 1e9; for (const p of s.people) { if (p.state !== 'in' || p.plight === 'pinned' || p.z.by && p.z.by !== d || !p.out && p.plight !== 'hurt' || s.crew.some((c, i) => c !== d && c.buddy && c.buddy.after1 === p && i < this.i)) continue; const n = near(p.z.c, d.z.c); if (n < bn) { bn = n; b = p; } } return this.after1 = b; }
 
   // ---------- In the ship ----------
@@ -90,7 +90,7 @@ class SpaceMate {
     if (z.room === OUT || z.room === LOCK) return this.to(HUB); if (s.left.length && S.p[LAB] < .85 && S.hatches[2].k < .1 && z.room === HUB) return this.go(HUB, V(3, 0, this.i ? .5 : -.6)); return this.rest();
   }
   // A welder on the hip first, for whatever is to be welded or cut
-  tool(kind = 'welder') { const { s, d } = this; if (s.has(d, kind) || d.own.job && d.own.job.kind === 'plate') return null; const q = (s.tools || []).filter(q => q.at === 'rack' && q.kind === kind && this.open(q.m)).sort((a, b) => near(a.p, d.z.c) - near(b.p, d.z.c))[0]; return q ? this.use(q, q.m, q.p, q.n) : null; }
+  tool(kind = 'welder') { const { s, d } = this; if (s.has(d, kind) || d.own.job && d.own.job.kind === 'plate') return null; if (s.owns(d, kind)) return { ...this.keep, swap: this.t % .5 < .1 }; /* it is on them, but not in hand */ const q = (s.tools || []).filter(q => q.at === 'rack' && q.kind === kind && this.open(q.m)).sort((a, b) => near(a.p, d.z.c) - near(b.p, d.z.c))[0]; return q ? this.use(q, q.m, q.p, q.n) : null; }
   fix(h) { const w = h.r > .16 && (h.seam || this.d.own.plate) && this.tool(); if (w) return w; const out = h.r > .16 || !h.ship && !this.open(h.m), { d } = this; if (out && d.z.room !== OUT) return this.to(OUT); return this.use(h, out ? OUT : h.m, out ? h.out : h.in, out ? h.n : h.q); }
   // Tacks the corners, then walks the tool round the edge: well enough, and in no hurry
   weld() { /* a steady hand, but no quick one */
