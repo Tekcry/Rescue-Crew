@@ -147,6 +147,59 @@ After v4.60 (Dead Air live), on branch `station2` cut from `main` v4.61:
 
 - Merged: main v4.65 (sea, fire hoses and kit, the first space station's Monster numbers and airlock door, radio levels). Dead Air plays the same after it: Last breath with two players saves 4, 8, 3, 6, 5, 3 on seeds 1-6 as in the table, Bad air seed 2 with two 8/8 in 10.7 minutes, Cold station seed 5 alone 8/8 in 8.7. The 22 stage pictures are retaken on it (Storm seed 2, one player with the AI). Triangles with four players are left as they are for now: the orchestrator gives the `f.far(` change to whichever space session is last in js/space/stage.js.
 
+After v4.69, on branch `station3` cut from `main` v4.69:
+- v4.67 changed how a body moves in space (js/space/move.js, climb.js: nothing pulls a body to a hold out of reach, arms do not cross, and adrift with nothing in reach nobody can turn). Dead Air's own code plays the same; the stand-in players of test/dead-hands.js did not: they hung in the ship's cabin or the docking hall for the rest of the game, and games no longer ended. The stand-in now takes a hold with the hand on its own side, and pushes off the way it wants to go when two seconds by hand have got it nowhere. It is still about half as slow again indoors as before (the breakers at about 180 s, before about 110).
+- Found by that: once there was light on the wings the cable could never be connected (a shock, and nothing else), and from 360 s the sun comes up whether the cable is in or not. A slow crew was then left with a station that could never have power, and the game did not end. Now a live cable goes in, and whoever puts it in takes the shock (js/dead/power.js, the `box` case; the AI does it too unless the shock would put them down). Test in test/dead-power.js.
+- The tables on v4.69 with both of these, seeds 1-6. Two AI, saved and seconds:
+
+| | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 | Seed 6 |
+|---|---|---|---|---|---|---|
+| Squall | 8, 902 | 8, 641 | 8, 916 | 8, 693 | 8, 1152 | 8, 817 |
+| Storm | 8, 866 | 8, 636 | 8, 855 | 8, 721 | 5, 601 | 8, 800 |
+| Monster | 4, 583 | 4, 750 | 5, 848 | 4, 877 | 5, 666 | 3, 748 |
+
+- Simulated players: saved, minutes, where the saved ended (ship + lifeboat + stayed), the best of each row in bold, the average saved. `slow` is over 15 minutes, `FAIL` did not end in 20:
+
+| | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 | Seed 6 | Average |
+|---|---|---|---|---|---|---|---|
+| Squall, 1 | 8/8 15.5 (4+0+4) slow | **8/8 11.6 (2+2+4)** | 8/8 17.2 (4+1+3) slow | 8/8 12.5 (3+0+5) | 8/8 12.3 (3+1+4) | 8/8 11.9 (3+1+4) | 8.0 |
+| Squall, 2 | **8/8 13.0 (3+0+5)** | 8/8 16.9 (5+3+0) slow | 8/8 15.3 (5+0+3) slow | 8/8 16.6 (3+2+3) slow | 5/8 12.6 (4+0+1) | 5/8 13.3 (3+0+2) | 7.0 |
+| Squall, 4 | 8/8 14.9 (5+2+1) | 8/8 15.8 (5+0+3) slow | 8/8 15.3 (5+0+3) slow | 8/8 16.7 (5+0+3) slow | **8/8 12.2 (5+0+3)** | 8/8 12.8 (5+0+3) | 8.0 |
+| Storm, 1 | **8/8 11.7 (3+0+5)** | 8/8 15.5 (3+2+3) slow | 8/8 12.7 (3+0+5) | 8/8 15.3 (4+3+1) slow | 8/8 17.1 (3+2+3) slow | 8/8 13.2 (3+0+5) | 8.0 |
+| Storm, 2 | 4/8 13.0 (3+0+1) | **6/8 19.9 (5+0+1) slow** | 1/8 20.0 (0+0+1) FAIL | 4/8 12.3 (4+0+0) | 5/8 9.8 (5+0+0) | 3/8 10.7 (3+0+0) | 3.8 |
+| Storm, 4 | 8/8 15.4 (5+0+3) slow | 8/8 14.5 (5+0+3) | **8/8 12.7 (5+0+3)** | 8/8 17.3 (5+0+3) slow | 8/8 15.3 (5+0+3) slow | 8/8 13.7 (5+0+3) | 8.0 |
+| Monster, 1 | 3/8 6.2 (3+0+0) | 3/8 7.1 (3+0+0) | **5/8 12.6 (5+0+0)** | 3/8 8.3 (3+0+0) | 4/8 9.4 (4+0+0) | 3/8 7.6 (3+0+0) | 3.5 |
+| Monster, 2 | 4/8 11.5 (4+0+0) | **4/8 10.7 (4+0+0)** | 3/8 9.7 (3+0+0) | 3/8 10.0 (3+0+0) | 2/8 10.4 (2+0+0) | 3/8 7.4 (3+0+0) | 3.2 |
+| Monster, 4 | **5/8 5.4 (5+0+0)** | 5/8 7.4 (5+0+0) | 5/8 7.5 (5+0+0) | 5/8 8.0 (5+0+0) | 3/8 7.4 (3+0+0) | 5/8 7.6 (5+0+0) | 4.7 |
+
+  Cold station still saves nearly all (8.0, 7.0, 8.0) and Bad air all with one and with four; Bad air with two stand-ins and no AI fell from 7.5 to 3.8, and Last breath from 5.2, 4.8, 5.5 to 3.5, 3.2, 4.7. Sixteen of 54 are over 15 minutes (before: none), and one does not end: Bad air, two players, seed 3, where a stand-in towing two people hangs still in the middle of the docking hall with nothing in reach for eleven minutes. Nothing in `LEVELS` is changed for this: what moved is how fast and how surely a body gets about, and that is js/space. Whether a real player can be left hanging like that is not known.
+- A prompt's button no longer touches the row of what the hands can do (js/prompt.js, in `hands`: the row counts 14 pixels taller), and everything placed by `Ask.dodge` keeps off that row too, which is the helmet mark's words and the gauge (js/prompt.js, `dodge`; nothing in js/space/visor.js is changed). test/prompt.js has a check for it.
+- test/smoke.js: every method of every AI is wrapped in all seven rescues, and whatever one throws is named with its place and fails the rescue. With a player joined the other AI only follow, so for the first two thirds of the minute they are left to act of their own accord. In the fire the others then die by the fire's own `die` until the driver is the one AI left, and ten seconds more are played. A picture counts as black when it is black twice running or at the end: at sea one look in many is under a wave. Tried with the v4.65 mistake put back (`AI Buddy.alone ... js/fire/ai.js:74`) and with the sea's `Mate.pilot` broken.
+
+- Merged: main v4.73. The same tables on it (they replace the v4.69 ones above as the standing of things). Two AI, saved and seconds:
+
+| | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 | Seed 6 |
+|---|---|---|---|---|---|---|
+| Squall | 8, 772 | 8, 802 | 8, 855 | 8, 661 | 8, 683 | 8, 792 |
+| Storm | 8, 1052 | 8, 611 | 8, 772 | 6, 840 | 8, 664 | 8, 749 |
+| Monster | 4, 500 | 4, 823 | 4, 715 | 4, 793 | 3, 641 | 3, 761 |
+
+| | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 | Seed 6 | Average |
+|---|---|---|---|---|---|---|---|
+| Squall, 1 | 8/8 13.5 (3+0+5) | 8/8 14.7 (4+0+4) | 8/8 15.1 (3+2+3) slow | 8/8 12.9 (3+0+5) | 8/8 14.5 (4+1+3) | **8/8 12.3 (3+0+5)** | 8.0 |
+| Squall, 2 | 8/8 16.3 (5+3+0) slow | 8/8 17.3 (5+1+2) slow | 8/8 15.0 (5+0+3) slow | **8/8 14.1 (3+0+5)** | 3/8 20.0 (0+0+3) FAIL | 8/8 16.5 (5+3+0) slow | 7.2 |
+| Squall, 4 | 8/8 16.5 (5+0+3) slow | 8/8 15.9 (5+0+3) slow | 8/8 13.9 (5+0+3) | 8/8 12.8 (5+0+3) | **8/8 12.3 (5+0+3)** | 8/8 13.9 (5+0+3) | 8.0 |
+| Storm, 1 | 8/8 12.9 (3+1+4) | 8/8 16.2 (3+2+3) slow | 8/8 13.3 (3+1+4) | 8/8 15.9 (4+1+3) slow | 8/8 16.7 (4+1+3) slow | **8/8 12.0 (2+1+5)** | 8.0 |
+| Storm, 2 | 4/8 14.3 (4+0+0) | 6/8 15.9 (5+0+1) slow | 6/8 17.4 (5+1+0) slow | **6/8 15.7 (5+0+1) slow** | 5/8 11.0 (3+0+2) | 5/8 14.8 (2+0+3) | 5.3 |
+| Storm, 4 | 8/8 13.3 (5+0+3) | 8/8 14.5 (5+0+3) | 8/8 15.3 (5+0+3) slow | 8/8 15.5 (5+0+3) slow | **8/8 11.7 (5+0+3)** | 8/8 14.0 (5+0+3) | 8.0 |
+| Monster, 1 | 3/8 6.7 (3+0+0) | 3/8 7.1 (3+0+0) | **5/8 14.0 (4+0+1)** | 3/8 8.1 (3+0+0) | 4/8 9.8 (4+0+0) | 4/8 11.3 (3+0+1) | 3.7 |
+| Monster, 2 | 3/8 7.7 (3+0+0) | 2/8 12.1 (2+0+0) | 3/8 8.6 (3+0+0) | 1/8 9.9 (1+0+0) | **3/8 7.2 (3+0+0)** | 2/8 7.4 (2+0+0) | 2.3 |
+| Monster, 4 | 4/8 6.0 (4+0+0) | **5/8 7.4 (5+0+0)** | 3/8 7.5 (3+0+0) | 4/8 8.0 (4+0+0) | 3/8 7.4 (3+0+0) | 2/8 7.6 (2+0+0) | 3.5 |
+
+  71 of 72 end. The one that does not: Cold station, two players, seed 5 (`DUMP=1150 node test/dead-hands.js squall 5 2`). A stand-in with two people on its line, on its way to the pilot's seat, comes to rest in the docking hall at about 66.5, -0.4, 2.8 with nothing in reach of a hand or a foot, and stays there: adrift nobody turns (js/space/move.js, the line with `z.gap > FOOTING`) and adrift there is no push to be had (js/space/climb.js, the line with `adrift there is no push`). On v4.69 the same happened at the same place in Bad air, two players, seed 3. Not mended: it is how a body moves, which is not Dead Air's.
+
+- Merged: main v4.74 and v4.75 (the eye inside the helmet). The 22 stage pictures and the three in `belt/` are retaken on v4.75 (Bad air seed 2, one player with the AI: 8/8 in 17.3 minutes). `handover/tools/dead-pics.js` now plays ten steps in real time before each picture: a prompt eases to its place in real time, and with the game played fast it was caught half way, on the button row, where it does not stay (measured standing at a switch low in the picture: the prompt's box ends 25 pixels above the row).
+
 Left to do, in order:
 1. Play it, and decide from that whether Last breath is right now (the numbers are above). Listen to the five radio calls (`CALLS` in js/dead/stage.js; what is said is in `LINES` in js/radio.js): nobody has. After a merge that brings other new lines, record again: js/radio-data.js is made whole each time.
 2. The moments over 400k triangles with four players: a far version of people nearer than 4.5 m in four pictures, or fewer rooms through open hatches.
