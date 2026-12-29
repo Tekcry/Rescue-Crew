@@ -283,3 +283,10 @@ The owner's rule (`feedback/test-rule.md`, last section): on the hardest setting
 - Two AI, saved of 8, seeds 1-6, before and after: Squall 8s and 8s; Storm 4, 4, 4, 3, 5, 3 and 6 on all six; Monster 4, 4, 4, 2, 3, 3 and 6, 6, 1, 6, 3, 5.
 - Monster seed 3 (4 to 1): the second fan went in three seconds before the two in that room died, and the AI at the cable hung outside the airlock door for four minutes with both lanyards hooked (`minded()` in `js/space/ai.js`, build 2's). Two rules against a late fan (not once the air is foul; not once somebody is more than half gone) made the whole table worse and are not in.
 - `test/dead.js`: the check of how fast a shut room goes foul names its setting and covers all three (27 checks).
+
+### v5.00: two experts short on Monster seeds 5 and 6, and the cable-first order (branch `station7`)
+
+- `node test/dead-expert.js 5 2 monster` was 8/8 up to v4.96 and 5/8 from v4.97 (the wall-ahead grab in `js/space/climb.js`). Nothing broke: the stand-in's hands became 8-30 s slower through the game, and the seed had no margin (three in the fanned room die at 385 s when the corridor's air goes, unless the light is on by about 340 s).
+- Fixed in the expert's plan, not the game: the cable first, in the dark. The sun starts to rise when the cable is on and needs over a minute to reach the wings, so it rises while the battery and the switches are seen to. Light at 250-311 s (was 297-388).
+- Expert table on v5.00, all 8/8 at 100%, no crew lost (minutes): Monster one 9.6-12.0, two 9.7-10.5, four 8.1-12.6; Storm one 9.0-11.5, two 8.7-11.5, four 7.3-9.8.
+- The owner's lighter test rule (2027-01-01): for a release, lockstep, the mission's own lists (every FAIL and throw counted) and the browser smoke test; for a rule change the expert check on Monster seeds 1-6 with four (report two); the AI table only when AI code changed; no stand-in tables. New work is on hold for playtesting.
