@@ -18,7 +18,7 @@ class Human {
 }
 // ---------- What the crew knows ----------
 // Shared between them: which room has had its flask, and who is taking one where
-const team = { done: new Set(), aim: new Map(), opened: [], left: new Set() }, AIR = n === 1 ? [0] : n === 2 ? [1] : [2, 3], POWER = n >= 4 ? [0, 1] : [0];
+const team = { done: new Set(), aim: new Map(), opened: [], left: new Set() }, AIR = n === 1 ? [0] : n === 2 ? [1] : [2, 3], POWER = n >= 4 ? [0, 1] : [0], PILOT1 = n >= 4 ? 3 : n === 2 ? 1 : -1;
 class Expert extends Player {
   own(kind) { return (this.d.own.bag || []).find(q => q.kind === kind); }
   // How long a room has before its air is past breathing, by what it holds now: the worst first
@@ -52,8 +52,12 @@ class Expert extends Player {
   // How long somebody in a room can wait: a fan in the door is worth four times the air, and a room somebody is on the way to with a fan or a flask is not the first to be emptied
   wait(r) { const s = this.s; return this.left(r) * (s.st.fans.some(q => q.on && q.h.sides.includes(r)) ? 4 : 1) + ((team.plan || []).includes(r) && !team.done.has(r) ? 150 : 0); }
   // Who is fetched first: whoever has least time, not whoever is nearest. The AI's own sums go by the way there, so for the length of the thought everybody who can wait longer is counted as in somebody's hand already
+  // She has to face the sun before the main switch does anything, and the AI only thinks of that once the cable is in. They know: one of them is in the pilot's seat as the cable goes on
+  early() { const s = this.s, g = s.grid, T = g.threat, me = s.crew.indexOf(this.d), box = s.crew[POWER[POWER.length - 1]]; return me === PILOT1 && g.fit && !g.fed && !g.live && !(T && !T.over) && !(g.boxed && s.sun >= 5.9) && (g.boxed || box.z.room === Space.OUT || box.z.room === D.ID.lock); }
+  seat() { const { s, d } = this, o = d.own, P = Space.PILOT; if (!this.early() || s.tiedTo(d).length || this.towing()) return null; this.fixing = 'seat'; this.fixT = s.t; if (o.spot === P) return {}; if (o.spot >= 0) return { seat: !(s.t % 1 > .2), k: P }; if (!s.vacant(P, d)) return null; return this.to(Space.BOAT) || this.use(P, Space.BOAT, s.ship.at(Space.SPOTS[P].c, V()), V(0, 0, 0)); }
+  aboard() { return this.d.own.spot === Space.PILOT && this.early() ? {} : super.aboard(); }
   alone() {
-    const e = this.errand() || this.power(); if (e) return e; const { s, d } = this, T = s.grid.threat, DUMMY = Expert.dummy || (Expert.dummy = {}), free = s.people.filter(p => p.state === 'in' && !p.z.by && p.z.room >= 0 && D.LIST[p.z.room] && !s.crew.some(c => c !== d && c.own.mode === 'on' && c.buddy && c.buddy.goes === p)), mask = [];
+    const e = this.seat() || this.errand() || this.power(); if (e) return e; const { s, d } = this, T = s.grid.threat, DUMMY = Expert.dummy || (Expert.dummy = {}), free = s.people.filter(p => p.state === 'in' && !p.z.by && p.z.room >= 0 && D.LIST[p.z.room] && !s.crew.some(c => c !== d && c.own.mode === 'on' && c.buddy && c.buddy.goes === p)), mask = [];
     if (free.length > 1 && !s.tiedTo(d).length && !this.towing() && !(T && !T.over)) { const first = Math.min(...free.map(p => this.wait(p.z.room))); for (const p of free) if (this.wait(p.z.room) > first + 20) { p.z.by = DUMMY; mask.push(p); } }
     try { return super.alone(); } finally { for (const p of mask) p.z.by = null; }
   }
