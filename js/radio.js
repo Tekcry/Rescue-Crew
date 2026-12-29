@@ -51,7 +51,7 @@ const Radio = globalThis.Radio = {
     const flown = !!s.flyer, still = s.reel > -.05, idle = Math.abs(s.reel) < .05; s.swimmers.forEach((d, k) => {
       const a = hand(k); if (!a || d.mode === 'dead') return; s.as(d, () => { const work = a.order && a.order.kind === 'work', gap = d.mode === 'free' ? s.hookGap() : 0, ready = d.mode === 'free' && s.tow && !s.tow.own && s.tow.strop >= 1; call(k, a, !flown ? [] : [
         ['Hook caught', !!s.wireBit, 1.5], ['New cable', !!s.wireOff && !s.wireFall, 2], ['Take them up', !!s.hung && !s.hung.own && still && s.L > 4 && d.mode === 'free', 7], ['Bring us up', d.mode === 'off' && !!s.carry && s.latched && still && s.L > 4, 6], ['Getting tired', d.mode === 'free' && d.wet > .3 && d.own.grip < .4, 1],
-        ['Send the hook down', ready && !s.hung && s.L < 5 && idle, 6], ['Hook closer', ready && !s.hung && s.L >= 5 && gap > 5, 9], ['Ready to go down', d.mode === 'skid' && !d.own.skidUp && idle, 8], ['Move me on', work && d.mode === 'off' && !s.carry && idle && s.L > 6 && !a.round(s, d).length, 9]]); });
+        ['Send the hook down', ready && !s.hung && s.L < 5 && idle, 6], ['Hook closer', ready && !s.hung && s.L >= 5 && gap > 5, 9], ['Ready to go down', d.mode === 'skid' && !d.own.skidUp && idle, 8], ['Move me on', work && d.mode === 'off' && !s.carry && idle && s.L > 6 && !a.workNear(s, d).length, 9]]); });
     });
     if (!flown) { const a = hand('pilot'), O = a && a.order; call('pilot', a, [['Where to', !!a && !s.loose && !s.carry && !s.hung && !s.parked && (!O || O.kind === 'over' || O.kind === 'hold') && s.swimmers.every(d => s.seated(d) || d.mode === 'dead'), 25], ['Standing by', !!a && !!O && (O.kind === 'over' || O.kind === 'hold') && s.loose && idle, 45]]); }
   }
