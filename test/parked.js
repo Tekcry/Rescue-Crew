@@ -1,6 +1,6 @@
 // A helicopter that is down stays down: on a pad, a field, a roof, a rolling tanker and the supply ship, for a minute in the worst weather, and it leaves when it is asked to. node test/parked.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
-const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'seats', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'seats', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim, clamp } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, what, more = '') => { console.log(ok ? 'ok  ' : 'FAIL', what, more); if (!ok) bad++; };
 const go = (s, n, pilot, crew = () => ({})) => { for (let i = 0; i < n; i++) { s.fuel = 400; s.step({ pilot: { x: 0, y: 0, yaw: 0, up: 0, ...(pilot && pilot(i)) }, winch: 0, crew: s.swimmers.map((d, k) => ({ swim: { x: 0, y: 0 }, ...crew(d, k, i) })) }); s.events.length = 0; } };
 // Down on to a place from a few metres over it, with a hand on the power as a person would
@@ -9,7 +9,7 @@ function land(s, v, x, z) {
   while (!s.parked && n++ < 60 * 40) go(s, 1, () => { const q = at(), dx = q.x - h.pos.x, dz = q.z - h.pos.z, c = Math.cos(s.yaw), k = Math.sin(s.yaw), ax = clamp(dx * .3, -2, 2) - h.v.x, az = clamp(dz * .3, -2, 2) - h.v.z, gap = h.pos.y - q.y - 2.6, vy = h.v.y - (v.v ? v.v.y : 0); return { x: clamp((ax * c - az * k) * .3, -1, 1), y: clamp(-(ax * k + az * c) * .3, -1, 1), up: gap < .12 ? 0 : clamp((-.6 - gap * .25 - vy) * .4, -.6, .3) }; }); return n / 60;
 }
 const only = process.argv[2], PLACES = [
-  ['the lighthouse pad', 'tanker', s => [s.base, 0, s.base.pad]], ['the relief hill, on the grass', 'flood', s => [s.base, 7, 2]], ['a field on the valley side', 'flood', s => { s.heli.pos.set(288, 40, 40); return [s.town.field(s), 2, 3]; }], ['a flat roof in the flood', 'flood', s => [s.town.by.flats, 2, 1]],
+  ['the lighthouse pad', 'tanker', s => [s.base, 0, s.base.pad]], ['the relief hill, on the grass', 'flood', s => [s.base, 7, 9]] /* well clear of the hall: at z 2 a hand-flown landing in a monster storm drifted its blades into the wall, which is now the end of the helicopter (js/storm/harm.js) */, ['a field on the valley side', 'flood', s => { s.heli.pos.set(288, 40, 40); return [s.town.field(s), 2, 3]; }], ['a flat roof in the flood', 'flood', s => [s.town.by.flats, 2, 1]],
   ['the deck of the rolling tanker', 'tanker', s => [s.tanker, 0, -14]], ['the supply ship', 'rig', s => [s.base, 0, s.base.pad]]
 ];
 for (const [name, mission, where] of PLACES.filter(p => !only || p[0].includes(only))) for (const hold of [true, false]) {

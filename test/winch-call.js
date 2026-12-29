@@ -1,6 +1,6 @@
 // The pilot's winch button is all the word an AI rescuer needs: out of the door, down, and whoever is near goes up one after another, the last one with them.  node test/winch-call.js
 const fs = require('fs'), R = __dirname + '/../'; console.warn = () => {}; require(R + 'js/math.js'); require(R + 'js/water.js'); globalThis.THREE = require(R + 'vendor/three.min.js');
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'harm', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);let bad = 0; const say = (ok, t, n = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, n); };
 function play(M, W, seed, WET, T0) {
 const HI = 14; Dice.seed(seed);const s=new Rescue.Sim(W,{mission:M,hold:true,swimmers:1}),d=s.swimmer,m=new Mate(0);m.led=true;const OUT=Rescue.OUT;

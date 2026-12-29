@@ -46,6 +46,7 @@ node test/hurt.js > "$T/hurt.log" 2>&1 || E=1
 node test/monitor.js > "$T/monitor.log" 2>&1 || E=1
 node test/collapse.js > "$T/collapse.log" 2>&1 || E=1
 node test/rotor.js > "$T/rotor.log" 2>&1 || E=1
+node test/strike.js > "$T/strike.log" 2>&1 || E=1
 node test/space.js > "$T/space.log" 2>&1 || E=1
 node test/space-rescue.js > "$T/space-rescue.log" 2>&1 || E=1
 node test/space-open.js > "$T/space-open.log" 2>&1 || E=1
@@ -61,6 +62,7 @@ node test/space-limbs.js > "$T/space-limbs.log" 2>&1 || E=1
 for w in squall storm; do node test/space-novice.js $w 1 || E=1; done > "$T/space-novice.log" 2>&1
 (node test/space-faults.js; node test/space-leave.js; node test/space-neck.js; node test/space-push.js; seq 1 3 | sed "s/.*/squall &\nstorm &\nmonster &/" | xargs -P "$N" -L1 node test/space-solo.js) > "$T/space-faults.log" 2>&1 || E=1
 for m in rig trawler tanker flood fire; do node test/same.js $m storm 90 || E=1; done > "$T/same.log" 2>&1
+node test/same.js rig storm 240 >> "$T/same.log" 2>&1 || E=1 # long enough for the rescuer to be out, so that the blades are struck and the helicopter falls
 for w in storm monster; do node test/same.js space $w 180 || E=1; done >> "$T/same.log" 2>&1
 for w in squall storm; do node test/same.js dead $w 150 || E=1; MOORED=1 node test/same.js dead $w 150 || E=1; done >> "$T/same.log" 2>&1
 for w in squall monster; do MOORED=1 node test/same.js space $w 240 || E=1; done >> "$T/same.log" 2>&1

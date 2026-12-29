@@ -3,6 +3,7 @@
 // pieces of it coming down, the town's roofs, poles and trees, the hillside, rocks, an upturned hull, and the sea. Nothing here changes the game on its own: it only answers.
 (function () {
 const { Sim, HULL } = Rescue, KC = Math.cos(HULL.roll), KS = Math.sin(HULL.roll), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), l1 = V(), l2 = V(), l3 = V(), l4 = V(), W = {}, NONE = [], FAR = 11.6 /* nothing of the helicopter's is farther than this from its middle */, QI = new THREE.Quaternion(), l5 = V(), l6 = V(), l7 = V(), UPY = V(0, 1, 0), SIDE = V(1, 0, 0), clampTo = (q, b) => { q.x = Math.min(b.x1, Math.max(b.x0, q.x)); q.y = Math.min(b.y1, Math.max(b.y0, q.y)); q.z = Math.min(b.z1, Math.max(b.z0, q.z)); return q; };
+const { G, DT } = { G: 9.81, DT: Rescue.DT };
 // The main rotor: its hub, and points round two rings, out at the tips and half way in. The blades are thin and ride up a little towards the tips under load
 const HUB = V(0, 3.52, 0), REACH = 8.34, THIN = .22, MAIN = [V(0, 3.52, 0)]; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; MAIN.push(V(Math.cos(a) * REACH, 3.72, Math.sin(a) * REACH)); } for (let i = 0; i < 8; i++) { const a = (i + .5) * Math.PI / 4; MAIN.push(V(Math.cos(a) * REACH * .55, 3.62, Math.sin(a) * REACH * .55)); }
 // The tail rotor: its hub and four points round its edge, in the plane that stands fore and aft; and the boom that carries it, as three points along it
@@ -24,8 +25,8 @@ const harm = {
     const d = (q.x - c.x) * n.x + (q.y - c.y) * n.y + (q.z - c.z) * n.z; if (Math.abs(d) > thin) return null; const x = q.x - c.x - n.x * d, y = q.y - c.y - n.y * d, z = q.z - c.z - n.z * d; return x * x + y * y + z * z < R * R ? q : null;
   },
   // One disc of the helicopter's (its middle and the way it faces, in the helicopter's frame) against the boxes of everything near
-  discHit(mid, axis, R, thin, decks) {
-    const h = this.heli, cw = h.point(mid, l5); for (const v of decks) { if (!v.close) continue; const c = v.local(cw, l6), n = l7.copy(axis).applyQuaternion(h.q).applyQuaternion(QI.copy(v.q).conjugate());
+  discHit(mid, axis, R, thin, decks, lead = 0) {
+    const h = this.heli, cw = h.point(mid, l5).addScaledVector(h.v, lead); for (const v of decks) { if (!v.close) continue; const c = v.local(cw, l6), n = l7.copy(axis).applyQuaternion(h.q).applyQuaternion(QI.copy(v.q).conjugate());
       for (const b of v.close(c, R + 1)) { const q = this.discBox(c, n, R, thin, b, l1); if (!q) continue; const p = v.world(q.x, q.y, q.z, V()), nn = V().copy(cw).sub(p); nn.addScaledVector(l2.copy(axis).applyQuaternion(h.q), -nn.dot(l2)); if (nn.lengthSq() < 1e-6) nn.copy(l2); nn.normalize(); const u = h.velAt(p, V()); if (v.velAt) u.sub(v.velAt(p, l3)); return { kind: v.rig ? 'rig' : v.type || v.kind || 'ship', v, b, p, n: nn, s: Math.max(0, u.dot(nn) * -1) }; } } return null;
   },
   rotors() {
@@ -36,12 +37,53 @@ const harm = {
     const at = (list, r) => { for (const q of list) { const p = h.point(q, l4), c = this.solidNear(p, r, n, near, bl, sea); if (!c) continue; const u = h.velAt(p, V()); if (c.v && c.v.velAt) u.sub(c.v.velAt(p, l5)); return { kind: c.kind, v: c.v, p: p.clone(), n: n.clone(), s: Math.max(0, -u.dot(n)) }; } return null; };
     o.main = this.discHit(HUB, UPY, REACH, THIN, near) || at(MAIN, THIN); o.tail = this.discHit(TAILHUB, SIDE, TREACH, .12, near) || at(TAIL, .12); o.boom = at(BOOM, .42); return o;
   },
+  // ---- Losing the main rotor ----
+  // Every step, before the helicopter flies: are the blades in anything? If they are, that is the end of flying. There is no hard and soft about it: the tips go round at 200 m/s
+  harmStep(t) {
+    if (this.blades === undefined) this.blades = 1; const h = this.heli;
+    if (this.blades && this.downT === null && !this.over && !this.demo && this.rotor > .3) { const r = this.rotors(); if (r.main) this.bladeStrike(r.main); }
+    if (!this.blades) { this.engine = 0; this.thrust = 0; /* nothing holds it up or holds it level, and with no disc over it there is far less to slow it: it falls as eight tonnes falls */ const sp = h.v.length(); h.f.y += h.m * h.v.y * (.042 + .0062 * sp) * .7;
+      /* and on the way down its body may meet what its skids never would: a catwalk, a jib, a pipe rack */ if (sp > 3.4 && t > (this.bodyT || 0)) { const p = h.point(l4.set(0, -.6, 0), l5), c = this.solidNear(p, 2.1, l6); if (c && c.v && c.v.rig && c.v.bay && c.v !== this.skids) { const u = h.velAt(p, l7); if (c.v.velAt) u.sub(c.v.velAt(p, l1)); const vn = -u.dot(l6); if (vn > 3.4) { this.bodyT = t + .5; this.impact(c.v, vn, p.clone()); } } } }
+  },
+  // The blades have met something (c, from rotors()). They break up and are gone; what turning they had left goes into the airframe, which is swung round and thrown off the thing it hit
+  bladeStrike(c) {
+    const h = this.heli; this.blades = 0; this.engine = 0; this.thrust = 0; this.hull = 0; this.bladeHit = { t: this.t, kind: c.kind, x: c.p.x, y: c.p.y, z: c.p.z }; this.emit('blades', c.p, 1);
+    const arm = l1.copy(c.p).sub(h.pos), push = l2.copy(c.n).multiplyScalar(2.5 + Math.min(4, c.s * .3)); h.v.add(push); h.w.add(l3.crossVectors(arm, push).multiplyScalar(.035)); h.w.addScaledVector(l4.set(0, 1, 0).applyQuaternion(h.q), 2.6 + Dice.roll() * .8);
+    const v = c.v; if (v && v.rig && v.bay && this.rig) { v.jolt = 90000; v.hurtAt = c.p.clone(); v.by = { tag: 'blades' }; this.rig.fall.strike(v); v.jolt = 0; } /* the rig's own steel takes it as it takes any other blow */
+  },
+  // ---- Coming down on something ----
+  // How hard it has come down on a thing, as the push of its whole weight stopping (N s). The thing holds or it does not
+  impact(on, vn, at) {
+    const h = this.heli, J = h.m * vn; this.fellOn = { t: this.t, kind: on.rig ? 'rig' : on.type || on.kind || 'ship', J, vn, broke: false }; this.emit('crunch', at, clamp(vn / 12, .3, 1.5));
+    if (on.rig && on.bay && this.rig) { on.jolt = J * 3; on.hurtAt = at.clone(); on.by = { tag: 'heli' }; on.hurtT = 0; const b = on.bay, hp = b.hp, fell = b.fell, sev = b.severed; this.rig.fall.strike(on); on.jolt = 0; this.fellOn.broke = !fell && (b.fell || b.hp <= 0 || !!b.severed && !sev); this.fellOn.hp = [hp, b.hp]; }
+    else if (on.type && STRONG[on.type] !== undefined && J > STRONG[on.type] && !on.caved) { this.fellOn.broke = true; this.cave(on, clamp((J - STRONG[on.type]) / STRONG[on.type], .25, 1)); }
+  },
+  // A roof that could not take it: the ridge and rafters go, and what was the roof is a hollow of broken timber as deep as the attic was. Whoever stood on it goes down with it
+  cave(v, k) { const dry = v.pos.y - this.sea.at(v.pos.x, v.pos.z, this.t, W).h, deep = Math.max(.3, Math.min(k * Math.max(v.hw * (v.pitch || 0), 1.3), dry > 30 ? 9 : dry - .15)); /* no deeper than the water lying in the house lets it go */ v.caved = k; v.cavedIn = deep; for (const b of v.solid) if (b.body) b.y1 -= deep; this.emit('cave', v.pos, k); },
+  // How a pilot sees it: is there anything within `room` metres of the main rotor, now or where it will be in `lead` seconds? The same answer as rotors().main, or null.
+  // The way out is along n, level; whether the thing is above or below the disc is in `over`
+  rotorRoom(room, lead = 0) {
+    const h = this.heli, P = h.pos, near = this.roomList || (this.roomList = []); near.length = 0; for (const v of this.decks) { if (v.raft || v.gone || !v.local) continue; if (Math.abs(P.x - v.pos.x) + Math.abs(P.z - v.pos.z) > ((v.span ? v.span * 1.1 : v.half * 1.5) + FAR + room + 12) * 1.42 || v.tall !== undefined && P.y - FAR - room > v.pos.y + v.tall + 2) continue; near.push(v); }
+    for (const k of [0, lead]) { const c = near.length && this.discHit(HUB, UPY, REACH + room, THIN + room * .7, near, k); if (c) { c.over = c.p.y - (h.pos.y + h.v.y * k + HUB.y); return c; } if (!lead) break; } return null;
+  },
   // Is this point inside the sweep of a turning rotor? 'main', 'tail' or null: for a person, a falling plate, a wire
   inRotor(p, r = 0) {
     const h = this.heli, l = l1.copy(p).sub(h.pos).applyQuaternion(QI.copy(h.q).conjugate()); if (Math.abs(l.y - 3.6) < .35 + r && Math.hypot(l.x, l.z) < REACH + r) return 'main';
     if (Math.abs(l.x - TAILHUB.x) < .25 + r && Math.hypot(l.y - TAILHUB.y, l.z - TAILHUB.z) < TREACH + r) return 'tail'; return null;
   }
 };
+// What a roof will take from above before it gives, as the push of a weight stopping on it (N s). Eight tonnes set down gently is nothing to any of them; eight tonnes falling ten metres is 110 000
+const STRONG = { canopy: 26000, bus: 34000, house: 52000, flat: 420000, tower: 300000, church: 260000, bridge: 900000 }, clamp = Rescue.clamp;
+const heliStep0 = Sim.prototype.heliStep, fresh0 = Sim.prototype.fresh, touch0 = Sim.prototype.touchdown, pv = V(), pw = V();
+Object.assign(harm, {
+  heliStep(c, t) { this.harmStep(t); return heliStep0.call(this, c, t); },
+  fresh() { this.blades = 1; this.bladeHit = this.fellOn = null; this.airT = 0; return fresh0.call(this); },
+  // The moment it meets a deck or a roof: how fast it was closing on it just before
+  touchdown() {
+    const h = this.heli; pv.copy(h.v); touch0.call(this); const on = this.skids; if (!on) { this.airT = (this.airT || 0) + DT; return; } const air = this.airT || 0; this.airT = 0; if (air < .25) return;
+    const n = on.n || l1.set(0, 1, 0), vn = -(pv.sub(on.velAt ? on.velAt(h.pos, pw) : pw.set(0, 0, 0)).dot(n)); if (vn > 3.4) this.impact(on, vn, h.point(l2.set(0, -2.6, 0), V()));
+  }
+});
 Object.defineProperties(Sim.prototype, Object.getOwnPropertyDescriptors(harm));
 Object.assign(Rescue, { ROTOR: { HUB, REACH, TAILHUB, TREACH } });
 })();

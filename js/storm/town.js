@@ -31,7 +31,7 @@ class Roof extends Ship {
   move() { if (this.h === null) { this.h = 0; this.pos.set(this.home.x, this.free, this.home.z); this.q.setFromAxisAngle(UP, this.yaw); this.done(); } this.pp.copy(this.pos); this.pq.copy(this.q); }
   width(z) { return Math.abs(z) <= this.half ? this.hw : 0; }
   slope() { return 0; }
-  level(x) { return this.pitch ? Math.max(0, this.hw - Math.abs(x)) * this.pitch : 0; }
+  level(x) { return this.cavedIn ? -this.cavedIn : this.pitch ? Math.max(0, this.hw - Math.abs(x)) * this.pitch : 0; } /* caved in under a weight it could not take (harm.js): a hollow where the ridge was */
   floor(x, y, z) {
     if (this.bare) return -99; let f = Math.abs(x) <= this.hw && Math.abs(z) <= this.half ? this.level(x) : -99;
     for (const b of this.solid) if (!b.body && !b.air && b.y1 > f && y > b.y1 - .9 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) f = b.y1; return f;
