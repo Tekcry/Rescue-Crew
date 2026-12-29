@@ -27,10 +27,12 @@ const extra = {
   // The buttons of someone sitting in the helicopter. True when they have been used up
   seatStep(inp) {
     const s = this.swimmer; if (!IN[s.mode]) return false; if (inp.seat && this.takeSeat(inp.seat === true || inp.seat === 1 ? this.nextSeat(s) : inp.seat)) return true; if (s.mode === 'sill') return false;
-    if (inp.grab && this.t > (this.lockT || 0)) { const to = this.doorstep(s); if (to) { if (s.mode === 'fly') this.given = this.t; this.spent = true; this.stepOff(to); } } return true;
+    if (inp.grab && this.t > (this.lockT || 0)) { const to = this.doorstep(s); if (s.mode === 'fly') this.given = this.t; this.spent = true; if (to) this.stepOff(to); else this.bail(s); } return true;
   },
-  // Out of one of the front doors: only once the helicopter is standing, and only where there is something to step down on to
-  doorstep(s) { return this.parked && DOOR[s.mode] ? this.ledge(s, DOOR[s.mode]) : null; },
+  // Out of one of the front doors: on to whatever is near enough below to step down on to
+  doorstep(s) { return DOOR[s.mode] ? this.ledge(s, DOOR[s.mode]) : null; },
+  // Out of a front door with nothing near enough below to step on to: out they go all the same, and down
+  bail(s) { const h = this.heli, side = DOOR[s.mode].x > 0 ? 1 : -1, o = s1.set(side, 0, 0).applyQuaternion(h.q).setY(0).normalize(), p = h.point(s2.copy(DOOR[s.mode]).setX(DOOR[s.mode].x + side * .5), s3); s.mode = 'free'; s.seat = s.done = null; s.own.to = null; s.down = 0; for (const q of [s.p.hL, s.p.hR]) q.w = 1 / q.m; s.place(p.clone(), o.clone()); for (const q of s.all) { q.vx = h.v.x + o.x * 1.5; q.vy = h.v.y; q.vz = h.v.z + o.z * 1.5; q.px = q.x - q.vx * DT; q.py = q.y - q.vy * DT; q.pz = q.z - q.vz * DT; } this.lockT = this.t + .6; this.emit('climb', s.f.c, 1); },
   // Back in from the ground. The door they are nearest decides the seat, if it is free
   doorSeat(s) { if (!this.parked || this.downT !== null) return null; let b = null, bd = Math.min(REACH, this.doorGap(s)); for (const k of ['fly', 'gun']) { const n = this.heli.point(s1.copy(DOOR[k]).setY(-1.5), s1).distanceTo(s.f.hip); if (n < bd && this.vacant(k, s)) { bd = n; b = k; } } return b; },
   boardStep() { const s = this.swimmer, k = this.doorSeat(s); if (!k) return false; const o = s.own; this.rail.L = this.rail.R = null; Object.assign(o, { crewed: false, float: false, step: null, to: k, wind: 0 }); s.brace = 0; s.mode = 'in'; this.lockT = this.t + 1.2; this.emit('climb', s.f.c, 1); this.glide(s, PLACE[k], F.clone(), 1, () => this.settled(s, k), .35); return true; },

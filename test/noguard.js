@@ -1,0 +1,34 @@
+// No safeguards on the wire and at the door: unhooking, stepping out and sliding are allowed at any height and speed, and what follows is a fall. node test/noguard.js
+const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../js'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'ai', 'rig-ai', 'led']) if (fs.existsSync(path.join(js, 'storm', f + '.js'))) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
+const { Sim } = Rescue, V = (x, y, z) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, t) => { console.log(ok ? 'ok  ' : 'FAIL', t); if (!ok) bad++; };
+const idle = { x: 0, y: 0, yaw: 0, up: 0 };
+// the helicopter held at a height over the tanker's deck, or over open sea beside the trawler, moving at v m/s if asked
+function game(M, high, v = 0) { Dice.seed(7); const s = new Sim('squall', { mission: M, hold: true, plights: false }), dk = s.decks.find(d => !d.raft && d.floor && d.world), sea = M === 'trawler', at = sea ? V(s.boats[0].pos.x + 70, 0, s.boats[0].pos.z + 70) : dk.world(0, dk.floor(0, 40, 0), 0, V()); let x = 0;
+  const g = { s, at, run(sec, crew = {}, winch = 0) { for (let i = 0; i < sec * 60; i++) { x += v / 60; const y = (sea ? s.sea.at(at.x, at.z, s.t, {}).h : at.y) + high; s.heli.pos.set(at.x - 2.9 + x, y, at.z); s.heli.v.set(v, 0, 0); s.heli.w.set(0, 0, 0); s.alt = y; s.holdAt.copy(s.heli.pos); s.fuel = 400; s.hull = 1; s.step({ pilot: idle, winch, crew: [{ swim: { x: 0, y: 0 }, ...(typeof crew === 'function' ? crew(i) : crew) }] }); s.events.length = 0; } } }; return g; }
+const state = d => d.mode === 'dead' ? 'dead' : d.down > 1.5 ? 'hurt' : d.down > 0 ? 'down' : 'fine', rank = ['fine', 'down', 'hurt', 'dead'];
+const worst = (g, d, sec) => { let w = 'fine'; for (let i = 0; i < sec * 10; i++) { g.run(.1); const k = state(d); if (rank.indexOf(k) > rank.indexOf(w)) w = k; } return w; };
+const label = (s, d) => s.as(d, () => s.prompts ? s.prompts().map(p => p.text || p[1]).join(' | ') : '');
+{ // on the hook, 14 m above the steel: unclip
+  const g = game('tanker', 20), s = g.s, d = s.swimmer; g.run(2); g.run(.1, { grab: true }); g.run(3); let n = 0; while (!(d.mode === 'off' && s.L > 5.5) && n++ < 300) g.run(.1, {}, 1); g.run(1.5); const was = d.mode, up = d.f.c.y - g.at.y;
+  g.run(.1, { clip: true }); const now = d.mode; const w = worst(g, d, 6); say(was === 'off' && now === 'free', `on the hook ${up.toFixed(0)} m above the deck, a press of Clip unhooks (${was} to ${now})`); say(w === 'dead' || w === 'hurt', `and the fall does the rest: ${w}`); }
+{ // the same low down still works as it did
+  const g = game('tanker', 9), s = g.s, d = s.swimmer; g.run(2); g.run(.1, { grab: true }); g.run(3); let n = 0; while (!(d.mode === 'off' && d.g) && n++ < 400) g.run(.1, {}, 1); g.run(1); g.run(.1, { clip: true }); const w = worst(g, d, 3); say(d.mode === 'free' && w !== 'dead' && w !== 'hurt', `stood on the deck, unhooking is as it was: ${d.mode}, ${w}`); }
+{ // the pilot gets out of the seat at 30 m
+  const g = game('trawler', 30), s = g.s, d = s.swimmer; g.run(2); let n = 0; while (d.mode !== 'fly' && n++ < 20) { g.run(.1, { seat: 'fly' }); g.run(2); } const sat = d.mode; g.run(.1, { grab: true }); const now = d.mode, y0 = d.f.c.y; g.run(1); const fell = y0 - d.f.c.y; const w = worst(g, d, 6);
+  say(sat === 'fly' && now === 'free' && fell > 2, `in the pilot's seat at 30 m, Step out is taken at its word (${sat} to ${now}, ${fell.toFixed(1)} m down after a second)`); say(rank.indexOf(w) >= 1, `into the sea from there: ${w}`); }
+{ // the slide rope from 45 m: the rope is 22 m long
+  const g = game('tanker', 45), s = g.s, d = s.swimmer; g.run(2); g.run(.1, { grab: true }); g.run(3); const on = d.mode; let n = 0; while (d.mode === on && n++ < 60) g.run(.1, { handR: true, handL: true, hold: true }); const slid = d.mode; g.run(6); const w = worst(g, d, 6);
+  say(on === 'skid' && slid === 'out', `on the step at 45 m, a hand on the rope and down it (${on} to ${slid})`); say(w === 'dead', `off the end of the rope with ${(45 - 22)} m still to go: ${w}`); }
+{ // sliding down while the helicopter flies at 9 m/s
+  const g = game('tanker', 12, 9), s = g.s, d = s.swimmer; g.run(.5); g.run(.1, { grab: true }); g.run(2.2); const on = d.mode; let n = 0; while (d.mode === on && n++ < 30) g.run(.1, { handR: true, handL: true, hold: true }); const slid = d.mode; const w = worst(g, d, 6);
+  say(on === 'skid' && slid === 'out', `at 9 m/s over the deck the rope is still there to slide down (${on} to ${slid})`); say(rank.indexOf(w) >= 1, `and the deck is not moving with them: ${w}`); }
+{ // nothing left to hang on with, in the air: off the hook
+  const g = game('tanker', 20), s = g.s, d = s.swimmer; g.run(2); g.run(.1, { grab: true }); g.run(3); let n = 0; while (!(d.mode === 'off' && s.L > 5.5) && n++ < 300) g.run(.1, {}, 1); g.run(1); const was = d.mode; d.own.grip = .0001; s.load = 9; let off = -1; for (let i = 0; i < 40 && off < 0; i++) { s.as(d, () => { s.grip = 0; }); d.own.grip = 0; g.run(.1); if (d.mode !== 'off') off = i / 10; }
+  say(was === 'off' && (d.mode === 'free' || d.mode === 'dead'), `on the hook in the air with no grip left: off it they come (${was} to ${d.mode})`); }
+// Relief: 45 s and as often as needed in a squall, 90 s and once in a storm, never in the worst. The dead stay dead and it is a new body that comes
+for (const [W, wait, times] of [['squall', 45, 2], ['storm', 90, 1], ['monster', 0, 0]]) { Dice.seed(3); const s = new Sim(W, { mission: 'trawler', hold: true, plights: false }), run = sec => { for (let i = 0; i < sec * 60; i++) { s.heli.v.set(0, 0, 0); s.heli.pos.y = Math.max(s.heli.pos.y, 30); s.fuel = 400; s.hull = 1; s.step({ pilot: idle, winch: 0, crew: [{ swim: { x: 0, y: 0 } }] }); s.events.length = 0; } };
+  run(2); const first = s.swimmers[0]; s.die(first); let back = -1; for (let i = 0; i < 1200 && back < 0; i++) { run(.1); if (s.swimmers[0].mode !== 'dead') back = i / 10; } const nd = s.swimmers[0];
+  if (!times) { say(back < 0 && nd === first && first.mode === 'dead', `${W}: nobody comes (still dead after 120 s)`); continue; }
+  say(Math.abs(back - wait) < 1.5, `${W}: relief comes after ${back.toFixed(0)} s`); say(nd !== first && first.mode === 'dead' && nd.n === 0 && s.dolls.includes(first), `${W}: it is somebody new in their place, and the dead one is still dead`);
+  s.die(nd); back = -1; for (let i = 0; i < 1200 && back < 0; i++) { run(.1); if (s.swimmers[0].mode !== 'dead') back = i / 10; } say(times > 1 ? Math.abs(back - wait) < 1.5 : back < 0, `${W}: a second death: ${back < 0 ? 'nobody comes' : 'relief again after ' + back.toFixed(0) + ' s'}`); }
+process.exit(bad ? 1 : 0);
