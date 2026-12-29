@@ -2,8 +2,8 @@
 {
 const dead = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MAP = {
-  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], winch: ['KeyT', 'KeyG'], order: 'KeyV', hit: { Space: 'act', KeyB: 'top', KeyT: 'tee', KeyG: 'gee', KeyX: 'clip', Digit1: 'swap', KeyR: 'flare', KeyF: 'float', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
-  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], winch: ['KeyY', 'KeyH'], order: 'Slash', hit: { KeyL: 'act', KeyN: 'top', KeyY: 'tee', KeyH: 'gee', KeyJ: 'clip', Digit0: 'swap', KeyI: 'flare', KeyK: 'float', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
+  keysL: { x: ['KeyD', 'KeyA'], y: ['KeyW', 'KeyS'], turn: ['KeyE', 'KeyQ'], lift: ['KeyR', 'KeyF'], look: ['KeyC', 'KeyZ'], winch: ['KeyT', 'KeyG'], roll: ['Digit3', 'Digit2'], order: 'KeyV', hit: { Space: 'act', KeyB: 'top', KeyT: 'tee', KeyG: 'gee', KeyX: 'clip', Digit1: 'swap', KeyR: 'flare', KeyF: 'float', KeyQ: 'back', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' } },
+  keysR: { x: ['ArrowRight', 'ArrowLeft'], y: ['ArrowUp', 'ArrowDown'], turn: ['KeyO', 'KeyU'], lift: ['KeyI', 'KeyK'], look: ['Period', 'Comma'], winch: ['KeyY', 'KeyH'], roll: ['Digit9', 'Digit8'], order: 'Slash', hit: { KeyL: 'act', KeyN: 'top', KeyY: 'tee', KeyH: 'gee', KeyJ: 'clip', Digit0: 'swap', KeyI: 'flare', KeyK: 'float', KeyU: 'back', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' } }
 };
 const NAMES = { keysL: 'Keyboard left', keysR: 'Keyboard right', touchP: 'Touch', touchS: 'Touch' };
 const PADHIT = { 0: 'act', 1: 'back', 2: 'clip', 3: 'top', 9: 'menu', 11: 'center', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
@@ -44,9 +44,9 @@ const Input = globalThis.Input = {
   read(id) { const o = this.sense(id); return !this.quiet[id] || this.touch[id] ? o : MAP[id] ? { ...o, x: 0, y: 0 } : { ...o, look: 0, tilt: 0, stick: 0, winch: o.face || 0 }; },
   sense(id) {
     if (this.touch[id]) return this.touch[id];
-    const m = MAP[id]; if (m) { const o = {}; for (const k of ['x', 'y', 'turn', 'lift', 'look', 'winch']) o[k] = (down[m[k][0]] ? 1 : 0) - (down[m[k][1]] ? 1 : 0); for (const k of ['act', 'clip', 'swap']) o[k] = Object.keys(m.hit).some(c => m.hit[c] === k && down[c]); o.handL = !!down[m.turn[1]]; o.handR = !!down[m.turn[0]]; o.use = !!down[m.lift[0]]; o.top = Object.keys(m.hit).some(c => m.hit[c] === 'top' && down[c]); return o; }
+    const m = MAP[id]; if (m) { const o = {}; for (const k of ['x', 'y', 'turn', 'lift', 'look', 'winch', 'roll']) o[k] = (down[m[k][0]] ? 1 : 0) - (down[m[k][1]] ? 1 : 0); for (const k of ['act', 'clip', 'swap']) o[k] = Object.keys(m.hit).some(c => m.hit[c] === k && down[c]); o.handL = !!down[m.turn[1]]; o.handR = !!down[m.turn[0]]; o.use = !!down[m.lift[0]]; o.top = Object.keys(m.hit).some(c => m.hit[c] === 'top' && down[c]); return o; }
     const p = this.pads.find(p => p.id === id); if (!p) return { x: 0, y: 0, turn: 0, lift: 0, look: 0 }; const [x, y, u, v] = [0, 1, 2, 3].map(n => dead(p.axes[n] || 0));
-    return { x, y: -y, act: p.b(0) > .5, top: p.b(3) > .5, use: p.b(5) > .5, clip: p.b(2) > .5, swap: p.b(1) > .5, handL: p.b(6) > .3, handR: p.b(7) > .3, winch: clamp(p.b(3) + p.b(12) - p.b(0) - p.b(13), -1, 1), stick: Math.abs(v) > Math.abs(u) * 1.2 ? -v : 0, dpad: p.b(13) - p.b(12), face: p.b(3) - p.b(0), turn: p.b(5) - p.b(4), lift: clamp(p.b(7) - p.b(6), -1, 1), look: u, tilt: v };
+    return { x, y: -y, act: p.b(0) > .5, top: p.b(3) > .5, use: p.b(5) > .5, clip: p.b(2) > .5, swap: p.b(1) > .5, handL: p.b(6) > .3, handR: p.b(7) > .3, winch: clamp(p.b(3) + p.b(12) - p.b(0) - p.b(13), -1, 1), stick: Math.abs(v) > Math.abs(u) * 1.2 ? -v : 0, dpad: p.b(13) - p.b(12), face: p.b(3) - p.b(0), turn: p.b(5) - p.b(4), roll: p.b(5) - p.b(4), dup: p.b(12) > .5, lift: clamp(p.b(7) - p.b(6), -1, 1), look: u, tilt: v }; /* roll and dup: on foot in space the shoulder buttons roll the body and Use is D-pad up (js/space/stage.js) */
   },
   rumble(id, strong, weak, ms) { try { this.pads.find(p => p.id === id)?.vib?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) })?.catch?.(() => {}); } catch {} }
 };
