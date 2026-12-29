@@ -69,10 +69,10 @@ class Tower {
     }
     for (const w of this.walls) if (w.soft && w.scorch) for (let i = 0; i < w.scorch.length; i++) { const a = w.a0 + i + .5, x = w.along === 'x', y = w.k * F + .5, c = this.cell(x ? a : w.at - .5, y, x ? w.at - .5 : a), d = this.cell(x ? a : w.at + .5, y, x ? w.at + .5 : a), v = Math.max(b[c] * this.char[c] * (1 - wet[c]), b[d] * this.char[d] * (1 - wet[d])); if (v < .3) continue; if ((w.scorch[i] += rate * v * .8) >= 1) { w.scorch[i] = -1e9; this.breach(w, clamp(a, w.a0 + .75, w.a1 - .75), .7); } }
   }
-  wear(c, n) { if (!n || !this.timber(c)) return; this.slab[c] = Math.max(this.ledge[c] ? .15 : 0, this.slab[c] - n); if (this.slab[c] <= 0) this.cave(c); }
+  wear(c, n) { if (!n || !this.timber(c)) return; this.slab[c] = Math.max(0, this.slab[c] - n * (this.ledge[c] ? .5 : 1)); if (this.slab[c] <= 0) this.cave(c); } // along the walls the boards sit on the wall plate and last twice as long. They go all the same
   // A person standing on a floor that is nearly through finishes it off
   // One that is burning now goes far sooner: brave: a firefighter, who walks on it all the same
-  tread(x, y, z, dt, weight = 1, brave = false) { const c = this.cell(x, y + .1, z); if (c < 0 || !this.timber(c) || this.ledge[c]) return false; const lit = brave && this.b[c] > .15; if (this.slab[c] > (lit ? .7 : .3)) return false; this.wear(c, dt * (lit ? .5 : .11) * weight); return true; }
+  tread(x, y, z, dt, weight = 1, brave = false) { const c = this.cell(x, y + .1, z); if (c < 0 || !this.timber(c)) return false; const lit = brave && this.b[c] > .15; if (this.slab[c] > (lit ? .7 : .3)) return false; this.wear(c, dt * (lit ? .5 : .11) * weight); return true; }
   cave(c, bulk) { // bulk: one patch of a bigger piece, whose storeys are gone over once at the end
     if (!this.timber(c)) return; const d = c - PER, k = c / PER | 0; if (!bulk) this.shaky(k); const [x, y, z] = this.centre(c), hot = this.b[c] > .1 || this.b[d] > .1 || this.char[c] > .5; this.holes[c] = 1; this.slab[c] = 0; this.b[c] = this.h[c] = this.f[c] = 0; this.caves++;
     if (hot && this.wet[d] < .3) { this.f[d] = Math.max(this.f[d], .5); this.b[d] = Math.max(this.b[d], .35); } const drop = this.items.filter(b => b.zone.k === k && x + .5 > b.x0 && x - .5 < b.x1 && z + .5 > b.z0 && z - .5 < b.z1); if (drop.length) this.items = this.items.filter(b => !drop.includes(b));
