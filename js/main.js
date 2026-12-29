@@ -34,7 +34,7 @@ function setTime(t) { night = t === 'night'; const w = own() ? 0 : bad(); rain.l
 // Some rescues have their own simulation and their own scene, built the first time it is picked. seat: the one role apart from the many. hour: the time of day it always is
 const OWN = { fire: { levels: Fire.LEVELS, seat: 'truck', many: 'firefighter', hour: 'night', sim: (w, o) => new Fire.FireSim(w, o), scene: () => new FireStage(R, sound) }, space: { levels: Space.LEVELS, many: 'astronaut', hour: 'day', sim: (w, o) => new Space.SpaceSim(w, o), scene: () => new SpaceStage(R, sound) } }, scenes = {};
 let stage = null; const own = () => OWN[RESCUES[opt.mission].stage], hour = () => own()?.hour || opt.time, dress = (k = sim.staged && (sim.space ? 'space' : 'fire')) => { document.body.classList.toggle('own', !!k); for (const n in OWN) document.body.classList.toggle(n, k === n); };
-function load(s) {
+function load(s) { Result.watch(s);
   if (s.staged) { sim = s; const k = s.space ? 'space' : 'fire'; dress(k); stage = scenes[k] || (scenes[k] = OWN[k].scene()); stage.turn = TURN[opt.look] || 1; stage.climb = opt.climb; stage.setTime(night); stage.load(s, !!s.demo); roster(); return; } dress(null); if (stage) { lineMatBack(); }
   sim = s; decks.forEach(d => { scene.remove(d.a.g); d.a.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); }); if (rigM) { scene.remove(rigM.g); rigM.g.traverse(o => { if (o.isMesh || o.isPoints) o.geometry.dispose(); }); } rigM = s.rig ? Art.rig(s.rig) : null; if (rigM) scene.add(mask.wet(rigM.g)); if (townM) { scene.remove(townM.g); townM.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); } townM = s.town ? Art.town(s.town) : null; if (townM) scene.add(mask.wet(townM.g)); Art.muddy(s.town); gun.visible = H.pit.joy.visible = !!rigM; document.body.classList.toggle('rig', !!rigM); decks = s.decks.filter(d => d.kind !== 'mod' && d.kind !== 'field' && d.kind !== 'wreck').map(d => { const a = d.raft ? Art.raft() : Art[d.kind](d); scene.add(mask.wet(a.g)); return { d, a }; }); flares.forEach(f => f.lit = 1); figs.forEach(f => scene.remove(f.g)); junkM.forEach(m => scene.remove(m)); figs = s.dolls.map(d => { const f = new Figure(d); scene.add(f.g); return f; }); junkM = s.junk.map(j => { const m = Art.junk(j.kind, j.i); scene.add(m); return m; }); sea.setSea(s.sea); cams.forEach(c => { c.fresh = true; c.pull = 1; }); far.fill(false); heads = []; share.fill(0); paneOf.fill(0); roster();
 }
@@ -500,7 +500,7 @@ function rigEvent(e) {
   if (e.type === 'scorch') { sound.cue('hiss', clamp(e.s * 1.5, .4, 1)); buzz(e, .5, .8, 200); return true; }
   if (e.type === 'dry') { sound.cue('dry'); return true; } return e.type === 'follow';
 }
-const tally = () => `${sim.saved}/${sim.people.length}`; // the count at the top and at the end
+const tally = () => `${sim.saved}/${sim.people.length}`; // the count at the top
 function roster() { const t = tally(), e = $('roster'); if (e.textContent !== t) e.textContent = t; }
 // Who is doing what, in each player's colour
 function badges() {
@@ -580,9 +580,9 @@ function back() { if (Crew.playing) { Crew.off(); Crew.show(false); return pause
 Keys.seat = id => { if (mode === 'play' && sim.space) { const d = sim.crew[stage.ids().indexOf(id)], k = d && sim.spotOf(d); return d ? k ? k.role === 'camera' ? 'shipcam' : k.role === 'tunnel' ? 'shaft' : 'shipper' : 'astronaut' : null; } const m = mode === 'play' && !sim.staged && Crew.members.get(id), d = m && sim.swimmers[m.body], s = d && sim.seatOf(d); return d ? s === 'fly' ? 'pilot' : s === 'gun' ? 'camera' : m.role === 'boat' ? 'boat' : 'swimmer' : null; }; Keys.solo = () => mode === 'play' && !sim.staged ? !!sim.solo : !Crew.holder('pilot'); Crew.onBack = back; Crew.limit = () => sim.staged && own()?.seat ? sim.crew.length - 1 : sim.staged && Net.on ? sim.crew.length : 4; Crew.suit = (role, l) => { if (sim.staged || mode !== 'play') return l.indexOf(null); const n = sim.swimmers.length, free = sim.swimmers.filter(d => d.n < 4 && !l[d.n]), flies = d => sim.seatOf(d) === 'fly', d = role === 'pilot' ? free.find(flies) : free.find(d => !flies(d)); return d ? d.n : n < 4 && !l[n] ? n : free.length ? free[0].n : l.indexOf(null); }; /* a body the AI has been looking after, or a new one */ Crew.onGo = joining => { badges(); if (joining && mode === 'play') { pause(false); canvas.focus(); } else start(); };
 function finish() { Orders.clear();
   const n = sim.people.length, s = sim.saved, why = sim.over; showScreen('end'); sound.score?.finish(s && why !== 'crew');
-  $('endT').textContent = tally() + ' rescued';
+  Result.finish($('endT'), sim, store, opt.mission + ' ' + opt.weather, RESCUES[opt.mission].name + ', ' + level(opt.weather));
   const order = Object.keys(WEATHER), nx = order[order.indexOf(opt.weather) + 1], won = s === n; $('next').hidden = !(won && nx); if (nx) { $('next').textContent = 'Next: ' + (own()?.levels || WEATHER)[nx].name; $('next').onclick = () => { pick(nx); title(); crew(); }; }
-  if (won) { const b = store.get('best', {}); const bk = opt.mission + ' ' + opt.weather; const mark = sim.staged ? -sim.t : sim.fuel; if (!(b[bk] >= mark)) { b[bk] = mark; store.set('best', b); } } const first = $('next').hidden ? $('again') : $('next'); if (Input.last === 'pad') Menu.focus(first); else first.focus();
+  const first = $('next').hidden ? $('again') : $('next'); if (Input.last === 'pad') Menu.focus(first); else first.focus();
 }
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { sound.start(); $('mute').hidden = true; }, true); // browsers only allow sound after a click or key press, a controller does not count
 // The title menu: one setting a row, left and right change it. Rows that do not apply to the rescue are left out.
