@@ -7,7 +7,7 @@ const { DT, clamp, _ } = Rescue, { V } = _, { SpaceSim, SHIP, BOAT, OUT, Line, n
 const LEVELS = {
   squall: { name: 'Cold station', people: 8, foul1: .34, creep: .0002, chop: 9, force: 9, lost: .25, wide: .3, hot: 1.7, wave: 0, drift: 0, tank: 1e9, bat: 1e9 },
   storm: { name: 'Bad air', people: 8, foul1: .5, creep: .0003, chop: 11, force: 11, lost: .5, wide: .25, hot: 1.55, wave: 0, drift: 0, tank: 1e9, bat: 1e9 },
-  monster: { name: 'Last breath', people: 8, foul1: 1, creep: .0006, alone: .85, many: 2.5, faint: 2, twice: 45, chop: 13, force: 13, lost: .75, wide: .2, hot: 1.4, wave: 0, drift: 0, tank: 1e9, bat: 1e9 }
+  monster: { name: 'Last breath', people: 8, foul1: 2, creep: .0006, alone: .75, many: 1.3, faint: 2, twice: 45, chop: 13, force: 13, lost: .75, wide: .2, hot: 1.4, wave: 0, drift: 0, tank: 1e9, bat: 1e9 }
 };
 const NAMES = [['Mara', 'astro1'], ['Idris', 'astro2'], ['Lena', 'astro5'], ['Tomas', 'astro7'], ['Yuki', 'astro6'], ['Anton', 'astro3'], ['Rosa', 'astro1'], ['Bao', 'astro4'], ['Elin', 'astro5'], ['Omar', 'astro2']];
 const BAR = 'crowbar', FAN = 'fan', FLASK = 'air flask';
