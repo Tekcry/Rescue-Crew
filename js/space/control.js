@@ -59,7 +59,7 @@ const say = document.createElement('div'); say.id = 'said'; say.setAttribute('ar
 // What the crew say when they come upon something, by what it is and how they know: with their own eyes, or from the plan on a wall or the board of switches, or through the window of a hatch
 const FOUND = { cable: 'cable', wing: 'wing', life: 'life', pod: 'pod', fire: 'fire', adrift: 'drift' }, DONE = { cable: ['joined', 'good'], wing: ['wingout', 'good'], life: ['allrun', 'breathe'], pod: ['clear', 'clear'], fire: ['fireout', 'good'] }, GOT = { welder: 'gotweld', 'cable tool': 'gotcable', extinguisher: 'gotext' };
 const ANY = { good: ['good1', 'good3', 'good2', 'good4'], copy: ['copy1', 'copy2', 'copy3'], ack: ['onit', 'will', 'copy'] };
-const AGAIN = 120, rnd = (a, b) => a + Math.random() * (b - a); // a hint is not given twice within this long, and then only if nothing has come of it
+const AGAIN = 150, rnd = (a, b) => a + Math.random() * (b - a); // a hint is not given twice within this long, and then only if nothing has come of it
 const Control = globalThis.Control = {
   LINES, on: true, step, q: [], until: 0, last: {}, get inside() { return inside; },
   begin(s) { inside = false; this.s = s; this.q = []; this.until = 0; this.last = {}; this.had = new Map(); this.id = null; this.since = 0; this.told = {}; this.calm = 0; this.one = {}; this.who = null; this.was = { saved: 0, lost: 0, down: 0, crew: s.crew.map(() => ({})) }; say.className = ''; },
