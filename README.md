@@ -408,6 +408,8 @@ The helicopter is three layers of real recordings locked to one blade beat: the 
 
 The space station's hum is the winch motor's recording, slowed and dulled, under a name of its own (`SAME` in `js/sounds.js`), so nothing of the fire truck is heard there. `node test/sound.js` checks that leaving one rescue for another leaves none of the first one's loops sounding, that no recording of the fire or its truck is used on the station, and that only the score that was asked for is playing.
 
+**Voices.** Every spoken line is recorded one sentence at a time, with a short breath between sentences and no marks inside a sentence: the voice stalls at a comma or a dash. Write radio lines (`js/radio.js`) and control lines (`js/space/control.js`) as short plain sentences, then run `tools/radio.py` or `tools/control.py`. How loud the voices are is set per rescue in `LOUD` in `js/radio.js`: the radio's level, the control centre's level, and how far everything else steps back while a line is spoken. The numbers come from measuring the game's own output in the band a radio carries (330 to 3100 Hz): speech sits 9 dB or more over the loudest steady noise of that rescue, and the highest peak of a voice and of the noise together stay under full level. At sea, under the helicopter in a storm, that takes a louder radio and the rest stepping back by 7 dB; at the fire the rest steps back by 4.4 dB; the station is quiet and needs neither. A new kind of rescue needs a row of its own, or it is treated as one at sea.
+
 Browsers only allow sound after a click or key press, so press a key once if everyone is on controllers.
 
 ## Orders for an AI partner
