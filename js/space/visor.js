@@ -52,7 +52,7 @@ const Visor = globalThis.Visor = {
       T.e.style.opacity = T.a.toFixed(2); T.e.style.transform = `translate(${ax.toFixed(1)}px,${ay.toFixed(1)}px) translate(-50%,-50%)`; T.p.style.transform = `rotate(${a.toFixed(3)}rad)`;
     }
   },
-  make() { const e = document.createElement('div'), p = document.createElement('u'), i = document.createElement('i'), b = document.createElement('b'), s = document.createElement('small'); e.append(p, i, b, s); box.append(e); return { e, p, i, b, s, t: -1e9, x: 0, y: 0, dx: 0, dy: 0, a: 0 }; },
+  make() { const e = document.createElement('div'), p = document.createElement('u'), i = document.createElement('i'), b = document.createElement('b'), s = document.createElement('small'); e.append(p, i, b, s); box.append(e); s.style.opacity = 1; s.style.background = 'linear-gradient(90deg,#03202e00,#03202ebf 16% 84%,#03202e00)'; s.style.color = 'color-mix(in srgb, currentColor 92%, transparent)'; /* the stylesheet draws this line at 92 in 100, and a browser makes a way of drawing ready for a see-through box with that fade across it that it has for nothing else: a fifth of a second, a few seconds into the first rescue. The 92 is in its colours here, and it is drawn like the line above it */ return { e, p, i, b, s, t: -1e9, x: 0, y: 0, dx: 0, dy: 0, a: 0 }; },
   end() { for (const k in pool) if (!this.seen.has(k)) { const T = pool[k]; if (T.t > 0) { T.t = -1e9; T.e.style.opacity = 0; } } }
 };
 })();
