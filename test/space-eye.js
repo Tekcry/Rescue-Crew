@@ -1,4 +1,4 @@
-// The eye is in the helmet, where the eyes are, whatever else is true: against a wall, in a doorway, pressed on somebody, winding up a push, looking far round, shoved, carrying. Checked every step.
+// In the helmet view (not the Dev view, which looks at the body from outside it: test/space-chase.js) the eye is in the helmet, where the eyes are, whatever else is true: against a wall, in a doorway, pressed on somebody, winding up a push, looking far round, shoved, carrying. Checked every step.
 // node test/space-eye.js [seed]
 const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
 for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai', 'space/hazard', 'dead/hulk', 'dead/power', 'dead/sim', 'dead/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
