@@ -1,0 +1,5 @@
+// One sheet of the pictures in a folder whose names start the same way: node tools/rig/sheet.js FOLDER PREFIX [across]   (writes FOLDER/PREFIXsheet.jpg; needs playwright, no Python)
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), [, , D, P, N = 3] = process.argv;
+(async () => { const l = fs.readdirSync(D).filter(f => f.startsWith(P) && f.endsWith('.png')).sort((a, b) => parseInt(a.slice(P.length + 1)) - parseInt(b.slice(P.length + 1))), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 500 * N, height: 320 * Math.ceil(l.length / N) } });
+  await p.setContent('<body style="margin:0;background:#000;font:bold 16px sans-serif;color:#fff">' + l.map(f => `<div style="display:inline-block;position:relative;width:500px;height:320px"><img style="width:500px;height:320px" src="data:image/png;base64,${fs.readFileSync(path.join(D, f)).toString('base64')}"><span style="position:absolute;left:6px;top:4px;text-shadow:0 0 4px #000">${f.slice(P.length, -4)}</span></div>`).join('') + '</body>');
+  await p.screenshot({ path: path.join(D, P + 'sheet.jpg'), type: 'jpeg', quality: 82 }); await b.close(); })();

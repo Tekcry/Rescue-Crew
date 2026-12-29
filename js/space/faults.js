@@ -41,7 +41,7 @@ class Job {
   open() { return !this.done; } // can this be done now, by this person?
   name(q) { return q.label; }
   // q.needs: a tool that has to be on their hip
-  offers(d, add) { for (const q of this.l) if (q.room === d.z.room) { if (this.open(q, d) && q.needs && !this.s.has(d, q.needs)) add('need', q, 'Needs a' + (q.needs[0] === 'e' ? 'n ' : ' ') + q.needs, q.p, q.n, 0, { dead: true }); else if (this.open(q, d)) add('job', q, this.name(q, d), q.p, q.n, q.take, q.k ? { done: q.k } : undefined); else { const w = this.dead(q, d); if (w) add('job', q, w, q.p, q.n, 0, { dead: true }); } } }
+  offers(d, add) { for (const q of this.l) if (q.room === d.z.room) { if (this.open(q, d) && q.needs && !this.s.has(d, q.needs)) add('need', q, this.name(q, d), q.p, q.n, 0, { dead: true, lack: this.s.lacks(d, q.needs) }); else if (this.open(q, d)) add('job', q, this.name(q, d), q.p, q.n, q.take, q.k ? { done: q.k } : undefined); else { const w = this.dead(q, d); if (w) add('job', q, w, q.p, q.n, 0, { dead: true }); } } }
   dead() { return null; }
   // One step of Use held at a spot. true: that is that
   hold(d, j) { if (!this.open(j.ref, d)) return true; if (j.t < j.take) return false; this.did(j.ref, d); return true; }
@@ -69,15 +69,21 @@ class Cable extends Job {
   mine(d) { return this.ends.find(q => q.by === d); }
   other(q) { return this.ends[q === this.ends[0] ? 1 : 0]; }
   ready(q) { const o = this.other(q); return o.at === 'clip' || o.at === 'hand' && near(o.p, this.mid) < 1.1; }
-  open(q, d) { if (this.done || this.joined) return false; const m = this.mine(d); return q.q ? !m && !d.own.plate && !d.own.cable && q.q.at === 'loose' : !!m; }
-  name(q, d) { return q.q ? 'Take end' : this.ready(this.mine(d)) ? 'Join' : 'Clip'; }
+  open(q, d) { if (this.done || this.joined) return false; const m = this.mine(d); return q.q ? !m && !d.own.cable && q.q.at === 'loose' : !!m; }
+  // The tool for it has to be in hand, theirs or that of somebody helping them
+  lack(d) { const s = this.s, k = this.tool; return s.has(d, k) || s.crew.some(c => c !== d && c.own.mode === 'on' && c.z.room === OUT && s.has(c, k) && near(c.z.c, this.c) < 3.5) ? null : s.lacks(d, k); }
+  offers(d, add) {
+    if (d.z.room !== OUT || this.done || this.joined) return; const m = this.mine(d), lack = this.lack(d); if (m) { const r = this.ready(m), o = { name: r ? 'Cable' : 'First end' }; if (r && lack) add('need', this.bracket, 'Join', this.mid, this.n, 0, { ...o, dead: true, lack }); else add('job', this.bracket, r ? 'Join' : 'Clip', this.mid, this.n, JOIN, { ...o, done: this.bracket.k || undefined }); return; }
+    if (d.own.cable) return; const c = d.z.c, q = this.ends.filter(q => q.at === 'loose').sort((a, b) => near(a.p, c) - near(b.p, c))[0]; if (!q) return; const more = this.other(q).at !== 'loose', w = more ? 'Pick up' : 'Repair', o = { name: more ? 'Other end' : 'Cable' }; if (lack) add('need', q.spot, w, q.p, this.n, 0, { ...o, dead: true, lack }); else add('job', q.spot, w, q.p, this.n, q.spot.take, o);
+  }
+  name(q, d) { return q.q ? 'Repair' : this.ready(this.mine(d)) ? 'Join' : 'Clip'; }
   hold(d, j) {
     if (!this.open(j.ref, d)) return true; const q = j.ref.q, m = this.mine(d); if (q) { if (j.t < j.take) return false; q.at = 'hand'; q.by = d; d.own.cable = this; this.s.emit('take', q.p, .7, { m: OUT }); if (this.live) this.zap(d); return true; }
-    if (!this.ready(m)) { j.label = 'Clip'; j.take = .8; if (j.t < .8) return false; m.at = 'clip'; m.by = null; d.own.cable = null; this.s.emit('clip', this.mid, 1, { m: OUT, solid: 1 }); return true; }
+    if (this.ready(m) && this.lack(d)) return true; if (!this.ready(m)) { j.label = 'Clip'; j.take = .8; if (j.t < .8) return false; m.at = 'clip'; m.by = null; d.own.cable = null; this.s.emit('clip', this.mid, 1, { m: OUT, solid: 1 }); return true; }
     const o = this.other(m); this.work = (this.work || 0) + DT * (o.by ? 1.6 : 1); this.bracket.k = this.work / JOIN; j.t = 0; if (this.work < JOIN) return false; this.joined = true; this.s.st.torn[this.line] = false; for (const q of this.ends) { if (q.by) q.by.own.cable = null; q.by = null; q.at = 'join'; } this.s.emit('couple', this.mid, 1, { m: OUT, solid: 1 }); return true;
   }
   drop(d) { const q = this.mine(d); if (q) { q.at = 'loose'; q.by = null; } d.own.cable = null; }
-  zap(d) { const s = this.s; s.emit('zap', d.own.cable ? this.mine(d).p : this.mid, 1, { m: OUT, solid: 1 }); this.drop(d); s.hurt(d, .34, a1.copy(this.n).multiplyScalar(.75).addScaledVector(this.w, s.rnd() - .5).clone()); s.st.bat = Math.max(0, s.st.bat - .04); }
+  zap(d) { const s = this.s; s.emit('zap', d.own.cable ? this.mine(d).p : this.mid, 1, { m: OUT, solid: 1 }); this.drop(d); s.stun(d, 4 + s.rnd() * 1.5, a1.copy(this.n).multiplyScalar(.55).addScaledVector(this.w, (s.rnd() - .5) * .6).clone()); s.st.bat = Math.max(0, s.st.bat - .04); }
   step() {
     const s = this.s, t = s.t; for (const q of this.ends) { // they hang about where they are let go, and stir a little by themselves
       if (q.at === 'hand') { const z = q.by.z; if (q.by.own.mode !== 'on' || z.room !== OUT || near(q.root, z.c) > SLACK + .5) { this.drop(q.by); continue; } if (this.live) { this.zap(q.by); continue; } q.v.set(0, 0, 0); q.p.copy(z.c).addScaledVector(z.flat, .42).addScaledVector(z.side, .2 * q.k); a1.copy(q.p).sub(q.root).clampLength(0, SLACK); q.p.copy(q.root).add(a1); continue; }

@@ -23,6 +23,12 @@ const CAST = [
   { name: 'Engineer', look: 'engineer', warm: 1.0, at: [-14, -9] }
 ];
 
+// Something huge has gone in: a hump that sinks into a hollow, and a few round waves running out from it, lower the further they get. The picture of the sea does these same sums
+function ripple(r, x, z, t, o) {
+  const g = t - r.t; if (g < 0 || g > 28) return; const R = 5 + g * 9.5, dx = x - r.x, dz = z - r.z, d = Math.sqrt(dx * dx + dz * dz) || 1e-3, e = d - R; if (e > 20 || e < -20) return;
+  const u = e / 20, v = 1 - u * u, A = r.a * Math.min(1, g * 1.6) * Math.sqrt(16 / (11 + R)) * (1 - g / 28), c = Math.cos(e * .33), s = Math.sin(e * .33), h = A * v * v * c, k = A * (v * -.2 * u * c - v * v * .33 * s);
+  o.h += h; o.sx += k * dx / d; o.sz += k * dz / d; o.vy -= k * 9.5; o.vx += h * 1.9 * dx / d; o.vz += h * 1.9 * dz / d;
+}
 // ---------- Sea: a sum of Gerstner waves, evaluated identically here and in the water shader ----------
 class Sea {
   constructor(scale, own, turn = 0, sets = true) {
@@ -36,7 +42,7 @@ class Sea {
       const g = sets && i < 3 ? [.5, .5, .4][i] : 0, gk = k / 4.6, ga = r + (i % 2 ? 1.15 : -1.15), gx = Math.cos(ga) * gk, gz = Math.sin(ga) * gk;
       return { a: a * scale, k, w: Math.sqrt(G * k), dx: Math.cos(r), dz: Math.sin(r), ph: i * 1.7, lam: l, g, gx, gz, go: .5 * Math.sqrt(G * k) / k * (gx * Math.cos(r) + gz * Math.sin(r)), gp: i * 2.4 + .7, gn: 1 / Math.sqrt(1 + g * g / 2) };
     });
-    this.amp = this.waves.reduce((s, w) => s + w.a, 0); this.blocks = []; this.m = new Float64Array(this.waves.length);
+    this.amp = this.waves.reduce((s, w) => s + w.a, 0); this.blocks = []; this.rings = []; this.m = new Float64Array(this.waves.length);
   }
   // Whatever stands in the sea changes it. A hull throws part of each wave back, so the water stands higher against the side it hits,
   // and behind it lies a lee the waves only fill in again further off; short waves are stopped by a small hull, a long swell only by a big one.
@@ -70,6 +76,7 @@ class Sea {
       o.sx += a * w.k * w.dx * c; o.sz += a * w.k * w.dz * c;
     }
     if (this.set) { o.vx += this.set.x; o.vz += this.set.z; } // wind and waves carry the surface along, and whatever floats in it
+    for (const r of this.rings) ripple(r, x, z, t, o);
     if (this.more) this.more(x, z, t, o); // a flood adds its own level and current
     return o;
   }
@@ -692,9 +699,9 @@ class Sim {
       d.to = [a4.x - a1.x, a4.y - a1.y, a4.z - a1.z, a4.x + a1.x, a4.y + a1.y, a4.z + a1.z]; d.fr = [d.p.hL.x, d.p.hL.y, d.p.hL.z, d.p.hR.x, d.p.hR.y, d.p.hR.z];
       d.hv = d.own && d.own.step ? [(d.to[0] + d.to[3] - d.fr[0] - d.fr[3]) / 2 / DT, (d.to[1] + d.to[4] - d.fr[1] - d.fr[4]) / 2 / DT, (d.to[2] + d.to[5] - d.fr[2] - d.fr[5]) / 2 / DT] : null; /* stepping on or off the skid, the body goes with its own hips and not with the cabin */
     }
-    const ships = this.decks.filter(v => !v.gone && !(v.rig && v.bay.fell && v.pos.y < -1)).map(v => v.rig ? [v, solid.filter(d => v.holds(d.f.c)).map(d => [d, v.close(v.local(d.f.c, a1))]), this.cable.map(q => v.holds(q) ? v.close(v.local(q, a1), 1.5) : null)] : [v, solid.filter(d => d.raft !== v && !(d.under && v.railed) && d.f.c.distanceTo(v.pos) < v.half + 12).map(d => [d, v.close(v.local(d.f.c, a1))]), this.cable.map(q => v.close(v.local(q, a1), 1.5))]).filter(([v, l, n]) => !v.rig || l.length || n.some(Boolean)); this.shove = null;
+    const ships = this.decks.filter(v => !v.gone && !((v.wreck || v.rig && v.bay.fell) && v.pos.y < -7)).map(v => v.rig || v.wreck ? [v, solid.filter(d => v.holds(d.f.c)).map(d => [d, v.close(v.local(d.f.c, a1))]), this.cable.map(q => v.holds(q) ? v.close(v.local(q, a1), 1.5) : null)] : [v, solid.filter(d => d.raft !== v && !(d.under && v.railed) && d.f.c.distanceTo(v.pos) < v.half + 12).map(d => [d, v.close(v.local(d.f.c, a1))]), this.cable.map(q => v.close(v.local(q, a1), 1.5))]).filter(([v, l, n]) => !(v.rig || v.wreck) || l.length || n.some(Boolean)); this.shove = null;
     // The cable is solid all along its length, not only at its joints: each stretch is tried part of the way along as well, so it lies over a rail or the corner of a container and bends there
-    const wide = seg > .9, fr = seg > 2 ? ROPEL : ROPES; if (wide) for (const e of ships) { const v = e[0]; e[3] = this.cable.map((q, i) => { const a = i ? this.cable[i - 1] : this.hoistNow; a2.set((a.x + q.x) / 2, (a.y + q.y) / 2, (a.z + q.z) / 2); return v.rig && !v.holds(a2) ? null : v.close(v.local(a2, a1), seg * .5 + .6); }); }
+    const wide = seg > .9, fr = seg > 2 ? ROPEL : ROPES; if (wide) for (const e of ships) { const v = e[0]; e[3] = this.cable.map((q, i) => { const a = i ? this.cable[i - 1] : this.hoistNow; a2.set((a.x + q.x) / 2, (a.y + q.y) / 2, (a.z + q.z) / 2); return (v.rig || v.wreck) && !v.holds(a2) ? null : v.close(v.local(a2, a1), seg * .5 + .6); }); }
     const ropeBoats = this.boats.map(b => [b, this.cable.filter(q => q.w && Math.abs(q.x - b.pos.x) + Math.abs(q.z - b.pos.z) < 16 && q.y - b.pos.y < 8)]).filter(c => c[1].length), ropeCrates = this.adrift.filter(b => !b.gone).map(b => [b, this.cable.filter(q => q.w && Math.abs(q.x - b.pos.x) + Math.abs(q.y - b.pos.y) + Math.abs(q.z - b.pos.z) < 9)]).filter(c => c[1].length), ropeHeli = this.cable.filter(q => q.w && q !== k && h.pos.y - q.y < 4);
     const boatNear = this.boats.map(b => [b, solid.filter(d => (d.state !== 'hull' || this.t > 1.2) && d.f.c.distanceTo(b.pos) < 17)]), heliNear = solid.filter(d => d.f.c.distanceTo(h.pos) < this.C.near), crates = this.adrift.filter(b => !b.gone).map(b => [b, solid.filter(d => d.f.c.distanceTo(b.pos) < 6)]).filter(c => c[1].length), hq = r2.copy(h.q).conjugate();
     const slack = solid.filter(d => { const l = (d.down > 0 || d.mode === 'dead' || d.warm === 0 && !d.own) && d !== this.carry && d !== this.hung && d !== this.hung2; if (!l) d.gone0 = 0; return l; });

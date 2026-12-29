@@ -56,6 +56,21 @@ const tests = {
   partner() {
     const g = set(), { s, d, m, h } = g, b = new Buddy(2); m.human = false; b.led = true; const p = d.f.hip; g.put(m, p.x - 3.5, p.z, EAST); const st = g.step; g.step = () => { g.inp[2] = b.think(s); s.step({ crew: g.inp.map(i => ({ ...i })) }); for (const e of s.events) g.seen[e.type] = 1; s.events.length = 0; }; void st; const go = (n, f) => { for (let i = 0; i < n * 60; i++) { g.step(); if (f && f()) return i / 60; } return -1; };
     g.set(1, { use: true }); const t = go(8, () => m.own.rear === h); ok('an AI partner takes the line behind you', t >= 0, t < 0 ? 'never' : `${t.toFixed(1)} s`); g.set(1, { y: 1 }); go(.6); const a = d.f.hip.clone(); let off = 0; go(1.8, () => { if (m.own.rear !== h) off++; return false; }); const v = flat(a, d.f.hip) / 1.8; ok('and comes on with you', v > 2 && !off, `${v.toFixed(1)} m/s`); g.set(1, { y: 0 }); let wet = 0; go(2, () => { for (const q of s.drops) if (q.kind === 'straight' && flat(q, m.f.c) < .35 && Math.abs(q.y - m.f.c.y) < .7) wet++; return false; }); ok('out of the way of the water', !wet && !(m.down > 0)); g.set(1, { use: false }); go(1); g.tap(1, 'swap'); go(1.5); ok('and lets go when you put it down', !d.own.hose && !m.own.rear, `hose ${!!d.own.hose}, rear ${!!m.own.rear}`);
+  },
+  behind() { // an AI shuts the door on a fire it walks away from, but not on a hose or on somebody
+    for (const [what, hose, who] of [['shuts the door on a fire behind it', 0, 0], ['not with a hose through the doorway', 1, 0], ['not with somebody standing in it', 0, 1]]) {
+      const g = set({ stay: true }), { s, T, d, m, h } = g, b = new Buddy(2); s.letGo(d); m.human = false; b.led = true; const q = T.ports.find(p => p.kind === 'door' && p.k === 1 && !p.front && !p.stair && p.wall.along === 'x' && p.wall.at > 0 && Math.abs(p.x) < 6), O = q.za.n ? (T.zoneAt(q.x, F + 1, q.z + .5) === q.za ? q.za : q.zb) : q.zb; for (const p of T.ports) if (p !== q && p.kind === 'door') { p.open = 0; p.ajar = 0; } T.remap();
+      O.T = 520; for (const c of T.cellsOf(O)) { T.b[c] = .6; T.f[c] = 3; } h.through = () => !!hose; if (hose && h.n.length < 2) h.n = [h.node(h.p), h.node(h.p)]; g.put(m, q.x, q.wall.at - 1.1, 0); g.put(d, who ? q.x + 1.2 : q.x + 5, q.wall.at - 1, EAST); const st = g.step; g.step = () => { g.inp[2] = b.think(s); if (!g.inp[2].act) g.inp[2].x = g.inp[2].y = 0; /* held where it is */ O.T = 520; st(); }; g.run(5); ok(what, T.shut(q) === !(hose || who), `door ${q.ajar.toFixed(2)} open`);
+    }
+  },
+  drop() { // the floor goes under somebody with the line in hand, wherever on the hole they stand
+    let up = 0, held = 0, hung = 0, n = 0; for (const wide of [0, 1]) for (const a of [-.4, 0, .4]) for (const b of [-.4, 0, .4]) {
+      const g = set(), { T, d } = g, c = T.cell(d.f.hip.x, F + .3, 0), [x, , z] = T.centre(c); g.put(d, x + a, z + b, EAST); g.run(.4); const y = d.f.hip.y; for (const q of wide ? [c, c - 1, c + 1, c - Fire.NX, c + Fire.NX] : [c]) T.holes[q] = 1; T.version++; g.run(3, () => { up = Math.max(up, d.f.hip.y - y); return false; }); n++; if (d.own.hose) held++; if (d.f.hip.y > y - 2) hung++;
+    }
+    ok('a hole drops you through to the floor below', !hung, `${n - hung} of ${n}`); ok('takes the hose out of your hands', !held, held); ok('and never throws you up', up < .3, `${up.toFixed(2)} m`);
+  },
+  still() { // the platform waits while somebody climbs over
+    const g = set(), { s, T, m } = g, c = s.crew[0], b = new Buddy(0), q = T.ports.find(q => q.kind === 'window' && q.k === 3 && q.wall.at > 6); c.human = false; c.own.mode = 'seat'; b.job = () => ({ q }); const push = () => { let n = 0; for (let i = 0; i < 90; i++) { const o = b.think(s); n = Math.max(n, Math.abs(o.x || 0), Math.abs(o.y || 0), Math.abs(o.len || 0)); } return n; }; const a = push(); m.f.hip.copy(s.lift.pos); m.own.mode = 'vault'; const z = push(); ok('the AI drives the platform', a > .3, a.toFixed(2)); ok('but not while somebody climbs on or off', z === 0, z.toFixed(2));
   }
 };
 const only = process.argv[2]; for (const n of Object.keys(tests)) if (!only || n === only) { console.log('-- ' + n); try { tests[n](); } catch (e) { bad++; console.log('FAIL', n, e.stack.split('\n').slice(0, 3).join(' ')); } }

@@ -1,6 +1,6 @@
 // The sea and what stands in it: waves pile up against the side they hit, the water behind a big hull lies in its lee and fills in again further off,
 // a small wreck only stops the short waves, and a hull does not shelter itself.  node test/lee.js
-const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../js'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'town', 'rib', 'pour', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
+const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../js'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
 let bad = 0; const say = (ok, t, n = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, n); };
 const go = (s, n) => { for (let i = 0; i < n; i++) s.step({ pilot: { x: 0, y: 0, yaw: 0, up: 0 }, winch: 0, crew: s.swimmers.map(() => ({ swim: { x: 0, y: 0 } })) }); };
 // how rough the water is at a place: the root mean square height over a minute, with whatever is there, or with nothing in the way

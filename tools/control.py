@@ -14,12 +14,24 @@ except Exception:
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MARK, SR = .1, 22050
 VOICES = {'C': ('C', 404), 'A0': ('A', 260), 'A1': ('A', 900)}
-LINES = json.loads(re.search(r'/\*\[\*/(\{.*?\})/\*\]\*/', open(os.path.join(ROOT, 'js/space/control.js')).read(), re.S).group(1))
+LINES = json.loads(re.search(r'/\*\[\*/(\{.*?\})/\*\]\*/', open(os.path.join(ROOT, 'js/space/control.js'), encoding='utf-8').read(), re.S).group(1))
 voice = PiperVoice.load(sys.argv[1]); rng = np.random.default_rng(5)
 
 def speak(text, spk, pace):
     x = np.concatenate([c.audio_float_array for c in voice.synthesize(text, SynthesisConfig(speaker_id=spk, length_scale=pace, noise_scale=.6, noise_w_scale=.7))]); sr = voice.config.sample_rate
     e = np.convolve(np.abs(x), np.ones(400) / 400, 'same'); on = np.where(e > e.max() * .035)[0]; x = x[max(0, on[0] - 400):on[-1] + 1600]; n = int(len(x) * SR / sr); return np.interp(np.arange(n) * sr / SR, np.arange(len(x)), x)
+
+def spoken(text):
+    """What the voice is given: a list of sentences with no marks in them but apostrophes and the full stop or question mark at the end. The screen keeps the rest."""
+    return [re.sub(r"[^\w\s']", '', re.sub(r'[-\u2013\u2014]', ' ', p)).strip() + ('?' if p.endswith('?') else '.') for p in re.split(r'(?<=[.!?])\s+', text.strip())]
+
+def say(text, spk, pace):
+    """One sentence at a time, with nothing inside it for the voice to stumble over, and a breath between them: left to itself it runs straight on past a full stop and stalls at a comma."""
+    parts = spoken(text); a = []
+    for i, p in enumerate(parts):
+        if i: a.append(np.zeros(int(SR * rng.uniform(.25, .4))))
+        a.append(speak(p, spk, pace))
+    return np.concatenate(a)
 
 def shape(x, curve):
     n = len(x); f = np.fft.rfftfreq(n * 2, 1 / SR); return np.fft.irfft(np.fft.rfft(x, n * 2) * curve(np.maximum(f, 1)), n * 2)[:n]
@@ -45,8 +57,8 @@ out = {}
 for name, (kind, spk) in VOICES.items():
     a = [np.zeros(int(SR * .5))]; a[0][int(SR * MARK)] = .98; t = .5; at = {}
     for k, text in LINES[kind].items():
-        x = speak(text, spk, .95 if kind == 'C' else .92); y = ground(x) if kind == 'C' else helmet(x); y = np.clip(y * (.125 / np.sqrt(np.mean(y ** 2))), -.88, .88); at[k] = [round(t, 3), round(len(y) / SR, 3)]; gap = np.zeros(int(SR * .06)); a += [y, gap]; t += (len(y) + len(gap)) / SR
+        x = say(text, spk, .95 if kind == 'C' else .92); y = ground(x) if kind == 'C' else helmet(x); y = np.clip(y * (.125 / np.sqrt(np.mean(y ** 2))), -.88, .88); at[k] = [round(t, 3), round(len(y) / SR, 3)]; gap = np.zeros(int(SR * .06)); a += [y, gap]; t += (len(y) + len(gap)) / SR
     with tempfile.TemporaryDirectory() as d:
         w = wave.open(d + '/a.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.concatenate(a) * 32767).astype('<i2').tobytes()); w.close(); subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', d + '/a.wav', '-ac', '1', '-ar', str(SR), '-b:a', '24k', d + '/a.mp3'], check=True); raw = open(d + '/a.mp3', 'rb').read()
     out[name] = {'at': at, 'audio': base64.b64encode(raw).decode()}; print(name, round(t), 's', len(raw) // 1000, 'KB', flush=True)
-open(os.path.join(ROOT, 'js/space/control-data.js'), 'w').write('// Made by tools/control.py. Do not edit. Voices: LibriTTS (CC BY 4.0), http://www.openslr.org/60/, spoken by Piper.\nglobalThis.CONTROL_DATA=' + json.dumps({'mark': MARK, 'voices': out}, separators=(',', ':')) + ';\n')
+open(os.path.join(ROOT, 'js/space/control-data.js'), 'w', encoding='utf-8', newline='\n').write('// Made by tools/control.py. Do not edit. Voices: LibriTTS (CC BY 4.0), http://www.openslr.org/60/, spoken by Piper.\nglobalThis.CONTROL_DATA=' + json.dumps({'mark': MARK, 'words': LINES, 'spoken': {s: {k: spoken(t) for k, t in l.items()} for s, l in LINES.items()}, 'voices': out}, separators=(',', ':')) + ';\n')
