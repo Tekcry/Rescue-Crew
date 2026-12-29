@@ -7,7 +7,7 @@ const { G, DT } = { G: 9.81, DT: Rescue.DT };
 // The main rotor: its hub, and points round two rings, out at the tips and half way in. The blades are thin and ride up a little towards the tips under load
 const HUB = V(0, 3.52, 0), REACH = 8.34, THIN = .22, MAIN = [V(0, 3.52, 0)]; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; MAIN.push(V(Math.cos(a) * REACH, 3.72, Math.sin(a) * REACH)); } for (let i = 0; i < 8; i++) { const a = (i + .5) * Math.PI / 4; MAIN.push(V(Math.cos(a) * REACH * .55, 3.62, Math.sin(a) * REACH * .55)); }
 // The tail rotor: its hub and four points round its edge, in the plane that stands fore and aft; and the boom that carries it, as three points along it
-const TAILHUB = V(.3, 2.03, 10.28), TREACH = 1.3, TAIL = [V(.3, 2.03, 10.28)]; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .785; TAIL.push(V(.3, 2.03 + Math.sin(a) * TREACH, 10.28 + Math.cos(a) * TREACH)); } const BOOM = [V(0, 1.5, 5.2), V(0, 1.7, 7), V(0, 1.9, 8.8)];
+const TAILHUB = V(.3, 2.03, 10.28), TREACH = 1.3, TAIL = [V(.3, 2.03, 10.28)]; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .785; TAIL.push(V(.3, 2.03 + Math.sin(a) * TREACH, 10.28 + Math.cos(a) * TREACH)); } const BOOM = [V(0, 1.5, 5.2), V(0, 1.7, 7), V(0, 1.9, 8.8)], TAILSEE = [TAILHUB, BOOM[2], BOOM[1]];
 // The helicopter's body, as balls: nose, cabin fore and aft, the engine cowl on top, three along the boom and the fin. The skids are the deck code's own (touchdown), and stay so
 const BODY = [[0, -.3, -3.7, 1.45, 'nose'], [0, -.1, -1.8, 2.05, 'cabin'], [0, .1, 1.3, 2.05, 'cabin'], [0, 1.7, .3, 1.3, 'engine'], [0, 1.35, 4.6, .75, 'boom'], [0, 1.6, 6.6, .55, 'boom'], [0, 1.85, 8.6, .5, 'boom'], [.1, 2.3, 10.3, .75, 'fin']].map(([x, y, z, r, part], i) => ({ l: V(x, y, z), r, part, i }));
 const b1 = V(), b2 = V(), b3 = V(), b4 = V(), b5 = V(), b6 = V(), b7 = V(), bq = new THREE.Quaternion(), HIT = { depth: 0, n: V(), v: null, b: null };
@@ -179,7 +179,14 @@ const harm = {
   // The way out is along n, level; whether the thing is above or below the disc is in `over`
   rotorRoom(room, lead = 0) {
     const h = this.heli, P = h.pos, near = this.roomList || (this.roomList = []); near.length = 0; for (const v of this.decks) { if (v.raft || v.gone || !v.local) continue; if (Math.abs(P.x - v.pos.x) + Math.abs(P.z - v.pos.z) > ((v.span ? v.span * 1.1 : v.half * 1.5) + FAR + room + 12) * 1.42 || v.tall !== undefined && P.y - FAR - room > v.pos.y + v.tall + 2) continue; near.push(v); }
-    for (const k of [0, lead]) { const c = near.length && this.discHit(HUB, UPY, REACH + room, THIN + room * .7, near, k); if (c) { c.over = c.p.y - (h.pos.y + h.v.y * k + HUB.y); return c; } if (!lead) break; } return null;
+    const bl = this.roomBlocks || (this.roomBlocks = []), F = FAR + room + 12; bl.length = 0; if (this.rig) for (const b of this.rig.fall.blocks) { const A = b.ab; if (!b.dead && P.x > A[0] - F && P.x < A[3] + F && P.y > A[1] - F && P.y < A[4] + F && P.z > A[2] - F && P.z < A[5] + F) bl.push(b); }
+    for (const k of [0, lead]) { const c = near.length && this.discHit(HUB, UPY, REACH + room, THIN + room * .7, near, k); if (c) { c.over = c.p.y - (h.pos.y + h.v.y * k + HUB.y); return c; }
+      /* and what has fallen and lies about: wreckage is as hard as what it came off */ if (bl.length) for (const q of MAIN) { const p = h.point(q, l4).addScaledVector(h.v, k), w = this.solidNear(p, THIN + room * .7, l3, NONE, bl, false); if (w) return { kind: w.kind, v: w.v, p: p.clone(), n: V(l3.x, 0, l3.z).normalize(), over: l3.y < -.5 ? 1 : 0 }; } if (!lead) break; } return null;
+  },
+  // The same for the tail: the boom and the tail rotor, now and where they will be in `lead` seconds, counting the swing of a turn. Call rotorRoom first: it is what has looked round. n is the way out, at the part that is close
+  tailRoom(room, lead = 0) {
+    const h = this.heli, P = h.pos, near = this.roomList || NONE, bl = this.roomBlocks || NONE; if (!near.length && !bl.length) return null;
+    for (const k of [0, lead]) { const a = h.w.y * k, ca = Math.cos(a), sa = Math.sin(a); for (const q of TAILSEE) { const p = h.point(q, l4), x = p.x - P.x, z = p.z - P.z; p.x = P.x + x * ca + z * sa + h.v.x * k; p.z = P.z - x * sa + z * ca + h.v.z * k; p.y += h.v.y * k; const c = this.solidNear(p, (q === TAILHUB ? TREACH : .45) + room, l3, near, bl, false); if (c) return { kind: c.kind, v: c.v, p: p.clone(), n: l3.clone(), at: h.point(q, V()) }; } if (!lead) break; } return null;
   },
   // Is this point inside the sweep of a turning rotor? 'main', 'tail' or null: for a person, a falling plate, a wire
   inRotor(p, r = 0) {
