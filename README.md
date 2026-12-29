@@ -69,12 +69,11 @@ A rescue ends when everyone is safe or lost and every swimmer is back in their s
 
 ## The result
 
-Every rescue ends on one page: stars out of five, people saved, how many of the crew came back unharmed, hurt or lost, the time, and the best on this device for that mission and difficulty. It says **New best** when it is one. Nothing about it shows during play.
+Every rescue ends on one page: stars out of five, a percentage, people saved, how many of the crew came back unharmed, hurt or lost, the time, and the best on this device for that mission and difficulty. It says **New best** when it is one. Nothing about it shows during play.
 
-- **Stars.** Everybody saved is worth 70 points, the crew 20 and the time 10. Short of a full save each person is worth an equal part of the 70, and the crew and the time only move a run about inside the part of the next person: no run with fewer saved ever scores more than one with more saved. Four stars from 80 points, three from 60, two from 40, one for anybody saved, none for nobody. Five stars only for everybody saved and all the crew unharmed.
-- **The crew** are players and AI alike, an AI pilot too. Hurt counts half, lost counts nothing, and somebody who was lost stays lost here even though they came back half a minute later. Hurt in the fire and in space is a wound or passing out. At sea it is worn out in the water, arms burnt out on the rig, a shock from the live wire, or a falling plate. Stumbles do not count.
-- **Time** is judged against 20 minutes, the longest any rescue is meant to take.
-- **Best** is more stars, then more saved, then the shorter time. It is kept in the browser only. Online everyone sees the same result and each device keeps its own best.
+- **Stars.** Everybody saved is worth 80 per cent and a crew with nobody lost 20. Five stars and 100% are for both, and for nothing else. Short of a full save each person is worth an equal part of the 80, and the crew only move a run about inside half of the next person's part: a run with more saved always scores more than one with fewer. Every 20 per cent is a star, and anybody saved is worth one.
+- **The crew** are players and AI alike, an AI pilot too. Coming back hurt is shown and costs nothing. Losing one does, and somebody who was lost stays lost here even though they came back half a minute later. Hurt in the fire and in space is a wound or passing out. At sea it is worn out in the water, arms burnt out on the rig, a shock from the live wire, or a falling plate. Stumbles do not count.
+- **Best** is the higher percentage, then the shorter time: that is all the time counts for. It is kept in the browser only. Online everyone sees the same result and each device keeps its own best.
 
 `node test/score.js` checks all of it.
 
