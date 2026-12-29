@@ -6,7 +6,7 @@
 const { DT, clamp, _ } = Rescue, { V, stick } = _, { FireSim, F, PER, Z1 } = Fire, OUT = { x: -.5, y: 0, z: 9.5 }, HEAD = 1.5, LOOK = 7; void stick;
 Object.assign(FireSim.prototype, {
   // On their feet, awake and with nothing holding them
-  able(m) { return m.state === 'in' && !m.own && !m.heavy && !m.by && !m.towed && !m.trap && !m.asleep && !m.shut && !m.car && !m.hop && !m.perchAt && !m.fell && !this.limp(m) && !!m.g; },
+  able(m) { return m.state === 'in' && !m.own && !m.heavy && !m.by && !m.towed && !m.trap && !m.asleep && !m.shut && !m.car && !m.hop && !m.slide && !m.perchAt && !m.fell && !this.limp(m) && !!m.g; },
   hears(d, m) { const p = d.f.c, q = m.f.c, n = p.distanceTo(q); return n < 5.5 && Math.abs(p.y - q.y) < 1.4 && (n < 1.6 || this.tower.sees(p, q)); },
   sendAsk(d, add, foot) { if (d.own.load) return; for (const m of this.people) if (!m.sent && this.able(m) && this.hears(d, m)) add('send', { x: m.f.c.x, y: foot, z: m.f.c.z, who: m }, 2.7, () => this.send(d), .35, "Go, it's clear", { x: m.f.c.x, y: m.f.c.y + .28, z: m.f.c.z }); },
   // Everyone within earshot who can walk
