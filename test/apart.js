@@ -1,6 +1,6 @@
 // People in the water, or lying on a deck, do not end up inside each other, and are not thrown apart either.  node test/apart.js
 const fs = require('fs'), R = __dirname + '/../'; console.warn = () => {}; require(R + 'js/math.js'); require(R + 'js/water.js'); globalThis.THREE = require(R + 'vendor/three.min.js');
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'ai', 'rig-ai', 'led']) if (fs.existsSync(R + 'js/storm/' + f + '.js')) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) if (fs.existsSync(R + 'js/storm/' + f + '.js')) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
 const V = (x, y, z) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, t, n = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, n); }, go = (s, n, f) => { for (let i = 0; i < n; i++) { s.step({ pilot: { x: 0, y: 0, yaw: 0, up: 0 }, winch: 0, crew: [] }); s.events.length = 0; s.fuel = 400; if (f) f(i); } };
 const deep = l => { let m = 0; for (const a of l) for (const b of l) if (a.n0 < b.n0) for (const p of [...a.core, a.p.hd]) for (const q of [...b.core, b.p.hd]) m = Math.max(m, p.r + q.r - Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z)); return m; };
 for (const w of ['squall', 'storm', 'monster']) { // four people and a dog, dropped into the same few feet of sea

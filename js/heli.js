@@ -17,7 +17,7 @@ globalThis.Rotor = class {
     this.src = []; this.p = null; this.ready = data ? this.load(data) : Promise.resolve();
   }
   async load(D) {
-    const b = {}; await Promise.all(Object.keys(D.audio).map(async k => { b[k] = await this.x.decodeAudioData(Uint8Array.from(atob(D.audio[k]), c => c.charCodeAt(0)).buffer); })); const t = this.x.currentTime + .05;
+    const b = {}; await Promise.all(Object.keys(D.audio).map(async k => { b[k] = await this.x.decodeAudioData((s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; })(atob(D.audio[k])) /* a plain loop: Uint8Array.from with a function for every byte took thirty times as long, a third of a second of the first Play */); })); const t = this.x.currentTime + .05;
     for (const k in b) { const s = this.x.createBufferSource(); s.buffer = b[k]; s.loop = true; s.loopStart = D.lead; s.loopEnd = D.lead + D.len[k]; s.connect(this.g[k]); if (k === 'chop') s.connect(this.slapIn); s.start(t, D.lead); this.src.push(s); }
   }
   // rotor 0-1, load 0-1.5 (1 is a steady hover), bank and drop 0-1, speed 0-1, far 0-1
