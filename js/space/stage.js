@@ -39,9 +39,10 @@ class SpaceStage {
     const s = this.s, all = this.title ? [] : this.ids(), ids = this.who = all.map(id => Net.mine(id) ? id : null); if (!Net.on) for (let i = s.crew.length; i < ids.length; i++) this.dress(s.recruit()); const f = v => v * Math.abs(v) * .65 + v * .35, lead = all.findIndex(Boolean);
     const crew = s.crew.map((d, i) => {
       const id = ids[i], a = this.aim[i], z = d.z, ai = this.ai[i], o = d.own; if (!Net.guest) d.human = !!all[i]; if (a.n !== z.born) { a.n = z.born; a.yaw = z.yaw; a.pitch = z.pitch; } if (!id) { a.yaw = z.yaw; a.pitch = z.pitch; if (all[i] || Net.guest) return {}; if (!all[ai.lead]) ai.lead = Math.max(0, lead); ai.led = lead >= 0; return ai.think(s); }
-      if (o.spot >= 0) return this.sat(id, d, a, pend[id] || {});
+      if (o.spot >= 0) { a.wasYaw = undefined; return this.sat(id, d, a, pend[id] || {}); }
       const r = Input.read(id), q = pend[id] || {}, pad = id.startsWith('pad'), keys = id.startsWith('keys'), u = r.look || 0, v = pad ? -(r.tilt || 0) : keys ? r.winch || 0 : 0; a.full = Math.abs(u) > .96 ? Math.min(1, (a.full || 0) + DT * 2) : 0; a.yaw -= f(u) * 2.2 * this.turn * (1 + a.full * .3) * DT; a.pitch = clamp(a.pitch + f(v) * 1.7 * this.turn * DT, -1.35, 1.35); if (q.center) a.pitch = 0; if (id.startsWith('touch') || this.climb === 'auto') s.follow(a, r.x || 0, r.y || 0, Math.abs(u) > .15 || Math.abs(v) > .15 || a.drag, DT); a.drag = false;
       const w = o.weld; if (w && !(a.still < 0 && a.still > -11 + .1)) { const g = s.toward(z, p1.set(w.q.x - d.p.hd.x, w.q.y - d.p.hd.y, w.q.z - d.p.hd.z)); a.yaw += Math.atan2(Math.sin(g.yaw - a.yaw), Math.cos(g.yaw - a.yaw)) * DT * 1.5; a.pitch += (g.pitch - a.pitch) * DT * 1.5; } /* at work, the eyes go to the tool by themselves */ const slow = w && !pad ? .6 : 1, pow = pad ? Math.max(0, r.lift || 0) : r.handR ? 1 : r.handL ? .5 : 0;
+      if (!z.base && !z.by && o.mode === 'on') s.necked(z, a); else a.wasYaw = undefined; /* a head turns only as far as a neck lets it */
       const hand = !id.startsWith('touch') && this.climb !== 'auto'; return { man: 1, hand, x: r.x * slow, y: r.y * slow, pow, yaw: a.yaw, pitch: a.pitch, L: !!r.handL, R: !!r.handR, push: !!r.act, use: !!r.use, reel: !!r.top, clip: !!r.clip, swap: !!r.swap };
     }); for (const k in pend) delete pend[k]; return { crew };
   }
@@ -59,10 +60,8 @@ class SpaceStage {
 
   // ---------- Eyes ----------
   // The view is where the head is, and moves only as the body does: no nodding, no rolling. It turns exactly with the look, and breathes a very little with the pull of each arm
-  eyes(d, i) { const q = d.p.hd, z = d.z; if (z.base && !z.afloat || z.by || d.own.mode !== 'on') return q; const l = this.eyeP || (this.eyeP = []), e = l[i] || (l[i] = { x: 0, y: 0, z: 0 }); e.x = q.x - z.flat.x * .3; e.y = q.y + .02; e.z = q.z - z.flat.z * .3; return e; }
+  eyes(d, i) { const q = d.p.hd, z = d.z; if (z.base && !z.afloat || z.by || d.own.mode !== 'on') return q; const l = this.eyeP || (this.eyeP = []), e = l[i] || (l[i] = { x: 0, y: 0, z: 0 }); return this.s.eyeAt(d, e); }
   // (the eyes sit a hand further back than a head does, or a person would never see their own hands at work)
-  // The holds either hand would go to if it were squeezed now, looked for a few times a second
-  marked(d, i) { const z = d.z, l = this.markL || (this.markL = []), m = l[i] || (l[i] = { t: -1 }); if (!d.byHand || !d.human || z.task || z.afloat || d.own.mode !== 'on' || this.s.over) return null; if (this.now - m.t > .07 || this.now < m.t) { m.t = this.now; this.s.wouldTake(d, m); } return m; }
   watch(p, dt) {
     const s = this.s, cam = this.cams[p.lead], S = s.st; let d = s.crew[p.lead]; if (d.own.mode === 'dead') d = s.crew.find(m => m.own.mode !== 'dead') || d; const i = s.crew.indexOf(d), z = d.z, a = d.human && this.who[i] ? this.aim[i] : z, h = this.eyes(d, i), snap = cam.fresh || cam.d !== d || cam.born !== z.born || cam.f.distanceTo(p1.set(h.x, h.y, h.z)) > 1.6, e = k => snap ? 1 : 1 - Math.exp(-k * dt); cam.d = d; cam.born = z.born; cam.fresh = false;
     { // through one of the ship's cameras, or up its shaft
@@ -70,7 +69,7 @@ class SpaceStage {
       if (k || z.afloat) { cam.f.set(h.x, h.y, h.z); cam.shake *= Math.exp(-dt * 4); const j = this.calm ? 0 : cam.shake * .03, c = cam.c; c.quaternion.copy(z.base).multiply(q1.setFromEuler(e1.set(a.pitch, a.yaw, 0))); c.position.copy(cam.f); c.position.x += Math.sin(this.now * 47) * j; c.position.y += Math.sin(this.now * 53) * j; c.now = this.now; c.updateMatrixWorld(); this.arms[i].update(c, dt, snap); return; } }
     if (snap) { cam.f.set(h.x, h.y, h.z); cam.o.set(0, 0, 0); cam.sw = 0; } else { cam.f.addScaledVector(z.v, dt).lerp(p1.set(h.x, h.y, h.z), e(6)); } const pull = this.calm || !z.held ? 0 : (z.sw === 'L' ? 1 : z.sw === 'R' ? -1 : 0) * Math.min(1, z.v.length() / .6); cam.sw += (pull - cam.sw) * e(1.6);
     cam.shake *= Math.exp(-dt * 4); const j = this.calm ? 0 : cam.shake * .035, c = cam.c, down = d.own.mode === 'down' || d.own.mode === 'stun'; cam.roll = snap ? 0 : cam.roll + ((down ? .4 : 0) - cam.roll) * e(1.5); c.quaternion.setFromEuler(e1.set(a.pitch, a.yaw + cam.sw * .012, cam.roll)); c.position.copy(cam.f).addScaledVector(p2.set(Math.cos(a.yaw), 0, -Math.sin(a.yaw)), cam.sw * .018); c.position.x += Math.sin(this.now * 47) * j; c.position.y += Math.sin(this.now * 53) * j;
-    for (let k = 0; k < 2; k++) { const P = c.position, u = .2 - (z.inn ? S.room(P.x, P.y, P.z, 0, S.open, p3) : S.off(P, p3)); if (u > 0) P.addScaledVector(p3, Math.min(u, .4)); } c.now = this.now; c.updateMatrixWorld(); this.arms[i].update(c, dt, snap, this.marked(d, i));
+    for (let k = 0; k < 2; k++) { const P = c.position, u = .2 - (z.inn ? S.room(P.x, P.y, P.z, 0, S.open, p3) : S.off(P, p3)); if (u > 0) P.addScaledVector(p3, Math.min(u, .4)); } c.now = this.now; c.updateMatrixWorld(); this.arms[i].update(c, dt, snap);
   }
 
   // ---------- Pictures ----------

@@ -23,47 +23,47 @@ class Grid extends Job {
   }
   // ---------- What can be done where ----------
   get down() { return CIRCUITS.filter(c => !this.on[c]).length; } get load() { return CIRCUITS.length - this.down; }
-  carried(d) { return d.own.tool && d.own.tool.kind === CELL ? d.own.tool : null; }
+  carried(d) { return d.own.tool && d.own.tool.kind === CELL ? d.own.tool : (d.own.bag || []).find(q => q.kind === CELL) || null; } // in the hand, or on the belt
   // What the button says there, or why it says nothing. Null: there is nothing to be done with it now
   say(q, d) {
     switch (q.id) {
       case 'air': case 'heat': case 'boat': case 'radio': return { label: this.on[q.c] ? 'Switch off' : 'Switch on' };
-      case 'main': return this.main ? { label: 'Switch off' } : { label: 'Switch on', why: !this.fit ? 'No battery' : !this.boxed ? 'No cable' : !this.fed && this.sun < .8 ? 'No sun' : null };
-      case 'slot': return this.fit ? null : this.carried(d) ? { label: 'Fit' } : { label: 'Missing', dead: true };
-      case 'cell0': case 'cell1': case 'cell2': return q.cell.at !== 'rack' || this.fit ? null : q.cell.good ? { label: 'Pick up' } : { label: 'Flat', dead: true };
+      case 'main': return { label: this.main ? 'Switch off' : 'Switch on' };
+      case 'slot': return this.fit || this.dud ? { label: 'Take out' } : this.carried(d) ? { label: 'Fit' } : null;
+      case 'cell0': case 'cell1': case 'cell2': return q.cell.at !== 'rack' ? null : { label: 'Pick up' };
       case 'box': return this.boxed ? null : { label: 'Connect' };
       case 'fault': return this.fixed ? null : { label: q.label };
       case 'pool0': case 'pool1': case 'pool2': return q.w.k > .25 ? { label: 'Mop up' } : null;
       case 'valve': return this.threat && this.threat.kind === 'tank' && !this.threat.done ? { label: 'Open' } : null;
       case 'hole': return this.hit.open ? { label: 'Patch' } : null;
-      case 'ball': return q.b.r <= 0 ? null : d.own.tool && d.own.tool.kind === EXT ? { label: 'Put out' } : { label: 'No extinguisher', dead: true };
+      case 'ball': return q.b.r <= 0 ? null : { label: 'Put out' };
     } return null;
   }
   open(q, d) { const s = this.say(q, d); return !!s && !s.dead && !s.why; }
   offers(d, add) { for (const q of this.l) { if (q.room !== d.z.room) continue; const s = this.say(q, d); if (!s) continue; add('job', q, s.why || s.label, q.p, q.n, s.dead || s.why ? 0 : q.take, { name: q.name, ...(s.dead || s.why ? { dead: true } : {}) }); } }
   hold(d, j) {
-    const q = j.ref; if (!this.open(q, d)) return true; const s = this.s; if (q.b) { const f = q.b, z = d.z; j.p.copy(f.p); f.r = Math.max(0, f.r - .15 * DT); f.v.addScaledVector(z.look, .5 * DT); if (!z.held) z.v.addScaledVector(z.look, -.55 * DT); if (Math.floor(j.t * 10) !== Math.floor((j.t - DT) * 10)) s.emit('spray', a1.set(d.p.hd.x, d.p.hd.y - .3, d.p.hd.z).addScaledVector(z.look, .5), 1, { m: q.room, to: { x: f.p.x, y: f.p.y, z: f.p.z } }); return f.r < .05; } if (q.id === 'box' && this.hot) { this.zap(d, q.p); return true; } if (Math.floor(j.t * 2.2) !== Math.floor((j.t - DT) * 2.2)) s.emit(q.id === 'box' || q.id === 'slot' || q.id === 'fault' ? 'crank' : 'dull', q.p, .5, { m: q.room, solid: 1 }); if (j.t < q.take) return false;
+    const q = j.ref; if (!this.open(q, d)) return true; const s = this.s; if (q.b && !(d.own.tool && d.own.tool.kind === EXT)) { const f = q.b; j.p.copy(f.p); if (s.t > (d.burnT || 0)) { d.burnT = s.t + .8; s.hurt(d, .13, a1.copy(d.z.c).sub(f.p).setLength(.5).clone()); } return false; } /* with nothing in their hands: it burns them, and goes on burning */ if (q.b) { const f = q.b, z = d.z; j.p.copy(f.p); f.r = Math.max(0, f.r - .15 * DT); f.v.addScaledVector(z.look, .5 * DT); if (!z.held) z.v.addScaledVector(z.look, -.55 * DT); if (Math.floor(j.t * 10) !== Math.floor((j.t - DT) * 10)) s.emit('spray', a1.set(d.p.hd.x, d.p.hd.y - .3, d.p.hd.z).addScaledVector(z.look, .5), 1, { m: q.room, to: { x: f.p.x, y: f.p.y, z: f.p.z } }); return f.r < .05; } if (q.id === 'box' && this.hot) { this.zap(d, q.p); return true; } if (Math.floor(j.t * 2.2) !== Math.floor((j.t - DT) * 2.2)) s.emit(q.id === 'box' || q.id === 'slot' || q.id === 'fault' ? 'crank' : 'dull', q.p, .5, { m: q.room, solid: 1 }); if (j.t < q.take) return false;
     switch (q.id) {
       case 'main': this.main ? this.trip(false) : this.start(d); break;
-      case 'slot': { const c = this.carried(d); d.own.tool = null; c.at = 'slot'; c.p.copy(q.p); this.fit = c; s.emit('couple', q.p, 1, { m: q.room, solid: 1 }); s.emit('fitted', q.p, 1, { m: q.room }); break; }
-      case 'cell0': case 'cell1': case 'cell2': if (d.own.tool) d.own.tool.at = 'rack'; s.arm(d, q.cell); q.cell.at = 'hip'; break;
+      case 'slot': { const in0 = this.fit || this.dud; if (in0) { const was = !!this.live, old = this.carried(d); if (old) { s.shed(d, old); old.at = 'rack'; old.p.copy(old.home); } /* one battery at a time */ this.fit = this.dud = null; s.arm(d, in0); in0.at = 'hip'; if (was) { this.zap(d, q.p); this.trip(true); this.fed = false; } /* out of a live board: a bang, and the dark */ break; } const c = this.carried(d); s.shed(d, c); c.at = 'slot'; c.p.copy(q.p); if (c.good) this.fit = c; else this.dud = c; /* a flat one goes in as well as a good one */ s.emit('couple', q.p, 1, { m: q.room, solid: 1 }); s.emit('fitted', q.p, 1, { m: q.room }); break; }
+      case 'cell0': case 'cell1': case 'cell2': { const old = this.carried(d); if (old) { s.shed(d, old); old.at = 'rack'; old.p.copy(old.home); } /* one battery at a time: the other goes back in its place */ s.arm(d, q.cell); q.cell.at = 'hip'; break; }
       case 'box': this.boxed = true; s.emit('couple', q.p, 1, { m: OUT, solid: 1 }); s.emit('wings', q.p, 1, { m: OUT, solid: 1 }); break;
-      case 'fault': this.fixed = true; s.emit('opened', q.p, 1, { m: q.room, solid: 1 }); s.emit('mended', q.p, 1, { m: q.room }); break;
+      case 'fault': this.fixed = true; this.fixT = s.t; s.emit('opened', q.p, 1, { m: q.room, solid: 1 }); s.emit('mended', q.p, 1, { m: q.room }); break;
       case 'valve': this.threat.done = true; s.emit('vent', q.p, 1, { m: q.room, solid: 1, n: q.n }); break;
       case 'hole': this.hit.open = false; s.emit('patched', q.p, 1, { m: q.room, solid: 1 }); if (this.threat && this.threat.kind === 'debris') this.threat.done = true; break;
-      default: if (q.c) { this.on[q.c] = !this.on[q.c]; s.emit('breaker', q.p, 1, { m: q.room, solid: 1, on: this.on[q.c] }); if (this.live && this.load > MOST) this.trip(true); } else if (q.w) { q.w.k = 0; q.w.rate = 0; s.emit('cloth', q.p, .7, { m: q.room }); }
+      default: if (q.c) { this.on[q.c] = !this.on[q.c]; s.emit('breaker', q.p, 1, { m: q.room, solid: 1, on: this.on[q.c] }); if (this.live && this.load > MOST) { this.zap(d, q.p); this.trip(true); } } else if (q.w) { q.w.k = 0; q.w.rate = 0; s.emit('cloth', q.p, .7, { m: q.room }); }
     } return true;
   }
   zap(d, p) { this.s.emit('zap', p, 1, { m: d.z.room, d }); this.s.hurt(d, .34, a1.copy(d.z.c).sub(p).setLength(1.2).clone()); }
   // ---------- Current ----------
   get hot() { return this.sun > .25; } // the cable from the wings is live for as long as there is light on them
-  start(d) { const s = this.s, q = this.l.find(q => q.id === 'main'); this.main = true; if (this.load > MOST) { s.emit('zap', q.p, 1, { m: q.room }); this.trip(true); return; } this.live = s.t; this.fed = true; if (!this.liveT) this.liveT = s.t; s.emit(this.trips ? 'relit' : 'awake', q.p, 1, { m: q.room, solid: 1 }); void d; }
+  start(d) { const s = this.s, q = this.l.find(q => q.id === 'main'); if (!this.fit || !this.boxed || !this.fed && this.sun < .8) { s.emit('breaker', q.p, 1, { m: q.room, solid: 1 }); if (this.dud) s.emit('arc', this.spotOf('slot').p, .8, { m: q.room }); return; } this.main = true; if (this.load > MOST) { if (d) this.zap(d, q.p); this.trip(true); return; } /* too much on it: it goes with a bang in the face of whoever threw it */ this.live = s.t; this.fed = true; if (!this.liveT) this.liveT = s.t; s.emit(this.trips ? 'relit' : 'awake', q.p, 1, { m: q.room, solid: 1 }); void d; }
   // Everything off again. loud: with a bang
   trip(loud) { const s = this.s, q = this.l.find(q => q.id === 'main'); this.main = false; this.live = 0; s.emit(loud ? 'tripped' : 'breaker', q.p, 1, { m: q.room, solid: 1 }); }
   runs(c) { return !!this.live && this.on[c]; }
   step() {
     const s = this.s, S = s.st, t = s.t, L = S.lit; if (t < .02) S.cold0 = S.cold.slice(); { const a = s.sun, c = Math.cos(s.ship.turned), n = Math.sin(s.ship.turned), x = Math.cos(a), y = Math.sin(a) * .93, z = Math.sin(a) * .368, X = c * x - n * z; this.x = X; const day = clamp((y + .342) / .13 + .5, 0, 1); this.sun = day * Math.sqrt(Math.max(0, 1 - X * X)); }
-    const on = !!this.live; if (on && !this.fixed && t - this.live > (this.trips ? 5 : AGAIN)) { this.trips++; s.emit('zap', this.fault.p, 1, { m: this.fault.room }); this.trip(true); if (!this.threat) this.trouble(); }
+    const on = !!this.live; if (this.fixed && !this.second && s.level.twice && t - this.fixT > s.level.twice) { this.second = true; this.fixed = false; } /* in the worst of them the mend does not hold: it goes once more */ if (on && !this.fixed && t - this.live > (this.trips || this.second ? 5 : AGAIN)) { this.trips++; s.emit('zap', this.fault.p, 1, { m: this.fault.room }); this.trip(true); if (!this.threat) this.trouble(); }
     if (!this.fixed && (on || this.trips) && (this.beat -= DT) < 0) { this.beat = on ? 2.4 + s.rnd() * 3 : 3.5 + s.rnd() * 4; if (on) s.emit('arc', this.fault.p, .5, { m: this.fault.room }); } // it gives itself away
     if (!this.boxed && this.hot && (this.boxT = (this.boxT || 0) - DT) < 0) { this.boxT = 1.3; s.emit('arc', this.box.p, .8, { m: OUT }); }
     this.lit = clamp(this.lit + (on ? DT / 2.5 : -DT / .25), 0, 1); LIST.forEach((m, i) => { if (!m || !S.isOpen[i]) return; const to = !on ? 0 : i === this.m ? .8 : i === ID.lifeA ? this.runs('air') ? .85 : .5 : m.kind === 'boat' ? this.boat * .9 : m.kind === 'crawl' ? .22 : m.kind === 'spine' || m.kind === 'hall' ? .5 : .42; L[i] = clamp(L[i] + clamp(to - L[i], on ? -DT : -DT * 5, DT / (1.5 + Math.abs(m.t - LIST[this.m].t) * .05)), 0, 1); }); // the light goes out from here, room after room
@@ -76,7 +76,7 @@ class Grid extends Job {
   fire(m, p, n) { if (this.fires.length > 5) return; const f = { m, p: V().copy(p).addScaledVector(n, .5), v: V().copy(n).multiplyScalar(.12), r: .12, seed: this.s.rnd() * 9 }; f.spot = this.spot('fire' + this.fires.length + '_' + (this.s.t | 0), 'Put out', m, f.p, n.clone(), 9, { name: 'Fire', mark: 'Fire', b: f, still: true }); f.spot.id = 'ball'; this.fires.push(f); this.s.emit('flare', f.p, 1, { m }); }
   burn() {
     const s = this.s, S = s.st, t = s.t; for (const f of this.fires) { const fed = this.live && S.p[f.m] > .3; f.r = fed ? Math.min(.38, f.r + .0035 * DT) : f.r - .014 * DT; if (f.r < .05) { f.r = 0; s.emit('puffed', f.p, .8, { m: f.m }); this.l = this.l.filter(q => q !== f.spot); continue; } f.v.x += Math.sin(t * .23 + f.seed) * .04 * DT; f.v.y += Math.sin(t * .31 + f.seed * 2) * .03 * DT; f.v.z += Math.cos(t * .27 + f.seed * 3) * .04 * DT; f.v.multiplyScalar(1 - .3 * DT); f.p.addScaledVector(f.v, DT); const g = S.room(f.p.x, f.p.y, f.p.z, f.r + .25, S.open, nn); if (g < 0) { f.p.addScaledVector(nn, -g); const u = f.v.dot(nn); if (u < 0) f.v.addScaledVector(nn, -1.6 * u); }
-      S.stale[f.m] = Math.min(1, S.stale[f.m] + f.r * .012 * DT); for (const d of s.crew) if (d.own.mode === 'on' && d.z.room === f.m && near(d.z.c, f.p) < f.r + .42 && t > (d.burnT || 0)) { d.burnT = t + 1.6; s.hurt(d, .13, a1.copy(d.z.c).sub(f.p).setLength(.5).clone()); } } this.fires = this.fires.filter(f => f.r > 0);
+      S.stale[f.m] = Math.min(1, S.stale[f.m] + f.r * .012 * DT); for (const d of s.crew) if (d.own.mode === 'on' && d.z.room === f.m && near(d.z.c, f.p) < f.r + .42 && t > (d.burnT || 0)) { d.burnT = t + 1.6; s.hurt(d, .13, a1.copy(d.z.c).sub(f.p).setLength(.5).clone()); } for (const p of s.people) if (p.state === 'in' && p.z.room === f.m && near(p.z.c, f.p) < f.r + .42 && t > (p.burnT || 0)) { p.burnT = t + 1.6; p.vac += 13; } } this.fires = this.fires.filter(f => f.r > 0);
   }
   // ---------- The last trouble ----------
   // One call from the ground, and only once there is a radio: the ship's own will do when the station's is dead
@@ -95,7 +95,7 @@ class Grid extends Job {
   spotOf(id) { return this.l.find(q => q.id === id); }
   next(d) {
     const T = this.threat, near1 = l => l.sort((a, b) => near(a.p, d.z.c) - near(b.p, d.z.c))[0]; if (this.fires.length && d.own.tool && d.own.tool.kind === EXT) return near1(this.fires.map(f => f.spot)); if (T && !T.over) { if (T.kind === 'tank') return this.valve; if (this.hit.open && this.s.people.some(p => p.state === 'in' && p.z.room === this.hit.room)) return this.hit; } if (this.live && this.load > MOST - 1 && this.pools.some(w => w.k > .6)) return near1(this.pools.filter(w => w.k > .6).map(w => w.spot)); if (this.trips && !this.fixed) return this.fault;
-    if (!this.live) { if (this.load > MOST) return CIRCUITS.map(c => this.spotOf(c)).find(q => this.on[q.c]); if (!this.fit) { if (this.carried(d)) return this.spotOf('slot'); const c = this.cells.find(c => c.good && c.at === 'rack'); if (c) return this.l.find(q => q.cell === c); if (!this.s.crew.some(m => m !== d && this.carried(m))) return this.spotOf('slot'); } if (!this.boxed) return this.hot ? null : this.box; if (this.fit && (this.fed || this.sun > .8)) return this.spotOf('main'); return null; }
+    if (!this.live) { if (this.load > MOST) return CIRCUITS.map(c => this.spotOf(c)).find(q => this.on[q.c]); if (!this.fit) { if (this.dud) return this.spotOf('slot'); if (this.carried(d) && this.carried(d).good) return this.spotOf('slot'); const c = this.cells.find(c => c.good && c.at === 'rack'); if (c) return this.l.find(q => q.cell === c); if (!this.s.crew.some(m => m !== d && this.carried(m))) return this.spotOf('slot'); } if (!this.boxed) return this.hot ? null : this.box; if (this.fit && (this.fed || this.sun > .8)) return this.spotOf('main'); return null; }
     const want = this.wants(); return want ? this.spotOf(want) : null;
   }
   // Which switch is worth throwing now: something off that is done with, or something on that is needed

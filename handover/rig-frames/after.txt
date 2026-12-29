@@ -1,0 +1,12 @@
+graphics: ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 Laptop GPU (0x00002757) Direct3D11 vs_5_0 ps_5_0, D3D11) 1920x1080
+standing: 300 frames, whole frame 10.1 ms on average, 95% under 11.5, worst 31.9; step 2.6 (worst 4.6), drawing 7.5 (worst 29.5); up to 347403 triangles, 329 draw calls, 0 loose blocks
+dk coming down: 600 frames, whole frame 9.9 ms on average, 95% under 11.1, worst 13.8; step 2.8 (worst 6.1), drawing 7.0 (worst 10.6); up to 377019 triangles, 333 draw calls, 11 loose blocks
+cr coming down: 600 frames, whole frame 10.1 ms on average, 95% under 11.1, worst 15.4; step 3.2 (worst 7.7), drawing 6.9 (worst 10.3); up to 383187 triangles, 339 draw calls, 22 loose blocks
+qu coming down: 600 frames, whole frame 10.5 ms on average, 95% under 12.1, worst 14.0; step 3.3 (worst 4.6), drawing 7.3 (worst 10.5); up to 366839 triangles, 293 draw calls, 48 loose blocks
+we coming down: 600 frames, whole frame 14.7 ms on average, 95% under 17.3, worst 20.5; step 4.8 (worst 8.7), drawing 9.9 (worst 13.7); up to 401447 triangles, 303 draw calls, 64 loose blocks
+mn coming down: 600 frames, whole frame 12.9 ms on average, 95% under 16.4, worst 31.2; step 4.9 (worst 10.0), drawing 8.0 (worst 26.4); up to 402163 triangles, 308 draw calls, 90 loose blocks
+4 frames over 25 ms from standing to the end, the leaning included:
+  standing at 3.22 s of the game, 11 s after the page opened: 31.9 ms (step 2.4, drawing 29.5); the page's own work 3.6 ms, slowest draw call 0.1 ms
+  dk leaning at 10.52 s of the game, 15 s after the page opened: 30.0 ms (step 2.4, drawing 27.6); the page's own work 3.3 ms, slowest draw call 0.1 ms
+  mn leaning at 173.65 s of the game, 120 s after the page opened: 177.4 ms (step 4.0, drawing 173.4); the page's own work 3.7 ms, slowest draw call 0.1 ms
+  mn coming down at 198.73 s of the game, 139 s after the page opened: 31.2 ms (step 4.8, drawing 26.4); the page's own work 4.1 ms, slowest draw call 0.1 ms
