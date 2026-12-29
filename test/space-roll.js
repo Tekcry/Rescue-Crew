@@ -1,7 +1,7 @@
 // No up in space: a body's own up is its own. Rolled right over it stays so, nothing rights it, every rail can be taken and climbed upside down, and two machines agree.
 // node test/space-roll.js
 const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
-for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
+for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai', 'space/hazard']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
 Space.FULL = false; const { SpaceSim } = Space, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, t, m = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, m); };
 const start = (seed = 3) => { Dice.seed(seed); const s = new SpaceSim('squall', { moored: true, crew: [1, 2] }), d = s.crew[0]; for (const p of s.people) p.gone = true; for (const h of s.st.hatches) if (h.id !== 'outer' && h.id !== 'inner') h.k = h.to = 1; s.st.sort(); s.st.p.fill(1); for (const h of s.st.holes) h.open = false; const step = i => { s.step({ crew: [{ hand: true, man: 1, ...i }, {}] }); s.events.length = 0; }; return { s, d, z: d.z, step }; };
 const up = z => V(0, 1, 0).applyQuaternion(z.q), deg = r => r * 180 / Math.PI, ang = (a, b) => deg(Math.acos(Math.max(-1, Math.min(1, a.dot(b))))), E = -Math.PI / 2, both = { L: true, R: true };
@@ -30,5 +30,9 @@ const up = z => V(0, 1, 0).applyQuaternion(z.q), deg = r => r * 180 / Math.PI, a
 { // two machines
   const run = () => { const { s, d, z, step } = start(5); s.put(d, V(19, -.4, 0), V(1, 0, 0)); let h = 0; for (let i = 0; i < 1800; i++) { step({ L: i % 90 < 60, R: i % 70 < 50, y: Math.sin(i / 50), x: Math.cos(i / 80) * .5, yaw: E + Math.sin(i / 120), pitch: Math.sin(i / 200) * .8, bank: Math.sin(i / 37), nod: i % 400 > 300 ? 1 : 0, push: i % 500 > 480 }); h = (h * 31 + Math.round(z.c.x * 1e6) + Math.round(z.q.w * 1e6) + Math.round(z.ownq.x * 1e6)) % 2147483647; } return h; };
   const a = run(), b = run(); say(a === b, 'rolling about for half a minute, twice over, comes out the same', `${a}`);
+}
+{ // what throws a body throws it the same whichever way up it is: an engine's plume
+  const thrown = flip => { Dice.seed(1); const s = new SpaceSim('squall', { moored: false, far: 30, crew: [1, 2] }), B = s.ship, d = s.crew[1], z = d.z; for (let i = 0; i < 6; i++) { s.step({ crew: [{}, {}] }); s.events.length = 0; } B.acc.set(0, 0, -.6); const dir = V(0, 0, .6).applyQuaternion(B.Q).normalize(), at = B.at(Space.SHIP.engines[2].p, V()).addScaledVector(dir, 4); s.put(d, at, V(1, 0, 0)); z.room = Space.OUT; z.v.set(0, 0, 0); d.own.foul = 0; if (flip) { z.ownq.setFromAxisAngle(V(1, 0, 0), Math.PI); z.askew = true; z.fup.set(0, 1, 0).applyQuaternion(z.ownq); z.q.premultiply(z.ownq); } const q0 = z.q.clone(); s.plume(); return { v: z.v.clone(), turned: deg(2 * Math.acos(Math.min(1, Math.abs(z.q.dot(q0))))) }; }, a = thrown(false), b = thrown(true);
+  say(a.v.length() > .1 && a.v.distanceTo(b.v) < 1e-9 && b.turned < 1e-6, 'an engine throws somebody upside down just as it throws them upright', `${a.v.length().toFixed(2)} and ${b.v.length().toFixed(2)} m/s`);
 }
 process.exit(bad ? 1 : 0);
