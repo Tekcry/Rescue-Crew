@@ -6,7 +6,7 @@ const ROOM = ['Hub', 'Airlock', 'Lab', 'Habitat'], LINES = ['Lab', 'Habitat', 'T
 
 // ---------- The draw ----------
 // How many things are wrong, for a crew of two. One person has one fewer, three or four have more
-const COUNT = { squall: [3, 3], storm: [4, 5], monster: [5, 6] };
+const COUNT = { squall: [3, 3], storm: [4, 5], monster: [6, 7] };
 const mix = (l, r) => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; }, wall = (m, x, t, w = 1.05) => ({ m, p: V(x, -.05, t * 1.42), n: V(0, 0, -t), w });
 // FULL: whether the faults beyond the hole and somebody adrift are in play yet
 const FULL = true;
