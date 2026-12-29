@@ -235,3 +235,18 @@ Dead Air may go live without my seeing pictures first (29 Dec).
 
 ## 8. Start now
 Set up (section 3), check the core count, start the sub sessions, and tell me in a few lines what is running and what comes first.
+
+## Dead Air: the expert run (branch `station4`, on v4.80)
+
+The owner's rule (`feedback/test-rule.md`, last section): on the hardest setting every seed 1-6 must have one played outcome with everybody saved and 100%. The proof is `test/dead-expert.js` (test only, never the game's AI): `node test/dead-expert.js SEED PLAYERS [monster]`, `LOG=30`, `SET=many=1.4`, `HUMAN=0` (no human delays), `PEEK=seconds WHO=crew`.
+
+- The stand-in player moved to `test/dead-player.js`, shared by `test/dead-hands.js` and the expert. The expert is that player (same hands, same movement: inputs only, no movement numbers) with what a practised crew knows:
+  - fans and flasks, which the AI never touches: a fan in the door of the fullest room, a flask in the next, one load from the rack by the port;
+  - the power in the best order with the good battery, heating and radio off; with four, one on the switches and at the main switch when the cable goes in, one on battery and cable;
+  - one of them in the pilot's seat as the cable goes on (the AI thinks of the sun only afterwards: 100-230 s lost);
+  - whoever has least time is fetched first, not whoever is nearest.
+- Human limits (class `Human`): everything pressed and every stick 0.25 s late; a new button no sooner than 0.15 s after another; look no faster than 3.2 rad/s; no button up for less than a twentieth of a second.
+- Table on v4.80 (saved of 8, seeds 1-6): one expert with the AI 6, 8, 7, 8, 8, 8; two experts 7 (does not end), 8, 8, 8, 8, 6; four experts 0, 3, 2, 1, 0, 1. Full saves take 13.7-19.9 minutes. No crew death anywhere.
+- Why four is short: `many: 2.5`. Every room's air, the spine's too, goes bad 2.5 times as fast with four players. People die at 219-327 s in rooms that have a fan in the door, and the light cannot be on before about 395 s. Trials, nothing committed: `many=1.4` gives the experts 6, 8, 8, 8, 7, 8 and the ordinary stand-ins 5, 6, 5, 6, 6, 5 (they were 3.5 on average); `many=1.2` gives the experts 7, 7, 8, 8, 8, 8. Slowing only the slow rise for four (a trial number in `hulk.js`, taken out again) did not help: 1, 7, 3, 5, 7, 2.
+- Still short through the plan, not the numbers: five rooms and four tools with four players (the room left over is not emptied first); with two, the one who goes to the seat leaves a room (seed 6), and seed 1 does not end; with one, a third room gets neither fan nor flask (seeds 1 and 3).
+- `LEVELS` is untouched.
