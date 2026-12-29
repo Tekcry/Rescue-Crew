@@ -32,7 +32,7 @@ Object.assign(Move, {
     for (const s of SIDES) { const o = z.off['a' + s]; if (z.inn && z.room !== OUT && z.at[s] && !F[s] && o && o.out > OUTR && z.at[other(s)] && F[other(s)]) { /* a hand on its way gives it up. One that has closed never opens by itself, indoors as outside: the arm stops the body instead */ this.shy(z, z.at[s], 1); z.at[s] = null; F[s] = 0; z.pull = null; } } /* what a hand has hold of has gone where no shoulder follows: it lets go, if the other has hold. Outside no hand ever lets go by itself, and nowhere the only one */
     const L = F.L && z.at.L, R = F.R && z.at.R; z.sw = z.at.L && !F.L ? 'L' : z.at.R && !F.R ? 'R' : null; if (!z.lead || !F[z.lead]) z.lead = L ? 'L' : R ? 'R' : null; z.held = !!(L || R); if (z.push) { this.ease(z, z.push.v, 1.6, 5); if (t - z.pushT > .8) z.push = null; }
     else if (i.L && i.R && (L || R)) { c2.copy(dir).multiplyScalar(steer ? .3 : 0); this.ease(z, c2, STOP, 6); }
-    else if (z.held) this.stroke(d, z.lead, dir, steer, i.L && i.R); else this.floats(d, n);
+    else if (z.held) this.stroke(d, z.lead, dir, steer, i.L && i.R); else this.floats(d, n, i);
     this.lineUp(z); for (const s of SIDES) if (F[s] && z.at[s]) this.armed(d, s); this.go(d, wall); this.turn(d);
   },
   // For whoever is building the game (Dev view, js/space/stage.js): a place to watch the body from, behind it and a little above in its own frame, as far back as `far` or as far as there is room. e: where; the answer: how far back that is. (From behind, a little above and to the right.) Walked out from the chest a step at a time, it stops short of the first thing solid, with room to spare for the picture's near edge: never in a wall and never behind one
@@ -75,8 +75,8 @@ Object.assign(Move, {
     e.copy(z.c).sub(H).normalize(); const out = dot(z.v, e); if (arm > .66 && out > 0) z.v.addScaledVector(e, -Math.min(out, 3.2 * DT)); z.v.multiplyScalar(1 - (arm > .64 ? 1.6 : .4) * DT);
   },
   // Nothing in hand: as they were going. The fans stir the air, so nobody hangs in the middle of a room for ever. Out there nothing does
-  floats(d, n) {
-    const z = d.z, S = this.st, gone = this.t - z.pushT; void n; if (gone < 1.5 || z.v.lengthSq() > .05) return; if (z.inn) { let b = 9; c2.set(0, 0, 0); for (const r of S.rails) { if (r.m !== z.room) continue; const q = S.on(r, z.c, c3), l = near(q, z.c); if (l < b) { b = l; c2.copy(q).sub(z.c).divideScalar(l || 1); } } if (b > .75) z.v.addScaledVector(c2, .2 * DT); }
+  floats(d, n, i) {
+    const z = d.z, S = this.st, gone = this.t - z.pushT; void n; if (gone < 1.5 || z.v.lengthSq() > .05) return; if (z.inn) { let b = 9; c2.set(0, 0, 0); for (const r of S.rails) { if (r.m !== z.room) continue; const q = S.on(r, z.c, c3), l = near(q, z.c); if (l < b) { b = l; c2.copy(q).sub(z.c).divideScalar(l || 1); } } { const e = d.p.hd; if (e && i && (i.L || i.R)) for (let u = .2; u <= 1.7; u += .1) if (S.room(e.x + z.look.x * u, e.y + z.look.y * u, e.z + z.look.z * u, 0, S.open, nn) < .05) { c2.copy(z.look); b = 9; break; } } /* reaching for a wall a little too far off, the air takes them to that wall: not away from it to a rail or a strap that happens to be nearer */ if (b > .75) z.v.addScaledVector(c2, .2 * DT); }
   },
   // Going through an opening they line up with it by themselves: a shoulder or a knee off its edge does that
   lineUp(z) { for (const h of this.st.ways) { if (h.k < .6) continue; const a = this.st.along(h, z.c), L = (h.s1 - h.s0) / 2, r = this.st.aside(h, z.c), into = z.v[h.ax] * (a > 0 ? -1 : 1); if (Math.abs(a) > L + 1.2 || r > h.half + .7 || Math.abs(a) > L && into < .12) continue; const room = clamp(h.half - .62, 0, .34); for (const k of ['x', 'y', 'z']) if (k !== h.ax) { const e = z.c[k] - h.c[k], m = Math.sign(e) * Math.max(0, Math.abs(e) - room); if (m) z.v[k] += (clamp(-m * 2.4, -.6, .6) - z.v[k]) * Math.min(1, DT * 5); } } },
