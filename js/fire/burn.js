@@ -20,6 +20,8 @@ Object.assign(FireSim.prototype, {
       o.wound = Math.min(1, (o.wound || 0) + DT * k / (FATAL - CLOTH)); if (o.wound >= 1) { this.collapse(d); o.down = 40; }
     }
   },
+  // Flame within a step of where a body lies
+  byFlame(d) { const T = this.tower, h = d.f.hip, y = Math.max(h.y, .3); for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) { const u = h.x + x, w = h.z + z; if (T.inside(u, y, w)) { const c = T.cell(u, y, w); if (c >= 0 && T.b[c] > .15 && !T.holes[c]) return true; } } return false; },
   // Water on it takes the heat out of the cloth
   douse(o, L) { if (o.sear) o.sear = Math.max(0, o.sear - L * .8); }
 });
