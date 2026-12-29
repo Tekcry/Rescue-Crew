@@ -268,3 +268,25 @@ The owner's rule (`feedback/test-rule.md`, last section): on the hardest setting
   - Monster, one expert with the AI: 8 on all six (10.9-13.1). Two experts: 8 on all six (9.5-10.7). Four experts: 8 on all six (7.8-11.1). All 100%, no crew lost.
   - Monster, stand-in, one player: 5, 5, 5, 5, 7, 5. Two: 6, 6, 5, 4, 5, 3. Four: 6, 8, 6, 8, 8, 6. Two AI: 4, 3, 3, 3, 3, 3.
   - Squall and Storm: 8 on every seed for one, two and four stand-ins (6.8-10.4 min) and for two AI (9.9-14.3 min). Before the movement fixes (v4.73) Storm with two stand-ins averaged 5.3 and Squall 7.2, and games took 12-17 min: both are easier and quicker now.
+
+### After v4.89: Storm made harder for ordinary play (branch `station6`)
+
+- Storm is now `foul1: 1.7, alone: .7` (was `foul1: .5`, and one player alone got the default half rate). `foul1` by itself could not place both: with one player at half rate, one stand-in still saved 8 on every seed at `foul1` 2.0, where two were already down to 3-6. Squall is untouched.
+- Tables on v4.89 with these numbers, saved of 8, seeds 1-6 (minutes):
+  - Storm, one expert with the AI: 8 on all six (9.8-11.9). Two experts: 8 on all six (9.1-11.6). Four experts: 8 on all six (8.6-9.8). All 100%, no crew lost.
+  - Storm, stand-in, one player: 5, 5, 5, 8, 8, 8. Two: 6, 6, 5, 8, 5, 5. Four: 8 on all six. Two AI: 4, 4, 4, 3, 5, 3 (they were 8 on all six: the AI uses no fan or flask, so alone it now does no better on Storm than on Monster).
+  - Monster for comparison (v4.89): stand-in, one player 5, 5, 5, 5, 7, 5; two 6, 6, 5, 4, 5, 3; two AI 4, 3, 3, 3, 3, 3.
+
+### The AI sets a fan (branch `station6`)
+
+- `fan1()` in `js/dead/ai.js`: an AI that is fetching takes a fan from a rack in the room it is in, and sets it in the door of the room with the most people in it (two or more, no fan there yet) before fetching. Never goes back for one. The player's AI partner under orders does not do it.
+- Two AI, saved of 8, seeds 1-6, before and after: Squall 8s and 8s; Storm 4, 4, 4, 3, 5, 3 and 6 on all six; Monster 4, 4, 4, 2, 3, 3 and 6, 6, 1, 6, 3, 5.
+- Monster seed 3 (4 to 1): the second fan went in three seconds before the two in that room died, and the AI at the cable hung outside the airlock door for four minutes with both lanyards hooked (`minded()` in `js/space/ai.js`, build 2's). Two rules against a late fan (not once the air is foul; not once somebody is more than half gone) made the whole table worse and are not in.
+- `test/dead.js`: the check of how fast a shut room goes foul names its setting and covers all three (27 checks).
+
+### v5.00: two experts short on Monster seeds 5 and 6, and the cable-first order (branch `station7`)
+
+- `node test/dead-expert.js 5 2 monster` was 8/8 up to v4.96 and 5/8 from v4.97 (the wall-ahead grab in `js/space/climb.js`). Nothing broke: the stand-in's hands became 8-30 s slower through the game, and the seed had no margin (three in the fanned room die at 385 s when the corridor's air goes, unless the light is on by about 340 s).
+- Fixed in the expert's plan, not the game: the cable first, in the dark. The sun starts to rise when the cable is on and needs over a minute to reach the wings, so it rises while the battery and the switches are seen to. Light at 250-311 s (was 297-388).
+- Expert table on v5.00, all 8/8 at 100%, no crew lost (minutes): Monster one 9.6-12.0, two 9.7-10.5, four 8.1-12.6; Storm one 9.0-11.5, two 8.7-11.5, four 7.3-9.8.
+- The owner's lighter test rule (2027-01-01): for a release, lockstep, the mission's own lists (every FAIL and throw counted) and the browser smoke test; for a rule change the expert check on Monster seeds 1-6 with four (report two); the AI table only when AI code changed; no stand-in tables. New work is on hold for playtesting.

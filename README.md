@@ -340,6 +340,8 @@ The jet throws chairs and lamps over, washes loose debris along the floor, drive
 
 **The AI and the platform.** Stepping out of a window onto the platform with somebody in your arms is a drop, and they land on the deck. The AI steps out only when the platform is up at the sill and standing still, the AI at the controls holds it still while that happens, the firefighter lifts them again before doing anything else, and with somebody lying on the deck the platform comes down and stays down; it is not taken back up as a water tower with them on it. A firefighter carrying somebody never runs through flame: they wait, and then go to a window for the platform.
 
+**The AI looks up.** A ceiling gives warning before it comes down: plaster falls from it, then it groans. The AI notes a ceiling it can see that has got that far and counts the floor under it as a worse way to go, as it does a weak floor. It still passes under one when there is no other way, and a ceiling that comes down with no warning catches it as it would anybody.
+
 **Big fires can beat a single AI.** One firefighter who has to find people first cannot be everywhere, and on Inferno some are lost before it reaches them. More hands, and somebody saying where to look, make the difference.
 
 **Water.** What comes out of a hose stays in the building until it drains, boils or soaks away. It pools, runs under doors and down the stairs, drips through floors and pours through holes. Deep or fast water pushes people and can take their feet away. A straight jet knocks people over.
