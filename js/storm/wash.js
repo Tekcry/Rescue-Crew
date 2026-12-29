@@ -81,12 +81,12 @@ Rescue.Sim.prototype.crush = function () {
 Rescue.Sim.prototype.blast = function () {
   const h = this.heli, k = this.rotor * clamp(this.thrust / G, 0, 1.4) * (this.downT === null ? 1 : 0), t = this.t; if (k < .1) return;
   for (const d of this.dolls) {
-    d.blown = 0; if (d.p.hL.w === 0 || d.raft || d.state === 'safe' || d.state === 'hung' || d.mode === 'off') continue; const f = d.f.c, x = f.x - h.pos.x, z = f.z - h.pos.z, r = Math.hypot(x, z); if (r > 20) continue;
-    const g = d.g, wet = d.wet > .3, dy = h.pos.y - (f.y - (wet ? 0 : 1)); if (dy > 13 || dy < 1 || !g && !wet) continue;
-    let s = clamp((13 - dy) / 7, 0, 1) * (r < 6 ? .4 + .1 * r : clamp((20 - r) / 12, 0, 1)) * k; if (g && (g === this.low || g.helipad)) s *= .1; // on a helipad, or boarding through the door at a low hover: they see it coming, get down and hold on to the netting
+    d.blown = 0; if (d.p.hL.w === 0 || d.raft || d.state === 'safe') continue; const hangs = d.state === 'hung' || d.mode === 'off' || d === this.carry; const f = d.f.c, x = f.x - h.pos.x, z = f.z - h.pos.z, r = Math.hypot(x, z); if (r > 20) continue;
+    const g = d.g, wet = d.wet > .3, dy = h.pos.y - (f.y - (wet ? 0 : 1)); if (dy > 13 || dy < 1 || !g && !wet && !hangs) continue;
+    let s = clamp((13 - dy) / 7, 0, 1) * (r < 6 ? .4 + .1 * r : clamp((20 - r) / 12, 0, 1)) * k; // the same on a helipad and under a low hover as anywhere: nobody is spared it for standing where helicopters come
     if (g && g.rig && this.rig.mods.some(m => { if (m === g || m.gone) return false; const l = m.local(f, l1); return l.y < -1.5 && Math.abs(l.x) < m.hw && Math.abs(l.z) < m.half && m.pos.y < h.pos.y; })) s = 0; // a floor overhead keeps it off
     if (s < .04) continue; d.blown = s; const n = r > .3 ? 1 / r : 0, w = s * (1 + .35 * Math.sin(t * 3.1 + d.seed * 5) * Math.sin(t * 1.7 + 1)); // it comes in gusts
-    if (wet) { for (const q of d.all) { q.ax += x * n * w * .5; q.az += z * n * w * .5; } } else if (d.dog) { for (const q of d.core) { q.ax += x * n * w * 2; q.az += z * n * w * 2; } } else if (d.sw) { const P = 11 * w * (d.brace ? .35 : 1) * DT; d.sw.vx += x * n * P; d.sw.vz += z * n * P; if (s < .8 || d.brace) d.gale = 0; else if ((d.gale = (d.gale || 0) + DT) > 1.1) { d.gale = 0; this.knock(d, l2.set(x * n * 1.6, 0, z * n * 1.6), 1); } }
+    if (wet) { for (const q of d.all) { q.ax += x * n * w * .5; q.az += z * n * w * .5; } } else if (hangs && !g) { for (const q of d.all) { q.ax += x * n * w * .7; q.az += z * n * w * .7; } } /* on the wire it has nothing to stand against: it swings them */ else if (d.down > 0 && s > .5) { for (const q of d.all) { q.ax += x * n * w * 2.5; q.az += z * n * w * 2.5; } } /* and somebody it has put on the floor is rolled along it, off the edge if there is one */ else if (d.dog) { for (const q of d.core) { q.ax += x * n * w * 2; q.az += z * n * w * 2; } } else if (d.sw) { const P = 11 * w * (d.brace ? .35 : 1) * DT; d.sw.vx += x * n * P; d.sw.vz += z * n * P; if (s < .8 || d.brace) d.gale = 0; else if ((d.gale = (d.gale || 0) + DT) > 1.1) { d.gale = 0; this.knock(d, l2.set(x * n * 1.6, 0, z * n * 1.6), 1); } }
   }
 };
 Object.assign(Rescue, { Deck, WASH: { S, NX, NZ } });
@@ -105,6 +105,7 @@ Object.assign(Rescue.Sim.prototype, {
       const tight = -slack; S.strain = tight > .9 ? S.strain + DT * tight : Math.max(0, S.strain - DT); if (tight > .4 && Dice.roll() < .02) this.damage(.0012 * tight, 'hit'); if (S.strain > 9) { this.damage(.07, 'hit'); return this.sever(); }
       const cut = inp && inp.pilot && inp.pilot.cut; S.cut = cut ? S.cut + DT : 0; if (S.cut > .7) this.sever(); return;
     }
+    { const cut = inp && inp.pilot && inp.pilot.cut; this.cutT = cut ? (this.cutT || 0) + DT : 0; if (this.cutT > 1.2) { this.cutT = 0; this.partWire(); return; } } /* the cutter is there for the pilot whatever is on the wire: held a good second, it goes */
     if (!on || on.raft || on.rib || this.catchT > 0 || !k.w || this.L < 5 || this.lead && this.lead.mode === 'off' || this.carry || this.hung || this.basket || this.line || this.landed) return;
     const u = on.velAt(s1.set(k.x, k.y, k.z), s2), fast = Math.hypot(k.vx - u.x, k.vz - u.z), drag = Math.hypot(h.v.x - u.x, h.v.z - u.z); if (Math.max(fast, drag) < 1.3 || side > .5 && fast < 2.2) return;
     if (Dice.roll() < CATCH[this.weather] * DT * (side > .5 ? .5 : 1.6)) this.wireBit = { v: on, l: on.local(s1.set(k.x, k.y, k.z), V()), at: V(k.x, k.y, k.z), F: V(), loose: 0, strain: 0, cut: 0, t: this.t }, this.emit('clip', k, 1), this.emit('snag', k, 1);
@@ -113,6 +114,8 @@ Object.assign(Rescue.Sim.prototype, {
   gnaw(top) { const S = this.wireBit, k = this.hook, a = S.at; k.x = k.px = a.x; k.y = k.py = a.y; k.z = k.pz = a.z; const x = a.x - top.x, y = a.y - top.y, z = a.z - top.z, d = Math.hypot(x, y, z) || 1, e = d - this.L, f = e > 0 ? Math.min(1, e * .55) * PULL / d : 0; S.F.lerp(s3.set(x * f, y * f, z * f), .2); },
   pullFree(held) { this.wireBit = null; this.catchT = held ? 6 : 22; if (!held) this.emit('snap', this.hook, .4); },
   // The wire is cut at the winch and falls away
+  // The wire goes with somebody on it: they are on nothing now
+  partWire() { if (this.wireOff) return; const l = this.lead; if (this.hung) { const d = this.hung; this.hung = null; this.links = []; this.freed(d); if (d.state === 'hung') d.state = 'water'; } if (this.hung2) { const d = this.hung2; this.hung2 = null; this.links2 = []; this.freed(d); if (d.state === 'hung') d.state = 'water'; } if (this.carry) this.drop('slip'); if (l && l.mode === 'off') { l.mode = 'free'; l.own.lockT = this.t + .5; } this.parted = (this.parted || 0) + 1; this.emit('snap', this.hook, 1); this.sever(); },
   sever() { this.wireFall = { t: 0, l: this.cable.map(q => ({ x: q.x, y: q.y, z: q.z, vx: q.vx, vy: q.vy, vz: q.vz })) }; this.wireBit = null; this.line = null; this.wireOff = { t: 0 }; if (this.lead) this.lead = null; this.emit('cut', this.hoistNow, 1); this.wireless(); },
   wireless() {
     const p = this.hoistNow, D = this.wireFall; this.L = 1; this.reel = 0; this.hookAt = null; this.pull && this.pull.multiplyScalar(.6); for (const q of this.cable) { q.x = q.px = p.x; q.y = q.py = p.y - .3; q.z = q.pz = p.z; q.vx = q.vy = q.vz = 0; }
