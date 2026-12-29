@@ -1,7 +1,7 @@
 // Standing on the trawler's upturned hull, and how gently people are met: by the AI, and by a player who walks into them.
 // node test/calm.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
-const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'town', 'pour', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'pour', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim, clamp } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), IDLE = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 }, winch: 0 }; let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t); };
 // Puts a doll somewhere, off the hook and on its own feet
 function put(s, d, p) { if (d.own) { if (s.lead === d) s.letHook(); d.seat = null; d.mode = 'free'; d.p.hL.w = 1 / d.p.hL.m; d.p.hR.w = 1 / d.p.hR.m; } const c = d.f.hip; d.shift(p.x - c.x, p.y - c.y, p.z - c.z); for (const q of d.all) { q.vx = q.vy = q.vz = 0; q.px = q.x; q.py = q.y; q.pz = q.z; } d.frame(); }

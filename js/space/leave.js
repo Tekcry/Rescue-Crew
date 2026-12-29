@@ -3,8 +3,8 @@
 (function () {
 const { DT, clamp, _ } = Rescue, { V } = _, { Ship, SpaceSim, SHIP, OUT, BOAT, HULL, MID, near, PODLONG } = Space, a1 = V(), a2 = V(), a3 = V();
 Object.assign(Ship.prototype, {
-  // Only with the hatch shut and nobody in the shaft
-  loosen() { const S = this.sim, st = S.st, h = st.hatch; return this.held && !!h && h.k === 0 && h.to === 0 && !S.over && !S.dolls.some(d => !d.gone && !d.z.base && Math.abs(st.along(h, d.z.c)) < (h.s1 - h.s0) / 2 + .1 && st.aside(h, d.z.c) < 1); },
+  // Only with the hatch shut, nobody in the shaft, and everybody who is passed out strapped into a seat
+  loosen() { const S = this.sim, st = S.st, h = st.hatch; return this.held && !!h && h.k === 0 && h.to === 0 && !S.over && !S.people.some(m => S.loosePerson(m) && m.state !== 'safe') && !S.dolls.some(d => !d.gone && !d.z.base && Math.abs(st.along(h, d.z.c)) < (h.s1 - h.s0) / 2 + .1 && st.aside(h, d.z.c) < 1); },
   undock() {
     const S = this.sim, st = S.st, n = st.port.n; if (!this.loosen()) return false; S.emit('undock', this.ring(a1), 1, { solid: 1, ship: 1 }); this.air = st.p[BOAT];
     for (const d of S.dolls) if (!d.gone && d.z.room === BOAT && !d.strapped && !d.buckle && !(d.own && d.own.spot >= 0)) { if (d.z.by) S.loose(d.z.by, d); if (d.own) { S.letAll(d); d.own.job = d.own.via = d.own.weld = null; d.z.task = null; } S.float(d); }
@@ -13,7 +13,7 @@ Object.assign(Ship.prototype, {
   // Somebody with nothing to hold on to, near enough for the petals to close on; and the module, once its clamps are off
   fetch() {
     const S = this.sim, t = this.tun; this.after = false; if (this.mode !== 'free' || S.dockT === undefined) return; const r = this.ring(a1), f = this.faces(a2); if (this.tow) return this.pull(r); if (S.t < this.freeT) return;
-    for (const d of S.dolls) { const z = d.z; if (d.gone || z.room !== OUT || z.by || z.held || d.state === 'lost' || !(d.own ? d.own.mode !== 'dead' && d.own.spot < 0 && !d.line : d.plight === 'drift')) continue; const n = near(z.c, r); if (n > 9) continue; this.after = true; const v = Math.hypot(z.v.x - this.v.x, z.v.y - this.v.y, z.v.z - this.v.z); if (n < 1.6 && t.petals > .7 && v < 1.2 && a3.copy(z.c).sub(r).dot(f) > -.4) this.gather(d); }
+    for (const d of S.dolls) { const z = d.z; if (d.gone || z.room !== OUT || z.by || z.held || d.state === 'lost' || !(d.own ? d.own.mode !== 'dead' && d.own.spot < 0 && !d.line && !S.hooked(d) : d.plight === 'drift')) continue; const n = near(z.c, r); if (n > 9) continue; this.after = true; const v = Math.hypot(z.v.x - this.v.x, z.v.y - this.v.y, z.v.z - this.v.z); if (n < 1.6 && t.petals > .7 && v < 1.2 && a3.copy(z.c).sub(r).dot(f) > -.4) this.gather(d); }
     const P = S.jobs.find(j => j.kind === 'pod' && !j.done && !j.go && j.loose); if (P) { const tip = a3.set(P.x, 0, -HULL - PODLONG), n = near(tip, r); if (n < 9) this.after = true; if (n < .8 && t.petals > .7 && f.z > .9 && Math.abs(this.v.z) < .45) { this.tow = P; P.towed = true; S.emit('soft', r, 1, { solid: 1, ship: 1 }); } }
   },
   gather(d) { const S = this.sim, c = this.at(SHIP.places[S.dolls.indexOf(d) % SHIP.places.length], V()); S.emit('hook', d.z.c, 1, { solid: 1, ship: 1 }); if (d.tail) S.untail(d); S.put(d, c, this.dir(a3.set(0, 0, -1), V())); d.z.room = BOAT; d.z.inn = true; d.z.held = false; d.z.v.copy(this.v); S.float(d); if (!d.own) { S.free(d); d.stowed = true; } S.pts = null; },

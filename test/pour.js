@@ -1,6 +1,6 @@
 // The oil rig's cannon water: where it goes once it has landed, and what it does to people. node test/pour.js
 const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
-for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'town', 'rib', 'pour', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js/storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js/storm', f + '.js'), 'utf8'));
 const { Sim } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, name, more = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', name, more); };
 const rig = () => { Dice.seed(5); const s = new Sim('squall', { mission: 'rig' }); s.wind.set(0, 0, 0); for (const m of s.rig.mods) { m.f.fill(0); m.fuel.fill(0); m.leak = null; } s.rig.leaks = []; s.rig.blast = 1e9; return s; };
 { const s = rig(), R = s.rig, P = R.pour, f = P.f, m = R.by.M4, idle = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 }, winch: 0 }, L = () => f.volume * 1000; let put = 0; const low = [0, 0, 0]; let ms = 0, n = 0, deep = 0;

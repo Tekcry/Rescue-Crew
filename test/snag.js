@@ -1,6 +1,6 @@
 // The hook caught on something: it holds the helicopter, slack frees it, pulling parts the wire, and the pilot can cut it. A new wire is fitted on the pad.  node test/snag.js
 const fs = require('fs'), R = __dirname + '/../'; console.warn = () => {}; require(R + 'js/math.js'); require(R + 'js/water.js'); globalThis.THREE = require(R + 'vendor/three.min.js');
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'town', 'rib', 'scout', 'pour', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
 const V = (x, y, z) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, t, n = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, n); };
 // hook lying against the side of the tanker's deckhouse, and caught there
 function caught(pilot) { Dice.seed(4); const s = new Rescue.Sim('squall', { mission: 'tanker', hold: true, swimmers: 1, pilot }), T = s.tanker, go = (n, p = {}, w = 0, f) => { for (let i = 0; i < n; i++) { const o = typeof p === 'function' ? p() : p; s.step({ pilot: { x: 0, y: 0, yaw: 0, up: 0, ...o }, winch: o.winch ?? w, crew: [] }); s.fuel = 400; if (f) f(); s.events.length = 0; } }; go(5); s.letHook();
