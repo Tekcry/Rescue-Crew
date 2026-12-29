@@ -1,0 +1,4 @@
+// M=tanker W=storm: the rescuer falls to their death; one second later, what the player sees and what the radio was given to say
+const o = await p.evaluate(() => { const said = []; const rs = Radio.say.bind(Radio); Radio.on = true; Radio.say = (t, w) => { said.push(t); return rs(t, w); }; const s = S(), d = s.swimmer, dk = s.decks.find(v => !v.raft && v.floor && v.world), at = dk.world(0, dk.floor(0, 40, 0), 0, V3(0, 0, 0)); pin = V3(at.x - 2.9, at.y + 27, at.z); go(120); tap(0); go(200); hold(13); let n = 0; while (!(d.mode === 'off' && s.L > 11) && n++ < 900) go(1); hold(13, false); go(90);
+  s.as(d, () => s.unclip()); let k = 0; while (d.mode !== 'dead' && k++ < 400) go(1); go(50); return { mode: d.mode, said: said.filter(t => /Relief/.test(t)), chips: [...document.querySelectorAll('.chip')].map(e => e.textContent + ' ' + e.style.opacity) }; });
+console.log(JSON.stringify(o)); await snap('relief-call');
