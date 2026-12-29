@@ -1,0 +1,17 @@
+// At rest in the middle of a room, is anything in reach? Put anywhere in any room, not moving, somebody playing by hand looks six ways (four round, up, down) and squeezes both hands each time. A place where no look takes anything is a place to be stuck in.
+// node test/space-adrift.js [space|dead] [how many places]     WHERE=1 lists them
+const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
+for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai', 'space/hazard', 'dead/hulk', 'dead/power', 'dead/sim', 'dead/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
+Space.FULL = false; const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, t, m = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, m); };
+const which = process.argv[2] === 'dead' ? 'dead' : 'space', N = +process.argv[3] || 150, LIMIT = +process.env.MOST || .02;
+Dice.seed(7); const s = which === 'dead' ? new Space.Dead.DeadSim('squall', { crew: [1, 2], n: 2, atHatch: true }) : new Space.SpaceSim('squall', { moored: true, crew: [1, 2] }), d = s.crew[0], z = d.z, S = s.st; for (const p of s.people) p.gone = true; if (which === 'space') { for (const h of S.hatches) if (h.id !== 'outer' && h.id !== 'inner') h.k = h.to = 1; S.sort(); S.p.fill(1); for (const h of S.holes) h.open = false; }
+const keep = { air: d.own.air, life: d.life }, step = i => { d.own.air = keep.air; d.life = keep.life; s.step({ crew: [{ hand: true, man: 1, ...i }, {}] }); s.events.length = 0; };
+let seed = 4321; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const lo = V(1e9, 1e9, 1e9), hi = V(-1e9, -1e9, -1e9); for (const r of S.rails) { if (r.m < 0) continue; lo.min(r.c); hi.max(r.c); } const n1 = V(), rooms = {}, stuck = [];
+for (let k = 0, tries = 0; k < N && tries < N * 80; tries++) {
+  const p = V(lo.x + (hi.x - lo.x) * rnd(), lo.y - .3 + (hi.y - lo.y + .6) * rnd(), lo.z + (hi.z - lo.z) * rnd()), m = S.at(p); if (m < 0 || S.room(p.x, p.y, p.z, .5, S.open, n1) <= 0) continue; k++; const R = rooms[m] || (rooms[m] = { n: 0, stuck: 0 }), y0 = rnd() * 6.283; R.n++; let took = false;
+  for (let v = 0; v < 6 && !took; v++) { const yaw = y0 + (v < 4 ? v * 1.5708 : 0), pitch = v === 4 ? 1.2 : v === 5 ? -1.2 : 0; s.put(d, p, V(-Math.sin(yaw), 0, -Math.cos(yaw))); z.held = false; z.room = m; for (let i = 0; i < 8; i++) step({ yaw, pitch }); for (let i = 0; i < 100 && !took; i++) { step({ yaw, pitch, L: true, R: true }); took = z.held && !!(z.fist.L || z.fist.R); } }
+  if (!took) { R.stuck++; stuck.push(`room ${m} at ${p.x.toFixed(1)},${p.y.toFixed(1)},${p.z.toFixed(1)}, ${S.room(p.x, p.y, p.z, 0, S.open, n1).toFixed(2)} m from the nearest wall`); } }
+let n = 0, st = 0; for (const m in rooms) { n += rooms[m].n; st += rooms[m].stuck; } console.log('     by room: ' + Object.keys(rooms).map(m => `${m}: ${rooms[m].stuck}/${rooms[m].n}`).join(', '));
+say(st <= LIMIT * n, `${which}: at rest anywhere in a room, something is in reach whichever way they look for it`, `${st} of ${n} places with nothing (${(st / n * 100).toFixed(1)}%)`); if (process.env.WHERE) for (const w of stuck) console.log('    ', w);
+process.exit(bad ? 1 : 0);
