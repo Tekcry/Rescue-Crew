@@ -4,7 +4,7 @@
 // It takes the place of the old rule in sim.js (a new helicopter after 30 s with everyone back in their seats), by standing in for die, ditch, rules and end. All of it is sim state, and the same on every machine.
 (function () {
 const { Sim, DT, clamp } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), P = Sim.prototype, W = {};
-const BODIES = 14, RULE = { squall: { wait: 45, many: 1e9 }, storm: { wait: 90, many: 1 }, monster: { wait: 0, many: 0 } }, NEVER = 1e9;
+const BODIES = 8, RULE = { squall: { wait: 45, many: 1e9 }, storm: { wait: 90, many: 1 }, monster: { wait: 0, many: 0 } }, NEVER = 1e9;
 const die0 = P.die, rules0 = P.rules, end0 = P.end;
 const relief = {
   reliefRule() { return RULE[this.weather] || RULE.squall; },
@@ -54,7 +54,7 @@ const relief = {
   corpseStep() { for (const d of this.people) if (d.state === 'lost' && !d.bodied) { d.bodied = true; if (d.f.c.y > this.sea.at(d.f.c.x, d.f.c.z, this.t, W).h - .6) this.leaveBody(d); } },
   rules(live) {
     this.corpseStep(); if (!this.over) { if (this.crash) this.crashStep(); if (this.reliefAt != null && this.t >= this.reliefAt) this.relieve(); }
-    const r = rules0.call(this, live); if (this.downT !== null && this.downT < NEVER / 2) this.downT = NEVER; /* nothing comes of itself */
+    const r = rules0.call(this, live); if (this.downT !== null) this.downT = NEVER; /* nothing comes of itself: it is not a clock any more */
     /* nobody left who can act, and nothing coming: it ends here */ if (!this.over && this.reliefAt == null && !this.crash && this.swimmers.every(d => d.mode === 'dead')) end0.call(this, 'crew');
     return r;
   },
