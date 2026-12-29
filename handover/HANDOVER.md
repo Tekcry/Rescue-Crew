@@ -176,6 +176,28 @@ After v4.69, on branch `station3` cut from `main` v4.69:
 - A prompt's button no longer touches the row of what the hands can do (js/prompt.js, in `hands`: the row counts 14 pixels taller), and everything placed by `Ask.dodge` keeps off that row too, which is the helmet mark's words and the gauge (js/prompt.js, `dodge`; nothing in js/space/visor.js is changed). test/prompt.js has a check for it.
 - test/smoke.js: every method of every AI is wrapped in all seven rescues, and whatever one throws is named with its place and fails the rescue. With a player joined the other AI only follow, so for the first two thirds of the minute they are left to act of their own accord. In the fire the others then die by the fire's own `die` until the driver is the one AI left, and ten seconds more are played. A picture counts as black when it is black twice running or at the end: at sea one look in many is under a wave. Tried with the v4.65 mistake put back (`AI Buddy.alone ... js/fire/ai.js:74`) and with the sea's `Mate.pilot` broken.
 
+- Merged: main v4.73. The same tables on it (they replace the v4.69 ones above as the standing of things). Two AI, saved and seconds:
+
+| | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 | Seed 6 |
+|---|---|---|---|---|---|---|
+| Squall | 8, 772 | 8, 802 | 8, 855 | 8, 661 | 8, 683 | 8, 792 |
+| Storm | 8, 1052 | 8, 611 | 8, 772 | 6, 840 | 8, 664 | 8, 749 |
+| Monster | 4, 500 | 4, 823 | 4, 715 | 4, 793 | 3, 641 | 3, 761 |
+
+| | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 | Seed 6 | Average |
+|---|---|---|---|---|---|---|---|
+| Squall, 1 | 8/8 13.5 (3+0+5) | 8/8 14.7 (4+0+4) | 8/8 15.1 (3+2+3) slow | 8/8 12.9 (3+0+5) | 8/8 14.5 (4+1+3) | **8/8 12.3 (3+0+5)** | 8.0 |
+| Squall, 2 | 8/8 16.3 (5+3+0) slow | 8/8 17.3 (5+1+2) slow | 8/8 15.0 (5+0+3) slow | **8/8 14.1 (3+0+5)** | 3/8 20.0 (0+0+3) FAIL | 8/8 16.5 (5+3+0) slow | 7.2 |
+| Squall, 4 | 8/8 16.5 (5+0+3) slow | 8/8 15.9 (5+0+3) slow | 8/8 13.9 (5+0+3) | 8/8 12.8 (5+0+3) | **8/8 12.3 (5+0+3)** | 8/8 13.9 (5+0+3) | 8.0 |
+| Storm, 1 | 8/8 12.9 (3+1+4) | 8/8 16.2 (3+2+3) slow | 8/8 13.3 (3+1+4) | 8/8 15.9 (4+1+3) slow | 8/8 16.7 (4+1+3) slow | **8/8 12.0 (2+1+5)** | 8.0 |
+| Storm, 2 | 4/8 14.3 (4+0+0) | 6/8 15.9 (5+0+1) slow | 6/8 17.4 (5+1+0) slow | **6/8 15.7 (5+0+1) slow** | 5/8 11.0 (3+0+2) | 5/8 14.8 (2+0+3) | 5.3 |
+| Storm, 4 | 8/8 13.3 (5+0+3) | 8/8 14.5 (5+0+3) | 8/8 15.3 (5+0+3) slow | 8/8 15.5 (5+0+3) slow | **8/8 11.7 (5+0+3)** | 8/8 14.0 (5+0+3) | 8.0 |
+| Monster, 1 | 3/8 6.7 (3+0+0) | 3/8 7.1 (3+0+0) | **5/8 14.0 (4+0+1)** | 3/8 8.1 (3+0+0) | 4/8 9.8 (4+0+0) | 4/8 11.3 (3+0+1) | 3.7 |
+| Monster, 2 | 3/8 7.7 (3+0+0) | 2/8 12.1 (2+0+0) | 3/8 8.6 (3+0+0) | 1/8 9.9 (1+0+0) | **3/8 7.2 (3+0+0)** | 2/8 7.4 (2+0+0) | 2.3 |
+| Monster, 4 | 4/8 6.0 (4+0+0) | **5/8 7.4 (5+0+0)** | 3/8 7.5 (3+0+0) | 4/8 8.0 (4+0+0) | 3/8 7.4 (3+0+0) | 2/8 7.6 (2+0+0) | 3.5 |
+
+  71 of 72 end. The one that does not: Cold station, two players, seed 5 (`DUMP=1150 node test/dead-hands.js squall 5 2`). A stand-in with two people on its line, on its way to the pilot's seat, comes to rest in the docking hall at about 66.5, -0.4, 2.8 with nothing in reach of a hand or a foot, and stays there: adrift nobody turns (js/space/move.js, the line with `z.gap > FOOTING`) and adrift there is no push to be had (js/space/climb.js, the line with `adrift there is no push`). On v4.69 the same happened at the same place in Bad air, two players, seed 3. Not mended: it is how a body moves, which is not Dead Air's.
+
 Left to do, in order:
 1. Play it, and decide from that whether Last breath is right now (the numbers are above). Listen to the five radio calls (`CALLS` in js/dead/stage.js; what is said is in `LINES` in js/radio.js): nobody has. After a merge that brings other new lines, record again: js/radio-data.js is made whole each time.
 2. The moments over 400k triangles with four players: a far version of people nearer than 4.5 m in four pictures, or fewer rooms through open hatches.
