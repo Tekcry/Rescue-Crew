@@ -604,10 +604,24 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Ping, in the helicopter missions | D-pad left | B | N |
 | Pause | Start | P | P |
 
+## Loading
+
+The main menu never waits for a rescue to be made. What used to freeze it was the graphics card building shaders: the first use of an unfinished one stops everything until it is done (on Windows the three that paint the Earth took twenty seconds each).
+
+- **Nothing is drawn with a shader that is not finished.** The card builds them in the background. Whatever needs a new one is left out of that picture and tried again in the next (`Shade` in `js/main.js`).
+- **Every rescue's title page is made ahead**, in idle time on the main menu, a slice a frame, nearest in the row first, and kept. Turning to one that is ready makes nothing: it is put up as it stands. The sea rescues keep up to twelve pages (one for each rescue and weather turned to); the fire and the two stations keep their scene.
+- **Turned to before it is ready**, the picture in front stays up and alive, a little dimmed, and changes when the new one can be drawn whole.
+- **Starting a rescue** lowers a curtain until a whole picture can be drawn, three seconds at most. A crew by itself loses no time: the rescue waits.
+- Making a scene ahead leaves the dice and the hour as it found them, and a rescue is always started fresh: `test/again.js` plays each one twice with the menu in between and compares them.
+
+One slice is one call of a builder, so the longest frame while a page is made is the longest builder (the rig, the fire's street). `node tools/loadtime.js [slow] [day|night]` prints how long each change takes and the longest frame on the way; `test/smoke.js` fails if turning through a ready menu holds a frame for over 200 ms.
+
 ## Code
 
 | File | What it does |
 |---|---|
+| `tools/loadtime.js` | Times the main menu: each rescue chosen twice, started and left, with the processor slowed if asked |
+| `test/again.js` | Plays each rescue, goes round the menu, plays it again: the same rescue and the same picture |
 | `js/rescues.js` | Roles for each rescue |
 | `js/keys.js` | The Controls panel: a drawing of each device and what every button does. Keep it in step with `js/input.js` |
 | `js/input.js` | Controllers, keyboard halves and touch as interchangeable devices |
