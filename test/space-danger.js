@@ -76,4 +76,7 @@ Space.RISKS = { o2: 1, nh3: 1 }; // from here on every station has both lines le
   ok('a player who dies takes the place of one the computer was playing', s.crew[0] === b && s.crew[1] === a && b.human && !a.human && b.own.mode === 'on' && s.swaps === 1 && s.seen.includes('takeover')); s.run(40); ok('and the dead stay dead', a.own.mode === 'dead' && !s.over);
   c.human = true; c.own.mode = 'dead'; c.gone = true; s.run(.1); ok('with nobody the computer is playing left, a dead player is out', s.crew[2] === c && s.swaps === 1 && !s.over); b.own.mode = 'dead'; s.run(.1); ok('everybody dead: that is the end, at once', s.over === 'crew');
 }
+// The result page counts the crew by body: the player's own is lost, the one they took over is not, and it is one lost however many times the page looks
+{ (0, eval)(fs.readFileSync(path.join(__dirname, '../js/result.js'), 'utf8')); const s = make('squall', { crew: [1, 2, 3] }), [a, b] = s.crew; Result.watch(s); a.human = true; s.run(.5); a.own.mode = 'dead'; a.gone = true; s.run(5); s.end('done'); s.run(.1); const r = Result.of(s);
+  ok('the result counts one of the crew lost when a dead player has taken another body over', !!r && r.lost === 1 && r.fine + r.hurt === 2 && s.crew[0] === b, r ? r.fine + ' unharmed, ' + r.hurt + ' hurt, ' + r.lost + ' lost' : 'no result'); }
 process.exit(bad ? 1 : 0);

@@ -22,10 +22,10 @@ The game never tells players what to do. Working it out is part of it. The butto
 
 ## On screen
 
-- **Count** at the top and at the end: people rescued out of the total.
+- **Count** at the top: people rescued out of the total.
 - **Compass**, along the top of each picture, a quarter of the horizon wide. Degrees and points, centred on the way that player looks. On it: the wind (a small arrow, where it comes from), home base, people the camera has found (yellow), pings and team mates in their own colours. The one nearest the middle shows how far off it is, in metres.
 - **Fuel** is the fine line under the pilot's compass, with the water tank above it on the oil rig. It colours when it runs low. The small dot on it is how fast the helicopter is slipping sideways.
-- **Button labels.** Whatever you can use has a round picture on the middle of it, with your button on its corner, and beside it what to do and, under that, what it is done to: Pick up, Fire extinguisher. People go by what they do. One picture for each kind of action. What your own hands can do stands along the bottom as a button and a word, and stays there. In the helicopter, the ship and on the fire truck everything you can do is one list at the right-hand edge, with a tag for each player when several of you share the view.
+- **Button labels.** Whatever you can use has a round picture on the middle of it, with your button on its corner, and beside it what to do and, under that, what it is done to: Pick up, Fire extinguisher. People go by what they do. One picture for each kind of action. What your own hands can do stands along the bottom as a button and a word, and stays there. In the helicopter, the ship and on the fire truck everything you can do is one list at the right-hand edge, with a tag for each player when several of you share the view. The winch hook has its label at the hook itself, where it clips on, and none while you are on it: the winch and Unhook are then in your own row. The guide line's label sits at the nearest place along the line.
 - **Radio.** Orders and answers are spoken, each person with their own voice. With no AI partner about, the same button opens a wheel of calls to the other players, on this screen and online. An AI kept waiting says what it is waiting for, and says it again less and less often. Settings > Sound turns it off.
 - **Holding somebody in the water.** Taken from behind, they lie on their back with their face clear and your arm across their chest. Some are in a panic (more of them in worse weather): come at one from the front and they climb on to you, push you under and wear you out until it is broken. People, the cable and the hook are solid to each other.
 - **The hook can catch.** An empty hook dragged against a ship, a rail, a roof or the rig can snag, more often in worse weather. The helicopter is then tied to it. Let out wire and it falls free. A rescuer can take hold of it and free it by hand. Keep pulling and the wire parts, and the helicopter suffers. Or the pilot holds X to cut it: there is then no winch until a new wire has been fitted, by landing on the pad for a few seconds.
@@ -61,11 +61,21 @@ The wind is never steady for long. Over a minute or so it backs and veers, by ab
 
 **On a deck.** The swimmer can stay on the rope and grab people from it, or unhook and run around in third person. Each hand has its own button and holds on only while it is down: one person in each hand, both hands on one person, or a rail to steady yourself. Bring them to the hook and clip them on for the winch to lift. Holding on tires the arms, everywhere. The pilot has to hold the rope near them. Decks heave with the waves, tilt as they flood, and people slide off. Containers snap their lashings one by one, slide, break the rails and float for a while before they sink. One that hits you knocks you flat. The more the ship tilts, floods and shudders, the harder it is to keep your balance.
 
-**The winch cable.** Steel wire with a heavy hook. The wind leans it but does not float it, it hangs taut under its load, and it is solid along its whole length: it lies over a ship's rail, a deckhouse, a container, a wreck or the helicopter's own side and bends there.
+**The winch cable.** Steel wire with a heavy hook. The wind leans it but does not float it, it hangs taut under its load and in a curve when it is slack, and it is solid along its whole length: it lies over a ship's rail, a deckhouse, a container, a wreck or the helicopter's own side and bends there. Slack wire has the stiffness of steel rope: it sags, loops and lies on a deck in a curve, never in a kink, and it is drawn as a curve through its joints. It does not hold anybody up: a rescuer clipped on with the wire slack stands on their own feet, and stays on them while fitting a strop. `node test/slack.js` checks the shape. Someone swinging on the wire as they near the door slows the winch, the way a winch operator does, so the swing is not wound up into the helicopter; `node test/hoist.js` checks that.
 
 **The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter is rated for six passengers (five in Trawler, eight on the oil rig), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
 
 A rescue ends when everyone is safe or lost and every swimmer is back in their seat.
+
+## The result
+
+Every rescue ends on one page: stars out of five, a percentage, people saved, how many of the crew came back unharmed, hurt or lost, the time, and the best on this device for that mission and difficulty. It says **New best** when it is one. Nothing about it shows during play.
+
+- **Stars.** Everybody saved is worth 80 per cent and a crew with nobody lost 20. Five stars and 100% are for both, and for nothing else. Short of a full save each person is worth an equal part of the 80, and the crew only move a run about inside half of the next person's part: a run with more saved always scores more than one with fewer. Every 20 per cent is a star, and anybody saved is worth one.
+- **The crew** are players and AI alike, an AI pilot too. Coming back hurt is shown and costs nothing. Losing one does, and somebody who was lost stays lost here even though they came back half a minute later. Hurt in the fire and in space is a wound or passing out. At sea it is worn out in the water, arms burnt out on the rig, a shock from the live wire, or a falling plate. Stumbles do not count.
+- **Best** is the higher percentage, then the shorter time: that is all the time counts for. It is kept in the browser only. Online everyone sees the same result and each device keeps its own best.
+
+`node test/score.js` checks all of it.
 
 ## Not everyone is just waiting
 
@@ -154,7 +164,7 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Dive.** Climb out on to the step first, then hold clip: you turn to face outwards and drop close in under the door. Whoever holds the hook keeps it on, and the drum runs free behind them until the pilot touches the winch. Clip again in the water to let go of it.
 
-**Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Take it with the right hand and hold to pull the hook to you. On your feet it then stays round your waist with both hands free for the casualty, the way a deck crew tends a hi-line, and the hook stays within reach. Hold the right hand again with nobody to grab and you pull more in. The float button lets it go, and so does being knocked down. In the water it has to stay in your hand. Pulling costs grip, and it runs out again if the pull is too hard. `node test/line.js` checks it. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more. The line has weight: it drops and hangs like wet rope, lies over a rail or the corner of a container and bends round it, and drags along what it touches.
+**Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Take it with the right hand and hold to pull the hook to you. An AI rescuer does the same with the same buttons: it goes for a line let down within 12 m of it in the sea (18 m on a deck), takes it, and hauls the hook in rather than going after it. On your feet it then stays round your waist with both hands free for the casualty, the way a deck crew tends a hi-line, and the hook stays within reach. Hold the right hand again with nobody to grab and you pull more in. The float button lets it go, and so does being knocked down. In the water it has to stay in your hand. Pulling costs grip, and it runs out again if the pull is too hard. `node test/line.js` checks it. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more. The line has weight: it drops and hangs like wet rope, lies over a rail or the corner of a container and bends round it, and drags along what it touches.
 
 **What tires a swimmer.** Holding someone who is not clipped on, swimming, steep seas, hauling the guide line, bracing against water on deck, and being knocked down. Hanging on the hook costs nothing. Grip comes back quickly in the seat, in seconds on the float, and slowly standing still on a deck.
 
@@ -162,7 +172,7 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Taking hold of someone.** People on deck turn to a rescuer in front of them and stand still with their arms up for the strop. The AI rescuer slows down, stops at arm's length, faces them, and waits with them while the strop goes on.
 
-**Winch, alone.** With nobody human flying, the swimmers run it themselves from wherever they are (D-pad, T / G, Y / H, or Lower and Reel in on touch). The AI pilot holds the helicopter over them and leaves the winch alone, apart from winding in an empty hook it is about to fly off with, and lifting whoever is in the strop once the crew are all aboard. The Winch up and Winch down orders still work.
+**Winch, alone.** With nobody human flying, the swimmers run it themselves from wherever they are, on the same buttons the pilot has: RB / LB on a controller (the D-pad up and down still work), T / G, Y / H, or Lower and Reel in on touch. Orders are then on D-pad right. The AI pilot holds the helicopter over them. It winds in an empty hook it is about to fly off with, and it lifts whoever is strapped and hooked on without being told, a second after the hook takes them: with the rescuer, or by themselves. It never lifts while a strop is still going on. Touch the winch and it is yours for the next five seconds, which is how to make it wait. The Winch up and Winch down orders still work. `node test/solo-winch.js` checks it.
 
 **Flare.** One every ten seconds. It climbs, then drifts down on a parachute. The AI pilot flies to it.
 
@@ -184,7 +194,7 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 ## Seats
 
-The helicopter has a pilot's seat, a camera seat beside it and three places in the doorway. While you sit in one of them, one button moves you to the next that is free. It takes about a second, through the cabin. Every player has a body of their own, the pilot too, in a blue flight suit.
+The helicopter has a pilot's seat, a camera seat beside it and three places in the doorway. While you sit in one of them, a tap on one button moves you to the next that is free. Hold it and a wheel of the three comes up: push the right stick (or the move keys, or slide a finger) at a seat and let go to take it. A seat somebody is in is greyed and shows who, by their colour and number, or AI; the doorway is only greyed when all three places are taken. What you pick goes in with your other controls, so it is the same on every computer. It takes about a second, through the cabin. Every player has a body of their own, the pilot too, in a blue flight suit.
 
 - **Nobody at the controls:** the AI has them at once and holds the helicopter where it is until it gets an order. When someone sits down there again it hands over without a jolt. Alone and at the controls, you get an AI rescuer.
 - **Parked.** Set the skids down on a pad, a deck, a flat roof or a field and let go of the power, and it is parked. Rotor turning, it does not slide, rock or drift, and on a rolling deck it goes exactly where the deck goes. It leaves when somebody adds power. While it is parked everyone aboard can step out at their own door, the pilot included, and get back in to any free seat. The AI does not take it away while its pilot is on foot, unless it is ordered to or whatever it stands on is going.
@@ -196,7 +206,7 @@ The helicopter has a pilot's seat, a camera seat beside it and three places in t
 
 **Taking the camera seat does not change what you see.** X opens the camera (on the rig, the water cannon; spraying opens it too) and A looks up again.
 
-**The laser** (hold X, keyboard X or J, touch Laser): a green line from the camera turret to whatever it is on, with a bright spot there, seen by the whole crew. In a Storm or Monster nobody is found or marked by the machine: the person at the camera spots them, and says where or points. An AI pilot flies to where it points.
+**The laser** (hold RB with the camera open, keyboard X or J, touch Laser): a green line from the camera turret to whatever it is on, with a bright spot there, seen by the whole crew. In a Storm or Monster nobody is found or marked by the machine: the person at the camera spots them, and says where or points. An AI pilot flies to where it points.
 
 On the oil rig the same seat works the water cannon from the cockpit, and zooming in goes over to the camera. `node test/seats.js` and `node test/parked.js` check the seats and the parking.
 
@@ -259,7 +269,7 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 
 **Carrying.** You kneel, take hold and heave them over your right shoulder, where they hang loose and swing as you walk. You are slower, use more air and have no hands free for tools. A firefighter who goes down can be carried out too. With one person on your shoulder you can drag a second along the floor by the wrist. That is slower still.
 
-**Getting hurt.** A room that blows kills whoever is standing in the doorway and puts anyone low there on the floor until they are carried out. Further off it only hurts. Falling through a floor hurts, and so does a ceiling coming down on you. An injured firefighter is slower and uses more air, and mends outside. Either can leave you pinned under a beam: someone has to lift it off (X), and after a minute under it you pass out. An AI partner, even the one on the truck, comes for you.
+**Getting hurt.** A room that blows kills whoever is standing in the doorway and puts anyone low there on the floor until they are carried out. Further off it only hurts. Falling through a floor hurts and takes the hose out of your hands, and a ceiling coming down on you hurts too. An injured firefighter is slower and uses more air, and mends outside. Either can leave you pinned under a beam: someone has to lift it off (X), and after a minute under it you pass out. An AI partner, even the one on the truck, comes for you.
 
 **Who you find.** Not everyone waits at a window. Some have passed out in the smoke, some are asleep in bed and may wake and walk when you reach them, some hide in the far corner of a room and make no sound, some are pinned under a beam, and some can walk and will follow whoever finds them down the stairs, as long as the way is not burning or locked.
 
@@ -268,6 +278,31 @@ One player runs the truck, up to three go in as firefighters. AI fills either jo
 **The ambulances.** Three wait down the street with their back doors open. Whoever is set down is fetched by a pair with a stretcher. Whoever walks out is met, given a blanket and walked over. An ambulance with both stretchers filled drives off. People count as safe from the moment they are in the street.
 
 **The hose.** Each reel holds 18 m, and that is all there is. From the pipe on a landing it covers about two thirds of a floor, so the far rooms take another way in: the ladder, or a hose from the truck. It lies where you walked, round every corner and door frame and over the steps, and it does not stretch. When the reel is empty it draws tight round whatever it passes and stops you. Go back the way you came and it lets go, and the slack winds in behind you. A hose through a doorway keeps that door from shutting: it rests ajar on it, and air gets through.
+
+**The nozzle.** Water leaving it pushes back. The jet comes out at 31 m/s, fog at 17 and the truck's cannon at 40. Opening it takes about half a second to build to full pressure, and the line jumps as it does. It uses the same water as a gentler hose would: 6.5 litres a second from a pipe on a landing, 8 from the truck, 24 from the cannon.
+
+| | On your own | With somebody behind you |
+|---|---|---|
+| Holding it | It climbs and wanders, by six or seven degrees. Crouching more than halves that | Nearly still |
+| Moving with the water on | A creep, a little over 1 m/s | About 3 m/s |
+| Moving with it shut | 3.7 m/s | 3.7 m/s |
+| Opened at a run | It gets away from you, whips about for a second or two and knocks down whoever is next to it | It holds |
+
+To help, come up behind whoever has the nozzle and press **A / Space**: the button says **Back up**, and under it **Hose**. You take the weight of the line, keep up by yourself while your stick is still, and let go by walking off or pressing **Y / R**. An AI partner that is following you does it without being asked. Fog kicks less than half as hard as the jet.
+
+The jet throws chairs and lamps over, washes loose debris along the floor, drives people back, bursts open a door that is not latched and only rattles one that is locked. The cannon pushes the whole basket back by up to a hand's width at full reach, and it swings to rest when the water stops. `node test/nozzle.js` checks all of this.
+
+**How the AI works a hose.** In arcs, not at one flame after another: short bursts at the hot gas first, then the base of the fire from side to side, then it shuts the nozzle, lets the steam clear, looks, and goes back over what still glows. Alone it shuts the nozzle to move.
+
+**One outlet, one hose.** A pipe or truck outlet with a hose on it shows **In use**, and under it **Outlet**, to anybody holding a reel. There is nothing to press: it is only telling you. And a hose somebody is holding cannot be disconnected by anyone else. An AI never takes a hose off an outlet to put its own there. A hose is 18 m, too short to reach a corridor from another landing, so when the pipe on a floor is taken it uses a line lying there, connects to the truck (ground floor), or backs you up on yours.
+
+**Told to put a fire out,** an AI partner starts where you send it and then goes on, room by room, to whatever else it knows to be burning on that floor: fire it has seen, heard of over the radio, or seen glowing under a shut door. It looks back into the rooms it has done before it reports the fire out. When it follows you and its hose will not reach any further, it puts it down and comes along.
+
+**What the AI looks after.** It shuts the door on a fire it is walking away from, unless a hose runs through the doorway, somebody is in it or still in the room, or it is about to go back in. It steps off boards that are burnt nearly through, if it can see them. With a third of its air left it goes out and does not go back for a hose. The platform stands still while anybody climbs on or off.
+
+**How the AI searches.** It knows the plan of the block, since every floor is the same, and nothing else. All the rest it has to see (through smoke only as far as anybody could), hear (a cry gives a rough place, not a room), feel with the back of a hand on a shut door, or be told by the other AI over the radio a few seconds later. It goes to the floor that is burning, then the ones above, then below, finishes one flat before the next, and looks round each room until it has seen the floor of it. With both hands free it holds up the heat camera, which shows it people, flames and the floor through smoke, but only straight ahead and not round corners, and it looks at each wardrobe with it. With a hose in its hands it has no camera. A room it cannot get to is left and tried again later. Two of them search different floors. People who can walk are sent out, not carried, while it goes on to the next. It turns back for a new air bottle with a third left. Driven back by heat without water, it searches another floor first. If the floors that matter most are cut off, it asks for the platform and goes in at a window before it searches below the fire. It does the same from the street when it knows of somebody on the second floor or higher and the way up is burning. When every room has been searched and somebody is still missing it goes round once more, and stands still for a few seconds in each room with a wardrobe to listen. Cut off inside, it goes to a window on the street side and waits for the platform there.
+
+**Big fires can beat a single AI.** One firefighter who has to find people first cannot be everywhere, and on Inferno some are lost before it reaches them. More hands, and somebody saying where to look, make the difference.
 
 **Water.** What comes out of a hose stays in the building until it drains, boils or soaks away. It pools, runs under doors and down the stairs, drips through floors and pours through holes. Deep or fast water pushes people and can take their feet away. A straight jet knocks people over.
 
@@ -343,6 +378,40 @@ The tanks fill whatever is sound, and every leak drinks from them. Without the w
 | Outer and inner door | Each shuts the other first, then lets the air out or in |
 | Plates and welders, beside the outer door and in the ship | Hold Use to take one, or the two together |
 
+## Dead Air
+
+A second rescue in space. A station of a hundred and fifty metres has been silent for five days. Eight people are somewhere in it. The ship has five spare seats and the lifeboat three. It begins aboard Rescue 11, already joined on to the side of the docking hall with the hatch still shut: gear from the racks, let the pressure through, crank the hatch. The station lies across the ship's windows, and the ship's searchlight goes slowly along it.
+
+**The station.** A docking hall, a long corridor with sixteen rooms off it in two rows, an engine block, a beam of 122 m with eight wings across the middle, and a crawlway 1.7 m wide along the backs of the rooms on one side: the second way round. Six or seven rooms can be got into in any one rescue and the rest are sealed off. Which ones they are and where along the corridor is drawn afresh each time, always with the power room across from the suit room, life support, and a lifeboat. The more there are to play, the further away it all lies. There is no up in there: hand holds run along every side, never more than an arm's length apart, and there are loops for the feet on the floor and on the ceiling.
+
+**Waking it up.**
+
+1. In the power room four switches are up: air, heating, lifeboat, radio. The station can carry two at once, so two have to come down first.
+2. In the suit room hang three batteries. Little windows show which one still has something in it. It is as much to carry as a person.
+3. Outside, on top of the suit room, the cable from the wings hangs loose beside its box. It is safe to connect in the dark. Once the sun is on the wings it is live, and gives a shock.
+4. The sun comes up soon after that. From the pilot's seat the left stick turns the whole station with the ship; a dial over the main switch shows how much sun the wings get.
+5. Then the main switch.
+
+Air clears the haze, heating melts the ice off hatches and brings people round, the lifeboat takes three once it has charged, and the radio brings in one call. But the thaw makes water, and water creeps over the sockets: mop it up, or there is a bang and a floating fire. Fires want an extinguisher, or the main switch off.
+
+About a minute later it all goes dark again: whatever broke it in the first place is still broken. It is there to be seen from the start: a wet plug, two crossed plugs, a torn cable or a burnt fuse. Then comes the last trouble, one of four: debris that holes a room, a tank in life support that has to be let down at its valve, the station losing height until somebody pushes it up from the pilot's seat (the views shake and the top of the air glows orange underneath her), or bad air at the far end. Each of them is announced by one call on the radio: one plain sentence (in `LINES` in js/radio.js), whose words stand in the picture only for as long as the voice takes to say them, and for the same time with the radio switched off. Nothing stays on screen that says what to do. Nothing else is said: mission control, which talks a crew through the small station, keeps quiet here.
+
+With that mended, and air and heating on, life support is a place to stay: whoever gets there is saved, and those who are awake make their own way.
+
+**Dark.** At first there is no light but the lamps on the helmets, a torch or two that somebody left on, and the ship's own through its hatch. Signs over the hatches go on glowing: a room's name in its colour, a green line round a hatch that can be worked and a red one round a hatch that is sealed off. Small green arrows on the walls always point back to the ship. The helmet lamp sits just behind the eye, so it lights whatever is in front of the face, however close: no view goes black with the nose against a wall or a crate.
+
+**Hatches** need no power. One is held by ice (break it), by a seized crank (force it) or by the air on the far side (let it through by hand). A crowbar is about two and a half times as quick as bare hands.
+
+**Air.** Nobody is short of oxygen. What harms them is what they breathe out, which stays round them with no fan to move it: a shut room with three people in it goes bad in a few minutes. An open hatch helps very little. A fan set in an open hatch clears the room, and so, once, does a flask of air opened in it. The haze shows how bad a room is.
+
+**The people** are cold and muddled. Some have passed out and have to be towed, some stay where they are, some hide until a rescuer is close, and some wander off. Whoever is awake comes along, slowly, when they are told to, and in bad air may forget what they were doing.
+
+js/dead/hulk.js is the station and its air, power.js its power and everything that comes of it, sim.js the rescue, ai.js the partner, outside.js, inside.js and works.js how it looks, stage.js the light and what is drawn. Everything about bodies, hands, lines and the ship is shared with the space station (js/space). Hatches are named after the room behind them ("Power room hatch"), the two ends of the join "Ship hatch" and "Station hatch", the airlock's outer door "Outer hatch".
+
+Outside, the two lanyards of the space station are worked by hand here too (js/space/lanyard.js). The way from the outer door to the box is one yellow rail: up the end of the airlock, over its edge, along its top, up the step and along the suit room's roof as far as the box. A hook put on at the door slides the whole of it, so the job takes one press out and one back; everywhere else outside there are only rungs, and a hook goes from one to the next. `atEdge` and `zone` in js/dead/sim.js say where this station's airlock is, since it is not where the small station has its own: somebody past the door frame and off to one side of it is out of the doorway, and somebody squarely in front of the open door and close is in it. All the outside rails are drawn (js/dead/outside.js). With a crew, whoever is nearest the pilot's seat turns her to the sun (`flier` in js/dead/ai.js) while whoever sees to the power waits by the main switch. `steer` in js/dead/sim.js takes anybody standing in a doorway that is not their way out of its mouth first. Two players get the air going bad at 0.8 of the pace (`S.pace`).
+
+`node handover/tools/dead-pics.js FOLDER run|faults|four|black|caption [squall|storm|monster] [seed]` takes the pictures and makes the checks that need a browser: a whole rescue stage by stage, every fault and last trouble set up by hand, one, two or four players (`PADS=`) with triangles and draw calls, and a measurement that no view with the lamp on is black. `kit-pics.js` and `result-pic.js` take the kit in the hand and the result page. `node test/dead-hands.js WEATHER SEED PLAYERS` plays a whole rescue with stand-ins for people at the controls and `node test/dead-ai.js WEATHER SEED [one]` with the AI: each fails only if the rescue does not end inside twenty minutes or somebody is left waiting on what cannot happen, and prints who was saved, where they ended and how long it took.
+
 ## Weather and air
 
 Effects follow the conditions, so they only show when they would in real life.
@@ -396,13 +465,15 @@ Every other sound is cut from real recordings by `tools/sounds.py` into `js/soun
 
 The helicopter is three layers of real recordings locked to one blade beat: the deep thump, the chop of the blades, and turbine and downwash. They follow power, speed, banking and distance. `tools/heli.py` cuts the loops into `js/heli-data.js` from [ESC-50](https://github.com/karolpiczak/ESC-50) clips 1-172649-D, 4-175000-A and 4-175000-B (K. J. Piczak, ESC-10 subset, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), looped, filtered and mixed.
 
+The space station's hum is the winch motor's recording, slowed and dulled, under a name of its own (`SAME` in `js/sounds.js`), so nothing of the fire truck is heard there. `node test/sound.js` checks that leaving one rescue for another leaves none of the first one's loops sounding, that no recording of the fire or its truck is used on the station, and that only the score that was asked for is playing.
+
 Browsers only allow sound after a click or key press, so press a key once if everyone is on controllers.
 
 ## Orders for an AI partner
 
 With a person in the crew, the AI does what it is told. Otherwise it stays close, and it still backs out of heat and changes its own air bottle.
 
-- **Tap** LB (in the pilot's and the camera seat: D-pad right), V, / or **Orders**: your partner sees to whatever you are looking at. That can be a person, a door, a fire, a hose, a window, a ship or a patch of floor.
+- **Tap** LB (in the pilot's and the camera seat, and for a swimmer with no person flying: D-pad right), V, / or **Orders**: your partner sees to whatever you are looking at. That can be a person, a door, a fire, a hose, a window, a ship or a patch of floor.
 - **Hold** it for a wheel of six, and point with the right stick, the movement keys or a finger. Letting go in the middle gives no order.
 - From the camera seat, with an AI pilot and an AI rescuer, a tap on somebody sends both of them, and the wheel has orders for each.
 - An AI pilot with nothing to do has a look where somebody pings, and an AI rescuer goes for whoever was pinged first.
@@ -427,7 +498,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Life raft, everywhere else | B | Space | L |
 | Rescue basket on or off the hook | D-pad up | G | H |
 | Step out, once parked | A | Space | L |
-| Change seat | Y | T | Y |
+| Change seat. Hold: pick a seat from the wheel | Y | T | Y |
 
 | Swimmer | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
@@ -436,18 +507,21 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Hold for two seconds to fit the strop on whoever you hold, then clip them to the winch once the hook is in reach. With empty hands, clip yourself. Hold it to clip on as soon as the hook is in reach | X | X | J |
 | Climb out or in, or over a ship's rail | A | Space | L |
 | Dive, from the step outside | Hold X | Hold X | Hold J |
-| Change seat, sitting down | Y | R | I |
+| Change seat, sitting down. Hold: pick a seat from the wheel | Y | R | I |
 | Flare | Y | R | I |
 | Float, in the water | B | F | K |
-| Winch up or down, when no person is flying | D-pad up / down | T / G | Y / H |
+| Winch up or down, when no person is flying | RB / LB, or D-pad up / down | T / G | Y / H |
+| Orders | LB. D-pad right when no person is flying | V | / |
 
 | Camera seat | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
 | Aim | Either stick | W A S D, Z / C | Arrows, , / . |
-| Zoom in or out | RT / LT (or RB / LB) | E / Q (or T / G) | O / U (or Y / H) |
+| Zoom in or out | RT / LT | E / Q (or T / G) | O / U (or Y / H) |
+| Open the camera | X | X | J |
+| Laser (hold), with the camera open | RB | X | J |
 | On the oil rig: spray (hold), and zoom | RT, and RB / LB | E, and T / G | O, and Y / H |
 | Thermal picture on or off | B | F | K |
-| Change seat | Y | R | I |
+| Change seat. Hold: pick a seat from the wheel | Y | R | I |
 | Step out, once parked | A | Space | L |
 
 | Firefighter | Controller | Keyboard left | Keyboard right |
@@ -545,7 +619,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/fire/flee.js` | People who run out by themselves |
 | `js/fire/basket.js` | The basket's water cannon and drive panel |
 | `js/fire/medic.js`, `medart.js` | Ambulances and their crews, and how they look |
-| `js/fire/reel.js` | Hose reels and falling rubble |
+| `js/fire/reel.js` | Hose reels, the nozzle and the people on it, and falling rubble |
 | `js/prompt.js` | Button badges on things you can use |
 | `js/radio.js`, `js/radio-data.js` | The radio, and its recordings made by `tools/radio.py`. Voices: [LibriTTS](http://www.openslr.org/60/) (CC BY 4.0), spoken by [Piper](https://github.com/rhasspy/piper) |
 | `js/fire/ai.js` | AI firefighter and truck |
@@ -573,14 +647,16 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/space/shipart.js` | Rescue 11: its rooms, doors, seats, tools and measurements for the game, and how it looks |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
 | `js/space/view.js` | The ship seen from behind, its lamps, the station's windows at night, and how tense the music is |
+| `js/dead/` | Dead Air: the big silent station, its rooms, air and people, and how it is drawn and lit |
 | `js/music.js` | Plays the chosen score's layers, fetches a score when it is picked |
 | `js/score-clock.js` | The rendered Driving and Clock scores |
 | `js/score-data.js` | The rendered Original score |
 | `js/heli.js`, `js/heli-data.js` | Helicopter sound and its recorded loops |
 | `manifest.webmanifest`, `icons/` | Home Screen app |
 | `js/menu.js` | Directional menu movement |
+| `js/result.js` | The result of a rescue: what happened to the crew, the stars, the best on this device, and the page at the end. Reads the rescue, never changes it |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
-`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points, `node test/seats.js`, `node test/parked.js` and `node test/scan.js` the seats, the parked helicopter and the camera. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions, `node test/blaze.js` the stairs, tools, lift, people running out, basket, ambulances, smoke and carried bodies. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ship.js` the ship and joining on, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
+`npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. In the helicopter missions (`test/crew.js`) how many are saved and how long it takes are printed as numbers, not judged: a run fails only if it does not end, throws an error, has the crew frozen in place for 150 s, or goes past 1200 s. `SEED=n` gives another run of luck. `node test/deck.js` and `node test/swimmers.js` check the finer points, `node test/seats.js`, `node test/parked.js` and `node test/scan.js` the seats, the parked helicopter and the camera. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/nozzle.js` the nozzle, backing somebody up, what the jet does and the cannon, `node test/doors.js` doors, lifting, the axe and explosions, `node test/blaze.js` the stairs, tools, lift, people running out, basket, ambulances, smoke and carried bodies. `node test/fire.js all 1 3` plays three fires at each difficulty. It fails only if a rescue does not end within 20 minutes, throws an error or leaves an AI standing frozen. How many are saved, and how fast, it only reports. The same seed always plays the same rescue, and `AI=2` in front gives it to an AI that chooses differently. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ship.js` the ship and joining on, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
 
 Uses [three.js](https://threejs.org) (MIT) and the Lilita One and Nunito fonts (OFL), bundled in `vendor/`.

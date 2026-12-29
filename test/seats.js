@@ -12,6 +12,7 @@ const press = (s, k, v = true, n = 70) => go(s, n, (d, j, i) => j === k && !i ? 
   press(s, 3); say(who(s) === 'sill sill sill gun' && !s.flyer, 'the pilot takes the camera: the door is full', who(s)); press(s, 2); say(who(s) === 'sill sill fly gun' && s.flyer === c, 'and a swimmer takes the controls', who(s));
   press(s, 3); say(who(s) === 'sill sill fly sill', 'then there is room in the door', who(s)); press(s, 2, 'gun'); press(s, 2, 'sill'); say(who(s) === 'sill sill gun sill', 'three in the door are enough', who(s));
   go(s, 70, (d, k, i) => i ? {} : { seat: k === 0 ? 'fly' : k === 1 ? 'fly' : false }); say(who(s) === 'fly sill gun sill', 'two after the same seat at once: one gets it', who(s));
+  press(s, 3, 'fly'); press(s, 3, 'gun'); say(who(s) === 'fly sill gun sill', 'picked from the wheel, a taken seat stays whose it is', who(s)); press(s, 0, 'sill'); say(who(s) === 'sill sill gun sill', 'and a free one is gone to straight, not the next one round', who(s)); press(s, 0, 'fly'); say(who(s) === 'fly sill gun sill' && s.flyer === a, 'and back', who(s));
   const h = s.heli; for (const [d, q] of [[a, 'fly'], [c, 'gun']]) say(d.f.hip.distanceTo(h.point(Rescue.SEATS.PLACE[q].clone(), V())) < .25, `sat where the ${q === 'fly' ? 'pilot\'s' : 'camera'} seat is`);
 }
 { // the way through the cabin takes about 0.8 s, and the body goes with it
