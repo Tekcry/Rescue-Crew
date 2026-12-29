@@ -1,7 +1,7 @@
 // Every sound but the score and the helicopter, all cut from real recordings (js/sound-data.js, made by tools/sounds.py).
 // A cue is a handful of recordings laid over each other: [which, how loud, how fast it plays, after how long, nothing above this many hertz].
 (function () {
-const R = Math.random, CUES = {
+const R = Math.random, SAME = { hum: 'motor' } /* a loop that is another's recording under a name of its own: the station's fans are the winch motor, slowed and dulled. Never the truck's engine: that is heard as the fire truck */, CUES = {
   // hands, ropes and gear
   cloth: [['cloth', .4]], grab: [['cloth', .55], ['body', .22, 1.2]], aboard: [['cloth', .5], ['ring', .16, .8, .12, 3000]], slip: [['strap', .6, 1.3], ['cloth', .5, .8, .1]], strop: [['strap', .55]], clip: [['clip', .55]], strap: [['strap', .4]], hold: [['cloth', .3, 1.3]], climb: [['cloth', .35], ['ring', .1, 1.3, .1, 3500]], back: [['cloth', .4], ['step', .4, 1, .2]],
   pass: [['ring', .16, 2.4], ['ring', .14, 2.9, .17], ['ring', .16, 2.4, .34]],
@@ -47,7 +47,7 @@ class Sounds {
   thunder(k) { this.one('thunder', .35 + .75 * k, .72 + .3 * k, 0, k > .75 ? 0 : 300 + 1800 * k); if (k > .75) this.one('boom', .5 * k, .8); }
   // A recording that never ends: turn it up, down, faster or duller
   loop(k) { if (!this.loops[k]) { const x = this.x, v = x.createGain(), f = x.createBiquadFilter(); v.gain.value = 0; f.frequency.value = 16000; f.connect(v).connect(this.bus); this.loops[k] = { v, f, g: 0, r: 1 }; if (this.b) this.spin(k); } return this.loops[k]; }
-  spin(k) { const L = this.loops[k], [at, len] = this.D.loops[k], s = L.s = this.x.createBufferSource(); s.buffer = this.b; s.loop = true; s.loopStart = at + this.off; s.loopEnd = at + len + this.off; s.playbackRate.value = L.r; s.connect(L.f); s.start(0, at + this.off + R() * len * .9); }
+  spin(k) { const L = this.loops[k], [at, len] = this.D.loops[SAME[k] || k], s = L.s = this.x.createBufferSource(); s.buffer = this.b; s.loop = true; s.loopStart = at + this.off; s.loopEnd = at + len + this.off; s.playbackRate.value = L.r; s.connect(L.f); s.start(0, at + this.off + R() * len * .9); }
   set(k, g, r = 1, lp = 16000, T = .1) { const L = this.loop(k), t = this.x.currentTime; if (Math.abs(L.g - g) > .0005) { L.g = g; L.v.gain.setTargetAtTime(g, t, T); } if (Math.abs(L.r - r) > .003) { L.r = r; if (L.s) L.s.playbackRate.setTargetAtTime(r, t, T); } if (L.lp !== lp) { L.lp = lp; L.f.frequency.setTargetAtTime(lp, t, T); } }
   hush(keep = '') { for (const k in this.loops) if (!keep.includes(k)) this.set(k, 0); }
   // Boots: a sound each time a foot comes down

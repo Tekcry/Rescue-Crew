@@ -44,7 +44,7 @@ for (const p of back) go(p.x, p.z, 5); go(-9.2, .8); run(3); ok('and it winds in
   go(out.x, out.z, 5); walk(-9.2, F, .8); go(-9.2, .8); run(3); p.closing = .01; run(2); ok('with the hose gone it shuts', T.shut(p) && !p.chock && p.ajar < .03); T.set(p, 1); run(.5); void z; }
 
 // ---- 5. Up the stairs and along the next floor
-W.wall = W.cut = W.under = 0; const st = walk(-5.5, 2 * F, 0, 30); ok('up the stairs with it', st && d.f.hip.y > 2 * F, `at ${d.f.hip.x.toFixed(1)}, ${d.f.hip.y.toFixed(1)}, ${d.f.hip.z.toFixed(1)}`); run(2);
+W.wall = W.cut = W.under = 0; { const p = T.ports.filter(p => p.kind === 'door' && p.k === 1 && p.wall.along !== 'x').sort((a, b) => a.x - b.x)[0]; for (const u of [1, -1]) go(p.x + u, p.z, 4); } /* through the middle of the stair door, not along its frame */ const st = walk(-5.5, 2 * F, 0, 30); ok('up the stairs with it', st && d.f.hip.y > 2 * F, `at ${d.f.hip.x.toFixed(1)}, ${d.f.hip.y.toFixed(1)}, ${d.f.hip.z.toFixed(1)}`); run(2);
 { let air = 0, n = 0; for (const q of h.n.slice(0, -4)) if (!q.fix) { n++; if (q.y - h.ground(T, q.x, q.y + .12, q.z) > .35) air++; } ok('it lies on the steps and the floor', air < 2, `${air} of ${n} joints off the ground, not counting the last four, which rise to the holder`); ok('never through the stair or the floor', W.wall + W.cut + W.under === 0, `${W.wall} in a wall, ${W.cut} cutting a corner, ${W.under} under the floor`); }
 walk(-9.2, F, .8, 30); go(-9.2, .8); run(3);
 // ---- 6. The whole run

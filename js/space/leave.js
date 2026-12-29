@@ -25,6 +25,6 @@ Object.assign(Ship.prototype, {
 // The spare plates and tools ride along with the ship, and are where they belong when it joins on again
 SpaceSim.prototype.stow = function () { const S = this.ship; for (const q of [...this.plates || [], ...this.tools || []]) if (q.stock && q.loc && q.at === 'rack') { S.at(q.loc, q.p); S.dir(q.ln, q.n); if (q.home) q.home.copy(q.p); if (q.q) q.q.copy(S.Q); } };
 // Gone with whoever is aboard, once nobody of the crew is left behind who could still do anything
-SpaceSim.prototype.leaving = function () { const S = this.ship; if (this.dockT === undefined || S.mode !== 'free' || near(S.P, MID) < 78 || this.crew.some(d => d.own.mode === 'on' && d.own.spot < 0 && !d.z.afloat)) return false; this.end(this.saved ? 'left' : 'lost'); return true; };
+SpaceSim.prototype.leaving = function () { const S = this.ship; if (this.dockT === undefined || S.mode !== 'free' || near(S.P, this.st.middle || MID) < (this.st.span || 60) + 18 || this.crew.some(d => d.own.mode === 'on' && d.own.spot < 0 && !d.z.afloat)) return false; this.end(this.saved ? 'left' : 'lost'); return true; };
 void OUT;
 })();
