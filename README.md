@@ -440,6 +440,8 @@ Every other sound is cut from real recordings by `tools/sounds.py` into `js/soun
 
 The helicopter is three layers of real recordings locked to one blade beat: the deep thump, the chop of the blades, and turbine and downwash. They follow power, speed, banking and distance. `tools/heli.py` cuts the loops into `js/heli-data.js` from [ESC-50](https://github.com/karolpiczak/ESC-50) clips 1-172649-D, 4-175000-A and 4-175000-B (K. J. Piczak, ESC-10 subset, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), looped, filtered and mixed.
 
+The space station's hum is the winch motor's recording, slowed and dulled, under a name of its own (`SAME` in `js/sounds.js`), so nothing of the fire truck is heard there. `node test/sound.js` checks that leaving one rescue for another leaves none of the first one's loops sounding, that no recording of the fire or its truck is used on the station, and that only the score that was asked for is playing.
+
 Browsers only allow sound after a click or key press, so press a key once if everyone is on controllers.
 
 ## Orders for an AI partner
