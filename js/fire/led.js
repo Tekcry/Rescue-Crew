@@ -12,7 +12,7 @@ Object.assign(Buddy.prototype, {
     const s = this.s, d = this.d, o = d.own, T = s.tower, p = d.f.c, home = s.inHouse(d), O = this.order || (this.tell({ kind: 'follow', by: s.crew.findIndex(m => m.human) }), this.order); this.eyes = false; this.water = !!(o.hose && o.hose.wet); this.n0++;
     if (!o.load && O.crew === undefined) { const m = s.crew.find(m => m !== d && (m.own.mode === 'down' || m.trap) && !m.by && s.inHouse(m)); if (m) { this.note = { t: s.t, text: 'Coming' }; this.tell({ kind: 'person', crew: s.crew.indexOf(m), by: O.by, back: O.kind === 'follow' ? undefined : O }); return; } } /* one of their own is down or trapped: nobody has to ask */
     if (o.mode === 'seat') { if (TRUCK[O.kind]) return this.driver(); if ((O.crew !== undefined || !s.crew.some(m => m.g === s.lift)) && this.act) this.o.act = true; return; }
-    const still = O.kind === 'wait' || O.kind === 'follow' || O.kind === 'ride'; if (still || !this.was || o.use || o.busy || o.mode !== 'on' || this.water || this.was.distanceTo(p) > .8) { this.was = (this.was || p.clone()).copy(p); this.wait = 0; } else if (++this.wait > 420) { this.wait = 0; this.way = null; this.jig = 50; this.jams = (this.jams || 0) + 1; if (this.jams > 2) { this.jams = 0; return this.done("Can't get there"); } }
+    const still = O.kind === 'wait' || O.kind === 'follow' || O.kind === 'ride'; if (still || !this.was || o.use || o.busy || o.mode !== 'on' || this.water || this.was.distanceTo(p) > .8) { this.was = (this.was || p.clone()).copy(p); this.wait = 0; } else if (++this.wait > 420) { this.wait = 0; this.way = null; this.jig = 50; this.jams = (this.jams || 0) + 1; if (this.jams > 2) { this.jams = 0; return this.done(this.n - (this.hotWay || -1e9) < 900 ? 'Too hot in there' : "Can't get there"); /* stood before fire it would not walk into: say so */ } }
     if (this.jig > 0) { this.jig--; this.o.y = Math.sin(this.n * .11) > 0 ? 1 : -1; this.o.x = .5; return; } this.o.low = !o.load && (o.smoke > .35 || o.hot > 130);
     if (d.g === s.lift) return this.perch(O); if (o.busy) return;
     if (this.n % 6 === 0 || !home) this.seen = home ? this.threat(12) : null; const t = this.seen, bad = t && (t.fire && t.fire.l < 6 || t.hot && t.hot.T > 330);
@@ -52,7 +52,7 @@ Object.assign(Buddy.prototype, {
     if (this.need === undefined || this.n % 60 === 0) { this.need = this.n < (this.sure || 0) || this.burns(at); } if (bad && !this.need) { this.need = true; this.sure = this.n + 1200; }
     if (!this.need) return false; if (this.wet(k, at)) return true; this.need = false; this.without = this.n + 1800; return false;
   },
-  reachable(far) { if (far === 99 && !this.way) { if (++this.lostT > 120) { this.done("Can't get there"); return false; } } else this.lostT = 0; return true; },
+  reachable(far) { if (far === 99 && !this.way) { if (++this.lostT > 120) { this.done(this.n - (this.hotWay || -1e9) < 900 ? 'Too hot in there' : "Can't get there"); /* held back by fire in the last quarter of a minute: that is the reason to give */ return false; } } else this.lostT = 0; return true; },
   // ---------- Jobs ----------
   // Fire they know of on a floor, room by room: what they have seen, what came over the radio, and what glows under a shut door
   blazes(k) {
