@@ -6,7 +6,7 @@ const { DT, clamp, _ } = Rescue, { V, Q, Doll } = _, { Station, Move, Ship, SPOT
 const LEVELS = {
   squall: { name: 'Slow leak', people: 5, pod: 470, tank: 760, use: .3, bat: 420, foul: 300, thin: 240, wide: .3, air: 360, last: 90, soon: 13, rack: 4, holes: 1, late: 300, hot: 1.7, drift: .035, wave: .15 },
   storm: { name: 'Breach', people: 6, pod: 390, tank: 620, use: .35, bat: 330, foul: 230, thin: 200, wide: .25, air: 300, last: 75, soon: 8, rack: 6, holes: 1, late: 250, hot: 1.55, drift: .055, wave: .35 },
-  monster: { name: 'Debris storm', people: 7, pod: 320, tank: 500, use: .4, bat: 260, foul: 180, thin: 160, wide: .2, air: 240, last: 60, soon: 3, rack: 9, holes: 2, late: 205, hot: 1.4, drift: .1, wave: .55, dark: 40 }
+  monster: { name: 'Debris storm', people: 7, pod: 256, tank: 372, use: .53, bat: 196, foul: 130, thin: 126, wide: .2, air: 176, last: 42, soon: 3, rack: 11, holes: 3, late: 160, hot: 1.4, drift: .13, wave: .67, dark: 40 }
 };
 // One person on their own has one fewer to bring home, and more air, power and time to do it in; three or four have a little less of each
 const sized = (L, o) => { const n = o.n || (o.crew || [1, 2]).length, k = n === 1 ? 1.35 : n > 2 ? .92 : 1; if (k === 1 || o.empty || !(Space.FULL || o.faults)) return L; const q = { ...L, solo: n === 1, people: L.people - (n === 1 ? 1 : 0), holes: L.holes - (n === 1 ? 1 : 0) }; for (const w of ['tank', 'bat', 'foul', 'air', 'last', 'thin', 'late', 'pod']) q[w] = L[w] * k; return q; };
