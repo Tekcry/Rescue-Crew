@@ -4,7 +4,7 @@ const { BOAT, OUT, PILOT, near } = Space, { ID, LIST, FAN, FLASK } = Space.Dead,
 class DeadMate extends SpaceMate {
   // On to a room: what holds a hatch is seen to first, and in the airlock the door behind
   to(room) {
-    const { s, d } = this, S = s.st, r = d.z.room; if (r === room) return null; if (r === OUT) return this.go(room, V(S.outer1.t, 0, 15)); const w = S.route(r, room), h = w.length > 1 && S.between(r, w[1]); if (!h) return this.rest(); if (h.block) { const e = r === h.a ? 0 : 1, n = h.ax === 'x' ? V(e ? 1 : -1, 0, 0) : V(0, 0, e ? 1 : -1); return this.use(h, r, h.lev[e], n); }
+    const { s, d } = this, S = s.st, r = d.z.room; if (r === room) return null; if (r === OUT) { const h = S.outer1; if (h.k < .95 && !h.to) return this.crank(h, 1) || this.still(); /* shut out: the door is opened from outside */ return this.go(room, V(h.t, 0, 15)); } const w = S.route(r, room), h = w.length > 1 && S.between(r, w[1]); if (!h) return this.rest(); if (h.block) { const e = r === h.a ? 0 : 1, n = h.ax === 'x' ? V(e ? 1 : -1, 0, 0) : V(0, 0, e ? 1 : -1); return this.use(h, r, h.lev[e], n); }
     const p = S.pair(h); if (p && h.k < .95 && (p.k > 0 || p.to)) { if (p.to && (r === ID.lock || p.id === 'inner1')) return s.crew.some(c => c !== d && c.own.mode === 'on' && c.z.room === ID.lock) && r !== ID.lock ? this.rest() : super.crank(p, 0) || this.still(); return this.rest(); }
     if (h.k < .95) return this.crank(h, 1); if (w[1] === OUT) return this.go(OUT, V(h.t, 0, h.s1 + .9)); const M = LIST[w[1]]; return this.go(room, w[1] === BOAT ? s.berth(5) : V(M.ax === 'x' ? Math.max(M.a + 1.5, Math.min(M.b - 1.5, d.z.c.x)) : M.t, 0, M.ax === 'x' ? M.t : (M.a + M.b) / 2));
   }

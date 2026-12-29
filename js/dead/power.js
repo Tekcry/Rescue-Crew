@@ -3,7 +3,7 @@
 (function () {
 const { DT, clamp, _ } = Rescue, { V } = _, { near, Job, OUT, BOAT } = Space, { LIST, ID } = Space.Dead, a1 = V(), nn = V(), CIRCUITS = ['air', 'heat', 'boat', 'radio'], NAMES = { air: 'Air', heat: 'Heating', boat: 'Lifeboat', radio: 'Radio' }, MOST = 2, CELL = 'battery', EXT = 'extinguisher';
 // seconds: how long the thaw takes, waking the lifeboat, until what broke it before breaks it again, and what they have once the last trouble has begun
-const THAW = 50, WAKE = 35, AGAIN = 45, LAST = { debris: 80, tank: 95, orbit: 165, air: 100 } /* the seat is the furthest thing there is from the power room */;
+const THAW = 70, WAKE = 45, AGAIN = 75, LAST = { debris: 80, tank: 95, orbit: 165, air: 100 } /* the seat is the furthest thing there is from the power room */;
 
 // A place in a room: f, which wall, u, how far from the end by the corridor, y, how high
 const spotAt = (m, f, u, y, off = .14) => { const M = LIST[m]; return M.s ? { p: V(M.t + f * (M.h - off), y, M.s < 0 ? M.b - u : M.a + u), n: V(-f, 0, 0) } : { p: V(M.a + u, y, M.t + f * (M.h - off)), n: V(0, 0, -f) }; };
@@ -11,15 +11,15 @@ const spotAt = (m, f, u, y, off = .14) => { const M = LIST[m]; return M.s ? { p:
 class Grid extends Job {
   constructor(sim, P) {
     super(sim, 'power', LIST[ID.power].name); this.P = P; const m = ID.power, add = (id, label, name, room, q, take, o) => this.spot(id, label, room, q.p, q.n, take, { name, mark: name, ...o }); this.m = m; this.on = {}; for (const c of CIRCUITS) this.on[c] = true; this.main = false; this.live = 0; this.fed = false; this.boxed = false; this.sun = 0; this.fit = null; this.liveT = 0; this.trips = 0; this.fixed = false; this.warm = 0; this.boat = 0; this.radio = 0; this.fires = []; this.called = false; this.threat = null; this.beat = 0; this.lit = 0; this.stay = false;
-    CIRCUITS.forEach((c, i) => add(c, '', NAMES[c], m, spotAt(m, -1, 1.7 + i * 1.3, .05, .2), .45, { c })); add('main', '', 'Main power', m, spotAt(m, -1, 7.9, .05, .2), .7, {}); add('slot', '', 'Battery', m, spotAt(m, 1, 3.2, -.35, .3), 1.4, {});
+    CIRCUITS.forEach((c, i) => add(c, '', NAMES[c], m, spotAt(m, -1, 1.7 + i * 1.3, .05, .2), .45, { c })); add('main', '', 'Main power', m, spotAt(m, -1, 7.9, .05, .2), .7, {}); add('slot', '', 'Battery', m, spotAt(m, 1, 3.2, -.35, .3), 2, {});
     this.cells = [0, 1, 2].map(i => { const q = spotAt(ID.suits, -1, 6.2 + i * 1.15, -.1, .2), c = { i, kind: CELL, m: ID.suits, p: q.p.clone(), home: q.p.clone(), n: q.n, at: 'rack', good: i === P.cell, charge: i === P.cell ? .82 : [.06, .11, .03][i] }; add('cell' + i, '', 'Battery', ID.suits, q, 1, { cell: c }); return c; });
-    { const x = LIST[ID.suits].t; this.box = this.spot('box', 'Connect', OUT, V(x, 3.12, 10.9), V(0, 1, 0), 2.5, { name: 'Power cable', mark: 'Power cable', both: true, near: .8 }); }
+    { const x = LIST[ID.suits].t; this.box = this.spot('box', 'Connect', OUT, V(x, 3.12, 10.9), V(0, 1, 0), 3.5, { name: 'Power cable', mark: 'Power cable', both: true, near: .8 }); }
     // The thing that broke it in the first place. It is there to be seen from the start, by whoever looks
-    const C = P.cause, u = 5.6; if (C === 'cable') { const M = LIST[ID.power].t, side = ID.power; this.fault = add('fault', 'Join', 'Torn cable', ID.east, { p: V(clamp(M - 3.4, 7, 56), .1, -1.55), n: V(0, 0, 1) }, 2.5, {}); void side; } else this.fault = add('fault', { wet: 'Dry', plug: 'Swap', fuse: 'Change' }[C], { wet: 'Wet plug', plug: 'Crossed plugs', fuse: 'Burnt fuse' }[C], m, spotAt(m, 1, u, C === 'fuse' ? .5 : -.4), C === 'fuse' ? 2.2 : 2, {});
+    const C = P.cause, u = 5.6; if (C === 'cable') { const M = LIST[ID.power].t, side = ID.power; this.fault = add('fault', 'Join', 'Torn cable', ID.east, { p: V(clamp(M - 3.4, 7, 56), .1, -1.55), n: V(0, 0, 1) }, 3.5, {}); void side; } else this.fault = add('fault', { wet: 'Dry', plug: 'Swap', fuse: 'Change' }[C], { wet: 'Wet plug', plug: 'Crossed plugs', fuse: 'Burnt fuse' }[C], m, spotAt(m, 1, u, C === 'fuse' ? .5 : -.4), C === 'fuse' ? 3 : 2.5, {});
     // Where the water gathers once it is warm: over a socket each, in the power room, in life support, and in the corridor between them
-    const E = LIST[ID.east], px = LIST[m].t; this.pools = [[m, spotAt(m, -1, 9.4, -.4)], [ID.lifeA, spotAt(ID.lifeA, 1, 4.8, -.4)], [ID.east, { p: V(clamp(px + 4.2, E.a + 2, E.b - 2), -.35, 1.61), n: V(0, 0, -1) }]].map(([r, q], i) => { const w = { i, m: r, p: q.p, n: q.n, k: 0, rate: .8 + sim.rnd() * .5 }; w.spot = this.spot('pool' + i, 'Mop up', r, q.p, q.n, 1.2, { name: 'Water', mark: 'Water', w }); return w; });
+    const E = LIST[ID.east], px = LIST[m].t; this.pools = [[m, spotAt(m, -1, 9.4, -.4)], [ID.lifeA, spotAt(ID.lifeA, 1, 4.8, -.4)], [ID.east, { p: V(clamp(px + 4.2, E.a + 2, E.b - 2), -.35, 1.61), n: V(0, 0, -1) }]].map(([r, q], i) => { const w = { i, m: r, p: q.p, n: q.n, k: 0, rate: .8 + sim.rnd() * .5 }; w.spot = this.spot('pool' + i, 'Mop up', r, q.p, q.n, 1.6, { name: 'Water', mark: 'Water', w }); return w; });
     // The last trouble, each with a place of its own
-    const L = ID.lifeA; this.valve = add('valve', 'Open', 'Relief valve', L, spotAt(L, -1, 8.6, .1, .3), 1.6, {}); const h = P.more.find(id => id !== undefined) ? ID[P.more[0]] : ID.lifeA; this.hit = add('hole', 'Patch', 'Hole', h, spotAt(h, 1, 7.6, .55), 3, {}); this.hit.open = false; this.holeK = 0; this.push = 0;
+    const L = ID.lifeA; this.valve = add('valve', 'Open', 'Relief valve', L, spotAt(L, -1, 8.6, .1, .3), 2.2, {}); const h = P.more.find(id => id !== undefined) ? ID[P.more[0]] : ID.lifeA; this.hit = add('hole', 'Patch', 'Hole', h, spotAt(h, 1, 7.6, .55), 4, {}); this.hit.open = false; this.holeK = 0; this.push = 0;
   }
   // ---------- What can be done where ----------
   get down() { return CIRCUITS.filter(c => !this.on[c]).length; } get load() { return CIRCUITS.length - this.down; }
