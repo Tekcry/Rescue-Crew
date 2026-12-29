@@ -1,0 +1,23 @@
+// "Dead Air" with the space dangers loaded, as the page loads them: which of them hold in the hulk and which do not.
+// The lives rule holds (nobody comes back, a player who dies takes over a body the computer was playing, and with nobody left it is over). What air does when it is let out holds only in the first station:
+// the hulk has its own rooms, doors and valves, and keeps them until it takes the dangers on itself.
+// node test/dead-danger.js
+const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
+for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai', 'space/hazard', 'dead/hulk', 'dead/power', 'dead/sim', 'dead/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
+let bad = 0; const ok = (n, t, x = '') => { console.log(t ? 'ok  ' : 'FAIL', n, x); if (!t) bad++; }, D = Space.Dead, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const make = (seed, w = 'storm', o = {}) => { Dice.seed(seed); return new D.DeadSim(w, { crew: [1, 2], n: 2, atHatch: true, ...o }); }, run = (s, sec, f = () => ({})) => { const n = sec * 60; for (let i = 0; i < n; i++) { s.step({ crew: s.crew.map((d, k) => f(d, k, i) || {}) }); s.events.length = 0; } };
+const kill = (s, d) => { d.own.mode = 'dead'; d.own.back = 20; d.gone = true; }, face = (s, d, h, e) => { const p = h.lev[e], q = V(p.x, 0, p.z); q[h.ax] += e ? .8 : -.8; s.put(d, q, V(p.x - q.x, 0, p.z - q.z).normalize()); d.z.room = h.sides[e]; run(s, .2); return s.can(d, 9).filter(q => q.ref === h).map(q => q.kind).join(); };
+// ---------- what does not hold here ----------
+{ let leaks = 0, on = 0, manual = 0; for (let i = 0; i < 45; i++) { const s = make(i + 1, ['squall', 'storm', 'monster'][i % 3], { n: 1 + i % 4 }); if (s.hazard) on++; if (s.oxy || s.cool || s.jobs.some(j => j.kind === 'oxygen' || j.kind === 'coolant')) leaks++; if (s.st.manual) manual++; }
+  ok('the station\'s own dangers stay in the station: none of them runs in the hulk', on === 0); ok('no oxygen or coolant line is ever drawn for the hulk', leaks === 0); ok('and its airlock is not the station\'s dark airlock', manual === 0); }
+{ const s = make(3), S = s.st, d = s.crew[0], inn = S.hatches.find(h => h.id === 'inner1'), out = S.hatches.find(h => h.id === 'outer1'); ok('the inner airlock door opens while the outer one is shut', face(s, d, inn, 0) === 'open');
+  out.k = out.to = 1; S.p[inn.b] = 0; S.sort(); const k = face(s, d, inn, 0), p0 = S.p[inn.a]; ok('and is held shut while the outer one is open, as it always was: no valve lets the room out', k === 'stuck' && !S.bleeds(inn), k);
+  run(s, 12, (q, i) => i ? {} : { use: true }); ok('so nobody empties the suit room through it', S.p[inn.a] > p0 - .02 && inn.k === 0, S.p[inn.a].toFixed(2)); }
+{ const go = vent => { const s = make(5), S = s.st, loose = s.people.filter(p => p.state === 'in' && !p.suit), at = loose.map(p => p.z.c.clone()); if (vent) S.p[loose[0].z.room] = 0; run(s, 3); return Math.max(...loose.map((p, i) => p.z.c.distanceTo(at[i]))); }, still = go(false), moved = go(true); ok('a room that loses its air carries nobody anywhere: they move as far as they would have', Math.abs(moved - still) < .15, moved.toFixed(2) + ' m against ' + still.toFixed(2) + ' m'); }
+// ---------- what does: the lives rule ----------
+{ const s = make(2), C = s.crew, a = C[0], b = C[1]; a.human = true; b.human = false; kill(s, a); run(s, .1); ok('a player who dies takes over the body the computer was playing', s.crew[0] === b && b.human === true && a.human === false && s.swaps === 1); ok('and the mission goes on', !s.over);
+  run(s, 30); ok('nobody comes back', a.own.mode === 'dead' && a.gone === true); const lost = s.crew.filter(d => d.own.mode === 'dead').length; ok('one of the crew is lost, whoever was playing it', lost === 1);
+  kill(s, b); run(s, .1); ok('with the last of them dead it is over', s.over === 'crew', String(s.over)); }
+{ const s = make(2), C = s.crew; C[0].human = C[1].human = true; kill(s, C[0]); run(s, 30); ok('with no body left to take, a dead player stays dead and the other plays on', C[0].own.mode === 'dead' && !s.over && !s.swaps); }
+{ const s = make(4, 'squall'), C = s.crew; C[0].human = true; kill(s, C[0]); run(s, 30); ok('on the easiest setting too', s.crew[1].own.mode === 'dead' && s.swaps === 1); }
+console.log(bad ? `${bad} FAILED` : 'all ok'); process.exit(bad ? 1 : 0);
