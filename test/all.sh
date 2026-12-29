@@ -6,6 +6,7 @@ for m in rig trawler tanker flood; do for w in squall storm monster; do for p in
 seq 1 3 | sed 's/.*/squall &\nstorm &\nmonster &/' | xargs -P "$N" -I{} sh -c 'set -- {}; node test/fire.js $1 $2 > '"$T"'/fire-$1-$2.log 2>&1' || E=1
 for m in rig trawler tanker flood; do node test/respawn.js $m || E=1; done > "$T/respawn.log" 2>&1
 node test/respawn-fire.js > "$T/respawn-fire.log" 2>&1 || E=1
+printf 'squall\nstorm\nmonster\n' | xargs -P "$N" -I{} sh -c 'node test/late.js {} > '"$T"'/late-{}.log 2>&1' || E=1
 node test/ai-names.js > "$T/ai-names.log" 2>&1 || E=1
 node test/step.js > "$T/step.log" 2>&1 || E=1
 node test/orders-fire.js > "$T/orders-fire.log" 2>&1 || E=1
@@ -14,6 +15,7 @@ node test/strop.js > "$T/strop.log" 2>&1 || E=1
 node test/score.js > "$T/score.log" 2>&1 || E=1
 node test/sound.js > "$T/sound.log" 2>&1 || E=1
 node test/control.js > "$T/control.log" 2>&1 || E=1
+node test/space-danger.js > "$T/space-danger.log" 2>&1 || E=1
 node test/space-know.js > "$T/space-know.log" 2>&1 || E=1
 node test/space-prompts.js > "$T/space-prompts.log" 2>&1 || E=1
 node test/prompt.js > "$T/prompt.log" 2>&1 || E=1
