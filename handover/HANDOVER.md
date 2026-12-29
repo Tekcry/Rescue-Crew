@@ -268,3 +268,11 @@ The owner's rule (`feedback/test-rule.md`, last section): on the hardest setting
   - Monster, one expert with the AI: 8 on all six (10.9-13.1). Two experts: 8 on all six (9.5-10.7). Four experts: 8 on all six (7.8-11.1). All 100%, no crew lost.
   - Monster, stand-in, one player: 5, 5, 5, 5, 7, 5. Two: 6, 6, 5, 4, 5, 3. Four: 6, 8, 6, 8, 8, 6. Two AI: 4, 3, 3, 3, 3, 3.
   - Squall and Storm: 8 on every seed for one, two and four stand-ins (6.8-10.4 min) and for two AI (9.9-14.3 min). Before the movement fixes (v4.73) Storm with two stand-ins averaged 5.3 and Squall 7.2, and games took 12-17 min: both are easier and quicker now.
+
+### After v4.89: Storm made harder for ordinary play (branch `station6`)
+
+- Storm is now `foul1: 1.7, alone: .7` (was `foul1: .5`, and one player alone got the default half rate). `foul1` by itself could not place both: with one player at half rate, one stand-in still saved 8 on every seed at `foul1` 2.0, where two were already down to 3-6. Squall is untouched.
+- Tables on v4.89 with these numbers, saved of 8, seeds 1-6 (minutes):
+  - Storm, one expert with the AI: 8 on all six (9.8-11.9). Two experts: 8 on all six (9.1-11.6). Four experts: 8 on all six (8.6-9.8). All 100%, no crew lost.
+  - Storm, stand-in, one player: 5, 5, 5, 8, 8, 8. Two: 6, 6, 5, 8, 5, 5. Four: 8 on all six. Two AI: 4, 4, 4, 3, 5, 3 (they were 8 on all six: the AI uses no fan or flask, so alone it now does no better on Storm than on Monster).
+  - Monster for comparison (v4.89): stand-in, one player 5, 5, 5, 5, 7, 5; two 6, 6, 5, 4, 5, 3; two AI 4, 3, 3, 3, 3, 3.
