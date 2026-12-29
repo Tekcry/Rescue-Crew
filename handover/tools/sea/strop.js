@@ -1,0 +1,4 @@
+// On the hook with the wire slack, stood on the upturned trawler, fitting a strop on somebody beside them (RT held, X held)
+const o = await p.evaluate(() => { const s = S(), b = s.boats[0], d = s.swimmer; pin = V3(b.pos.x - 2.92, b.pos.y + 13, b.pos.z); go(30); tap(0); go(150); hold(13); let n = 0; while (!d.g && n++ < 1500) go(1); hold(13, false); go(40); s.L += 1.5; go(60);
+  const q = s.people.filter(p => p.state === 'hull').sort((x, y) => x.f.c.distanceTo(d.f.c) - y.f.c.distanceTo(d.f.c))[0]; q.place(d.f.c.clone().add(V3(0, 0, 1.1)), V3(0, 0, -1)); hold(7); go(30); hold(2); let k = 0; while (!s.latched && k++ < 300) go(1); go(40); const c = d.f.c; return { c: [c.x, c.y, c.z], up: d.f.up.y, strop: q.strop, latched: !!s.latched, g: !!d.g }; });
+console.log(JSON.stringify(o)); const [x, y, z] = o.c; await shot('strop-a', [x - 3.4, y + .9, z + 3.6], [x, y + .5, z + .4], 50); await snap('strop-b');

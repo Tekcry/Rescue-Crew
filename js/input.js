@@ -39,6 +39,7 @@ const Input = globalThis.Input = {
   // Orders for an AI partner: is the button down, and which way is the player pointing? While the wheel is open the pointing hand moves nothing else.
   quiet: {},
   order(id, shoulder) { if (this.touch[id]) return !!this.touch[id].order; if (MAP[id]) return !!down[MAP[id].order]; const p = this.pads.find(p => p.id === id); return !!p && (p.b(15) > .5 || shoulder && p.b(4) > .5); },
+  seat(id, flies) { const t = this.touch[id]; if (t) return !!t.seat; const m = MAP[id]; if (m) return !!down[flies ? m.winch[0] : m.lift[0]]; const p = this.pads.find(p => p.id === id); return !!p && p.b(3) > .5; }, /* is the seat button down? Y on a controller; on a keyboard T or Y at the controls, R or I in the other seats */
   point(id) { const t = this.touch[id]; if (t) return [t.ox || 0, t.oy || 0]; const m = MAP[id]; if (m) return [(down[m.x[0]] ? 1 : 0) - (down[m.x[1]] ? 1 : 0), (down[m.y[0]] ? 1 : 0) - (down[m.y[1]] ? 1 : 0)]; const p = this.pads.find(p => p.id === id); return p ? [dead(p.axes[2] || 0), -dead(p.axes[3] || 0)] : [0, 0]; },
   read(id) { const o = this.sense(id); return !this.quiet[id] || this.touch[id] ? o : MAP[id] ? { ...o, x: 0, y: 0 } : { ...o, look: 0, tilt: 0, stick: 0, winch: o.face || 0 }; },
   sense(id) {

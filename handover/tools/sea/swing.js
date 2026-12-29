@@ -1,0 +1,5 @@
+// Two on the hook, wound in after the helicopter is thrown 6 m to one side: where they are with 3 m of wire left
+const o = await p.evaluate(() => { const s = S(), d = s.swimmer, q = s.people[0], h = s.heli; pin = h.pos.clone(); pin.y = 22; go(20); tap(0); go(130); hold(13); let n = 0; while (s.L < 15 && n++ < 900) go(1); hold(13, false); go(120);
+  q.state = 'water'; q.place(d.f.c.clone().add(V3(.7, -.2, 0)), V3(0, 0, -1)); hold(7); go(8); hold(6); hold(2); n = 0; while (!(s.carry && s.latched) && n++ < 600) go(1); hold(2, false); go(60);
+  for (let i = 0; i < 20; i++) { pin.x += .3; go(1); } hold(12); n = 0; let far = 0; while (s.L > 3 && n++ < 900) { go(1); if (s.L < 4) far = Math.max(far, Math.hypot(d.f.hip.x - s.hoistNow.x, d.f.hip.z - s.hoistNow.z)); } const c = s.hoistNow; return { c: [c.x, c.y, c.z], L: s.L, far, off: Math.hypot(d.f.hip.x - c.x, d.f.hip.z - c.z), carry: !!s.carry }; });
+console.log(JSON.stringify(o)); const [x, y, z] = o.c; await shot('swing-a', [x + .5, y - 1.5, z + 9], [x + .5, y - 1.8, z], 50);
