@@ -72,7 +72,7 @@ A rescue ends when everyone is safe or lost and every swimmer is back in their s
 Every rescue ends on one page: stars out of five, a percentage, people saved, how many of the crew came back unharmed, hurt or lost, the time, and the best on this device for that mission and difficulty. It says **New best** when it is one. Nothing about it shows during play.
 
 - **Stars.** Everybody saved is worth 80 per cent and a crew with nobody lost 20. Five stars and 100% are for both, and for nothing else. Short of a full save each person is worth an equal part of the 80, and the crew only move a run about inside half of the next person's part: a run with more saved always scores more than one with fewer. Every 20 per cent is a star, and anybody saved is worth one.
-- **The crew** are players and AI alike, an AI pilot too. Coming back hurt is shown and costs nothing. Losing one does, and somebody who was lost stays lost here even though they came back half a minute later. Hurt in the fire and in space is a wound or passing out. At sea it is worn out in the water, arms burnt out on the rig, a shock from the live wire, or a falling plate. Stumbles do not count.
+- **The crew** are players and AI alike, an AI pilot too. Coming back hurt is shown and costs nothing. Losing one does, and somebody who was lost stays lost here: at sea whoever comes as relief is another person in their place. Hurt in the fire and in space is a wound or passing out. At sea it is a bad fall or a blow from the hook, worn out in the water, arms burnt out on the rig, a shock from the live wire, or a falling plate. Stumbles do not count.
 - **Best** is the higher percentage, then the shorter time: that is all the time counts for. It is kept in the browser only. Online everyone sees the same result and each device keeps its own best.
 
 `node test/score.js` checks all of it. A crew member who dies and is replaced by a relief still counts as lost, and the page counts whoever is alive in the crew's places at the end as unharmed or hurt: a crew of two with one dead and relieved reads "2 unharmed, 1 lost". For the stars the crew is still as many as set out, so a death costs the same with a relief or without. `node test/relief.js` checks that for every way a relief can be built (the same body alive again, a new body in its place), and against the real rescues.
@@ -164,7 +164,7 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Dive.** Climb out on to the step first, then hold clip: you turn to face outwards and drop close in under the door. Whoever holds the hook keeps it on, and the drum runs free behind them until the pilot touches the winch. Clip again in the water to let go of it.
 
-**Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Take it with the right hand and hold to pull the hook to you. An AI rescuer does the same with the same buttons: it goes for a line let down within 12 m of it in the sea (18 m on a deck), takes it, and hauls the hook in rather than going after it. On your feet it then stays round your waist with both hands free for the casualty, the way a deck crew tends a hi-line, and the hook stays within reach. Hold the right hand again with nobody to grab and you pull more in. The float button lets it go, and so does being knocked down. In the water it has to stay in your hand. Pulling costs grip, and it runs out again if the pull is too hard. `node test/line.js` checks it. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more. The line has weight: it drops and hangs like wet rope, lies over a rail or the corner of a container and bends round it, and drags along what it touches.
+**Guide line.** A light rope with a weighted bag, let down from the hook when a swimmer is off the cable. Take it with the right hand and hold to pull the hook to you. An AI rescuer does the same with the same buttons: it goes for a line let down within 12 m of it in the sea (18 m on a deck), takes it, and hauls the hook in rather than going after it. On your feet it then stays round your waist with both hands free for the casualty, the way a deck crew tends a hi-line, and the hook stays within reach. Hold the right hand again with nobody to grab and you pull more in. The float button lets it go, and so does being knocked down. In the water it has to stay in your hand. Pulling costs grip, and it runs out again if the pull is too hard. `node test/line.js` checks it. If the helicopter drifts more than 34 m off, or the bag jams, it parts at a weak link. There are three, and the lighthouse has more. The line has weight: it drops and hangs like wet rope, lies over a rail or the corner of a container and bends round it, and drags along what it touches. Alone out there with the AI flying, the AI keeps the hook at hand for you while you are off it, as it does at the winch when a person flies, and lets the line down unasked if the hook has hung out of your reach for a while; your own winch buttons still come first, for 5 seconds after each touch.
 
 **What tires a swimmer.** Holding someone who is not clipped on, swimming, steep seas, hauling the guide line, bracing against water on deck, and being knocked down. Hanging on the hook costs nothing. Grip comes back quickly in the seat, in seconds on the float, and slowly standing still on a deck.
 
@@ -186,11 +186,25 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Life raft.** Outside the oil rig, the helicopter carries one packed raft, standing in the doorway. The pilot pushes it out over open water (B on a controller, Space or L on a keyboard, Raft on touch), or a swimmer sitting in the doorway does (B, F or K). It falls as a canister, opens on the water in a couple of seconds and holds six, who stop getting colder in it. Let go of someone beside it and they climb in. The helicopter lifts them from it later, in the same way as from the trawler's own rafts. Landing on the pad puts another raft aboard. An AI pilot drops it on the order Drop raft, and an AI swimmer fills it on Into the raft: on the hook they let go once the pilot has carried them alongside, and loose in the water they swim people over.
 
-**Rescue basket.** It rides folded against the cabin's back wall. With the winch wound in and nothing on the hook, the pilot swaps the hook's strop for it and back (D-pad up on a controller, G or H on a keyboard, Basket on touch). It lifts two people at once and nobody in it needs a strop: bring someone to it and press clip. The price is that it catches the wind and swings, and nobody can be got into a basket that will not keep still. It is still when it is sitting on a deck, in a squall, or when a second rescuer with empty hands is beside it holding it. So in a storm, in the water, it takes two. A rescuer who takes the hook while the basket is on it rides in it, sat on its floor with a hand on each rail, and the basket cannot be put on or taken off while anyone is climbing out or on the hook. Set down on a deck, in the water, or on anything else that takes its weight, they step out (the clip button, which now says Step out), load it from outside, and send it up without them. They get back in the same way when it comes down empty (Get in): nobody climbs into a basket with people in it, and nobody is grabbed or stropped from inside one. An AI rescuer does the same when its pilot has fitted the basket: down in it, out, people in two at a time if the pilot leaves it down for the second, and up in it last or when called back. Where it cannot be loaded, alone in a storm with everyone in the water, it stays in its seat and says Basket swinging, and it says the same stood beside a basket that will not keep still with someone in hand. AI pilots never fit it.
+**Rescue basket.** It rides folded against the cabin's back wall. With the winch wound in and nothing on the hook, the pilot swaps the hook's strop for it and back (D-pad up on a controller, G or H on a keyboard, Basket on touch). It lifts two people at once and nobody in it needs a strop: bring someone to it and press clip. The price is that it catches the wind and swings. A basket that will not keep still can still be tried: it is a steel cage on a string, and it knocks down, injures or kills whoever is pushed at it, by how fast it is moving. It is still when it is sitting on a deck, in a squall, or when a second rescuer with empty hands is beside it holding it. So in a storm, in the water, it takes two. A rescuer who takes the hook while the basket is on it rides in it, sat on its floor with a hand on each rail, and the basket cannot be put on or taken off while anyone is climbing out or on the hook. Set down on a deck, in the water, or on anything else that takes its weight, they step out (the clip button, which now says Step out), load it from outside, and send it up without them. They get back in the same way when it comes down empty (Get in): nobody climbs into a basket with people in it, and nobody is grabbed or stropped from inside one. An AI rescuer does the same when its pilot has fitted the basket: down in it, out, people in two at a time if the pilot leaves it down for the second, and up in it last or when called back. Where it cannot be loaded, alone in a storm with everyone in the water, it stays in its seat and says Basket swinging, and it says the same stood beside a basket that will not keep still with someone in hand. AI pilots never fit it.
 
-**Slide rope.** A thick rope lies coiled by the door. Out on the step, with a deck or the water between 3 and 22 metres below, put a hand out (LT or RT) and you slide down it in a couple of seconds, without the winch. Any rescuer can, one after another or together, so the hook stays free. It hangs from the helicopter: the pilot has to hold still until feet are down. Getting back up is still the winch's job. The tanker has two winching areas painted on her deck, yellow rings on the two stretches with nothing standing on them. Kicked out of the door it falls ahead of you, hangs taut above your hands and loose below them, lies where it lands, and is hauled back in once you are down.
+**Slide rope.** A thick rope lies coiled by the door. Out on the step, with a deck or the water more than 3 metres below, put a hand out (LT or RT) and you slide down it in a couple of seconds, without the winch. The rope is 22 metres long: from higher than that you come off the end of it and fall the rest. Any rescuer can, one after another or together, so the hook stays free. It hangs from the helicopter: the pilot ought to hold still until feet are down. If the helicopter is moving, the ground is not: above a fast walk it takes your feet from under you, and at speed it is a fall. Getting back up is still the winch's job. The tanker has two winching areas painted on her deck, yellow rings on the two stretches with nothing standing on them. Kicked out of the door it falls ahead of you, hangs taut above your hands and loose below them, lies where it lands, and is hauled back in once you are down.
 
 **Float.** Every swimmer carries one. In the water it holds them up while their grip comes back, but they swim slowly. Swimming and holding people is tiring without it.
+
+## Nothing is refused
+
+The helicopter missions do not stop you doing something because it is dangerous, do not warn you, and do not quietly save anybody. The button says what it always says.
+
+- **Falls.** A fall is paid for by how fast it ends and on what, rescuers and survivors alike. On steel or a roof: about 4 metres puts you on the floor, 6 injures, 10 kills. Into water: about 20 metres injures and 45 kills, and a clean dive is good for more. Injured means a rescuer is down for three seconds and loses half their strength, and a survivor is hurt, as the ones found hurt are. A body that is dead lies as it fell, limp, a survivor's as much as a rescuer's, and slides with the deck if the ship lists.
+- **Unhooking** works at any height. So does letting go of somebody.
+- **Stepping out** of the pilot's or the camera seat works in flight: on to a deck if one is just below the door, otherwise out and down. An AI takes an empty pilot's seat as before.
+- **No strength left** on the hook, in the air: off it you come.
+- **Drifting off.** A rescuer in the water who gets as far from the wreck as a survivor can before being lost is lost too; in the flood the river takes them under the bridge.
+- **The hook, the basket and whoever is on the wire** hurt who they hit: an empty hook from about 5 m/s knocks down and from 12 injures, and does not kill; the basket or a loaded hook does that at half the speed and kills from about 7. Somebody swinging on the wire into somebody else is a blow to both, the one stood still the more. In the water all of it is cushioned.
+- **The life raft** goes out wherever it is pushed out. Over a deck or a roof the canister bursts on it and is wasted, and it does to anybody under it what forty kilos does. The AI still only pushes it out over open water.
+- **Rotor wash** is the same on a helipad and under a low hover as anywhere, it rolls whoever it has knocked down along the deck, and it swings whoever is on the wire.
+- **The winch wire** parts if it carries about a ton and a half for longer than a jolt lasts with somebody on it, and whoever was on it falls. The pilot's cutter works whatever is on the wire: hold the guide-line button for a good second.
 
 ## Seats
 
@@ -462,7 +476,7 @@ In the helicopter, everyone sees the helicopter. A swimmer's camera glides down 
 
 ## Losing someone
 
-Nobody is out for good. Thirty seconds after a crash a new helicopter is over the pad, with everyone who was aboard back in the seat they had. A lost swimmer comes back at the lighthouse or supply ship, or in the helicopter where there is neither, and that still holds for swimmers. Until then their picture follows whoever is still out there. Survivors aboard a helicopter that goes down are back in the sea. If the whole crew is lost at the same time, the rescue is over.
+At sea a rescuer who dies stays dead, where they lie, and counts as lost. Relief comes from the base as somebody new in their place: after 45 seconds in a Squall, as often as it is needed; after 90 seconds in a Storm, once; in a Monster not at all. The radio says once that relief is on its way and roughly how long, and there is no countdown. Until it comes a dead player sees the helicopter's picture. The helicopter is still the old rule for now: thirty seconds after a crash a new one is over the pad, with everyone who was aboard back in the seat they had, and survivors who were aboard are back in the sea. Until then their picture follows whoever is still out there. If the whole crew is lost at the same time, the rescue is over.
 
 **At a fire, dead is dead.** A firefighter who dies stays where they fell, in the coat they died in, and counts as crew lost on the result page. A second truck, Engine 12, is sent with another crew, and whoever was playing the dead one steps down from it as somebody else, with a full bottle, an axe and a rope. On Smoky it is there 45 seconds after the death and comes as often as it is needed. On Blaze it takes 90 seconds and comes once. On Inferno nobody comes. Somebody who dies while it is on its way arrives with it. The radio says once that a second crew is coming and roughly how long it will be, and there is no countdown. While they wait, a dead player sees through the eyes of a crew mate who is still on their feet. With no relief left to come, the rescue plays on as long as anybody can still act, and ends at once when nobody can: everyone dead, or down or pinned inside with nobody to get them out.
 
@@ -509,11 +523,11 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Turn | Look where you want to face: the helicopter turns to follow the camera | same | same |
 | More or less power | RT / LT | R / F | I / K |
 | Winch up or down | RB / LB | E / Q | O / U |
-| Guide line: let it down, or wind it in | X | X | J |
+| Guide line: let it down, or wind it in. Held for over a second: cuts the winch wire | X | X | J |
 | Water cannon on or off, on the oil rig. On a keyboard T and G (Y and H) then aim it up and down | B | Space | L |
 | Life raft, everywhere else | B | Space | L |
 | Rescue basket on or off the hook | D-pad up | G | H |
-| Step out, once parked | A | Space | L |
+| Step out: on to what is under the door, or just out | A | Space | L |
 | Change seat. Hold: pick a seat from the wheel | Y | T | Y |
 
 | Swimmer | Controller | Keyboard left | Keyboard right |
@@ -535,10 +549,10 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Zoom in or out | RT / LT | E / Q (or T / G) | O / U (or Y / H) |
 | Open the camera | X | X | J |
 | Laser (hold), with the camera open | RB | X | J |
-| On the oil rig: spray (hold), and zoom | RT, and RB / LB | E, and T / G | O, and Y / H |
+| On the oil rig: spray (hold). The picture does not zoom there | RT | E | O |
 | Thermal picture on or off | B | F | K |
 | Change seat. Hold: pick a seat from the wheel | Y | R | I |
-| Step out, once parked | A | Space | L |
+| Step out: on to what is under the door, or just out | A | Space | L |
 
 | Firefighter | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
@@ -592,10 +606,24 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Ping, in the helicopter missions | D-pad left | B | N |
 | Pause | Start | P | P |
 
+## Loading
+
+The main menu never waits for a rescue to be made. What used to freeze it was the graphics card building shaders: the first use of an unfinished one stops everything until it is done (on Windows the three that paint the Earth took twenty seconds each).
+
+- **Nothing is drawn with a shader that is not finished.** The card builds them in the background. Whatever needs a new one is left out of that picture and tried again in the next (`Shade` in `js/main.js`).
+- **Every rescue's title page is made ahead**, in idle time on the main menu, a slice a frame, nearest in the row first, and kept. Turning to one that is ready makes nothing: it is put up as it stands. The sea rescues keep up to twelve pages (one for each rescue and weather turned to); the fire and the two stations keep their scene.
+- **Turned to before it is ready**, the picture in front stays up and alive, a little dimmed, and changes when the new one can be drawn whole.
+- **Starting a rescue** lowers a curtain until a whole picture can be drawn, three seconds at most. A crew by itself loses no time: the rescue waits.
+- Making a scene ahead leaves the dice and the hour as it found them, and a rescue is always started fresh: `test/again.js` plays each one twice with the menu in between and compares them.
+
+One slice is one call of a builder, so the longest frame while a page is made is the longest builder (the rig, the fire's street). `node tools/loadtime.js [slow] [day|night]` prints how long each change takes and the longest frame on the way; `test/smoke.js` fails if turning through a ready menu holds a frame for over 200 ms.
+
 ## Code
 
 | File | What it does |
 |---|---|
+| `tools/loadtime.js` | Times the main menu: each rescue chosen twice, started and left, with the processor slowed if asked |
+| `test/again.js` | Plays each rescue, goes round the menu, plays it again: the same rescue and the same picture |
 | `js/rescues.js` | Roles for each rescue |
 | `js/keys.js` | The Controls panel: a drawing of each device and what every button does. Keep it in step with `js/input.js` |
 | `js/input.js` | Controllers, keyboard halves and touch as interchangeable devices |
