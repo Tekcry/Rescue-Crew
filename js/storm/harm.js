@@ -41,7 +41,10 @@ const harm = {
   // Every step, before the helicopter flies: are the blades in anything? If they are, that is the end of flying. There is no hard and soft about it: the tips go round at 200 m/s
   harmStep(t) {
     if (this.blades === undefined) this.blades = 1; const h = this.heli;
-    if (this.blades && this.downT === null && !this.over && !this.demo && this.rotor > .3) { const r = this.rotors(); if (r.main) this.bladeStrike(r.main); }
+    if (this.tailLoss === undefined) this.tailLoss = this.tailSpin = 0;
+    if (this.blades && this.downT === null && !this.over && !this.demo && this.rotor > .3) { const r = this.rotors(); if (r.main) this.bladeStrike(r.main);
+      else if (this.tailLoss < 1) { if (r.tail) this.tailStrike(r.tail, 1); else if (r.boom && r.boom.s > 1.5 && t > (this.boomT || 0)) { this.boomT = t + .6; this.tailStrike(r.boom, clamp(r.boom.s / 9, .15, 1)); } } }
+    this.tailStep();
     if (!this.blades) { this.engine = 0; this.thrust = 0; /* nothing holds it up or holds it level, and with no disc over it there is far less to slow it: it falls as eight tonnes falls */ const sp = h.v.length(); h.f.y += h.m * h.v.y * (.042 + .0062 * sp) * .7;
       /* and on the way down its body may meet what its skids never would: a catwalk, a jib, a pipe rack */ if (sp > 3.4 && t > (this.bodyT || 0)) { const p = h.point(l4.set(0, -.6, 0), l5), c = this.solidNear(p, 2.1, l6); if (c && c.v && c.v.rig && c.v.bay && c.v !== this.skids) { const u = h.velAt(p, l7); if (c.v.velAt) u.sub(c.v.velAt(p, l1)); const vn = -u.dot(l6); if (vn > 3.4) { this.bodyT = t + .5; this.impact(c.v, vn, p.clone()); } } } }
   },
@@ -50,6 +53,19 @@ const harm = {
     const h = this.heli; this.blades = 0; this.engine = 0; this.thrust = 0; this.hull = 0; this.bladeHit = { t: this.t, kind: c.kind, x: c.p.x, y: c.p.y, z: c.p.z }; this.emit('blades', c.p, 1);
     const arm = l1.copy(c.p).sub(h.pos), push = l2.copy(c.n).multiplyScalar(2.5 + Math.min(4, c.s * .3)); h.v.add(push); h.w.add(l3.crossVectors(arm, push).multiplyScalar(.035)); h.w.addScaledVector(l4.set(0, 1, 0).applyQuaternion(h.q), 2.6 + Dice.roll() * .8);
     const v = c.v; if (v && v.rig && v.bay && this.rig) { v.jolt = 90000; v.hurtAt = c.p.clone(); v.by = { tag: 'blades' }; this.rig.fall.strike(v); v.jolt = 0; } /* the rig's own steel takes it as it takes any other blow */
+  },
+  // ---- Losing the tail ----
+  // The tail rotor has met something and is gone (k = 1), or the boom has been bent or broken by a knock (k, by how hard). Without it there is nothing to hold the airframe against the turning of the main rotor
+  tailStrike(c, k) {
+    const h = this.heli; this.tailLoss = Math.min(1, this.tailLoss + k); this.tailHit = { t: this.t, kind: c.kind, k, x: c.p.x, y: c.p.y, z: c.p.z }; this.hull = Math.max(.05, this.hull - .18 * k); this.emit('tail', c.p, this.tailLoss); h.w.addScaledVector(l4.set(0, 1, 0).applyQuaternion(h.q), -.9 * k);
+    const v = c.v; if (v && v.rig && v.bay && this.rig) { v.jolt = 30000; v.hurtAt = c.p.clone(); v.by = { tag: 'tail' }; this.rig.fall.strike(v); v.jolt = 0; }
+  },
+  // The spin. It is the main rotor's own turning force that swings the airframe round, so it is as strong as the power being asked of the rotor: lower the lever and go down and it eases, pull it to stop the descent and it winds up again.
+  // Flying fast the fin does some of the lost rotor's work, so there is a way down: keep the speed on, come in long and low, and take the power off as the skids touch
+  tailStep() {
+    if (!this.tailLoss || this.downT !== null || this.parked || !this.blades) { this.tailSpin = 0; return; } const h = this.heli, pw = clamp(this.thrust / G, 0, 1.6) * clamp(1 + h.v.y / 12, .35, 1.3) /* going down takes less power than staying up, and climbing takes more */, ahead = Math.abs(h.v.x * Math.sin(this.yaw) + h.v.z * Math.cos(this.yaw)), fin = clamp((ahead - 9) / 20, 0, .85);
+    this.tailSpin += (this.tailLoss * 2.6 * pw * pw * (1 - fin) - this.tailSpin) * (this.landed ? .12 : .04); this.yaw -= this.tailSpin * DT;
+    /* and it does not turn about a fixed point: it wanders as it goes round */ const a = this.yaw * .31, k = h.m * Math.min(2.5, this.tailSpin * 1.1); h.f.x += Math.cos(a) * k; h.f.z += Math.sin(a) * k;
   },
   // ---- Coming down on something ----
   // How hard it has come down on a thing, as the push of its whole weight stopping (N s). The thing holds or it does not
@@ -76,11 +92,13 @@ const harm = {
 const STRONG = { canopy: 26000, bus: 34000, house: 52000, flat: 420000, tower: 300000, church: 260000, bridge: 900000 }, clamp = Rescue.clamp;
 const heliStep0 = Sim.prototype.heliStep, fresh0 = Sim.prototype.fresh, touch0 = Sim.prototype.touchdown, pv = V(), pw = V();
 Object.assign(harm, {
-  heliStep(c, t) { this.harmStep(t); return heliStep0.call(this, c, t); },
-  fresh() { this.blades = 1; this.bladeHit = this.fellOn = null; this.airT = 0; return fresh0.call(this); },
+  heliStep(c, t) { this.harmStep(t); if (this.tailLoss && c.yaw) c = { ...c, yaw: c.yaw * (1 - this.tailLoss) }; /* the pedals work what is left of the tail rotor */ return heliStep0.call(this, c, t); },
+  fresh() { this.blades = 1; this.tailLoss = this.tailSpin = 0; this.bladeHit = this.tailHit = this.fellOn = null; this.airT = 0; return fresh0.call(this); },
   // The moment it meets a deck or a roof: how fast it was closing on it just before
   touchdown() {
-    const h = this.heli; pv.copy(h.v); touch0.call(this); const on = this.skids; if (!on) { this.airT = (this.airT || 0) + DT; return; } const air = this.airT || 0; this.airT = 0; if (air < .25) return;
+    const h = this.heli; pv.copy(h.v); touch0.call(this); const on = this.skids; if (!on) { this.airT = (this.airT || 0) + DT; return; } 
+    /* set down still going round: the skids catch, it goes over, and the blades are in the ground */ if (this.blades && this.tailSpin > 1.25 && this.downT === null && !this.over) this.bladeStrike({ kind: on.rig ? 'rig' : on.type || on.kind || 'ship', v: on, p: h.point(l2.set(REACH * .8, 2.2, 0), V()), n: V(0, 1, 0), s: this.tailSpin * 3 });
+    const air = this.airT || 0; this.airT = 0; if (air < .25) return;
     const n = on.n || l1.set(0, 1, 0), vn = -(pv.sub(on.velAt ? on.velAt(h.pos, pw) : pw.set(0, 0, 0)).dot(n)); if (vn > 3.4) this.impact(on, vn, h.point(l2.set(0, -2.6, 0), V()));
   }
 });

@@ -49,13 +49,13 @@ Object.assign(Mate.prototype, {
     let w = p, k = a; const clear = o => { const l = flat(h, o), n = Math.ceil(l / 4); for (let i = 1; i < n; i++) { const m = id(h.x + (o.x - h.x) * i / n, h.z + (o.z - h.z) * i / n); if (tall(m) && m !== a && m !== b) return false; } return true; };
     if (!clear(p) && from[a] >= 0) { w = null; for (let n = 0; k !== b && k >= 0 && n < 200; n++) { k = from[k]; const o = at(k); if (!clear(o)) break; w = o; } w = w || at(from[a]); } this.lane = { t: s.t, p: p.clone(), w, direct: w === p }; return w; // whoever asked compares this with what they asked for, to know they are on the last leg
   },
-  // The pilot keeps the rotor clear of whatever it can see. Where the flying it meant to do would put the blades within a few metres of steel, it backs off level from that steel first,
-  // and climbs if the steel is under the disc. It can still be caught by a gust, by steel coming down, or by its own speed
-  rigFly(s) {
-    const o = this.rigFlyTo(s), h = s.heli; if (s.parked || s.downT !== null || s.landed) return o; const c = s.rotorRoom(2.6, .8); if (!c) return o;
-    const cs = Math.cos(s.yaw), n = Math.sin(s.yaw), ax = c.n.x * 8 - h.v.x * 1.15, az = c.n.z * 8 - h.v.z * 1.15; o.x = clamp((ax * cs - az * n) * .5, -1, 1); o.y = clamp(-(ax * n + az * cs) * .5, -1, 1); o.up = c.over > .3 ? Math.min(o.up, 0) : Math.max(o.up, .45); return o;
+  // The pilot keeps the rotors clear of whatever it can see, in every mission. Where the flying it meant to do would put the blades or the tail within a few metres of something solid, it backs off level from that first,
+  // and climbs if the thing is under the disc. It can still be caught by a gust, by steel coming down, or by its own speed
+  keepClear(s, o) {
+    const h = s.heli; if (!o || s.parked || s.downT !== null || s.landed || !s.rotorRoom) return o; const b = s.base, home = !!b && h.pos.y - b.pos.y < 16 && flat(h.pos, b.world(0, 0, b.pad || 0, W1)) < 12, /* coming down on the pad it knows: it goes in closer to the building there than it would anywhere else */ c = s.rotorRoom(home ? 1 : 3.4, .8); if (!c) return o;
+    const cs = Math.cos(s.yaw), n = Math.sin(s.yaw), ax = c.n.x * 8 - h.v.x * 1.15, az = c.n.z * 8 - h.v.z * 1.15; o.x = clamp((ax * cs - az * n) * .5, -1, 1); o.y = clamp(-(ax * n + az * cs) * .5, -1, 1); o.up = c.over > .3 ? Math.min(o.up || 0, 0) : Math.max(o.up || 0, .45); return o;
   },
-  rigFlyTo(s) {
+  rigFly(s) {
     const h = s.heli, sw = s.swimmer, R = s.rig, o = { x: 0, y: 0, yaw: 0, up: 0, jet: null }, c = Math.cos(s.yaw), n = Math.sin(s.yaw), loose = s.loose, base = s.wx.base ? 25 : 18;
     const go = (x, z, off = 0, stiff = .22, most = 9) => { const dx = x - h.pos.x - off * c, dz = z - h.pos.z + off * n, ax = clamp(dx * stiff, -most, most) - h.v.x * 1.15, az = clamp(dz * stiff, -most, most) - h.v.z * 1.15; o.x = clamp((ax * c - az * n) * .5, -1, 1); o.y = clamp(-(ax * n + az * c) * .5, -1, 1); this.nose = { x: x - h.pos.x, z: z - h.pos.z, d: Math.hypot(x - h.pos.x, z - h.pos.z) }; return Math.hypot(dx, dz); };
     const height = w => { w = Math.min(w, 74); o.up = Math.abs(w - h.pos.y) < 1 ? 0 : clamp((w - h.pos.y) * .24 - h.v.y * .1, -1, 1); };
@@ -123,4 +123,5 @@ Object.assign(Mate.prototype, {
     if (gap < 2.5 && !s.hung) { if (act) o.clip = true; } else if (near && low) head(hook); else walk(way); return o;
   }
 });
+{ const pilot0 = Mate.prototype.pilot; Mate.prototype.pilot = function (s) { return this.keepClear(s, pilot0.call(this, s)); }; }
 })();

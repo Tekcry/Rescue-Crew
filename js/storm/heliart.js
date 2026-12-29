@@ -5,7 +5,7 @@ const T = THREE, { toon } = Art, R = Math.random, M = new T.Matrix4(), Q = new T
 const N = 12; // pieces of blade in the air at once: four blades, three pieces each
 function heliHarm(H) {
   const geo = new T.BoxGeometry(.5, .09, 1), bits = new T.InstancedMesh(geo, toon(0x39414e), N), live = []; bits.frustumCulled = false; bits.castShadow = true; for (let i = 0; i < N; i++) bits.setMatrixAt(i, ZERO); bits.instanceMatrix.needsUpdate = true;
-  const stub = [.2, .13, .24, .16]; let off = false;
+  const stub = [.2, .13, .24, .16]; let off = false, tailOff = 0, smoke = 0;
   return {
     g: bits,
     // The moment the blades meet something: each breaks in three, and the pieces leave the way they were going, flat out and tumbling
@@ -15,8 +15,12 @@ function heliHarm(H) {
         live.push({ p: hub.clone().addScaledVector(rad, r), v: tan.clone().multiplyScalar(sp).addScaledVector(rad, 4 + R() * 8).addScaledVector(up, 2 + R() * 9).add(h.v), q: new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), rad), ax: new T.Vector3(R() - .5, R() - .5, R() - .5).normalize(), w: 6 + R() * 16, len, t: 0, wet: false }); } }
       if (puffs) for (let i = 0; i < 26; i++) puffs.add(hub.x + (R() - .5) * 3, hub.y + R() * .6, hub.z + (R() - .5) * 3, (R() - .5) * 22, 2 + R() * 9, (R() - .5) * 22, .16 + R() * .2, .35 + R() * .5, R() < .6 ? 0xffd27a : 0xfff4d0, { grav: 14 });
     },
+    // The tail rotor meets something: its small blades go, with sparks
+    tailStrike(sim, e, puffs) { if (puffs) for (let i = 0; i < 14; i++) puffs.add(e.x, e.y, e.z, (R() - .5) * 14, 1 + R() * 7, (R() - .5) * 14, .14 + R() * .16, .3 + R() * .4, R() < .6 ? 0xffd27a : 0xfff4d0, { grav: 14 }); },
     update(sim, dt, puffs) {
       const gone = sim.blades === 0; if (gone !== off) { off = gone; H.blades.forEach((b, i) => { b.scale.z = gone ? stub[i] : 1; }); H.disc.visible = !gone; }
+      const tl = sim.tailLoss || 0; if (tl !== tailOff) { tailOff = tl; H.tail.visible = H.tdisc.visible = tl < 1; /* the tail rotor gone; a boom only knocked still carries it */ }
+      if (tl > 0 && puffs && sim.downT === null && (smoke += dt * (4 + 10 * tl)) > 1) { smoke = 0; const p = P.copy(Rescue.ROTOR.TAILHUB).applyQuaternion(sim.heli.q).add(sim.heli.pos); puffs.add(p.x, p.y, p.z, (R() - .5) * 2, 1 + R() * 2, (R() - .5) * 2, .5 + tl * .5, 1.4, R() < .5 ? 0x39414e : 0x66707c, { grav: -1 }); }
       if (!live.length) return; let any = false;
       for (let i = 0; i < N; i++) { const b = live[i]; if (!b || b.t > 7) { bits.setMatrixAt(i, ZERO); continue; } any = true; b.t += dt; const sea = sim.sea.at(b.p.x, b.p.z, sim.t, W).h;
         if (b.p.y < sea) { if (!b.wet) { b.wet = true; if (puffs) puffs.splash(b.p.x, sea, b.p.z, 2.5); b.v.multiplyScalar(.15); b.w *= .2; } b.v.multiplyScalar(1 - 2.5 * dt); b.v.y -= 2 * dt; } else { b.v.y -= 9.81 * dt; b.v.multiplyScalar(1 - .35 * dt); }
