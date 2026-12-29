@@ -2,7 +2,7 @@
 // node test/dead-hands.js [squall|storm|monster] [seed] [players, 1 to 4]     LOG=30 prints where everybody is every so many seconds
 const fs = require('fs'), path = require('path'); console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js');
 for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai', 'dead/hulk', 'dead/power', 'dead/sim', 'dead/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
-const [, , w = 'storm', seed = '1', np = '2'] = process.argv, D = Space.Dead, n = +np, near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const [, , w = 'storm', seed = '1', np = '2'] = process.argv, D = Space.Dead, n = +np, near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z); if (process.env.SET) for (const kv of process.env.SET.split(',')) { const [k, v] = kv.split('='); D.LEVELS[w][k] = +v; } /* SET=foul1=1.1,creep=.0006 tries other numbers for this storm */
 // Knows what the AI knows of what to do next, but has only two hands, a look and one button to do it with
 class Player extends D.Mate {
   constructor(i) { super(i); this.solo = n === 1; this.s1 = 'L'; this.c = 0; this.w = 0; }
