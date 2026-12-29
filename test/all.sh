@@ -6,6 +6,7 @@ for m in rig trawler tanker flood; do for w in squall storm monster; do for p in
 seq 1 3 | sed 's/.*/squall &\nstorm &\nmonster &/' | xargs -P "$N" -I{} sh -c 'set -- {}; node test/fire.js $1 $2 > '"$T"'/fire-$1-$2.log 2>&1' || E=1
 for m in rig trawler tanker flood; do node test/respawn.js $m || E=1; done > "$T/respawn.log" 2>&1
 node test/respawn-fire.js > "$T/respawn-fire.log" 2>&1 || E=1
+printf 'squall\nstorm\nmonster\n' | xargs -P "$N" -I{} sh -c 'node test/late.js {} > '"$T"'/late-{}.log 2>&1' || E=1
 node test/step.js > "$T/step.log" 2>&1 || E=1
 node test/orders-fire.js > "$T/orders-fire.log" 2>&1 || E=1
 for m in trawler tanker rig flood; do node test/orders-sea.js $m || E=1; done > "$T/orders-sea.log" 2>&1
