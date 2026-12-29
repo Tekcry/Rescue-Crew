@@ -39,15 +39,15 @@ class Expert extends Player {
     const go = this.to(r); if (go) return go; const sw = this.hand(flask), M = D.LIST[r], mid = M.ax === 'x' ? V((M.a + M.b) / 2, .5, M.t + (M.s || 0) * 0) : V(M.t, .5, (M.a + M.b) / 2); if (sw) return { ...sw, ...this.look(mid) };
     if (d.own.job && d.own.job.kind === 'flask') return { ...this.keep, use: true, ...this.look(d.own.job.p) }; const q = s.can(d).find(e => !e.dead); if (q && q.kind === 'flask') return { ...this.keep, use: !d.own.spent, ...this.look(q.p) }; if (near(z.c, mid) > .8) return this.go(r, mid); this.spin = (this.spin || 0) + .03; return { ...this.keep, yaw: z.yaw + .5, pitch: .6 * Math.sin(this.spin) }; /* something else is in reach of the hand: looks away from it */
   }
-  // The power, by people who know the order and which battery is good. One of them: the battery from the suit room on the way, into its slot, heating and radio off (air and the lifeboat are what is wanted), out to the cable, back to the main switch.
+  // The power, by people who know the order and which battery is good. One of them: out to the cable first, the battery from the suit room on the way back in, into its slot, heating and radio off (air and the lifeboat are what is wanted), the main switch.
   // Two of them: one sees to the switches and is standing at the main switch when the cable goes in; the other brings the battery and goes out to the cable
   power() {
     const { s, d } = this, g = s.grid, T = g.threat, me = s.crew.indexOf(d), k = POWER.indexOf(me); if (k < 0 || !g || g.live || g.trips || T && !T.over || s.tiedTo(d).length || d.own.spot >= 0 || this.adrift) return null;
     const two = POWER.length === 2, go = q => { this.fixing = q; this.fixT = s.t; return this.use(q, q.room, q.p, q.n); }, off = g.load > D.MOST ? ['heat', 'radio', 'boat'].map(c => g.spotOf(c)).find(q => g.on[q.c]) : null, has = g.carried(d), good = g.cells.find(c => c.good && c.at === 'rack'), mn = g.spotOf('main'), ready = g.fit && g.boxed && (g.fed || g.sun > .8), wait = () => { this.fixing = mn; this.fixT = s.t; return this.to(mn.room) || (near(d.z.c, mn.p) > 1.3 ? this.go(mn.room, V().copy(mn.p).addScaledVector(mn.n, .7)) : { ...this.still(), ...this.look(mn.p) }); };
     const cell = !g.fit ? has && has.good ? g.spotOf('slot') : !has && good ? g.l.find(q => q.cell === good) : null : null;
     if (two && k === 0) return off ? go(off) : null;
-    if (two) return cell ? go(cell) : !g.fit ? null : !g.boxed ? go(g.box) : ready ? go(mn) : wait();
-    return cell ? go(cell) : off ? go(off) : !g.boxed ? go(g.box) : ready ? go(mn) : wait();
+    /* The cable first, in the dark: the sun comes up when it is on (or at six minutes whatever they do), and takes over a minute to reach the wings. So it rises while the battery and the switches are seen to, and nobody waits for it. In the dark the cable gives no shock either */ if (two) return !g.boxed && !has ? go(g.box) : cell ? go(cell) : !g.fit ? null : !g.boxed ? go(g.box) : ready ? go(mn) : wait();
+    return !g.boxed && !has ? go(g.box) : cell ? go(cell) : off ? go(off) : !g.boxed ? go(g.box) : ready ? go(mn) : wait();
   }
   // How long somebody in a room can wait: a fan in the door is worth four times the air, and a room somebody is on the way to with a fan or a flask is not the first to be emptied
   wait(r) { const s = this.s, l = this.left(r), v = Math.max(0, ...s.people.filter(p => p.state === 'in' && p.z.room === r).map(p => p.vac || 0)); return Math.max(0, l) * (s.st.fans.some(q => q.on && q.h.sides.includes(r)) ? 4 : 1) + (90 - v) / .55 + /* once the air is past breathing they have what is left of two and three quarter minutes */ ((team.plan || []).includes(r) && !team.done.has(r) ? 400 : 0); }
