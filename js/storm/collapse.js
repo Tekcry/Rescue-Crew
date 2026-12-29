@@ -83,7 +83,7 @@ class Fall {
   }
   // One floor out of a section that still stands: it gets a section of its own, that has already gone
   tear(m) { const R = this.R, was = m.bay; was.mods = was.mods.filter(o => o !== m); const b = m.bay = R.lone(was, m); b.fell = true; this.s.emit('collapse', m.world(0, 0, 0, a3), .35); this.topple(b); return b; }
-  mayTear(m) { const R = this.R; if (m.bay.fell) return false; if (m.bridge) { const k = m.bay.link; return !!k && k.length === 2 && Object.values(R.bays).some(b => b !== m.bay && !b.fell && b.hp > .3 && b.link && b.link.length === 2 && b.link[0] === k[0] && b.link[1] === k[1]); } const t = TWIN[m.id] && R.by[TWIN[m.id]]; return !!t && !t.gone && !t.bay.fell; }
+  mayTear(m) { if (m.bay.fell) return false; if (m.bridge) { const k = m.bay.link; return !!k && k.length === 2; } return true; } /* any catwalk or stair, the last way across included: nothing is kept standing for being the only way off */
 
   // ---- The crane: the brake on the turntable goes and the boom swings round on the wind, then the stays part and it comes down across whatever is under it. It lies there until the tower goes over and drags it off ----
   craneStep(t) {
@@ -115,8 +115,8 @@ class Fall {
   // Whoever is standing on a floor, hanging from it or close under it at the moment it breaks free is killed there and then: nobody rides it down. The groaning and the lean were the warning.
   // Somebody on the wire with their feet off the deck is not on it.
   bury(mods) { const s = this.s; if (s.demo || s.over) return; const l = s.dolls.filter(d => !this.spared(d) && mods.some(m => this.caught(d, m))); if (s.carry && !l.includes(s.carry) && s.lead && l.includes(s.lead)) l.push(s.carry); for (const d of l) this.kill(d, mods[0].bay.id); /* whoever hung here and let go earlier left nothing behind on it */ }
-  spared(d) { return d.state === 'lost' || d.state === 'safe' || d.state === 'aboard' || d.state === 'hung' || d.p.hL.w === 0 || !!d.own && d.mode === 'dead'; }
-  caught(d, m) { const g = d.g; if (g === m || g && g.mod === m && !g.off) return true; if (!d.own && d.state === 'hull' && d.boat && d.boat.perch && d.boat.mod === m) return true; if (d.state === 'carried') return false; const l = m.local(d.f.c, a1); if (abs(l.x) > m.hw + .3 || abs(l.z) > m.half + .3) return false; const y = l.y - m.slope(l.x, l.z); return y > -4 && y < -.3 || y >= -.3 && y < 3.2 && !(g && g !== m && !g.wreck) /* not somebody on the next floor along */ && (d.own ? d.mode === 'free' : d.state === 'deck' || d.state === 'held'); }
+  spared(d) { return d.corpse || d.state === 'lost' || d.state === 'safe' || d.state === 'aboard' || d.p.hL.w === 0 || !!d.own && d.mode === 'dead'; }
+  caught(d, m) { const g = d.g; if (g === m || g && g.mod === m && !g.off) return true; if (!d.own && d.state === 'hull' && d.boat && d.boat.perch && d.boat.mod === m) return true; const l = m.local(d.f.c, a1); /* on the wire or not: under a floor that comes down is under it */ if (abs(l.x) > m.hw + .3 || abs(l.z) > m.half + .3) return false; const y = l.y - m.slope(l.x, l.z); return y > -4 && y < -.3 || y >= -.3 && y < 3.2 && !(g && g !== m && !g.wreck) /* not somebody on the next floor along */ && (d.own ? d.mode === 'free' : d.state === 'deck' || d.state === 'held'); }
   kill(d, by) { const s = this.s; s.squashed = (s.squashed || 0) + 1; if (this.log) this.log.push({ t: this.R.t, dead: d.name || 'rescuer', by, on: d.g && (d.g.id || d.g.wreck), was: d.own ? d.mode : d.state }); if (d.own) return s.die(d); if (s.carry === d) s.drop('slip'); for (const m of s.swimmers) s.as(m, () => { if (s.tows.includes(d)) { s.loosen(d); s.freed(d); } }); d.snag = null; d.tail = null; /* and nothing of theirs, a flare say, is left burning where the cage or the rail was */ d.state = 'lost'; s.emit('lost', d.f.c, 1); }
 
   // ---- The sea ----

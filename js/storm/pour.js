@@ -32,7 +32,7 @@ Object.assign(Sim.prototype, {
   // A lump from the cannon meeting somebody on its way
   struck(q, ox, oy, oz) {
     for (const d of this.dolls) { if (d.p.hL.w === 0 || d.state === 'lost' || d.under) continue; const c = d.f.c, dx = q.x - ox, dy = q.y - oy, dz = q.z - oz, l = dx * dx + dy * dy + dz * dz || 1, u = clamp(((c.x - ox) * dx + (c.y - oy) * dy + (c.z - oz) * dz) / l, 0, 1), x = ox + dx * u - c.x, y = oy + dy * u - c.y, z = oz + dz * u - c.z; if (x * x + z * z > .3 || Math.abs(y) > .95) continue;
-      hit(d, q.L * .45, q.vx, q.vy, q.vz); d.hosed = (this.t - (d.hoseT || -9) > .6 ? 0 : d.hosed || 0) + 1; d.hoseT = this.t; if (d.hosed > (d.brace ? 24 : 9)) { this.knock(d, null, .9); d.hosed = 0; } return true; } return false;
+      hit(d, q.L * .45, q.vx, q.vy, q.vz); d.hosed = (this.t - (d.hoseT || -9) > .6 ? 0 : d.hosed || 0) + 1; d.hoseT = this.t; /* it hurts: a little strength or a little life for every lump */ if (d.own) d.own.grip = Math.max(0, d.own.grip - .01); else if (!d.corpse) d.warm = Math.max(.02, d.warm - .004); if (d.hosed > (d.brace ? 24 : 9)) { this.knock(d, { x: q.vx * .22, y: .5, z: q.vz * .22 }, .9); /* and off their feet the way the jet is going, over an edge if there is one */ d.hosed = 0; } return true; } return false;
   },
   // Standing in it
   paddle(d) { const g = d.g, P = this.rig.pour; if (!g || !g.rig || !P || !P.f.live || d.p.hL.w === 0) return; const l = g.local(d.f.hip, m1), k = P.at(g, l.x, l.z), h = P.f.h[k]; d.wade = h; if (h < .02) return; const v = g.velAt(d.f.hip, m2); shove(d, h, d.f.hip.y - d.gap + h, P.f.qx[k] / h + v.x, v.y, P.f.qz[k] / h + v.z, DT, d.brace ? .8 : 0); }
