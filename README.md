@@ -353,6 +353,40 @@ The tanks fill whatever is sound, and every leak drinks from them. Without the w
 | Outer and inner door | Each shuts the other first, then lets the air out or in |
 | Plates and welders, beside the outer door and in the ship | Hold Use to take one, or the two together |
 
+## Dead Air
+
+A second rescue in space. A station of a hundred and fifty metres has been silent for five days. Eight people are somewhere in it. The ship has five spare seats and the lifeboat three. It begins aboard Rescue 11, already joined on to the side of the docking hall with the hatch still shut: gear from the racks, let the pressure through, crank the hatch. The station lies across the ship's windows, and the ship's searchlight goes slowly along it.
+
+**The station.** A docking hall, a long corridor with sixteen rooms off it in two rows, an engine block, a beam of 122 m with eight wings across the middle, and a crawlway 1.7 m wide along the backs of the rooms on one side: the second way round. Six or seven rooms can be got into in any one rescue and the rest are sealed off. Which ones they are and where along the corridor is drawn afresh each time, always with the power room across from the suit room, life support, and a lifeboat. The more there are to play, the further away it all lies. There is no up in there: hand holds run along every side, never more than an arm's length apart, and there are loops for the feet on the floor and on the ceiling.
+
+**Waking it up.**
+
+1. In the power room four switches are up: air, heating, lifeboat, radio. The station can carry two at once, so two have to come down first.
+2. In the suit room hang three batteries. Little windows show which one still has something in it. It is as much to carry as a person.
+3. Outside, on top of the suit room, the cable from the wings hangs loose beside its box. It is safe to connect in the dark. Once the sun is on the wings it is live, and gives a shock.
+4. The sun comes up soon after that. From the pilot's seat the left stick turns the whole station with the ship; a dial over the main switch shows how much sun the wings get.
+5. Then the main switch.
+
+Air clears the haze, heating melts the ice off hatches and brings people round, the lifeboat takes three once it has charged, and the radio brings in one call. But the thaw makes water, and water creeps over the sockets: mop it up, or there is a bang and a floating fire. Fires want an extinguisher, or the main switch off.
+
+About a minute later it all goes dark again: whatever broke it in the first place is still broken. It is there to be seen from the start: a wet plug, two crossed plugs, a torn cable or a burnt fuse. Then comes the last trouble, one of four: debris that holes a room, a tank in life support that has to be let down at its valve, the station losing height until somebody pushes it up from the pilot's seat (the views shake and the top of the air glows orange underneath her), or bad air at the far end. Each of them is announced by one call on the radio: one plain sentence (in `LINES` in js/radio.js), whose words stand in the picture only for as long as the voice takes to say them, and for the same time with the radio switched off. Nothing stays on screen that says what to do. Nothing else is said: mission control, which talks a crew through the small station, keeps quiet here.
+
+With that mended, and air and heating on, life support is a place to stay: whoever gets there is saved, and those who are awake make their own way.
+
+**Dark.** At first there is no light but the lamps on the helmets, a torch or two that somebody left on, and the ship's own through its hatch. Signs over the hatches go on glowing: a room's name in its colour, a green line round a hatch that can be worked and a red one round a hatch that is sealed off. Small green arrows on the walls always point back to the ship. The helmet lamp sits just behind the eye, so it lights whatever is in front of the face, however close: no view goes black with the nose against a wall or a crate.
+
+**Hatches** need no power. One is held by ice (break it), by a seized crank (force it) or by the air on the far side (let it through by hand). A crowbar is about two and a half times as quick as bare hands.
+
+**Air.** Nobody is short of oxygen. What harms them is what they breathe out, which stays round them with no fan to move it: a shut room with three people in it goes bad in a few minutes. An open hatch helps very little. A fan set in an open hatch clears the room, and so, once, does a flask of air opened in it. The haze shows how bad a room is.
+
+**The people** are cold and muddled. Some have passed out and have to be towed, some stay where they are, some hide until a rescuer is close, and some wander off. Whoever is awake comes along, slowly, when they are told to, and in bad air may forget what they were doing.
+
+js/dead/hulk.js is the station and its air, power.js its power and everything that comes of it, sim.js the rescue, ai.js the partner, outside.js, inside.js and works.js how it looks, stage.js the light and what is drawn. Everything about bodies, hands, lines and the ship is shared with the space station (js/space). Hatches are named after the room behind them ("Power room hatch"), the two ends of the join "Ship hatch" and "Station hatch", the airlock's outer door "Outer hatch".
+
+Outside, the two lanyards of the space station are worked by hand here too (js/space/lanyard.js). The way from the outer door to the box is one yellow rail: up the end of the airlock, over its edge, along its top, up the step and along the suit room's roof as far as the box. A hook put on at the door slides the whole of it, so the job takes one press out and one back; everywhere else outside there are only rungs, and a hook goes from one to the next. `atEdge` and `zone` in js/dead/sim.js say where this station's airlock is, since it is not where the small station has its own: somebody past the door frame and off to one side of it is out of the doorway, and somebody squarely in front of the open door and close is in it. All the outside rails are drawn (js/dead/outside.js). With a crew, whoever is nearest the pilot's seat turns her to the sun (`flier` in js/dead/ai.js) while whoever sees to the power waits by the main switch. `steer` in js/dead/sim.js takes anybody standing in a doorway that is not their way out of its mouth first. Two players get the air going bad at 0.8 of the pace (`S.pace`).
+
+`node handover/tools/dead-pics.js FOLDER run|faults|four|black|caption [squall|storm|monster] [seed]` takes the pictures and makes the checks that need a browser: a whole rescue stage by stage, every fault and last trouble set up by hand, one, two or four players (`PADS=`) with triangles and draw calls, and a measurement that no view with the lamp on is black. `kit-pics.js` and `result-pic.js` take the kit in the hand and the result page. `node test/dead-hands.js WEATHER SEED PLAYERS` plays a whole rescue with stand-ins for people at the controls and `node test/dead-ai.js WEATHER SEED [one]` with the AI: each fails only if the rescue does not end inside twenty minutes or somebody is left waiting on what cannot happen, and prints who was saved, where they ended and how long it took.
+
 ## Weather and air
 
 Effects follow the conditions, so they only show when they would in real life.
@@ -586,6 +620,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/space/shipart.js` | Rescue 11: its rooms, doors, seats, tools and measurements for the game, and how it looks |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
 | `js/space/view.js` | The ship seen from behind, its lamps, the station's windows at night, and how tense the music is |
+| `js/dead/` | Dead Air: the big silent station, its rooms, air and people, and how it is drawn and lit |
 | `js/music.js` | Plays the chosen score's layers, fetches a score when it is picked |
 | `js/score-clock.js` | The rendered Driving and Clock scores |
 | `js/score-data.js` | The rendered Original score |
