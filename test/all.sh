@@ -41,6 +41,7 @@ node test/reel.js > "$T/reel.log" 2>&1 || E=1
 node test/hose.js > "$T/hose.log" 2>&1 || E=1
 node test/gear.js > "$T/gear.log" 2>&1 || E=1
 node test/escape.js > "$T/escape.log" 2>&1 || E=1
+node test/deadly.js > "$T/deadly.log" 2>&1 || E=1
 node test/shaft.js > "$T/shaft.log" 2>&1 || E=1
 node test/ruin.js > "$T/ruin.log" 2>&1 || E=1
 node test/nozzle.js > "$T/nozzle.log" 2>&1 || E=1
