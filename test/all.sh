@@ -52,6 +52,7 @@ node test/body.js > "$T/body.log" 2>&1 || E=1
 node test/people.js > "$T/people.log" 2>&1 || E=1
 node test/lives.js > "$T/lives.log" 2>&1 || E=1
 node test/bodies.js > "$T/bodies.log" 2>&1 || E=1
+node test/unsafe.js > "$T/unsafe.log" 2>&1 || E=1
 node test/space.js > "$T/space.log" 2>&1 || E=1
 node test/space-rescue.js > "$T/space-rescue.log" 2>&1 || E=1
 node test/space-open.js > "$T/space-open.log" 2>&1 || E=1

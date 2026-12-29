@@ -165,7 +165,7 @@ class Town {
       const k = (t - f.t) / 7; if (t >= f.next) { f.next = t + 1.5 - k; d.quake = Math.max(d.quake, .35 + k * .5); s.emit('creak', d.world(0, 0, 0, t1), .4 + k * .6); }
       const j = k * .012 * Math.sin(t * 23); d.pos.set(d.home.x + j * 6, d.free + j * 2, d.home.z); d.q.setFromAxisAngle(UP, d.yaw + j); d.done(); if (k < 1) return;
       f.phase = 2; f.t = t; d.quake = 1; f.y = d.free; f.vy = 0; f.deep = d.deep; d.deep = Math.min(d.deep, 2.1); for (const b of d.solid) if (b.body) b.y0 = -d.deep; s.emit('smash', d.world(0, 0, 0, t1), 1); this.spill(s, d, 4);
-      for (const p of s.people) if (p.snag && p.snag.ves === d) { const l = d.local(p.f.c, V()); l.x = clamp(l.x, -d.hw * .4, d.hw * .4); p.snag = null; p.boat = null; p.state = 'deck'; p.ves = d; p.wait = null; p.spot = null; p.place(d.world(l.x, d.level(l.x) + p.tall, l.z, V()), V(0, 0, 1)); } // the roof has opened up over whoever was in the attic, and they are out on it now
+      for (const p of s.people) if (p.snag && p.snag.ves === d && p.boat && p.boat.perch) { p.snag.l = d.local(p.boat.pos, V()); p.snag.l0 = d.local(p.snag.at, V()); } // whoever is shut in the attic goes with the house: nothing lets them out but a rescuer
     }
     // Afloat, with the eaves a little above the water and settling as it is knocked about. It takes a while to get up to the speed of the stream
     const w = Math.sin(t * .9 + d.home.x), W = Math.sin(t * .67 + d.home.z), low = d.floors > 1 ? 2 : .9, sunk = f.dmg > 1 ? (f.down = (f.down || 0) + DT * .32) : 0, want = lv + low * (1 - .5 * Math.min(1, f.dmg)) + w * .08 - sunk; f.vy += ((want - f.y) * 5 - f.vy * 2.4) * DT; f.y += f.vy * DT;
@@ -173,7 +173,8 @@ class Town {
     d.pos.x += f.v.x * DT; d.pos.z += f.v.z * DT; f.yaw += f.spin * DT; d.pos.y = f.y; this.strike(s, d, t);
     if (d.pos.z + this.reach(d, 0, 1) > CATCH) { const over = d.pos.z + this.reach(d, 0, 1) - CATCH; d.pos.z -= over; if (f.v.z > .3) this.hit(s, d, f.v.z * 1.4, t1.set(d.pos.x, f.y, CATCH)); f.v.z = Math.min(0, f.v.z); f.spin *= .98; f.dmg += DT / 11; if (t > f.next) { f.next = t + 1.2 + Dice.roll() * 1.4; d.quake = Math.max(d.quake, .5); s.emit('creak', d.pos, .8); } } // held on the piers with the whole river behind it
     f.dmg += DT / 210; const list = Math.min(.42, .02 + f.dmg * .07 + sunk * .16); r2.setFromAxisAngle(t2.set(1, 0, 0), list * f.say + w * .02); r3.setFromAxisAngle(t2.set(0, 0, 1), W * .025 + list * .5 * f.say); d.q.setFromAxisAngle(UP, f.yaw).multiply(r2).multiply(r3); d.done();
-    if (f.dmg > 1 && !f.burst) { f.burst = true; d.quake = 1; s.emit('smash', d.pos, 1); this.spill(s, d, 9); } if (sunk > d.tall + low + .6) { d.gone = true; this.spill(s, d, 3); }
+    for (const p of s.people) if (p.snag && p.snag.ves === d && p.snag.l && p.boat && p.boat.perch) { d.world(p.snag.l.x, p.snag.l.y, p.snag.l.z, p.boat.pos); d.world(p.snag.l0.x, p.snag.l0.y, p.snag.l0.z, p.snag.at); }
+    if (f.dmg > 1 && !f.burst) { f.burst = true; d.quake = 1; s.emit('smash', d.pos, 1); this.spill(s, d, 9); } if (sunk > d.tall + low + .6) { d.gone = true; this.spill(s, d, 3); for (const p of s.people) if (p.snag && p.snag.ves === d && p.state !== 'lost') { p.snag = null; p.state = 'lost'; s.emit('lost', p.f.c, 1); } /* and goes down with it */ }
   }
   // How far the walls stick out from the middle in a direction
   reach(d, x, z) { const a = d.fate && d.fate.yaw !== undefined ? d.fate.yaw : d.yaw, c = Math.cos(a), n = Math.sin(a); return Math.abs(x * c - z * n) * d.hw + Math.abs(x * n + z * c) * d.half; }
