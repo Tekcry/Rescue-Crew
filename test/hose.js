@@ -1,5 +1,5 @@
 // The fire hose, without a screen: it does not stretch, it stops you, it goes round corners and nothing solid lets it through. node test/hose.js
-const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../js'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['storm/sim', 'storm/limp', 'storm/ships', 'fire/tower', 'fire/wood', 'fire/ruin', 'fire/wet', 'fire/reel', 'fire/sim', 'fire/bar', 'fire/flee', 'fire/basket', 'fire/medic']) (0, eval)(fs.readFileSync(path.join(js, f + '.js'), 'utf8'));
+const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../js'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['storm/sim', 'storm/limp', 'storm/ships', 'fire/tower', 'fire/wood', 'fire/ruin', 'fire/wet', 'fire/reel', 'fire/sim', 'fire/bar', 'fire/burn', 'fire/rack', 'fire/rope', 'fire/flee', 'fire/basket', 'fire/medic']) (0, eval)(fs.readFileSync(path.join(js, f + '.js'), 'utf8'));
 let bad = 0; const F = Fire.F, SEG = Fire.SEG, V = (x, y, z) => new THREE.Vector3(x, y, z), ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, x); };
 const world = () => { let r = 4242; const s = new Fire.FireSim('squall', { rnd: () => (r = r * 16807 % 2147483647) / 2147483647 }), T = s.tower; T.b.fill(0); for (const z of T.zones) z.T = z.S = 0; for (const p of T.ports) if (p.kind === 'door') { p.locked = false; p.open = 1; p.ajar = 1; } T.remap(); return s; };
 const s = world(), T = s.tower, d = s.crew[1]; d.human = true;
@@ -18,7 +18,7 @@ const walk = (x, y, z, t = 40) => { const w = T.route({ x: d.f.hip.x, y: d.f.hip
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // ---- 1. All of it out, pushed against: it will not stretch and it will not let you on
-at(-5.4, 0, 10.4, Math.PI); press('act'); const h = d.own.hose; ok('a reel holds a set length', h.max === Fire.LONG.hose && h.max >= 15 && h.max <= 25, h.max + ' m'); at(-9, F, 1.1, -1.2); press('act'); ok('coupled on floor 1', h.src === 'pipe1');
+at(1, 0, 11.3, Math.PI); press('act'); const h = d.own.hose; ok('a reel holds a set length', h.max === Fire.LONG.hose && h.max >= 15 && h.max <= 25, h.max + ' m'); at(-9, F, 1.1, -1.2); press('act'); ok('coupled on floor 1', h.src === 'pipe1');
 go(-6.8, 0); go(0, .2); ok('it is laid along the corridor behind you', h.n.length > 15 && Math.abs(chain(h) - flat(h.n[0], h.tip)) < 2.2, `${chain(h).toFixed(1)} m of hose for ${flat(h.n[0], h.tip).toFixed(1)} m walked`);
 const end = go(11.3, 0, 12); run(1, { y: 1 }); const x1 = d.f.hip.x; let lo = 99, hi = -99, fast = 0; for (let k = 0; k < 240; k++) { step({ y: 1 }); lo = Math.min(lo, d.f.hip.x); hi = Math.max(hi, d.f.hip.x); fast = Math.max(fast, d.f.v.length()); }
 ok('it runs out before the far end of the corridor', !end && h.taut, `stopped at x ${x1.toFixed(1)} of 11.8`); ok('and holds you there, without bouncing', hi - lo < .15 && fast < .9, `moved ${(hi - lo).toFixed(2)} m in 4 s of pushing, fastest ${fast.toFixed(2)} m/s`);
@@ -44,7 +44,7 @@ for (const p of back) go(p.x, p.z, 5); go(-9.2, .8); run(3); ok('and it winds in
   go(out.x, out.z, 5); walk(-9.2, F, .8); go(-9.2, .8); run(3); p.closing = .01; run(2); ok('with the hose gone it shuts', T.shut(p) && !p.chock && p.ajar < .03); T.set(p, 1); run(.5); void z; }
 
 // ---- 5. Up the stairs and along the next floor
-W.wall = W.cut = W.under = 0; const st = walk(-5.5, 2 * F, 0, 30); ok('up the stairs with it', st && d.f.hip.y > 2 * F, `at ${d.f.hip.x.toFixed(1)}, ${d.f.hip.y.toFixed(1)}, ${d.f.hip.z.toFixed(1)}`); run(2);
+W.wall = W.cut = W.under = 0; { const p = T.ports.filter(p => p.kind === 'door' && p.k === 1 && p.wall.along !== 'x').sort((a, b) => a.x - b.x)[0]; for (const u of [1, -1]) go(p.x + u, p.z, 4); } /* through the middle of the stair door, not along its frame */ const st = walk(-5.5, 2 * F, 0, 30); ok('up the stairs with it', st && d.f.hip.y > 2 * F, `at ${d.f.hip.x.toFixed(1)}, ${d.f.hip.y.toFixed(1)}, ${d.f.hip.z.toFixed(1)}`); run(2);
 { let air = 0, n = 0; for (const q of h.n.slice(0, -4)) if (!q.fix) { n++; if (q.y - h.ground(T, q.x, q.y + .12, q.z) > .35) air++; } ok('it lies on the steps and the floor', air < 2, `${air} of ${n} joints off the ground, not counting the last four, which rise to the holder`); ok('never through the stair or the floor', W.wall + W.cut + W.under === 0, `${W.wall} in a wall, ${W.cut} cutting a corner, ${W.under} under the floor`); }
 walk(-9.2, F, .8, 30); go(-9.2, .8); run(3);
 // ---- 6. The whole run

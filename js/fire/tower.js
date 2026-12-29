@@ -61,7 +61,7 @@ class Tower {
   inWell(x, z, g = 0) { return x > LIFT.x0 - g && x < LIFT.x1 + g && z > LIFT.z0 - g && z < LIFT.z1 + g; }
   inCar(p) { const c = this.car; return Math.abs(p.x) < LIFT.half && p.z > LIFT.back && p.z < LIFT.front + .1 && p.y > c.y - .1 && p.y < c.y + LIFT.tall - .3; }
   weaken(dt) {
-    this.crumble(dt); if ((this.sagT = (this.sagT || 0) + dt) >= .5) { this.sag(this.sagT); this.sagT = 0; this.topple(); }
+    this.crumble(dt); if ((this.sagT = (this.sagT || 0) + dt) >= .5) { this.sag(this.sagT); this.sagT = 0; this.topple(); this.letDown(); }
     const { slab, b, wet, zi, zones: Z } = this, rate = dt / (this.level.stand || 170);
     for (let c = PER; c < slab.length; c++) {
       if (!this.timber(c)) continue; const d = c - PER, v = b[d] * clamp((Z[zi[d]].T - 160) / 340, 0, 1) + b[c] * .45; if (v < .05) continue; const was = slab[c], dry = 1 - Math.min(1, (wet[c] + wet[d]) * 1.6); this.wear(c, rate * v * dry);
@@ -71,12 +71,13 @@ class Tower {
   }
   wear(c, n) { if (!n || !this.timber(c)) return; this.slab[c] = Math.max(this.ledge[c] ? .15 : 0, this.slab[c] - n); if (this.slab[c] <= 0) this.cave(c); }
   // A person standing on a floor that is nearly through finishes it off
-  tread(x, y, z, dt, weight = 1) { const c = this.cell(x, y + .1, z); if (c < 0 || !this.timber(c) || this.ledge[c] || this.slab[c] > .3) return false; this.wear(c, dt * .11 * weight); return true; }
-  cave(c) {
-    if (!this.timber(c)) return; const d = c - PER, k = c / PER | 0, [x, y, z] = this.centre(c), hot = this.b[c] > .1 || this.b[d] > .1 || this.char[c] > .5; this.holes[c] = 1; this.slab[c] = 0; this.b[c] = this.h[c] = this.f[c] = 0; this.caves++;
+  // One that is burning now goes far sooner: brave: a firefighter, who walks on it all the same
+  tread(x, y, z, dt, weight = 1, brave = false) { const c = this.cell(x, y + .1, z); if (c < 0 || !this.timber(c) || this.ledge[c]) return false; const lit = brave && this.b[c] > .15; if (this.slab[c] > (lit ? .7 : .3)) return false; this.wear(c, dt * (lit ? .5 : .11) * weight); return true; }
+  cave(c, bulk) { // bulk: one patch of a bigger piece, whose storeys are gone over once at the end
+    if (!this.timber(c)) return; const d = c - PER, k = c / PER | 0; if (!bulk) this.shaky(k); const [x, y, z] = this.centre(c), hot = this.b[c] > .1 || this.b[d] > .1 || this.char[c] > .5; this.holes[c] = 1; this.slab[c] = 0; this.b[c] = this.h[c] = this.f[c] = 0; this.caves++;
     if (hot && this.wet[d] < .3) { this.f[d] = Math.max(this.f[d], .5); this.b[d] = Math.max(this.b[d], .35); } const drop = this.items.filter(b => b.zone.k === k && x + .5 > b.x0 && x - .5 < b.x1 && z + .5 > b.z0 && z - .5 < b.z1); if (drop.length) this.items = this.items.filter(b => !drop.includes(b));
     const id = this.zi[c], p = this.pits[id] || (this.pits[id] = (() => { const a = this.zones[this.zi[d]], b = this.zones[id], p = { kind: 'shaft', pit: true, za: a, zb: b, open: 1, area: 0, up: true, id: this.ports.length, k: k - 1 }; this.ports.push(p); a.ports.push(p); b.ports.push(p); return p; })()); p.area += .8;
-    this.remap(k); this.remap(k - 1); this.wm = null; this.emit('cave', x, y, z, 1, { cell: c, items: drop.length });
+    if (!bulk) { this.remap(k); this.remap(k - 1); } this.wm = null; this.emit('cave', x, y, z, 1, { cell: c, items: drop.length, things: drop, bulk }); this.strip(c, x, z);
     const r = c % PER, i = r % NX, j = r / NX | 0; for (const [n, ok] of [[c - 1, i > 0], [c + 1, i < NX - 1], [c - NX, j > 0], [c + NX, j < NZ - 1]]) if (ok && this.zi[n] === id && this.slab[n] < .8) this.slab[n] = Math.max(.02, this.slab[n] - .12); // it pulls at whatever is next to it
   }
   breach(w, c, s = 1) { if (w.ports.some(q => Math.abs(q.c - c) < (q.w + 1.4) / 2 + .1)) return null; const q = this.port(w, 'breach', c, 1.4, 0, 2.2, { open: 1 }); w.dent = null; this.pairs = null; this.remap(w.k); this.emit('burst', q.x, w.k * F + 1, q.z, s); return q; }
@@ -275,7 +276,7 @@ class Tower {
   water(x, y, z, L, kind) {
     const c = this.cell(x, y, z); if (c < 0) return 0; const n = this.zones[this.zi[c]], u = UNIT / n.V, high = y - n.k * F > 2; let hit = 0;
     const cool = L * (kind === 'fog' ? 1.8 : 1) * (high ? 20 : 9) * u * clamp(n.T / 400, .1, 1.4); n.T = Math.max(0, n.T - cool); n.M = Math.min(1, n.M + cool * .0016 + (this.b[c] > .1 ? L * .022 * u : 0)); /* water on something hot goes up as steam */ if (kind === 'fog') { const w = n.ports.some(p => p.kind === 'window' && p.open) ? 2.6 : 1; n.S = Math.max(0, n.S - L * .0016 * u * w); } /* fog knocks smoke down, and through an open window it drives it out */ if (high) { n.S = Math.max(0, n.S - L * .0022 * u); n.U = Math.max(0, n.U - L * .02); n.was = n.U; L *= .3; }
-    const wetIt = (q, l) => { if (kind === 'fog') l *= .7; hit += this.b[q]; if (this.b[q] > .12) this.e[q] = 1; this.b[q] = Math.max(0, this.b[q] - l * .42); if (this.b[q] < .03) this.b[q] = 0; this.wet[q] = Math.min(1, this.wet[q] + l * .16); this.h[q] = Math.max(0, this.h[q] - l * .5); };
+    const wetIt = (q, l) => { if (kind === 'fog') l *= .7; if (kind === 'can') l *= 1.8; /* close to, and every drop of it where it is wanted */ hit += this.b[q]; if (this.b[q] > .12) this.e[q] = 1; this.b[q] = Math.max(0, this.b[q] - l * .42); if (this.b[q] < .03) this.b[q] = 0; this.wet[q] = Math.min(1, this.wet[q] + l * .16); this.h[q] = Math.max(0, this.h[q] - l * .5); };
     wetIt(c, L); const r = c % PER, i = r % NX, j = r / NX | 0; for (const [d, ok] of [[-1, i > 0], [1, i < NX - 1], [-NX, j > 0], [NX, j < NZ - 1]]) if (ok && this.zi[c + d] === n.id) wetIt(c + d, L * .4); return hit;
   }
   layer(z) { return Math.max(.7, F - .3 - (F - .85) * z.S); } // height of the bottom of the smoke
@@ -291,8 +292,8 @@ class Tower {
 
   // ---------- Finding a way ----------
   // Cheapest way between two points over the cells and stairs. danger(cell) and gate(port) put a price on fire and doors; gate can return Infinity.
-  route(a, b, danger = () => 0, gate = () => 0) {
-    const N = PER * FLOORS, from = this.cell(a.x, a.y, a.z), to = this.cell(b.x, b.y, b.z), OUT = N, W = this.waymap(), at = from < 0 ? OUT : this.freeCell(from), goal = to < 0 ? OUT : this.freeCell(to), D = this.D || (this.D = new Float32Array(N + 1)), P = this.P || (this.P = new Int32Array(N + 1)), done = this.dn || (this.dn = new Uint8Array(N + 1)); D.fill(1e9); done.fill(0); D[at] = 0; P[at] = -1;
+  route(a, b, danger = () => 0, gate = () => 0, plan) {
+    const N = PER * FLOORS, from = this.cell(a.x, a.y, a.z), to = this.cell(b.x, b.y, b.z), OUT = N, W = plan ? plan.W : this.waymap(), at = from < 0 ? OUT : this.freeCell(from, plan && plan.ok), goal = to < 0 ? OUT : this.freeCell(to, plan && plan.ok), D = this.D || (this.D = new Float32Array(N + 1)), P = this.P || (this.P = new Int32Array(N + 1)), done = this.dn || (this.dn = new Uint8Array(N + 1)); D.fill(1e9); done.fill(0); D[at] = 0; P[at] = -1;
     const heap = [[0, at]], push = (d, c) => { let i = heap.push([d, c]) - 1; while (i) { const p = i - 1 >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { const c = i * 2 + 1; if (c >= heap.length) break; const m = c + 1 < heap.length && heap[c + 1][0] < heap[c][0] ? c + 1 : c; if (heap[i][0] <= heap[m][0]) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return t; };
     const go = (c, n, w) => { const d = D[c] + w; if (d < D[n] && d < 1e6) { D[n] = d; P[n] = c; push(d, n); } };
     while (heap.length) { const [, c] = pop(); if (done[c]) continue; done[c] = 1; if (c === goal) break; for (const [n, w, p] of W[c]) go(c, n, w + (n < N ? danger(n) : 0) + (p ? gate(p) : 0)); }
@@ -304,7 +305,12 @@ class Tower {
     if (!(me.x < -8 && me.z < -1.5)) return this.route(me, to, danger, gate); const low = me.x < -10 && me.z > -5, land = me.z <= -5, y = me.y - .1, k = clamp(Math.floor((y + (low ? .3 : -.5)) / F), 0, FLOORS - 2), h = k * F + F / 2, c0 = this.cell(-10.5, k * F + .3, -1), P = (x, y, z) => ({ x, y, z, c: c0, stair: true }), a = P(-11, k * F, -1.4), b = P(-11, h, -5.6), c = P(-9, h, -5.6), d = P(-9, (k + 1) * F, -1.4); let best = null;
     for (const [l, from] of [[low ? [a] : land ? [b, a] : [c, b, a], { x: -10.5, y: k * F + .3, z: -1 }], [low ? [b, c, d] : land ? [c, d] : [d], { x: -9.5, y: (k + 1) * F + .3, z: -1 }]]) { const w = this.route(from, to, danger, gate); if (!w) continue; const n = w.cost + l.length * 4; if (best && best.cost <= n) continue; best = [...l, ...w]; best.cost = n; } return best;
   }
-  freeCell(c) { const ok = this.waycells(); if (ok[c]) return c; const [x, y, z, k] = this.centre(c); let b = c, bd = 99; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const q = this.cell(x + i, y + .3, z + j); if (q >= 0 && ok[q] && (q / PER | 0) === k && this.zi[q] === this.zi[c] && Math.hypot(i, j) < bd) { bd = Math.hypot(i, j); b = q; } } return b; }
+  // The building as it stood before the fire got into its floors: how somebody who has not seen a hole yet thinks they can go. Hand it to route() as the plan
+  asBuilt() {
+    const n = this.items.length * 1000 + this.ports.length; if (this.plan0 && this.plan0.n === n) return this.plan0; const was = [this.holes, this.wayOk, this.wm]; this.holes = this.bare || (this.bare = Uint8Array.from(this.holes, (_, c) => +(c >= PER && this.zones[this.zi[c]].n < 0))); this.wayOk = this.wm = null;
+    const W = this.waymap(), ok = this.wayOk; [this.holes, this.wayOk, this.wm] = was; return this.plan0 = { n, W, ok };
+  }
+  freeCell(c, ok = this.waycells()) { if (ok[c]) return c; const [x, y, z, k] = this.centre(c); let b = c, bd = 99; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const q = this.cell(x + i, y + .3, z + j); if (q >= 0 && ok[q] && (q / PER | 0) === k && this.zi[q] === this.zi[c] && Math.hypot(i, j) < bd) { bd = Math.hypot(i, j); b = q; } } return b; }
   waycells() { if (this.wayOk) return this.wayOk; const o = this.wayOk = new Uint8Array(PER * FLOORS); for (let c = 0; c < o.length; c++) { const [x, y, z] = this.centre(c); o[c] = !(x < -8 && z < -1.5) && !this.holes[c] && !this.items.some(b => b.zone.k * F === y && x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32); }
     // a corner shut in behind furniture is floor, but no way leads from it: only cells joined to a way into their room count
     const seen = new Uint8Array(o.length), st = [], has = new Uint8Array(this.zones.length); for (const [i, j] of this.links()) for (const c of [i, j]) { has[this.zi[c]] = 1; if (o[c] && !seen[c]) { seen[c] = 1; st.push(c); } }
