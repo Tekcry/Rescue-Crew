@@ -23,13 +23,13 @@ class Grid extends Job {
   }
   // ---------- What can be done where ----------
   get down() { return CIRCUITS.filter(c => !this.on[c]).length; } get load() { return CIRCUITS.length - this.down; }
-  carried(d) { return d.own.tool && d.own.tool.kind === CELL ? d.own.tool : null; }
+  carried(d) { return d.own.tool && d.own.tool.kind === CELL ? d.own.tool : (d.own.bag || []).find(q => q.kind === CELL) || null; } // in the hand, or on the belt
   // What the button says there, or why it says nothing. Null: there is nothing to be done with it now
   say(q, d) {
     switch (q.id) {
       case 'air': case 'heat': case 'boat': case 'radio': return { label: this.on[q.c] ? 'Switch off' : 'Switch on' };
       case 'main': return { label: this.main ? 'Switch off' : 'Switch on' };
-      case 'slot': return this.fit || this.dud ? d.own.tool ? null : { label: 'Take out' } : this.carried(d) ? { label: 'Fit' } : null;
+      case 'slot': return this.fit || this.dud ? { label: 'Take out' } : this.carried(d) ? { label: 'Fit' } : null;
       case 'cell0': case 'cell1': case 'cell2': return q.cell.at !== 'rack' ? null : { label: 'Pick up' };
       case 'box': return this.boxed ? null : { label: 'Connect' };
       case 'fault': return this.fixed ? null : { label: q.label };
@@ -45,7 +45,7 @@ class Grid extends Job {
     const q = j.ref; if (!this.open(q, d)) return true; const s = this.s; if (q.b && !(d.own.tool && d.own.tool.kind === EXT)) { const f = q.b; j.p.copy(f.p); if (s.t > (d.burnT || 0)) { d.burnT = s.t + .8; s.hurt(d, .13, a1.copy(d.z.c).sub(f.p).setLength(.5).clone()); } return false; } /* with nothing in their hands: it burns them, and goes on burning */ if (q.b) { const f = q.b, z = d.z; j.p.copy(f.p); f.r = Math.max(0, f.r - .15 * DT); f.v.addScaledVector(z.look, .5 * DT); if (!z.held) z.v.addScaledVector(z.look, -.55 * DT); if (Math.floor(j.t * 10) !== Math.floor((j.t - DT) * 10)) s.emit('spray', a1.set(d.p.hd.x, d.p.hd.y - .3, d.p.hd.z).addScaledVector(z.look, .5), 1, { m: q.room, to: { x: f.p.x, y: f.p.y, z: f.p.z } }); return f.r < .05; } if (q.id === 'box' && this.hot) { this.zap(d, q.p); return true; } if (Math.floor(j.t * 2.2) !== Math.floor((j.t - DT) * 2.2)) s.emit(q.id === 'box' || q.id === 'slot' || q.id === 'fault' ? 'crank' : 'dull', q.p, .5, { m: q.room, solid: 1 }); if (j.t < q.take) return false;
     switch (q.id) {
       case 'main': this.main ? this.trip(false) : this.start(d); break;
-      case 'slot': { const in0 = this.fit || this.dud; if (in0) { const was = !!this.live; this.fit = this.dud = null; s.arm(d, in0); in0.at = 'hip'; if (was) { this.zap(d, q.p); this.trip(true); this.fed = false; } /* out of a live board: a bang, and the dark */ break; } const c = this.carried(d); s.shed(d, c); c.at = 'slot'; c.p.copy(q.p); if (c.good) this.fit = c; else this.dud = c; /* a flat one goes in as well as a good one */ s.emit('couple', q.p, 1, { m: q.room, solid: 1 }); s.emit('fitted', q.p, 1, { m: q.room }); break; }
+      case 'slot': { const in0 = this.fit || this.dud; if (in0) { const was = !!this.live, old = this.carried(d); if (old) { s.shed(d, old); old.at = 'rack'; old.p.copy(old.home); } /* one battery at a time */ this.fit = this.dud = null; s.arm(d, in0); in0.at = 'hip'; if (was) { this.zap(d, q.p); this.trip(true); this.fed = false; } /* out of a live board: a bang, and the dark */ break; } const c = this.carried(d); s.shed(d, c); c.at = 'slot'; c.p.copy(q.p); if (c.good) this.fit = c; else this.dud = c; /* a flat one goes in as well as a good one */ s.emit('couple', q.p, 1, { m: q.room, solid: 1 }); s.emit('fitted', q.p, 1, { m: q.room }); break; }
       case 'cell0': case 'cell1': case 'cell2': { const old = this.carried(d); if (old) { s.shed(d, old); old.at = 'rack'; old.p.copy(old.home); } /* one battery at a time: the other goes back in its place */ s.arm(d, q.cell); q.cell.at = 'hip'; break; }
       case 'box': this.boxed = true; s.emit('couple', q.p, 1, { m: OUT, solid: 1 }); s.emit('wings', q.p, 1, { m: OUT, solid: 1 }); break;
       case 'fault': this.fixed = true; this.fixT = s.t; s.emit('opened', q.p, 1, { m: q.room, solid: 1 }); s.emit('mended', q.p, 1, { m: q.room }); break;
@@ -95,7 +95,7 @@ class Grid extends Job {
   spotOf(id) { return this.l.find(q => q.id === id); }
   next(d) {
     const T = this.threat, near1 = l => l.sort((a, b) => near(a.p, d.z.c) - near(b.p, d.z.c))[0]; if (this.fires.length && d.own.tool && d.own.tool.kind === EXT) return near1(this.fires.map(f => f.spot)); if (T && !T.over) { if (T.kind === 'tank') return this.valve; if (this.hit.open && this.s.people.some(p => p.state === 'in' && p.z.room === this.hit.room)) return this.hit; } if (this.live && this.load > MOST - 1 && this.pools.some(w => w.k > .6)) return near1(this.pools.filter(w => w.k > .6).map(w => w.spot)); if (this.trips && !this.fixed) return this.fault;
-    if (!this.live) { if (this.load > MOST) return CIRCUITS.map(c => this.spotOf(c)).find(q => this.on[q.c]); if (!this.fit) { if (this.dud) return d.own.tool ? null : this.spotOf('slot'); if (this.carried(d) && this.carried(d).good) return this.spotOf('slot'); const c = this.cells.find(c => c.good && c.at === 'rack'); if (c) return this.l.find(q => q.cell === c); if (!this.s.crew.some(m => m !== d && this.carried(m))) return this.spotOf('slot'); } if (!this.boxed) return this.hot ? null : this.box; if (this.fit && (this.fed || this.sun > .8)) return this.spotOf('main'); return null; }
+    if (!this.live) { if (this.load > MOST) return CIRCUITS.map(c => this.spotOf(c)).find(q => this.on[q.c]); if (!this.fit) { if (this.dud) return this.spotOf('slot'); if (this.carried(d) && this.carried(d).good) return this.spotOf('slot'); const c = this.cells.find(c => c.good && c.at === 'rack'); if (c) return this.l.find(q => q.cell === c); if (!this.s.crew.some(m => m !== d && this.carried(m))) return this.spotOf('slot'); } if (!this.boxed) return this.hot ? null : this.box; if (this.fit && (this.fed || this.sun > .8)) return this.spotOf('main'); return null; }
     const want = this.wants(); return want ? this.spotOf(want) : null;
   }
   // Which switch is worth throwing now: something off that is done with, or something on that is needed
