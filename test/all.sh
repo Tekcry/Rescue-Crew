@@ -73,7 +73,7 @@ node test/space-hands.js > "$T/space-hands.log" 2>&1 || E=1
 node test/space-lanyard.js > "$T/space-lanyard.log" 2>&1 || E=1
 node test/space-limbs.js > "$T/space-limbs.log" 2>&1 || E=1
 for w in squall storm; do node test/space-novice.js $w 1 || E=1; done > "$T/space-novice.log" 2>&1
-(node test/space-faults.js; node test/space-leave.js; node test/space-neck.js; node test/space-eye.js; node test/space-chase.js; node test/space-push.js; seq 1 3 | sed "s/.*/squall &\nstorm &\nmonster &/" | xargs -P "$N" -L1 node test/space-solo.js) > "$T/space-faults.log" 2>&1 || E=1
+(node test/space-faults.js; node test/space-leave.js; node test/space-neck.js; node test/space-eye.js; node test/space-chase.js; node test/space-grab.js space; node test/space-grab.js dead; node test/space-adrift.js space; node test/space-past.js; node test/space-stir.js; node test/space-push.js; node test/space-roll.js; seq 1 3 | sed "s/.*/squall &\nstorm &\nmonster &/" | xargs -P "$N" -L1 node test/space-solo.js) > "$T/space-faults.log" 2>&1 || E=1
 for m in rig trawler tanker flood fire; do node test/same.js $m storm 90 || E=1; done > "$T/same.log" 2>&1
 node test/same.js rig storm 240 >> "$T/same.log" 2>&1 || E=1 # long enough for the rescuer to be out, so that the blades are struck and the helicopter falls
 for w in storm monster; do node test/same.js space $w 180 || E=1; done >> "$T/same.log" 2>&1
@@ -85,4 +85,5 @@ for m in rig trawler tanker flood; do SEATS=1 NOCRASH=1 node test/same.js $m sto
 for t in seats parked scan; do node test/$t.js > "$T/$t.log" 2>&1 || E=1; done
 node test/pilot-seat.js > "$T/pilot-seat.log" 2>&1 || E=1 # a person flying with an AI rescuer on the wire, in a real browser
 node test/smoke.js > "$T/smoke.log" 2>&1 || E=1 # every rescue in a real browser: needs playwright, and SOFT=1 where there is no graphics card
+node test/again.js > "$T/again.log" 2>&1 || E=1 # each rescue played twice with the menu in between: needs playwright as well
 cat "$T"/*.log; rm -r "$T"; exit $E

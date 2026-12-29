@@ -37,5 +37,18 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { say(fa
     await p.close();
   };
   const left = all.flatMap(m => m.includes(':') || !['trawler', 'tanker', 'flood', 'rig'].includes(m) ? [m] : [m, m + ':pilot', m + ':swimmer']); /* the sea rescues three times over: left alone, and with a person's hands in each seat. v4.61 to v4.75 froze with a person flying and nothing here pressed a button to find out */ await Promise.all(Array.from({ length: Math.min(N, left.length) }, async () => { while (left.length) await one(left.shift()); }));
+  // The main menu, turned through every rescue twice once the game has had its idle time to make them ready: no picture may stand still for longer than FRAME ms (200: the first time a ready page is put up costs up to 170 ms in one frame on the machine this was written on, the second time under 50), and every one must come up.
+  // What it does not cover: a rescue turned to in the first seconds, before it was made ready (tools/loadtime.js measures that).
+  // A busy machine holds a frame up by itself, so a round that fails is tried again on a fresh page, three in all: a hitch of the game's own making is there every time.
+  if (!process.argv.slice(2).length && !process.env.SOFT) { const FRAME = +process.env.FRAME || 200, seen = []; let r = null, errs = []; for (let go = 0; go < 3 && !(r && r.max <= FRAME && !errs.length); go++) {
+    const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); errs = []; r = null; p.setDefaultTimeout(240000); p.on('pageerror', e => errs.push(String(e.message).split('\n')[0]));
+    await p.addInitScript(w => { localStorage.setItem('rescue-crew.opt', JSON.stringify({ sound: false, music: 'off', hold: true, mission: 'trawler', weather: w, time: 'day' })); }, WEATHER);
+    try { await p.goto(url); await p.waitForFunction('globalThis.__game && __game.ready'); await p.waitForTimeout(1500);
+      const at = await p.evaluate(() => { const L = globalThis.LT = { f: [] }, tick = () => { L.f.push(performance.now()); requestAnimationFrame(tick); }; requestAnimationFrame(tick); const b = document.getElementById('o-mission').getBoundingClientRect(); return [b.left + b.width * .92, b.top + b.height / 2]; }); await p.mouse.click(5, 5); await p.waitForTimeout(1500); /* the first click anywhere starts the sound, which is its own half second and not the menu's */
+      const t0 = await p.evaluate(() => performance.now()), n = all.length * 2; const marks = []; for (let k = 0; k < n; k++) { const was = await p.evaluate(() => __game.shown); marks.push(await p.evaluate(() => performance.now())); await p.mouse.click(at[0], at[1]); await p.waitForFunction(v => __game.shown > v, was); await p.waitForTimeout(500); }
+      r = await p.evaluate(([t0, marks, all]) => { const f = LT.f.filter(t => t > t0); let max = 0, at = 0; for (let i = 1; i < f.length; i++) if (f[i] - f[i - 1] > max) { max = f[i] - f[i - 1]; at = f[i - 1]; } const k = marks.filter(t => t <= at).length - 1; return { max: Math.round(max), to: all[(k + 1) % all.length] + (k < all.length ? '' : ', the second time') }; }, [t0, marks, all]);
+    } catch (e) { errs.push(String(e.message).split('\n')[0]); } if (r) seen.push(r.max); await p.close(); }
+    say(!errs.length && r && r.max <= FRAME, `menu     every rescue turned to twice: ${r ? `the longest frame ${r.max} ms, turning to ${r.to} (${FRAME} allowed${seen.length > 1 ? '; rounds: ' + seen.join(', ') : ''})` : 'did not get through'}${errs.length ? '; errors: ' + errs.slice(0, 3).join(' | ') : ''}`);
+  }
   await b.close(); process.exit(bad ? 1 : 0);
 })();
