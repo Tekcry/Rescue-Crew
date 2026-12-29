@@ -23,7 +23,7 @@ class Score {
   // A score ready to play: its decoded layers and a fader for each. Scores that share audio decode it once
   async set(name) {
     const D = await fetchScore(name); if (!D) throw new Error('no score ' + name); let p = this.bufs.get(D.audio);
-    if (!p) this.bufs.set(D.audio, p = Promise.all(Object.keys(D.audio).map(async k => { const b = await this.x.decodeAudioData(Uint8Array.from(atob(D.audio[k]), c => c.charCodeAt(0)).buffer); delete D.audio[k]; return [k, b]; })).then(Object.fromEntries));
+    if (!p) this.bufs.set(D.audio, p = Promise.all(Object.keys(D.audio).map(async k => { const b = await this.x.decodeAudioData((s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; })(atob(D.audio[k])) /* a plain loop: Uint8Array.from with a function for every byte took thirty times as long, a third of a second of the first Play */); delete D.audio[k]; return [k, b]; })).then(Object.fromEntries));
     const buf = await p; if (!this.sets[name]) { const group = this.g(0, this.fade), gains = {}; for (const k in D.mix) gains[k] = this.g(0, group); this.sets[name] = { D, buf, group, gains, src: null, dying: null }; } return this.sets[name];
   }
   // Change score. Mid-rescue the new one fades in while the old one fades out, on the level the music is already at
