@@ -22,7 +22,7 @@ The game never tells players what to do. Working it out is part of it. The butto
 
 ## On screen
 
-- **Count** at the top and at the end: people rescued out of the total.
+- **Count** at the top: people rescued out of the total.
 - **Compass**, along the top of each picture, a quarter of the horizon wide. Degrees and points, centred on the way that player looks. On it: the wind (a small arrow, where it comes from), home base, people the camera has found (yellow), pings and team mates in their own colours. The one nearest the middle shows how far off it is, in metres.
 - **Fuel** is the fine line under the pilot's compass, with the water tank above it on the oil rig. It colours when it runs low. The small dot on it is how fast the helicopter is slipping sideways.
 - **Button labels.** Whatever you can use has a round picture on the middle of it, with your button on its corner, and beside it what to do and, under that, what it is done to: Pick up, Fire extinguisher. People go by what they do. One picture for each kind of action. What your own hands can do stands along the bottom as a button and a word, and stays there. In the helicopter, the ship and on the fire truck everything you can do is one list at the right-hand edge, with a tag for each player when several of you share the view.
@@ -66,6 +66,16 @@ The wind is never steady for long. Over a minute or so it backs and veers, by ab
 **The lighthouse.** In Tanker, and in Trawler from a storm up, the helicopter is rated for six passengers (five in Trawler, eight on the oil rig), so the pilot ferries people to a lighthouse on a rock. Hover low over its pad and they get out one at a time. The pad also refuels. Meanwhile the swimmer can stay behind and gather the next group: people wait where they are left on a deck, and stay warm in a life raft.
 
 A rescue ends when everyone is safe or lost and every swimmer is back in their seat.
+
+## The result
+
+Every rescue ends on one page: stars out of five, a percentage, people saved, how many of the crew came back unharmed, hurt or lost, the time, and the best on this device for that mission and difficulty. It says **New best** when it is one. Nothing about it shows during play.
+
+- **Stars.** Everybody saved is worth 80 per cent and a crew with nobody lost 20. Five stars and 100% are for both, and for nothing else. Short of a full save each person is worth an equal part of the 80, and the crew only move a run about inside half of the next person's part: a run with more saved always scores more than one with fewer. Every 20 per cent is a star, and anybody saved is worth one.
+- **The crew** are players and AI alike, an AI pilot too. Coming back hurt is shown and costs nothing. Losing one does, and somebody who was lost stays lost here even though they came back half a minute later. Hurt in the fire and in space is a wound or passing out. At sea it is worn out in the water, arms burnt out on the rig, a shock from the live wire, or a falling plate. Stumbles do not count.
+- **Best** is the higher percentage, then the shorter time: that is all the time counts for. It is kept in the browser only. Online everyone sees the same result and each device keeps its own best.
+
+`node test/score.js` checks all of it.
 
 ## Not everyone is just waiting
 
@@ -612,6 +622,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/heli.js`, `js/heli-data.js` | Helicopter sound and its recorded loops |
 | `manifest.webmanifest`, `icons/` | Home Screen app |
 | `js/menu.js` | Directional menu movement |
+| `js/result.js` | The result of a rescue: what happened to the crew, the stars, the best on this device, and the page at the end. Reads the rescue, never changes it |
 | `js/main.js` | Loop, camera, sound, HUD and screens |
 
 `npm test` plays every rescue in every storm without a screen, with AI alone and with a slow, clumsy stand-in for a person in each seat. `node test/deck.js` and `node test/swimmers.js` check the finer points, `node test/seats.js`, `node test/parked.js` and `node test/scan.js` the seats, the parked helicopter and the camera. `node test/reel.js` checks the hose reels and floors giving way, `node test/hose.js` the hose itself (its length, corners, bends, doors and stairs), `node test/doors.js` doors, lifting, the axe and explosions, `node test/blaze.js` the stairs, tools, lift, people running out, basket, ambulances, smoke and carried bodies. `node test/fire.js all 1 3` plays three fires at each difficulty. `node test/space.js` checks moving with no weight, `node test/space-rescue.js` the space station's air, hatches, patch and people, `node test/space-ship.js` the ship and joining on, `node test/space-ai.js storm 1` plays it with two AI astronauts, `node test/space-novice.js` with somebody who has only the left stick, the labels and the map to go by, and `node test/space-feel.js` measures how slowly and calmly bodies, hands and views move.
