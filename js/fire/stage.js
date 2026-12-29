@@ -35,7 +35,7 @@ class FireStage {
     const s = this.s, d = s.crew[i], old = this.figs.find(f => f.d === body), k = this.kits[i]; if (this.hands[i]) this.scene.remove(this.hands[i].g); if (k) { this.scene.remove(k.lamp); if (old) old.kit = k; else this.scene.remove(k.g); } this.dress(d); this.cams.forEach(c => { if (c.d === body) c.fresh = true; });
   }
   // Word over the radio that another truck has been sent, and roughly how long it will be
-  told(e) { if (this.title) return; this.who?.forEach((id, i) => { if (id && (e.first || i === e.who)) Orders.say(id, `Second crew, ${e.s} seconds`, true); }); }
+  told(e) { if (this.title) return; if (e.first && typeof Radio !== 'undefined') Radio.say(`Second crew, ${e.s} seconds`, e.who ? 0 : 1); /* spoken once, by whoever of the crew is left: recorded for 45 and for 90 seconds, a line with no recording stays a written one */ this.who?.forEach((id, i) => { if (id && (e.first || i === e.who)) Orders.say(id, `Second crew, ${e.s} seconds`, true); }); }
 
   // ---------- Controls ----------
   // The truck player is crew 0, firefighters follow. Empty places are played by AI.
