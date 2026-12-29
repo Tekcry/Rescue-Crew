@@ -5,6 +5,7 @@ const M4 = new T.Matrix4(), Q1 = new T.Quaternion(), E1 = new T.Euler(), P1 = V(
 const suit = (coat, hat) => ({ suit: coat, leg: coat, skin: 0xf0b48a, glove: 0x20242c, boot: 0x20242c, fire: 1, hat });
 Object.assign(LOOK, {
   fire1: suit(0xd9a441, 0xffd21f), fire2: { ...suit(0xc98a35, 0xe0312b), skin: 0x8d5a3a }, fire3: { ...suit(0xb99a66, 0xf4f6f4), skin: 0xf6c6a2 }, fire4: { ...suit(0x8a7a5c, 0x3f7fe0), skin: 0xb97a50 },
+  /* the crew of the second truck */ fire5: { ...suit(0x5d5a52, 0xff8a2a), skin: 0xb97a50 }, fire6: { ...suit(0x6b6252, 0x2f9e5a), skin: 0xf6c6a2 }, fire7: { ...suit(0x4f5560, 0xf4f6f4), skin: 0x8d5a3a }, fire8: { ...suit(0x74664e, 0x20242c), skin: 0xf0b48a },
   nan: { suit: 0xb58ad6, leg: 0x6b5a8a, skin: 0xf6c6a2, glove: 0xf6c6a2, boot: 0xe25fa0, head: 'medic' }, student: { suit: 0x2f9e52, leg: 0x33507d, skin: 0x7a4a2e, glove: 0x7a4a2e, boot: 0xf4f6f4, head: 'bosun' }, teacher: { suit: 0xe25fa0, leg: 0x3a4660, skin: 0xb97a50, glove: 0xb97a50, boot: 0x222831, head: 'mate' },
   plumber: { suit: 0x3f7fe0, leg: 0x3f7fe0, skin: 0x8d5a3a, glove: 0x8d5a3a, boot: 0x7d4520, head: 'deckhand' }, nurse: { suit: 0x7fd6cf, leg: 0x7fd6cf, skin: 0xe0a37c, glove: 0xe0a37c, boot: 0xffffff, head: 'mate' }, neighbour: { suit: 0xf2e6c8, leg: 0x5b6470, skin: 0xf0b48a, glove: 0xf0b48a, boot: 0x7d4520, head: 'purser' },
   gardener: { suit: 0x9a6a3c, leg: 0x2f6a3a, skin: 0xe0a37c, glove: 0xe0a37c, boot: 0x2f6a3a, head: 'stoker' }, baker: { suit: 0xfafafa, leg: 0x50586a, skin: 0xf0b48a, glove: 0xf0b48a, boot: 0x222831, head: 'cook' }
@@ -426,6 +427,19 @@ function street() {
   return { g, lamps, flash };
 }
 
+// ---------- The second truck ----------
+// A plain pump, seen across the street: it brings the crew that takes over from the dead
+class Pump {
+  constructor() {
+    const g = this.g = new T.Group(), b = new T.Group(), R = 0xd8332a, W = 0xf6f4ee, DK = 0x20242c, CH = 0xc8ccd2, LIT = Scenery.lit, A = (geo, c, x, y, z, o = {}) => b.add(mesh(geo, c, { at: [x, y, z], ...o }));
+    A(rbox(2.3, 2.1, 2.4, .26), R, -2.8, 1.55, 0); A(rbox(.4, .85, 2.1, .12), 0x9fc6d6, -3.85, 1.98, 0, { line: false }); A(rbox(1.3, .75, 2.45, .1), 0x9fc6d6, -2.75, 2, 0, { line: false }); A(rbox(5.4, 1.9, 2.36, .08), R, 1.15, 1.6, 0); A(rbox(7.7, .3, 2.1, .05), DK, 0, .6, 0, { line: false }); A(rbox(5.1, .3, 1.7, .05), 0x5d6b75, 1.2, 2.66, 0); A(rbox(.3, .16, 2.4, .05), CH, -3.98, .55, 0);
+    for (const s of [-1, 1]) { A(rbox(7.6, .16, .03, .01), W, 0, 1.02, s * 1.2, { line: false }); for (let i = 0; i < 4; i++) A(rbox(1.1, 1.05, .03, .02), CH, -.75 + i * 1.22, 1.78, s * 1.19, { line: false }); for (const x of [-2.7, 1.9]) { A(rod(.52, .36, .52, 18), DK, x, .52, s * 1.02, { rot: [1.57, 0, 0] }); A(rod(.24, .38, .24, 12), W, x, .52, s * 1.02, { rot: [1.57, 0, 0], line: false }); } A(rbox(.06, .18, .34, .03), LIT(0xfffbe6), -3.97, 1, s * .85, { line: false }); A(rbox(.06, .3, .16, .03), LIT(0xff3b30), 3.86, 1.1, s * 1, { line: false }); A(rbox(.4, .2, .5, .06), s > 0 ? 0xff3b30 : 0x3f7fe0, -2.8, 2.72, s * .6, { line: false }); for (const x of [-1.2, 3.4]) A(rod(.03, .3, .03, 6), CH, x, 2.85, s * .4, { line: false }); A(rod(.035, 5, .035, 6), CH, 1.1, 3, s * .4, { rot: [0, 0, 1.57], line: false }); }
+    for (let i = 0; i < 9; i++) A(rod(.022, .8, .022, 6), CH, -1 + i * .53, 3, 0, { rot: [1.57, 0, 0], line: false }); for (let i = 0; i < 7; i++) A(rbox(.03, 1.3, .2, .01), i % 2 ? 0xffd21f : 0xe0312b, 3.865, 1.75, -1 + i * .33, { rot: [i < 3.5 ? .55 : -.55, 0, 0], line: false });
+    Scenery.bake(b); g.add(b); for (const s of [-1, 1]) { const p = textPlane('ENGINE 12', 1.15, .2, '#ffd98a'); p.position.set(-2.75, 1.32, s * 1.22); p.rotation.y = s > 0 ? 0 : Math.PI; g.add(p); } this.lamps = [-1, 1].map(s => { const l = glow(s > 0 ? '#ff4a3a' : '#4a8cff', 3); l.position.set(-2.8, 2.88, s * .6); g.add(l); return l; }); this.heads = [-1, 1].map(s => { const l = glow('#fff3cf', 2); l.position.set(-4.1, 1, s * .85); g.add(l); return l; }); g.visible = false;
+  }
+  update(s, t) { const R = s.relief, x = R.x; this.g.visible = x !== null; if (x === null) return; this.g.position.set(x, 0, Fire.RELIEF.z); this.lamps.forEach((l, i) => { l.material.opacity = Math.max(0, Math.sin(t * 7.1 + i * 3.14)) * .95; }); }
+}
+
 // ---------- The ladder truck ----------
 class Truck {
   constructor() {
@@ -722,5 +736,5 @@ class HeatCam {
     const keep = scene.children.map(o => o.visible); scene.children.forEach(o => o.visible = false); figs.forEach((f, k) => f.g.visible = vis[k] && !f.off); R.autoClear = false; scene.overrideMaterial = this.body; R.render(scene, c); scene.children.forEach((o, k) => o.visible = keep[k]); figs.forEach((f, k) => f.g.visible = vis[k]); scene.overrideMaterial = null; scene.fog = fog; R.autoClear = auto; R.setClearColor(clear); R.setRenderTarget(was); hands.g.visible = true;
   }
 }
-globalThis.FireArt = { HeatCam, House, Map1, Flames, Smoke, Truck, Lines, Spools, Bits, Drops, Cords, soot, Kit, Hands, street, U, wall, wood };
+globalThis.FireArt = { HeatCam, House, Map1, Flames, Smoke, Truck, Pump, Lines, Spools, Bits, Drops, Cords, soot, Kit, Hands, street, U, wall, wood };
 })();

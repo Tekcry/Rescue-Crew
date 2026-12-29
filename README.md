@@ -384,7 +384,9 @@ In the helicopter, everyone sees the helicopter. A swimmer's camera glides down 
 
 ## Losing someone
 
-Nobody is out for good. Thirty seconds after a crash a new helicopter is over the pad, with everyone who was aboard back in the seat they had. A lost swimmer comes back at the lighthouse or supply ship, or in the helicopter where there is neither, and a lost firefighter comes back beside the truck. Until then their picture follows whoever is still out there. Survivors aboard a helicopter that goes down are back in the sea. If the whole crew is lost at the same time, the rescue is over.
+Nobody is out for good. Thirty seconds after a crash a new helicopter is over the pad, with everyone who was aboard back in the seat they had. A lost swimmer comes back at the lighthouse or supply ship, or in the helicopter where there is neither, and that still holds for swimmers. Until then their picture follows whoever is still out there. Survivors aboard a helicopter that goes down are back in the sea. If the whole crew is lost at the same time, the rescue is over.
+
+**At a fire, dead is dead.** A firefighter who dies stays where they fell, in the coat they died in, and counts as crew lost on the result page. A second truck, Engine 12, is sent with another crew, and whoever was playing the dead one steps down from it as somebody else, with a full bottle, an axe and a rope. On Smoky it is there 45 seconds after the death and comes as often as it is needed. On Blaze it takes 90 seconds and comes once. On Inferno nobody comes. Somebody who dies while it is on its way arrives with it. The radio says once that a second crew is coming and roughly how long it will be, and there is no countdown. While they wait, a dead player sees through the eyes of a crew mate who is still on their feet. With no relief left to come, the rescue plays on as long as anybody can still act, and ends at once when nobody can: everyone dead, or down or pinned inside with nobody to get them out.
 
 ## Sound
 
