@@ -1,0 +1,10 @@
+graphics: ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 Laptop GPU (0x00002757) Direct3D11 vs_5_0 ps_5_0, D3D11) 1920x1080
+standing: 300 frames, whole frame 14.9 ms on average, 95% under 18.2, worst 21.4; step 4.0 (worst 8.1), drawing 10.8 (worst 14.6); up to 358255 triangles, 354 draw calls, 0 loose blocks
+dk coming down: 600 frames, whole frame 13.8 ms on average, 95% under 16.7, worst 110.3; step 4.1 (worst 9.3), drawing 9.7 (worst 106.1); up to 387557 triangles, 358 draw calls, 10 loose blocks
+cr coming down: 600 frames, whole frame 20.8 ms on average, 95% under 25.2, worst 33.4; step 6.8 (worst 10.4), drawing 14.0 (worst 23.8); up to 398547 triangles, 369 draw calls, 26 loose blocks
+qu coming down: 600 frames, whole frame 20.3 ms on average, 95% under 24.3, worst 28.2; step 6.6 (worst 14.8), drawing 13.7 (worst 17.8); up to 370743 triangles, 297 draw calls, 50 loose blocks
+we coming down: 600 frames, whole frame 19.6 ms on average, 95% under 23.3, worst 26.1; step 6.3 (worst 9.7), drawing 13.3 (worst 18.2); up to 399999 triangles, 300 draw calls, 63 loose blocks
+mn coming down: 600 frames, whole frame 18.7 ms on average, 95% under 22.4, worst 26.2; step 5.9 (worst 9.7), drawing 12.9 (worst 17.3); up to 401203 triangles, 310 draw calls, 93 loose blocks
+212 frames over 25 ms from standing to the end, the leaning included:
+  dk coming down at 44.00 s: 110.3 ms (step 4.2, drawing 106.1), new on this frame: 2 shader programs, 2 geometries, 0 textures, 10 loose blocks
+  qu leaning at 106.12 s: 271.9 ms (step 7.9, drawing 264.0), new on this frame: 0 shader programs, 0 geometries, 0 textures, 20 loose blocks
