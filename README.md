@@ -75,7 +75,7 @@ Every rescue ends on one page: stars out of five, a percentage, people saved, ho
 - **The crew** are players and AI alike, an AI pilot too. Coming back hurt is shown and costs nothing. Losing one does, and somebody who was lost stays lost here even though they came back half a minute later. Hurt in the fire and in space is a wound or passing out. At sea it is worn out in the water, arms burnt out on the rig, a shock from the live wire, or a falling plate. Stumbles do not count.
 - **Best** is the higher percentage, then the shorter time: that is all the time counts for. It is kept in the browser only. Online everyone sees the same result and each device keeps its own best.
 
-`node test/score.js` checks all of it. A crew member who dies and is replaced by a relief still counts as lost, and the crew is still as many as set out: the relief is not one more unharmed. `node test/relief.js` checks that for every way a relief can be built (the same body alive again, a new body in its place), and against the real rescues.
+`node test/score.js` checks all of it. A crew member who dies and is replaced by a relief still counts as lost, and the page counts whoever is alive in the crew's places at the end as unharmed or hurt: a crew of two with one dead and relieved reads "2 unharmed, 1 lost". For the stars the crew is still as many as set out, so a death costs the same with a relief or without. `node test/relief.js` checks that for every way a relief can be built (the same body alive again, a new body in its place), and against the real rescues.
 
 ## Not everyone is just waiting
 
