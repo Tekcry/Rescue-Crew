@@ -19,7 +19,7 @@ const PIC = {
   say: P('M5 4h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-5 5v-5H5a2 2 0 01-2-2V6a2 2 0 012-2z') + '<path d="M7.500 8.500h9M7.500 11.800h5.500" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>'
 };
 const MAP = [
-  [/locked|held shut|stuck|choked|jammed|under pressure|^no |^needs/i, 'lock'], // cannot be done now
+  [/locked|held shut|sealed off|stuck|choked|jammed|under pressure|^no |^needs/i, 'lock'], // cannot be done now
   [/orders?$|flare|clear|\brun\b|tell/i, 'say'], // telling others
   [/hoods?\b/i, 'air'],
   [/seat|strap in|\bsit\b|get on|drive|controls|pilot|wheel|shaft|lever/i, 'seat'], // working from a place
