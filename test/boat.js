@@ -1,7 +1,7 @@
 // The rescue boat in the flooded town: driving, bumping, picking people up by hand and with the ring, and landing them at the wharf.
 // node test/boat.js [part ...]   Parts: drive crew walk hand ring wharf shove end join roof
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
-const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); const clampz = z => Math.max(-1.6, Math.min(1.6, z)); let bad = 0; const say = (ok, t) => { console.log((ok ? 'ok   ' : 'FAIL ') + t); if (!ok) bad++; };
 const parts = process.argv.slice(2), want = p => !parts.length || parts.includes(p);
 const make = (w, n, rib, o = {}) => { Dice.seed(o.seed || 7); const s = new Sim(w, { mission: 'flood', boat: true, hold: true, swimmers: n, rib, ...o }); s.mate = new Mate(); s.mates = s.swimmers.map(() => new Mate()); s.idle = Object.fromEntries(rib.map(k => [k, {}])); return s; };
@@ -74,7 +74,7 @@ if (want('end')) {
 }
 if (want('join')) {
   const s = make('storm', 1, []), r = s.rib; run(s, 3); say(!r.helm && r.tied && r.pos.distanceTo(r.berth) < 1.5, 'nobody on the boat: it lies moored at the wharf'); step(s, { 0: {} }); run(s, 2, () => ({ 0: {} })); say(s.swimmers.length === 2 && r.helm === s.swimmers[0] && s.lead === s.swimmers[1], 'someone who takes the boat mid-rescue starts at the wheel, and the helicopter gets a rescuer');
-  s.still = true; const m = s.swimmers[0]; s.die(m); let n = 0; while (m.mode === 'dead' && n++ < 60 * 40) step(s, { 0: {} }); run(s, .5); say(m.mode === 'free' && m.g === s.base, `lost, and back on the hill after ${(n / 60).toFixed(0)} s`);
+  s.still = true; const m = s.swimmers[0]; s.die(m); let n = 0; while (s.swimmers[0] === m && n++ < 60 * 95) step(s, { 0: {} }); /* a Storm: 90 s, and it is somebody new */ run(s, .5); say(m.mode === 'dead' && s.swimmers[0] !== m && s.swimmers[0].mode === 'free' && s.swimmers[0].g === s.base, `lost, and a relief is on the hill after ${(n / 60).toFixed(0)} s`);
   const way = [[106, -7], [103, -12], [90, -11.6], [86, -10.9]]; let i = 0, k = 0; while (k++ < 60 * 40 && r.helm !== m) { const c = m.f.hip, on = m.g === r, p = on ? r.world(-.5, 0, .6, V()) : V(way[i][0], 0, way[i][1]); if (!on && i < way.length - 1 && Math.hypot(p.x - c.x, p.z - c.z) < .8) i++; const a = s.asks(m).l.find(b => b.key === 'act'); step(s, { 0: { swim: stick(s, p.x - c.x, p.z - c.z), grab: k % 15 === 0 && !!a && ['Get in', 'Drive'].includes(a.label) } }); if (process.env.V && k % 60 === 0) console.log('   ', k / 60, i, c.toArray().map(v => v.toFixed(1)).join(), m.g && m.g.kind, a && a.label); } say(r.helm === m, `walks down the wharf, gets in and takes the wheel (${(k / 60).toFixed(0)} s)`);
 }
 if (want('roof')) {
