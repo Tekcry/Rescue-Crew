@@ -258,3 +258,13 @@ The owner's rule (`feedback/test-rule.md`, last section): on the hardest setting
 - `many` on Monster is 2 (was 2.5). On v4.84 at 2.5 four experts got 5, 7, 7, 5, 4, 7: people died in tow in the east corridor at 287-308 s, the spine itself foul, with the light already on at 277-290 s. At 2.25: 8, 8, 8, 7, 8, 8. At 2.0 and 1.7: all six 100%. The stand-ins with four players: 6, 6, 6, 6, 5, 6 at 2.5; 6, 8, 6, 6, 8, 6 at 2.0; 7, 8, 7, 8, 8, 8 at 1.7.
 - Expert table on v4.84 (Monster, seeds 1-6, all 100%, no crew lost): one expert with the AI 10.8-12.0 min; two experts 10.0-11.1 min; four experts (`many` 2) 7.7-10.7 min.
 - Ordinary Monster on v4.84: stand-in, one player 8 on all six (8.9-11.3 min); two players 8, 8, 7, 8, 8, 5; two AI 4, 5, 4, 4, 4, 3. The new movement made Monster easy for people; only the AI still saves few. Nothing done about that: it needs a ruling.
+
+### After v4.87: Monster made harder for ordinary play (branch `station5`)
+
+- The owner: "Monster should be harder". On v4.84 one stand-in saved 8 of 8 on every Monster seed with no fan or flask.
+- Monster is now `foul1: 2, alone: .75, many: 1.3` (was 1, .85, 2). A closed room with people in it goes foul twice as fast, which a fan in the door or a flask answers; the rates for one and four players are eased so that the slow rise of every room is no faster than before. Trials that did not do: `foul1=1.5` alone (stand-ins still 8 on two seeds, four experts short), `foul1=2, many=1.5` (three expert games short by two), `foul1=1.75, many=1.5` (two stand-in games at 7 and 8).
+- Expert plan since v4.87: with two, the one for the power leaves a fan in the door of the room nearest the port on the way past; whoever is not on the power leaves the last trouble to the one who is and goes on fetching.
+- Tables on v4.87 with these numbers, saved of 8, seeds 1-6 (minutes):
+  - Monster, one expert with the AI: 8 on all six (10.9-13.1). Two experts: 8 on all six (9.5-10.7). Four experts: 8 on all six (7.8-11.1). All 100%, no crew lost.
+  - Monster, stand-in, one player: 5, 5, 5, 5, 7, 5. Two: 6, 6, 5, 4, 5, 3. Four: 6, 8, 6, 8, 8, 6. Two AI: 4, 3, 3, 3, 3, 3.
+  - Squall and Storm: 8 on every seed for one, two and four stand-ins (6.8-10.4 min) and for two AI (9.9-14.3 min). Before the movement fixes (v4.73) Storm with two stand-ins averaged 5.3 and Squall 7.2, and games took 12-17 min: both are easier and quicker now.
