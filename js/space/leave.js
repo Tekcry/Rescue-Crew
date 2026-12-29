@@ -3,8 +3,8 @@
 (function () {
 const { DT, clamp, _ } = Rescue, { V } = _, { Ship, SpaceSim, SHIP, OUT, BOAT, HULL, MID, near, PODLONG } = Space, a1 = V(), a2 = V(), a3 = V();
 Object.assign(Ship.prototype, {
-  // Only with the hatch shut and nobody in the shaft
-  loosen() { const S = this.sim, st = S.st, h = st.hatch; return this.held && !!h && h.k === 0 && h.to === 0 && !S.over && !S.dolls.some(d => !d.gone && !d.z.base && Math.abs(st.along(h, d.z.c)) < (h.s1 - h.s0) / 2 + .1 && st.aside(h, d.z.c) < 1); },
+  // Only with the hatch shut, nobody in the shaft, and everybody who is passed out strapped into a seat
+  loosen() { const S = this.sim, st = S.st, h = st.hatch; return this.held && !!h && h.k === 0 && h.to === 0 && !S.over && !S.people.some(m => S.loosePerson(m) && m.state !== 'safe') && !S.dolls.some(d => !d.gone && !d.z.base && Math.abs(st.along(h, d.z.c)) < (h.s1 - h.s0) / 2 + .1 && st.aside(h, d.z.c) < 1); },
   undock() {
     const S = this.sim, st = S.st, n = st.port.n; if (!this.loosen()) return false; S.emit('undock', this.ring(a1), 1, { solid: 1, ship: 1 }); this.air = st.p[BOAT];
     for (const d of S.dolls) if (!d.gone && d.z.room === BOAT && !d.strapped && !d.buckle && !(d.own && d.own.spot >= 0)) { if (d.z.by) S.loose(d.z.by, d); if (d.own) { S.letAll(d); d.own.job = d.own.via = d.own.weld = null; d.z.task = null; } S.float(d); }
@@ -25,6 +25,6 @@ Object.assign(Ship.prototype, {
 // The spare plates and tools ride along with the ship, and are where they belong when it joins on again
 SpaceSim.prototype.stow = function () { const S = this.ship; for (const q of [...this.plates || [], ...this.tools || []]) if (q.stock && q.loc && q.at === 'rack') { S.at(q.loc, q.p); S.dir(q.ln, q.n); if (q.home) q.home.copy(q.p); if (q.q) q.q.copy(S.Q); } };
 // Gone with whoever is aboard, once nobody of the crew is left behind who could still do anything
-SpaceSim.prototype.leaving = function () { const S = this.ship; if (this.dockT === undefined || S.mode !== 'free' || near(S.P, MID) < 78 || this.crew.some(d => d.own.mode === 'on' && d.own.spot < 0 && !d.z.afloat)) return false; this.end(this.saved ? 'left' : 'lost'); return true; };
+SpaceSim.prototype.leaving = function () { const S = this.ship; if (this.dockT === undefined || S.mode !== 'free' || near(S.P, this.st.middle || MID) < (this.st.span || 60) + 18 || this.crew.some(d => d.own.mode === 'on' && d.own.spot < 0 && !d.z.afloat)) return false; this.end(this.saved ? 'left' : 'lost'); return true; };
 void OUT;
 })();
