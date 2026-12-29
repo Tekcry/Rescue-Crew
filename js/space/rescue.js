@@ -87,7 +87,7 @@ Object.assign(SpaceSim.prototype, {
   },
   // Air on the back, and what happens when there is none
   breathe(d) {
-    const o = d.own, z = d.z, p = this.st.press(z.room), dt = DT; if (o.mode === 'dead') { if ((o.back = Math.max(0, o.back - dt)) <= 0) this.revive(d); return; }
+    const o = d.own, z = d.z, p = this.st.press(z.room), dt = DT; if (o.mode === 'dead') { if (!this.hazard && (o.back = Math.max(0, o.back - dt)) <= 0) this.revive(d); return; } /* with hazard.js nobody comes back */
     if (o.mode === 'stun') { if ((o.stun -= dt) <= 0) { o.mode = 'on'; d.z.spin.set(0, 0, 0); this.wake(d); this.emit('woke', z.c, 1, { m: z.room, d }); } return; }
     if (o.mode === 'down') { if (p > .5) { o.rest = (o.rest || 0) + dt; if (o.rest > 3.5) { Object.assign(o, { mode: 'on', rest: 0, wound: Math.min(o.wound, .4), air: Math.max(o.air, .3) }); d.short = 0; this.wake(d); this.emit('up', z.c, 1, { m: z.room }); } } else { o.rest = 0; if ((o.down -= dt) <= 0) { o.mode = 'dead'; o.back = RESPAWN; d.gone = true; this.letAll(d); if (z.by) this.loose(z.by, d); this.unline(d); this.emit('gone', z.c, 1, { m: z.room }); } } return; }
     if (!d.line && !z.by && z.room === OUT && near(z.c, PLAN.ring) > 48) { o.mode = 'dead'; o.back = RESPAWN; d.gone = true; this.letAll(d); if (z.by) this.loose(z.by, d); this.emit('gone', z.c, 1, { m: OUT }); return; } // too far off for anybody to follow

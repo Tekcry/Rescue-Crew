@@ -568,6 +568,8 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | `js/space/faults.js` | What is wrong this time, and how each thing is put right |
 | `js/space/perils.js` | The propellant module and the fire |
 | `js/space/leave.js` | Letting go of the station, catching and towing with the ring, and leaving |
+| `js/space/hazard.js` | What a mistake costs in space: air let out of rooms with people in them, oxygen fire, ammonia, thruster fuel on suits, leaving with a hatch open or a line fast, and the lives rule (the dead stay dead; a dead player takes over a crew member the computer was playing). Loaded after `ai.js`; the other space files only ask whether it is there. Nothing in it warns anybody. Checked by `test/space-danger.js` |
+| `js/space/hazardart.js` | How those look: frost at a seal, a swollen body, the leaking lines and their valves, sparks, flames, flakes on a suit |
 | `js/space/shipart.js` | Rescue 11: its rooms, doors, seats, tools and measurements for the game, and how it looks |
 | `js/space/stage.js` | Cameras, light, controls and sound on the station |
 | `js/space/view.js` | The ship seen from behind, its lamps, the station's windows at night, and how tense the music is |

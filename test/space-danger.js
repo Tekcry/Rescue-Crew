@@ -38,4 +38,42 @@ const H = (s, id) => s.st.hatches.find(h => h.id === id), someone = (s, m, p) =>
   ok('then the Habitat, and the carry: inside a minute and a half without air', P.state !== 'lost' && top < 90 && top > 20, `Habitat out in ${t2.toFixed(0)} s, in hand after ${t3.toFixed(0)}, in the Hub after ${t4.toFixed(0)}, air again after ${t5.toFixed(0)}: ${all.toFixed(0)} s in all, ${top.toFixed(0)} s without air`);
   ok('and they are strapped into a seat, alive', P.state === 'safe', P.state + ' ' + (P.strapped ? 'strapped' : ''));
 }
+Space.RISKS = { o2: 1, nh3: 1 }; // from here on every station has both lines leaking
+{ // oxygen: a hiss, a tripped breaker, and what a spark does
+  const s = make('storm'), S = s.st, O = s.oxy, folk = () => s.people.filter(d => !d.suit && d.z.room === HAB && d.state !== 'lost').length, n0 = folk(); ok('an oxygen line is leaking in the Habitat, and the Habitat breaker has tripped', !!O && O.m === HAB && O.leak && (S.torn[1] || S.sw[1] === false) && !S.feed(HAB), `${n0} people in there`);
+  s.run(40); ok('it can be heard, and the air in there is rich with it', s.seen.includes('hiss') && S.rich[HAB] > .4, S.rich[HAB].toFixed(2)); ok('with no power there is no spark, and nothing happens', !s.seen.includes('spark') && !s.seen.includes('ablaze') && folk() === n0);
+  S.torn[1] = false; S.sw[1] = true; const c = s.crew[0]; s.put(c, V(22, 0, 0), V(1, 0, 0)); const w = c.own.wound; s.until(() => s.seen.includes('ablaze'), 8); ok('power back on: the bare cable sparks, and the room goes up', s.seen.includes('spark') && s.seen.includes('ablaze') && S.blaze[HAB] > 5, `burning for ${S.blaze[HAB].toFixed(0)} s more`);
+  ok('nobody in there without a suit lives through it', n0 > 0 && folk() === 0, `${n0} lost`); ok('and whoever is in a suit is thrown and hurt', c.own.wound > w + .3, `${w.toFixed(2)} to ${c.own.wound.toFixed(2)}`);
+  for (const h of S.hatches) if (h.id === 'hab') h.k = h.to = 0; S.sort(); S.p[HAB] = 0; s.run(.2); ok('let the air out and it is out', S.blaze[HAB] === 0 && s.seen.includes('puffed'));
+}
+{ // the valve first
+  const s = make('storm'), S = s.st, O = s.oxy, n0 = s.people.filter(d => !d.suit && d.z.room === HAB).length, mate = new SpaceMate(1), c = s.crew[1]; c.buddy = mate; s.put(c, V(21, 0, 0), V(1, 0, 0)); c.z.room = HAB; let t = 0; while (O.leak && t < 60) { s.step({ crew: [{}, mate.think(s)] }); s.events.length = 0; t += 1 / 60; }
+  ok('the AI, in the room with it, shuts the valve', !O.leak, `${t.toFixed(0)} s`); s.run(45); ok('and the air clears', S.rich[HAB] < .4, S.rich[HAB].toFixed(2)); S.torn[1] = false; S.sw[1] = true; s.run(20); ok('then the power can go back on: sparks, no fire, nobody lost', s.seen.includes('spark') && !s.seen.includes('ablaze') && s.people.filter(d => !d.suit && d.z.room === HAB && d.state !== 'lost').length === n0);
+}
+{ // coolant
+  const s = make('storm'), S = s.st, K = s.cool; s.run(20); ok('a coolant line is blowing in the Lab; with the Lab empty of air it all goes out of the hole', !!K && K.m === LAB && K.leak && S.p[LAB] < .1 && S.tox[LAB] === 0);
+  S.holes[0].open = false; S.p[LAB] = 1; s.run(30); ok('the Lab mended and filled, it fills with ammonia', S.tox[LAB] > .6, S.tox[LAB].toFixed(2));
+  const m = someone(s, LAB, V(10, 0, .3)), hooded = s.people.find(d => !d.suit && d !== m && d.z.room === HAB); s.put(hooded, V(11, 0, -.3), V(1, 0, 0)); hooded.z.room = LAB; hooded.wait = 1e9; hooded.hood = 200; const t0 = s.t; s.until(() => m.out, 60); const tf = s.t - t0; s.until(() => m.state === 'lost', 120); const tl = s.t - t0;
+  ok('somebody with no suit in there passes out, and is dead in a minute or so', m.state === 'lost' && tf > 12 && tf < 35 && tl > 40 && tl < 90, `out after ${tf.toFixed(0)} s, dead after ${tl.toFixed(0)}`); ok('somebody in an air hood is not', hooded.state !== 'lost' && !hooded.out && hooded.vac < 5);
+  const c = s.crew[0]; s.put(c, V(11.5, 0, 0), V(1, 0, 0)); s.run(15); const f = c.own.foul; ok('it settles on a suit', f > .3, f.toFixed(2)); K.did(K.valve); S.hatch.k = S.hatch.to = 0; S.sort(); S.tox[BOAT] = 0; const B = s.ship; s.put(c, s.berth(5), V(1, 0, 0)); c.z.room = BOAT; s.run(30); ok('and comes off it again in the cabin', c.z.room === BOAT && S.tox[BOAT] > .25, `cabin ${S.tox[BOAT].toFixed(2)} after 30 s`); void B;
+  const d = s.crew[1]; d.own.foul = .8; s.put(d, V(3, .1, 6), V(1, 0, 0)); d.z.room = OUT; s.run(26); ok('half a minute outside and the suit is clean', d.own.foul < .05, d.own.foul.toFixed(2));
+}
+{ // thrusters
+  const s = make('squall', { moored: false, far: 30 }), B = s.ship, d = s.crew[1]; s.run(.1); B.acc.set(0, 0, -.6); const dir = V(0, 0, .6).applyQuaternion(B.Q).normalize(), at = V().copy(B.P).addScaledVector(dir, 4); s.put(d, at, V(1, 0, 0)); d.z.room = OUT; d.z.v.set(0, 0, 0); d.own.foul = 0; s.events.length = 0; s.plume(); const v = d.z.v.dot(dir);
+  ok('somebody outside behind the thrusters is blown away, with fuel on the suit', v > .8 && d.own.foul > .15 && s.events.some(e => e.type === 'scorch'), `${v.toFixed(1)} m/s, fouled ${d.own.foul.toFixed(2)}`);
+  const e = s.crew[0]; s.put(e, V().copy(B.P).addScaledVector(dir, -4), V(1, 0, 0)); e.z.room = OUT; e.z.v.set(0, 0, 0); e.own.foul = 0; e.plumeT = 0; s.plume(); ok('somebody in front of them is not', e.z.v.length() < .01 && !e.own.foul);
+}
+{ // leaving with the hatch open
+  const s = make('squall'), S = s.st, B = s.ship, h = S.hatch, m = s.people.find(d => !d.suit); h.k = h.to = 1; S.sort(); s.run(.5); s.free(m); m.strapped = true; s.run(1); ok('docked, hatch open, somebody strapped in', B.held && m.state === 'safe' && S.p[BOAT] > .9);
+  ok('it lets go all the same', B.loosen() && B.undock() && !B.held); s.run(8); ok('the cabin empties, and the Hub with it', S.p[BOAT] < .05 && S.p[HUB] < .1, `cabin ${S.p[BOAT].toFixed(2)}, Hub ${S.p[HUB].toFixed(2)}`); s.run(14); ok('whoever is strapped in passes out', m.out && m.state === 'safe'); s.run(80); ok('and dies', m.state === 'lost' && s.saved === 0);
+}
+{ // leaving with a line still made fast
+  const s = make('squall'), S = s.st, B = s.ship, d = s.crew[1]; S.hatch.k = S.hatch.to = 0; S.sort(); s.run(.5); d.line = d.line || { on: false, draw() {}, fake: true }; const inside = d.z.room === BOAT || d.own.spot >= 0; ok('docked, hatch shut, one of the crew aboard with a line still fast to the station', B.held && inside && !!d.line && S.hatch.k === 0); B.undock(); s.run(.1);
+  ok('the ship goes and they do not', !B.held && d.z.room === OUT && d.own.spot < 0 && s.seen.includes('snap'), `room ${d.z.room}`); ok('the cabin keeps its air', S.p[BOAT] > .9);
+}
+{ // lives
+  const s = make('squall', { crew: [1, 2, 3] }), [a, b, c] = s.crew; a.human = true; s.run(.5); a.own.mode = 'dead'; a.gone = true; s.run(.1);
+  ok('a player who dies takes the place of one the computer was playing', s.crew[0] === b && s.crew[1] === a && b.human && !a.human && b.own.mode === 'on' && s.swaps === 1 && s.seen.includes('takeover')); s.run(40); ok('and the dead stay dead', a.own.mode === 'dead' && !s.over);
+  c.human = true; c.own.mode = 'dead'; c.gone = true; s.run(.1); ok('with nobody the computer is playing left, a dead player is out', s.crew[2] === c && s.swaps === 1 && !s.over); b.own.mode = 'dead'; s.run(.1); ok('everybody dead: that is the end, at once', s.over === 'crew');
+}
 process.exit(bad ? 1 : 0);

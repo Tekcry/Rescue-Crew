@@ -13,7 +13,7 @@ Object.assign(Station.prototype, {
   bleeds(h) { return !DOOR(h) && h.id !== 'port' && h.b >= 0 && !this.free(h) && !this.vents(h); },
   valve(h) { h.bleed = this.bleeds(h); h.vent = true; },
   // Is this room open to space: a hole too big to matter how big, or the outer door
-  gaping(m) { if (m < 0) return true; for (const h of this.holes) if (h.open && h.m === m && h.r > .16 && !(h.seam && h.seam.pinned)) return true; return false; },
+  gaping(m) { if (m < 0 || m === HUB && this.agape) return true; for (const h of this.holes) if (h.open && h.m === m && h.r > .16 && !(h.seam && h.seam.pinned)) return true; return false; },
   // The way air takes out of a room that is losing it: the first hatch, open or with its valve open, on the way to somewhere open to space, or failing that to a room with much less in it
   drain(m) {
     const p = this.p, from = [m], via = [null]; for (let i = 0; i < from.length; i++) { const k = from[i]; if (i && (this.gaping(k) || k >= 0 && p[k] < p[m] - .3)) return via[i]; if (k < 0) continue;
@@ -32,17 +32,85 @@ Object.assign(Station.prototype, {
 Object.assign(SpaceSim.prototype, {
   // Once a step, after the station's own air
   hazard() {
-    const S = this.st; S.draught(); for (const b of this.crates) if (!b.moor) { const m = S.at(b.p); if (m >= 0) { S.wind(b.p, m, a1); b.v.addScaledVector(a1, .5 * DT); } } // a loose rack is heavy, and goes all the same
+    const S = this.st; this.gases(); this.plume(); this.parting(); this.lives(); S.draught(); for (const b of this.crates) if (!b.moor) { const m = S.at(b.p); if (m >= 0) { S.wind(b.p, m, a1); b.v.addScaledVector(a1, .5 * DT); } } // a loose rack is heavy, and goes all the same
     for (const d of this.people) if (!d.gone && !d.suit && d.state === 'in' && d.z.room >= 0 && !d.z.by && !d.strapped && !d.buckle && !d.z.afloat) { S.wind(d.z.c, d.z.room, a1); if (a1.lengthSq() > LIFT * LIFT) d.blown = this.t + 1.2; } // nobody without a suit on keeps hold of anything in that
     let g = null; for (const q of S.gale) if (q.a > 1 && (!g || q.a > g.a)) g = q; if (g && this.t > (this.rushT || 0)) { this.rushT = this.t + .45; this.emit('rush', g.p, Math.min(1, g.a / 6), { m: g.h.a, solid: 1 }); }
   },
-  hazardSum(add) { for (const q of this.st.gale || []) add(q.r); }
+  hazardSum(add) { const S = this.st; for (const q of S.gale || []) add(q.r); for (const k of ['rich', 'tox', 'blaze']) for (const v of S[k] || []) add(v); for (const d of this.crew) add(d.own.foul || 0); add(this.swaps || 0); }
+});
+
+// ---------- Oxygen, coolant, fuel ----------
+// How often a run has each of them. Nothing says so: an oxygen line hisses and the breaker of its room has tripped; a coolant line blows white vapour
+const RISK = { squall: { o2: .12, nh3: .1 }, storm: { o2: .4, nh3: .35 }, monster: { o2: .75, nh3: .7 } }, VOLS = [80, 45, 108, 90, 45], LIT = .4, GONE = 90, THIN = Space.THIN || .3, FIVE = () => [0, 0, 0, 0, 0];
+class Leak extends Space.Job {
+  constructor(sim, kind, place, m, x, t, gas) { super(sim, kind, place); this.m = m; this.gas = gas; this.p = V(x, -.05, t * 1.42); this.n = V(0, 0, -t); this.leak = true; this.hissT = 0; this.valve = this.spot('valve', 'Shut off', m, V(x + .6, -.05, t * 1.42), this.n, 2.2); }
+  open() { return this.leak; }
+  did(q) { this.leak = false; this.s.emit('valve', q.p, 1, { m: this.m, solid: 1 }); }
+  where() { return this.p; }
+  step() { const s = this.s, S = s.st; if (!this.leak || !S[this.gas]) return; if (S.p[this.m] > .3) S[this.gas][this.m] = Math.min(1, S[this.gas][this.m] + DT / (this.gas === 'rich' ? 45 : 40)); if (s.t > this.hissT) { this.hissT = s.t + .8; s.emit('hiss', this.p, .7, { m: this.m, solid: 1 }); } }
+  sum(add) { add(this.leak ? 1 : 0); }
+}
+// The oxygen line, and beside it a cable with its cover gone, which sparks whenever the room has power
+class Oxy extends Leak {
+  constructor(sim, m) { super(sim, 'oxygen', 'Oxygen line', m, m === HAB ? 23.2 : 11.2, 1, 'rich'); this.fray = V(m === HAB ? 20.4 : 8.2, .35, -1.4); this.sp = 1; }
+  step() { super.step(); const s = this.s, S = s.st; if (S.feed(this.m) && (this.sp -= DT) < 0) { this.sp = .5 + s.rnd() * 2.2; s.emit('spark', this.fray, 1, { m: this.m, solid: 1 }); if (S.rich && S.rich[this.m] > LIT) s.flash(this.m, this.fray); } }
+}
+{ const trouble = SpaceSim.prototype.trouble; SpaceSim.prototype.trouble = function (P) { trouble.call(this, P); if (P.full || Space.RISKS) this.perils(P); }; }
+Object.assign(SpaceSim.prototype, {
+  perils(P) {
+    const S = this.st, r = Space.RISKS || RISK[this.weather] || {}, o2 = this.rnd() < r.o2, nh3 = this.rnd() < r.nh3;
+    if (o2 && !(P.fire && P.fire.m === HAB)) { this.jobs.push(this.oxy = new Oxy(this, HAB)); if (!S.torn[1]) S.sw[1] = false; /* its breaker has tripped */ }
+    if (nh3) this.jobs.push(this.cool = new Leak(this, 'coolant', 'Coolant line', LAB, 12, -1, 'tox'));
+  },
+  mid(m) { if (m === BOAT) return this.ship.P; const M = Space.MODS[m]; return M.ax === 'x' ? V((M.a + M.b) / 2, 0, M.t) : V(M.t, 0, (M.a + M.b) / 2); },
+  lose(d) { if (d.state === 'lost') return; d.life = 0; d.state = 'lost'; if (d.z.by) this.loose(d.z.by, d); this.emit('lost', d.z.c, 1, { m: d.z.room }); },
+  // Oxygen in the air and a spark: the whole room at once, and it goes on burning until its air is let out or there is nothing left to burn
+  flash(m, p) {
+    const S = this.st, k = S.rich[m]; this.emit('ablaze', p, 1, { m, solid: 1 }); S.blaze[m] = Math.max(S.blaze[m], 10 + 30 * k); S.rich[m] = k * .4;
+    for (const d of this.people) if (!d.gone && !d.suit && d.z.room === m) this.lose(d); for (const d of this.crew) if (d.own.mode === 'on' && d.z.room === m) this.hurt(d, d.nohat ? 1 : .45, a1.copy(d.z.c).sub(p).setLength(1.6).clone());
+  },
+  gases() {
+    const S = this.st, p = S.p, R = S.rich || (S.rich = FIVE()), X = S.tox || (S.tox = FIVE()), B = S.blaze || (S.blaze = FIVE()), sec = Math.floor(this.t) !== Math.floor(this.t - DT);
+    for (const h of S.hatches) { if (h.k < .3 || h.a < 0 || h.b < 0) continue; const a = h.a, b = h.b, f = Math.min(1, DT * .5 * h.k), va = VOLS[a], vb = VOLS[b]; for (const G of [R, X]) { const d = (G[a] - G[b]) * f; G[a] -= d * vb / (va + vb); G[b] += d * va / (va + vb); } } // what is in one room is soon in the next, through an open hatch
+    for (const m of ROOMS) {
+      if (p[m] < .2) { R[m] = X[m] = 0; if (B[m] > 0) { B[m] = 0; this.emit('puffed', this.mid(m), 1, { m }); } continue; } // no air: nothing to breathe, and nothing to burn in
+      if (!(this.oxy && this.oxy.leak && this.oxy.m === m)) R[m] = Math.max(0, R[m] - DT / 60); if (!(this.cool && this.cool.leak && this.cool.m === m)) X[m] = Math.max(0, X[m] - DT / 110);
+      if (R[m] > LIT && !(B[m] > 0) && (this.jobs.some(j => j.kind === 'fire' && j.m === m && !j.done && j.big > 0) || this.crew.some(d => d.z.room === m && d.own.weld && d.own.weld.on > 0))) this.flash(m, this.mid(m));
+      if (B[m] > 0) { B[m] = Math.max(0, B[m] - DT); S.stale[m] = Math.min(1, S.stale[m] + DT * .02); if (sec) { this.emit('burning', this.mid(m), 1, { m }); for (const d of this.crew) if (d.own.mode === 'on' && d.z.room === m) this.hurt(d, .1); } for (const d of this.people) if (!d.gone && !d.suit && d.z.room === m) this.lose(d); }
+    }
+    // people with nothing between them and the air. Those strapped into the ship feel what is in the cabin too, and the lack of it
+    for (const d of this.people) { if (d.gone || d.suit || d.state === 'lost' || d.state === 'drift') continue; const m = d.z.room; if (m < 0) continue; const x = X[m], bad = x > .25 && !(d.hood > .01), sat = !!(d.strapped || d.buckle || d.z.afloat || d.state === 'safe');
+      if (bad) { d.vac += DT * (.4 + 1.6 * x); d.low = Math.min(1, d.low + DT * (1 / 7 + 1 / 22)); if (sec && !d.out) this.emit('choke', d.z.c, .7, { m, d }); if (d.low >= 1 && !d.out) { d.out = true; this.emit('faint', d.z.c, 1, { m }); } }
+      if (sat) { if (p[m] < THIN) { d.vac += DT; d.low = Math.min(1, d.low + DT / 12); } else if (!bad) { d.vac = Math.max(0, d.vac - DT * .4); d.low = Math.max(0, d.low - DT / 7); } else { d.vac -= DT * .4; d.low -= DT / 7; } if (d.low >= 1 && !d.out) { d.out = true; this.emit('faint', d.z.c, 1, { m }); } if (d.vac >= GONE) this.lose(d); } }
+    // what a suit has on it: it comes off in a vacuum, and in a room it comes off into the air
+    for (const d of this.crew) { const o = d.own, m = d.z.room; if (o.mode === 'dead') continue; o.foul = o.foul || 0; if (m < 0 || p[m] < .2) o.foul = Math.max(0, o.foul - DT / 25); else { if (X[m] > .2 && X[m] > o.foul) o.foul = Math.min(1, o.foul + DT * X[m] / 20); else if (o.foul > 0) { X[m] = Math.min(1, X[m] + o.foul * DT * 1.8 / VOLS[m]); o.foul = Math.max(0, o.foul - DT / 150); } if (d.nohat && X[m] > .25 && o.mode === 'on') { o.wound += DT * X[m] / 45; if (sec) this.emit('choke', d.z.c, .7, { m, d }); if (o.wound >= 1) this.collapse(d); } } }
+  },
+  // The ship's thrusters, and whoever is outside in the way of them: off the rail, and fuel all over the suit
+  plume() {
+    const B = this.ship; if (B.held || !B.acc) return; a1.copy(B.acc).applyQuaternion(B.Q); const a = a1.length(); if (a < .12) return; a1.multiplyScalar(-1 / a);
+    for (const d of this.dolls) { const z = d.z; if (d.gone || z.room !== OUT || z.base || z.afloat || this.t < (d.plumeT || 0)) continue; const x = z.c.x - B.P.x, y = z.c.y - B.P.y, w = z.c.z - B.P.z, l = Math.sqrt(x * x + y * y + w * w); if (l > 9 || l < .1 || (x * a1.x + y * a1.y + w * a1.z) / l < .7) continue;
+      d.plumeT = this.t + 1.2; const k = Math.min(1, a / .6) * (1 - l / 9), v = V().copy(a1).multiplyScalar(3 * k); if (d.own) { this.hurt(d, .06 * k, v); d.own.foul = Math.min(1, (d.own.foul || 0) + .45 * k); } else { z.v.add(v); z.held = false; } this.emit('scorch', z.c, k, { m: OUT }); }
+  },
+  // Letting go of the station: with its hatch open the cabin empties and so does the Hub; and anybody aboard with a line still made fast out there stays out there
+  parting() {
+    const S = this.st, B = this.ship; if (B.held) { if (S.hatch) { this.portK = S.hatch.k; (this.portAt || (this.portAt = V())).copy(S.hatch.c); (this.portN || (this.portN = V())).copy(S.port.n); } if (!this.wasHeld) B.gape = S.agape = false; this.wasHeld = true; return; }
+    if (this.wasHeld) { this.wasHeld = false; if (this.portK > .05) { B.gape = S.agape = true; this.emit('rush', this.portAt, 1, { m: HUB, solid: 1 }); }
+      for (const d of this.crew) if (d.own.mode !== 'dead' && (d.z.room === BOAT || d.own.spot >= 0) && (d.line || this.hooked(d))) { this.letAll(d); d.own.job = d.own.via = d.own.weld = null; this.put(d, a1.copy(this.portAt).addScaledVector(this.portN, 1.6).clone(), V().copy(this.portN).negate()); d.z.held = false; d.own.wound = Math.min(.95, d.own.wound + .2); this.emit('snap', d.z.c, 1, { m: OUT, solid: 1, d }); } }
+    if (B.gape) { B.air = Math.max(0, B.air - DT / 3); S.p[BOAT] = B.air; if (B.inside && B.inside.p) B.inside.p[BOAT] = B.air; } if (S.agape) S.p[HUB] = Math.max(0, S.p[HUB] - DT * .3);
+  },
+  // Death is real. A player who has died takes the place of one of the crew the computer was playing, if there is one alive; with nobody left who can act, that is the end of it
+  lives() {
+    const C = this.crew; for (let k = 0; k < C.length; k++) { const d = C[k]; if (d.own.mode !== 'dead' || !d.human) continue; const j = C.findIndex(c => !c.human && c.own.mode === 'on'); if (j < 0) continue; const m = C[j]; C[k] = m; C[j] = d; m.human = true; d.human = false; this.swaps = (this.swaps || 0) + 1; this.emit('takeover', m.z.c, 1, { m: m.z.room, k, j }); }
+    if (!this.over && this.begun !== false && C.length && C.every(d => d.own.mode === 'dead')) this.end('crew');
+  }
 });
 
 // ---------- The AI ----------
 // It can see whether the airlock's lamps are lit. In the dark it shuts the other door before it opens one, and where it cannot get at the other door it waits for whoever can
 if (globalThis.SpaceMate) { const crank = SpaceMate.prototype.crank; SpaceMate.prototype.crank = function (h, want) { const S = this.s.st; if (want && S.manual && DOOR(h)) { const o = S.hatches.find(q => q !== h && DOOR(q)); if (o.k > 0 || o.to) { const m = this.d.z.room; return (m === LOCK || o.sides.includes(m)) && crank.call(this, o, 0) || this.rest(); } } return crank.call(this, h, want); }; }
 // Working a door by hand with somebody in tow, it can be pulled off the lever: it lets go and takes hold again, where before it held on to nothing for ever
-if (globalThis.SpaceMate) { const use = SpaceMate.prototype.use; SpaceMate.prototype.use = function (ref, room, p, n) { const j = this.d.own.job; if (j && j.ref === ref && j.late > .4 && this.d.z.room === room) { this.offT = this.t + 1.5; } if (this.offT > this.t && this.d.z.room === room && !(j && j.ref === ref && !(j.late > .4))) return { ...this.go(room, V(p.x + n.x * .85, p.y + n.y * .85, p.z + n.z * .85)), L: false, R: false, use: false }; /* hands off the rail, or the arm holds it short of the lever */ return use.call(this, ref, room, p, n); }; }
-void clamp; void LAB; void HAB;
+if (globalThis.SpaceMate) { const use = SpaceMate.prototype.use; SpaceMate.prototype.use = function (ref, room, p, n) { const j = this.d.own.job, s = this.s, S = s.st; /* a breaker that has tripped did so for a reason: it looks in the room first, where the way there is open to it, and gives the air time to clear if it shut something off in there */ if (s.panel && ref && ref.f === s.panel && S.sw[ref.i] === false && ref.i < 2) { const m = ref.i ? HAB : LAB, K = this.known || (this.known = {}), w = S.route(this.d.z.room, m), clear = w.every((r, i) => { if (!i) return true; const h = S.between(w[i - 1], r); return !!h && (h.k > .9 || S.free(h)); }); if ((!K[m] || K[m] > 1e5) && clear && S.p[m] > .5) return this.to(m) || this.rest(); if (K[m] > 1 && K[m] < 1e5 && s.t < K[m] + 45) return this.rest(); } if (j && j.ref === ref && j.late > .4 && this.d.z.room === room) { this.offT = this.t + 1.5; } if (this.offT > this.t && this.d.z.room === room && !(j && j.ref === ref && !(j.late > .4))) return { ...this.go(room, V(p.x + n.x * .85, p.y + n.y * .85, p.z + n.z * .85)), L: false, R: false, use: false }; /* hands off the rail, or the arm holds it short of the lever */ return use.call(this, ref, room, p, n); }; }
+// What it can see and hear for itself: a line hissing or blowing in the room it is in, which it shuts; and what is on its own suit, which it goes outside to be rid of before it goes anywhere near the ship
+if (globalThis.SpaceMate) { const plan = SpaceMate.prototype.plan; SpaceMate.prototype.plan = function (s) { const d = s.crew[this.i]; if (d && d.own.mode === 'on' && d.own.spot < 0 && !s.over && s.begun !== false) { this.d = d; this.s = s; this.t = s.t; { const K = this.known || (this.known = {}), m = d.z.room; if (m >= 0) { const j = [s.oxy, s.cool].find(j => j && j.m === m); if (!K[m]) K[m] = 1; if (j && j.leak) K[m] = s.t + 1e6; else if (K[m] > 1e5) K[m] = s.t; /* it has just been shut */ } } if (!this.towing() && !d.own.weld) { for (const j of [s.oxy, s.cool]) if (j && j.leak && j.m === d.z.room) { const q = j.valve; return this.use(q, q.room, q.p, q.n); } if (d.own.foul > (this.airing ? .05 : .3) && s.st.p[LOCK] !== undefined) { this.airing = true; const w = d.z.room === OUT ? null : this.to(OUT); return w || this.rest(); } this.airing = false; } } return plan.call(this, s); }; }
+void clamp; void LAB; void HAB; void Station;
 })();
