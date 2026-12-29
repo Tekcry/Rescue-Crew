@@ -33,7 +33,7 @@ class Sounds {
     const c = x.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; c.attack.value = .004; c.release.value = .18; v.connect(c).connect(out); this.ready = new Promise(ok => { const go = () => { if (this.D = globalThis.SOUND_DATA) ok(this.load()); else setTimeout(go, 200); }; go(); }); // the file arrives on its own time
   }
   async load() {
-    const raw = Uint8Array.from(atob(this.D.audio), c => c.charCodeAt(0)).buffer; let y = this.x; try { y = new (window.OfflineAudioContext || webkitOfflineAudioContext)(1, 1, 32000); } catch {} // half the memory of the full rate
+    const raw = (s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; })(atob(this.D.audio)) /* a plain loop: Uint8Array.from with a function for every byte took thirty times as long, a third of a second of the first Play */; let y = this.x; try { y = new (window.OfflineAudioContext || webkitOfflineAudioContext)(1, 1, 32000); } catch {} // half the memory of the full rate
     const b = await new Promise((ok, no) => { const p = y.decodeAudioData(raw, ok, no); p && p.catch && p.catch(no); }), d = b.getChannelData(0); let i = 0, m = 0; for (let k = 0; k < b.sampleRate * .28; k++) if (Math.abs(d[k]) > m) { m = Math.abs(d[k]); i = k; } this.off = i / b.sampleRate - this.D.mark; this.b = b; this.D = { ...this.D, audio: null }; for (const k in this.loops) this.spin(k);
   }
   // One recording. g loudness, r speed, wait seconds, lp muffles it
