@@ -291,8 +291,8 @@ class Tower {
 
   // ---------- Finding a way ----------
   // Cheapest way between two points over the cells and stairs. danger(cell) and gate(port) put a price on fire and doors; gate can return Infinity.
-  route(a, b, danger = () => 0, gate = () => 0) {
-    const N = PER * FLOORS, from = this.cell(a.x, a.y, a.z), to = this.cell(b.x, b.y, b.z), OUT = N, W = this.waymap(), at = from < 0 ? OUT : this.freeCell(from), goal = to < 0 ? OUT : this.freeCell(to), D = this.D || (this.D = new Float32Array(N + 1)), P = this.P || (this.P = new Int32Array(N + 1)), done = this.dn || (this.dn = new Uint8Array(N + 1)); D.fill(1e9); done.fill(0); D[at] = 0; P[at] = -1;
+  route(a, b, danger = () => 0, gate = () => 0, plan) {
+    const N = PER * FLOORS, from = this.cell(a.x, a.y, a.z), to = this.cell(b.x, b.y, b.z), OUT = N, W = plan ? plan.W : this.waymap(), at = from < 0 ? OUT : this.freeCell(from, plan && plan.ok), goal = to < 0 ? OUT : this.freeCell(to, plan && plan.ok), D = this.D || (this.D = new Float32Array(N + 1)), P = this.P || (this.P = new Int32Array(N + 1)), done = this.dn || (this.dn = new Uint8Array(N + 1)); D.fill(1e9); done.fill(0); D[at] = 0; P[at] = -1;
     const heap = [[0, at]], push = (d, c) => { let i = heap.push([d, c]) - 1; while (i) { const p = i - 1 >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { const c = i * 2 + 1; if (c >= heap.length) break; const m = c + 1 < heap.length && heap[c + 1][0] < heap[c][0] ? c + 1 : c; if (heap[i][0] <= heap[m][0]) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return t; };
     const go = (c, n, w) => { const d = D[c] + w; if (d < D[n] && d < 1e6) { D[n] = d; P[n] = c; push(d, n); } };
     while (heap.length) { const [, c] = pop(); if (done[c]) continue; done[c] = 1; if (c === goal) break; for (const [n, w, p] of W[c]) go(c, n, w + (n < N ? danger(n) : 0) + (p ? gate(p) : 0)); }
@@ -304,7 +304,12 @@ class Tower {
     if (!(me.x < -8 && me.z < -1.5)) return this.route(me, to, danger, gate); const low = me.x < -10 && me.z > -5, land = me.z <= -5, y = me.y - .1, k = clamp(Math.floor((y + (low ? .3 : -.5)) / F), 0, FLOORS - 2), h = k * F + F / 2, c0 = this.cell(-10.5, k * F + .3, -1), P = (x, y, z) => ({ x, y, z, c: c0, stair: true }), a = P(-11, k * F, -1.4), b = P(-11, h, -5.6), c = P(-9, h, -5.6), d = P(-9, (k + 1) * F, -1.4); let best = null;
     for (const [l, from] of [[low ? [a] : land ? [b, a] : [c, b, a], { x: -10.5, y: k * F + .3, z: -1 }], [low ? [b, c, d] : land ? [c, d] : [d], { x: -9.5, y: (k + 1) * F + .3, z: -1 }]]) { const w = this.route(from, to, danger, gate); if (!w) continue; const n = w.cost + l.length * 4; if (best && best.cost <= n) continue; best = [...l, ...w]; best.cost = n; } return best;
   }
-  freeCell(c) { const ok = this.waycells(); if (ok[c]) return c; const [x, y, z, k] = this.centre(c); let b = c, bd = 99; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const q = this.cell(x + i, y + .3, z + j); if (q >= 0 && ok[q] && (q / PER | 0) === k && this.zi[q] === this.zi[c] && Math.hypot(i, j) < bd) { bd = Math.hypot(i, j); b = q; } } return b; }
+  // The building as it stood before the fire got into its floors: how somebody who has not seen a hole yet thinks they can go. Hand it to route() as the plan
+  asBuilt() {
+    const n = this.items.length * 1000 + this.ports.length; if (this.plan0 && this.plan0.n === n) return this.plan0; const was = [this.holes, this.wayOk, this.wm]; this.holes = this.bare || (this.bare = Uint8Array.from(this.holes, (_, c) => +(c >= PER && this.zones[this.zi[c]].n < 0))); this.wayOk = this.wm = null;
+    const W = this.waymap(), ok = this.wayOk; [this.holes, this.wayOk, this.wm] = was; return this.plan0 = { n, W, ok };
+  }
+  freeCell(c, ok = this.waycells()) { if (ok[c]) return c; const [x, y, z, k] = this.centre(c); let b = c, bd = 99; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const q = this.cell(x + i, y + .3, z + j); if (q >= 0 && ok[q] && (q / PER | 0) === k && this.zi[q] === this.zi[c] && Math.hypot(i, j) < bd) { bd = Math.hypot(i, j); b = q; } } return b; }
   waycells() { if (this.wayOk) return this.wayOk; const o = this.wayOk = new Uint8Array(PER * FLOORS); for (let c = 0; c < o.length; c++) { const [x, y, z] = this.centre(c); o[c] = !(x < -8 && z < -1.5) && !this.holes[c] && !this.items.some(b => b.zone.k * F === y && x > b.x0 - .32 && x < b.x1 + .32 && z > b.z0 - .32 && z < b.z1 + .32); }
     // a corner shut in behind furniture is floor, but no way leads from it: only cells joined to a way into their room count
     const seen = new Uint8Array(o.length), st = [], has = new Uint8Array(this.zones.length); for (const [i, j] of this.links()) for (const c of [i, j]) { has[this.zi[c]] = 1; if (o[c] && !seen[c]) { seen[c] = 1; st.push(c); } }
