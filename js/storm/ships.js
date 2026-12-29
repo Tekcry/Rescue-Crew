@@ -244,7 +244,7 @@ const extra = {
   // A fall is paid for by how fast it ends and on what. On steel or a roof: from about 4 m it puts you on the floor, from 6 m it injures, from 10 m it kills. Water gives: about 20 m to be hurt and 45 m to be killed, and a clean dive is good for more again. The air slows a body, so these are speeds, not heights.
   // Crew and survivors alike, whoever let go of them and why. soft: 1 on a deck, 1.8 into water, 2.3 for a clean dive; 0 for a stumble that was never a fall
   comeDown(d, hit, soft) {
-    if (hit < 7.5 || d.state === 'safe' || d.state === 'lost' || d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving' || d.p.hL.w === 0 || d.own && d.mode !== 'free' && d.mode !== 'off') return 0; const k = soft ? hit / soft : Math.min(hit, 8);
+    if (hit < 7.5 || d.p.hL.w === 0 || (d.own ? d.mode !== 'free' && d.mode !== 'off' : !(d.state === 'water' || d.state === 'hull' || d.state === 'deck' || d.state === 'held' || d.state === 'carried' || d.state === 'hung'))) return 0; /* only somebody who is out there: not aboard, ashore, in a raft or already gone */ const k = soft ? hit / soft : Math.min(hit, 8);
     if (k < 7.5) return 0; if (k < 8.6) { this.knock(d, null, .7); return 1; } this.emit('thud', d.f.c, k / 10); if (k >= 10.6) { this.fellDead = (this.fellDead || 0) + 1; if (d.own) this.die(d); else this.slay(d); return 3; }
     this.knock(d, null, 3); if (d.down > 0) d.down = Math.max(d.down, 3); if (d.own) d.own.grip = Math.max(0, d.own.grip - .5); else { if (!d.dog) d.hurt = true; d.warm = Math.max(.05, d.warm - .25); } return 2;
   },
