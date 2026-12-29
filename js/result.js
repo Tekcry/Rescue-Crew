@@ -3,16 +3,17 @@
 (function () {
 const FINE = 0, HURT = 1, LOST = 2;
 // ---------- What happens to the crew ----------
-// Lost: dead at any time, even if somebody took their place half a minute later. Hurt: the fire and the space station keep a wound.
+// Lost: dead at any time, even if somebody took their place half a minute later. A relief is a new start in the same place: the one before stays lost, and the crew is still as many as set out, so the relief is not one more unharmed: of a crew of two with one dead and replaced, one is unharmed and one is lost.
+// A relief is seen either way it can be built: the same body alive again, or a new body in the list in place of the dead one. Brought back in the same body at sea, the marks of the one before (fade, cook, shockT, down) have to be cleared, or the relief reads as hurt. Hurt: the fire and the space station keep a wound.
 // The sea rescues keep none, so there it is: worn out in the water, strength burnt away, a shock from the live wire, or flat under a falling plate (two seconds down; nothing else takes that long). A stumble is not a wound.
 const PLATE = 1.95, harm = (d, staged) => { const o = d.own; if (staged) return o.mode === 'dead' ? LOST : o.mode === 'down' || o.wound > 0 ? HURT : FINE; return d.mode === 'dead' ? LOST : typeof o.fade === 'number' || o.cook > 0 || d.shockT > 0 || d.down > PLATE ? HURT : FINE; };
 class Log {
-  constructor(s) { this.s = s; this.worst = new Map(); this.end = null; this.painted = !s.staged && !s.flyer; /* the AI pilot has no body of its own among the swimmers, but is one of the crew */ this.pilot = FINE; }
+  constructor(s) { this.s = s; this.worst = new Map(); this.gone = new Map(); this.dead = 0; this.seats = 0; this.end = null; this.painted = !s.staged && !s.flyer; /* the AI pilot has no body of its own among the swimmers, but is one of the crew */ this.pilot = FINE; }
   note() {
-    const s = this.s; if (this.end) return; const crew = s.staged ? s.crew : s.swimmers; for (const d of crew) this.worst.set(d, Math.max(this.worst.get(d) || FINE, harm(d, s.staged)));
+    const s = this.s; if (this.end) return; const crew = s.staged ? s.crew : s.swimmers; if (!this.seats) this.seats = crew.length + (this.painted ? 1 : 0); for (const d of crew) { const h = harm(d, s.staged), was = this.gone.get(d); if (h === LOST && !was) this.dead++; this.gone.set(d, h === LOST); this.worst.set(d, h === LOST ? LOST : Math.max(was ? FINE : this.worst.get(d) || FINE, h)); /* alive again: somebody new */ }
     if (this.painted && s.downT !== null && !s.flyer && !this.wreck) this.pilot = LOST; this.wreck = !s.staged && s.downT !== null; /* whoever flew it when it went down, not whoever takes the seat afterwards */
-    if (!s.over) return; if (s.over === 'left') for (const d of crew) if (d.own.mode === 'down' && !d.z.afloat) this.worst.set(d, LOST); /* the ship has gone without them */
-    const l = [...this.worst.values(), ...(this.painted ? [this.pilot] : [])], n = k => l.filter(v => v === k).length; this.end = { saved: s.saved, of: s.people.length, fine: n(FINE), hurt: n(HURT), lost: n(LOST), t: s.t };
+    if (!s.over) return; if (s.over === 'left') for (const d of crew) if (d.own.mode === 'down' && !d.z.afloat) { this.worst.set(d, LOST); this.dead++; } /* the ship has gone without them */
+    const l = [...crew.map(d => this.worst.get(d)), ...(this.painted ? [this.pilot] : [])], n = k => l.filter(v => v === k).length; const lost = this.dead + (this.pilot === LOST ? 1 : 0), hurt = Math.min(n(HURT), Math.max(0, this.seats - lost)); /* everyone who died on the way, then those in the crew's places now, for as many places as are left */ this.end = { saved: s.saved, of: s.people.length, fine: Math.max(0, this.seats - lost - hurt), hurt, lost, crew: this.seats, t: s.t };
   }
 }
 const logs = new WeakMap();
@@ -21,7 +22,7 @@ const logs = new WeakMap();
 // Short of that each person is worth an equal part of the 80, and the crew only move a run about inside the first half of the next person's part:
 // so nothing done for the crew is ever worth as much as one more person. The time only decides between runs that are otherwise the same.
 function rate(r) {
-  const crew = r.fine + r.hurt + r.lost, c = crew ? 1 - r.lost / crew : 1, all = r.saved >= r.of, percent = Math.floor(all ? 80 + 20 * c : r.saved ? 80 * (r.saved + c / 2) / r.of : 0);
+  const crew = r.crew || r.fine + r.hurt + r.lost, c = crew ? Math.max(0, 1 - r.lost / crew) : 1, /* crew: how many set out. A relief adds nobody to it, so a death costs the same with one or without */ all = r.saved >= r.of, percent = Math.floor(all ? 80 + 20 * c : r.saved ? 80 * (r.saved + c / 2) / r.of : 0);
   return { percent, stars: percent ? Math.max(1, Math.floor(percent / 20)) : 0 };
 }
 const better = (a, b) => !b || (a.percent - b.percent || Math.floor(b.t) - Math.floor(a.t)) > 0;

@@ -11,6 +11,7 @@ node test/orders-fire.js > "$T/orders-fire.log" 2>&1 || E=1
 for m in trawler tanker rig flood; do node test/orders-sea.js $m || E=1; done > "$T/orders-sea.log" 2>&1
 node test/strop.js > "$T/strop.log" 2>&1 || E=1
 node test/score.js > "$T/score.log" 2>&1 || E=1
+node test/relief.js > "$T/relief.log" 2>&1 || E=1
 node test/sound.js > "$T/sound.log" 2>&1 || E=1
 node test/control.js > "$T/control.log" 2>&1 || E=1
 node test/space-know.js > "$T/space-know.log" 2>&1 || E=1
