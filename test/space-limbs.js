@@ -6,7 +6,7 @@ Space.FULL = false; const { SpaceSim, PARTS } = Space, V = (x = 0, y = 0, z = 0)
 // What is allowed. IN: the share of samples more than 2 cm inside something, and more than 5 cm (the aim is none; these are where it stands, so that it gets no worse)
 const EDGE = .1, BONE = .012, FOLD = .45, HELD = .2, IN = { wall: [.006, .003], rail: [.008, .004], folk: [.003, .002], head: [.006, .004] };
 const SEG = [['up', 's', 'e', 'arm', 0], ['fore', 'e', 'a', 'arm', 1], ['thigh', 'h', 'k', 'leg', 0], ['shin', 'k', 'f', 'leg', 1]], seeds = process.argv.slice(2).map(Number).filter(x => x > 0), st = {}, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-let here = ''; const places = {}, ROOMS = ['Hub', 'Airlock', 'Lab', 'Habitat', 'Ship'], /* where it happens: counts of looks with something more than 2 cm in, by place. PLACES=1 prints the table */ add = (k, e, why) => { const q = st[k] || (st[k] = { n: 0, b2: 0, b5: 0, m: 0, at: '' }); q.n++; if (e > .02 && here) { const P = places[here] || (places[here] = {}); P[k] = (P[k] || 0) + 1; } if (e > .02) q.b2++; if (e > .05) q.b5++; if (e > q.m) { q.m = e; q.at = why(); } };
+let here = ''; const places = {}, ROOMS = ['Hub', 'Airlock', 'Lab', 'Habitat', 'Ship'], /* where it happens: counts of looks with something more than 2 cm in, by place. PLACES=1 prints the table */ add = (k, e, why) => { const q = st[k] || (st[k] = { n: 0, b2: 0, b5: 0, m: 0, at: '' }); q.n++; if (e > .02 && k === 'head' && process.env.PLACES > 1) console.log('  head', here, (e * 100).toFixed(0), why()); if (e > .02 && here) { const P = places[here] || (places[here] = {}); P[k] = (P[k] || 0) + 1; } if (e > .02) q.b2++; if (e > .05) q.b5++; if (e > q.m) { q.m = e; q.at = why(); } };
 // ---- arms against each other, against their own chest, and within what a shoulder, an elbow and a wrist do
 // OWN: the share of looks with an arm more than 2 cm inside the other arm or the chest, and more than 5 cm. RANGE: the share with a joint outside what a person has
 const OWN = { cross: [.013, .011], chest: [.02, .014] }, RANGE = { shoulder: .035, elbow: .003, wrist: .003 }, jn = { n: 0, shoulder: 0, elbow: 0, wrist: 0, at: {} }, CHEST = [.19, .25, .13];
@@ -22,7 +22,7 @@ for (const seed of seeds.length ? seeds : [1, 4]) {
     s.step({ crew: s.crew.map(d => d.buddy.think(s)) }); s.events.length = 0; if (i % 6) continue;
     for (const d of s.dolls) {
       if (d.gone || d.state === 'lost' || d.z.base) continue; N++; here = (d.z.within > s.t - .5 && d.z.wway ? 'Doorway, ' + d.z.wway.id : d.z.room < 0 ? d.z.inn ? 'Porch' : 'Outside' : ROOMS[d.z.room] || 'Room ' + d.z.room) + (d.own ? '' : ', a person'); (places[here] || (places[here] = {})).n = ((places[here] || {}).n || 0) + 1; const z = d.z, T = Space.thick(d), p = d.p, A = d.nigh || { rails: [], racks: [], folk: [] }, why = q => () => `${d.name}, seed ${seed}, ${s.t.toFixed(1)} s, at ${q.x.toFixed(1)},${q.y.toFixed(1)},${q.z.toFixed(1)}${s.limp(d) ? ', limp' : ''}${z.by ? ', led' : ''}`;
-      const wall = (q, r) => { const e = r - (z.inn ? s.st.room(q.x, q.y, q.z, 0, s.st.open, n) : s.st.off(q, n)); return e > .8 ? 0 : e; };
+      const wall = (q, r) => { let e = r - (z.inn ? s.st.room(q.x, q.y, q.z, 0, s.st.open, n) : s.st.off(q, n)); if (z.inn && z.room < 0 && e > 0 && s.st.off(q, n) >= r) e = 0; /* the porch has no roof */ return e > .8 ? 0 : e; };
       for (const S of ['L', 'R']) {
         for (const [k, a, b, limb, i2] of SEG) { // ---- inside anything
           const r = T[k], P = p[a + S], Q = p[b + S]; let m = 0, mr = 0, mp = 0;
