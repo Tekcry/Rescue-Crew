@@ -85,31 +85,34 @@ Live v4.51-4.54 for comparison: Squall 12/12, Storm 9-11, Monster 5-9.
 
 State on branch `station` (29 Dec 2026, `main` v4.56 with builds 1 and 2 merged in):
 - Done before the merge: hatch and people names of its own, mission control silent, the solo stall, the lamp behind the eye, the crawlway lever, the falling glow, the fuse box, the lifeboat charge for crews, the falling station (165 s), the hull left out of views from inside, the five radio calls recorded (nobody has listened) with their words shown only while spoken. Helmet marks and the people chip stay (owner, 29 Dec).
-- Done on the merged code: lanyards outside (js/space/lanyard.js) fitted to this station: `atEdge` and `zone` in js/dead/sim.js know its airlock; one yellow rail runs from the outer door up the end of the airlock, over its edge, along the top and the suit room's roof to the box, so one hook slides the whole way; the outside rails are drawn (they were not). The stall at the airlock's edge was the doorway holding on to anybody within 62 cm of the frame: past the frame and off to one side now counts as out, and squarely in front of the open door and looking in counts as in. The outside route starts from where the climber is when the goal changes. Other people's glove fingers have one rounding step (js/space/art.js, `glove`): a quarter of the triangles; the hands in front of the eyes are as they were.
-- Tests on the final code: dead 26, dead-power 24, space-hands 24, space-lanyard 24, space-limbs 8, control 10, step 5, radio 6, all ok; same.js dead storm and squall 150 s and space storm 180 s identical; dead-ai squall 1 7/8 (not finished at 1100 s), storm 2 8/8 in 1042 s, monster 2 4/8, storm 3 one alone 8/8 in 944 s, outside 76-78 s with a hook on all the time.
-- Simulated players (test/dead-hands.js), seeds 1-4, saved and minutes:
+- On the merged code: lanyards outside fitted to this station (`atEdge`, `threaded` and `zone` in js/dead/sim.js; one yellow rail from the outer door over the airlock's edge to the box; the outside rails drawn). Other people's glove fingers have one rounding step (js/space/art.js, `glove`).
+- Every game ends now. Three things had stopped some: (1) `steer` in js/dead/sim.js sent somebody standing in the join to the ship straight at the next door, through the join's wall: out of a doorway's mouth first now; (2) the doorway outside held on to anybody near its frame (`zone`); (3) whoever turns her to the sun waited at the end of the join for the person on their line, who was still in it (`tech` in js/dead/ai.js: on in until they are aboard).
+- Shortened to 10-12 minutes without touching how fast anybody moves: the dark comes back 45 s after the lights (was 75), the thaw takes 50 s (70), the lifeboat 35 s (45; twice that for crews), every job is held a third shorter, ice and rust give in 3 s sooner, the stray in the west corridor is 7-12 m down it and not 14-24. With a crew, whoever is nearest the pilot's seat turns her to the sun (`flier` in js/dead/ai.js) while whoever sees to the power waits by the main switch: before, one of them did both, one after the other, and that was four minutes.
+- Two players: the air goes bad at 0.8 of the pace (`S.pace` in js/dead/sim.js; one alone 0.5, three or four 1.1). With two, one is at the power and one carries, and in Storm and Monster people died in their rooms before the air came back on.
+- Tests: dead 26, dead-power 24, space-hands 24, space-lanyard 24, space-limbs 8, control 10, step 5, radio 6, all ok; same.js dead storm and squall 150 s and space storm 180 s identical; dead-ai squall 1 8/8 in 610 s, storm 2 8/8 in 656 s, monster 2 8/8 in 666 s, storm 3 one alone 8/8 in 891 s; no black view in 396 with the lamp on.
+- Simulated players (test/dead-hands.js), seeds 1-6: saved, minutes, and where the saved ended (ship + lifeboat + stayed in life support). The ship has 5 spare seats and the lifeboat 3 berths once it is awake; anybody can stay once the fault is mended and air and heating run, so 8 can always be saved.
 
-| | Seed 1 | Seed 2 | Seed 3 | Seed 4 |
-|---|---|---|---|---|
-| Squall, 1 | 8/8 11.0 | 8/8 14.1 | 8/8 15.7 | 8/8 12.4 |
-| Squall, 2 | 8/8 12.8 | 8/8 12.5 | 8/8 13.9 | 8/8 10.9 |
-| Squall, 4 | 8/8 13.6 | 8/8 11.6 | **5/8, does not end** | 8/8 14.3 |
-| Storm, 1 | 5/8 13.5 | 8/8 14.8 | 8/8 13.1 | 8/8 13.7 |
-| Storm, 2 | 8/8 12.0 | 5/8 11.8 | 5/8 9.8 | 8/8 12.2 |
-| Storm, 4 | 8/8 12.0 | 8/8 13.1 | 8/8 12.1 | 8/8 13.6 |
-| Monster, 1 | 8/8 16.8 | 8/8 14.0 | 8/8 14.3 | 8/8 11.9 |
-| Monster, 2 | 6/8 10.9 | 6/8 12.7 | 5/8 7.3 | **5/8, does not end** |
-| Monster, 4 | 8/8 15.2 | 5/8 12.7 | 8/8 12.4 | 5/8 12.7 |
+| | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 | Seed 6 |
+|---|---|---|---|---|---|---|
+| Squall, 1 | 8/8 10.8 (2+0+6) | 8/8 10.1 (2+2+4) | 8/8 9.8 (2+1+5) | 8/8 11.0 (3+0+5) | 8/8 8.5 (3+0+5) | 8/8 10.0 (3+0+5) |
+| Squall, 2 | 8/8 8.6 (3+0+5) | 8/8 11.5 (5+1+2) | 8/8 9.9 (3+0+5) | 8/8 9.2 (2+0+6) | 8/8 10.6 (2+1+5) | 8/8 9.5 (2+0+6) |
+| Squall, 4 | 8/8 11.3 (5+0+3) | 8/8 9.3 (5+0+3) | 8/8 12.7 (5+0+3) | 8/8 9.7 (5+0+3) | 8/8 9.0 (5+0+3) | 8/8 10.6 (5+0+3) |
+| Storm, 1 | 8/8 9.4 (3+0+5) | 8/8 12.4 (2+1+5) | 8/8 9.7 (2+1+5) | 8/8 10.1 (2+1+5) | 8/8 8.9 (2+0+6) | 8/8 9.6 (2+0+6) |
+| Storm, 2 | 8/8 11.6 (3+0+5) | 8/8 11.5 (3+0+5) | 8/8 9.9 (4+0+4) | 8/8 11.0 (4+2+2) | 8/8 9.3 (4+0+4) | 8/8 8.9 (3+0+5) |
+| Storm, 4 | 8/8 8.5 (5+0+3) | 8/8 11.6 (5+0+3) | 8/8 8.3 (5+0+3) | 8/8 11.9 (5+0+3) | 8/8 9.7 (5+0+3) | 8/8 11.3 (5+0+3) |
+| Monster, 1 | 8/8 9.8 (2+1+5) | 8/8 12.5 (2+1+5) | 8/8 9.7 (2+1+5) | 8/8 10.1 (2+1+5) | 8/8 9.2 (2+0+6) | 8/8 10.3 (2+0+6) |
+| Monster, 2 | 8/8 13.4 (3+0+5) | 8/8 11.0 (3+0+5) | 8/8 11.1 (2+0+6) | 8/8 10.9 (2+3+3) | 8/8 10.0 (4+0+4) | 5/8 7.2 (3+0+2) |
+| Monster, 4 | 8/8 9.1 (5+0+3) | 8/8 12.5 (5+1+2) | 8/8 9.9 (5+0+3) | 8/8 11.8 (5+0+3) | 8/8 9.9 (5+0+3) | 8/8 10.8 (5+0+3) |
 
-  Outside they have a hook on 97-100% of the time and are never loose for more than 0.8 s. The same runs before the merge took 9.3-12.8 minutes: build 2's movement is about two minutes slower over a whole rescue, most of it bringing people back. The aim was 10-12.
-- Still open: the two runs that do not end (Squall, four players, seed 3: indoors after the cable, lights only at 1063 s; Monster, two players, seed 4: never gets out to the box). Not looked into. The others like them were the simulated player and not the game: hanging dead still in the middle of the airlock, a squeezed hand goes to a hold it cannot close on unless they look straight at a near one (the test's player now does); that is shared code (`floats` in js/space/climb.js stirs nobody who has a rail within 75 cm). The doorway stall with two people on the line was not seen again.
-- Triangles and draw calls at the worst of nine moments sampled (Storm seed 2): one player 132k and 288, two 254k and 426, four 431k and 655. Four players are at 332-378k everywhere but aboard the ship before the hatch opens (431k: four views of one cabin, 132k of ship and 73k of station through her windows). Before the merge the worst was 496k.
-- Pictures: `handover/pictures/station/` (a whole rescue, 22 stages, retaken after the merge; the simulation changed a little after them, the drawing did not) and `handover/pictures/station/faults/` (29: the older 26, taken before the merge, the rail outside, and other people's hands in both stations). Tools: `handover/tools/dead-pics.js`, `hands-pics.js`, `contact.js` (several pictures on one sheet; `sheet.js` is now the oil rig's).
+  All 54 end. Median 10.0 minutes (one 10.0, two 10.6, four 9.9), shortest 7.2, longest 13.4. Outside they have a hook on 97-100% of the time. The one alone sends the AI for people with Orders, as a person would; the test's player looks at a rail before taking it and tries the next one when the nearest will not come to hand (a rail 24 cm from the chest is not taken: shared code, the build 2 session has it).
+- Weak: it is easy now. 53 of 54 save everybody, Monster too: the lights and so the air come back three or four minutes sooner than they did. `foul1` in `LEVELS` (js/dead/sim.js) is the number to raise for Storm and Monster if that is wanted. And most people stay in life support and few go to the lifeboat.
+- Triangles, four players (Storm seed 2): aboard the ship with her hatch open 380k (was 431k: from inside her, in four pictures, her own outside is left out, `seen` in js/dead/stage.js). Two later moments are over 400k now that the mission runs differently: turning her to the sun with five people aboard, 420k, and the lit east corridor near the end, 422k; a frame that also draws the shadows afresh is about 50k more. There it is rooms 109k, people about 120k, hatches 44k, drifting clutter 37k, the ship 29k. One and two players are far below.
+- Pictures: `handover/pictures/station/` (22 stages, taken after the merge and before the shortening: the drawing is the same, the times are not) and `handover/pictures/station/faults/` (32). The kit in the working hand (`kit-in-hand-*.jpg`, tool `kit-pics.js`) is set up by hand with the arms at rest: it is drawn at the right hand and looks large and close there; not seen at real work. Tools: `dead-pics.js`, `hands-pics.js`, `kit-pics.js`, `contact.js`.
 
 Left to do, in order:
-1. The two runs above that do not end: `LOG=60 node test/dead-hands.js squall 3 4` and `monster 4 2` say where they are; `DUMP=seconds TRACE=4` says what the first one's hands are doing.
-2. Listen to the five radio calls (`CALLS` in js/dead/stage.js; what is said is in `LINES` in js/radio.js). After a merge that brings other new lines, record again: js/radio-data.js is made whole each time.
-3. Four players aboard the ship are at 431k triangles: a cheaper cabin for the views that are not the pilot's, or leaving out the ship's outside from inside her, would bring that under 400k.
+1. Decide how hard Storm and Monster should be now (above), and listen to the five radio calls (`CALLS` in js/dead/stage.js; what is said is in `LINES` in js/radio.js). After a merge that brings other new lines, record again: js/radio-data.js is made whole each time.
+2. The two moments over 400k triangles with four players: a far version of people nearer than 4.5 m in four pictures, or fewer rooms through open hatches.
+3. Look at the kit in the hand at real work (forcing a hatch held by ice with the crowbar).
 4. `arrange()` in js/dead/hulk.js moves rooms every run: never hard-code a room's number.
 Dead Air may go live without my seeing pictures first (29 Dec).
 
