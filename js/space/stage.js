@@ -35,7 +35,7 @@ class SpaceStage {
   // Whoever plays has the suit of their own number. Empty suits are worn by AI
   ids() { const l = []; Crew.bodies().forEach((id, k) => { if (id) l[k] = id; }); for (let i = 0; i < l.length; i++) l[i] = l[i] || null; return l; }
   input(pend) {
-    if (this.hz) HazardArt.reseat(this); const s = this.s, all = this.title ? [] : this.ids(), ids = this.who = all.map(id => Net.mine(id) ? id : null); if (!Net.on) for (let i = s.crew.length; i < ids.length; i++) this.dress(s.recruit()); const f = v => v * Math.abs(v) * .65 + v * .35, lead = all.findIndex(Boolean);
+    if (globalThis.HazardArt) HazardArt.reseat(this); const s = this.s, all = this.title ? [] : this.ids(), ids = this.who = all.map(id => Net.mine(id) ? id : null); if (!Net.on) for (let i = s.crew.length; i < ids.length; i++) this.dress(s.recruit()); const f = v => v * Math.abs(v) * .65 + v * .35, lead = all.findIndex(Boolean);
     const crew = s.crew.map((d, i) => {
       const id = ids[i], a = this.aim[i], z = d.z, ai = this.ai[i], o = d.own; if (!Net.guest) d.human = !!all[i]; if (a.n !== z.born) { a.n = z.born; a.yaw = z.yaw; a.pitch = z.pitch; } if (!id) { a.yaw = z.yaw; a.pitch = z.pitch; if (all[i] || Net.guest) return {}; if (!all[ai.lead]) ai.lead = Math.max(0, lead); ai.led = lead >= 0; return ai.think(s); }
       if (o.spot >= 0) return this.sat(id, d, a, pend[id] || {});

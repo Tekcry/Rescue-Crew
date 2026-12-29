@@ -59,7 +59,7 @@ Space.RISKS = { o2: 1, nh3: 1 }; // from here on every station has both lines le
   const d = s.crew[1]; d.own.foul = .8; s.put(d, V(3, .1, 6), V(1, 0, 0)); d.z.room = OUT; s.run(26); ok('half a minute outside and the suit is clean', d.own.foul < .05, d.own.foul.toFixed(2));
 }
 { // thrusters
-  const s = make('squall', { moored: false, far: 30 }), B = s.ship, d = s.crew[1]; s.run(.1); B.acc.set(0, 0, -.6); const dir = V(0, 0, .6).applyQuaternion(B.Q).normalize(), at = V().copy(B.P).addScaledVector(dir, 4); s.put(d, at, V(1, 0, 0)); d.z.room = OUT; d.z.v.set(0, 0, 0); d.own.foul = 0; s.events.length = 0; s.plume(); const v = d.z.v.dot(dir);
+  const s = make('squall', { moored: false, far: 30 }), B = s.ship, d = s.crew[1]; s.run(.1); B.acc.set(0, 0, -.6); const dir = V(0, 0, .6).applyQuaternion(B.Q).normalize(), at = B.at(Space.SHIP.engines[2].p, V()).addScaledVector(dir, 4); /* four metres behind one of the engines */ s.put(d, at, V(1, 0, 0)); d.z.room = OUT; d.z.v.set(0, 0, 0); d.own.foul = 0; s.events.length = 0; s.plume(); const v = d.z.v.dot(dir);
   ok('somebody outside behind the thrusters is blown away, with fuel on the suit', v > .8 && d.own.foul > .15 && s.events.some(e => e.type === 'scorch'), `${v.toFixed(1)} m/s, fouled ${d.own.foul.toFixed(2)}`);
   const e = s.crew[0]; s.put(e, V().copy(B.P).addScaledVector(dir, -4), V(1, 0, 0)); e.z.room = OUT; e.z.v.set(0, 0, 0); e.own.foul = 0; e.plumeT = 0; s.plume(); ok('somebody in front of them is not', e.z.v.length() < .01 && !e.own.foul);
 }
