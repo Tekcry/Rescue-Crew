@@ -4,7 +4,7 @@
 const { DT, clamp, _ } = Rescue, { V } = _, { Ship, SpaceSim, SHIP, OUT, BOAT, HULL, MID, near, PODLONG } = Space, a1 = V(), a2 = V(), a3 = V();
 Object.assign(Ship.prototype, {
   // Only with the hatch shut, nobody in the shaft, and everybody who is passed out strapped into a seat
-  loosen() { const S = this.sim, st = S.st, h = st.hatch; return this.held && !!h && h.k === 0 && h.to === 0 && !S.over && !S.people.some(m => S.loosePerson(m) && m.state !== 'safe') && !S.dolls.some(d => !d.gone && !d.z.base && Math.abs(st.along(h, d.z.c)) < (h.s1 - h.s0) / 2 + .1 && st.aside(h, d.z.c) < 1); },
+  loosen() { const S = this.sim, st = S.st, h = st.hatch; return this.held && !!h && !S.over && (!!S.hazard /* nothing stops it (hazard.js) */ || h.k === 0 && h.to === 0 && !S.people.some(m => S.loosePerson(m) && m.state !== 'safe') && !S.dolls.some(d => !d.gone && !d.z.base && Math.abs(st.along(h, d.z.c)) < (h.s1 - h.s0) / 2 + .1 && st.aside(h, d.z.c) < 1)); },
   undock() {
     const S = this.sim, st = S.st, n = st.port.n; if (!this.loosen()) return false; S.emit('undock', this.ring(a1), 1, { solid: 1, ship: 1 }); this.air = st.p[BOAT];
     for (const d of S.dolls) if (!d.gone && d.z.room === BOAT && !d.strapped && !d.buckle && !(d.own && d.own.spot >= 0)) { if (d.z.by) S.loose(d.z.by, d); if (d.own) { S.letAll(d); d.own.job = d.own.via = d.own.weld = null; d.z.task = null; } S.float(d); }

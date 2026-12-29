@@ -69,10 +69,10 @@ class Tower {
     }
     for (const w of this.walls) if (w.soft && w.scorch) for (let i = 0; i < w.scorch.length; i++) { const a = w.a0 + i + .5, x = w.along === 'x', y = w.k * F + .5, c = this.cell(x ? a : w.at - .5, y, x ? w.at - .5 : a), d = this.cell(x ? a : w.at + .5, y, x ? w.at + .5 : a), v = Math.max(b[c] * this.char[c] * (1 - wet[c]), b[d] * this.char[d] * (1 - wet[d])); if (v < .3) continue; if ((w.scorch[i] += rate * v * .8) >= 1) { w.scorch[i] = -1e9; this.breach(w, clamp(a, w.a0 + .75, w.a1 - .75), .7); } }
   }
-  wear(c, n) { if (!n || !this.timber(c)) return; this.slab[c] = Math.max(this.ledge[c] ? .15 : 0, this.slab[c] - n); if (this.slab[c] <= 0) this.cave(c); }
+  wear(c, n) { if (!n || !this.timber(c)) return; this.slab[c] = Math.max(0, this.slab[c] - n * (this.ledge[c] ? .5 : 1)); if (this.slab[c] <= 0) this.cave(c); } // along the walls the boards sit on the wall plate and last twice as long. They go all the same
   // A person standing on a floor that is nearly through finishes it off
   // One that is burning now goes far sooner: brave: a firefighter, who walks on it all the same
-  tread(x, y, z, dt, weight = 1, brave = false) { const c = this.cell(x, y + .1, z); if (c < 0 || !this.timber(c) || this.ledge[c]) return false; const lit = brave && this.b[c] > .15; if (this.slab[c] > (lit ? .7 : .3)) return false; this.wear(c, dt * (lit ? .5 : .11) * weight); return true; }
+  tread(x, y, z, dt, weight = 1, brave = false) { const c = this.cell(x, y + .1, z); if (c < 0 || !this.timber(c)) return false; const lit = brave && this.b[c] > .15; if (this.slab[c] > (lit ? .7 : .3)) return false; this.wear(c, dt * (lit ? .5 : .11) * weight); return true; }
   cave(c, bulk) { // bulk: one patch of a bigger piece, whose storeys are gone over once at the end
     if (!this.timber(c)) return; const d = c - PER, k = c / PER | 0; if (!bulk) this.shaky(k); const [x, y, z] = this.centre(c), hot = this.b[c] > .1 || this.b[d] > .1 || this.char[c] > .5; this.holes[c] = 1; this.slab[c] = 0; this.b[c] = this.h[c] = this.f[c] = 0; this.caves++;
     if (hot && this.wet[d] < .3) { this.f[d] = Math.max(this.f[d], .5); this.b[d] = Math.max(this.b[d], .35); } const drop = this.items.filter(b => b.zone.k === k && x + .5 > b.x0 && x - .5 < b.x1 && z + .5 > b.z0 && z - .5 < b.z1); if (drop.length) this.items = this.items.filter(b => !drop.includes(b));
@@ -232,6 +232,7 @@ class Tower {
     // Doors char on the side that faces the heat, from the top down, and in the end right through
     for (const p of this.ports) if (p.kind === 'door') { const q = p.char || (p.char = [0, 0]); [p.za, p.zb].forEach((z, i) => { if (z) q[i] = Math.min(1, q[i] + dt * Math.max(0, z.T - 140) / 500 * .02); }); if (this.shut(p)) { const m = Math.max(q[0], q[1]); for (const i of [0, 1]) if (q[i] < m - .55) q[i] = m - .55; } }
     for (const z of Z) { // the gas in each room
+      if (this.late && z.S < this.late) z.S = Math.min(this.late, z.S + dt * .02); // No room stays clear in a burning building: in the end the smoke is through every gap, under every door and down every shaft, whatever is shut or open. The rescue sets how far that has got
       const u = UNIT / z.V, air = clamp((z.o - .22) / .3, 0, 1); z.T += dt * (z.q * 13 * u - z.T * .032 - Math.pow(z.T / 1000, 3) * 345); if (z.T > 1000) z.T = 1000; z.S = clamp(z.S + dt * ((z.q * .0165 * (1.35 - air * .5) + z.ash * .003) * u * (1.12 - z.S) - z.S * .0022), 0, 1); z.M = Math.max(0, z.M - dt * (.03 + z.M * .1)); z.o = clamp(z.o - dt * z.q * .0075 * u + dt * (1 - z.o) * (z.n === 2 || !z.n ? .02 : .005), .05, 1); z.U = clamp(z.U + dt * (z.burning && air < .3 && z.T > 160 ? .045 : -.03) - (z.U && z.ports.some(p => p.kind === 'window' && p.open) ? dt * .12 : 0), 0, 1); if (z.sealed) { if (z.ports.some(p => p.kind !== 'shaft' && !this.tight(p)) || z.T < 170) z.sealed = false; else { z.T = clamp(z.T, 250, 330); z.S = Math.max(z.S, .93); z.o = Math.min(z.o, .13); z.U = 1; } }
       z.flash = z.T > 510 && z.o > .4 ? z.flash + dt : Math.max(0, z.flash - dt); if (z.flash > 1.2 && !z.lit) { z.lit = true; let n = 0; for (const c of this.cellsOf(z)) if (f[c] > .1 && wet[c] < .35 && b[c] < .5) { b[c] = .55; n++; } if (n > 4) this.emit('flashover', z.x, z.k * F + 1.5, z.z, 1, { zone: z }); } else if (z.lit) { z.cold = z.T < 260 ? (z.cold || 0) + dt : 0; if (z.cold > 20) { z.lit = false; z.cold = 0; } } // everything in the room lights at once, and it has to cool right down before it can do so again
       if (z.T > 640 && z.k < FLOORS - 1 && z.n) { if (this.rnd() < dt * .5) { const l = this.cellsOf(z), c = l[this.rnd() * l.length | 0] + PER; h[c] += .22 * pace; } } // through the ceiling, in time
@@ -280,7 +281,7 @@ class Tower {
     wetIt(c, L); const r = c % PER, i = r % NX, j = r / NX | 0; for (const [d, ok] of [[-1, i > 0], [1, i < NX - 1], [-NX, j > 0], [NX, j < NZ - 1]]) if (ok && this.zi[c + d] === n.id) wetIt(c + d, L * .4); return hit;
   }
   layer(z) { return Math.max(.7, F - .3 - (F - .85) * z.S); } // height of the bottom of the smoke
-  smokeAt(p) { const z = this.zoneAt(p.x, p.y, p.z); if (!z) return 0; const y = p.y - z.k * F, l = this.layer(z); return z.S * clamp(.12 + (y - l + .35) / .7 * .88, .08 + z.S * .22, 1); }
+  smokeAt(p) { const z = this.zoneAt(p.x, p.y, p.z); if (!z) return 0; const y = p.y - z.k * F, l = this.layer(z); return z.S * clamp(.12 + (y - l + .35) / .7 * .88, Math.min(1, .08 + z.S * .22 + (this.late || 0) * .7), 1); } // late in a fire it is down to the floor
   // How far you can see from here, in metres: a good way in clear air, and hardly to the end of your own arm in the thick of the layer
   sight(p) { const z = this.zoneAt(p.x, p.y, p.z), s = this.smokeAt(p) + (z ? z.M * .45 : 0); return s < .02 ? 60 : Math.min(60, 1.5 / (s * s * 2.6 + s * .12)); }
   // What it feels like: the hot layer overhead, less of it lower down, and flames close by
