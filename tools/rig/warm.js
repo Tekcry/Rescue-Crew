@@ -2,7 +2,7 @@
 // For each: how long the page took to load, errors on the page, what drawing the first eight frames cost, the worst frame in 20 s after them. With a folder, frames 2 to 5 of the oil rig by day are saved as pictures. M=rig,flood picks missions
 const R0 = process.argv[2], OUT = process.argv[3], { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 (async () => { const b = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--enable-gpu-rasterization'] });
-  for (const mission of (process.env.M || "trawler,tanker,rig,flood,fire,space").split(",")) for (const time of ['day', 'night']) {
+  for (const mission of (process.env.M || "trawler,tanker,rig,flood,fire,space,dead").split(",")) for (const time of ['day', 'night']) {
     const p = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage(), errs = []; p.on('pageerror', e => errs.push('error: ' + e.message.slice(0, 160))); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 160)); });
     await p.addInitScript(([m, t]) => { localStorage.setItem('rescue-crew.opt', JSON.stringify({ sound: false, music: 'off', hold: true, mission: m, weather: 'storm', time: t })); const g = i => ({ index: i, id: 'Xbox', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ value: 0, pressed: false })) }); globalThis.P = [g(0)]; navigator.getGamepads = () => P; }, [mission, time]);
     await p.route('**/js/main.js*', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(R0 + '/js/main.js', 'utf8').replace(/requestAnimationFrame\(tick\);\r?\n\}/, 'requestAnimationFrame(tick);globalThis.__x=s=>eval(s);\n}') }));
