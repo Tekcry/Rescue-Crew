@@ -72,13 +72,13 @@ Object.assign(Mate.prototype, {
     if (!s.room) { if (!(this.note && this.note.text === 'Cabin full' && s.t - this.note.t < 8)) this.note = { t: s.t, text: 'Cabin full' }; return false; } this.tell({ kind: 'work', by: s.flyer ? s.flyer.n : 0 }); this.last = this.pick = null; return true;
   },
   // Who there is to see to round here: on the same deck, or in the water within a short swim
-  round(s, sw) { const v = sw.g, wet = sw.wet > .2 && !v, c = sw.f.c; return s.people.filter(d => OUT[d.state] && !d.snag && (v && !v.raft ? d.state === 'deck' && d.ves === v && Math.abs(d.f.c.y - c.y) < 3.4 && flat(d.f.c, c) < 26 : wet && (d.state === 'water' || d.state === 'hull') && flat(d.f.c, c) < 15)).sort((a, b) => a.f.c.distanceTo(c) - b.f.c.distanceTo(c)); },
+  workNear(s, sw) { const v = sw.g, wet = sw.wet > .2 && !v, c = sw.f.c; return s.people.filter(d => OUT[d.state] && !d.snag && (v && !v.raft ? d.state === 'deck' && d.ves === v && Math.abs(d.f.c.y - c.y) < 3.4 && flat(d.f.c, c) < 26 : wet && (d.state === 'water' || d.state === 'hull') && flat(d.f.c, c) < 15)).sort((a, b) => a.f.c.distanceTo(c) - b.f.c.distanceTo(c)); },
   workLed(s, o, act) {
     const sw = s.swimmer, own = sw.own, g0 = own.led, O = this.order, say = text => { if (!(this.note && this.note.text === text && s.t - this.note.t < 4)) this.note = { t: s.t, text }; }, to = (p, stop = 0, top = 3.4) => { const x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = clamp((l - stop) * 1.5 / top, 0, 1); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return l; };
     if (s.hung !== this.sent) { this.sent = s.hung; if (s.hung && s.loose && !s.hung.own) say('Take them up'); }
     if (sw.mode === 'sill') { this.n++; if (O.went) { this.done(s, '', { kind: 'back' }); return o; } if (++this.wait > 8 && s.grip > .3) { o.grab = true; this.wait = 0; } return o; }
     if (sw.mode === 'skid') { this.n++; if (own.skidUp && act && s.canClimb) o.grab = true; return o; } // out there until the cable goes, and in again when they have come up
-    if (sw.mode === 'in' || sw.mode === 'out') return o; O.went = true; const l = this.round(s, sw), v = sw.g, wet = sw.wet > .2 && !v, rough = s.wx.swim > 1.3;
+    if (sw.mode === 'in' || sw.mode === 'out') return o; O.went = true; const l = this.workNear(s, sw), v = sw.g, wet = sw.wet > .2 && !v, rough = s.wx.swim > 1.3;
     if (sw.mode === 'off') {
       if (s.carry) { if (s.latched && this.last !== 'said') { this.last = 'said'; say('Bring us up'); } g0.only = s.carry; g0.idle = false; return null; } // somebody in hand: clipped on, and up
       this.n++; const d = this.last && this.last !== 'said' && OUT[this.last.state] ? this.last : null; if (d) { to(d.f.c, 1.05, v ? 5 : 3.4); if (this.gentle(s, d, 1.95)) o.hold = !s.spent; if (d.f.c.distanceTo(sw.f.c) > 6) this.last = null; return o; } if (this.last !== 'said') this.last = null;

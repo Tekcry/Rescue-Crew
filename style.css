@@ -132,7 +132,7 @@ body:not(.own) #waits{bottom:62px}
 
 /* orders to an AI partner */
 #orders{position:absolute;inset:0;pointer-events:none;z-index:3;font:800 calc(17px*var(--z,1))/1 Nunito,system-ui,sans-serif;color:#fff}#orders>div{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
-.wheel u{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#0c161f22 28%,#0c161fb8 46%,#0c161f99 62%,#0c161f00 71%)}.wheel b{position:absolute;left:0;top:0;padding:calc(9px*var(--z,1)) calc(14px*var(--z,1));border-radius:calc(18px*var(--z,1));background:#0c161fd9}.wheel b.on{background:#ffd21f;color:#0c161f}.wheel b.no{opacity:.45}
+.wheel u{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#0c161f22 28%,#0c161fb8 46%,#0c161f99 62%,#0c161f00 71%)}.wheel b{position:absolute;left:0;top:0;padding:calc(9px*var(--z,1)) calc(14px*var(--z,1));border-radius:calc(18px*var(--z,1));background:#0c161fd9}.wheel b.on{background:#ffd21f;color:#0c161f}.wheel b.no{opacity:.45}.wheel b.taken{background:#0c161f8c;color:#ffffff73}.wheel b.here{box-shadow:inset 0 0 0 calc(2px*var(--z,1)) #ffffffb3}.wheel b i{display:inline-block;margin-left:.5em;padding:.14em .55em;border-radius:1em;font:800 .78em/1.25 Nunito,system-ui,sans-serif;font-style:normal;color:#0c161f;background:#aebdc8;vertical-align:.08em}
 #orders .chip{padding:calc(8px*var(--z,1)) calc(15px*var(--z,1));border-radius:calc(18px*var(--z,1));background:#0c161fd9}#orders .chip.back{color:#ffd21f}
 .mark{width:calc(34px*var(--z,1));height:calc(34px*var(--z,1));border:calc(3px*var(--z,1)) solid #ffd21f;border-radius:50%}
 .led{display:none}.lead .led{display:block}

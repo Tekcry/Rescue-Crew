@@ -14,7 +14,8 @@ const LINES = /*[*/{
   "Too hot in there": "It's too hot in there.", "Floor clear": "This floor is clear.", "It will not move": "It will not move.", "Nobody close": "Nobody close.", "Not from here": "Not from here.", "Nothing there": "Nothing there.",
   "Hook closer": "Bring the hook closer.", "Send the hook down": "Send the hook down.", "Ready to go down": "Ready to go down.", "Move me on": "Nobody here. Move me on.", "Getting tired": "I'm getting tired down here.", "Standing by": "Standing by.", "Where to": "Where to next?", "Hook caught": "The hook is caught. Give me some slack.", "Slack": "Give me slack.", "Cut it": "Cut the cable now.", "New cable": "We need a new cable. Head back to the pad.",
   "Copy": "Copy that.", "On my way": "On my way.", "Need help": "I need help here.", "Moving in": "Moving in.", "Hold on": "Hold on tight.", "Big wave": "Big wave coming. Hold on.", "Where are you": "Where are you?", "Fuel low": "We are low on fuel.",
-  "Water here": "I need water here.", "Coming out": "Coming out with someone.", "Low on air": "I'm low on air.", "Get out": "Get out of there now.", "Debris": "Debris coming. Take cover."
+  "Water here": "I need water here.", "Coming out": "Coming out with someone.", "Low on air": "I'm low on air.", "Get out": "Get out of there now.", "Debris": "Debris coming. Take cover.",
+  "We can see your lights. Well done.": "Well done we can see your lights.", "Debris coming your way. Stay out of the far rooms.": "Debris is coming so stay out of the far rooms.", "Life support is over pressure. Open the relief valve.": "Open the relief valve in life support.", "You are losing height. Push her up with the ship.": "You are losing height so push her up with the ship.", "Somebody is knocking at the far end. Their air is going.": "Somebody at the far end is knocking and their air is going."
 }/*]*/;
 const key = t => LINES[t] ? t : /^Search floor/.test(t) ? 'Search floor' : null;
 // What players can say to each other: eight at most, by what they are doing
@@ -24,7 +25,7 @@ const TALK = {
 };
 // How loud the voices are in each rescue, and how far everything else steps back while somebody is speaking. Set from measurements at the game's own output (README, "Voices"): speech sits 9 dB or more over the loudest steady noise of that rescue, in the band a radio carries, and the two together stay under full level.
 // [radio, the control centre, everything else while a line is spoken]. A rescue with no row of its own is at sea, under a helicopter in a storm
-const LOUD = { sea: [1.33, 1, .45], fire: [1, 1, .6], space: [.62, .72, 1] };
+const LOUD = { sea: [1.33, 1, .45], fire: [1, 1, .6], space: [.62, .72, 1], dead: [.62, .72, 1] };
 const Radio = globalThis.Radio = {
   LINES, TALK, LOUD, on: true, mix: LOUD.sea, q: [], until: 0, was: {},
   // x: the audio context, out: where the sound goes. The recordings arrive on their own time
