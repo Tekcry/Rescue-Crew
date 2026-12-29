@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'); console.warn = () => {}; requi
 for (const f of ['storm/sim', 'storm/limp', 'space/shipart', 'space/station', 'space/move', 'space/climb', 'space/lanyard', 'space/limbs', 'space/ship', 'space/sim', 'space/rescue', 'space/tool', 'space/faults', 'space/perils', 'space/leave', 'space/ai']) (0, eval)(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'));
 Space.FULL = false; const { SpaceSim, PARTS } = Space, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), n = V(); let bad = 0; const say = (ok, t, m = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, m); };
 // What is allowed. IN: the share of samples more than 2 cm inside something, and more than 5 cm (the aim is none; these are where it stands, so that it gets no worse)
-const BONE = .012, FOLD = .45, HELD = .2, IN = { wall: [.012, .004], rail: [.009, .005], folk: [.003, .002], head: [.012, .008] };
+const BONE = .012, FOLD = .45, HELD = .2, IN = { wall: [.006, .003], rail: [.008, .004], folk: [.003, .002], head: [.006, .004] };
 const SEG = [['up', 's', 'e', 'arm', 0], ['fore', 'e', 'a', 'arm', 1], ['thigh', 'h', 'k', 'leg', 0], ['shin', 'k', 'f', 'leg', 1]], seeds = process.argv.slice(2).map(Number).filter(x => x > 0), st = {}, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const add = (k, e, why) => { const q = st[k] || (st[k] = { n: 0, b2: 0, b5: 0, m: 0, at: '' }); q.n++; if (e > .02) q.b2++; if (e > .05) q.b5++; if (e > q.m) { q.m = e; q.at = why(); } };
 // ---- arms against each other, against their own chest, and within what a shoulder, an elbow and a wrist do
