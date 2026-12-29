@@ -24,4 +24,8 @@ const side = sp => over('rig', (s, d, c) => { const h = s.heli, feet = Math.min(
   const s = make('tanker'), l = onDeck(s), d = l[1], c = P(d.f.c); put(s, V(c.x + 4, c.y + 3, c.z)); const near = l.filter(o => P(o.f.c).distanceTo(s.heli.pos) < 8), far = l.filter(o => P(o.f.c).distanceTo(s.heli.pos) > 25), aboard = s.swimmers.filter(o => o.mode !== 'free' && o.mode !== 'off'); s.explode();
   ok('blown up, it kills whoever is close and nobody far off', near.length > 0 && near.every(dead) && far.length > 0 && !far.some(dead) && s.harmDead.every(x => x.by === 'explosion'), `${near.length} within 8 m killed, ${far.length} beyond 25 m untouched`);
 }
+// a loose piece of the rig in the rotor, with nothing else near: wreckage is asked how fast it is going in its own way, and the game threw on every frame from then on (found in AI runs, Squall seed 6 and Monster seed 4)
+{ Dice.seed(4); const s = new Sim('monster', { hold: true, mission: 'rig' }); let n = 0; while (!s.rig.fall.blocks.some(b => !b.dead) && n++ < 60 * 500) s.step(inp()); const b = s.rig.fall.blocks.find(b => !b.dead); let err = '', r = null;
+  if (b) { put(s, V(b.pos.x - ROTOR.HUB.x - ROTOR.REACH * .6, b.pos.y - ROTOR.HUB.y, b.pos.z - ROTOR.HUB.z)); const D = s.decks; s.decks = []; try { r = s.rotors(); } catch (e) { err = e.message; } s.decks = D; }
+  ok('the rotor meets a loose piece of the rig: it is a strike on wreckage, and nothing throws', !!b && !err && !!r && !!r.main && r.main.kind === 'wreckage', b ? err || 'in the disc: ' + (r && r.main && r.main.kind) + ', a piece loose at ' + s.t.toFixed(0) + ' s' : 'no loose piece in 500 s'); }
 process.exit(bad ? 1 : 0);

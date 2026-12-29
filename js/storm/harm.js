@@ -18,6 +18,8 @@ function ballBox(l, r, x0, x1, y0, y1, z0, z1, open) {
 }
 const p1 = V(), p2 = V(), p3 = V();
 // Not in the helicopter's way: gone already, safe, or sitting in it or on it
+// How fast a thing is moving at a point. A loose block of the rig (wreck.js) is asked in its own way: x, y, z and not a point
+function velOf(v, p, o) { return v.ab ? v.velAt(p.x, p.y, p.z, o) : v.velAt(p, o); }
 function harmSpared(d) { if (d.corpse) return true; /* a body is past killing */ if (d.state === 'pinned' && d.p.hL.w === 0) return true; /* strapped into a seat */ if (d.own) return d.mode === 'dead' || d.mode === 'in' || d.mode === 'out' || d.mode === 'skid' || d.mode === 'sill' || d.mode === 'gun' || d.mode === 'fly' || d.mode === 'held'; return d.state === 'lost' || d.state === 'safe' || d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving'; }
 const harm = {
   // Is there anything solid within r of this point? Answers null, or what it is: its kind, the thing itself where there is one, and which way its face looks (o, if given)
@@ -45,7 +47,7 @@ const harm = {
     for (const v of this.decks) { if (v.raft || v.gone || !v.local) continue; if (Math.abs(P.x - v.pos.x) + Math.abs(P.z - v.pos.z) > ((v.span ? v.span * 1.1 : v.half * 1.5) + FAR) * 1.42 || v.tall !== undefined && P.y - FAR > v.pos.y + v.tall + 2) continue; near.push(v); }
     if (this.rig) for (const b of this.rig.fall.blocks) { const A = b.ab; if (!b.dead && P.x > A[0] - FAR && P.x < A[3] + FAR && P.y > A[1] - FAR && P.y < A[4] + FAR && P.z > A[2] - FAR && P.z < A[5] + FAR) bl.push(b); }
     const sea = P.y < FAR + 16, boat = this.boats.some(b => Math.abs(P.x - b.pos.x) + Math.abs(P.z - b.pos.z) < 40 && P.y < b.pos.y + 20); if (!near.length && !bl.length && !sea && !boat) return o;
-    const at = (list, r) => { for (const q of list) { const p = h.point(q, l4), c = this.solidNear(p, r, n, near, bl, sea); if (!c) continue; const u = h.velAt(p, V()); if (c.v && c.v.velAt) u.sub(c.v.velAt(p, l5)); return { kind: c.kind, v: c.v, p: p.clone(), n: n.clone(), s: Math.max(0, -u.dot(n)) }; } return null; };
+    const at = (list, r) => { for (const q of list) { const p = h.point(q, l4), c = this.solidNear(p, r, n, near, bl, sea); if (!c) continue; const u = h.velAt(p, V()); if (c.v && c.v.velAt) u.sub(velOf(c.v, p, l5)); return { kind: c.kind, v: c.v, p: p.clone(), n: n.clone(), s: Math.max(0, -u.dot(n)) }; } return null; };
     o.main = this.discHit(HUB, UPY, REACH, THIN, near) || at(MAIN, THIN); o.tail = this.discHit(TAILHUB, SIDE, TREACH, .12, near) || at(TAIL, .12); o.boom = at(BOOM, .42); return o;
   },
   // ---- Nothing passes through anything ----
@@ -69,7 +71,7 @@ const harm = {
   // A blow of any size is passed on: to the helicopter's own part, and to the thing where it was struck
   bodyStep(t) {
     const h = this.heli; if (this.parked || this.demo) return; const near = this.nearDecks(); if (!near.length && !this.boats.length) return; const inv = 1 / h.m, bt = this.blowT || (this.blowT = []);
-    /* gone over a few times, since putting one part right can put another wrong */ for (let pass = 0; pass < 4; pass++) { let any = false; for (const B of BODY) { const c = h.point(B.l, b3).addScaledVector(h.v, DT) /* where it is about to be: met before it is in, not after */, hit = this.ballHit(c, B.r, near); if (!hit) continue; any = true; const n = b4.copy(hit.n), v = hit.v, at = b5.copy(c).addScaledVector(n, -B.r), u = h.velAt(at, b6); if (v.velAt) u.sub(v.velAt(at, b7)); const vn = u.dot(n);
+    /* gone over a few times, since putting one part right can put another wrong */ for (let pass = 0; pass < 4; pass++) { let any = false; for (const B of BODY) { const c = h.point(B.l, b3).addScaledVector(h.v, DT) /* where it is about to be: met before it is in, not after */, hit = this.ballHit(c, B.r, near); if (!hit) continue; any = true; const n = b4.copy(hit.n), v = hit.v, at = b5.copy(c).addScaledVector(n, -B.r), u = h.velAt(at, b6); if (v && v.velAt) u.sub(velOf(v, at, b7)); const vn = u.dot(n);
       h.pos.addScaledVector(n, Math.min(hit.depth, 1.2) * (pass ? .6 : .9)); if (vn >= 0) continue;
       /* the blow that stops that point of a body of this weight and shape */ const ra = b7.copy(at).sub(h.pos), rn = b1.crossVectors(ra, n).applyQuaternion(bq.copy(h.q).conjugate()); rn.set(rn.x / h.I.x, rn.y / h.I.y, rn.z / h.I.z).applyQuaternion(h.q); const k = inv + b2.crossVectors(rn, ra).dot(n), j = -1.08 * vn / k; h.v.addScaledVector(n, j * inv); h.w.addScaledVector(rn, j);
       /* and it drags along the face */ u.addScaledVector(n, -vn); const ut = u.length(); if (ut > .05) { const jt = Math.min(.45 * j, ut / inv * .5); h.v.addScaledVector(u, -jt * inv / ut); }
@@ -196,7 +198,7 @@ Object.assign(harm, {
     const h = this.heli; pv.copy(h.v); touch0.call(this); this.bodyStep(this.t); const on = this.skids; if (!on) { this.airT = (this.airT || 0) + DT; return; } 
     /* set down still going round: the skids catch, it goes over, and the blades are in the ground */ if (this.blades && this.tailSpin > 1.25 && this.downT === null && !this.over) this.bladeStrike({ kind: on.rig ? 'rig' : on.type || on.kind || 'ship', v: on, p: h.point(l2.set(REACH * .8, 2.2, 0), V()), n: V(0, 1, 0), s: this.tailSpin * 3 });
     const air = this.airT || 0; this.airT = 0; if (air < .25) return;
-    const n = on.n || l1.set(0, 1, 0), u = pv.sub(on.velAt ? on.velAt(h.pos, pw) : pw.set(0, 0, 0)), vn = -u.dot(n), lat = u.addScaledVector(n, vn).length(); if (vn > 3.4) { this.landBlow(vn); if (!(this.fellOn && this.t - this.fellOn.t < .6)) this.impact(on, vn, h.point(l2.set(0, -2.6, 0), V())); }
+    const n = on.n || l1.set(0, 1, 0), u = pv.sub(on.velAt ? velOf(on, h.pos, pw) : pw.set(0, 0, 0)), vn = -u.dot(n), lat = u.addScaledVector(n, vn).length(); if (vn > 3.4) { this.landBlow(vn); if (!(this.fellOn && this.t - this.fellOn.t < .6)) this.impact(on, vn, h.point(l2.set(0, -2.6, 0), V())); }
     if (this.blades && this.skidHp <= 0 && this.downT === null && !this.over && (vn > 1.5 || lat > 1.2)) this.bladeStrike({ kind: on.rig ? 'rig' : on.type || on.kind || 'ship', v: on, p: h.point(l2.set(3, 0, 0), V()), n: V(0, 1, 0), s: 0 });
   }
 });
