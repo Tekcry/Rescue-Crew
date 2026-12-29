@@ -1,6 +1,6 @@
 // A person alone as the swimmer runs the winch themselves, and the AI pilot keeps its hands off it. node test/solo-winch.js
 // That it stays in step online is checked by SOLO=1 node test/same.js trawler
-const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../js'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'pour', 'harm', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
+const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../js'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
 const { Sim } = Rescue; let bad = 0; const say = (ok, t) => { console.log(ok ? 'ok  ' : 'FAIL', t); if (!ok) bad++; };
 function game(M, W, solo = true, seed = 4) { // what main.js does with one person as the swimmer
   Dice.seed(seed); const s = new Sim(W, { hold: true, mission: M, plights: false }), pilot = new Mate(); pilot.led = true; pilot.man = solo ? () => true : null;

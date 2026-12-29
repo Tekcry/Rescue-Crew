@@ -1,5 +1,5 @@
 // The flooded town: can a swimmer get out of the water on to a low roof, walk on it and jump off? Does the helicopter stop on roofs, walls and wires?
-const fs=require('fs'),D=require('path').join(__dirname,'..')+'/';console.warn=()=>{};require(D+'js/math.js');require(D+'js/water.js');globalThis.THREE=require(D+'vendor/three.min.js');for(const f of ['sim','limp','ships','wash','rig','wreck','collapse','town','rib','pour','harm','ai','rig-ai'])(0,eval)(fs.readFileSync(D+'js/storm/'+f+'.js','utf8'));
+const fs=require('fs'),D=require('path').join(__dirname,'..')+'/';console.warn=()=>{};require(D+'js/math.js');require(D+'js/water.js');globalThis.THREE=require(D+'vendor/three.min.js');for(const f of ['sim','limp','ships','wash','rig','wreck','collapse','town','rib','pour','harm', 'relief','ai','rig-ai'])(0,eval)(fs.readFileSync(D+'js/storm/'+f+'.js','utf8'));
 const {Sim}=Rescue,V=THREE.Vector3,f=n=>n.toFixed(1);let bad=0;const say=(ok,t)=>{console.log(ok?'ok  ':'FAIL',t);if(!ok)bad++};
 const idle={x:0,y:0,yaw:0,up:0};
 for(const [id,side] of [['garage',1],['w2',1],['bus',-1],['shop',1]]){Dice.seed(3);const s=new Sim('squall',{mission:'flood',hold:true}),d=s.swimmer,r=s.town.by[id];for(let i=0;i<60;i++)s.step({pilot:idle,swim:{x:0,y:0}});

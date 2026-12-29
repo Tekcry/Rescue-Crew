@@ -16,6 +16,9 @@ function ballBox(l, r, x0, x1, y0, y1, z0, z1, open) {
   const dx = l.x - Math.min(x1, Math.max(x0, l.x)), dy = l.y - Math.min(y1, Math.max(y0, l.y)), dz = l.z - Math.min(z1, Math.max(z0, l.z)), d2 = dx * dx + dy * dy + dz * dz; if (d2 >= r * r) return 0; if (d2 > 1e-8) { const d = Math.sqrt(d2); b2.set(dx / d, dy / d, dz / d); return r - d; }
   /* its middle is inside the box: out by the nearest face */ let k = 0, m = l.x - x0, e = x1 - l.x; if (e < m) { m = e; k = 1; } e = y1 - l.y; if (e < m) { m = e; k = 3; } if (!open) { e = l.y - y0; if (e < m) { m = e; k = 2; } } e = l.z - z0; if (e < m) { m = e; k = 4; } e = z1 - l.z; if (e < m) { m = e; k = 5; } b2.set(k === 0 ? -1 : k === 1 ? 1 : 0, k === 2 ? -1 : k === 3 ? 1 : 0, k === 4 ? -1 : k === 5 ? 1 : 0); return r + m;
 }
+const p1 = V(), p2 = V(), p3 = V();
+// Not in the helicopter's way: gone already, safe, or sitting in it or on it
+function harmSpared(d) { if (d.corpse) return true; /* a body is past killing */ if (d.state === 'pinned' && d.p.hL.w === 0) return true; /* strapped into a seat */ if (d.own) return d.mode === 'dead' || d.mode === 'in' || d.mode === 'out' || d.mode === 'skid' || d.mode === 'sill' || d.mode === 'gun' || d.mode === 'fly' || d.mode === 'held'; return d.state === 'lost' || d.state === 'safe' || d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving'; }
 const harm = {
   // Is there anything solid within r of this point? Answers null, or what it is: its kind, the thing itself where there is one, and which way its face looks (o, if given)
   solidNear(p, r, o, decks = this.decks, blocks = this.rig ? this.rig.fall.blocks : NONE, sea = true) {
@@ -94,6 +97,24 @@ const harm = {
   },
   // A power line parting on the airframe arcs across it, and may set it alight
   arc(at) { this.emit('arc', at, 1); if (this.heli.pos.distanceTo(at) < 13 && Dice.roll() < .35) this.ignite(); },
+  // ---- People ----
+  // Anybody who meets a turning rotor is killed at once and thrown. Anybody the helicopter is dropped on is killed; anybody it runs into or is set down on is knocked over or killed, by how fast. Those sitting in it or on it are not in its way
+  peopleStep() {
+    if (this.demo || this.over) return; const h = this.heli, turning = this.blades && this.rotor > .3, moving = h.v.lengthSq() > .3 || h.w.lengthSq() > .05; if (!turning && !moving) return;
+    for (const d of this.dolls) { const c = d.f.c; if (Math.abs(c.x - h.pos.x) + Math.abs(c.z - h.pos.z) > 24 || Math.abs(c.y - h.pos.y) > 9 || harmSpared(d)) continue;
+      if (turning) { const hit = this.inRotor(d.p.hd, .2) || this.inRotor(c, .25) || this.inRotor(d.p.hL, .12) || this.inRotor(d.p.hR, .12); if (hit) { /* thrown the way the blade was going */ const r = p1.copy(c).sub(h.pos), up = p2.set(0, 1, 0).applyQuaternion(h.q); if (hit === 'main') p3.crossVectors(up, r).normalize().multiplyScalar(11).addScaledVector(up, 3); else p3.set(1, .3, 0).applyQuaternion(h.q).multiplyScalar(8); this.harmKill(d, hit === 'main' ? 'rotor' : 'tail rotor', p3.add(h.v)); continue; } }
+      if (!moving || d.own && d.mode !== 'free' || !d.own && (d.state === 'hung' || d.state === 'carried')) continue; /* on the wire they are meant to be against the cabin */
+      for (const B of BODY) { const b = h.point(B.l, p1), top = d.p.hd, dc = b.distanceTo(c), dh = Math.hypot(b.x - top.x, b.y - top.y, b.z - top.z); if (Math.min(dc, dh) > B.r + .22) continue; const u = h.velAt(c, p2), q = d.p.hL; u.x -= q.vx || 0; u.y -= q.vy || 0; u.z -= q.vz || 0; const sp = u.length(), under = b.y > c.y + .4 && u.y < -2.5 && d.state !== 'water'; /* set down on at a walking pace they are pushed over and out from under it; dropped on, they are under it */
+        if (under || sp > 5) this.harmKill(d, under ? 'landed on' : 'struck', u.clone(), sp); else if (sp > .8) this.knock(d, u.multiplyScalar(.6), 1.2); break; } }
+  },
+  // Killed by the helicopter. Their body is thrown with what struck it (v). Crew are dead as the game has it for crew; anybody else is lost
+  harmKill(d, by, v, sp = 0) {
+    if (d.corpse || (d.own ? d.mode === 'dead' : d.state === 'lost')) return false; (this.harmDead || (this.harmDead = [])).push({ t: this.t, who: d.name || 'rescuer', by, crew: !!d.own, sp }); this.emit('struck', d.f.c, 1);
+    if (d.own) this.die(d); else { if (this.carry === d) this.drop('slip'); for (const m of this.swimmers) this.as(m, () => { if (this.tows.includes(d)) { this.loosen(d); this.freed(d); } }); d.snag = null; d.tail = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); }
+    if (v) for (const q of d.all) { q.vx += v.x; q.vy += v.y; q.vz += v.z; } d.down = Math.max(d.down || 0, 9); d.rise = 0; return true;
+  },
+  // Is anybody standing under it, within `deep` metres below the skids? What a pilot sees looking down before landing
+  underfoot(deep = 6) { const h = this.heli; for (const d of this.dolls) { if (harmSpared(d) || d.own && d.mode !== 'free' || !d.own && d.state !== 'deck' && d.state !== 'held' && d.state !== 'hull') continue; const c = d.f.c, y = h.pos.y - 2.62 - c.y; if (y < -1 || y > deep) continue; const l = p1.copy(c).sub(h.pos).applyQuaternion(QI.copy(h.q).conjugate()); if (Math.abs(l.x) < 2.6 && l.z > -5.4 && l.z < 3.6) return d; } return null; },
   // ---- Fire ----
   // The engine or the fuel has been hit and it is alight. A burning engine loses its power, and the fire reaches the fuel in its own time: sooner in a wreck than in the air, and at once if it comes down hard
   ignite() { if (this.fireT || this.heliBlown) return; this.fireT = DT; this.fuse = this.downT !== null || !this.blades ? 3 + Dice.roll() * 9 : 18 + Dice.roll() * 25; this.emit('fire', this.heli.pos, 1); },
@@ -103,7 +124,7 @@ const harm = {
   },
   explode() {
     const h = this.heli, at = h.point(l4.set(0, .6, .8), V()); this.heliBlown = { t: this.t, x: at.x, y: at.y, z: at.z }; this.fireT = 0; this.fuse = null; this.hull = 0; this.engine = this.thrust = 0; this.cabinHp = this.engineHp = 0; if (this.blades) { this.blades = 0; this.bladeHit = { t: this.t, kind: 'fire', x: at.x, y: at.y, z: at.z }; this.emit('blades', at, 1); }
-    this.emit('explode', at, 1); h.v.y += 2.5; h.w.x += (Dice.roll() - .5) * 3; h.w.z += (Dice.roll() - .5) * 3;
+    this.emit('explode', at, 1); h.v.y += 2.5; for (const d of this.dolls) { if (d.own ? d.mode === 'dead' : d.state === 'lost' || d.state === 'safe') continue; const c = d.f.c, r = p1.copy(c).sub(at), n = r.length(); if (n > 18 || !d.own && (d.state === 'aboard' || d.state === 'boarding') /* those inside are the crash's own business */ || d.own && d.mode !== 'free' && d.mode !== 'off') continue; r.y += 1.2; r.normalize(); if (n < 9) this.harmKill(d, 'explosion', r.multiplyScalar(11 - n * .6)); else this.knock(d, r.multiplyScalar(5 - n * .2), 1.6); } h.w.x += (Dice.roll() - .5) * 3; h.w.z += (Dice.roll() - .5) * 3;
     /* and what it stands on or beside takes the blast */ for (const v of this.nearDecks().slice()) { const l = v.local(at, b1); if (v.rig) { if (Math.abs(l.x) < v.hw + 6 && Math.abs(l.z) < v.half + 6 && Math.abs(l.y) < 7) this.blowOn(v, null, at, UPY, 20, 60000); } else if (v.kind === 'roof') { if (v.bare) { if (Math.hypot(l.x, l.z) < 7 && l.y < 7) this.blowOn(v, null, at, b2.set(v.pos.x - at.x, 0, v.pos.z - at.z).normalize().clone(), 20, 70000); } else if (Math.abs(l.x) < v.hw + 1 && Math.abs(l.z) < v.half + 1 && l.y > -1 && l.y < 6) { for (const x of v.solid.slice()) if (x.chimney) this.blowOn(v, x, at, UPY, 20, 9000); if (STRONG[v.type] !== undefined && STRONG[v.type] < 100000 && !v.caved) this.cave(v, .6); } } }
   },
   // Coming down hard: the skids take it first, then the cabin floor. With the skids gone there is nothing to stand on: put down with any speed on, it goes over
@@ -119,7 +140,7 @@ const harm = {
     if (this.tailLoss === undefined) this.tailLoss = this.tailSpin = 0; if (this.cabinHp === undefined) { this.cabinHp = this.engineHp = this.skidHp = 1; this.fireT = 0; this.fuse = null; this.heliBlown = null; }
     if (this.blades && this.downT === null && !this.over && !this.demo && this.rotor > .3) { const r = this.rotors(); if (r.main) this.bladeStrike(r.main);
       else if (this.tailLoss < 1) { if (r.tail) this.tailStrike(r.tail, 1); else if (r.boom && r.boom.s > 1.5 && t > (this.boomT || 0)) { this.boomT = t + .6; this.tailStrike(r.boom, clamp(r.boom.s / 9, .15, 1)); } } }
-    this.tailStep(); this.fireStep();
+    this.tailStep(); this.fireStep(); this.peopleStep();
     /* a hurt engine gives what it has left; one burnt out gives nothing */ if (this.engineHp < 1 && this.blades && this.downT === null) { this.engine = Math.min(this.engine, .5 + .5 * this.engineHp); if (this.engineHp <= 0 && this.fireT) this.engine *= .985; }
     if (!this.blades) { this.engine = 0; this.thrust = 0; /* nothing holds it up or holds it level, and with no disc over it there is far less to slow it: it falls as eight tonnes falls */ const sp = h.v.length(); h.f.y += h.m * h.v.y * (.042 + .0062 * sp) * .7;
       /* and on the way down its body may meet what its skids never would: a catwalk, a jib, a pipe rack */ if (sp > 3.4 && t > (this.bodyT || 0)) { const p = h.point(l4.set(0, -.6, 0), l5), c = this.solidNear(p, 2.1, l6); if (c && c.v && c.v.rig && c.v.bay && c.v !== this.skids) { const u = h.velAt(p, l7); if (c.v.velAt) u.sub(c.v.velAt(p, l1)); const vn = -u.dot(l6); if (vn > 3.4) { this.bodyT = t + .5; this.impact(c.v, vn, p.clone()); } } } }

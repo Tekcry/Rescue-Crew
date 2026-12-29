@@ -52,7 +52,7 @@ Object.assign(Mate.prototype, {
   // The pilot keeps the rotors clear of whatever it can see, in every mission. Where the flying it meant to do would put the blades or the tail within a few metres of something solid, it backs off level from that first,
   // and climbs if the thing is under the disc. It can still be caught by a gust, by steel coming down, or by its own speed
   keepClear(s, o) {
-    const h = s.heli; if (!o || s.parked || s.downT !== null || s.landed || !s.rotorRoom) return o; const b = s.base, home = !!b && h.pos.y - b.pos.y < 16 && flat(h.pos, b.world(0, 0, b.pad || 0, W1)) < 12, /* coming down on the pad it knows: it goes in closer to the building there than it would anywhere else */ c = s.rotorRoom(home ? 1 : 3.4, .8); if (!c) return o;
+    const h = s.heli; if (!o || s.parked || s.downT !== null || s.landed || !s.rotorRoom) return o; if (o.up < -.12 && s.underfoot && s.underfoot()) o.up = -.12; /* somebody is standing where it is coming down: it comes down on them no faster than they can get out from under */ const b = s.base, home = !!b && h.pos.y - b.pos.y < 16 && flat(h.pos, b.world(0, 0, b.pad || 0, W1)) < 12, /* coming down on the pad it knows: it goes in closer to the building there than it would anywhere else */ c = s.rotorRoom(home ? 1 : 3.4, .8); if (!c) return o;
     const cs = Math.cos(s.yaw), n = Math.sin(s.yaw), ax = c.n.x * 8 - h.v.x * 1.15, az = c.n.z * 8 - h.v.z * 1.15; o.x = clamp((ax * cs - az * n) * .5, -1, 1); o.y = clamp(-(ax * n + az * cs) * .5, -1, 1); o.up = c.over > .3 ? Math.min(o.up || 0, 0) : Math.max(o.up || 0, .45); return o;
   },
   rigFly(s) {
