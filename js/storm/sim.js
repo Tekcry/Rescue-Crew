@@ -833,7 +833,7 @@ class Sim {
   // Relief from the base. Whoever died stays dead, where they lie: it is somebody else who comes, in their place in the crew
   relieve(d) { if (!this.base && this.downT !== null) { this.reliefT = this.t + 1; return; } const nd = this.newSwimmer(false, d.n); nd.bay = d.bay; nd.own.flew = d.own.flew; d.relieved = true; this.pts = this.bods = this.keep = null; this.revive(nd); }
   revive(d) {
-    const o = d.own, b = this.base; if (!b && this.downT !== null) return; Object.assign(o, { grip: 1, fade: null, ring: 1, float: false, dive: null, wind: 0, cook: 0, airT: 0, rise: false }); this.as(d, () => { this.rail.L = this.rail.R = null; }); Object.assign(d, { down: 0, rise: 1, brace: 0, step: null, g: null, g0: null, airT: 0, seat: null, done: null });
+    const o = d.own, b = this.base; if (!b && this.downT !== null) return; Object.assign(o, { grip: 1, fade: null, ring: 1, float: false, dive: null, wind: 0, cook: 0, airT: 0, rise: false }); this.as(d, () => { this.rail.L = this.rail.R = null; }); Object.assign(d, { down: 0, shockT: 0, rise: 1, brace: 0, step: null, g: null, g0: null, airT: 0, seat: null, done: null }); /* back in the same body after a crash: none of the marks of the one before */
     if (b && !o.withHeli) { this.stand(d, b, [4.5, -4.5, 6.3, -6.3, 2.2][d.n], b.pad - 5); d.mode = 'free'; } else { o.crewed = false; if (o.flew && this.vacant('fly', d)) this.seatAt(d, 'fly'); else this.sit(d); } d.state = 'pinned'; o.withHeli = false; d.frame(); this.emit('back', d.f.c, 1);
   }
   ditch() {
