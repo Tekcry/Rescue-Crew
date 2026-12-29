@@ -28,4 +28,8 @@ for (const W of ['squall', 'storm']) { // off the hook and in the sea with nobod
   { const L1 = s.L; g.run(1.5, { winch: 1 }); g.run(.7); const L2 = s.L; g.run(3); say(L2 > L1 + 1.5 && Math.abs(s.L - L2) < .3, `${W}: their own winch buttons still come first (${L1.toFixed(1)} to ${L2.toFixed(1)} m, then left alone for 3 s: ${s.L.toFixed(1)} m)`); g.run(6); }
   if (!s.line) { g.pilot.tell({ kind: 'line', by: 0 }); g.run(2); } let m = 1e9; for (let i = 0; i < 200 && m > 2.4; i++) { g.run(.1, { handR: true }); m = Math.min(m, gap()); } say(m < 3, `${W}: a pull on the line brings the hook to them (${m.toFixed(1)} m)`);
 }
+{ // and a person who keeps swimming off, so that the hook is never in reach: now the line does come down, with nobody having asked
+  const g = game('trawler', 'storm'), s = g.s, d = s.swimmer, gap = () => Math.hypot(s.hook.x - d.f.c.x, s.hook.y - d.f.hip.y, s.hook.z - d.f.c.z); g.run(8); g.run(1, { grab: true }); let n = 0; while (!d.g && d.wet < .3 && n++ < 400) g.run(.1, { winch: 1 }); g.run(1); s.letHook(); d.mode = 'free'; d.seat = null; for (const q of [d.p.hL, d.p.hR]) q.w = 1 / q.m; g.run(1);
+  let line = -1, far = 0, most = 0; for (let i = 0; i < 600 && line < 0; i++) { g.run(.1, { x: Math.sin(i / 40), y: Math.cos(i / 40) }); const m = gap(); most = Math.max(most, m); if (m > 3.2) far++; if (s.line) line = i / 10; }
+  say(line >= 0, `swimming about with the hook out of reach (${(far / 10).toFixed(0)} s of it, ${most.toFixed(1)} m at most): the guide line comes down unasked${line < 0 ? '' : ' after ' + line.toFixed(0) + ' s'}`); }
 process.exit(bad ? 1 : 0);

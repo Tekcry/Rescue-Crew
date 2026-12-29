@@ -1,4 +1,4 @@
 // M=tanker: somebody on the hook 14 m above the deck, and the pilot holds the cutter. Half a second after the wire goes
 const o = await p.evaluate(() => { const s = S(), d = s.swimmer, dk = s.decks.find(v => !v.raft && v.floor && v.world), at = dk.world(0, dk.floor(0, 40, 0), 0, V3(0, 0, 0)); pin = V3(at.x - 2.9, at.y + 20, at.z); go(120); tap(0); go(200); hold(13); let n = 0; while (!(d.mode === 'off' && s.L > 5.5) && n++ < 900) go(1); hold(13, false); go(90);
-  s.partWire(); go(30); const early = [d.f.c.y, s.heli.pos.y]; go(18); return { mode: d.mode, early, cable: s.cable.length, L: s.L, wireOff: !!s.wireOff, parted: s.parted, c: [d.f.c.x, d.f.c.y, d.f.c.z], h: [s.heli.pos.x, s.heli.pos.y, s.heli.pos.z] }; });
+  s.partWire(); go(30); const early = [d.f.c.y, s.heli.pos.y]; go(45); return { mode: d.mode, early, cable: s.cable.length, L: s.L, wireOff: !!s.wireOff, parted: s.parted, c: [d.f.c.x, d.f.c.y, d.f.c.z], h: [s.heli.pos.x, s.heli.pos.y, s.heli.pos.z] }; });
 console.log(JSON.stringify(o)); const [a, b, c] = o.c, [x, y, z] = o.h; await shot('cut', [a + 12, b + 2, c + 14], [(a + x) / 2, (b + y) / 2, (c + z) / 2], 55);
