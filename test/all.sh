@@ -55,14 +55,14 @@ node test/space-open.js > "$T/space-open.log" 2>&1 || E=1
 node test/space-ship.js > "$T/space-ship.log" 2>&1 || E=1
 seq 1 6 | sed 's/.*/squall &\nstorm &\nmonster &/' | xargs -P "$N" -I{} sh -c 'set -- {}; node test/space-ai.js $1 $2 > '"$T"'/space-ai-$1-$2.log 2>&1' || E=1
 node test/space-feel.js > "$T/space-feel.log" 2>&1 || E=1
-(node test/dead.js; node test/dead-power.js) > "$T/dead.log" 2>&1 || E=1
+(node test/dead.js; node test/dead-power.js; node test/dead-danger.js) > "$T/dead.log" 2>&1 || E=1
 (for w in squall storm monster; do echo $w 1 1; echo $w 2 2; done) | xargs -P "$N" -L1 node test/dead-hands.js > "$T/dead-hands.log" 2>&1 || E=1
 seq 1 3 | sed 's/.*/squall &\nstorm &\nmonster &\nstorm & one/' | xargs -P "$N" -L1 node test/dead-ai.js > "$T/dead-ai.log" 2>&1 || E=1
 node test/space-hands.js > "$T/space-hands.log" 2>&1 || E=1
 node test/space-lanyard.js > "$T/space-lanyard.log" 2>&1 || E=1
 node test/space-limbs.js > "$T/space-limbs.log" 2>&1 || E=1
 for w in squall storm; do node test/space-novice.js $w 1 || E=1; done > "$T/space-novice.log" 2>&1
-(node test/space-faults.js; node test/space-leave.js; node test/space-neck.js; node test/space-push.js; seq 1 3 | sed "s/.*/squall &\nstorm &\nmonster &/" | xargs -P "$N" -L1 node test/space-solo.js) > "$T/space-faults.log" 2>&1 || E=1
+(node test/space-faults.js; node test/space-leave.js; node test/space-neck.js; node test/space-eye.js; node test/space-chase.js; node test/space-push.js; seq 1 3 | sed "s/.*/squall &\nstorm &\nmonster &/" | xargs -P "$N" -L1 node test/space-solo.js) > "$T/space-faults.log" 2>&1 || E=1
 for m in rig trawler tanker flood fire; do node test/same.js $m storm 90 || E=1; done > "$T/same.log" 2>&1
 for w in storm monster; do node test/same.js space $w 180 || E=1; done >> "$T/same.log" 2>&1
 for w in squall storm; do node test/same.js dead $w 150 || E=1; MOORED=1 node test/same.js dead $w 150 || E=1; done >> "$T/same.log" 2>&1
