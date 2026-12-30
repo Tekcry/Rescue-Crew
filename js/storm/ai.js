@@ -160,7 +160,6 @@ class Mate {
   }
 }
 // Someone in a net or shut in a car: once alongside, the knife comes out, whatever else the swimmer was about to do
-{ const reel = Mate.prototype.reel; Mate.prototype.reel = function (s) { const w = reel.call(this, s), d = s.hung; return w < 0 && d && !s.basket && !d.own ? Math.max(w, d.hurt || d.warm <= .25 || s.panics(d) ? -.3 : -.6) : w; }; } /* somebody alone in the strop is wound in gently, and slowest of all if they cannot hold themselves in it */
 { const swim = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) { const o = swim.call(this, s); if (o && !s.carry && !s.tow && s.snagNear()) { o.clipHold = true; o.clip = false; o.grab = false; } return o; }; }
 Mate.meet = meet; globalThis.Mate = Mate;
 }

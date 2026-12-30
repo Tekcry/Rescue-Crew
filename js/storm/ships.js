@@ -357,7 +357,7 @@ const extra = {
   // Clip someone to the cable on their own, for the winch to lift
   hookOn(d) {
     const k = this.hook, p = d.p; this.loosen(d); const two = this.basket && this.hung && this.hung !== d; if (two) this.hung2 = d; else this.hung = d; d.state = 'hung'; this.boardT = 0; this.lockT = this.t + .4;
-    const l = this.basket && !d.dog ? [near(k, p.sL, .74), near(k, p.sR, .74), near(k, p.hL, 1.14), near(k, p.hR, 1.14), apart(k, p.hL, 1), apart(k, p.hR, 1), apart(k, p.hd, .34)] /* sat on the basket's floor, under the bails */ : d.dog ? [near(k, p.sL, .5), near(k, p.sR, .5), near(k, p.nk, .5), apart(k, p.hd, .26)] : [near(k, p.sL, .87), near(k, p.sR, .87), near(k, p.nk, .84), apart(k, p.hd, .31)]; /* the strop's two legs meet at the hook above and in front of the head, clear of it */
+    const l = this.basket && !d.dog ? [near(k, p.sL, .74), near(k, p.sR, .74), near(k, p.hL, 1.14), near(k, p.hR, 1.14), apart(k, p.hL, 1), apart(k, p.hR, 1), apart(k, p.hd, .34)] /* sat on the basket's floor, under the bails */ : [near(k, p.sL, d.dog ? .5 : .56), near(k, p.sR, d.dog ? .5 : .56), near(k, p.nk, .5), apart(k, p.hd, .26)];
     if (two) { const o = this.hung.p; if (!d.dog && !this.hung.dog) for (const n of ['nk', 'hL', 'hR']) l.push({ ...apart(o[n], p[n], .56), c: 0 }); /* side by side, and firmly: two people do not share a seat */ this.links2 = l; } else this.links = l; this.emit('grab', d.f.c, 1);
   },
   // The crew push a packed raft out of the door. It falls, opens on the water and holds six, who stay warm in it. One is aboard at a time: landing on the pad puts on another
@@ -561,21 +561,10 @@ const extra = {
     for (const s of this.towLinks) s.l += clamp((s.goal - s.l) * .08, -.014, .02); /* drawn in by the hand at an easy pace */
     for (const d of this.tows) if (d.f.c.distanceTo(this.swimmer.f.c) > 3) { this.loosen(d); this.freed(d); }
   },
-  // Alone in the strop, with nobody riding up with them: it is only a loop under the arms, and it holds while the arms stay down. Thrown sideways for long enough, snatched, or knocked against the airframe, the arms come up and the loop rides up over the shoulders; then they are out of it and falling.
-  // Somebody out cold or hurt cannot hold their arms down at all and goes at a fraction of the swing; somebody in a panic goes sooner than somebody calm, who stays in through anything but being flung about. Lifted steadily, everybody gets there.
-  slipStep(d) {
-    const v = d.f.v, was = d.slipV || (d.slipV = V().copy(v)), ax = (v.x - was.x) / DT, ay = (v.y - was.y) / DT, az = (v.z - was.z) / DT; was.copy(v); if (this.t < this.lockT + .6 || d.slipT !== this.n - 1) { d.slipT = this.n; d.side = 0; return false; } d.slipT = this.n;
-    const weak = !!d.hurt || d.warm <= .25 || (d.life !== undefined && d.life < .4), wild = !weak && this.panics(d), A = weak ? .05 : wild ? .15 : .27, J = weak ? 4 : wild ? 6.5 : 9, T = weak ? 1.6 : wild ? 2.2 : 2.8, held = !!d.g || d.wet > .3;
-    d.side = (d.side || 0) + (Math.hypot(ax, az) / G - d.side) * .06; const jolt = Math.hypot(ax, ay, az) / G; /* sideways g, smoothed over about a quarter of a second; and the knock of this instant, in g */
-    const up = held ? 0 : Math.max(0, d.side - A) / A * DT / 1.5 + (jolt > J ? Math.min(1, (jolt - J) / J * .3) : 0) + Math.max(0, this.load - T) * DT * .9; d.slip = clamp((d.slip || 0) + (up || -DT / (weak ? 14 : 8)), 0, 1); /* once the swing has gone out of it they settle back into it, slowly if they cannot help */
-    for (let i = 0; i < 3 && i < this.links.length; i++) { const l = this.links[i]; if (l.goal) { l.g0 = l.g0 ?? l.goal; l.goal = l.g0 + .2 * d.slip; } } /* the loop riding up: they hang lower under the hook */
-    if (d.slip < 1) return false; this.hung = null; this.links = []; d.slip = 0; d.strop = 0; const m = this.swimmers[d.stropFrom]; if (d.stropFrom >= 0 && m) m.own.strops = Math.min(2, m.own.strops + 1); else this.noHookStrop = false; /* the strop stays on the hook */ d.state = 'water'; d.warm = Math.max(.12, d.warm - .05); this.emit('slip', d.f.c, 1); return true;
-  },
   hungStep() {
     if (this.hung2 && this.hung2.state !== 'hung') { this.hung2 = null; this.links2 = []; } if (!this.hung && this.hung2 && !this.carry) { this.hung = this.hung2; this.links = this.links2.slice(0, this.hung2.dog ? 4 : 7); this.hung2 = null; this.links2 = []; this.boardT = 0; } /* the second one in the basket is next out of it */
     const d = this.hung; if (!d) return; for (const s of this.links) if (s.goal) s.l += clamp((s.goal - s.l) * .08, -.03, .012); for (const s of this.links2) if (s.goal) s.l += clamp((s.goal - s.l) * .08, -.03, .012);
-    if (!this.basket && !d.own && this.slipStep(d)) return;
-    if (this.home(d) && this.space) { this.boardT += DT; if (this.boardT > .35) { this.links = []; this.hung = null; d.slip = 0; this.seat(d); this.emit('aboard', d.f.c, 1); } } else this.boardT = 0;
+    if (this.home(d) && this.space) { this.boardT += DT; if (this.boardT > .35) { this.links = []; this.hung = null; this.seat(d); this.emit('aboard', d.f.c, 1); } } else this.boardT = 0;
   },
 
   // ---- The lighthouse rock: hover low over the pad and people get out one at a time ----
@@ -613,7 +602,7 @@ const extra = {
     if (d.state === 'hung' && d.g && wet < .3 && !d.hurt && !this.basket && d.gap < d.tall + .1 && !(d.g.keel)) { // on the hook, with their feet still on the deck: they stand, hands on the strop, and step along if the cable draws them aside. It has to lift them, or be snatched, to take them off their feet
       const k = this.hook, x = k.x - f.c.x, z = k.z - f.c.z, n = Math.hypot(x, z), v = n > .45 ? Math.min(2.2, (n - .3) * 1.6) : 0; this.walk(d, n ? x / n * v : 0, n ? z / n * v : 0, to); this.legs(d, t, 0, d.dog ? undefined : { [-1]: V(k.x, Math.min(k.y, f.c.y + .75) - .1, k.z).addScaledVector(f.right, -.07), [1]: V(k.x, Math.min(k.y, f.c.y + .75) - .16, k.z).addScaledVector(f.right, .07) }); return;
     }
-    if (d.state === 'hung') { d.orient(null, to, 12, 5); if (!this.basket && !d.dog && this.hung === d) this.wireClear(d, 1, true); /* they lie back in the strop under the hook, head clear of it */ d.pose(d.dog || this.basket ? 'sit' : 'strop', t, d.slip || 0); return; }
+    if (d.state === 'hung') { d.orient(null, to, 12, 5); d.pose(d.dog || this.basket ? 'sit' : 'hang', t, .9); return; }
     if (d.state === 'held') {
       const hold = { [-d.side]: d.side < 0 ? sw.p.aL : sw.p.aR }, r = sw.f.right, back = d.g && sw.pace > .8 ? .45 : 0, gx = sw.f.c.x + r.x * d.side * .85 - sw.f.fwd.x * back - f.c.x, gz = sw.f.c.z + r.z * d.side * .85 - sw.f.fwd.z * back - f.c.z;
       if (d.g && wet < .3) { const v = d.g.velAt(f.hip, l4), k = 5; let x = gx * k + sw.f.v.x - v.x, z = gz * k + sw.f.v.z - v.z; const n = Math.hypot(x, z), m = n > 6 ? 6 / n : n < .5 ? 0 : 1; const fw = n > 1 ? V(x / n, 0, z / n) : (D2 || to).clone(); this.walk(d, x * m, z * m, fw); this.legs(d, t, d.strop > 0 && d.strop < 1 ? BOTH : 0, hold); } /* arms up out of the way while the strop goes round */

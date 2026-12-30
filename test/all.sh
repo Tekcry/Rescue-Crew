@@ -42,7 +42,6 @@ node test/roofs.js > "$T/roofs.log" 2>&1 || E=1
 node test/hull-climb.js > "$T/hull-climb.log" 2>&1 || E=1 # out of the water on to an upturned trawler
 node test/hull-clip.js > "$T/hull-clip.log" 2>&1 || E=1 # the same climbs in the browser: nothing drawn deeper than 2 cm through the steel, the bilge keel or the keel on any step
 node test/winch-pose.js > "$T/winch-pose.log" 2>&1 || E=1 # hanging on the wire: hook at the chest, wire in front of the face
-node test/slip.js > "$T/slip.log" 2>&1 || E=1 # who can fall off the winch: alone in the strop, in the arms, never with a rescuer round them
 node test/reel.js > "$T/reel.log" 2>&1 || E=1
 node test/hose.js > "$T/hose.log" 2>&1 || E=1
 node test/gear.js > "$T/gear.log" 2>&1 || E=1
