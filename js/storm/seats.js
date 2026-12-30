@@ -10,7 +10,7 @@ const FOOT = 2.62, STEEP = .3; // from the middle of the helicopter to the botto
 
 // The doorway. The sill is a bar whose top is SILLTOP and whose outer edge is EDGE; the step of the skid is a plate below and outboard of it. All in the helicopter's own metres.
 // GO: the one move from the seat to the step, in seconds: the hook is at the chest, the hand is on the sill, the feet are on the step, they are stood.
-const SILLTOP = -1.05, EDGE = 1.98, ROUND = .24, HANDX = 1.9, ROLL = .3, STEPTOP = -2.46, FOOTX = 2.1, GO = [.45, .6, 1.5, 2], LAP = V(.4, .32, .1), CLIP = [.05, .55], STAND = .1, sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const SILLTOP = -1.05, EDGE = 1.98, ROUND = .24, HANDX = 1.9, ROLL = .3, STEPTOP = -2.46, FOOTX = 2.1, GO = [.45, .6, 1.5, 2], LAP = V(.4, .32, .1), CLIP = [.05, .55], STAND = .1, LEAN = [1.05, .4], HANG = 1.03, /* off the step on to the wire: how long the lean out takes, how long the legs take to come down under them, and how far under the hook the hips hang */ sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const d1 = V(), d2 = V(), d3 = V(), d4 = V(), d5 = V(), d6 = V(), d7 = V(), d9 = V();
 
 const extra = {
@@ -33,7 +33,26 @@ const extra = {
     const a = (l1 * l1 - l2 * l2 + n * n) / (2 * n), b = Math.sqrt(Math.max(0, l1 * l1 - a * a)), p = s2.copy(pole).applyQuaternion(h.q); p.addScaledVector(dir, -p.dot(dir)); if (p.lengthSq() < 1e-4) p.set(0, 1, 0).applyQuaternion(h.q).addScaledVector(dir, -dir.y); p.normalize();
     d.track(mid, R.x + dir.x * a + p.x * b, R.y + dir.y * a + p.y * b, R.z + dir.z * a + p.z * b, 1); if (!held) d.track(end, R.x + dir.x * n, R.y + dir.y * n, R.z + dir.z * n, 1); return Math.hypot(end.x - g.x, end.y - g.y, end.z - g.z);
   },
+  // From the step on to the wire. The wire is let out and they go out and down under the winch on it: hips out from over the boots, leaning into the strap, the hand comes off the sill when it can reach no further and takes the strap, and the boots leave the step last, when the legs are at full stretch behind them. Then the legs come down under them and they hang.
+  offSkid(s) { const o = s.own; s.mode = 'out'; o.step = 'off'; o.left = true; this.lockT = this.t + LEAN[0] + LEAN[1] + .1; this.emit('climb', s.f.c, .6); o.door = { off: true, t: 0, k0: this.hookLocal(V()), h0: s.seat.clone() }; },
+  leanOff(d) {
+    const o = d.own, m = o.door, h = this.heli, C = this.C, S = d.S, k = S / 1.2, P = o.pins || (o.pins = {}), sd = d.bay ? -1 : 1, hs = -sd, SUP = sd > 0 ? 'aR' : 'aL', HK = sd > 0 ? 'aL' : 'aR', lead = this.lead === d, T = LEAN[0]; d.beat = (d.beat || 0) + 1;
+    const u = (m.t += DT), a = sm(u / T), ay = sm((u - .12) / (T - .12)), az = sm((u - .25) / (T - .25)), A = m.h0, kAt = d5.set(m.k0.x + (C.hoist.x - m.k0.x) * sm(u / (T * .8)), m.k0.y, m.k0.z + (C.hoist.z + .02 - m.k0.z) * az), hip = d1.set(A.x + (C.hoist.x + .03 - A.x) * a, A.y + (m.k0.y - HANG * k - A.y) * ay, A.z + (C.hoist.z + .02 - A.z) * az);
+    if (lead) this.hookPut(kAt); d.seat.copy(hip); const lean = STAND * (1 - a) + .24 * Math.sin(Math.PI * a), up = d2.set(Math.sin(lean), Math.cos(lean), 0), fwd = d3.set(Math.cos(lean), -Math.sin(lean), 0), right = d9.crossVectors(fwd, up); (o.up || (o.up = V())).copy(up).applyQuaternion(h.q); o.roll = 0;
+    for (const s of [-1, 1]) { const g = h.point(d7.copy(hip).addScaledVector(up, d.D.sh[1] * S).addScaledVector(right, s * d.D.sh[0] * S), d7); d.track(d.p[s < 0 ? 'sL' : 'sR'], g.x, g.y, g.z, 1); }
+    const drop = j => { if (P[j]) { d.p[j].w = 1 / d.p[j].m; P[j] = null; } }, far = (j, R, l) => { const g = h.point(d7.copy(P[j]), d7); return Math.hypot(g.x - R.x, g.y - R.y, g.z - R.z) > l * S * .965; }, let_ = j => { m[j] = { t: u, a: P[j].clone() }; drop(j); };
+    // the hand that has the hook stays on it; the other stays on the sill as long as it reaches, then comes over to the strap under the hook
+    { const g = d7.set(kAt.x - up.x * .04 * k, kAt.y - up.y * .04 * k, kAt.z + hs * .33 * k); if (P[HK]) P[HK].copy(g); this.limb(d, HK, g, s1.set(0, -.5, hs * .8), !!P[HK]); }
+    if (P[SUP] && far(SUP, d.p['s' + SUP[1]], d.D.arm[0] + d.D.arm[1])) let_(SUP);
+    if (P[SUP]) this.limb(d, SUP, P[SUP], s1.set(0, .1, sd * .5), true); else { const r = m[SUP], e = r ? sm((u - r.t) / .35) : 1, g = d7.set(kAt.x - .02, kAt.y - .16 * k, kAt.z + sd * .07 * k); if (r) g.set(r.a.x + (g.x - r.a.x) * e + .12 * Math.sin(e * Math.PI), r.a.y + (g.y - r.a.y) * e, r.a.z + (g.z - r.a.z) * e); this.limb(d, SUP, g, s1.set(0, -.6, sd * .7)); }
+    // the boots stay on the step until the legs can reach it no longer; then they come down under the hips
+    for (const s of [-1, 1]) { const j = s < 0 ? 'fL' : 'fR'; if (P[j] && (a >= 1 || far(j, d.p['h' + j[1]], d.D.leg[0] + d.D.leg[1]))) let_(j); if (P[j]) { this.limb(d, j, P[j], s1.set(1, 0, s * .15), true); continue; }
+      const r = m[j], e = r ? sm((u - r.t) / LEAN[1]) : 1, g = d7.copy(hip).addScaledVector(right, s * .13 * S).addScaledVector(up, -.64 * S).addScaledVector(fwd, .1 * S); if (r) g.set(r.a.x + (g.x - r.a.x) * e, r.a.y + (g.y - r.a.y) * e - .06 * Math.sin(e * Math.PI), r.a.z + (g.z - r.a.z) * e); this.limb(d, j, g, s1.set(1, 0, s * .15)); }
+    { const g = d.local(0, .865, .04, d7); d.track(d.p.hd, g.x, g.y, g.z, 1); }
+    if (a >= 1 && ['fL', 'fR'].every(j => !P[j] && (!m[j] || u >= m[j].t + LEAN[1]))) { d.mode = 'off'; o.step = null; if (lead) this.freeHook(); d.seat = null; this.doorFree(d); for (const q of [d.p.hL, d.p.hR]) q.w = 1 / q.m; } /* hanging: from here the wire has them */
+  },
   doorBody(d, t) {
+    if (d.mode === 'out' && d.own.door && d.own.door.off) return this.leanOff(d);
     const o = d.own, h = this.heli, C = this.C, S = d.S, k = S / 1.2, sill = C.sills[d.bay], skid = C.skid[d.bay], lead = this.lead === d, m = d.mode === 'out' ? o.door : null, stood = d.mode === 'skid', P = o.pins || (o.pins = {}); d.beat = (d.beat || 0) + 1;
     // which hand carries them over the edge: in the middle seat the one away from the winch operator, in the end seats the one away from the middle. The other has the hook
     const sd = d.bay ? -1 : 1, hs = -sd, SUP = sd > 0 ? 'aR' : 'aL', HK = sd > 0 ? 'aL' : 'aR';
