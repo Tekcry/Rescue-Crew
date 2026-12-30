@@ -329,6 +329,7 @@ class FireSim {
       else { d.orient(UP, d.perchOut, 60, 12); d.pose('perch', t, { wait: 'sit', call: this.crew.some(m => m.f.c.distanceTo(f.c) < 16) }); for (const q of [d.p.hL, d.p.hR]) { q.ax += clamp((a.x - q.x) * 170 - q.vx * 18, -90, 90); q.ay += clamp((a.y - q.y) * 170 - q.vy * 18, -60, 90) + G; q.az += clamp((a.z - q.z) * 170 - q.vz * 18, -90, 90); } if ((d.call = (d.call || 2 + d.seed) - dt) < 0) { d.call = 5 + d.seed % 4; this.emit('cough', f.c, d.life); } return; } }
     if (d.fell) { if (d.g === this.lift || d.by || d.g && inside && f.hip.y > d.fell - 2) d.fell = false; else if (d.g || f.hip.y < 1) { d.fell = false; d.life = 0; d.state = 'lost'; d.gone = t; this.emit('lost', f.c); return; } }
     if (d.g === this.lift && !d.by && awake && !d.trap) { if (this.alight1(d)) return; this.walk(d, 0, 0, V(f.fwd.x, 0, f.fwd.z).normalize()); this.legs(d, t, 0); return; } // in the basket they stand and hold on
+    if (d.g === this.lift && !d.by && d.state !== 'carried' && this.lift.pos.y < .95 && Math.abs(this.lift.v.y) < .15) return this.free(d); // lying on the deck with the basket down at the kerb: that is out of it, and the ambulance pair comes for them there
     if (d.state === 'carried') { if (!awake) d.pose('limp', t); return; }
     if (!inside && d.g && d.g !== this.lift && f.hip.z > Z1 + 1.2) return this.free(d); if (!awake || this.fallen(d) || !d.g) return;
     if (d.trap) { if ((d.call = (d.call || 2 + d.seed) - dt) < 0) { d.call = 4 + d.seed % 3; this.emit('cough', f.c, d.life); } return; }
