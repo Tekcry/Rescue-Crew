@@ -108,7 +108,7 @@ Object.assign(Buddy.prototype, {
   },
   // What the truck does while it is told what to do
   duty() {
-    if (this.op && this.order.kind === 'follow') return this.job(); if (this.op && this.loaded()) { this.tell1('Bringing them down'); return {}; } /* whatever it was told, somebody put on the deck is brought down first: then back to what it was told */ if (this.op && this.told1 === 'Bringing them down') this.told1 = null;
+    if (this.op && this.order.kind === 'follow') return this.job(); if (this.op) { const k = this.deck(); if (k === 1) return { hold: true }; if (k) { this.tell1('Bringing them down'); return {}; } } /* whatever it was told, somebody put on the deck is brought down first: then back to what it was told */ if (this.op && this.told1 === 'Bringing them down') this.told1 = null;
     const O = this.order, s = this.s, T = s.tower, q = O.port !== undefined && T.ports[O.port]; if (O.kind === 'wait' || !q) return {}; if (O.kind === 'ladder') return { q }; const z = q.za || q.zb; if (!z || !z.burning) { if (++this.calm > 120) { this.calm = 0; this.note = { t: s.t, text: 'Fire out' }; this.order = { kind: 'ladder', port: O.port, by: O.by }; } return { q, up: .4 }; } this.calm = 0;
     if (s.tank < .05 && !s.mains) this.note = { t: s.t, text: 'Tank empty' }; return { q, up: .4, fire: z, high: z.T > 350 };
   }
