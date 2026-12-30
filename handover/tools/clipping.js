@@ -5,12 +5,12 @@
 const T = THREE, C = {}, cache = new WeakMap(), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // The separate pieces of a geometry: corners that share a place are one corner, triangles that share an edge are one piece (two shapes that only meet at a corner stay two: bars built end to end do). Gives each piece's corners, in the geometry's own space
 function pieces(geo) {
-  let r = cache.get(geo); if (r) return r; const P = geo.attributes.position, n = P.count, id = new Int32Array(n), seen = new Map(); let ids = 0;
+  const P = geo.attributes.position; let r = cache.get(geo); if (r && r.version === P.version) return r; /* a geometry that is reshaped as the game runs is measured again */ const n = P.count, id = new Int32Array(n), seen = new Map(); let ids = 0;
   for (let i = 0; i < n; i++) { const k = Math.round(P.getX(i) * 2000) + ',' + Math.round(P.getY(i) * 2000) + ',' + Math.round(P.getZ(i) * 2000); let j = seen.get(k); if (j === undefined) seen.set(k, j = ids++); id[i] = j; }
   const I = geo.index, m = Math.floor((I ? I.count : n) / 3), par = Array.from({ length: m }, (_, i) => i), find = a => { while (par[a] !== a) a = par[a] = par[par[a]]; return a; }, edge = new Map(), v = (t, k) => I ? I.getX(t * 3 + k) : t * 3 + k;
   for (let t = 0; t < m; t++) for (let k = 0; k < 3; k++) { const p = id[v(t, k)], q = id[v(t, (k + 1) % 3)]; if (p === q) continue; const key = p < q ? p * ids + q : q * ids + p, o = edge.get(key); if (o === undefined) edge.set(key, t); else { const x = find(o), y = find(t); if (x !== y) par[y] = x; } }
   const sets = new Map(); for (let t = 0; t < m; t++) { const k = find(t); let l = sets.get(k); if (!l) sets.set(k, l = { p: [], had: new Set() }); for (let c = 0; c < 3; c++) { const i = v(t, c); if (l.had.has(id[i])) continue; l.had.add(id[i]); l.p.push(P.getX(i), P.getY(i), P.getZ(i)); } }
-  r = [...sets.values()].filter(l => l.p.length >= 9).map(l => new Float32Array(l.p)); cache.set(geo, r); return r;
+  r = [...sets.values()].filter(l => l.p.length >= 9).map(l => new Float32Array(l.p)); r.version = P.version; cache.set(geo, r); return r;
 }
 // The tightest of two boxes round a cloud of points: one square to the world, one along the cloud's own axes
 function fit(p) {
@@ -35,7 +35,7 @@ const solid = m => { const k = m.material; return m.isMesh && k && !k.transparen
 const M = new T.Matrix4(), v = new T.Vector3();
 // The boxes of one mesh where it stands now. One of an instanced mesh's copies with opt.i; every copy without. Kept until the mesh moves
 function boxesOf(m, opt = {}) {
-  if (!solid(m)) return []; m.updateWorldMatrix(true, false); const out = [], P = pieces(m.geometry), one = (mat, key) => { const k = mat.elements.map(e => e.toFixed(4)).join(','), U = m.userData.clip || (m.userData.clip = {}); if (U[key] && U[key].k === k) return U[key].l; const l = []; for (const p of P) { const w = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(mat); w[i] = v.x; w[i + 1] = v.y; w[i + 2] = v.z; } const b = fit(w); if (Math.max(...b.h) > 2e-3) l.push(b); } U[key] = { k, l }; return l; };
+  if (!solid(m)) return []; m.updateWorldMatrix(true, false); const out = [], P = pieces(m.geometry), one = (mat, key) => { const k = m.geometry.attributes.position.version + ':' + mat.elements.map(e => e.toFixed(4)).join(','), U = m.userData.clip || (m.userData.clip = {}); if (U[key] && U[key].k === k) return U[key].l; const l = []; for (const p of P) { const w = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(mat); w[i] = v.x; w[i + 1] = v.y; w[i + 2] = v.z; } const b = fit(w); if (Math.max(...b.h) > 2e-3) l.push(b); } U[key] = { k, l }; return l; };
   if (m.isInstancedMesh) { for (const i of opt.i !== undefined ? [].concat(opt.i) : Array.from({ length: m.count }, (_, i) => i)) { if (i >= m.count) continue; m.getMatrixAt(i, M); M.premultiply(m.matrixWorld); out.push(...one(M, i)); } } else out.push(...one(m.matrixWorld, 0)); return out;
 }
 // A named part: every solid mesh in and under the things given. opt.i: which copies of instanced meshes. opt.pick(box, mesh): keep only some pieces. opt.fixed: it never moves (two fixed parts are not checked against each other).
