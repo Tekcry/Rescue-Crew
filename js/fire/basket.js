@@ -9,8 +9,8 @@ Object.assign(FireSim.prototype, {
   board(d) { const [x, z] = this.berth(d); return () => this.lift.world(x, d.std, z, V()); },
   at(what) { return this.crew.find(m => m.own[what] && m.own.mode === 'on') || null; },
   // Where the cannon swivels, which way it points in the basket, and where its two grips are: k is -1 for the left one, 1 for the right
-  gunLine(o) { const L = this.lift, a = L.aim.yaw + L.yaw, p = L.aim.pitch, c = Math.cos(p); return o.set(-Math.sin(a) * c, Math.sin(p), -Math.cos(a) * c); },
-  gunGrip(k, o) { const L = this.lift, l = this.gunLine(v1), a = L.aim.yaw + L.yaw, M = CAGE.mount; return L.world(M[0] - l.x * CAGE.tiller + Math.cos(a) * CAGE.side * k, M[1] - l.y * CAGE.tiller - .02, M[2] - l.z * CAGE.tiller - Math.sin(a) * CAGE.side * k, o); },
+  gunLine(o) { const L = this.lift, a = L.aim.yaw + L.head, p = L.aim.pitch, c = Math.cos(p); return o.set(-Math.sin(a) * c, Math.sin(p), -Math.cos(a) * c); },
+  gunGrip(k, o) { const L = this.lift, l = this.gunLine(v1), a = L.aim.yaw + L.head, M = CAGE.mount; return L.world(M[0] - l.x * CAGE.tiller + Math.cos(a) * CAGE.side * k, M[1] - l.y * CAGE.tiller - .02, M[2] - l.z * CAGE.tiller - Math.sin(a) * CAGE.side * k, o); },
   gunTip(o) { const l = this.gunLine(v1), M = CAGE.mount; return this.lift.world(M[0] + l.x * CAGE.tip, M[1] + l.y * CAGE.tip, M[2] + l.z * CAGE.tip, o); },
   // The two levers on the panel: the left one raises and turns, the right one runs the ladder out and in. They lean the way they are pushed
   lever(k, o) { const s = this.lift.stick, P = CAGE.panel; return this.lift.world(P[0] + k * .12 + (k < 0 ? s.x * .035 : 0), P[1] + .13, P[2] + (k < 0 ? -s.y : -s.len) * .045 + .02, o); },
@@ -23,11 +23,11 @@ Object.assign(FireSim.prototype, {
   // Standing at one of them: square behind it, feet apart, both hands on. Gives back what is left of their controls
   station(d, inp) {
     const o = d.own, L = this.lift; if (!o.mon && !o.steer) { d.wide = 0; return inp; } const stick = Math.hypot(inp.x || 0, inp.y || 0); if (d.g !== L && (d.g || (d.airT || 0) > .3) || o.load || o.hose || o.mon && stick > .7 && (o.still = (o.still || 0) + DT) > .12) { o.mon = o.steer = false; d.wide = 0; return inp; } if (stick < .7) o.still = 0; d.wide = .07;
-    const want = v2; if (o.mon) { L.aim.yaw = -L.yaw + clamp(wrap(o.yaw + L.yaw), -CAGE.turn, CAGE.turn); L.aim.pitch = clamp(o.pitch, -CAGE.down, CAGE.up); this.monUse = !!inp.use; const a = L.aim.yaw + L.yaw, M = CAGE.mount; L.world(M[0] + Math.sin(a) * CAGE.stand, 0, M[2] + Math.cos(a) * CAGE.stand, want); } else { this.riding = { x: inp.x || 0, y: inp.y || 0, len: (inp.use ? 1 : 0) - (inp.low ? 1 : 0) }; L.world(CAGE.panel[0], 0, CAGE.panel[2] + .56, want); }
+    const want = v2; if (o.mon) { L.aim.yaw = -L.head + clamp(wrap(o.yaw + L.head), -CAGE.turn, CAGE.turn); L.aim.pitch = clamp(o.pitch, -CAGE.down, CAGE.up); this.monUse = !!inp.use; const a = L.aim.yaw + L.head, M = CAGE.mount; L.world(M[0] + Math.sin(a) * CAGE.stand, 0, M[2] + Math.cos(a) * CAGE.stand, want); } else { this.riding = { x: inp.x || 0, y: inp.y || 0, len: (inp.use ? 1 : 0) - (inp.low ? 1 : 0) }; L.world(CAGE.panel[0], 0, CAGE.panel[2] + .56, want); }
     const x = want.x - d.f.hip.x, z = want.z - d.f.hip.z, l = Math.hypot(x, z), v = Math.min(1.5, l * 5); o.pull = l > .02 ? [x / l * v, z / l * v] : [0, 0]; return { ...inp, x: 0, y: 0, low: false, use: false };
   },
   // Down on the ground with it, whoever has been brought down steps out by themselves, one after another
-  alight1(m) { const L = this.lift; if (L.pos.y > .95 || m.hop || this.limp(m) || Math.abs(L.v.y) > .15 || this.t < (this.offT || 0)) return false; this.offT = this.t + 1.3; const w = this.clear(L.pos, 1.95 + (m.dog ? 0 : .1)); m.hop = { t: 0, dur: 1.2, from: m.f.hip.clone(), mid: V((m.f.hip.x + w.x) / 2, L.pos.y + m.std + .75, (m.f.hip.z + w.z) / 2), to: V(w.x, m.std, w.z), home: V(w.x, 0, w.z) }; return true; }
+  alight1(m) { const L = this.lift; if (L.pos.y > .95 || L.gate < .9 || m.hop || this.limp(m) || Math.abs(L.v.y) > .15 || this.t < (this.offT || 0)) return false; this.offT = this.t + 1.3; const w = L.world(-CAGE.w - 1.1 - (m.dog ? 0 : .1), 0, (this.offN = ((this.offN || 0) + 1) % 3) * .5 - .5, V()); m.hop = { t: 0, dur: 1.2, from: m.f.hip.clone(), mid: L.world(-CAGE.w, m.std + .12, 0, V()), to: V(w.x, m.std, w.z), home: V(w.x, 0, w.z) }; return true; } // out by the gate, once it is open
 });
 void UP; void F;
 })();
