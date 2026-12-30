@@ -611,7 +611,7 @@ class Sim {
       for (const q of d.all) { q.ax = q.az = 0; q.ay = -G; if (!inHeli) { float(q); if (!q.sub) air(q, d.own || d === this.carry ? .045 : .03); } }
       d.frame(); if (!inHeli) { this.wash(d.f.c, a1); if (this.tanker) this.deluge(d); const wx = a1.x, wz = a1.z, k = d.wet > .1 ? 1 : .25; for (const q of d.all) { q.ax += wx * k; q.az += wz * k; } }
     }
-    this.crush(); this.guidePull(); this.steadyTop(); for (const m of this.swimmers) this.as(m, () => this.railPull()); if (this.town) this.town.pull(this, this.t); if (this.rib) this.ribPull();
+    this.crush(); this.guidePull(); this.steadyTop(); for (const m of this.swimmers) this.as(m, () => this.railPull()); if (this.town) this.town.pull(this, this.t); else if (this.hullPull && this.boats.length) this.hullPull(); if (this.rib) this.ribPull();
     // nobody stays trapped under the hull: anyone below it is squeezed out sideways and up
     for (const b of this.boats) { const bp = b.pos, ba = a5.set(0, 0, -1).applyQuaternion(b.q), al = Math.hypot(ba.x, ba.z) || 1, bx = ba.x / al, bz = ba.z / al;
     for (const d of this.dolls) if (d.p.hL.w && d.state !== 'hull') { const x = d.f.c.x - bp.x, z = d.f.c.z - bp.z, along = x * bx + z * bz, across = -x * bz + z * bx; if (Math.abs(along) < 13 && Math.abs(across) < 4.6 && d.f.c.y < bp.y - .1 && bp.y > -9) { const k = (across < 0 ? -1 : 1) * 13; for (const q of d.core) { q.ax -= bz * k; q.az += bx * k; } } } }

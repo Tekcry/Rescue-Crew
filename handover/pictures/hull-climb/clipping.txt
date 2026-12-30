@@ -1,0 +1,22 @@
+Clipping in the hull-climb pictures. Every picture was looked at; "none" means no solid seen through another solid and the camera outside everything.
+Made with: node handover/tools/sea-shot.js "$(pwd -W)" handover/pictures/hull-climb/ handover/tools/sea/hullclimb.js   (hull1: Squall, first hull, alone. hull2: W=storm N=1 TOW=1, second hull, the Skipper in hand)
+In a storm there is no upright trawler: "the other trawler" is the second upturned hull.
+
+hull1-0-label.png          the player's own view in the water, "Climb up / Ledge / A" at the left edge. none. (The camera looks away from the hull; the swimmer is out of the frame.)
+hull1-1-start-side.png     in the water beside the low side, only the helmet above it. none.
+hull1-1-start-above.png    the same from above. none.
+hull1-2-mid-side.png       half way: hanging beside the hull, a hand at the bilge keel, legs outboard of it. none. (Hand and bilge keel touch; no depth seen.)
+hull1-2-mid-above.png      the same from above: the body is about a metre out from the steel, in the air. none.
+hull1-3-end-side.png       up, both boots on the steel between the bilge keel and the keel. none.
+hull1-3-end-above.png      the same from above. none.
+hull1-4-up-own-view.png    the player's own view once up. none.
+hull2-1-start-side.png     swimmer and Skipper in the water, held chest to back. The two heads overlap in the picture; they are one behind the other and no depth can be read. Nothing in the hull.
+hull2-1-start-above.png    the same from above. The swimmer's arm is across the Skipper's chest, which is the hold itself (test/carry.js allows under 14 cm there). Nothing in the hull.
+hull2-2-mid-side.png       half way, the Skipper hanging from the swimmer's arm in front of the swimmer's legs. The Skipper's shoulder is against the swimmer's thigh: bodies touching, depth not readable, at most the hold's own overlap. The bilge keel passes behind both. Nothing in the hull.
+hull2-2-mid-above.png      the same from above: both about 1.5 m out from the steel. As above for the hold. Nothing in the hull.
+hull2-3-end-side.png       both up on the steel. The swimmer's forearm is into the Skipper's life jacket at the chest (the hold). Boots on the steel, nothing in the hull.
+hull2-3-end-above.png      the same from above. The Skipper's shoulder overlaps the swimmer's fins in the picture; they are at different heights and no depth can be read.
+hull2-4-up-own-view.png    the player's own view once up. The swimmer's arm into the Skipper's chest (the hold). The keel bar hides the Skipper's boots; it is in front of them, not through them.
+
+Left out: hull2-0-label.png (the player's own view in the water, storm, Skipper in hand). The picture was mostly dark red hull with the swimmer not in it: the camera was hard against the hull or inside it, I could not tell which, so it is not passed on. That is the game's own camera beside a hull, which this change does not touch.
+Fixed on the way: in the first pictures the bilge keel (a plate 60 cm proud of the steel, drawn but not solid) passed through the swimmer's shins half way up. The pull now goes straight up beside the hull until the legs clear it, and only then in. A frame every 7 steps of the climb was looked at afterwards (not kept): legs outboard of the plate until they are above it; the fins come close to its edge and I could not rule out a fin's blade touching it.

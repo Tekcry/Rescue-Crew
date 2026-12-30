@@ -487,7 +487,7 @@ const extra = {
   },
   // In a flood: is there a roof edge low enough to pull yourself out of the water on to?
   eaves() {
-    if (this.rib) { const e = this.gunwale(); if (e) return e; } if (this.rig) return this.ledgeOf(); const s = this.swimmer; if (!this.town || s.g || s.haul || s.wet < .25 || s.mode === 'off' && this.carry) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, {}).h;
+    if (this.rib) { const e = this.gunwale(); if (e) return e; } if (this.rig) return this.ledgeOf(); if (!this.town) return this.boats && this.boats.length ? this.bilge() : null; const s = this.swimmer; if (!this.town || s.g || s.haul || s.wet < .25 || s.mode === 'off' && this.carry) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, {}).h;
     for (const d of this.town.roofs) { if (d.gone || Math.abs(c.x - d.pos.x) + Math.abs(c.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(c, V()), ex = Math.abs(l.x) - d.hw, ez = Math.abs(l.z) - d.half, e = Math.max(ex, ez); if (e > 1.1 || e < -.6) continue;
       const rise = d.pos.y + d.level(clamp(l.x, -d.hw, d.hw)) - lv; if (rise > 1.5 || rise < -.3) continue; const n = ex > ez ? V(-Math.sign(l.x), 0, 0) : V(0, 0, -Math.sign(l.z)); return { d, rise, at: d.world(clamp(l.x, -d.hw, d.hw), 0, clamp(l.z, -d.half, d.half), V()), n: n.applyQuaternion(d.q) }; }
     // A wall too high to reach over has a drainpipe near each corner, up as far as arms will take anyone. It needs both hands, so not with somebody in tow
@@ -495,10 +495,23 @@ const extra = {
       for (const p of d.pipesAt) if (Math.hypot(l.x - p.x, l.z - p.z) < 1.5) return { d, rise, pipe: p, at: d.world(p.x, Math.min(-.3, l.y + 1.2), p.z, V()), n: V(-Math.sign(p.x), 0, 0).applyQuaternion(d.q) }; }
     return null;
   },
+  // At sea: the round side of an upturned hull, where the steel lies back far enough for a hand and is low enough to reach from the water. That is the low side nearly all along, and the high side only towards the ends
+  bilge() {
+    const s = this.swimmer; if (s.g || s.haul || s.wet < .25 || s.mode === 'off' && this.carry) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, W).h;
+    for (const b of this.boats) { if (Math.abs(c.x - b.pos.x) + Math.abs(c.z - b.pos.z) > 19) continue; const v = b.keel || (b.keel = new Keel(b)); if (v.gone) continue; const l = v.local(c, V()), sd = l.x < 0 ? -1 : 1, z = clamp(l.z, -HULL.half * .9, HULL.half * .9); if (Math.abs(l.z) > HULL.half + .5) continue; let x = sd * (HULL.beam + .6), hx = 0, hy = 0, up = false;
+      for (; x * sd > 0; x -= sd * .1) { const y = v.skin(x, z); if (y < -50) continue; if (!hx && v.nn.y >= .5) { hx = x; hy = y; } if (v.nn.y >= .9) { up = true; break; } } /* hx: where a hand holds. x: a little further up, where boots do */
+      if (!hx || !up) continue; const e = Math.abs(l.x) - Math.abs(hx); if (e > 2 || e < -.6) continue; const at = v.world(hx, hy, z, V()), rise = at.y - lv; if (rise > 1.5 || rise < -.3) continue; return { d: v, rise, at, n: V(-sd, 0, 0).applyQuaternion(b.q), to: V(x, 0, z) }; } return null;
+  },
+  // Arms over the turn of the hull, then the rest of them. It rolls and heaves under them, and they are pulled to where it is now
+  hullPull() {
+    for (const d of this.dolls) { const m = d.haul; if (!m || !m.d.keel) continue; if (this.t > m.end || m.d.gone || d.mode === 'dead' || d.down > 0 || d.own && d.mode !== 'free' && d.mode !== 'off') { d.haul = null; continue; } if (this.t < m.from) continue;
+      const r = m.d, to = r.world(m.x, r.level(m.x, m.z) + d.tall * .85, m.z, l1), v = r.velAt(to, l2), c = d.f.hip, x = to.x - c.x, y = to.y - c.y, z = to.z - c.z; if (Math.hypot(x, z) < .3 && y < .25) { d.haul = null; continue; }
+      const over = y < d.tall * .45; for (const q of d.core) q.ay += clamp(y * 34 - (q.vy - v.y) * 9, -10, 46); for (const q of over ? d.all : d.core) { const k = over ? 1 : 0; q.ax += clamp(x * 30 * k - (q.vx - v.x) * 8, -40, 40); q.az += clamp(z * 30 * k - (q.vz - v.z) * 8, -40, 40); } } /* straight up beside it until the legs will clear the bilge keel, which stands 60 cm proud of the steel right where the hands are, and only then in over it */
+  },
   haulOut() {
     const e = this.eaves(); if (!e) return false; if (e.pipe) { const s = this.swimmer, p = e.pipe; s.haul = { d: e.d, x: Math.sign(p.x) * (e.d.hw - 1), z: clamp(p.z, 1.2 - e.d.half, e.d.half - 1.2), end: this.t + 5 + e.rise * 1.5, from: this.t, pipe: p, y: s.f.hip.y }; this.rail.L = this.rail.R = null; s.brace = 0; s.own.float = false; this.lockT = this.t + .6; this.emit('climb', s.f.c, 1); return true; }
-    const s = this.swimmer, l = e.d.local(e.at, V()).addScaledVector(e.d.local(e.at.clone().add(e.n), V()).sub(e.d.local(e.at, V())), .8);
-    [s, ...this.tows].forEach((d, i) => d.haul = { d: e.d, x: l.x, z: l.z, end: this.t + 2 + i * .5, from: this.t + i * .45 }); this.rail.L = this.rail.R = null; s.brace = 0; this.lockT = this.t + .6; this.emit('climb', s.f.c, 1); return true; // arms over the edge, then the rest: town.js does the pulling
+    const s = this.swimmer, l = e.to || e.d.local(e.at, V()).addScaledVector(e.d.local(e.at.clone().add(e.n), V()).sub(e.d.local(e.at, V())), .8);
+    [s, ...this.tows].forEach((d, i) => d.haul = { d: e.d, x: l.x, z: l.z, end: this.t + (e.to ? 4 : 2) + i * .5, from: this.t + i * .45 }); this.rail.L = this.rail.R = null; s.brace = 0; this.lockT = this.t + .6; this.emit('climb', s.f.c, 1); return true; // arms over the edge, then the rest: town.js does the pulling
   },
   overboard() {
     const s = this.swimmer, g = s.g, l = this.atRail(); if (!l) return false; const side = l.x < 0 ? -1 : 1;
