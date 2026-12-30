@@ -35,7 +35,7 @@ function goals(s, d) {
 }
 // Where to go for it from here: the thing itself, or the next door: its lever while it is shut, the middle of it once it is open
 const lead = (s, d, g) => { const S = s.st, z = d.z; if (g.room === z.room || !s.ship.held) return { key: '', p: g.p }; const way = S.route(z.room, g.room), h = way.length > 1 && S.between(z.room, way[1]); if (!h) return { key: '', p: g.p }; const e = z.room === h.sides[0] ? 0 : 1; return { key: h.id, p: h.k < .6 ? h.lev[e] : h.c }; };
-const box = document.createElement('div'); box.id = 'vis'; box.setAttribute('aria-hidden', 'true'); document.getElementById('play').prepend(box); const pool = {}, v = V(), M = new THREE.Matrix4();
+const box = document.createElement('div'); box.id = 'vis'; box.setAttribute('aria-hidden', 'true'); document.getElementById('play').prepend(box); const lists = [], pool = {}, v = V(), M = new THREE.Matrix4();
 const Visor = globalThis.Visor = {
   goals, lead, ICON, now: 0, seen: new Set(),
   begin(t) { this.seen.clear(); this.now = t * 1000; },
@@ -53,6 +53,13 @@ const Visor = globalThis.Visor = {
     }
   },
   make() { const e = document.createElement('div'), p = document.createElement('u'), i = document.createElement('i'), b = document.createElement('b'), s = document.createElement('small'); e.append(p, i, b, s); box.append(e); s.style.opacity = 1; s.style.background = 'linear-gradient(90deg,#03202e00,#03202ebf 16% 84%,#03202e00)'; s.style.color = 'color-mix(in srgb, currentColor 92%, transparent)'; /* the stylesheet draws this line at 92 in 100, and a browser makes a way of drawing ready for a see-through box with that fade across it that it has for nothing else: a fifth of a second, a few seconds into the first rescue. The 92 is in its colours here, and it is drawn like the line above it */ return { e, p, i, b, s, t: -1e9, x: 0, y: 0, dx: 0, dy: 0, a: 0 }; },
+  // What the crew have found so far, on the glass at the top left: a mark and a few words each, struck through when it is seen to. It is light on the glass like the marks, with nothing behind it, and it is each wearer's own.
+  // L: [{ id, html, done }] in order. on: whether this wearer has a glass to see it on. A line that is new, or that has changed, is bright for a moment
+  list(i, r, L, on) {
+    let e = lists[i]; if (!e) { if (!on) return; e = lists[i] = document.createElement('div'); e.className = 'vlist'; e.rows = new Map(); box.append(e); } if (e.on !== on) { e.on = on; e.style.display = on ? '' : 'none'; } if (!on) return;
+    const key = L.map(l => l.id + l.html + l.done).join('|'); if (e.key !== key) { e.key = key; const keep = new Set(); L.forEach((l, k) => { let p = e.rows.get(l.id); if (!p) { p = document.createElement('p'); p.n = 0; e.rows.set(l.id, p); } keep.add(l.id); const look = l.html + l.done; if (p.look !== look) { p.look = look; p.innerHTML = l.html; p.className = (l.done ? 'done ' : '') + (p.n++ % 2 ? 'newA' : 'newB'); /* the same brightening under two names, so that a line which changes again starts it again with nothing measured */ } if (e.children[k] !== p) e.insertBefore(p, e.children[k] || null); }); for (const [id, p] of e.rows) if (!keep.has(id)) { p.remove(); e.rows.delete(id); } }
+    const b = View.inset(r), lift = parseFloat(document.documentElement.style.getPropertyValue('--z')) || 1, x = b.x + 16 * lift, y = Math.max(b.y, r.y) + 92 * lift, at = x.toFixed(0) + ',' + y.toFixed(0); if (e.at !== at) { e.at = at; e.style.transform = 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)'; } /* under the name tag, clear of the score in the middle */
+  },
   end() { for (const k in pool) if (!this.seen.has(k)) { const T = pool[k]; if (T.t > 0) { T.t = -1e9; T.e.style.opacity = 0; } } }
 };
 })();
