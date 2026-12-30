@@ -73,7 +73,7 @@ const Orders = globalThis.Orders = {
   game: null, // main.js: { s, stage, night, live, eye(id) -> { c: camera, r: rectangle }, hand(to) -> the AI }
   // Which AI this player gives orders to, if there is one
   partner(id) {
-    const m = Crew.members.get(id), g = this.game, s = g.s; if (!m) return null; if (s.staged) { const l = g.stage.ids(), me = l.indexOf(id), to = s.crew.findIndex((d, i) => !l[i]); return me < 0 || to < 0 || !s.crew[me] ? null : { fire: !s.space, space: !!s.space, me, to }; }
+    const m = Crew.members.get(id), g = this.game, s = g.s; if (!m) return null; if (s.staged) { const l = g.stage.ids(), me = l.indexOf(id), to = s.space ? -1 : s.crew.findIndex((d, i) => !l[i] && d.role === 'truck'); /* on foot the only AI is the one on the fire's truck: in space there is nobody to order, and the button is the radio between people */ return me < 0 || to < 0 || !s.crew[me] ? null : { fire: !s.space, space: !!s.space, me, to }; }
     if (m.role === 'boat') return null; const l = Crew.bodies(), me = l.indexOf(id), d = s.swimmers[me]; if (!d) return null; const to = s.swimmers.findIndex((d, k) => !l[k] && d.mode !== 'dead'), fly = s.flyer; /* what they can order depends on where they sit, not on where they started */ if (fly && l[fly.n]) return to < 0 ? null : { to, me };
     return { to: 'pilot', me, aft: to >= 0 && ['gun', 'fly'].includes(s.seatOf(d)) ? to : undefined };
   },
