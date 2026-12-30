@@ -85,6 +85,7 @@ for m in rig trawler tanker flood; do SEATS=1 NOCRASH=1 node test/same.js $m sto
 for t in seats parked scan; do node test/$t.js > "$T/$t.log" 2>&1 || E=1; done
 node test/pilot-seat.js > "$T/pilot-seat.log" 2>&1 || E=1 # a person flying with an AI rescuer on the wire, in a real browser
 node test/winch-view.js > "$T/winch-view.log" 2>&1 || E=1 # the pilot's view with the wire out: up the picture stays the way the nose points, whatever angle the camera had
+node test/view-split.js > "$T/view-split.log" 2>&1 || E=1 # the view goes across to the winch first and the screens part after it, never both at once; and the other way round coming back
 node test/smoke.js > "$T/smoke.log" 2>&1 || E=1 # every rescue in a real browser: needs playwright, and SOFT=1 where there is no graphics card
 node test/again.js > "$T/again.log" 2>&1 || E=1 # each rescue played twice with the menu in between: needs playwright as well
 cat "$T"/*.log; rm -r "$T"; exit $E
