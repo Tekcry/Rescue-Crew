@@ -205,7 +205,7 @@ class Doll {
     for (let i = 0; i < 3; i++) M0[i] += (L0[i] - M0[i]) * (this.firm ? arm ? .45 : 1 : direct ? .75 : .22);
     const d = a1.copy(f.hip).addScaledVector(f.right, M0[0]).addScaledVector(f.up, M0[1]).addScaledVector(f.fwd, M0[2]); d.x -= R.x; d.y -= R.y; d.z -= R.z; let n = d.length() || .01; d.divideScalar(n); n = clamp(n, (l1 + l2) * .42, (l1 + l2) * (direct ? .995 : .985));
     const a = (l1 * l1 - l2 * l2 + n * n) / (2 * n), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
-    const pole = a2; if (arm) pole.copy(f.right).multiplyScalar(side * (this.firm ? .4 : .7)).addScaledVector(f.fwd, -.5).addScaledVector(f.up, -.6); else pole.copy(f.fwd).addScaledVector(f.right, side * .35);
+    const pole = a2; if (arm) pole.copy(f.right).multiplyScalar(side * (this.firm ? .4 : .7)).addScaledVector(f.fwd, -.5).addScaledVector(f.up, -.6); else if (this.kneeOut) pole.copy(f.right).multiplyScalar(side).addScaledVector(f.fwd, -.3); /* crawling up steel on the belly: knees go out to the side like a frog's, not down into what they are lying on */ else pole.copy(f.fwd).addScaledVector(f.right, side * (this.elbowOut ? .4 : .35)); if (arm && this.elbowOut) pole.copy(f.right).multiplyScalar(side).addScaledVector(f.up, -.25); /* on hands and knees up a hull: elbows straight out to the side, clear of the chest and the head */
     if (this.dog) pole.copy(f.up).multiplyScalar(arm ? -1 : 1);
     pole.addScaledVector(d, -pole.dot(d)).normalize();
     if (this.firm) { this.track(mid, R.x + d.x * a + pole.x * h, R.y + d.y * a + pole.y * h, R.z + d.z * a + pole.z * h, str); this.track(end, R.x + d.x * n, R.y + d.y * n, R.z + d.z * n, str, !arm && this.pin); return; }
@@ -611,7 +611,7 @@ class Sim {
       for (const q of d.all) { q.ax = q.az = 0; q.ay = -G; if (!inHeli) { float(q); if (!q.sub) air(q, d.own || d === this.carry ? .045 : .03); } }
       d.frame(); if (!inHeli) { this.wash(d.f.c, a1); if (this.tanker) this.deluge(d); const wx = a1.x, wz = a1.z, k = d.wet > .1 ? 1 : .25; for (const q of d.all) { q.ax += wx * k; q.az += wz * k; } }
     }
-    this.crush(); this.guidePull(); this.steadyTop(); for (const m of this.swimmers) this.as(m, () => this.railPull()); if (this.town) this.town.pull(this, this.t); if (this.rib) this.ribPull();
+    this.crush(); this.guidePull(); this.steadyTop(); for (const m of this.swimmers) this.as(m, () => this.railPull()); if (this.town) this.town.pull(this, this.t); else if (this.hullPull && this.boats.length) this.hullPull(); if (this.rib) this.ribPull();
     // nobody stays trapped under the hull: anyone below it is squeezed out sideways and up
     for (const b of this.boats) { const bp = b.pos, ba = a5.set(0, 0, -1).applyQuaternion(b.q), al = Math.hypot(ba.x, ba.z) || 1, bx = ba.x / al, bz = ba.z / al;
     for (const d of this.dolls) if (d.p.hL.w && d.state !== 'hull') { const x = d.f.c.x - bp.x, z = d.f.c.z - bp.z, along = x * bx + z * bz, across = -x * bz + z * bx; if (Math.abs(along) < 13 && Math.abs(across) < 4.6 && d.f.c.y < bp.y - .1 && bp.y > -9) { const k = (across < 0 ? -1 : 1) * 13; for (const q of d.core) { q.ax -= bz * k; q.az += bx * k; } } } }
@@ -661,6 +661,7 @@ class Sim {
     sw.effort += (mag - sw.effort) * .1; const F = a6.set(-sy, 0, -cy).clone(), raw = sw.wet; this.swimming = this.swimming ? raw > .1 : raw > .35; if (own.dive && this.diving(sw, t)) return; if (sw.mode === 'held') { const l = this.lead, f = l.own.facing; sw.orient(null, f ? a6.copy(f).negate() : F, 22, 7); sw.pose('hug', t, l); return; }
     const wet = this.swimming ? Math.max(raw, .31) : Math.min(raw, .3);
     if (carry) { const e = this.facing || (this.facing = F.clone()); a6.copy(carry.f.c).sub(sw.f.c).setY(0); if (a6.lengthSq() > .05) e.lerp(a6.normalize(), .07).normalize(); F.copy(e); } else this.facing = null; // hold the casualty face to face, turning steadily
+    if (sw.haul && sw.haul.d.keel) return; /* climbing a hull: hullPull has every limb */
     if (sw.haul && sw.haul.pipe && this.town) { const r = sw.haul.d, p = sw.haul.pipe, n = a6.set(-Math.sign(p.x), 0, 0).applyQuaternion(r.q); sw.orient(UP, n, 50, 10); sw.pose('climb', t, r.world(p.x, 0, p.z, this.pipeP || (this.pipeP = V()))); return; }
     if (this.fallen(sw)) { if (mag) for (const q of sw.all) { q.ax += dir.x * 3.8 * mag; q.az += dir.z * 3.8 * mag; } /* flat on the deck and sliding, but still fighting for a direction */ } else if (this.inDoor(sw)) this.doorBody(sw, t); else if (sw.mode === 'sill') { if (own.wind > .04) sw.pose('ready', t, own.wind / .35); else if (this.lead === sw) sw.pose('sill', t, this.hook); else sw.pose('sit', t); } else if (sw.mode === 'skid' && own.turned) sw.pose('swan', t, Math.min(1, own.wind * 2)); else if (sw.mode === 'skid' || own.step === 'skid') sw.pose('skid', t, this.skidPose(sw)); else if (sw.mode === 'fly') sw.pose('pilot', t, { x: this.stick.x, y: this.stick.y, up: this.stick.z, yaw: this.yawR || 0 }); else if (sw.mode === 'gun' || own.to) sw.pose('sit', t); else if (sw.mode !== 'off' && !this.loose) sw.pose('hang', t, 1);
     else {
@@ -767,9 +768,10 @@ class Sim {
     this.tension = this.pull.length(); this.load = this.tension / (hung * G); this.sat = this.basket && this.lead && this.lead.mode === 'off' && this.load < .3 && this.L > 4 ? this.sat + DT : 0; /* how long the basket has sat on something with its rider in it: an upturned hull, a rock */
   }
   hitHull(q, b) { if (q.doll && q.doll.snag && q.doll.snag.hid) return; /* somebody inside it */
+    if (q.doll && q.w) { a1.set(q.x, q.y, q.z).sub(b.pos).applyQuaternion(r1.copy(b.q).conjugate()); if (a1.z > -4.75 && a1.z < 5.8 && a1.x > 2.5 && a1.x < 3.9 && a1.y > .7 && a1.y < 1.8) { const ax = 2.871, ay = 1.102, ux = .574, uy = .258, k = clamp(((a1.x - ax) * ux + (a1.y - ay) * uy) / (ux * ux + uy * uy), 0, 1), ex = a1.x - ax - ux * k, ey = a1.y - ay - uy * k, el = Math.hypot(ex, ey), pen = q.r + .07 - el; if (pen > 0 && el > .005) { const e = Math.min(.03, pen); a2.set(ex / el, ey / el, 0).applyQuaternion(b.q); q.x += a2.x * e; q.y += a2.y * e; q.z += a2.z * e; ease_(q, a2, e); } } } /* the bilge keel plate on the low side: a steel shelf nobody passes through */
     a1.set(q.x, q.y, q.z).sub(b.pos).applyQuaternion(r1.copy(b.q).conjugate()).applyQuaternion(qRollI);
-    const z = Math.abs(a1.z) / HULL.half; if (z >= 1) return; const f = Math.sqrt(1 - z * z * z), a = HULL.beam * f + q.r, d = HULL.deep * f + q.r, x = a1.x, y = a1.y - HULL.cy, s = Math.sqrt(x * x / (a * a) + y * y / (d * d)); if (s >= 1) return;
-    let nx = x / (a * a), ny = y / (d * d); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; const depth = Math.min(q.doll ? .02 : .08, (1 - s) * Math.min(a, d));
+    const z = Math.abs(a1.z) / HULL.half; if (z >= 1) return; const f = Math.sqrt(1 - z * z * z), a = HULL.beam * f + (q.rr || q.r), d = HULL.deep * f + (q.rr || q.r), x = a1.x, y = a1.y - HULL.cy, s = Math.sqrt(x * x / (a * a) + y * y / (d * d)); if (s >= 1) return;
+    let nx = x / (a * a), ny = y / (d * d); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; const depth = Math.min(q.rr ? .08 : q.doll ? .02 : .08, (1 - s) * Math.min(a, d)); /* rr: the size it is drawn, while climbing the hull, where a helmet thrown at the steel by a sea must stop at it */
     a2.set(nx, ny, 0).applyQuaternion(qRoll).applyQuaternion(b.q); q.x += a2.x * depth; q.y += a2.y * depth; q.z += a2.z * depth; ease_(q, a2, depth);
     if (q.doll) q.doll.hullT = this.t;
     const v = b.velAt(a3.set(q.x, q.y, q.z), a4), tx = q.x - q.px - v.x * H, ty = q.y - q.py - v.y * H, tz = q.z - q.pz - v.z * H, m = q.doll && q.doll.g && q.doll.g.keel && q.doll.planted ? 0 : .12, nn = tx * a2.x + ty * a2.y + tz * a2.z; // wet-steel friction
