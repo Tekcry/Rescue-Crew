@@ -96,9 +96,9 @@ class Mate {
   // Waits on the sill for a decent hover and goes down. In the water it stays on the rope. On a deck it unhooks, runs, and sends people up one at a time.
   swimmer(s) {
     { const m = s.swimmer.mode; if (m === 'gun' || m === 'fly') return { x: 0, y: 0, grab: false, clip: false, hold: false, seat: ++this.n % 24 ? false : 'sill' }; } /* whoever had this seat has gone: back to the door, where a rescuer belongs */
-    if (this.ashore(s)) { // on the pad with a fresh suit on: out to the doorway when the helicopter comes down
+    if (this.ashore(s) || s.wireOff && s.loose && s.swimmer.wet > .2) { // on the pad with a fresh suit on: out to the doorway when the helicopter comes down. The same in the water once the wire has gone: the door is the only way back, so they rest on the ring, show where they are and swim for it when it comes down to them
       const sw = s.swimmer, o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (++this.n % 24) === 0, gap = s.doorGap(sw), p = s.heli.point(V(2.6, -1, .3), V()), x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = Math.min(1, l * .7);
-      if (s.downT !== null || l > 16 || s.heli.pos.y - sw.f.c.y > 8) return o; if (gap < 2.9) { o.grab = act; if (gap < 1.6) return o; } o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return o;
+      o.hold = !!s.tow; if (s.wireOff && sw.wet > .3 && act) { if (sw.own.ring && !sw.own.float && l > 5) o.float = true; else if (s.t - sw.own.flareT > 15 && l > 16) o.flare = true; } if (s.downT !== null || l > 16 || s.heli.pos.y - sw.f.c.y > 8) return o; if (gap < 2.9) { o.grab = act; if (gap < 1.6) return o; } o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return o;
     }
     if (this.led) { const o = this.swimLed(s); if (o) return o; } else if (s.swimmer.own.led) s.swimmer.own.led = null;
     if (s.rig) return this.rigSwim(s);
