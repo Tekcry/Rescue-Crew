@@ -580,7 +580,7 @@ class Sim {
     const k = this.hook, p = d.p, s = this.swimmer.p, apart = (a, b, g) => ({ ...stick(a, b, Math.min(g, dist(a, b)), 2, 6e-6), goal: g }), near = (a, b, g) => ({ ...stick(a, b, Math.max(g, dist(a, b)), 1), goal: g }), soft = (a, b, g) => ({ ...near(a, b, g), c: 4e-6 });
     this.carry = d; this.latched = false; d.raft = null; if (d.own) { d.mode = 'held'; d.own.float = false; d.own.rail = { L: null, R: null }; d.brace = 0; } else d.state = 'carried'; this.boardT = 0; this.lockT = this.t + .5;
     this.straps = [near(k, p.sL, d.dog ? .6 : .66), near(k, p.sR, d.dog ? .6 : .66), near(k, p.nk, .62), soft(s.hL, p.hL, .5), soft(s.hR, p.hR, .5)];
-    this.links = [...this.straps, apart(s.nk, p.nk, .42), apart(s.hL, p.hR, .34), apart(s.hR, p.hL, .34), apart(s.hd, p.hd, .46), apart(k, p.hd, .26)];
+    this.links = [...this.straps, apart(s.nk, p.nk, .42), apart(s.hL, p.hR, .34), apart(s.hR, p.hL, .34), apart(s.hd, p.hd, .46), apart(k, p.hd, .26), ...(d.dog ? [] : [apart(s.kL, p.kR, .27), apart(s.kR, p.kL, .27), apart(s.fL, p.fR, .25), apart(s.fR, p.fL, .25), apart(s.kL, p.hR, .3), apart(s.kR, p.hL, .3)])]; /* and knees and feet: face to face, neither stands or hangs in the other's legs */
     this.emit('grab', d.f.c, 1);
   }
   home(d) { return this.L <= LMIN + (d === this.lead ? .6 : .15); } // reeled right up, so whoever is on the hook can be pulled in
@@ -646,6 +646,8 @@ class Sim {
         else if (d.snag && (d.snag.kind === 'glass' || d.snag.kind === 'roof')) { if (d.snag.left > 0 && a.y < sea_(this, a.x, a.z).h - (d.snag.kind === 'roof' ? .6 : .45) && (d.snag.air -= DT) <= 0) { d.snag = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); } } /* shut in, with the water over their head */
         else if (a.y < sea_(this, a.x, a.z).h - .5 && d.boat.k > .3) d.state = 'water';
       } else if (d.state === 'deck' || d.state === 'safe' || d.state === 'raft' || d.state === 'rib' || d.state === 'held' || d.state === 'hung') this.folk(d, t, to);
+      else if (d.state === 'carried' && this.lead.g && this.lead.own.facing && d.g && !d.hurt && !d.dog && d.wet < .3) { // with something under them both they are on their feet for the strop, facing the rescuer and half a pace off, arms up out of its way. Sat down, they were drawn in through the rescuer's legs
+        const l = this.lead, f = l.own.facing, v = d.g.velAt(d.f.hip, V()), x = (l.f.c.x + f.x * .62 - d.f.c.x) * 5 + l.f.v.x - v.x, z = (l.f.c.z + f.z * .62 - d.f.c.z) * 5 + l.f.v.z - v.z, n = Math.hypot(x, z), m = n > 4 ? 4 / n : n < .4 ? 0 : 1; this.walk(d, x * m, z * m, V(-f.x, 0, -f.z)); this.legs(d, t, d.strop > 0 && d.strop < 1 ? { [-1]: 1, 1: 1 } : 0, { [-1]: l.p.sR, 1: l.p.sL }); }
       else if (d.state === 'carried') { const l = this.lead, f = l.own.facing, calm = !!l.g; d.orient(calm ? UP : null, f ? to.copy(f).negate() : to, calm ? 40 : 22, calm ? 10 : 7); d.pose('hug', t, l); } /* on a deck or a hull they sit up for the strop */
       else if (d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving') d.pose(d.sit >= 6 && !d.dog && d.state !== 'leaving' ? 'floor' : 'sit', t);
     }
