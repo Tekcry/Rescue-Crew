@@ -100,11 +100,11 @@ const Orders = globalThis.Orders = {
   // The seat button, for somebody sat in the helicopter: a tap is the next free seat, a hold is the wheel, and letting go on a free seat goes there. What is chosen goes in with their other controls, so every computer sees the same
   seats(id, q, t, live) {
     const g = this.game, s = g && g.s, m = Crew.members.get(id), d = live && m && !s.staged && m.role !== 'boat' && m.body !== undefined ? s.swimmers[m.body] : null, sat = !!d && !!s.seatOf(d) && !d.own.to, on = sat && !q.open && g.seatHeld(id, d);
-    if (q.smute && !q.sopen) { const [x, y] = Input.point(id); if (!sat || Math.hypot(x, y) < .2) { q.smute = false; if (!q.mute) delete Input.quiet[id]; } }
+    if (q.smute && !q.sopen) { const [x, y] = Input.point(id, true); if (!sat || Math.hypot(x, y) < .2) { q.smute = false; if (!q.mute) delete Input.quiet[id]; } }
     if (!sat) { q.son = q.sopen = false; return; }
     if (on && !q.son) { q.son = true; q.st = t; q.sopen = false; q.spick = -1; q.sgone = 0; }
-    if (on && !q.sopen && t - q.st > HOLD) { q.sopen = true; Input.quiet[id] = q.smute = true; q.sfrom = Input.point(id).join(); }
-    if (on && q.sopen) { q.sl = seatWheel(g, m.body); const v = Input.point(id), [x, y] = v, n = q.sfrom === v.join() ? 0 : Math.hypot(x, y); if (n) q.sfrom = ''; if (n > .45) { const N = q.sl.length, i = (Math.round(Math.atan2(x, y) / (Math.PI * 2 / N)) + N) % N; q.spick = q.sl[i].free ? i : -1; q.sgone = t; } else if (t - q.sgone > .35) q.spick = -1; }
+    if (on && !q.sopen && t - q.st > HOLD) { q.sopen = true; q.smute = true; Input.quiet[id] = 'L'; /* the left stick picks the seat: it is nearer the thumb than the right */ q.sfrom = Input.point(id, true).join(); }
+    if (on && q.sopen) { q.sl = seatWheel(g, m.body); const v = Input.point(id, true), [x, y] = v, n = q.sfrom === v.join() ? 0 : Math.hypot(x, y); if (n) q.sfrom = ''; if (n > .45) { const N = q.sl.length, i = (Math.round(Math.atan2(x, y) / (Math.PI * 2 / N)) + N) % N; q.spick = q.sl[i].free ? i : -1; q.sgone = t; } else if (t - q.sgone > .35) q.spick = -1; }
     if (!on && q.son) { q.son = false; const e = q.sopen ? q.sl[q.spick] : { to: true }; q.sopen = false; if (e && (e.to === true || e.free)) g.seatTo(id, e.to); }
   },
   // Nothing pops up for an order. What is said on the radio stands in the one caption at the foot of the picture, with the name of whoever says it, and nowhere else: the order as it is given, what the AI answers, what the crew say to each other, a call from the base
