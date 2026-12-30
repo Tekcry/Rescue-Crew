@@ -16,7 +16,7 @@ Object.assign(Mate.prototype, {
   flyLed(s, o, f) {
     const h = s.heli, sw = s.swimmer, O = this.order || (this.order = { kind: 'over' }), R = s.rig, b = s.base, busy = s.carry || s.hung;
     // A full cabin is no use to anyone: it goes to drop them off without being told, taking along anyone already safe in a strop on the hook, and comes straight back
-    if (b && O.kind !== 'base' && s.aboard > 0 && !s.carry && !s.people.some(d => d.state === 'boarding') && (s.aboard >= s.cap || !s.outside && !s.loose)) { this.done(s, s.aboard >= s.cap ? 'Cabin full' : 'Taking them in', { kind: 'base' }); return this.flyLed(s, o, f); } /* and once the last one is aboard and the crew are in, there is nothing left to wait for */
+    if (s.aboard < s.cap) this.saidFull = false; const full = s.aboard >= s.cap && !this.saidFull; /* said once for each load, and it starts for home: an order after that to stay and take more is obeyed */ if (b && O.kind !== 'base' && s.aboard > 0 && !s.carry && !s.people.some(d => d.state === 'boarding') && (full || !s.outside && !s.loose)) { if (full) this.saidFull = true; this.done(s, full ? 'Cabin full' : 'Taking them in', { kind: 'base' }); return this.flyLed(s, o, f); } /* and once the last one is aboard and the crew are in, there is nothing left to wait for */
     if (O.kind === 'base') {
       if (!b) { this.ferry = false; this.done(s, 'Nowhere to land', { kind: 'over' }); return o; } const p = b.world(0, 0, b.pad, V()), far = flat(h.pos, p), gap = h.pos.y - p.y; if (s.carry || s.hung && s.aboard < s.cap) { this.hang(s, o, f); return o; } /* with room, whoever is on the hook comes in first; a swimmer on it is never dragged off */
       if (s.onPad && !s.aboard && !s.people.some(d => d.state === 'leaving') && s.fuel > s.fuelMax * .97 && !(R && s.tank < .97)) { this.done(s, 'Ready', s.loose ? { kind: 'over' } : { kind: 'hold', up: true }); return o; }
@@ -69,7 +69,7 @@ Object.assign(Mate.prototype, {
   // unhook, put a strop on one, hook them on and have the next one ready while the pilot lifts the first, and come up themselves with the last
   calledOut(s, sw) {
     if (!this.call || sw.mode !== 'sill' || s.loose || s.parked || s.onPad || s.above < 4 || s.lead && s.lead !== sw) return false; if (!s.lead && s.swimmers.find(d => d.mode === 'sill') !== sw) return false;
-    if (!s.room) { if (!(this.note && this.note.text === 'Cabin full' && s.t - this.note.t < 8)) this.note = { t: s.t, text: 'Cabin full' }; return false; } this.tell({ kind: 'work', by: s.flyer ? s.flyer.n : 0 }); this.last = this.pick = null; return true;
+    this.tell({ kind: 'work', by: s.flyer ? s.flyer.n : 0 }); this.last = this.pick = null; return true;
   },
   // Who there is to see to round here: on the same deck, or in the water within a short swim
   workNear(s, sw) { const v = sw.g, wet = sw.wet > .2 && !v, c = sw.f.c; return s.people.filter(d => OUT[d.state] && !d.snag && (v && !v.raft ? d.state === 'deck' && d.ves === v && Math.abs(d.f.c.y - c.y) < 3.4 && flat(d.f.c, c) < 26 : wet && (d.state === 'water' || d.state === 'hull') && flat(d.f.c, c) < 15)).sort((a, b) => a.f.c.distanceTo(c) - b.f.c.distanceTo(c)); },
@@ -97,16 +97,16 @@ Object.assign(Mate.prototype, {
   // ---------- The swimmer ----------
   // Works out what this order lets the swimmer do, then the ordinary swimmer does it
   swimLed(s) {
-    const sw = s.swimmer, own = sw.own, O = this.order || (this.order = { kind: 'back' }), o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (this.n + 1) % 24 === 0, d = this.who(s), g0 = own.led || (own.led = {}); g0.only = null; g0.idle = true;
+    const sw = s.swimmer, own = sw.own, O = this.order || (this.order = { kind: 'gather' }) /* told nothing, they collect everyone, whoever is nearest first */, o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (this.n + 1) % 24 === 0, d = this.who(s), g0 = own.led || (own.led = {}); g0.only = null; g0.idle = true;
     if (this.wantFlare) { if (++this.wantFlare > 200) this.wantFlare = 0; if (s.loose || sw.mode === 'off') { this.wantFlare = 0; o.flare = true; this.n++; return o; } }
     if (O.kind === 'work' || this.calledOut(s, sw)) return this.workLed(s, o, act);
-    if (O.kind === 'get') { if (d && s.rig && d.state === 'hull' && d.wait === 'dangle') { this.done(s, 'Out of reach', { kind: s.loose ? 'stay' : 'back' }); return o; } /* hanging off the side of a deck: nobody on foot gets to them */ if (!d || !(OUT[d.state] || ['carried', 'held', 'hung', 'boarding'].includes(d.state) || s.tow === d)) { this.done(s, d && d.state === 'aboard' ? '' : d && d.state === 'lost' ? 'Lost them' : '', { kind: s.loose ? 'stay' : 'back' }); return o; } g0.only = d; g0.idle = false; return null; }
+    if (O.kind === 'get') { if (d && s.rig && d.state === 'hull' && d.wait === 'dangle') { this.done(s, 'Out of reach', { kind: s.loose ? 'gather' : 'back' }); return o; } /* hanging off the side of a deck: nobody on foot gets to them */ if (!d || !(OUT[d.state] || ['carried', 'held', 'hung', 'boarding'].includes(d.state) || s.tow === d)) { this.done(s, d && d.state === 'aboard' ? '' : d && d.state === 'lost' ? 'Lost them' : '', { kind: s.loose ? 'gather' : 'back' }); return o; } g0.only = d; g0.idle = false; return null; }
     if (O.kind === 'toraft') { // takes whoever is nearest to the raft and lets go of them beside it. In the water they swim them over; on the hook the pilot carries them both there
       const full = r => s.people.filter(p => p.state === 'raft' && p.raft === r).length >= 6, to = p => { const x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = Math.min(1, l * .7); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return l; };
-      let r = null, rn = 1e9; for (const q of s.rafts) if (!(q.puff < 1) && !q.gone && !full(q)) { const n = q.pos.distanceTo(sw.f.c); if (n < rn) { rn = n; r = q; } } if (!r) { this.done(s, 'No room in a raft', { kind: s.loose ? 'stay' : 'back' }); return o; }
+      let r = null, rn = 1e9; for (const q of s.rafts) if (!(q.puff < 1) && !q.gone && !full(q)) { const n = q.pos.distanceTo(sw.f.c); if (n < rn) { rn = n; r = q; } } if (!r) { this.done(s, 'No room in a raft', { kind: s.loose ? 'gather' : 'back' }); return o; }
       const c = s.carry && !s.carry.own ? s.carry : s.tow && !s.tow.own ? s.tow : null, wet = s.loose && sw.wet > .3; g0.idle = false; this.n++;
       if (c) { if (c.f.c.distanceTo(r.pos) < 2.9) return o; /* alongside: open the hands */ o.hold = true; if (wet) to(r.pos); return o; }
-      let b = null, bn = 1e9; for (const d of s.people) if (d.state === 'water') { const n = d.f.c.distanceTo(wet ? sw.f.c : r.pos); if (n < bn) { bn = n; b = d; } } /* from the helicopter, whoever is nearest the raft; swimming, whoever is nearest */ if (!b) { this.done(s, 'Nobody in the water', { kind: s.loose ? 'stay' : 'back' }); return o; }
+      let b = null, bn = 1e9; for (const d of s.people) if (d.state === 'water') { const n = d.f.c.distanceTo(wet ? sw.f.c : r.pos); if (n < bn) { bn = n; b = d; } } /* from the helicopter, whoever is nearest the raft; swimming, whoever is nearest */ if (!b) { this.done(s, 'Nobody in the water', { kind: s.loose ? 'gather' : 'back' }); return o; }
       if (wet) { if (to(b.f.c) < 2.2) o.hold = true; return o; } this.n--; g0.only = b; return null;
     }
     if (O.kind === 'gather') { const l = s.people.filter(d => OUT[d.state]); g0.idle = !l.length; if (!l.length && !s.carry && !s.hung && !s.tow) this.done(s, 'Nobody left here', { kind: 'back' }); return null; }
