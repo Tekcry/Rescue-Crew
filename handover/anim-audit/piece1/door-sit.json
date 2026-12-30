@@ -11,15 +11,15 @@
    "seconds": 3.52,
    "jointJump": {
     "cm": 0,
-    "where": "right foot at 2.88 s",
+    "where": "left foot at 0.72 s",
     "fromToInBodyAxes": [
      [
-      0.17,
+      -0.17,
       -0.74,
       0.51
      ],
      [
-      0.17,
+      -0.17,
       -0.74,
       0.51
      ]
@@ -27,11 +27,11 @@
    },
    "pop": {
     "cm": 0,
-    "where": "right foot at 2.22 s"
+    "where": "right knee at 1.78 s"
    },
    "torsoTurn": {
     "degPerStep": 0.1,
-    "at": 0.25
+    "at": 0.03
    },
    "bodyTravel": {
     "cm": 0,
@@ -72,7 +72,7 @@
      "most": 9,
      "limit": 50,
      "unit": "deg",
-     "at": 3.48,
+     "at": 3.43,
      "over": false
     },
     {
@@ -80,7 +80,7 @@
      "most": 86,
      "limit": 125,
      "unit": "deg",
-     "at": 2.05,
+     "at": 1.57,
      "over": false
     },
     {
@@ -96,7 +96,7 @@
      "most": 8,
      "limit": 55,
      "unit": "deg",
-     "at": 3.43,
+     "at": 3.13,
      "over": false
     },
     {
@@ -112,7 +112,7 @@
      "most": 76,
      "limit": 150,
      "unit": "deg",
-     "at": 3.42,
+     "at": 3.45,
      "over": false
     }
    ]
@@ -131,13 +131,13 @@
      {
       "a": "Rescuer: left thigh",
       "b": "Rescuer: left shin",
-      "cm": 25.9,
+      "cm": 25.3,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        2.11,
-       23.07,
+       23.06,
        111.95
       ],
       "pieces": [
@@ -148,13 +148,13 @@
      {
       "a": "Rescuer: right thigh",
       "b": "Rescuer: right shin",
-      "cm": 22.9,
+      "cm": 24.9,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        2.11,
-       23.13,
+       23.12,
        112.33
       ],
       "pieces": [
@@ -239,7 +239,7 @@
       "seen": true,
       "at": [
        1.76,
-       23.38,
+       23.37,
        111.66
       ],
       "pieces": [
@@ -273,7 +273,7 @@
       "seen": true,
       "at": [
        2.18,
-       22.67,
+       22.66,
        112.01
       ],
       "pieces": [
@@ -290,8 +290,8 @@
       "seen": true,
       "at": [
        2.18,
-       22.72,
-       112.34
+       22.71,
+       112.35
       ],
       "pieces": [
        "0.64 x 0.20 x 0.20",
@@ -307,7 +307,7 @@
       "seen": true,
       "at": [
        1.73,
-       23.57,
+       23.56,
        111.83
       ],
       "pieces": [
@@ -324,7 +324,7 @@
       "seen": true,
       "at": [
        1.73,
-       23.63,
+       23.62,
        112.25
       ],
       "pieces": [
@@ -335,17 +335,17 @@
      {
       "a": "Rescuer: torso",
       "b": "Rescuer: head",
-      "cm": 4.3,
+      "cm": 6,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        1.7,
-       23.9,
+       23.89,
        112.01
       ],
       "pieces": [
-       "0.20 x 0.18 x 0.18",
+       "0.20 x 0.18 x 0.22",
        "0.56 x 0.56 x 0.56"
       ]
      }
@@ -359,16 +359,16 @@
     "bad": [],
     "touching": [
      {
-      "a": "Rescuer: right thigh",
-      "b": "Rescuer: right shin",
-      "cm": 25.1,
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: left shin",
+      "cm": 25.2,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        2.11,
-       23.14,
-       112.35
+       23.06,
+       111.98
       ],
       "pieces": [
        "0.68 x 0.24 x 0.24",
@@ -376,16 +376,16 @@
       ]
      },
      {
-      "a": "Rescuer: left thigh",
-      "b": "Rescuer: left shin",
-      "cm": 24.9,
+      "a": "Rescuer: right thigh",
+      "b": "Rescuer: right shin",
+      "cm": 24.5,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        2.11,
-       23.07,
-       111.97
+       23.13,
+       112.36
       ],
       "pieces": [
        "0.68 x 0.24 x 0.24",
@@ -418,7 +418,7 @@
       "seen": true,
       "at": [
        1.69,
-       23.17,
+       23.16,
        112.25
       ],
       "pieces": [
@@ -435,7 +435,7 @@
       "seen": true,
       "at": [
        1.88,
-       23.54,
+       23.53,
        112.39
       ],
       "pieces": [
@@ -469,7 +469,7 @@
       "seen": true,
       "at": [
        1.76,
-       23.37,
+       23.36,
        111.68
       ],
       "pieces": [
@@ -486,7 +486,7 @@
       "seen": true,
       "at": [
        2.06,
-       23.37,
+       23.36,
        111.68
       ],
       "pieces": [
@@ -520,7 +520,7 @@
       "seen": true,
       "at": [
        2.18,
-       22.73,
+       22.72,
        112.38
       ],
       "pieces": [
@@ -554,7 +554,7 @@
       "seen": true,
       "at": [
        1.73,
-       23.64,
+       23.63,
        112.26
       ],
       "pieces": [
@@ -565,7 +565,7 @@
      {
       "a": "Rescuer: torso",
       "b": "Rescuer: head",
-      "cm": 4.3,
+      "cm": 6.4,
       "allowed": 99,
       "bad": false,
       "seen": true,
@@ -575,7 +575,7 @@
        112.02
       ],
       "pieces": [
-       "0.20 x 0.18 x 0.18",
+       "0.20 x 0.18 x 0.22",
        "0.56 x 0.56 x 0.56"
       ]
      }
@@ -608,14 +608,14 @@
      {
       "a": "Rescuer: right thigh",
       "b": "Rescuer: right shin",
-      "cm": 24.8,
+      "cm": 25.1,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        2.11,
        23.15,
-       112.37
+       112.38
       ],
       "pieces": [
        "0.68 x 0.24 x 0.24",
@@ -631,7 +631,7 @@
       "seen": true,
       "at": [
        1.69,
-       23.15,
+       23.14,
        112.03
       ],
       "pieces": [
@@ -648,7 +648,7 @@
       "seen": true,
       "at": [
        1.69,
-       23.18,
+       23.17,
        112.27
       ],
       "pieces": [
@@ -682,7 +682,7 @@
       "seen": true,
       "at": [
        2.15,
-       23.49,
+       23.48,
        112.37
       ],
       "pieces": [
@@ -699,7 +699,7 @@
       "seen": true,
       "at": [
        1.76,
-       23.37,
+       23.36,
        111.7
       ],
       "pieces": [
@@ -732,8 +732,8 @@
       "bad": false,
       "seen": true,
       "at": [
-       2.19,
-       22.68,
+       2.18,
+       22.67,
        112.08
       ],
       "pieces": [
@@ -751,7 +751,7 @@
       "at": [
        2.18,
        22.74,
-       112.41
+       112.42
       ],
       "pieces": [
        "0.64 x 0.20 x 0.20",
@@ -767,7 +767,7 @@
       "seen": true,
       "at": [
        1.73,
-       23.57,
+       23.56,
        111.85
       ],
       "pieces": [
@@ -784,7 +784,7 @@
       "seen": true,
       "at": [
        1.73,
-       23.65,
+       23.64,
        112.27
       ],
       "pieces": [
@@ -795,17 +795,17 @@
      {
       "a": "Rescuer: torso",
       "b": "Rescuer: head",
-      "cm": 6.6,
+      "cm": 4.7,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        1.7,
-       23.91,
+       23.9,
        112.03
       ],
       "pieces": [
-       "0.22 x 0.18 x 0.22",
+       "0.20 x 0.18 x 0.20",
        "0.56 x 0.56 x 0.56"
       ]
      }
@@ -827,7 +827,7 @@
       "seen": true,
       "at": [
        2.12,
-       23.08,
+       23.07,
        112.02
       ],
       "pieces": [
@@ -838,13 +838,13 @@
      {
       "a": "Rescuer: right thigh",
       "b": "Rescuer: right shin",
-      "cm": 23.6,
+      "cm": 24,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        2.11,
-       23.17,
+       23.16,
        112.39
       ],
       "pieces": [
@@ -861,7 +861,7 @@
       "seen": true,
       "at": [
        1.7,
-       23.16,
+       23.15,
        112.05
       ],
       "pieces": [
@@ -877,8 +877,8 @@
       "bad": false,
       "seen": true,
       "at": [
-       1.7,
-       23.19,
+       1.69,
+       23.18,
        112.29
       ],
       "pieces": [
@@ -895,7 +895,7 @@
       "seen": true,
       "at": [
        1.88,
-       23.57,
+       23.56,
        112.42
       ],
       "pieces": [
@@ -929,7 +929,7 @@
       "seen": true,
       "at": [
        1.76,
-       23.37,
+       23.36,
        111.71
       ],
       "pieces": [
@@ -963,7 +963,7 @@
       "seen": true,
       "at": [
        2.19,
-       22.69,
+       22.68,
        112.11
       ],
       "pieces": [
@@ -979,8 +979,8 @@
       "bad": false,
       "seen": true,
       "at": [
-       2.19,
-       22.76,
+       2.18,
+       22.75,
        112.44
       ],
       "pieces": [
@@ -997,7 +997,7 @@
       "seen": true,
       "at": [
        1.73,
-       23.57,
+       23.56,
        111.86
       ],
       "pieces": [
@@ -1025,7 +1025,7 @@
      {
       "a": "Rescuer: torso",
       "b": "Rescuer: head",
-      "cm": 4.6,
+      "cm": 7.1,
       "allowed": 99,
       "bad": false,
       "seen": true,
@@ -1035,7 +1035,7 @@
        112.03
       ],
       "pieces": [
-       "0.20 x 0.18 x 0.20",
+       "0.22 x 0.18 x 0.22",
        "0.56 x 0.56 x 0.56"
       ]
      }
@@ -1057,7 +1057,7 @@
       "seen": true,
       "at": [
        2.12,
-       23.09,
+       23.08,
        112.04
       ],
       "pieces": [
@@ -1073,8 +1073,8 @@
       "bad": false,
       "seen": true,
       "at": [
-       2.12,
-       23.18,
+       2.11,
+       23.17,
        112.41
       ],
       "pieces": [
@@ -1108,7 +1108,7 @@
       "seen": true,
       "at": [
        1.7,
-       23.2,
+       23.19,
        112.3
       ],
       "pieces": [
@@ -1142,7 +1142,7 @@
       "seen": true,
       "at": [
        2.16,
-       23.52,
+       23.51,
        112.39
       ],
       "pieces": [
@@ -1159,7 +1159,7 @@
       "seen": true,
       "at": [
        1.77,
-       23.37,
+       23.36,
        111.72
       ],
       "pieces": [
@@ -1193,8 +1193,8 @@
       "seen": true,
       "at": [
        2.19,
-       22.7,
-       112.13
+       22.69,
+       112.14
       ],
       "pieces": [
        "0.64 x 0.20 x 0.20",
@@ -1255,17 +1255,17 @@
      {
       "a": "Rescuer: torso",
       "b": "Rescuer: head",
-      "cm": 4.3,
+      "cm": 5.8,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        1.7,
-       23.92,
+       23.91,
        112.04
       ],
       "pieces": [
-       "0.20 x 0.18 x 0.18",
+       "0.22 x 0.18 x 0.22",
        "0.56 x 0.56 x 0.56"
       ]
      }
@@ -1298,7 +1298,7 @@
      {
       "a": "Rescuer: right thigh",
       "b": "Rescuer: right shin",
-      "cm": 24.7,
+      "cm": 24,
       "allowed": 99,
       "bad": false,
       "seen": true,
@@ -1321,7 +1321,7 @@
       "seen": true,
       "at": [
        1.7,
-       23.17,
+       23.16,
        112.08
       ],
       "pieces": [
@@ -1355,7 +1355,7 @@
       "seen": true,
       "at": [
        1.88,
-       23.6,
+       23.59,
        112.44
       ],
       "pieces": [
@@ -1372,7 +1372,7 @@
       "seen": true,
       "at": [
        2.16,
-       23.53,
+       23.52,
        112.4
       ],
       "pieces": [
@@ -1389,8 +1389,8 @@
       "seen": true,
       "at": [
        1.77,
-       23.37,
-       111.73
+       23.36,
+       111.74
       ],
       "pieces": [
        "0.52 x 0.18 x 0.18",
@@ -1440,7 +1440,7 @@
       "seen": true,
       "at": [
        2.19,
-       22.79,
+       22.78,
        112.49
       ],
       "pieces": [
@@ -1457,7 +1457,7 @@
       "seen": true,
       "at": [
        1.73,
-       23.58,
+       23.57,
        111.87
       ],
       "pieces": [
@@ -1517,7 +1517,7 @@
       "seen": true,
       "at": [
        2.12,
-       23.1,
+       23.09,
        112.07
       ],
       "pieces": [
@@ -1528,7 +1528,7 @@
      {
       "a": "Rescuer: right thigh",
       "b": "Rescuer: right shin",
-      "cm": 24.7,
+      "cm": 25.2,
       "allowed": 99,
       "bad": false,
       "seen": true,
@@ -1568,7 +1568,7 @@
       "seen": true,
       "at": [
        1.7,
-       23.22,
+       23.21,
        112.33
       ],
       "pieces": [
@@ -1585,7 +1585,7 @@
       "seen": true,
       "at": [
        1.88,
-       23.61,
+       23.6,
        112.44
       ],
       "pieces": [
@@ -1602,7 +1602,7 @@
       "seen": true,
       "at": [
        2.16,
-       23.54,
+       23.53,
        112.41
       ],
       "pieces": [
@@ -1613,13 +1613,13 @@
      {
       "a": "Rescuer: left upper arm",
       "b": "Rescuer: left forearm",
-      "cm": 20.3,
+      "cm": 20.1,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        1.77,
-       23.37,
+       23.36,
        111.74
       ],
       "pieces": [
@@ -1653,7 +1653,7 @@
       "seen": true,
       "at": [
        2.2,
-       22.71,
+       22.7,
        112.18
       ],
       "pieces": [
@@ -1670,12 +1670,29 @@
       "seen": true,
       "at": [
        2.19,
-       22.8,
+       22.79,
        112.51
       ],
       "pieces": [
        "0.64 x 0.20 x 0.20",
        "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left upper arm",
+      "cm": 15.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       1.73,
+       23.57,
+       111.88
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
       ]
      },
      {
@@ -1697,35 +1714,18 @@
      },
      {
       "a": "Rescuer: torso",
-      "b": "Rescuer: left upper arm",
-      "cm": 15.1,
-      "allowed": 99,
-      "bad": false,
-      "seen": true,
-      "at": [
-       1.73,
-       23.58,
-       111.88
-      ],
-      "pieces": [
-       "0.50 x 0.44 x 0.32",
-       "0.52 x 0.18 x 0.18"
-      ]
-     },
-     {
-      "a": "Rescuer: torso",
       "b": "Rescuer: head",
-      "cm": 6.2,
+      "cm": 4.3,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        1.7,
-       23.93,
+       23.92,
        112.04
       ],
       "pieces": [
-       "0.22 x 0.18 x 0.22",
+       "0.20 x 0.18 x 0.18",
        "0.56 x 0.56 x 0.56"
       ]
      }
@@ -1747,7 +1747,7 @@
       "seen": true,
       "at": [
        2.12,
-       23.1,
+       23.09,
        112.08
       ],
       "pieces": [
@@ -1758,13 +1758,13 @@
      {
       "a": "Rescuer: right thigh",
       "b": "Rescuer: right shin",
-      "cm": 25.1,
+      "cm": 25.5,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        2.12,
-       23.21,
+       23.2,
        112.45
       ],
       "pieces": [
@@ -1781,7 +1781,7 @@
       "seen": true,
       "at": [
        1.7,
-       23.18,
+       23.17,
        112.1
       ],
       "pieces": [
@@ -1798,7 +1798,7 @@
       "seen": true,
       "at": [
        1.7,
-       23.23,
+       23.22,
        112.34
       ],
       "pieces": [
@@ -1826,7 +1826,7 @@
      {
       "a": "Rescuer: right forearm",
       "b": "Rescuer: right hand",
-      "cm": 20.6,
+      "cm": 20.7,
       "allowed": 99,
       "bad": false,
       "seen": true,
@@ -1843,13 +1843,13 @@
      {
       "a": "Rescuer: left upper arm",
       "b": "Rescuer: left forearm",
-      "cm": 19.4,
+      "cm": 20.3,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        1.77,
-       23.37,
+       23.36,
        111.75
       ],
       "pieces": [
@@ -1883,7 +1883,7 @@
       "seen": true,
       "at": [
        2.2,
-       22.72,
+       22.71,
        112.19
       ],
       "pieces": [
@@ -1900,7 +1900,7 @@
       "seen": true,
       "at": [
        2.2,
-       22.81,
+       22.8,
        112.52
       ],
       "pieces": [
@@ -1917,7 +1917,7 @@
       "seen": true,
       "at": [
        1.73,
-       23.7,
+       23.69,
        112.3
       ],
       "pieces": [
@@ -1928,13 +1928,13 @@
      {
       "a": "Rescuer: torso",
       "b": "Rescuer: left upper arm",
-      "cm": 12.9,
+      "cm": 15.4,
       "allowed": 99,
       "bad": false,
       "seen": true,
       "at": [
        1.73,
-       23.58,
+       23.57,
        111.88
       ],
       "pieces": [
@@ -1951,7 +1951,7 @@
       "seen": true,
       "at": [
        1.7,
-       23.93,
+       23.92,
        112.04
       ],
       "pieces": [
@@ -2016,6 +2016,6 @@
   }
  },
  "wireToHeadCentreM": {
-  "0": 0.7291
+  "0": 0.7294
  }
 }
