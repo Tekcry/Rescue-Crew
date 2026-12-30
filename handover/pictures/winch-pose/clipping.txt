@@ -1,0 +1,40 @@
+Winch pose pictures - clipping check
+====================================
+Made by a headless browser with handover/tools/sea/winchpose.js (free camera, so each is what another player
+looking from there sees; the *-own-view pictures are the game's own picture for the swimmer's player).
+Not looked at on an iPad, with a real controller or in a real online game.
+
+alone-*       swimmer alone on 6 m of wire, at rest: front, side, back, door (from the cabin door, looking down),
+              quarter, own-view
+two-*         swimmer with a casualty in the strop on 8 m of wire, at rest: the same six
+swing-*       alone on 12 m, helicopter thrown 3 m aside, mid swing: front, side, back, quarter, own-view
+two-swing-*   with the casualty, the same throw: the same five
+              (the two swing door pictures were dropped: the swing had carried them out of the frame)
+
+Camera: outside every solid in all 22 pictures. alone-quarter and alone-side have the skid and belly overhead in
+the background, not touching the camera.
+
+Per picture
+ alone-front     wire up in front of the face. Right hand on the hook at chin height, in front of the face. No clipping.
+ alone-side      wire clears goggles and helmet; body about 29 degrees back; red lifting strap chest to hook. No clipping.
+ alone-back      wire hidden behind the helmet from here, it is in front of it. No clipping.
+ alone-door      seen from the door: wire to the hook in front of the face. No clipping.
+ alone-quarter   as front. The glove on the hook touches the goggle rim (under a hand's thickness).
+ two-front/back  casualty face to face and a little lower, both the swimmer's arms round them. No clipping seen.
+ two-side        the hook sits between the two faces; the casualty's cap peak touches the hook ring and the swimmer's
+                 forearm lies against the casualty's chin (touching, under a hand's thickness).
+ two-door, two-quarter   as above, no clipping seen.
+ swing-side      mid swing the wire lies close past the goggles; the hook ring touches the goggle rim (under a hand).
+ swing-front/back/quarter   no clipping seen.
+ two-swing-side, two-swing-front   hook ring against the swimmer's goggles and over the casualty's cap peak
+                 (touching, under a hand's thickness). Arms round the casualty, legs either side.
+ *-own-view      the game's own camera, a long way off: nothing to judge at that size beyond the wire meeting the
+                 swimmer at the chest.
+
+Measured, not from pictures (test/winch-pose.js, every step while hanging, alone and with a casualty, at rest,
+thrown 3 m and 6 m aside, and wound in): wire never nearer than 5 cm outside the head; hook never less than
+11 cm in front of the chest plane; alone at rest both hands at least 22 cm in front of the chest plane.
+
+Not pictured: a second swimmer held on the hook (pose code for the held swimmer is unchanged), the basket
+(its harness and pose are unchanged), the moment of stepping off the skid and of coming in at the door
+(covered by test/skid.js, test/hoist.js, test/solo-winch.js only).
