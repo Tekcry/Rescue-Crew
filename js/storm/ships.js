@@ -230,7 +230,7 @@ const extra = {
   get room() { return this.people.filter(d => d.state === 'aboard' || d.state === 'boarding').length < this.cap; },
   get aboard() { return this.people.filter(d => d.state === 'aboard').length; },
   // The cabin is rated for so many. It will take two more, and flies the worse for each of them: heavy is how many over it is
-  get space() { return this.people.filter(d => d.state === 'aboard' || d.state === 'boarding').length < this.cap + (this.cap < 90 ? 2 : 0); },
+  get space() { return this.people.filter(d => d.state === 'aboard' || d.state === 'boarding').length < (this.cap < 90 ? this.C.seats.length : 1e9); }, /* no rule stops anyone being brought in over the rated load: the only limit is the places there are in the cabin, and what the weight does to the flying */
   get heavy() { return this.cap < 90 && this.downT === null ? Math.max(0, this.people.filter(d => d.state === 'aboard' || d.state === 'boarding').length - this.cap) : 0; },
   get outside() { return this.people.filter(d => OUT[d.state] || d.state === 'carried' || d.state === 'held' || d.state === 'hung').length; },
 
