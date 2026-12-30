@@ -1,0 +1,54 @@
+What is inside what in each picture, by handover/tools/clipping.js: every separate piece of every mesh as a tight box, depth in cm. More than 2 cm is a failure, unless the two are joined or one holds the other.
+
+across-11-walk-in-walk-from-above: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; basket deck/person Nan 1.2
+across-11-walk-in-gate-facing-ambulances: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; basket deck/person Nan 1.2
+across-12-stretcher-at-gate-from-above: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; basket deck/person Nan 1.2; stretcher 1/ground 1.2
+across-12-stretcher-at-gate-from-the-ambulances: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; basket deck/person Nan 1.2; stretcher 1/ground 1.2
+across-12-stretcher-at-gate-from-the-street: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; basket deck/person Nan 1.2; stretcher 1/ground 1.2
+across-12b-legs-swung-round-from-above: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-12b-legs-swung-round-from-the-street: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-12b-legs-swung-round-close-from-above: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-12b-legs-swung-round-close-from-the-far-end: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-13-lifting-in-the-basket-from-above: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-13-lifting-in-the-basket-from-the-ambulances: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-13-lifting-in-the-basket-from-the-street: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-13-lifting-in-the-basket-close-from-above: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-13-lifting-in-the-basket-close-from-the-far-end: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-14-carrying-out-by-the-gate-from-above: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.3; bracket/basket deck 9; ladder/bracket 7.2; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-14-carrying-out-by-the-gate-from-the-ambulances: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.3; bracket/basket deck 9; ladder/bracket 7.2; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-14-carrying-out-by-the-gate-from-the-street: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.3; bracket/basket deck 9; ladder/bracket 7.2; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-14-carrying-out-by-the-gate-close-from-above: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.3; bracket/basket deck 9; ladder/bracket 7.2; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-14-carrying-out-by-the-gate-close-from-the-far-end: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.3; bracket/basket deck 9; ladder/bracket 7.2; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+across-15-on-the-stretcher-from-above: none
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; person Nan/stretcher 1 1.2; stretcher 1/ground 1.2
+across-15-on-the-stretcher-from-the-street: none
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; person Nan/stretcher 1 1.2; stretcher 1/ground 1.2
+across-15-on-the-stretcher-close-from-the-side: none
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; person Nan/stretcher 1 1.2; stretcher 1/ground 1.2
+across-15-on-the-stretcher-close-from-over-the-stretcher: none
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; person Nan/stretcher 1 1.2; stretcher 1/ground 1.2
+across-16-walk-back-walk-from-above: none
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.4; bracket/basket deck 9; basket rails/water cannon 3; basket rails/basket gate 1.2; person Nan/stretcher 1 1.2
+across-16-walk-back-gate-facing-ambulances: none
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.4; bracket/basket deck 9; basket rails/water cannon 3; basket rails/basket gate 1.2; person Nan/stretcher 1 1.2
+
+Every step between the pictures (across): 2161 moments measured from the basket down at the kerb until they are away: none

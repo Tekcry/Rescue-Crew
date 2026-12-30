@@ -52,7 +52,7 @@ const PAGE = () => {
     /* 2 cm flat for any part of a body against any other part of it, another body, the hook, the strop or a surface, held or resting or not: only the joined segments of one body are exempt */ allow.push(['hook', 'strop loop on the hook', 99]); /* the loop hangs on the hook: joined gear */ for (const a of o.allow || []) allow.push(a);
     return { parts, allow, skip: (a, b) => /^(helicopter|deck|rig)/.test(a) && /^(helicopter|deck|rig)/.test(b) };
   };
-  AA.clip = o => { const cam = __x('cams[0].c'), r = Clipping.check(AA.set(o), cam, { min: 1 }); return { list: r.list.map(l => ({ a: l.a, b: l.b, cm: l.cm, allowed: l.allowed, bad: l.bad, seen: l.seen, at: l.at, pieces: l.pieces })), inside: r.inside }; };
+  AA.clip = o => { const cam = __x('cams[0].c'), r = Clipping.check(AA.set(o), cam, { min: 1 }); return { list: r.list.map(l => ({ a: l.a, b: l.b, cm: l.cm, allowed: l.allowed, bad: l.bad, seen: l.seen, at: l.at, pieces: (l.boxes || []).map(b => b.h.map(v => (v * 2).toFixed(2)).join(' x ')) })), inside: r.inside }; };
 };
 
 // ---------- the numbers, from what was recorded at every step ----------

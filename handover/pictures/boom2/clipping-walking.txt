@@ -1,0 +1,22 @@
+What is inside what in each picture, by handover/tools/clipping.js: every separate piece of every mesh as a tight box, depth in cm. More than 2 cm is a failure, unless the two are joined or one holds the other.
+
+walking-11-stepped-out-and-met-them-from-above: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 16.7; bracket/basket deck 9; basket rails/water cannon 3; ladder/bracket 2.7; ladder/turntable 1; basket deck/basket rails 0.5
+walking-11-stepped-out-and-met-them-from-the-wall: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 16.7; bracket/basket deck 9; basket rails/water cannon 3; ladder/bracket 2.7; ladder/turntable 1; basket deck/basket rails 0.5
+walking-11-stepped-out-and-met-them-from-behind: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 16.7; bracket/basket deck 9; basket rails/water cannon 3; ladder/bracket 2.7; ladder/turntable 1; basket deck/basket rails 0.5
+walking-12-walked-along-them-from-above: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 15.4; bracket/basket deck 9; basket rails/water cannon 3; ladder/bracket 2.2; ladder/turntable 1.1; basket deck/basket rails 0.5
+walking-12-walked-along-them-from-the-wall: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 15.4; bracket/basket deck 9; basket rails/water cannon 3; ladder/bracket 2.2; ladder/turntable 1.1; basket deck/basket rails 0.5
+walking-12-walked-along-them-from-behind: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 15.4; bracket/basket deck 9; basket rails/water cannon 3; ladder/bracket 2.2; ladder/turntable 1.1; basket deck/basket rails 0.5
+walking-13-at-the-ambulance-them-from-above: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.8; bracket/basket deck 9; basket rails/water cannon 3; ladder/turntable 1.1; basket deck/basket rails 0.5
+walking-13-at-the-ambulance-them-from-the-wall: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.8; bracket/basket deck 9; basket rails/water cannon 3; ladder/turntable 1.1; basket deck/basket rails 0.5
+walking-13-at-the-ambulance-them-from-behind: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.8; bracket/basket deck 9; basket rails/water cannon 3; ladder/turntable 1.1; basket deck/basket rails 0.5
+
+Every step between the pictures (walking): 1061 moments measured from the basket down at the kerb until they are away: none
