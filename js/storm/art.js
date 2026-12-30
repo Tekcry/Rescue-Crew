@@ -353,11 +353,11 @@ function wreck() {
   const hg = new T.BufferGeometry(); hg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); hg.setAttribute('color', new T.Float32BufferAttribute(col, 3)); hg.setIndex(idx); hg.computeVertexNormals();
   const hm = new T.Mesh(hg, new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps, side: T.DoubleSide })); hm.castShadow = hm.receiveShadow = true; hull.add(hm); const ol = new T.Mesh(hg, lineMat.clone()); ol.material.side = T.BackSide; hull.add(ol);
   const add = (geo, c2, x, y, z, o = {}) => hull.add(mesh(geo, c2, { ...o, at: [x, y, z] }));
-  add(rbox(.16, .34, 8.2, .06), 0x8f231c, 0, -1.5, .5); add(rbox(4.0, .1, 12.6, .04), 0xb98a55, 0, .5, .6); add(rbox(2.5, 1.7, 3, .15), 0xf4f2ea, 0, 1.4, 2.6);
+  add(rbox(.16, .34, 8.2, .06), 0x8f231c, 0, -1.5, .5); add(rbox(1.6, .1, 8, .04), 0xb98a55, 0, .85, .3); add(rbox(2.5, 1.7, 3, .15), 0xf4f2ea, 0, 1.4, 2.6);
   // propeller, shaft and rudder stick out of the water
   add(rod(.09, 1.4), 0x59636e, 0, -.75, 6.9, { rot: [Math.PI / 2, 0, 0] }); add(rbox(.12, 1.25, .75, .05), 0x8f231c, 0, -.7, 8.25);
   const prop = new T.Group(); prop.position.set(0, -.75, 7.55); hull.add(prop); prop.add(mesh(ball(.17), 0xe2a93b)); for (let i = 0; i < 4; i++) { const p = new T.Group(); p.rotation.z = i * Math.PI / 2; p.add(mesh(rbox(.3, .72, .07, .03), 0xe2a93b, { at: [0, .45, 0], rot: [0, .5, 0] })); prop.add(p); }
-  for (const s of [-1, 1]) { const n = textPlane('MARY LOU', 2.4, .42, '#fff'); n.position.set(s * 2.08, .42, 1.5); n.rotation.y = s * Math.PI / 2; hull.add(n); const r = textPlane('PD 147', 1.7, .5, '#fff'); r.position.set(s * 1.86, .5, -3.4); r.rotation.y = s * (Math.PI / 2 + .2); hull.add(r); }
+  for (const s of [-1, 1]) { const n = textPlane('MARY LOU', 2.4, .42, '#fff'); n.position.set(s * 1.92, .3, 1.5); n.rotation.y = s * Math.PI / 2; hull.add(n); const r = textPlane('PD 147', 1.7, .5, '#fff'); r.position.set(s * 1.62, .5, -3.4); r.rotation.y = s * (Math.PI / 2 + .2); hull.add(r); }
   // what lives under a working boat: bilge keels, anodes, a guard round the propeller, a skeg, and barnacles
   const under = new T.Group(); hull.add(under); const U = (geo, c2, x, y, z, o = {}) => under.add(mesh(geo, c2, { ...o, at: [x, y, z] }));
   for (const s of [-1, 1]) { U(rbox(.07, .36, 6, .03), 0x8f231c, s * 1.52, -1.2, .3, { rot: [0, 0, s * .85] }); for (const z of s > 0 ? [-2.5, .5, 3.5, 5.6] : []) U(rbox(.1, .08, .42, .03), 0xc9ced6, s * .32, -.27 - 1.285 * Math.sqrt(1 - Math.pow(Math.abs(z) / 7.2, 3)), z, { line: false }); U(rbox(.06, .5, .1, .02), 0xf4f2ea, s * .1, -.9, 6.6, { line: false }); }

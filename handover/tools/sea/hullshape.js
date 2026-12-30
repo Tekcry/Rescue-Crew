@@ -1,0 +1,3 @@
+// The whole upturned trawler from four sides, to judge its drawn shape: node handover/tools/sea-shot.js <root> <out/> handover/tools/sea/hullshape.js  (M=trawler)
+const c = await p.evaluate(() => { const s = S(), b = s.boats[0]; go(60); pin = V3(b.pos.x + 60, 50, b.pos.z + 60); const W = (x, y, z) => V3(x, y, z).applyQuaternion(b.q).add(b.pos).toArray(); return { at: W(0, 1, 0), low: W(22, 7, 6), high: W(-22, 7, -6), stern: W(8, 6, 26), bow: W(8, 6, -26), top: W(.5, 34, 0) }; });
+for (const k of ['low', 'high', 'stern', 'bow', 'top']) await shot('hull-shape-' + k + (k === 'low' || k === 'high' ? '-side' : k === 'top' ? '' : '-end'), c[k], c.at, k === 'top' ? 50 : 40);

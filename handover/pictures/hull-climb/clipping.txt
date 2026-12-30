@@ -1,42 +1,66 @@
-Hull climb pictures - clipping check
-=====================================
-Two strips, 12 frames each, side view, one frame every 50 steps through one climb. Each frame is labelled
-with its number, the phase and the limbs planted at that instant (aL aR hands, fR fL feet).
-Made by a headless browser with handover/tools/sea/hullclimb.js. Not looked at on an iPad or in a real game.
+Climbing out of the water on to the upturned trawler: what goes through what.
 
-hull1-strip.png  squall, first upturned trawler, low side, on to the bilge keel plate amidships
-hull2-strip.png  storm, second upturned trawler (N=1), low side, same
+Every line below is the output of the tool (handover/tools/sea/hullclip.js, run by test/hull-clip.js), not a judgement by eye.
+What it measures: the swimmer's drawn shapes themselves (every triangle of the head, helmet, goggles, torso, life ring, upper arms,
+forearms, hands, thighs, shins, boots and fins, sampled every 3 cm) against the steel of the hull (its own shape), the bilge keel
+plates, the keel bar and the other fittings (their drawn boxes), on every step of the climb. A pair is listed when it is deeper
+than 0.3 cm. The limit in the test is 2 cm. The drawn shell is also compared with the shape the steel is worked out from.
+What it does not measure: the swimmer's own parts against each other (a thigh against the life ring on their own back), and
+other people on the hull.
 
-Camera: outside every solid in all 24 frames (it stands 5 m off the hull, over the sea).
+Pictures (sheets of 13 frames, 960 x 540 each): <set>-side.jpg, <set>-end-on.jpg, <set>-above.jpg, <set>-other-player.jpg
+(from 16 m off and 7 m up, as someone in the helicopter sees it). hull-shape.jpg: the whole hull from five sides.
 
-Per frame, hull1 (squall)
- 1 lunge   in the water, nothing planted, body moving by kicking only. No clipping.
- 2 heave   both hands on the edge of the plate, body hanging straight below it, feet free in the air. No clipping.
- 3 pull    both hands and right foot on the plate, left leg free and hanging. No clipping.
- 4 pull    all four on the plate, body curled over its edge. No clipping.
- 5 reach   left hand in the air going to the steel; right hand and both feet planted. No clipping.
- 6-8 pull  hands on the steel, boots on the plate. Fin blades trail back over the plate edge, in the air. No clipping.
- 9-10      crawling up the round; one limb at a time in the air. Blades lie along the steel behind the boots:
-           flat on it, tips may touch (under a hand's thickness).
- 11-12     feet brought under, then standing. No clipping.
+== over-the-bilge-keel
+over-the-bilge-keel-step-010-lunge: nothing deeper than 0.3 cm through anything. Cameras 1.96, 3.34, 1.96, 3.31 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-040-lunge: nothing deeper than 0.3 cm through anything. Cameras 1.76, 3.01, 2.41, 3.34 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-070-heave: nothing deeper than 0.3 cm through anything. Cameras 1.77, 3, 2.49, 3.34 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-110-heave: nothing deeper than 0.3 cm through anything. Cameras 1.8, 2.92, 2.73, 3.36 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-150-reach: nothing deeper than 0.3 cm through anything. Cameras 1.73, 2.86, 2.7, 3.35 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-200-reach: nothing deeper than 0.3 cm through anything. Cameras 1.73, 2.85, 2.71, 3.35 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-250-pull: nothing deeper than 0.3 cm through anything. Cameras 1.68, 2.82, 2.64, 3.35 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-300-reach: nothing deeper than 0.3 cm through anything. Cameras 1.52, 2.59, 2.68, 3.34 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-350-pull: nothing deeper than 0.3 cm through anything. Cameras 1.41, 2.42, 2.7, 3.33 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-400-pull: nothing deeper than 0.3 cm through anything. Cameras 1.41, 2.41, 2.72, 3.33 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-450-reach: nothing deeper than 0.3 cm through anything. Cameras 1.39, 2.36, 2.76, 3.33 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-500-feet: nothing deeper than 0.3 cm through anything. Cameras 1.44, 2.34, 2.87, 3.33 m outside the steel (side, end-on, above, other player)
+over-the-bilge-keel-step-560-up: nothing deeper than 0.3 cm through anything. Cameras 1.73, 2.59, 3.13, 3.39 m outside the steel (side, end-on, above, other player)
+whole climb, every step: {"N":0,"SIDE":1,"z":1.3,"began":true,"up":true,"steps":588,"slips":0,"shell":{"cm":0.5,"at":[-2.2,10.1]},"worst":{"thigh L in hull steel":{"cm":1.6,"step":19,"ph":"lunge","at":[3.68,-0.35,1.3]},"shin L in hull steel":{"cm":1.8,"step":25,"ph":"lunge","at":[3.68,-0.2,1.34]}}}
 
-Per frame, hull2 (storm)
- 1 lunge   in the water, nothing planted. No clipping.
- 2-3       hanging from the plate by both hands, feet free. No clipping.
- 4-6       feet coming on to the plate one at a time. No clipping.
- 7         left hand reaching. Blades over the plate edge, in the air.
- 8         right foot in the air going from the plate to the steel: its blade tip shows just under the plate edge,
-           so the tip passes the edge of the plate on the way (thin blade, thin plate edge, a few cm, one frame).
- 9-11      crawling up. Blades along the steel as above.
- 12 feet   boots under, crouched. No clipping.
+== forward-of-the-bilge-keel
+forward-of-the-bilge-keel-step-010-lunge: nothing deeper than 0.3 cm through anything. Cameras 0.56, 2.82, 1.97, 6.42 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-040-heave: nothing deeper than 0.3 cm through anything. Cameras 0.54, 2.42, 1.87, 6.15 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-070-reach: nothing deeper than 0.3 cm through anything. Cameras 0.54, 2.38, 2.04, 6.26 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-110-pull: nothing deeper than 0.3 cm through anything. Cameras 0.54, 2.34, 2.13, 6.31 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-150-pull: nothing deeper than 0.3 cm through anything. Cameras 0.54, 2.35, 2.11, 6.3 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-200-pull: nothing deeper than 0.3 cm through anything. Cameras 0.54, 2.33, 2.15, 6.32 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-260-reach: nothing deeper than 0.3 cm through anything. Cameras 0.54, 2.17, 2.25, 6.29 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-320-reach: nothing deeper than 0.3 cm through anything. Cameras 0.54, 2.14, 2.28, 6.29 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-380-reach: nothing deeper than 0.3 cm through anything. Cameras 0.54, 2.1, 2.32, 6.29 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-440-pull: nothing deeper than 0.3 cm through anything. Cameras 0.54, 2.05, 2.35, 6.27 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-500-pull: nothing deeper than 0.3 cm through anything. Cameras 0.53, 1.99, 2.37, 6.24 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-560-feet: nothing deeper than 0.3 cm through anything. Cameras 0.53, 1.94, 2.39, 6.21 m outside the steel (side, end-on, above, other player)
+forward-of-the-bilge-keel-step-640-up: nothing deeper than 0.3 cm through anything. Cameras 0.72, 2.23, 2.66, 6.54 m outside the steel (side, end-on, above, other player)
+whole climb, every step: {"N":0,"SIDE":1,"z":8.8,"began":true,"up":true,"steps":649,"slips":0,"shell":{"cm":0.5,"at":[-2.2,10.1]},"worst":{"upper arm R in hull steel":{"cm":1.5,"step":37,"ph":"heave","at":[2.91,0.53,8.59]}}}
 
-Hands or feet not on a surface while the body moves, or sliding
- - Frame 1 of each (the lunge): nothing is planted and the body moves; this is swimming to the hold, by design.
- - Every other frame: at least two limbs planted. The body moves only in "pull" phases (and the heave), and the
-   limb in the air in a "reach" frame is the one being moved to its next hold.
- - No planted limb slides: test/hull-climb.js measures it in the hull's frame over every climb, 0 cm (limit 3 cm).
+== storm-second-hull
+storm-second-hull-step-010-lunge: nothing deeper than 0.3 cm through anything. Cameras 2.03, 3.37, 2.22, 3.49 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-040-heave: nothing deeper than 0.3 cm through anything. Cameras 1.73, 2.97, 2.45, 3.49 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-070-heave: nothing deeper than 0.3 cm through anything. Cameras 1.83, 2.99, 2.67, 3.51 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-110-pull: nothing deeper than 0.3 cm through anything. Cameras 1.75, 2.87, 2.72, 3.51 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-150-reach: nothing deeper than 0.3 cm through anything. Cameras 1.75, 2.87, 2.71, 3.51 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-200-reach: nothing deeper than 0.3 cm through anything. Cameras 1.68, 2.82, 2.65, 3.5 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-250-pull: nothing deeper than 0.3 cm through anything. Cameras 1.58, 2.65, 2.7, 3.49 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-300-reach: nothing deeper than 0.3 cm through anything. Cameras 1.41, 2.43, 2.69, 3.47 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-350-pull: nothing deeper than 0.3 cm through anything. Cameras 1.4, 2.41, 2.69, 3.47 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-400-pull: nothing deeper than 0.3 cm through anything. Cameras 1.39, 2.36, 2.75, 3.47 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-450-feet: nothing deeper than 0.3 cm through anything. Cameras 1.44, 2.35, 2.85, 3.48 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-500-up: nothing deeper than 0.3 cm through anything. Cameras 1.69, 2.54, 3.11, 3.49 m outside the steel (side, end-on, above, other player)
+storm-second-hull-step-560-up: nothing deeper than 0.3 cm through anything. Cameras 1.72, 2.56, 3.12, 3.54 m outside the steel (side, end-on, above, other player)
+whole climb, every step: {"N":1,"SIDE":1,"z":1.3,"began":true,"up":true,"steps":553,"slips":0,"shell":{"cm":0.5,"at":[-2.2,10.1]},"worst":{"thigh R in hull steel":{"cm":1.2,"step":20,"ph":"lunge","at":[3.65,0.12,1.62]},"shin R in hull steel":{"cm":0.8,"step":20,"ph":"lunge","at":[3.65,0.14,1.59]}}}
 
-Measured over the test climbs (not from the pictures): deepest body part in the hull steel 0-2 cm, 6 cm in one of eight.
-The bilge keel plate is drawn, not in the physics; the holds on it are set from the drawn plate as measured
-(top from the steel at 3.0 m out to its edge at 3.44 m). A climb near either tapered end of the plate is moved
-to be wholly on the plate or wholly clear of it.
+By eye, second pass over the same sheets (nothing here overrides the tool):
+- step 010 of each set, side view: the camera is low and a wave stands between it and the swimmer; the camera is in the open
+  (1.4 to 2 m outside the steel), not inside anything solid.
+- nothing was seen through the plate, the steel or the keel bar in any frame.
+- forward of the bilge keel the end of the plate stands proud of the narrowing hull like a fin; it is joined along its inner edge.
