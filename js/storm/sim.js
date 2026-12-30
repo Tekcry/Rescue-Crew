@@ -780,7 +780,7 @@ class Sim {
   // The wire against the airframe: the cabin, and the skids with the struts that carry them, as two boxes in the helicopter's own frame. The way out is the nearer of the side it is on and underneath: never up through the
   // rotor, and never along through the nose or the tail. So a wire led across to the far side goes down the door side, bends under the skid and runs on from there
   wireHeli(q, qi) {
-    const h = this.heli, r = q.r || .05; a1.set(q.x, q.y, q.z).sub(h.pos).applyQuaternion(qi); let d = 1e9, nx = 0, ny = 0; for (const [X, y0, y1, Z] of AIRFRAME) { const ax = Math.abs(a1.x); if (ax >= X + r || a1.y <= y0 - r || a1.y >= y1 || Math.abs(a1.z) >= Z) continue; const dx = X + r - ax, dy = a1.y - (y0 - r); if (dx < d) { d = dx; nx = a1.x < 0 ? -1 : 1; ny = 0; } if (dy < d) { d = dy; nx = 0; ny = -1; } }
+    const h = this.heli, r = q.r || .05; a1.set(q.x, q.y, q.z).sub(h.pos).applyQuaternion(qi); let d = 1e9, nx = 0, ny = 0; const door = a1.x > 0 && a1.y > -.9 && a1.z > -.9 && a1.z < 1.7; /* the open doorway: the wire comes in through it with whoever it is bringing aboard */ for (const [X, y0, y1, Z] of AIRFRAME) { const ax = Math.abs(a1.x); if (door && y1 > 0) continue; if (ax >= X + r || a1.y <= y0 - r || a1.y >= y1 || Math.abs(a1.z) >= Z) continue; const dx = X + r - ax, dy = a1.y - (y0 - r); if (dx < d) { d = dx; nx = a1.x < 0 ? -1 : 1; ny = 0; } if (dy < d) { d = dy; nx = 0; ny = -1; } }
     if (d > 1e8) return; d = Math.min(d, .15); a2.set(nx, ny, 0).applyQuaternion(h.q); q.x += a2.x * d; q.y += a2.y * d; q.z += a2.z * d; ease_(q, a2, d);
   }
   hitHeli(q, qi, slide) {
