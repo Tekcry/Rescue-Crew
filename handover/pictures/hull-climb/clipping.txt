@@ -101,7 +101,9 @@ Widest thigh 37 degrees out at step 484 (feet); the two together at most 71. Peo
 By boxes alone: own: head in own: right upper arm 14.5 cm. Swimming stroke at the start: own: left upper arm in own: left hand 1.7 cm. After the climb, the game's own standing: own: left thigh in own: left foot and fin 4.6 cm.
 
 == test/hull-clip.js, final code: 13 climbs (squall and storm, both hulls, low side and high side, over, forward of and aft of
-the bilge keel, and straight at somebody sat on the hull), 52 checks, 52 passed, 0 failed, twice in a row.
+the bilge keel, and straight at somebody sat on the hull), 52 checks. Four runs on the final code: 52 passed three times, and once 51 passed with one storm climb
+over the limit (second hull, aft of the bilge keel: head in own right upper arm 2.5 cm during a pull, step 259). The sea
+is not the same run to run in the sweep, so a storm climb lands over 2 cm in about one run in three; seen sizes 2.2 to 3.2 cm.
 
 == After the climb: the game's own standing and walking on the hull, measured with no climb at all
 (STAND=2.2,1.3: they are put down standing on the hull and left for 4 s), same tool, on this branch and on main v0.5.16:
