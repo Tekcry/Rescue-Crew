@@ -1,0 +1,15 @@
+// Pictures of what the joint-limit tool reports, with the joint marked: the move is run again and stopped at the step the fault is at its worst, and the body is drawn from two sides.
+// node handover/tools/joints-pics.js <out folder> <move>[#words in the line] ...     TOP=3 pictures of the worst three of each move named without #words. Moves: handover/tools/joints-moves.js
+// Each picture: the body from two sides (or one, if only one is clear), chosen so that nothing stands between the eye and the joint; the joint ringed, the tool's line and the side it is seen from across the top.
+const path = require('path'), fs = require('fs'), M = require('./joints-moves.js'), [, , OUT, ...picks] = process.argv, TOP = +(process.env.TOP || 3);
+if (!OUT || !picks.length) { console.log('node handover/tools/joints-pics.js <out folder> <move>[#words] ...   moves: ' + Object.keys(M.MOVES).join(' ')); process.exit(1); }
+(async () => { const b = await M.launch(), out = path.resolve(OUT); fs.mkdirSync(out, { recursive: true }); let n = +(process.env.FROM || 1);
+  for (const pick of picks) { const [move, words] = pick.split('#'), first = await M.run(b, move), want = words ? first.list.filter(f => (M.lineOf ? M.lineOf(f) : f.who + ' ' + f.joint + ' ' + f.what).includes(words)).slice(0, 1) : first.list.slice(0, TOP); if (!want.length) console.log('nothing in ' + move + ' matches ' + words);
+    for (const f of want) { const r = await M.run(b, move, { stop: { key: f.key, figure: f.figure, step: f.step }, keep: true }), p = r.page, h = r.hit; if (!h) { console.log('not found again: ' + f.key); await r.context.close(); continue; }
+      const text = `JOINT ${h.who} ${h.joint} ${h.what} ${h.figure} ${h.unit} (limit ${h.limit} ${h.unit}) step ${r.steps} - ${move}${r.label ? ', ' + r.label : ''}`, shots = [];
+      const views = await p.evaluate(h => { JT.draw(); return JT.views(h.at, JT.people().find(d => JT.name(d) === h.who)); }, h);
+      for (const v of views) { await p.evaluate(([h, v, text]) => { JT.shot(v.eye, v.aim, v.fov); JT.mark(h.at, text + ' - ' + v.name); }, [h, v, text]); await p.waitForTimeout(150); shots.push(await p.screenshot({ type: 'png' })); }
+      const name = String(n++).padStart(2, '0') + '-' + move + '-' + (h.who + ' ' + h.joint + ' ' + h.what.replace(/\(.*?\)/g, '').replace(/, past range by| by$| than its bone/g, '')).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60) + '.png';
+      const q = await b.newPage({ viewport: { width: M.VW * shots.length, height: M.VH } }); await q.setContent('<body style="margin:0;background:#111;display:flex">' + shots.map(s => `<img src="data:image/png;base64,${s.toString('base64')}" width="${M.VW}" height="${M.VH}">`).join('') + '</body>'); await q.waitForTimeout(300); await q.screenshot({ path: path.join(out, name), type: 'png' }); await q.close(); await r.context.close();
+      console.log(name + '   ' + text); } }
+  await b.close(); })().catch(e => { console.error('joints-pics broke: ' + e.message); process.exit(1); });
