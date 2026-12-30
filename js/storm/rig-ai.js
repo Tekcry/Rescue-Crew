@@ -128,8 +128,8 @@ Object.assign(Mate.prototype, {
     if (gap < 2.5 && !s.hung) { if (act) o.clip = true; } else if (near && low) head(hook); else walk(way); return o;
   }
 });
-// Somebody is hanging on the wire below. Whatever the pilot meant to do, it does it gently: thrown about on 20 or 30 m of wire they swing out behind and up, and a helicopter that dives while they do comes down on to them,
-// rotor first. So no hard stick with a load on a long wire, and no coming down while the load is swung out or the wire is slack. It can see all of this: it is its own wire
-Mate.prototype.wireCare = function (s, o) { const d = s.lead && s.lead.mode === 'off' ? s.lead : s.hung || s.hung2 || null; if (!o || !d || s.L < 5 || s.downT !== null) return o; const h = s.heli, out = h.pos.y - d.f.c.y < s.L * .75, m = out ? .35 : .7; o.x = clamp(o.x || 0, -m, m); o.y = clamp(o.y || 0, -m, m); if ((o.up || 0) < (out ? 0 : -.4)) o.up = out ? 0 : -.4; return o; };
+// Somebody is hanging on the wire and has swung out: off to one side of the helicopter and not far below it. A helicopter that comes down then comes down on to them, rotor first.
+// So while they are out there it does not come down and it does not throw the stick about. Nothing else is changed: an ordinary lift, the load under it or on a slack wire on a roof, is flown as it always was
+Mate.prototype.wireCare = function (s, o) { const d = s.lead && s.lead.mode === 'off' ? s.lead : s.hung || s.hung2 || null; if (!o || !d || d.g || s.L < 5 || s.downT !== null) return o; const h = s.heli, dy = h.pos.y - d.f.c.y; if (dy > 20 || flat(h.pos, d.f.c) < Math.max(4, dy * .45)) return o; o.x = clamp(o.x || 0, -.5, .5); o.y = clamp(o.y || 0, -.5, .5); if ((o.up || 0) < 0) o.up = 0; return o; };
 { const pilot0 = Mate.prototype.pilot; Mate.prototype.pilot = function (s) { return this.wireCare(s, this.keepClear(s, pilot0.call(this, s))); }; }
 })();
