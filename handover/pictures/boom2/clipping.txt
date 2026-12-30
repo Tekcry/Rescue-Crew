@@ -1,54 +1,62 @@
 What is inside what in each picture, by handover/tools/clipping.js: every separate piece of every mesh as a tight box, depth in cm. More than 2 cm is a failure, unless the two are joined or one holds the other.
 
 01-window-from-the-side: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.2; bracket/basket deck 9; paramedic 2/ground 5.4; basket rails/water cannon 2.9; ladder/turntable 1.1; hands of paramedic 1/stretcher 1 0.8; basket deck/basket rails 0.5
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.8; bracket/basket deck 9; basket rails/water cannon 3; ladder/turntable 1.1; basket deck/basket rails 0.5
 02-window-from-above: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.2; bracket/basket deck 9; paramedic 2/ground 5.4; basket rails/water cannon 2.9; ladder/turntable 1.1; hands of paramedic 1/stretcher 1 0.8; basket deck/basket rails 0.5
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.8; bracket/basket deck 9; basket rails/water cannon 3; ladder/turntable 1.1; basket deck/basket rails 0.5
 03-window-from-the-street: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.2; bracket/basket deck 9; paramedic 2/ground 5.4; basket rails/water cannon 2.9; ladder/turntable 1.1; hands of paramedic 1/stretcher 1 0.8; basket deck/basket rails 0.5
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.8; bracket/basket deck 9; basket rails/water cannon 3; ladder/turntable 1.1; basket deck/basket rails 0.5
 04-ladder-end-at-window: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.2; bracket/basket deck 9; paramedic 2/ground 5.4; basket rails/water cannon 2.9; ladder/turntable 1.1; hands of paramedic 1/stretcher 1 0.8; basket deck/basket rails 0.5
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.8; bracket/basket deck 9; basket rails/water cannon 3; ladder/turntable 1.1; basket deck/basket rails 0.5
 05-ladder-end-at-window-other-side: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.2; bracket/basket deck 9; paramedic 2/ground 5.4; basket rails/water cannon 2.9; ladder/turntable 1.1; hands of paramedic 1/stretcher 1 0.8; basket deck/basket rails 0.5
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.8; bracket/basket deck 9; basket rails/water cannon 3; ladder/turntable 1.1; basket deck/basket rails 0.5
 06-kerb-gate-open-facing-ambulances: none
-  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 10.7; bracket/basket deck 9; basket rails/basket gate 4.6; basket deck/person Nan 4.5; paramedic 2/ground 3.3; basket rails/water cannon 2.9; paramedic 1/stretcher 1 2.4; hands of paramedic 1/stretcher 1 2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.6; basket rails/water cannon 3; basket deck/person Nan 1.2
 07-kerb-gate-from-above: none
-  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 10.7; bracket/basket deck 9; basket rails/basket gate 4.6; basket deck/person Nan 4.5; paramedic 2/ground 3.3; basket rails/water cannon 2.9; paramedic 1/stretcher 1 2.4; hands of paramedic 1/stretcher 1 2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.6; basket rails/water cannon 3; basket deck/person Nan 1.2
 08-kerb-gate-from-the-ambulances: none
-  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 10.7; bracket/basket deck 9; basket rails/basket gate 4.6; basket deck/person Nan 4.5; paramedic 2/ground 3.3; basket rails/water cannon 2.9; paramedic 1/stretcher 1 2.4; hands of paramedic 1/stretcher 1 2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.6; basket rails/water cannon 3; basket deck/person Nan 1.2
 09-ladder-end-at-kerb: none
-  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 10.7; bracket/basket deck 9; basket rails/basket gate 4.6; basket deck/person Nan 4.5; paramedic 2/ground 3.3; basket rails/water cannon 2.9; paramedic 1/stretcher 1 2.4; hands of paramedic 1/stretcher 1 2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.6; basket rails/water cannon 3; basket deck/person Nan 1.2
 10-ladder-end-at-kerb-from-above: none
-  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 10.7; bracket/basket deck 9; basket rails/basket gate 4.6; basket deck/person Nan 4.5; paramedic 2/ground 3.3; basket rails/water cannon 2.9; paramedic 1/stretcher 1 2.4; hands of paramedic 1/stretcher 1 2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.6; basket rails/water cannon 3; basket deck/person Nan 1.2
 11-walk-in-walk-from-above: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.6; ladder/bracket 9.5; bracket/basket deck 9; basket deck/person Nan 5.1; basket rails/basket gate 4.8; basket rails/water cannon 2.9; hands of paramedic 1/stretcher 1 2.3; paramedic 2/ground 1.9
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; basket deck/person Nan 1.2
 11-walk-in-gate-facing-ambulances: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.6; ladder/bracket 9.5; bracket/basket deck 9; basket deck/person Nan 5.1; basket rails/basket gate 4.8; basket rails/water cannon 2.9; hands of paramedic 1/stretcher 1 2.3; paramedic 2/ground 1.9
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; basket deck/person Nan 1.2
 12-stretcher-at-gate-from-above: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.6; ladder/bracket 9.5; bracket/basket deck 9; basket deck/person Nan 5.4; basket rails/basket gate 4.8; basket rails/water cannon 2.9; paramedic 2/ground 2.9; hands of paramedic 1/stretcher 1 2.2; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; basket deck/person Nan 1.2; stretcher 1/ground 1.2
 12-stretcher-at-gate-from-the-ambulances: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.6; ladder/bracket 9.5; bracket/basket deck 9; basket deck/person Nan 5.4; basket rails/basket gate 4.8; basket rails/water cannon 2.9; paramedic 2/ground 2.9; hands of paramedic 1/stretcher 1 2.2; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; basket deck/person Nan 1.2; stretcher 1/ground 1.2
 12-stretcher-at-gate-from-the-street: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.6; ladder/bracket 9.5; bracket/basket deck 9; basket deck/person Nan 5.4; basket rails/basket gate 4.8; basket rails/water cannon 2.9; paramedic 2/ground 2.9; hands of paramedic 1/stretcher 1 2.2; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; basket deck/person Nan 1.2; stretcher 1/ground 1.2
 13-lifting-in-the-basket-from-above: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.6; ladder/bracket 9.5; bracket/basket deck 9; paramedic 1/ground 5.3; basket rails/basket gate 4.8; basket deck/person Nan 4.7; basket rails/water cannon 2.9; paramedic 2/ground 2.9; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
 13-lifting-in-the-basket-from-the-ambulances: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.6; ladder/bracket 9.5; bracket/basket deck 9; paramedic 1/ground 5.3; basket rails/basket gate 4.8; basket deck/person Nan 4.7; basket rails/water cannon 2.9; paramedic 2/ground 2.9; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
 13-lifting-in-the-basket-from-the-street: none
-  touching or holding, within what is allowed (cm): turntable seat/operator 10.6; ladder/bracket 9.5; bracket/basket deck 9; paramedic 1/ground 5.3; basket rails/basket gate 4.8; basket deck/person Nan 4.7; basket rails/water cannon 2.9; paramedic 2/ground 2.9; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+13-lifting-in-the-basket-close-from-above: none
+  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
 14-carrying-out-by-the-gate-from-above: none
-  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 10.6; bracket/basket deck 9; basket rails/basket gate 4.8; paramedic 2/ground 4.3; basket rails/water cannon 2.9; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.3; bracket/basket deck 9; ladder/bracket 5.7; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
 14-carrying-out-by-the-gate-from-the-ambulances: none
-  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 10.6; bracket/basket deck 9; basket rails/basket gate 4.8; paramedic 2/ground 4.3; basket rails/water cannon 2.9; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.3; bracket/basket deck 9; ladder/bracket 5.7; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
 14-carrying-out-by-the-gate-from-the-street: none
-  touching or holding, within what is allowed (cm): ladder/bracket 10.9; turntable seat/operator 10.6; bracket/basket deck 9; basket rails/basket gate 4.8; paramedic 2/ground 4.3; basket rails/water cannon 2.9; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.3; bracket/basket deck 9; ladder/bracket 5.7; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
+14-carrying-out-by-the-gate-close-from-above: none
+  touching or holding, within what is allowed (cm): turntable seat/operator 9.3; bracket/basket deck 9; ladder/bracket 5.7; basket rails/basket gate 4.8; basket rails/water cannon 3; stretcher 1/ground 1.2
 15-on-the-stretcher-from-above: none
-  touching or holding, within what is allowed (cm): person Nan/stretcher 1 12; turntable seat/operator 10.6; ladder/bracket 10.1; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 2.9; paramedic 2/ground 2.9; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; person Nan/stretcher 1 1.2; stretcher 1/ground 1.2
 15-on-the-stretcher-from-the-street: none
-  touching or holding, within what is allowed (cm): person Nan/stretcher 1 12; turntable seat/operator 10.6; ladder/bracket 10.1; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 2.9; paramedic 2/ground 2.9; stretcher 1/ground 1.2
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; person Nan/stretcher 1 1.2; stretcher 1/ground 1.2
+15-on-the-stretcher-close-from-the-side: none
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; person Nan/stretcher 1 1.2; stretcher 1/ground 1.2
+15-on-the-stretcher-close-from-over-the-stretcher: none
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.3; bracket/basket deck 9; basket rails/basket gate 4.8; basket rails/water cannon 3; person Nan/stretcher 1 1.2; stretcher 1/ground 1.2
 16-walk-back-walk-from-above: none
-  touching or holding, within what is allowed (cm): person Nan/stretcher 1 12.3; ladder/bracket 10.1; turntable seat/operator 9.8; bracket/basket deck 9; basket rails/water cannon 2.9; stretcher 1/ground 2.9; hands of paramedic 1/stretcher 1 2.5; person Nan/hands of paramedic 1 2.3; paramedic 1/ground 2.2; basket rails/basket gate 1
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.4; bracket/basket deck 9; basket rails/water cannon 3; basket rails/basket gate 1.2; person Nan/stretcher 1 1.2
 16-walk-back-gate-facing-ambulances: none
-  touching or holding, within what is allowed (cm): person Nan/stretcher 1 12.3; ladder/bracket 10.1; turntable seat/operator 9.8; bracket/basket deck 9; basket rails/water cannon 2.9; stretcher 1/ground 2.9; hands of paramedic 1/stretcher 1 2.5; person Nan/hands of paramedic 1 2.3; paramedic 1/ground 2.2; basket rails/basket gate 1
+  touching or holding, within what is allowed (cm): ladder/bracket 11; turntable seat/operator 9.4; bracket/basket deck 9; basket rails/water cannon 3; basket rails/basket gate 1.2; person Nan/stretcher 1 1.2
 
-Between the pictures (lying): 295 moments measured from the basket down at the kerb until they are away: none
+Every step between the pictures (lying): 1995 moments measured from the basket down at the kerb until they are away: none

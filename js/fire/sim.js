@@ -58,7 +58,7 @@ class Lift {
   move(dt) { const o = a2.copy(this.pos); this.tip(this.yaw, this.pitch, this.len, this.pos); this.pos.y += this.sag; this.pos.x += this.sway.x; this.pos.z += this.sway.z; this.q.setFromAxisAngle(UP, -this.head); this.qi.copy(this.q).conjugate(); this.w.set(0, -this.vh, 0); if (dt) this.v.copy(this.pos).sub(o).divideScalar(dt); this.sp.copy(this.pos); this.sq.copy(this.q); this.sqi.copy(this.qi); }
   sub() {} local(p, o) { return o.set(p.x, p.y, p.z).sub(this.pos).applyQuaternion(this.qi); } world(x, y, z, o) { return o.set(x, y, z).applyQuaternion(this.q).add(this.pos); }
   velAt(p, o) { const x = p.x - this.pos.x, z = p.z - this.pos.z; return o.set(this.v.x + this.w.y * z, this.v.y, this.v.z - this.w.y * x); }
-  floor(x, y, z) { return Math.abs(x) < CAGE.w + .07 && Math.abs(z) < CAGE.d + .07 && y > -.5 && y < 1.6 ? 0 : -99; } close() { return this.boxes; }
+  floor(x, y, z) { return Math.abs(x) < CAGE.w + .07 && Math.abs(z) < CAGE.d + .07 && y > -.5 && y < 1.6 ? .06 : -99; } /* the tread plates stand that much above where the deck is reckoned to be: boots on them, not in them */ close() { return this.boxes; }
   out(p, r, n, body, near) { for (const b of near || this.boxes) { if (p.x <= b.x0 - r || p.x >= b.x1 + r || p.y <= b.y0 - r || p.y >= b.y1 + r || p.z <= b.z0 - r || p.z >= b.z1 + r) continue; const s = [b.y1 + r - p.y, p.x - b.x0 + r, b.x1 + r - p.x, p.z - b.z0 + r, b.z1 + r - p.z, p.y - b.y0 + r], m = Math.min(...s), i = s.indexOf(m); n.set(i === 1 ? -1 : i === 2 ? 1 : 0, i === 0 ? 1 : i === 5 ? -1 : 0, i === 3 ? -1 : i === 4 ? 1 : 0); return m; } return 0; }
 }
 
