@@ -527,6 +527,8 @@ Browsers only allow sound after a click or key press, so press a key once if eve
 
 ## Orders for an AI partner
 
+**Nothing pops up for an order.** What is said on the radio is shown one way only, in the caption at the foot of the picture, with the name of whoever says it: "P1 Come back", "AI Pilot Coming round", "Base Relief, 90 seconds", "Ground ..." in Dead Air, "Control ..." at the station (`Orders.cap` in `js/orders.js`, on the line `js/space/control.js` makes; a line of Control's is not cut off, the order's words follow it). The one thing still told beside the picture is that an order cannot be given from here ("Nobody close"), which is said to nobody. `node test/orders-quiet.js` gives an order in a helicopter rescue, the fire and the station and checks that nothing but the caption shows.
+
 With a person in the crew, the AI does what it is told. Otherwise it stays close, and it still backs out of heat and changes its own air bottle.
 
 - **Tap** LB (in the pilot's and the camera seat, in space, and for a swimmer with no person flying: D-pad right), V, / or **Orders**: your partner sees to whatever you are looking at. That can be a person, a door, a fire, a hose, a window, a ship or a patch of floor.
