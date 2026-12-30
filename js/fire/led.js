@@ -1,7 +1,7 @@
 // A partner who follows orders. With a person in the crew, the AI firefighter does what it is told and nothing more.
 // It still looks after itself: it backs out of heat it cannot stand, and goes out for a new air bottle when it has to.
 (function () {
-const { F, Z1, RACK, SEATAT, PIPE, HYDRANT } = Fire, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), OUT = { x: -.5, y: 0, z: 9.4 }, TRUCK = { ladder: 1, spray: 1, wait: 1 }, LIFT = { ladder: 1, spray: 1, wait: 1, down: 1, mains: 1, follow: 1 };
+const { F, Z1, RACK, SEATAT, PIPE, HYDRANT } = Fire, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), OUT = { x: -.5, y: 0, z: 9.4 }, TRUCK = { ladder: 1, spray: 1, wait: 1 }, LIFT = { ladder: 1, spray: 1, wait: 1, follow: 1 };
 Object.assign(Buddy.prototype, {
   // o: { kind, by: who gave it, at, who, port, hose, zone, want, then, back }
   tell(o) { this.order = o; this.way = null; this.n0 = 0; this.need = undefined; this.sure = this.without = this.barred = this.tight = this.lostT = 0; this.shift = false; this.reach = this.pick = this.room = null; },
@@ -98,17 +98,17 @@ Object.assign(Buddy.prototype, {
   perch(O) { const o = this.d.own, L = this.s.lift, T = this.s.tower, b = this.boss(); this.entry = null; { const q = O.port !== undefined && T.ports[O.port], z = q && (q.za || q.zb); if (q && O.kind === 'ladder' && !o.load) { if (this.s.at('steer') && !o.steer) return this.done('You have the controls'); if (this.steerTo(q)) this.done(); return; } if (q && O.kind === 'spray' && !o.load) { if (!z.burning) { if (++this.calm > 120) { this.calm = 0; this.done('Fire out'); } return; } this.calm = 0; if (this.s.at('mon') && !o.mon) return this.done('You have the cannon'); return this.gunAt(z); } if (o.mon || o.steer) { if (this.act) this.o.swap = true; return; } } if (!o.load && O.kind === 'ride') return; if (O.kind === 'search') this.entry = T.zones[this.next ?? O.zones[0]]; else if (b && this.s.inHouse(b)) this.entry = T.zoneAt(b.f.c.x, b.f.c.y, b.f.c.z); if (!o.load && !this.entry && O.kind !== 'person') { if (L.pos.y < 2.1) this.press('down'); return; } this.riding(); },
   doLadder(O, t, bad, home) { if (home) return this.go(OUT); const s = this.s, o = this.d.own; if (s.seat && s.seat !== this.d) return this.done('Truck taken'); if (o.hose) { if (this.act) this.o.swap = true; return; } if (this.street(SEATAT) < .9) this.press('seat'); },
   doSpray(O, t, bad, home) { if (!this.s.mains && this.s.tank < .3 && !home) return this.water1(); this.doLadder(O, t, bad, home); },
-  // The operator of the ladder truck. It stays with the truck: the seat at the turntable, and the hydrant when the tank wants filling. It does what it is told with the
-  // platform and the cannon, whatever is burning there, and when it is told nothing it uses its own head (job(), in ai.js). An order for somebody on foot it cannot do: it says so
+  // The operator of the ladder truck. It sits in the seat at the turntable and stays there: never in the basket, never on foot. It does what it is told with the platform
+  // and the cannon, whatever is burning there, by the orders there always were (to a window, water on a fire, wait: down), and told nothing it uses its own head (job(), in ai.js).
+  // An order for somebody on foot it cannot do: it says so
   operate(O) {
     const s = this.s, d = this.d, o = d.own; this.op = true; if (!LIFT[O.kind]) { this.note = { t: s.t, text: "I'm staying with the truck" }; this.tell({ kind: 'follow', by: O.by }); return; }
-    if (O.kind === 'mains') { if (s.mains) { this.note = { t: s.t, text: 'Hydrant is on' }; this.tell({ kind: 'follow', by: O.by }); } else if (o.mode === 'seat') { if (this.act) this.o.act = true; return; } }
-    if (O !== this.heardO) { this.heardO = O; const q = O.port !== undefined && s.tower.ports[O.port], fl = q ? ', floor ' + (q.k + 1) : ''; const text = { ladder: 'Platform to that window' + fl, spray: 'Water on it' + fl, wait: 'Holding it there', down: 'Bringing it down', mains: 'Going for the hydrant' }[O.kind]; if (text) this.note = { t: s.t, text }; }
-    if (o.mode !== 'seat' && o.mode === 'on' && s.inHouse(d) && d.g !== s.lift) return this.go(OUT); return this.driver();
+    if (O !== this.heardO) { this.heardO = O; const q = O.port !== undefined && s.tower.ports[O.port], fl = q ? ', floor ' + (q.k + 1) : ''; const text = { ladder: 'Platform to that window' + fl, spray: 'Water on it' + fl, wait: 'Bringing it down' }[O.kind]; if (text) this.note = { t: s.t, text }; }
+    if (o.mode !== 'seat') { this.eyes = false; if (o.mode !== 'on' || o.busy) return; if (s.inHouse(d) && d.g !== s.lift) return this.go(OUT); if (o.hose) { if (this.act) this.o.swap = true; return; } if (this.street(SEATAT) < .9) this.press('seat'); return; } /* not in it yet: straight to it */ return this.driver();
   },
   // What the truck does while it is told what to do
   duty() {
-    if (this.op) { const k = this.order.kind; if (k === 'follow' || k === 'mains') return this.job(); if (k === 'wait') return { hold: true }; if (k === 'down') return {}; }
+    if (this.op && this.order.kind === 'follow') return this.job();
     const O = this.order, s = this.s, T = s.tower, q = O.port !== undefined && T.ports[O.port]; if (O.kind === 'wait' || !q) return {}; if (O.kind === 'ladder') return { q }; const z = q.za || q.zb; if (!z || !z.burning) { if (++this.calm > 120) { this.calm = 0; this.note = { t: s.t, text: 'Fire out' }; this.order = { kind: 'ladder', port: O.port, by: O.by }; } return { q, up: .4 }; } this.calm = 0;
     if (s.tank < .05 && !s.mains) this.note = { t: s.t, text: 'Tank empty' }; return { q, up: .4, fire: z, high: z.T > 350 };
   }
