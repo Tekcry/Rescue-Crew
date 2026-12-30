@@ -28,7 +28,7 @@ The game never tells players what to do. Working it out is part of it. The butto
 - **Button labels.** Whatever you can use has a round picture on the middle of it, with your button on its corner, and beside it what to do and, under that, what it is done to: Pick up, Fire extinguisher. People go by what they do. One picture for each kind of action. What your own hands can do stands along the bottom as a button and a word, and stays there. In the helicopter, the ship and on the fire truck everything you can do is one list at the right-hand edge, with a tag for each player when several of you share the view. The winch hook has its label at the hook itself, where it clips on, and none while you are on it: the winch and Unhook are then in your own row. The guide line's label sits at the nearest place along the line.
 - **Radio.** Orders and answers are spoken, each person with their own voice. With no AI partner about, the same button opens a wheel of calls to the other players, on this screen and online. An AI kept waiting says what it is waiting for, and says it again less and less often. Settings > Sound turns it off.
 - **Holding somebody in the water.** Taken from behind, they lie on their back with their face clear and your arm across their chest. Some are in a panic (more of them in worse weather): come at one from the front and they climb on to you, push you under and wear you out until it is broken. People, the cable and the hook are solid to each other.
-- **The hook can catch.** An empty hook dragged against a ship, a rail, a roof or the rig can snag, more often in worse weather. The helicopter is then tied to it. Let out wire and it falls free. A rescuer can take hold of it and free it by hand. Keep pulling and the wire parts, and the helicopter suffers. Or the pilot holds X to cut it: there is then no winch until a new wire has been fitted, by landing on the pad for a few seconds.
+- **The hook never catches.** It drags over ships, rails, roofs and the rig and comes free every time, and the pilot has no cutter.
 - **Settings > Display** moves all of it in from the edges: side margins, and top and bottom. On Auto, a screen much wider than 16 by 9 keeps it near the middle.
 - **Ping.** Everyone has a button that marks the spot they are looking at, or the person or helicopter nearest the middle of their view: a pin in their colour for the whole crew, in the world and on every compass. It holds for five seconds, and there is no other until it has faded.
 - **Bar beside the swimmer**: grip.
@@ -218,7 +218,7 @@ The helicopter missions do not stop you doing something because it is dangerous,
 - **The hook, the basket and whoever is on the wire** hurt who they hit: an empty hook from about 5 m/s knocks down and from 12 injures, and does not kill; the basket or a loaded hook does that at half the speed and kills from about 7. Somebody swinging on the wire into somebody else is a blow to both, the one stood still the more. In the water all of it is cushioned.
 - **The life raft** goes out wherever it is pushed out. Over a deck or a roof the canister bursts on it and is wasted, and it does to anybody under it what forty kilos does. The AI still only pushes it out over open water.
 - **Rotor wash** is the same on a helipad and under a low hover as anywhere, it rolls whoever it has knocked down along the deck, and it swings whoever is on the wire.
-- **The winch wire** parts if it carries about a ton and a half for longer than a jolt lasts with somebody on it, and whoever was on it falls. The pilot's cutter works whatever is on the wire: hold the guide-line button for a good second.
+- **The winch wire** parts if it carries about a ton and a half for longer than a jolt lasts with somebody on it, and whoever was on it falls.
 
 ## Seats
 
@@ -551,7 +551,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Turn | Look where you want to face: the helicopter turns to follow the camera | same | same |
 | More or less power | RT / LT | R / F | I / K |
 | Winch up or down | RB / LB | E / Q | O / U |
-| Guide line: let it down, or wind it in. Held for over a second: cuts the winch wire | X | X | J |
+| Guide line: let it down, or wind it in | X | X | J |
 | Water cannon on or off, on the oil rig. On a keyboard T and G (Y and H) then aim it up and down | B | Space | L |
 | Life raft, everywhere else | B | Space | L |
 | Rescue basket on or off the hook | D-pad up | G | H |

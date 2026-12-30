@@ -95,7 +95,7 @@ Object.assign(Rescue, { Deck, WASH: { S, NX, NZ } });
 // ---------- The hook caught on something ----------
 // An empty hook dragged along the side of a ship, a rail, a roof or the steel of the rig can catch. The helicopter is then tied to it. Pulling only sets it harder: in the end the wire parts, and it tells on the helicopter.
 // Wire let out goes slack, and a slack hook falls clear. Somebody down there can lift it off by hand. Or the pilot cuts the wire, and there is no winch until a new one has been fitted, back on the pad
-const CATCH = { squall: .14, storm: .4, monster: .9 }, SLACK = 1.3, PULL = 8000 * 6, FIT = 7, s1 = V(), s2 = V(), s3 = V();
+const CATCH = { squall: 0, storm: 0, monster: 0 }, /* the hook never catches on anything now (it was .14, .4 and .9 a second): everything below that deals with a caught hook is never reached */ SLACK = 1.3, PULL = 8000 * 6, FIT = 7, s1 = V(), s2 = V(), s3 = V();
 Object.assign(Rescue.Sim.prototype, {
   catchStep(inp) {
     const on = this.touchV, side = this.touchN; this.touchV = null; if (this.wireOff) return this.wireless(); const S = this.wireBit, k = this.hook, h = this.heli; this.catchT = Math.max(0, (this.catchT || 0) - DT);
@@ -106,7 +106,7 @@ Object.assign(Rescue.Sim.prototype, {
       const tight = -slack; S.strain = tight > .9 ? S.strain + DT * tight : Math.max(0, S.strain - DT); if (tight > .4 && Dice.roll() < .02) this.damage(.0012 * tight, 'hit'); if (S.strain > 9) { this.damage(.07, 'hit'); return this.sever(); }
       const cut = inp && inp.pilot && inp.pilot.cut; S.cut = cut ? S.cut + DT : 0; if (S.cut > .7) this.sever(); return;
     }
-    { const cut = inp && inp.pilot && inp.pilot.cut; this.cutT = cut ? (this.cutT || 0) + DT : 0; if (this.cutT > 1.2) { this.cutT = 0; this.partWire(); return; } } /* the cutter is there for the pilot whatever is on the wire: held a good second, it goes */
+    /* the pilot has no cutter any more */
     if (!on || on.raft || on.rib || this.catchT > 0 || !k.w || this.L < 5 || this.lead && this.lead.mode === 'off' || this.carry || this.hung || this.basket || this.line || this.landed) return;
     const u = on.velAt(s1.set(k.x, k.y, k.z), s2), fast = Math.hypot(k.vx - u.x, k.vz - u.z), drag = Math.hypot(h.v.x - u.x, h.v.z - u.z); if (Math.max(fast, drag) < 1.3 || side > .5 && fast < 2.2) return;
     if (Dice.roll() < CATCH[this.weather] * DT * (side > .5 ? .5 : 1.6)) this.wireBit = { v: on, l: on.local(s1.set(k.x, k.y, k.z), V()), at: V(k.x, k.y, k.z), F: V(), loose: 0, strain: 0, cut: 0, t: this.t }, this.emit('clip', k, 1), this.emit('snag', k, 1);
