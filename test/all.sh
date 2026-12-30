@@ -1,7 +1,7 @@
 #!/bin/sh
 # Every rescue in every storm, a few at a time. Prints one line per run and fails if any run fails.
 cd "$(dirname "$0")/.."; T=$(mktemp -d); N=${1:-$(getconf _NPROCESSORS_ONLN)}
-for m in rig trawler tanker flood; do for w in squall storm monster; do for p in null pilot swimmer; do echo "$w $p $m"; done; done; done |
+for m in rig trawler tanker flood; do for w in squall storm monster; do for p in null pilot swimmer beside; do echo "$w $p $m"; done; done; done |
   xargs -P "$N" -I{} sh -c 'set -- {}; node test/crew.js $1 $2 $3 > '"$T"'/$3-$1-$2.log 2>&1' ; E=$?
 seq 1 3 | sed 's/.*/squall &\nstorm &\nmonster &/' | xargs -P "$N" -I{} sh -c 'set -- {}; node test/fire.js $1 $2 > '"$T"'/fire-$1-$2.log 2>&1' || E=1
 for m in rig trawler tanker flood; do node test/respawn.js $m || E=1; done > "$T/respawn.log" 2>&1
@@ -28,6 +28,7 @@ node test/skid.js > "$T/skid.log" 2>&1 || E=1
 node test/load.js > "$T/load.log" 2>&1 || E=1
 node test/calm.js > "$T/calm.log" 2>&1 || E=1
 node test/solo-winch.js > "$T/solo-winch.log" 2>&1 || E=1
+node test/own-plan.js > "$T/own-plan.log" 2>&1 || E=1 # the AI pilot beside a person flies its own plan with no order standing, and does as it is told when it is told
 node test/fall.js > "$T/fall.log" 2>&1 || E=1
 node test/adrift.js > "$T/adrift.log" 2>&1 || E=1
 node test/noguard.js > "$T/noguard.log" 2>&1 || E=1

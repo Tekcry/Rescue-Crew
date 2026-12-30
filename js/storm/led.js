@@ -6,8 +6,8 @@ const aimed = (s, d) => { const p = s.swimmer.f.c, c = Math.cos(s.camYaw), n = M
 const goal = Sim.prototype.rigGoal; Sim.prototype.rigGoal = function () { const L = this.swimmer.own.led; if (!L) return goal.call(this); if (L.only) return OUT[L.only.state] ? aimed(this, L.only) : null; return L.idle ? null : goal.call(this); };
 Object.assign(Mate.prototype, {
   // o: { kind, by: the swimmer who gave it, at, who, winch }
-  tell(o) { if (o.kind === 'winch') { if (!this.order) this.order = { kind: 'over' }; this.reelTo = o.way; this.rise = false; return; } if (o.kind === 'line') { this.wantLine = true; return; } if (o.kind === 'flare') { this.wantFlare = 1; return; } if (o.kind !== 'hold') this.go = true; /* off the ground, if it is parked */ this.order = o; this.reelTo = 0; this.post = null; this.keepAt = null; this.dud = 0; this.wait = 0; this.nothing = 0; if (o.kind === 'base') this.ferry = true; else if (this.led) this.ferry = false; },
-  done(s, note, o) { if (note) this.note = { t: s.t, text: note }; this.tell({ by: this.order.by, ...o }); },
+  tell(o) { if (o.kind === 'winch') { this.bid = true; if (!this.order) this.order = { kind: 'over' }; this.reelTo = o.way; this.rise = false; return; } if (o.kind === 'line') { this.wantLine = true; return; } if (o.kind === 'flare') { this.wantFlare = 1; return; } if (o.kind !== 'hold') this.go = true; /* off the ground, if it is parked */ this.order = o; this.bid = true; o.end = o.kind === 'base' || o.kind === 'there' || o.kind === 'raft' || o.kind === 'jet'; this.reelTo = 0; this.post = null; this.keepAt = null; this.dud = 0; this.wait = 0; this.nothing = 0; if (o.kind === 'base') this.ferry = true; else if (this.led) this.ferry = false; },
+  done(s, note, o) { if (note) this.note = { t: s.t, text: note }; this.tell({ by: this.order.by, ...o }); if (!this.order.end) { this.bid = false; this.bidT = -99; } /* done as told: nothing stands now */ },
   who(s) { const O = this.order; return O && O.who !== undefined ? O.crew ? s.swimmers[O.who] : s.people[O.who] : null; },
   // Whoever is next, as far as this one is concerned
   aimAt(s) { const L = s.swimmer.own.led; if (this.led && this.flies) return null; if (!L) return s.target(); if (L.only) return OUT[L.only.state] ? aimed(s, L.only) : null; return L.idle ? null : s.target(); },
@@ -33,7 +33,7 @@ Object.assign(Mate.prototype, {
     if (O.kind === 'there') {
       const d = this.who(s); if (d && !(d.own ? d.mode === 'free' || d.mode === 'off' : OUT[d.state])) { this.done(s, '', { kind: s.loose ? 'over' : 'hold' }); return this.hang(s, o, f); }
       if (!s.loose && sw.mode !== 'sill' && sw.mode !== 'gun' && busy) return this.hang(s, o, f); const p = d ? d.f.c : V(O.at.x, O.at.y, O.at.z), v = d ? d.g : s.decks.find(v => !v.gone && !v.raft && v.open && s.holds2(v, p)) || null;
-      const near = this.over(s, o, f, p, v, s.seated(sw) && v && v.helipad, sw.mode === 'off' && !sw.g); if (s.loose && near < 8 && flat(sw.f.c, p) < 16) this.done(s, '', { kind: 'over' }); return o; // there, and so is the swimmer: stay with them
+      const near = this.over(s, o, f, p, v, s.seated(sw) && v && v.helipad, sw.mode === 'off' && !sw.g); if (near < 8 && O.end) { O.end = false; this.bid = true; } /* there: from here it is an order like any other, and lapses in its time */ if (s.loose && near < 8 && flat(sw.f.c, p) < 16) this.done(s, '', { kind: 'over' }); return o; // there, and so is the swimmer: stay with them
     }
     if (O.kind === 'over' && s.loose && !s.hung && sw.mode !== 'dead') { this.keepAt = null; this.over(s, o, f, sw.f.c, sw.g, false, true); return o; }
     return this.hang(s, o, f);
