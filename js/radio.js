@@ -21,7 +21,7 @@ const LINES = /*[*/{
 const key = t => LINES[t] ? t : /^Search floor/.test(t) ? 'Search floor' : null;
 // What players can say to each other: eight at most, by what they are doing
 const TALK = {
-  pilot: ['Copy', 'Moving in', 'Big wave', 'Hold on', 'Cabin full', 'Taking them in', 'Where are you', 'Fuel low'], swimmer: ['Take them up', 'Over me', 'Winch down', 'Need help', 'Copy', 'Slack', 'Winch up', 'Cut it'],
+  pilot: ['Copy', 'Moving in', 'Big wave', 'Hold on', 'Cabin full', 'Taking them in', 'Where are you', 'Fuel low'], swimmer: ['Take them up', 'Over me', 'Winch down', 'Need help', 'Copy', 'Slack', 'Winch up'] /* 'Cut it' went with the cutter */,
   fire: ['Copy', 'Water here', 'Need help', 'Get out', 'Coming out', 'Low on air', 'Floor clear', 'Ladder here'], space: ['Copy', 'On my way', 'Need help', 'Debris', 'Hold here', 'Low on air', 'Open hatch', 'Shut hatch']
 };
 // How loud the voices are in each rescue, and how far everything else steps back while somebody is speaking. Set from measurements at the game's own output (README, "Voices"): speech sits 9 dB or more over the loudest steady noise of that rescue, in the band a radio carries, and the two together stay under full level.
@@ -50,7 +50,7 @@ const Radio = globalThis.Radio = {
     if (s.staged) { s.crew.forEach((d, i) => { const a = hand(i), O = a && a.order; call(i, a, [['Standing by', !!a && d.own.mode === 'on' && (!O || O.kind === 'follow' || O.kind === 'wait' || O.kind === 'hold') && Math.hypot(d.f ? d.f.v.x : 0, d.f ? d.f.v.z : 0) < .3, 40]]); }); return; }
     const flown = !!s.flyer, still = s.reel > -.05, idle = Math.abs(s.reel) < .05; s.swimmers.forEach((d, k) => {
       const a = hand(k); if (!a || d.mode === 'dead') return; s.as(d, () => { const work = a.order && a.order.kind === 'work', gap = d.mode === 'free' ? s.hookGap() : 0, ready = d.mode === 'free' && s.tow && !s.tow.own && s.tow.strop >= 1; call(k, a, !flown ? [] : [
-        ['Hook caught', !!s.wireBit, 1.5], ['New cable', !!s.wireOff && !s.wireFall, 2], ['Take them up', !!s.hung && !s.hung.own && still && s.L > 4 && d.mode === 'free', 7], ['Bring us up', d.mode === 'off' && !!s.carry && s.latched && still && s.L > 4, 6], ['Getting tired', d.mode === 'free' && d.wet > .3 && d.own.grip < .4, 1],
+        /* 'Hook caught' and 'New cable' went with the snag and the cutter */['Take them up', !!s.hung && !s.hung.own && still && s.L > 4 && d.mode === 'free', 7], ['Bring us up', d.mode === 'off' && !!s.carry && s.latched && still && s.L > 4, 6], ['Getting tired', d.mode === 'free' && d.wet > .3 && d.own.grip < .4, 1],
         ['Send the hook down', ready && !s.hung && s.L < 5 && idle, 6], ['Hook closer', ready && !s.hung && s.L >= 5 && gap > 5, 9], ['Ready to go down', d.mode === 'skid' && !d.own.skidUp && idle, 8], ['Move me on', work && d.mode === 'off' && !s.carry && idle && s.L > 6 && !a.workNear(s, d).length, 9]]); });
     });
     if (!flown) { const a = hand('pilot'), O = a && a.order; call('pilot', a, [['Where to', !!a && !s.loose && !s.carry && !s.hung && !s.parked && (!O || O.kind === 'over' || O.kind === 'hold') && s.swimmers.every(d => s.seated(d) || d.mode === 'dead'), 25], ['Standing by', !!a && !!O && (O.kind === 'over' || O.kind === 'hold') && s.loose && idle, 45]]); }

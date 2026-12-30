@@ -95,7 +95,7 @@ Object.assign(Rescue, { Deck, WASH: { S, NX, NZ } });
 // ---------- The hook caught on something ----------
 // An empty hook dragged along the side of a ship, a rail, a roof or the steel of the rig can catch. The helicopter is then tied to it. Pulling only sets it harder: in the end the wire parts, and it tells on the helicopter.
 // Wire let out goes slack, and a slack hook falls clear. Somebody down there can lift it off by hand. Or the pilot cuts the wire, and there is no winch until a new one has been fitted, back on the pad
-const CATCH = { squall: .14, storm: .4, monster: .9 }, SLACK = 1.3, PULL = 8000 * 6, FIT = 7, s1 = V(), s2 = V(), s3 = V();
+const CATCH = { squall: 0, storm: 0, monster: 0 }, /* the hook never catches on anything now (it was .14, .4 and .9 a second): everything below that deals with a caught hook is never reached */ SLACK = 1.3, PULL = 8000 * 6, FIT = 7, s1 = V(), s2 = V(), s3 = V();
 Object.assign(Rescue.Sim.prototype, {
   catchStep(inp) {
     const on = this.touchV, side = this.touchN; this.touchV = null; if (this.wireOff) return this.wireless(); const S = this.wireBit, k = this.hook, h = this.heli; this.catchT = Math.max(0, (this.catchT || 0) - DT);
@@ -106,7 +106,7 @@ Object.assign(Rescue.Sim.prototype, {
       const tight = -slack; S.strain = tight > .9 ? S.strain + DT * tight : Math.max(0, S.strain - DT); if (tight > .4 && Dice.roll() < .02) this.damage(.0012 * tight, 'hit'); if (S.strain > 9) { this.damage(.07, 'hit'); return this.sever(); }
       const cut = inp && inp.pilot && inp.pilot.cut; S.cut = cut ? S.cut + DT : 0; if (S.cut > .7) this.sever(); return;
     }
-    { const cut = inp && inp.pilot && inp.pilot.cut; this.cutT = cut ? (this.cutT || 0) + DT : 0; if (this.cutT > 1.2) { this.cutT = 0; this.partWire(); return; } } /* the cutter is there for the pilot whatever is on the wire: held a good second, it goes */
+    /* the pilot has no cutter any more */
     if (!on || on.raft || on.rib || this.catchT > 0 || !k.w || this.L < 5 || this.lead && this.lead.mode === 'off' || this.carry || this.hung || this.basket || this.line || this.landed) return;
     const u = on.velAt(s1.set(k.x, k.y, k.z), s2), fast = Math.hypot(k.vx - u.x, k.vz - u.z), drag = Math.hypot(h.v.x - u.x, h.v.z - u.z); if (Math.max(fast, drag) < 1.3 || side > .5 && fast < 2.2) return;
     if (Dice.roll() < CATCH[this.weather] * DT * (side > .5 ? .5 : 1.6)) this.wireBit = { v: on, l: on.local(s1.set(k.x, k.y, k.z), V()), at: V(k.x, k.y, k.z), F: V(), loose: 0, strain: 0, cut: 0, t: this.t }, this.emit('clip', k, 1), this.emit('snag', k, 1);
@@ -116,8 +116,8 @@ Object.assign(Rescue.Sim.prototype, {
   pullFree(held) { this.wireBit = null; this.catchT = held ? 6 : 22; if (!held) this.emit('snap', this.hook, .4); },
   // The wire is cut at the winch and falls away
   // The wire goes with somebody on it: they are on nothing now
-  partWire() { if (this.wireOff) return; const l = this.lead; if (this.hung) { const d = this.hung; this.hung = null; this.links = []; this.freed(d); if (d.state === 'hung') d.state = 'water'; } if (this.hung2) { const d = this.hung2; this.hung2 = null; this.links2 = []; this.freed(d); if (d.state === 'hung') d.state = 'water'; } if (this.carry) this.drop('slip'); if (l && l.mode === 'off') { l.mode = 'free'; l.own.lockT = this.t + .5; } this.parted = (this.parted || 0) + 1; this.emit('snap', this.hook, 1); this.sever(); },
-  sever() { this.wireFall = { t: 0, l: this.cable.map(q => ({ x: q.x, y: q.y, z: q.z, vx: q.vx, vy: q.vy, vz: q.vz })) }; this.wireBit = null; this.line = null; this.wireOff = { t: 0 }; if (this.lead) this.lead = null; this.emit('cut', this.hoistNow, 1); this.wireless(); },
+  partWire() { return; /* the wire never parts now: nothing calls this, and if anything does it does nothing */ if (this.wireOff) return; const l = this.lead; if (this.hung) { const d = this.hung; this.hung = null; this.links = []; this.freed(d); if (d.state === 'hung') d.state = 'water'; } if (this.hung2) { const d = this.hung2; this.hung2 = null; this.links2 = []; this.freed(d); if (d.state === 'hung') d.state = 'water'; } if (this.carry) this.drop('slip'); if (l && l.mode === 'off') { l.mode = 'free'; l.own.lockT = this.t + .5; } this.parted = (this.parted || 0) + 1; this.emit('snap', this.hook, 1); this.sever(); },
+  sever() { return; /* the same: the wire is never cut */ this.wireFall = { t: 0, l: this.cable.map(q => ({ x: q.x, y: q.y, z: q.z, vx: q.vx, vy: q.vy, vz: q.vz })) }; this.wireBit = null; this.line = null; this.wireOff = { t: 0 }; if (this.lead) this.lead = null; this.emit('cut', this.hoistNow, 1); this.wireless(); },
   wireless() {
     const p = this.hoistNow, D = this.wireFall; this.L = 1; this.reel = 0; this.hookAt = null; this.pull && this.pull.multiplyScalar(.6); for (const q of this.cable) { q.x = q.px = p.x; q.y = q.py = p.y - .3; q.z = q.pz = p.z; q.vx = q.vy = q.vz = 0; }
     if (D) { D.t += DT; for (const q of D.l) { const w = this.sea.at(q.x, q.z, this.t, WV).h; q.vy = Math.max(q.y < w ? -1.6 : -24, q.vy - 9.81 * DT); q.vx *= .99; q.vz *= .99; const y = q.y + q.vy * DT; let f = -1e9; for (const v of this.decks) { if (v.gone || Math.abs(v.pos.x - q.x) + Math.abs(v.pos.z - q.z) > (v.half || 10) * 1.6 + 6) continue; const l = v.local(s1.set(q.x, q.y + .4, q.z), s2), g = v.floor(l.x, l.y + .5, l.z); if (g > -50) f = Math.max(f, v.world(l.x, g, l.z, s3).y + .04); } q.x += q.vx * DT; q.z += q.vz * DT; if (y < f) { q.y = f; q.vx *= .8; q.vz *= .8; q.vy = 0; } else q.y = y; } if (D.t > 7) this.wireFall = null; }
