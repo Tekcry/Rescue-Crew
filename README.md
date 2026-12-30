@@ -184,7 +184,9 @@ Up to three players can be swimmers. One goes down on the hook. The others can d
 
 **Taking hold of someone.** People on deck turn to a rescuer in front of them and stand still with their arms up for the strop. The AI rescuer slows down, stops at arm's length, faces them, and waits with them while the strop goes on.
 
-**Winch, alone.** With nobody human flying, the swimmers run it themselves from wherever they are, on the same buttons the pilot has: RB / LB on a controller (the D-pad up and down still work), T / G, Y / H, or Lower and Reel in on touch. Orders are then on D-pad right. The AI pilot holds the helicopter over them. It winds in an empty hook it is about to fly off with, and it lifts whoever is strapped and hooked on without being told, a second after the hook takes them: with the rescuer, or by themselves. It never lifts while a strop is still going on. Touch the winch and it is yours for the next five seconds, which is how to make it wait. The Winch up and Winch down orders still work. `node test/solo-winch.js` checks it.
+**Winch, alone.** With nobody human flying, the swimmers run it themselves from wherever they are, on the same buttons the pilot has: RB / LB on a controller (the D-pad up and down still work), T / G, Y / H, or Lower and Reel in on touch. Orders are then on D-pad right. Touch the winch and it is yours for the next five seconds, which is how to make it wait.
+
+**The AI pilot beside a person.** Nobody has to tell it anything. With no order standing it flies its own plan, the same one it flies for an AI rescuer: to whoever is next, a steady hover for the rescuer to step out over, the winch down with them and up with whoever is on it, the hook kept by a rescuer who is off it, home when the cabin or the fuel says so. An order overrides that. One with an end (to the pad, to a place or a person, the raft, the fire) stands until it is done; any other (hold here, stay over me, winch up or down) stands for 20 seconds after the last word, and then it is back to its own judgement. While an order stands it holds the helicopter where it was told, winds in an empty hook it is about to fly off with, and lifts whoever is strapped and hooked on a second after the hook takes them, never while a strop is still going on. `node test/own-plan.js` and `node test/solo-winch.js` check it.
 
 **Flare.** One every ten seconds. It climbs, then drifts down on a parachute. The AI pilot flies to it.
 
@@ -220,7 +222,7 @@ The helicopter missions do not stop you doing something because it is dangerous,
 
 ## Seats
 
-The helicopter has a pilot's seat, a camera seat beside it and three places in the doorway. While you sit in one of them, a tap on one button moves you to the next that is free. Hold it and a wheel of the three comes up: push the right stick (or the move keys, or slide a finger) at a seat and let go to take it. A seat somebody is in is greyed and shows who, by their colour and number, or AI; the doorway is only greyed when all three places are taken. What you pick goes in with your other controls, so it is the same on every computer. It takes about a second, through the cabin. Every player has a body of their own, the pilot too, in a blue flight suit.
+The helicopter has a pilot's seat, a camera seat beside it and three places in the doorway. While you sit in one of them, a tap on one button moves you to the next that is free. Hold it and a wheel of the three comes up: push the left stick (or the move keys, or slide a finger) at a seat and let go to take it. A seat somebody is in is greyed and shows who, by their colour and number, or AI; the doorway is only greyed when all three places are taken. What you pick goes in with your other controls, so it is the same on every computer. It takes about a second, through the cabin. Every player has a body of their own, the pilot too, in a blue flight suit.
 
 - **Nobody at the controls:** the AI has them at once and holds the helicopter where it is until it gets an order. When someone sits down there again it hands over without a jolt. Alone and at the controls, you get an AI rescuer.
 - **Parked.** Set the skids down on a pad, a deck, a flat roof or a field and let go of the power, and it is parked. Rotor turning, it does not slide, rock or drift, and on a rolling deck it goes exactly where the deck goes. It leaves when somebody adds power. While it is parked everyone aboard can step out at their own door, the pilot included, and get back in to any free seat. The AI does not take it away while its pilot is on foot, unless it is ordered to or whatever it stands on is going.
@@ -554,7 +556,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Life raft, everywhere else | B | Space | L |
 | Rescue basket on or off the hook | D-pad up | G | H |
 | Step out: on to what is under the door, or just out | A | Space | L |
-| Change seat. Hold: pick a seat from the wheel | Y | T | Y |
+| Change seat. Hold: pick a seat from the wheel (left stick or the move keys) | Y | T | Y |
 
 | Swimmer | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
@@ -563,7 +565,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Hold for two seconds to fit the strop on whoever you hold, then clip them to the winch once the hook is in reach. With empty hands, clip yourself. Hold it to clip on as soon as the hook is in reach | X | X | J |
 | Climb out or in, or over a ship's rail | A | Space | L |
 | Dive, from the step outside | Hold X | Hold X | Hold J |
-| Change seat, sitting down. Hold: pick a seat from the wheel | Y | R | I |
+| Change seat, sitting down. Hold: pick a seat from the wheel (left stick or the move keys) | Y | R | I |
 | Flare | Y | R | I |
 | Float, in the water | B | F | K |
 | Winch up or down, when no person is flying | RB / LB, or D-pad up / down | T / G | Y / H |
@@ -577,7 +579,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Laser (hold), with the camera open | RB | X | J |
 | On the oil rig: spray (hold). The picture does not zoom there | RT | E | O |
 | Thermal picture on or off | B | F | K |
-| Change seat. Hold: pick a seat from the wheel | Y | R | I |
+| Change seat. Hold: pick a seat from the wheel (left stick or the move keys) | Y | R | I |
 | Step out: on to what is under the door, or just out | A | Space | L |
 
 | Firefighter | Controller | Keyboard left | Keyboard right |
