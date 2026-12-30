@@ -275,11 +275,11 @@ const qRoll = Q().setFromAxisAngle(V(0, 0, 1), HULL.roll), qRollI = qRoll.clone(
 
 const MASS = 8000, INERTIA = V(32000, 47000, 21000); // a rescue helicopter about 15 m across the rotor, but quick on the controls
 const FLY = { pitch: .36, roll: .36, ease: 3.8, loose: 2.4, push: .8, curve: v => v * (.45 + .55 * Math.abs(v)), stick: a => Math.sign(a) * (Math.sqrt(.2025 + 2.2 * Math.abs(a)) - .45) / 1.1 }; // furthest lean in radians, how quickly it gets there, how much harder than life a lean pulls it along, and how the stick maps onto it
-const HOLD = V(2.06, -.52, -.08); // where a seated swimmer holds the hook: in the lap, so the wire runs up clear of the face
-const SILL = V(1.68, -.84, .02), SILLS = [SILL, V(1.73, -.84, -1), V(1.68, -.84, 1.1), V(.95, -.86, .55), V(.3, -.86, .35)], OFF = V(2.92, -.5, .15); // where the swimmer sits, and where they hang after climbing off
+const HOLD = V(2.06, -.52, -.12); // where a seated swimmer holds the hook: in the lap, so the wire runs up clear of the face
+const SILL = V(1.68, -.84, -.02), SILLS = [SILL, V(1.73, -.84, -1.04), V(1.68, -.84, 1.1), V(.95, -.86, .55), V(.3, -.86, .35)], OFF = V(2.92, -.5, .15); // where the swimmer sits, and where they hang after climbing off
 const AIRFRAME = [[1.86, -2, 2.2, 3.9], [2.1, -2.45, -1.25, 2.7]], /* half as wide, from how low, to how high, half as long: the cabin, and the skids under it */ HOIST = V(2.92, 1.5, 0), LMIN = 1.0, LMAX = 58, ROPE = 16, STROP = 2, SLIDE = 22, BEND = 4 * G * H * H, BENDK = .04, BENDT = .05; /* BEND: how hard slack wire straightens itself, set so that under its own weight it bends over a radius of about a metre */
 // Whoever goes out on the wire stands on the step of the near skid first, and comes back in over it: one place each along the step, and the wire paid out to where they hang level with it
-const SKID = [V(2.2, -1.52, .02), V(2.2, -1.52, -1), V(2.2, -1.52, 1.1), V(2.2, -1.52, -1), V(2.2, -1.52, 1.1)], STEP = V(1.95, -2.35, .15), OFFL = 2.15;
+const SKID = [V(2.2, -1.52, -.02), V(2.2, -1.52, -1.04), V(2.2, -1.52, 1.1), V(2.2, -1.52, -1.04), V(2.2, -1.52, 1.1)], STEP = V(1.95, -2.35, .15), OFFL = 2.15;
 // Six seats for the rescued: four across the back wall facing forward, filled from the far side, then two behind the pilots facing aft. The near side by the door is kept clear for the crew. Anyone beyond six sits on the floor between the rows, facing aft
 const SEATS = [V(-1.36, -.48, 1.06), V(-.65, -.48, 1.06), V(.06, -.48, 1.06), V(.77, -.48, 1.06), V(-1.33, -.48, -1.25), V(-.57, -.48, -1.25), V(-.38, -.86, -.3), V(-1.2, -.86, -.3), V(.42, -.86, -.3), V(.2, -.86, -1.15)], FACE = [V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1)];
 
