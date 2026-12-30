@@ -29,3 +29,11 @@ three-up-2 - 2d Three in the doorway: the one in the aft seat takes the hook and
   boots on the skid step at the last step: Rescuer 3: left foot 0.1 cm above its top, 13.2 of 27 cm of the boot over it; Rescuer 3: right foot 0 cm above its top, 13.2 of 27 cm of the boot over it
   measured as: Rescuer 1: torso: 1 balls, 41 boxes; Rescuer 1: head: 3 balls, 12 boxes; Rescuer 1: left hand: 1 balls, 2 boxes; hook: 0 balls, 12 boxes; strop loop on the hook: 0 balls, 12 boxes
 
+What each hand holds (from the code, js/storm/seats.js doorBody; not a tool measure)
+  Seated with the hook: one hand on the hook in the lap, the other at rest on its own knee. Seated without it: both at rest on the knees.
+  During the move: hook hand on the hook; the other flat on the door sill beside the hip, fixed there (slide 0.0 cm) until both boots are on the step.
+  End pose on the step, middle and aft seats: one hand on the hook, the other on the wire 0.3 m above the hook.
+  End pose on the step, forward seat: one hand on the hook, the other hangs at rest by the thigh (from there the wire runs across the chest to the winch).
+  Not used: the door post. No grab handle is modelled on it and the middle seat cannot reach it.
+The bright green ball beside the door is the helicopter's starboard navigation light (js/storm/art.js, on main). It is not a marker of this work and was left alone.
+By eye, on all five strips and views: the wire passes in front of the face of whoever stands on the step, seen from the front (tool: 0.31 to 0.46 m from the middle of the head, head radius 0.29 m); fin blades and toes overhang the outer edge of the step and droop below it (13.2 of 27 cm of each boot is on the step); the forward-seat figure's free arm is held out sideways for about a second before it comes down to the thigh.
