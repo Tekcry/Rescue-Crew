@@ -1,7 +1,7 @@
 // With nobody flying: how the wind swings and what the sea does with people and wrecks left in it
 // node test/drift.js [trawler|tanker|rig] [squall|storm|monster] [seconds]
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn;
-for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim } = Rescue, [, , M = 'trawler', W = 'storm', secs = 300] = process.argv; let bad = 0; const say = (ok, t) => { console.log(ok ? 'ok  ' : 'FAIL', t); if (!ok) bad++; };
 Dice.seed(7); const s = new Sim(W, { mission: M, hold: true }), idle = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 } };
 const p0 = s.people.map(d => d.f.c.clone()), a0 = Math.atan2(s.meanWind.z, s.meanWind.x), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)); let lo = 99, hi = 0, la = 9, ha = -9, lost = {};
