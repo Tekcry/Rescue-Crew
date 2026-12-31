@@ -315,6 +315,7 @@ function helicopter() {
   for (const z of [-.75, -.05, .65]) Fs(1.9, .006, .05, GY, .05, CF + .005, z); /* tread strips on the cabin floor */
   tube(fit, [.62, 1.06, -1.0], [.62, 1.06, .9], .022, Y); for (const z of [-.95, .85]) tube(fit, [.62, 1.06, z], [.62, roofY(z, .62) - .03, z], .018, Y); Fs(.3, .24, .07, 0x2e9e5b, .5, .64, .985); Fs(.16, .05, .012, W, .5, .64, .947); Fs(.05, .16, .012, W, .5, .64, .947); /* overhead grab rail; first aid kit on the aft bulkhead */
   tube(fit, [1.1, .95, .26], [1.85, 1.2, .08], .028, D); tube(fit, [1.1, .95, -.26], [1.85, 1.2, -.08], .028, D); Fs(.09, .165, .225, D, 1.78, 1.27, 0); Fs(.09, .165, .225, Y, 1.66, 1.27, 0); F(rod(.06, .03, .06, 8), lit(0xfff6d8), 1.5, 1.175, 0, { line: false }); F(rod(.05, .1, .05, 8), GY, 1.95, 1.02, 0, { rot: [1.57, 0, 0], line: false }); /* hoist braces, hazard bands, its floodlight and the cable guide */
+  for (const z of ROPEAT.z) { if (z !== ROPEAT.z[0]) { tube(fit, [1.235, .947, z], [1.845, .92, z], .0127, Y, { n: 8 }); tube(fit, [1.235, .947, z + (z < 0 ? .2 : -.2)], [1.7, .926, z], .009, Y); F(ball(.02, 8, 6), Y, 1.845, .92, z, { line: false }); } else tube(fit, [1.833, 1.08, z], [1.833, 1.05, z], .009, AL); F(new T.TorusGeometry(.037, .011, 6, 12), AL, 1.833, z === ROPEAT.z[0] ? 1.02 : .87, z, { line: false }); } /* what each slide rope hangs from: a short arm out from the head of the door with a ring under its end, for the forward and the aft seat; the middle rope's ring is under the winch drum */
   tube(fit, [0, .915, 3.84], [0, .735, 6.55], .065, S2); F(ball(.17, 10, 6), 0x6d7680, .09, 1.35, 6.85, { size: [.55, 1, 1] }); for (const sx of [-1, 1]) Fs(.012, .9, .03, S2, sx * .068, 1.25, 6.62, { rot: [.42, 0, 0] }); F(ball(.08, 8, 5), W, 0, 1.82, -.78, { size: [1, .5, 1], line: false }); /* driveshaft cover along the boom, tail rotor gearbox, fin seams, GPS dome */
   { const tp = textPlane('RESCUE', 1.9, .42, '#fff'); tp.position.set(0, -1.056, .2); tp.rotation.set(Math.PI / 2, 0, Math.PI / 2); g.add(tp); } /* and on the belly, for whoever is looking up */
   if (globalThis.Scenery) Scenery.bake(fit); /* one mesh for all of it */
@@ -577,6 +578,7 @@ float a=mix(glass,cloud,vB);if(a<.02)discard;vec3 c=tint*vC*mix(.74+.3*f+hl,.9+.
 // The rope the crew slide down. It is thick and heavy: kicked out of the door it falls ahead of whoever follows it, hangs taut above their hands under their weight and loose below them,
 // lies where it lands on a deck or the water, swings with the helicopter and leans in the wind, and is hauled back in once they are down.
 // Only for the eye: each screen works out its own, and nothing in the rescue reads it.
+const ROPEAT = { z: [-.02, -1.04, 1.1].map(z => z / 1.5) /* the three doorway seats, in the helicopter model's own scale */, y: [1.458, 1.233, 1.233] /* the bottom of each ring, in metres on the helicopter */ };
 class SlideRopes {
   constructor(scene, n = 5) {
     this.N = 16; this.ropes = Array.from({ length: n }, () => ({ on: false, len: 0, full: 0, age: 0, rest: 0, floor: -99, P: Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0 })) }));
@@ -585,7 +587,7 @@ class SlideRopes {
   update(sim, dt) {
     const N = this.N, h = sim.heli, A = this.a, Hd = this.b, w = sim.wind; let used = 0; dt = Math.min(dt, .05);
     this.ropes.forEach((o, n) => {
-      const d = sim.swimmers[n], r = d && d.own.rope, sliding = !!r && !!d.seat && d.mode === 'out', P = o.P; if (!d) { o.on = false; return; } const sill = sim.C.sills[d.bay]; h.point(this.c.set(2.75, sill.y + 1.2, sill.z), A);
+      const d = sim.swimmers[n], r = d && d.own.rope, sliding = !!r && !!d.seat && d.mode === 'out', P = o.P; if (!d) { o.on = false; return; } const sill = sim.C.sills[d.bay]; h.point(this.c.set(2.75, ROPEAT.y[d.bay] ?? sill.y + 1.2, sill.z), A); /* from the ring it hangs on */
       if (sliding && (!o.on || o.rest > 0)) { o.on = true; o.full = r.n + 2.4; o.len = .5; o.age = 0; o.rest = 0; for (const q of P) { q.x = q.px = A.x; q.y = q.py = A.y; q.z = q.pz = A.z; } }
       if (!o.on) return; o.age += dt;
       if (sliding) { o.len = Math.min(o.full, o.len + (7 + 9.8 * o.age) * dt); h.point(this.c.copy(d.seat), Hd); o.floor = Hd.y - 1.02; const L = d.p.aL, Rr = d.p.aR; Hd.set((L.x + Rr.x) / 2, (L.y + Rr.y) / 2, (L.z + Rr.z) / 2); }
