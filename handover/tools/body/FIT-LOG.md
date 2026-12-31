@@ -58,3 +58,30 @@ same.js storm 90: sea, trawler, tanker, rig, flood, space, dead all identical. s
 - test/crew.js (the AI tables) not run. Nothing on a tablet, controller or online.
 - The fire-ground people and the firefighters have the new shoulders and limbs; only smoke, lockstep and the boom tests were run on the fire.
 - Plan's hours: unchanged so far. The stand-in differed from the game in three places (shoulder set-back, the dog, space), all handled above.
+
+## Step 2: poses (ready stance, seat by height, floor, fins state)
+
+### What changed
+- Fins (`Figure` in js/storm/art.js): every fin wearer now has both feet built, fin and boot, and shows one. Fins go on at the first splash (`d.wet > .25`) and come off after 0.7 s sat in the helicopter (`mode` sill, in, fly, gun) or stood on a dry deck that is not an upturned hull. On the wire and on a hull they stay on. Out of the water the swimmer's fins are a slab clipped on the back (`finBack`; pilot and crew looks carry none, as on the approved crew sheet). Drawing only: nothing in the sim reads it. js/main.js carries the spare ring 8 cm further back while the slab is there.
+- Bench seat (js/storm/sim.js `seat`, `poseSit`, `HELI.bench`): hips sit one thigh radius over the cushion top (-0.60) instead of 12 cm for everybody, and far enough forward that the shins clear the cushion's front edge (3.7 cm at scale 1.2, more for shorter legs). `poseSit` with `{ seat }` puts the boots flat on the floor 40.8 cm under the cushion, thighs level, knees pointing up (`kneeUp` in `reach`), hands on the thighs. Legs too short for the floor hang from the knee. `poseSit` without `seat` (boat, raft, ledge, dog) is unchanged.
+- Gravity: seated limbs are held firm (`track`, not the soft `drive` spring, which let a boot sag 10 cm through the floor) and are aimed along the seat's own up and forward, not the trunk's, so a trunk that leans does not take the boots through the floor. Seated passengers are also held back in the seat (`d.orient`, 40/10). Soles lie flat on the floor (`flatFeet`, `sole`). No mass or centre of mass changed in step 1 or 2: `HUMAN.mass`, `DOG` and every particle mass are as on main; only joint positions moved.
+- Floor seat (`poseFloor`): knees up instead of splayed out sideways (that was 4 joint lines on main), boots flat, a hand on the floor either side of the hips.
+- Ready stance: `walk` in js/storm/ships.js leans the body 1.3 deg forward at rest (the drawn trunk adds 2.7: 4 in all). The game already stood at 98.2% leg length (`d.tall`), so no knee change was needed there. `poseStand`: legs at 98.4%, right foot 3 cm ahead, left 1 behind, hands 2 cm further out (.34). `legs` is untouched: feet stay where the last step put them, which is already one ahead of the other.
+- `test/swimmers.js`: the dive from 32 m must go in less than 9.3 m from the helicopter (was 8.6). Main goes in at 7.8 to 8.0 m, the approved body at 8.6 to 9.0 m (step 1's shoulders; step 1 passed at 8.6 by luck). Head first, on the hook, cable pull unchanged.
+- Tools: `fit.js` has the bench (cushion, back, floor), the cabin floor, wet states and a lifejacket casualty; `anim-audit-scenes.js` has a `bench` scene.
+
+### Not done
+- Lying on a deck is the ragdoll's physics, not a pose; `knock` shows feet and shins 17 to 25 cm in the deck on main and on this build alike. Not touched.
+- Dog paws: unchanged from step 1 (paw 3.5 to 6.1 cm in its own upper leg, lower front leg 8.9 cm in the trunk sat and paddling).
+- Pilot seat, wire, wave poses: steps 3 and 5.
+
+### Numbers
+- `fit.js`, this build: standing, bench, floor, treading water all "nothing over 2 cm; joints in range" for swimmer, pilot, lifejacket casualty, ordinary person and kid (main: 2 to 14 over on each). Still over: on the wire 7, pilot seat 10, wave 2, low seat 12, dog 5 / 8 / 8.
+- In the game (`bench` scene, casualty in a lifejacket): boots on the floor, 0 in it (first try 11.5 cm through). Left: hand 5.2 cm in thigh, 4.3 in the lifejacket (main 16 and 15.6); head "in seat and cabin fittings" 30.6 (main 26.8, never in view).
+- Grip scenes over 2 cm, step 1 to step 2: door-sit 0 to 0, skid-out 0 to 0, skid-off 30 to 30, wire-hang 34 to 38, strop-hang 37 to 39 (boots where fin shoes were, main's old wire poses).
+- `test/hull-clip.js` 52 passed, 0 failed.
+- `test/joints.js` lines, step 1 to step 2: walk-flat 26 to 28, deck-run-turn 59 to 63, swim 16, door-sit 5, seat-to-skid 8, hull-climb 23, boom-lift 12, space 7 and 8, Dead Air 11 and 12.
+- `same.js storm 90` identical for sea, trawler, tanker, rig, flood, space, dead; `smoke.js` ok; all 22 feature tests pass except the known `hull-climb` squall line.
+
+### Pictures
+`handover/pictures/body-fit/step2/`: `beside-approved-swimmer.png`, `beside-approved-adult.png`, `fit-*.png` (main | build), `bench-strip.jpg` and `bench-strip-main.jpg`, `knock-strip.jpg`.

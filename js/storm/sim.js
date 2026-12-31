@@ -207,7 +207,7 @@ class Doll {
     for (let i = 0; i < 3; i++) M0[i] += (L0[i] - M0[i]) * (this.firm ? arm ? .45 : 1 : direct ? .75 : .22);
     const d = a1.copy(f.hip).addScaledVector(f.right, M0[0]).addScaledVector(f.up, M0[1]).addScaledVector(f.fwd, M0[2]); d.x -= R.x; d.y -= R.y; d.z -= R.z; let n = d.length() || .01; d.divideScalar(n); n = clamp(n, (l1 + l2) * .42, (l1 + l2) * (direct ? .995 : .985));
     const a = (l1 * l1 - l2 * l2 + n * n) / (2 * n), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
-    const pole = a2; if (arm) pole.copy(f.right).multiplyScalar(side * (this.firm ? .4 : .7)).addScaledVector(f.fwd, -.5).addScaledVector(f.up, -.6); else if (this.kneeOut) pole.copy(f.right).multiplyScalar(side).addScaledVector(f.fwd, -.3); /* crawling up steel on the belly: knees go out to the side like a frog's, not down into what they are lying on */ else pole.copy(f.fwd).addScaledVector(f.right, side * (this.elbowOut ? .4 : .35)); if (arm && this.elbowOut) pole.copy(f.right).multiplyScalar(side).addScaledVector(f.up, -.25); /* on hands and knees up a hull: elbows straight out to the side, clear of the chest and the head */
+    const pole = a2; if (arm) pole.copy(f.right).multiplyScalar(side * (this.firm ? .4 : .7)).addScaledVector(f.fwd, -.5).addScaledVector(f.up, -.6); else if (this.kneeOut) pole.copy(f.right).multiplyScalar(side).addScaledVector(f.fwd, -.3); /* crawling up steel on the belly: knees go out to the side like a frog's, not down into what they are lying on */ else if (this.kneeUp) pole.copy(f.up).addScaledVector(f.right, side * .12); /* sat down: knees point up, never out to the side */ else pole.copy(f.fwd).addScaledVector(f.right, side * (this.elbowOut ? .4 : .35)); if (arm && this.elbowOut) pole.copy(f.right).multiplyScalar(side).addScaledVector(f.up, -.25); /* on hands and knees up a hull: elbows straight out to the side, clear of the chest and the head */
     if (this.dog) pole.copy(f.up).multiplyScalar(arm ? -1 : 1);
     pole.addScaledVector(d, -pole.dot(d)).normalize();
     if (this.firm) { this.track(mid, R.x + d.x * a + pole.x * h, R.y + d.y * a + pole.y * h, R.z + d.z * a + pole.z * h, str); this.track(end, R.x + d.x * n, R.y + d.y * n, R.z + d.z * n, str, !arm && this.pin); return; }
@@ -223,7 +223,7 @@ class Doll {
   // ---- Poses. s is -1 left, +1 right; numbers are body-relative positions ----
   // One function per pose (below), so that a pose can be changed without touching the others. s is -1 left, +1 right; o is half a turn for the right side; ph the body's own clock.
   pose(name, t, arg) {
-    const ph = t + this.seed; this.riding = name === 'ride'; /* for the picture: fins stand up inside the basket */
+    const ph = t + this.seed; this.riding = name === 'ride'; /* for the picture: fins stand up inside the basket */ this.flatFeet = name === 'floor' || name === 'sit' && !!(arg && arg.seat); this.sole = this.flatFeet && arg && arg.up ? arg : null; /* for the picture: boots flat on the floor they are sat over */
     for (const s of [-1, 1]) {
       const o = s > 0 ? Math.PI : 0;
       if (this.dog && name !== 'sit' && name !== 'limp' && name !== 'hug' && name !== 'trot') name = 'paddle';
@@ -272,16 +272,21 @@ class Doll {
     if (arg.wait === 'dangle') { this.hands(s, s * .2, 1.12, .04, 1); this.feet(s, s * .11 + .05 * Math.sin(ph * 1.7 + s), -.86, .05 * Math.sin(ph * 2.3 + s * 2), .35); return; } /* at arm's length under their own hands, legs working at nothing */
     if (arg.wait === 'sit') this.feet(s, s * .15, -.28, .44, .8); else if (arg.wait === 'stand') this.feet(s, s * .15, -.74, .03, 1.1); else this.feet(s, s * .24, -.4, s > 0 ? .3 : -.22, .8); }
   }
-  poseFloor(s, o, ph, arg) { this.feet(s, s * .16, -.04, .46, .8); this.hands(s, s * .2, .2, .34, .6); // on the cabin floor, knees up and hands on them
+  poseFloor(s, o, ph, arg) { const fm = this.firm; this.firm = this.kneeUp = true; /* firm: hands and boots rest where they are put, they do not sag under their own weight through the floor */ this.feet(s, s * .16, -.04, .62, .8); this.kneeUp = false; this.hands(s, s * .36, -.03, -.04, .6); this.firm = fm; // on the cabin floor, knees up, boots flat, a hand on the floor either side of the hips
   }
   poseRide(s, o, ph, arg) { this.feet(s, s * .12, -.16, .32, .8); this.hands(s, s * .5, .26, .1, .7); // sat on the floor of the rescue basket: knees up, a hand on each rail
   }
-  poseSit(s, o, ph, arg) { if (this.dog) { this.hands(s, s * .12, .3, .28, .5); this.feet(s, s * .13, .08, .26, .5); } else { this.feet(s, s * .14, -.3, .42, .8); this.hands(s, s * .16, .12, .32, .6); } }
+  poseSit(s, o, ph, arg) { if (this.dog) { this.hands(s, s * .12, .3, .28, .5); this.feet(s, s * .13, .08, .26, .5); } else { const h = arg && arg.seat, [l1, l2] = this.D.leg; this.kneeUp = !!h;
+    if (!h) { this.feet(s, s * .14, -.3, .42, .8); this.hands(s, s * .16, .12, .32, .6); }
+    else { const y = -.008 - h / this.S, r = (l1 + l2) * .985, fm = this.firm; this.firm = true; /* firm: the boots rest on the floor and the hands on the thighs, they do not sag through them under their own weight */ // on a seat h above the floor: boots flat on the floor under the knees, thighs along the cushion; legs too short for it hang from the knee, since a knee below the cushion would put the thigh through it
+      const put = (kind, x, yy, z, str) => { const f = this.f, S = this.S, U = arg.up || f.up, F = arg.fwd || f.fwd; this.reach(kind, s, a4.copy(f.hip).addScaledVector(f.right, x * S).addScaledVector(U, yy * S).addScaledVector(F, z * S), str); }, foot = (x, yy, z) => put('leg', x, yy, z, .8); /* measured along the seat's own up and forward when the seat gives them: a trunk that slumps must not take the boots through the floor with it */
+      if (-y > l2 + .02) foot(s * .15, -l2 * .97, l1 * .96 + .03); else foot(s * .15, y, Math.max(.3, Math.min(l1 * .98, Math.sqrt(r * r - y * y) - .01))); put('arm', s * .27, .18, .37, .6); this.firm = fm; }
+    this.kneeUp = false; } }
   posePilot(s, o, ph, arg) { if (s > 0) this.hands(s, .1 + arg.x * .11, .16, .4 + arg.y * .1, 1); else this.hands(s, -.26, .06 + arg.up * .1, .28, 1); this.feet(s, s * .13, -.26, .44 + s * (arg.yaw || 0) * .07, 1); }
   poseStand(s, o, ph, arg, name) { { // feet on a deck: a planted stance, or a run with high knees and pumping arms
     const k = name === 'run' ? .35 + arg.k * .65 : 0, a = (this.gait || 0) + o, h = arg.hold && arg.hold[s];
-    this.feet(s, s * (.13 - .04 * k), -.72 + .3 * k * Math.max(0, Math.cos(a)), .46 * k * Math.sin(a), 1.3);
-    if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else if (arg.arms && s > 0) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (k) this.hands(s, s * .27, .2 + .12 * k * Math.sin(a + 3.1), .12 + .34 * k * Math.sin(a + 3.1), .9); else this.hands(s, s * .32, .02, .06, .5); }
+    this.feet(s, s * (.13 - .04 * k), -.72 + .012 * (1 - k) + .3 * k * Math.max(0, Math.cos(a)), .46 * k * Math.sin(a) + (k ? 0 : s > 0 ? .03 : -.01), 1.3); /* stood still: knees a little soft and one foot 4 cm ahead of the other */
+    if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else if (arg.arms && s > 0) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (k) this.hands(s, s * .27, .2 + .12 * k * Math.sin(a + 3.1), .12 + .34 * k * Math.sin(a + 3.1), .9); else this.hands(s, s * .34, .02, .06, .5); }
   }
   poseTrot(s, o, ph, arg) { { const k = .15 + arg.k * .85, a = (this.gait || 0) + o; this.reach('arm', s, this.local(s * .14, .56 + .2 * k * Math.sin(a), .34 - .12 * k * Math.max(0, Math.cos(a)), a4), 1); this.reach('leg', s, this.local(s * .12, .02 + .2 * k * Math.sin(a + 3.1), .34 - .12 * k * Math.max(0, Math.cos(a + 3.1)), a4), 1); } }
   poseCrew(s, o, ph, arg) { if (s > 0) this.hands(s, .1, .8 + .06 * Math.sin(ph * 2) + arg * .1, .46, 1); else this.hands(s, -.34, .5, .25, 1); this.feet(s, s * .16, -.42, s > 0 ? .3 : .46, .8); }
@@ -303,7 +308,7 @@ const SKID = [V(2.2, -1.52, -.02), V(2.2, -1.52, -1.04), V(2.2, -1.52, 1.1), V(2
 const SEATS = [V(-1.36, -.48, 1.06), V(-.65, -.48, 1.06), V(.06, -.48, 1.06), V(.77, -.48, 1.06), V(-1.33, -.48, -1.25), V(-.57, -.48, -1.25), V(-.38, -.86, -.3), V(-1.2, -.86, -.3), V(.42, -.86, -.3), V(.2, -.86, -1.15)], FACE = [V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1)];
 
 const GUNSEAT = V(-.55, -.72, -3.1), GUNEYE = V(-.4, .12, -3.35); // the empty seat beside the pilot, and where its eyes are
-const HELI = { kind: 'heli', hoist: HOIST, hold: HOLD, sills: SILLS, off: OFF, skid: SKID, seats: SEATS, face: FACE, pilot: V(.5, -.72, -3.1), crew: V(.95, -.86, -.8), home: 1.3, reeled: LMIN, near: 8 };
+const HELI = { kind: 'heli', hoist: HOIST, hold: HOLD, sills: SILLS, off: OFF, skid: SKID, seats: SEATS, face: FACE, bench: [-.6, -1.008] /* top of the bench cushions, and the floor under them */, pilot: V(.5, -.72, -3.1), crew: V(.95, -.86, -.8), home: 1.3, reeled: LMIN, near: 8 };
 class Sim {
   constructor(weather = 'storm', o = {}) {
     const wx = this.wx = WEATHER[weather], M0 = Rescue.MISSIONS[o.mission] || Rescue.MISSIONS.trawler, M = this.M = M0.by && M0.by[weather] ? { ...M0, ...M0.by[weather] } : M0; this.allScan = !!o.scanner; this.weather = weather; this.C = HELI; this.hold = o.hold ?? true; this.demo = !!o.demo; this.plain = o.plights === false;
@@ -369,7 +374,7 @@ class Sim {
   // Belt a doll's hips to a point in the helicopter
   pin(d, l, dir) { d.state = d.state === 'boarding' ? d.state : 'pinned'; d.seat = l.clone(); d.seatDir = dir.clone(); d.p.hL.w = d.p.hR.w = 0; const h = this.heli; d.place(h.point(l, V()), dir.clone().applyQuaternion(h.q), a6.copy(UP).applyQuaternion(h.q).clone()); }
   seat(d, instant) { d.strop = 0;
-    const n = Math.max(0, this.C.seats.findIndex((_, i) => !this.people.some(p => p !== d && p.sit === i && (p.state === 'aboard' || p.state === 'boarding')))); d.sit = n; d.raft = null; d.seat = this.C.seats[n].clone(); d.seatDir = (this.C.face ? this.C.face[n] : V(1, 0, 0)).clone();
+    const n = Math.max(0, this.C.seats.findIndex((_, i) => !this.people.some(p => p !== d && p.sit === i && (p.state === 'aboard' || p.state === 'boarding')))); d.sit = n; d.raft = null; d.seat = this.C.seats[n].clone(); if (this.C.bench && n < 6 && !d.dog) d.seat.y = this.C.bench[0] + .09 * d.S; /* hips as high over the cushion as that body's thigh is thick */ d.seatDir = (this.C.face ? this.C.face[n] : V(1, 0, 0)).clone(); if (this.C.bench && n < 6 && !d.dog) d.seat.addScaledVector(d.seatDir, Math.max(0, .38 - (d.D.leg[0] - .074) * d.S)); /* and sat far enough forward that the shins hang clear of the cushion's front edge: short legs sit on the front of it */
     if (instant) { this.pin(d, d.seat, d.seatDir); d.state = 'aboard'; return; }
     d.state = 'boarding'; this.glide(d, d.seat, d.seatDir, .9, () => { d.state = 'aboard'; });
   }
@@ -668,7 +673,7 @@ class Sim {
       else if (d.state === 'carried' && this.lead.g && this.lead.own.facing && d.g && !d.hurt && !d.dog && d.wet < .3) { // with something under them both they are on their feet for the strop, facing the rescuer and half a pace off, arms up out of its way. Sat down, they were drawn in through the rescuer's legs
         const l = this.lead, f = l.own.facing, v = d.g.velAt(d.f.hip, V()), x = (l.f.c.x + f.x * .62 - d.f.c.x) * 5 + l.f.v.x - v.x, z = (l.f.c.z + f.z * .62 - d.f.c.z) * 5 + l.f.v.z - v.z, n = Math.hypot(x, z), m = n > 4 ? 4 / n : n < .4 ? 0 : 1; this.walk(d, x * m, z * m, V(-f.x, 0, -f.z)); this.legs(d, t, d.strop > 0 && d.strop < 1 ? { [-1]: 1, 1: 1 } : 0, { [-1]: l.p.sR, 1: l.p.sL }); }
       else if (d.state === 'carried') { const l = this.lead, f = l.own.facing, calm = !!l.g; d.orient(calm ? UP : null, f ? to.copy(f).negate() : to, calm ? 40 : 22, calm ? 10 : 7); d.pose('hug', t, l); } /* on a deck or a hull they sit up for the strop */
-      else if (d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving') d.pose(d.sit >= 6 && !d.dog && d.state !== 'leaving' ? 'floor' : 'sit', t);
+      else if (d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving') { const on = d.sit < 6 && this.C.bench && d.state === 'aboard' && !d.dog ? { seat: this.C.bench[0] - this.C.bench[1], up: V(0, 1, 0).applyQuaternion(this.heli.q), fwd: d.seatDir.clone().applyQuaternion(this.heli.q) } : undefined; if (on) d.orient(on.up, on.fwd, 40, 10); /* sat back in the seat: their own weight is on the cushion and against its back, not slumped over their knees */ d.pose(d.sit >= 6 && !d.dog && d.state !== 'leaving' ? 'floor' : 'sit', t, on); }
     }
   }
 
