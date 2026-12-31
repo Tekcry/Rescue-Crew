@@ -127,4 +127,5 @@ Nothing below has been deleted or edited. `stays` = still needed as it is. `kit`
 | `sea/ailine.js`, `hold.js` | AI rescuer and the guide line; holding a panicking casualty | kit scenes ai-line, water-hold |
 | `space-drive.js`, `solid-pic.js` | space travel, solid picture | kit scene space-hand-over-hand; already on the kit's boot |
 | `clipping.js`, `joints.js`, `flags.js`, `sea-shot.js`, `sea/hullclip.js`, `fire-run.js`, `preview*.js/.sh`, `release.sh`, `mergeidx.py`, the node measures and reports, the menu checks, the whole playthroughs | - | stay |
+| `lift-pair-pic.js`, the ambulance parts of `boom2-pics.js` | the ambulance pair at the basket | stay: the ambulance people are not jointed bodies (js/fire/medic.js keeps them as x, z, yaw), so the kit has no joints or parts of theirs to measure |
 | the other fire, space and HUD picture one-offs | stills of one moment | not folded yet |
