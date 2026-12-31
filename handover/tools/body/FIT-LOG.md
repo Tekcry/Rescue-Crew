@@ -129,7 +129,7 @@ The test asks that a dive from 12, 20 and 32 m goes in close to the helicopter. 
 - `test/joints.js` lines, main to release 1: walk-flat 25 to 28, deck-run-turn 55 to 63, swim 17 to 16, door-sit 5 to 5, seat-to-skid 8 to 8, hull-climb 25 to 23, boom-lift 10 to 12, space 7 and 8, Dead Air 11 and 13 (main 11 and 12).
   - walk-flat, what changed by kind: new "upper arm behind the body" one line per shoulder, "head jumped in one step" 1, "shin shorter than its bone" 1; gone: one "thigh behind the body", one "hand jumped". Net +3.
   - deck-run-turn: "jumped in one step" lines 18 to 24 (hands, knees, feet), "upper arm behind the body" 4 to 6, "hip twisted" 2 to 4, one new "thigh out to the side"; gone: "knee bent backwards", "head bent forward", one "shin shorter". Net +8. Worst line is the same on both (Bosun right elbow backwards 116 deg, live today).
-  - boom-lift and walk-flat also carry "Kid neck longer than the standing model by 5.3 cm": the joint tool's standing model has the old neck; a tool reading, not a pose.
+  - The worst line of walk-flat and boom-lift ("Kid neck longer than the standing model", 5.3 cm) is on main too (5.2 cm).
 - Tests: `same.js <mission> storm 90` identical on sea, trawler, tanker, rig, flood, space, dead. `smoke.js` ok. Pass: seats 38, skid 52, step 5, hoist 15, strop 25, wire-heli 6, carry 16, swimmers 27, rope 19, raft 15, climb 9, respawn 75, plights 49, solo-winch 27, pilot-seat 8, people 10, bodies 16, monitor 29, lift-clip 1, lift-operator 38, winch-call 4, hull-clip 52 of 52, dive-stays 6 (after the wire fix). `hull-climb` 38 pass, 1 fail: the known squall line, as main.
 
 ### Pictures
