@@ -24,7 +24,7 @@ node handover/tools/bench/bench.js serve --root C:/Users/Micha/RescueCrew/rc-han
 
 ## The two modes (the "What" box at the top)
 
-**STAND - one person on the stage.** Pick the person (every row of the worktree's `Art.LOOK`), tick player / swimmer gear / dry / hurt / helmet off / axe, set the size, pick a pose (every `pose...` method the worktree's `Doll` has) and a prop (sea junk: crate, barrel, ring; moved with the six buttons). Drag to turn; `front side back other top`; `- +` or wheel or pinch for distance. `+1 +10 +60 play` run the pose's own clock (strokes, waves). "Measured now" is the worktree's own `Clipping.check` (2 cm flat, body against itself, the prop and the floor; joined segments exempt) and `Joints`.
+**STAND - one person on the stage.** Pick the person (every row of the worktree's `Art.LOOK`), tick player / swimmer gear / dry / hurt / helmet off / axe, set the size, pick a pose (every `pose...` method the worktree's `Doll` has) and a prop, each made by the game's own builder: crate, barrel, life ring, life raft, rescue basket, helicopter, upturned trawler hull, car, van, tree (moved with the six buttons; small things start 0.8 m in front, big things behind and the camera pulls back to take in both). `show solid balls` draws the body the physics knows, one ball per joint at the size the sim collides it with: where the drawn body is outside a ball (boots, fins, hands) the game lets that much into a deck or a wall. Drag to turn; `front side back other top`; `- +` or wheel or pinch for distance. `+1 +10 +60 play` run the pose's own clock (strokes, waves). "Measured now" is the worktree's own `Clipping.check` (2 cm flat, body against itself, the prop and the floor; joined segments exempt) and `Joints`.
 
 A STAND pose is the limbs pulled to the pose's own targets on a held torso. It is NOT the game's physics: no gravity, seat, wire, water or deck. Five poses are done against something else and get a stand-in (the page says which): `sill` a hook in the lap, `skid` a wire, sill and step, `climb` a pipe, `hug` and `carry` somebody 0.4 m in front. "as placed" is how the body is built, not a pose the game shows. Use STAND to compare bodies, outfits and props. Its figures are never a release figure.
 
@@ -38,6 +38,7 @@ Address parameters: `?move=<scene>`; for STAND `?look=pilot&pose=sit&prop=crate`
 node handover/tools/bench/bench.js list                                   # looks, poses, props, scenes of this worktree
 node handover/tools/bench/bench.js shot --out <folder> --look swimmer,pilot --pose ,sit,hang --own --gear
 node handover/tools/bench/bench.js shot --out <folder> --look all --no-pics              # every person as placed: does each build, what clips
+node handover/tools/bench/bench.js shot --out <folder> --look swimmer --pose stand --prop helicopter --own --gear --balls
 node handover/tools/bench/bench.js shot --out <folder> --scene skid-out --steps 120 --every 60
 ```
 
@@ -51,8 +52,8 @@ Writes `<stem>-front|side|back|other.png` (1280 x 720, panel included), `table.t
 
 ## Limits
 
-- Not tried on a tablet, a phone, with touch or online. Layout is a 300 px panel on the left (`<<` folds it).
-- STAND props are the three sea junk kinds only. Not yet: furniture, helicopter, hull, strops, hook, buildings; colour and size sliders with export; the solids overlay (audit's later slices).
+- Not tried on a real tablet or phone, with a finger, or online. Seen at phone size (812 x 375) in the desktop browser's emulation only. Layout is a 300 px panel on the left (`<<` folds it).
+- Not on the stage yet: fire furniture (its builder `furn` in `js/fire/art.js` is not exported and draws into a room, so it cannot be called from a tool without a game edit), strops, hook, rig, tanker, buildings; colour and size sliders with export; solids of anything but the person.
 - STAND measures a figure only where it has `torso`, `head`, `bones`, `ends` (main and body-fit have); otherwise the body is one piece and the page says so.
 - The dog's joints are not read (the joint tool does not read dogs).
 - Scenes whose moment takes long to reach freeze the page while they are set up (the game is played to it in one go).
