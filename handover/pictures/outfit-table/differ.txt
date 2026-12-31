@@ -1,4 +1,4 @@
-outfit sheet: 172 cells on 19 pages, 0 cells with a pixel that differs, page errors 0
+outfit sheet: 179 cells on 19 pages, 0 cells with a pixel that differs, page errors 0
 same   A swimmer    not a player, wet = harness: 0 px
 same   A swimmer2   not a player, wet = harness: 0 px
 same   A swimmer3   not a player, wet = harness: 0 px
@@ -121,6 +121,13 @@ same   B nurse      not a player, dry = shirt: 0 px
 same   B neighbour  not a player, dry = shirt: 0 px
 same   B gardener   not a player, dry = shirt: 0 px
 same   B baker      not a player, dry = shirt: 0 px
+same   B astro1     not a player, dry = shirt: 0 px
+same   B astro2     not a player, dry = shirt: 0 px
+same   B astro3     not a player, dry = shirt: 0 px
+same   B astro4     not a player, dry = shirt: 0 px
+same   B astro5     not a player, dry = shirt: 0 px
+same   B astro7     not a player, dry = shirt: 0 px
+same   B astro6     not a player, dry = shirt: 0 px
 same   C swimmer    player, wet = rescue swimmer, harness: 0 px
 same   C swimmer    player + gear (2 strops), wet = rescue swimmer, harness + swimmer's gear: 0 px
 same   C swimmer    player + gear (2 strops), wet, axe = rescue swimmer, harness + swimmer's gear + axe: 0 px

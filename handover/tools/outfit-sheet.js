@@ -14,7 +14,7 @@ function playwright() { try { return require('playwright'); } catch (e) { /* not
   await p.addInitScript(() => { localStorage.setItem('rescue-crew.opt', JSON.stringify({ sound: false, music: 'off', hold: true })); let q = 77; Math.random = () => (q = q * 16807 % 2147483647) / 2147483647; });
   await p.goto(url.pathToFileURL(path.join(ROOT, 'index.html')).href); await p.waitForFunction('globalThis.__game && globalThis.Art && globalThis.Rescue');
   await p.evaluate(() => { requestAnimationFrame = () => 0; }); await p.addScriptTag({ path: path.join(ROOT, 'js', 'outfit.js') });
-  const pages = await p.evaluate(() => {
+  const pages = await p.evaluate(MUT => { if (MUT) globalThis.Outfit.TORSO.buckle[0][3][2] -= .01; // MUTATE=1: the table's belt buckle 1 cm forward, to see that the pixel compare catches it (give another OUTFOLDER)
     const T = THREE, TW = 210, TH = 300, COLS = 2, ROWS = 5, CW = TW * 4 + 16, CH = TH + 34, { Figure, LOOK } = Art, Doll = Rescue._.Doll, V = (x, y, z) => new T.Vector3(x, y, z);
     const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; const R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(TW, TH, false); R.setClearColor(0x8d99a6);
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, TW / TH, .1, 60), sun = new T.DirectionalLight(0xffffff, 1.15); scene.add(new T.HemisphereLight(0xffffff, 0x8a94a0, .95), sun, sun.target);
@@ -24,7 +24,7 @@ function playwright() { try { return require('playwright'); } catch (e) { /* not
       R.render(scene, cam); scene.remove(f.g); tx.drawImage(cv, 0, 0); return tx.getImageData(0, 0, TW, TH); };
     const Outfit = globalThis.Outfit, K = k => Outfit.PEOPLE[k].kit, all = Object.keys(Outfit.PEOPLE), cells = [];
     for (const k of all) cells.push(['A', k, {}]);
-    for (const k of all) if (['rescue', 'survivor', 'civilian', 'dog'].includes(K(k))) cells.push(['B', k, { dry: 1 }]);
+    for (const k of all) if (['rescue', 'survivor', 'civilian', 'station', 'dog'].includes(K(k))) cells.push(['B', k, { dry: 1 }]);
     for (const k of all) if (K(k) === 'rescue') for (const o of [{ own: {} }, { own: { strops: 2 } }, { own: { strops: 2 }, axe: 1 }, { own: { strops: 0 }, dry: 1 }]) cells.push(['C', k, o]);
     for (const k of ['skipper', 'diver', 'fire1', 'fire5', 'walker1', 'astro1']) cells.push(['C', k, { own: K(k) === 'rescue' || K(k) === 'survivor' ? { strops: 2 } : {} }]);
     for (const k of all) if (K(k) === 'pressure') cells.push(['C', k, { own: {}, nohat: 1 }]);
@@ -43,7 +43,7 @@ function playwright() { try { return require('playwright'); } catch (e) { /* not
       differ.push([grp, look, tell(o), t.wear.name, bad]); n++;
     }
     flush(); return { out, differ };
-  });
+  }, !!process.env.MUTATE);
   for (const [name, data] of pages.out) fs.writeFileSync(path.join(OUT, name), Buffer.from(data.split(',')[1], 'base64'));
   const bad = pages.differ.filter(r => r[4]), lines = [`outfit sheet: ${pages.differ.length} cells on ${pages.out.length} pages, ${bad.length} cells with a pixel that differs, page errors ${errors.length}`, ...errors.slice(0, 10), ...pages.differ.map(r => `${r[4] ? 'DIFFER' : 'same  '} ${r[0]} ${r[1].padEnd(10)} ${r[2]} = ${r[3]}: ${r[4]} px`)];
   fs.writeFileSync(path.join(OUT, 'differ.txt'), lines.join('\r\n') + '\r\n'); console.log(lines[0]); for (const l of errors.slice(0, 10)) console.log(l); for (const r of bad) console.log('DIFFER', r.join(' | ')); console.log('pages:', pages.out.map(x => x[0]).join(' '));
