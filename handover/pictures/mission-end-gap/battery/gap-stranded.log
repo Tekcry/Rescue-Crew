@@ -1,0 +1,8 @@
+ok   storm, trawler: helicopter lost at 150 s with 1 of the crew alive and no relief left to come
+ok   it ends ("crew") with 1 of the crew still alive
+ok   12 s after the loss: time to see the wreck, not for ever
+ok   monster, trawler: helicopter lost at 29 s, nothing comes, it ends ("crew") 12 s later with 1 of the crew alive
+ok   somebody of the crew was alive when it ended (or this proves nothing)
+ok   squall, trawler: helicopter lost at 20 s, a relief is coming: not ended 70 s later (still going)
+ok   and the relief helicopter is there by then
+ok   monster, flood (it has a boat): helicopter lost, 1 of the crew alive: not ended, the boat is theirs to use
