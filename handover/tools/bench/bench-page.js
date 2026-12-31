@@ -57,7 +57,7 @@ const ui = {};
 function panel() {
   const p = el('div', { id: 'kit-mark' }), b = (text, fn, id) => el('button', { text, onclick: fn, ...(id ? { id } : {}) }), sel = (id, fn) => el('select', { id, onchange: fn }), chk = (id, text, fn) => el('label', { class: 'chk' }, [el('input', { type: 'checkbox', id, onchange: fn }), text]);
   const I = Bench.info, sc = Bench.scene;
-  p.append(b('<<', () => { p.classList.toggle('shut'); $('b-drag').style.left = p.classList.contains('shut') ? '44px' : PW + 'px'; draw(); }, 'b-fold'), el('h1', { text: 'Workbench' }),
+  p.append(b('<<', () => { p.classList.toggle('shut'); dock(); draw(); }, 'b-fold'), el('h1', { text: 'Workbench' }),
     el('small', { text: [I.branch ? I.branch + ' ' + (I.commit || '') + (I.dirty ? ' +changes' : '') : '', Bench.info.version ? 'game v' + Bench.info.version : '', I.root || ''].filter(Boolean).join(' - ') || 'branch not known (not served by bench.js)' }),
     el('h2', { text: 'What' }), ui.scene = sel('b-scene', () => { const v = ui.scene.value, q = new URLSearchParams(); if (v) q.set('move', v); location.search = q.toString(); }));
   ui.scene.append(el('option', { value: '', text: 'STAND: one person on the stage' }));
@@ -79,14 +79,17 @@ function panel() {
   for (const k of ['pointerup', 'pointercancel']) d.addEventListener(k, e => { pts.delete(e.pointerId); gap = 0; });
   d.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false });
 }
+// where the panel is: down the left when the window is wider than tall, along the bottom when it is held upright. Read again at every picture, so turning a phone round needs nothing
+function dock() { const p = $('kit-mark'), d = $('b-drag'); if (!p || !d) return [0, 0]; const port = innerWidth < innerHeight && innerWidth < 820, shut = p.classList.contains('shut'); document.body.classList.toggle('b-port', port); document.body.classList.toggle('b-shut', shut); $('b-fold').textContent = shut ? '>>' : '<<'; const r = p.getBoundingClientRect(); d.style.left = port ? '0' : r.width + 'px'; return port ? [0, r.height] : [r.width, 0]; }
 const cam = { yaw: Math.PI, pitch: .12, dist: 4.6, fov: 36, named: 'front' };
 function zoom(k) { cam.dist = Math.max(.6, Math.min(40, cam.dist * k)); cam.named = null; draw(); }
 // where the camera is for the body it turns about: f is the body's own frame (c, fwd), so "front" is from in front of the person whichever way they face
 function eyeOf(f) { const T = THREE, fw = new T.Vector3(f.fwd.x, 0, f.fwd.z); if (fw.lengthSq() < .01) fw.set(0, 0, -1); fw.normalize(); const base = Math.atan2(fw.x, fw.z), a = base + cam.yaw + Math.PI, cp = Math.cos(cam.pitch); /* yaw pi = from the front */
-  const at = new T.Vector3().copy(f.c), eye = new T.Vector3(at.x + Math.sin(a) * cp * cam.dist, at.y + Math.sin(cam.pitch) * cam.dist, at.z + Math.cos(a) * cp * cam.dist);
-  // the panel covers the left of the picture: camera and aim are moved left together so that the body sits in the middle of what is left
-  const pw = $('kit-mark').classList.contains('shut') ? 44 : PW, dir = new T.Vector3().subVectors(at, eye).normalize(), right = new T.Vector3().crossVectors(dir, new T.Vector3(0, 1, 0)); if (right.lengthSq() < 1e-6) right.set(1, 0, 0); right.normalize(); const sh = pw / 2 * (2 * cam.dist * Math.tan(cam.fov * Math.PI / 360) / innerHeight); eye.addScaledVector(right, -sh); at.addScaledVector(right, -sh);
+  const [pw, ph] = dock(), D = cam.dist * Math.max(innerHeight / Math.max(80, innerHeight - ph), .8 * innerHeight / Math.max(80, innerWidth - pw), 1) /* further back when the part of the window the panel leaves is short or narrow, so a whole person still fits */, at = new T.Vector3().copy(f.c), eye = new T.Vector3(at.x + Math.sin(a) * cp * D, at.y + Math.sin(cam.pitch) * D, at.z + Math.cos(a) * cp * D);
+  // the panel covers the left (or, held upright, the bottom) of the picture: camera and aim are moved together so that the body sits in the middle of what is left
+  aside(eye, at, cam.fov, pw, ph);
   return [eye, at]; }
+function aside(eye, at, fov, pw, ph) { const T = THREE, dir = new T.Vector3().subVectors(at, eye), D = dir.length(); dir.normalize(); const right = new T.Vector3().crossVectors(dir, new T.Vector3(0, 1, 0)); if (right.lengthSq() < 1e-6) right.set(1, 0, 0); right.normalize(); const up = new T.Vector3().crossVectors(right, dir), m = 2 * D * Math.tan(fov * Math.PI / 360) / innerHeight /* metres to a pixel at the body */; eye.addScaledVector(right, -pw / 2 * m).addScaledVector(up, -ph / 2 * m); at.addScaledVector(right, -pw / 2 * m).addScaledVector(up, -ph / 2 * m); }
 const VIEW = { front: [Math.PI, .06], side: [Math.PI / 2, .06], back: [0, .06], other: [Math.PI * .75, .5], top: [Math.PI, 1.45] };
 Bench.view = v => { if (typeof v === 'string') { const a = VIEW[v]; if (!a) return; cam.yaw = a[0]; cam.pitch = a[1]; cam.named = v; } else Object.assign(cam, v, { named: null }); draw(); return { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }; };
 
@@ -98,7 +101,9 @@ const ARG = { hang: .9, swing: { x: 0, y: 0 }, trot: { k: .5 }, pilot: { x: 0, y
   hug: (L, d) => ({ f: { c: L(0, .3, .4), up: d.f.up.clone(), fwd: d.f.fwd.clone(), right: d.f.right.clone() } }), carry: (L, d) => ({ f: { c: L(0, .3, .4), up: d.f.up.clone(), fwd: d.f.fwd.clone(), right: d.f.right.clone() } }) };
 const STANDIN = { sill: 'a hook in the lap', skid: 'a wire, a sill and a step where the helicopter would have them', climb: 'a pipe 0.3 m in front', hug: 'somebody 0.4 m in front', carry: 'somebody 0.4 m in front' }; // what the game hands each pose when nothing special is going on (js/storm/sim.js, the callers of pose())
 // what can stand beside the person: each made by the game's own builder, whatever this worktree's builder makes. A builder that is missing or throws is said, not hidden
-const PROPS = { crate: ['crate (sea junk)', () => Art.junk('crate', 0)], barrel: ['barrel (sea junk)', () => Art.junk('barrel', 0)], ring: ['life ring (sea junk)', () => Art.junk('ring', 0)], raft: ['life raft', () => Art.raft()], basket: ['rescue basket', () => Art.basket()], helicopter: ['helicopter', () => Art.helicopter()], hull: ['upturned trawler hull', () => Art.wreck()], car: ['car (scenery)', () => Scenery.car('sedan', 0xd8563a)], van: ['van (scenery)', () => Scenery.car('van', 0xf4f6f4)], tree: ['tree (scenery)', () => Scenery.tree()] };
+const PROPS = { crate: ['crate (sea junk)', () => Art.junk('crate', 0)], barrel: ['barrel (sea junk)', () => Art.junk('barrel', 0)], ring: ['life ring (sea junk)', () => Art.junk('ring', 0)], raft: ['life raft', () => Art.raft()], basket: ['rescue basket', () => Art.basket()], helicopter: ['helicopter', () => Art.helicopter()], hull: ['upturned trawler hull', () => Art.wreck()], hook: ['winch hook (a copy of the one in the game)', () => shownCopy('hookM')], strop: ['strop loop on the hook (a copy)', () => shownCopy('loopM')], car: ['car (scenery)', () => Scenery.car('sedan', 0xd8563a)], van: ['van (scenery)', () => Scenery.car('van', 0xf4f6f4)], tree: ['tree (scenery)', () => Scenery.tree()] };
+// gear the game makes once inside js/main.js and keeps there: a copy of it, shown, for the stage
+const shownCopy = name => { if (typeof globalThis.__x !== 'function') throw new Error('the game\'s own scope cannot be reached (no __x hook)'); const o = __x(name).clone(true); o.traverse(m => { m.visible = true; }); o.position.set(0, 0, 0); o.quaternion.identity(); return o; };
 const made = r => r && r.isObject3D ? r : r && r.g && r.g.isObject3D ? r.g : null;
 function stage() {
   const T = THREE, cv = $('b-stage'); cv.style.display = 'block'; const R = S1.R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.setClearColor(0x8d99a6);
@@ -106,7 +111,7 @@ function stage() {
   const fl = S1.floorM = new T.Group(), disc = new T.Mesh(new T.CylinderGeometry(2.2, 2.2, .04, 48), new T.MeshLambertMaterial({ color: 0x6f7b88 })); disc.position.y = -.02; fl.add(disc);
   for (const r of [.5, 1, 1.5, 2]) { const ring = new T.Mesh(new T.RingGeometry(r - .006, r + .006, 64), new T.MeshBasicMaterial({ color: 0xc8d2dc })); ring.rotation.x = -Math.PI / 2; ring.position.y = .002; fl.add(ring); }
   { const g = new T.Mesh(new T.BoxGeometry(.03, .004, .5), new T.MeshBasicMaterial({ color: 0xffd479 })); g.position.set(0, .003, -1.75); fl.add(g); } /* the mark the person faces */ sc.add(fl);
-  const size = () => { R.setSize(innerWidth, innerHeight, false); S1.cam.aspect = innerWidth / innerHeight; S1.cam.updateProjectionMatrix(); draw(); }; addEventListener('resize', size); R.setSize(innerWidth, innerHeight, false); S1.cam.aspect = innerWidth / innerHeight; S1.cam.updateProjectionMatrix();
+  const size = () => { R.setSize(innerWidth, innerHeight, false); S1.cam.aspect = innerWidth / innerHeight; S1.cam.updateProjectionMatrix(); draw(); }; addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 300)); R.setSize(innerWidth, innerHeight, false); S1.cam.aspect = innerWidth / innerHeight; S1.cam.updateProjectionMatrix();
   for (const k of Object.keys(Art.LOOK)) ui.look.append(el('option', { value: k, text: k })); ui.look.value = Art.LOOK[Q.get('look')] ? Q.get('look') : Art.LOOK.swimmer ? 'swimmer' : Object.keys(Art.LOOK)[0];
   const P = Rescue._.Doll.prototype, names = Object.getOwnPropertyNames(P).filter(n => /^pose[A-Z]/.test(n)).map(n => n[4].toLowerCase() + n.slice(5)); ui.pose.append(el('option', { value: '', text: 'as placed (how the body is built; not a pose the game shows)' })); for (const n of names) ui.pose.append(el('option', { value: n, text: n }));
   ui.prop.append(el('option', { value: '', text: 'none' })); for (const k in PROPS) ui.prop.append(el('option', { value: k, text: PROPS[k][0] }));
@@ -154,7 +159,7 @@ function measureStand() {
 // ---------- MOVE: a kit scene in the real game ----------
 const M = { rows: [], worst: new Map() };
 function stepMove(n) { const to = Kit.i + n, r = Kit.run(Math.min(to, 100000)); for (const row of r.rows) { M.rows[row.step] = row; for (const l of row.clip) { const k = l.a + ' in ' + l.b, w = M.worst.get(k); if (!w) M.worst.set(k, { ...l, step: row.step, steps: 1 }); else { w.steps++; if (l.cm > w.cm) { w.cm = l.cm; w.step = row.step; } } } } M.ended = r.ended; return M.rows[Kit.i]; }
-function drawMove() { const P = Kit.people(); if (!P.length) return; if (cam.named && cam.named !== 'top' && (Kit.views && Kit.views[cam.named] || Kit.specs && Kit.specs[cam.named])) { try { Kit.draw(); Kit.shoot(cam.named); return; } catch (e) { Bench.notes.push('the scene\'s own "' + cam.named + '" view failed: ' + e.message); } } /* the scene's own view where it has one; any drag leaves it for the free camera */
+function drawMove() { const P = Kit.people(); if (!P.length) return; if (cam.named && cam.named !== 'top' && (Kit.views && Kit.views[cam.named] || Kit.specs && Kit.specs[cam.named])) { try { Kit.draw(); const c = Kit.cam(Kit.views && Kit.views[cam.named] || Kit.specs[cam.named]), [pw, ph] = dock(), e = new THREE.Vector3(...c[0]), a = new THREE.Vector3(...c[1]); aside(e, a, c[2], pw, ph); bare(true); look([e.x, e.y, e.z], [a.x, a.y, a.z], c[2]); return; } catch (e) { Bench.notes.push('the scene\'s own "' + cam.named + '" view failed: ' + e.message); } } /* the scene's own view where it has one; any drag leaves it for the free camera */
   const [eye, at] = eyeOf(P[0].f); bare(true); try { look([eye.x, eye.y, eye.z], [at.x, at.y, at.z], cam.fov); } catch (e) { S1.err = 'look(): ' + e.message; } }
 
 const movedMeasured = () => ({ clip: !!globalThis.Clipping && !Kit.notes.some(n => /NOT measured/.test(n)), joints: !!Kit.JW });
