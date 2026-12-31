@@ -75,5 +75,5 @@ Writes `<stem>-front|side|back|other.png` (1280 x 720, panel included), `table.t
 
 - Tick `show solids` (STAND and MOVE). Pink wire balls are what the physics has for each person (every ball of every body in the scene, at its own radius). Where the art shows outside every ball - boots, fins, helmet rim, hands - the picture can pass through things.
 - MOVE also loads the game's own `js/solid.js` and `js/solidview.js` and draws its boxes: green can be stood on, red blocks a person, blue stops the helicopter and wire only.
-- LIMIT: the game declares boxes for the flood town's buildings only. Helicopter, ships, hull and props collide by their own code and are NOT drawn. No kit scene is in the flood town yet, so the box part has shown 0 boxes in every run and is not seen working by anybody.
+- LIMIT: the game declares boxes for the flood town's buildings only. Helicopter, ships, hull and props collide by their own code and are NOT drawn. To see boxes pick `MOVE: flood-town` (kit scene `flood-town.js`, made for this): 54 buildings drawn with their roofs, walls, chimneys and wires.
 - Headless: add `--balls` to `shot` (with `--scene` it prints the counts).
