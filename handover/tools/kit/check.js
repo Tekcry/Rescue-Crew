@@ -1,10 +1,11 @@
 // Tool kit: ONE check command. For each chosen scene: clipping at every step (2 cm flat, body against body and every surface the scene names), the joint-limit list at every step,
 // how far each planted hand or foot slides, a strip, and four views (front, side, back, the other player) at every strip frame and at every step the measures point at. One table at the end.
 //
-//   node <rc-kit>/handover/tools/kit/check.js <scene | area | changed | all> [more ...] [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n] [--list] [--dry]
+//   node <rc-kit>/handover/tools/kit/check.js <scene | area | changed | all> [more ...] [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n] [--list] [--dry] [--no-sheet] [--sheet-tier 1|2|3]
 //
 // Run from the root of the worktree to be checked (or give --root): THAT worktree's game is run and THAT worktree's clipping.js, joints.js and anim-audit.js do the measuring.
 // `changed` picks scenes from `git diff --name-only <base>` through scenes/MAP.js. Record: <out>/<scene>/run.json (format: feedback/status/kit-run-format.md). Exit code 0 when every scene passes.
+// After the table the review sheet is made from the run (handover/tools/flags/sheet.js): <out>/review.html, review-1.png ..., flags.json - flagged frames first, then every frame. --no-sheet leaves it out; --sheet-tier 2 enlarges faults and looks only.
 const path = require('path'), fs = require('fs'), { execFileSync } = require('child_process'), Boot = require('./boot.js');
 const VIEWS = ['front', 'side', 'back', 'other'], LIMITS = { clipCm: 2, slideCm: 2 }, J = ['hd', 'nk', 'sL', 'sR', 'hL', 'hR', 'eL', 'eR', 'aL', 'aR', 'kL', 'kR', 'fL', 'fR'];
 const JN = { hd: 'head', nk: 'neck', sL: 'left shoulder', sR: 'right shoulder', hL: 'left hip', hR: 'right hip', eL: 'left elbow', eR: 'right elbow', aL: 'left hand', aR: 'right hand', kL: 'left knee', kR: 'right knee', fL: 'left foot', fR: 'right foot' };
@@ -126,9 +127,19 @@ function table(runs, o) {
   return L.join('\n');
 }
 
+// ---------- the review sheet: the flagged-frames tool on the folder just written (every scene folder in <out>, so an old scene left there from an earlier run is on the sheet too) ----------
+function sheet(out, tier) {
+  const tool = path.join(__dirname, '..', 'flags', 'sheet.js'); if (!fs.existsSync(tool)) { console.log('no review sheet: ' + fwd(tool) + ' is not in this checkout'); return false; }
+  const mods = [process.env.NODE_PATH, process.env.RC_PLAYWRIGHT, path.resolve(Boot.KITROOT, '..', 'rc-climb', 'node_modules'), 'C:/Users/Micha/RescueCrew/rc-climb/node_modules'].filter(Boolean).join(path.delimiter), t0 = Date.now();
+  try { const txt = execFileSync(process.execPath, [tool, out, '--out', out, ...(tier ? ['--max-tier', String(tier)] : [])], { encoding: 'utf8', env: { ...process.env, NODE_PATH: mods }, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
+    const say = '\nREVIEW SHEET (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s): open ' + fwd(path.join(out, 'review-1.png')) + ' first, then the rest in order (or review.html)\n' + txt.trim().split(/\r?\n/).filter(l => /FLAGGED|tier 1|by rule|review-1\.png to|NOT enlarged|no picture|WARNING/.test(l)).map(l => '  ' + l.trim()).join('\n');
+    console.log(say); fs.appendFileSync(path.join(out, 'table.txt'), say + '\n'); return true;
+  } catch (e) { console.log('\nREVIEW SHEET NOT MADE: ' + String(e.stderr || e.message).trim().split(/\r?\n/).slice(-2).join(' | ')); return false; }
+}
+
 async function main() {
-  const a = process.argv.slice(2), opt = {}, words = []; for (let i = 0; i < a.length; i++) { const w = a[i]; if (w === '--out') opt.out = a[++i]; else if (w === '--root') opt.root = a[++i]; else if (w === '--base') opt.base = a[++i]; else if (w === '--steps') opt.steps = +a[++i]; else if (w === '--no-flagged') opt.noFlagged = true; else if (w === '--no-pics') opt.noPics = true; else if (w === '--list') opt.list = true; else if (w === '--dry') opt.dry = true; else words.push(w); }
-  if (opt.list || !words.length) { console.log('scenes:'); for (const s of Object.values(SCENES)) console.log('  ' + s.name.padEnd(24) + s.area.padEnd(9) + s.title); console.log('areas: ' + AREAS.join(' ') + '\nalso: changed (from git diff --name-only main), all\nusage: node ' + fwd(path.relative(process.cwd(), __filename)) + ' <scene|area|changed|all> [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n]'); process.exit(words.length || opt.list ? 0 : 1); }
+  const a = process.argv.slice(2), opt = {}, words = []; for (let i = 0; i < a.length; i++) { const w = a[i]; if (w === '--out') opt.out = a[++i]; else if (w === '--root') opt.root = a[++i]; else if (w === '--base') opt.base = a[++i]; else if (w === '--steps') opt.steps = +a[++i]; else if (w === '--no-flagged') opt.noFlagged = true; else if (w === '--no-pics') opt.noPics = true; else if (w === '--list') opt.list = true; else if (w === '--dry') opt.dry = true; else if (w === '--no-sheet') opt.noSheet = true; else if (w === '--sheet') opt.noSheet = false; else if (w === '--sheet-tier') opt.sheetTier = a[++i]; else words.push(w); }
+  if (opt.list || !words.length) { console.log('scenes:'); for (const s of Object.values(SCENES)) console.log('  ' + s.name.padEnd(24) + s.area.padEnd(9) + s.title); console.log('areas: ' + AREAS.join(' ') + '\nalso: changed (from git diff --name-only main), all\nusage: node ' + fwd(path.relative(process.cwd(), __filename)) + ' <scene|area|changed|all> [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n] [--no-sheet] [--sheet-tier 1|2|3]'); process.exit(words.length || opt.list ? 0 : 1); }
   const root = path.resolve(opt.root || '.'), o = { root, out: path.resolve(opt.out || path.join(root, 'handover', 'kit-out')), base: opt.base || 'main', steps: opt.steps, noFlagged: opt.noFlagged, noPics: opt.noPics, branch: git(root, 'rev-parse', '--abbrev-ref', 'HEAD') || '?', commit: git(root, 'rev-parse', '--short', 'HEAD') || '?', dirty: !!git(root, 'status', '--porcelain', '--untracked-files=no') };
   const c = choose(words, root, o.base); if (c.note) console.log(c.note); if (!c.names.length) { console.log('nothing to check'); process.exit(0); } if (opt.dry) { console.log('would check: ' + c.names.join(' ')); process.exit(0); }
   fs.mkdirSync(o.out, { recursive: true }); const t0 = Date.now(), b = await Boot.launch({ root }), runs = [];
@@ -136,7 +147,8 @@ async function main() {
   await b.close();
   const sum = { format: 1, root: fwd(root), branch: o.branch, commit: o.commit, dirty: o.dirty, when: new Date().toISOString(), seconds: +((Date.now() - t0) / 1000).toFixed(1), scenes: runs.map(r => ({ scene: r.scene, area: r.area, pass: r.pass, seconds: r.seconds, folder: r.scene, totals: r.totals })) };
   fs.writeFileSync(path.join(o.out, 'summary.json'), JSON.stringify(sum, null, 1)); const txt = table(runs, o) + '\ntotal ' + sum.seconds + ' s'; fs.writeFileSync(path.join(o.out, 'table.txt'), txt + '\n'); console.log(txt);
+  if (!opt.noSheet && !opt.noPics) sheet(o.out, opt.sheetTier);
   process.exit(runs.every(r => r.pass) ? 0 : 1);
 }
 if (require.main === module) main().catch(e => { console.error(e.stack || e); process.exit(2); });
-module.exports = { SCENES, AREAS, choose, changedScenes, runScene, table, slides, LIMITS, VIEWS };
+module.exports = { SCENES, AREAS, choose, changedScenes, runScene, table, slides, sheet, LIMITS, VIEWS };

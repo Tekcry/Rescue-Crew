@@ -53,7 +53,7 @@ function readKit(run, M, claimed) {
     for (const c of (j.worst && j.worst.clip) || []) s.clip.push({ step: c.step, run: 'kit', a: c.a, b: c.b, cm: c.cm, allowed: c.allowed ?? lim.clipCm, over: true, span: c.steps ? `over on ${c.steps} steps, ${c.first} to ${c.last}` : '' });
     for (const q of (j.worst && j.worst.slide) || []) if (q.step != null) s.slide.push({ step: q.step, run: 'kit', who: q.who, what: `${q.limb} on ${q.on}`, cm: q.cm });
     for (const q of j.flagged || []) s.kit.push({ step: q.step, why: (q.why || []).join('; ') });
-    s.measured.clipEveryStep = true; s.measured.joints = true; s.measured.slide = j.steps.some(st => (st.slide || []).length) || !!((j.worst && j.worst.slide) || []).length;
+    const jm = j.measured || {}; s.measured.clipEveryStep = jm.clipping !== false; s.measured.joints = jm.joints !== false; if (jm.clipping === false) M.unmeasured.push(`${s.name} run.json: clipping was NOT measured in this run (measured.clipping is false)`); if (j.failed) s.notes.push('the scene BROKE in the kit run: nothing was measured'); s.measured.slide = j.steps.some(st => (st.slide || []).length) || !!((j.worst && j.worst.slide) || []).length;
     for (const n of j.notes || []) { s.notes.push('kit note: ' + n); if (/not measured|unmeasured|could not be measured/i.test(n)) M.unmeasured.push(`${s.name} run.json: ${n}`); }
     for (const e of j.errors || []) s.notes.push('page error in the run: ' + String(e).slice(0, 200));
     if (j.totals && j.totals.repeatable === false) s.notes.push('the second run (flagged pictures) was NOT identical to the first: flagged pictures may not show the measured step exactly');
