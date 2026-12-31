@@ -71,8 +71,8 @@
       return { at, n: V(n[0], n[1], n[2]).applyQuaternion(obj.q), rise, e, hand: h, stand: t.stand, along: u, extra: t.extra };
     },
     rim(obj, hold, l, body) {
-      const b = hold.box || hold, ex = Math.max(b.x0 - l.x, l.x - b.x1), ez = Math.max(b.z0 - l.z, l.z - b.z1), e = Math.max(ex, ez), r = hold.reach || REACH; if (e > r[1] || e < r[0]) return null;
-      const x = clamp(l.x, b.x0, b.x1), z = clamp(l.z, b.z0, b.z1), top = hold.top !== undefined ? hold.top : hold.box ? b.y1 : 0, y = typeof hold.y === 'function' ? hold.y(x) : hold.y !== undefined ? hold.y : top;
+      const b = 'box' in hold ? hold.box : hold; if (!b) return null; const ex = Math.max(b.x0 - l.x, l.x - b.x1), ez = Math.max(b.z0 - l.z, l.z - b.z1), e = Math.max(ex, ez), r = hold.reach || REACH; if (e > r[1] || e < r[0]) return null;
+      const x = clamp(l.x, b.x0, b.x1), z = clamp(l.z, b.z0, b.z1), top = hold.top !== undefined ? hold.top : 'box' in hold ? b.y1 : 0, y = typeof hold.y === 'function' ? hold.y(x) : hold.y !== undefined ? hold.y : top;
       const at = obj.world(x, top, z, V()), rise = hold.riseAt ? at.y - body.lv : obj.pos.y + y - body.lv; if (high(hold, rise)) return null;
       const mid = hold.face === 'middle', n = ex > ez ? V((mid ? l.x > 0 : l.x - b.x1 > b.x0 - l.x) ? -1 : 1, 0, 0) : V(0, 0, (mid ? l.z > 0 : l.z - b.z1 > b.z0 - l.z) ? -1 : 1), st = hold.stand === undefined ? .8 : hold.stand;
       return { at, n: V(n.x, 0, n.z).applyQuaternion(obj.q), rise, e, hand: [x, top, z], stand: [x + n.x * st, y, z + n.z * st], along: ex > ez ? z : x };
@@ -129,7 +129,7 @@
   function check(set) {
     if (!set.obj || !(set.near > 0) || !Array.isArray(set.holds)) throw new Error('holds: a set needs obj, near and holds');
     for (const h of set.holds) { const name = h.kind + (h.id ? ' ' + h.id : ''); if (!KIND[h.kind]) throw new Error('holds: unknown kind ' + h.kind); if (h.use && !USE.includes(h.use)) throw new Error('holds: ' + name + ' has unknown use ' + h.use);
-      const o = (h.kind === 'rim' || h.kind === 'box') && h.box ? h.box : h; for (const k of NEED[h.kind]) if ((k.length === 2 ? o : h)[k] === undefined) throw new Error('holds: ' + name + ' needs ' + k);
+      const o = h.box || h; if (!('box' in h)) for (const k of NEED[h.kind]) if (o[k] === undefined) throw new Error('holds: ' + name + ' needs ' + k);
       if (h.kind === 'edge' && h.a[0] !== h.b[0] && h.a[2] !== h.b[2]) throw new Error('holds: an edge runs along x or along z of its own thing' + (h.id ? ': ' + h.id : ''));
       if (h.grips && (h.kind !== 'edge' || !h.grips.every(g => g[0] <= g[1]))) throw new Error('holds: grips are stretches [lo, hi] along an edge: ' + name); }
     return set;
