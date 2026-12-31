@@ -48,6 +48,8 @@ Rules for that block:
 - A scene whose `same twice` column says `NO` is not repeatable: say so.
 - `n/m` (not measured) can never be reported as clean.
 - Kit clipping on the hull climb is a box measure and overstates round limbs: the release figure there is `handover/tools/sea/hullclip.js` and `test/hull-clip.js` (see `feedback/status/tool-kit.md`).
+- A hand on the strap under the hook is judged ALONG THE STRAP from the chest ring (the `SLIDE`/`slide` line that says "along it from the chest ring"; it also gives how far the hand is off the strap's line). The old figure from the hook is printed beside it, marked "not judged": do not quote it as the slide.
+- The BACK view of the doorway scenes, and the view down the wire in wire-hang and two-up, are taken with the helicopter NOT drawn (the view note says so): judge contact with the sill, floor and skid in the front and side views.
 - Feet scenes (`deck-feet`, `hull-feet`, `rib-feet`) also print `sole` lines: every drawn point of boot and fin against the deck's own surface. They do not enter pass or fail; paste them with the table. A `sole` line ending `0 samples` was not checked against the drawn surface: read it as n/m.
 - `dead-hand-over-hand` sets every room lamp full on for the pictures; the game starts that station dark. `n/m` clipping there on a branch with no space measure.
 - In a tight room (fire, space) the camera is moved round the body when a wall is in the way: such a picture is not from where its view note says. Judge the pose, not the angle.
