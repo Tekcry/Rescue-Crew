@@ -19,7 +19,7 @@ const RULES = [
   { code: 'JOINT', tier: 1, means: 'A joint line: elbow or knee past straight or the wrong way, range exceeded, limb longer than its bones, or a joint that jumped between steps.',
     run(s, add) { for (const j of s.joints) add(j.step, j.text + (j.step == null ? ' (the record gives no step for this)' : '') + from(s, j), { key: j.key, rank: j.rank }); } },
 
-  { code: 'PLANT', tier: 1, means: 'A planted hand or boot moved more than 1 cm from where it was put.',
+  { code: 'PLANT', tier: 1, means: 'A planted hand or boot moved more than the limit from where it was put (1 cm; a kit run carries its own limit, 2 cm, and the reason line says which).',
     run(s, add, L) {
       const lim = s.slideCm ?? L.slideCm;
       for (const p of s.slide) if (p.cm > lim) {

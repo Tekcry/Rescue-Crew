@@ -14,13 +14,15 @@ Playwright is found in `rc-climb/node_modules` without setting anything (`NODE_P
 
 | Command | What it does |
 |---|---|
-| `check.js <scene\|area\|changed\|all>` | For each scene: clipping at every step, the joint list at every step, planted-limb slide, a strip, four views. One table. |
+| `check.js <scene\|area\|changed\|all>` | For each scene: clipping at every step, the joint list at every step, planted-limb slide, a strip, four views. One table, then ONE REVIEW SHEET (flagged frames first, then every frame). |
 | `area.js <area\|changed>` | The area's own tests, lockstep (`test/same.js`, full crew and one person + AI), then smoke. One table with exit codes and failing lines. |
 | `check.js --list` | The scenes and areas. |
 
 `changed` reads `git diff --name-only main` and picks scenes (or areas) through `scenes/MAP.js`.
 
-Options for `check.js`: `--out folder` (default `handover/kit-out` in the checked worktree, not committed; give it when the worktree is not yours), `--root worktree`, `--base branch`, `--no-flagged` (skip the second run), `--no-pics`, `--steps n`.
+Options for `check.js`: `--out folder` (default `handover/kit-out` in the checked worktree, not committed; give it when the worktree is not yours), `--root worktree`, `--base branch`, `--no-flagged` (skip the second run), `--no-pics`, `--steps n`, `--no-sheet` (no review sheet), `--sheet-tier 2` (enlarge faults and looks only: a first pass, never the release review), `--everybody` (joints, and in space clipping, of everyone in the scene and not only the watched bodies), `--as "branch commit"` (the label to print when the root is a `git archive` copy of a tip).
+
+Build sessions: the short page with the exact commands and what to paste into a Gate 2 report is `FOR-BUILD-SESSIONS.md` beside this file.
 Options for `area.js`: `--jobs 3`, `--no-smoke`, `--no-lockstep`, `--timeout seconds`, `--out folder`.
 
 Time, measured 31 Dec with four build sessions also running: one scene 30 to 75 s, all six scenes 5 min 14 s. `area.js` time is the tests' own.
@@ -29,6 +31,8 @@ Time, measured 31 Dec with four build sessions also running: one scene 30 to 75 
 
 ```
 <out>/table.txt, summary.json
+<out>/review-1.png, review-2.png ...  the review sheet, 2000 px wide pages: page 1 the summary, then the flagged frames enlarged (faults, looks, key poses), then every frame
+<out>/review.html, flags.json      the same sheet as one page, and the flags as data (made by handover/tools/flags/sheet.js; see flags/FLAGS.md)
 <out>/<scene>/run.json            every step: clipping lines, joint lines, slide, picture names
 <out>/<scene>/strip.jpg           the side view of every strip frame
 <out>/<scene>/<view>-<step>.png   front, side, back, other (the other player's view), 1000 x 640

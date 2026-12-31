@@ -43,17 +43,20 @@ function readKit(run, M, claimed) {
     if (j.format !== 1) s.notes.push(`run.json says format ${j.format}; this reader knows format 1 and reads the fields it knows`);
     s.stepSeconds = j.stepSeconds || STEP; s.stepsRun = j.stepsRun || j.steps.length; s.slideCm = lim.slideCm;
     for (const v of j.views || []) addView(s, v);
+    // a real kit run has one row per pair, joint line and planted limb in `worst`, each with its worst step and how long it lasted: ONE flag each, at that step. (Flagging every step a line is over on would flag nearly every picture: a line that lasts 300 steps is one fault, not 12.) A record without `worst` is read step by step
+    const W = j.worst || {}, perStep = { clip: !Array.isArray(W.clip), joints: !Array.isArray(W.joints), slide: !Array.isArray(W.slide) };
     for (const st of j.steps) {
-      for (const c of st.clip || []) s.clip.push({ step: st.step, run: 'kit', a: c.a, b: c.b, cm: c.cm, allowed: c.allowed ?? lim.clipCm, over: true });
-      for (const q of st.joints || []) s.joints.push({ step: st.step, run: 'kit', who: q.who, text: `${q.who} ${q.joint} ${q.kind} ${q.value} ${q.unit || ''} (limit ${q.limit})`, key: `${q.who}|${q.joint}|${q.kind}`, rank: Math.abs((q.value || 0) - (q.limit || 0)) });
-      for (const q of st.slide || []) s.slide.push({ step: st.step, run: 'kit', who: q.who, what: `${q.limb} on ${q.on}`, cm: q.cm });
+      if (perStep.clip) for (const c of st.clip || []) s.clip.push({ step: st.step, run: 'kit', a: c.a, b: c.b, cm: c.cm, allowed: c.allowed ?? lim.clipCm, over: true });
+      if (perStep.joints) for (const q of st.joints || []) s.joints.push({ step: st.step, run: 'kit', who: q.who, text: `${q.who} ${q.joint} ${q.kind} ${q.value} ${q.unit || ''} (limit ${q.limit})`, key: `${q.who}|${q.joint}|${q.kind}`, rank: Math.abs((q.value || 0) - (q.limit || 0)) });
+      if (perStep.slide) for (const q of st.slide || []) s.slide.push({ step: st.step, run: 'kit', who: q.who, what: `${q.limb} on ${q.on}`, cm: q.cm });
       if (st.label) s.labels[st.step] = st.label;
       if (st.pics) for (const [v, file] of Object.entries(st.pics)) { const p = path.join(d, file); addView(s, v); claimed.add(path.resolve(p)); s.frames.push({ view: v, step: st.step, n: null, label: st.label || '', file: p, missing: !fs.existsSync(p), kind: st.kind || '' }); }
     }
     for (const c of (j.worst && j.worst.clip) || []) s.clip.push({ step: c.step, run: 'kit', a: c.a, b: c.b, cm: c.cm, allowed: c.allowed ?? lim.clipCm, over: true, span: c.steps ? `over on ${c.steps} steps, ${c.first} to ${c.last}` : '' });
+    for (const q of W.joints || []) s.joints.push({ step: q.step, run: 'kit', who: q.who, text: `${q.who} ${q.joint} ${q.kind} ${q.value} ${q.unit || ''} (limit ${q.limit})` + (q.steps ? `, over on ${q.steps} steps` + (q.first != null ? `, ${q.first} to ${q.last}` : '') : ''), key: `${q.who}|${q.joint}|${q.kind}`, rank: Math.abs((q.value || 0) - (q.limit || 0)) });
     for (const q of (j.worst && j.worst.slide) || []) if (q.step != null) s.slide.push({ step: q.step, run: 'kit', who: q.who, what: `${q.limb} on ${q.on}`, cm: q.cm });
     for (const q of j.flagged || []) s.kit.push({ step: q.step, why: (q.why || []).join('; ') });
-    const jm = j.measured || {}; s.measured.clipEveryStep = jm.clipping !== false; s.measured.joints = jm.joints !== false; if (jm.clipping === false) M.unmeasured.push(`${s.name} run.json: clipping was NOT measured in this run (measured.clipping is false)`); if (j.failed) s.notes.push('the scene BROKE in the kit run: nothing was measured'); s.measured.slide = j.steps.some(st => (st.slide || []).length) || !!((j.worst && j.worst.slide) || []).length;
+    for (const p of j.parts || []) if (!s.measured.parts.includes(p)) s.measured.parts.push(p); const jm = j.measured || {}; s.measured.clipEveryStep = jm.clipping !== false; s.measured.joints = jm.joints !== false; if (jm.clipping === false) M.unmeasured.push(`${s.name} run.json: clipping was NOT measured in this run (measured.clipping is false)`); if (j.failed) s.notes.push('the scene BROKE in the kit run: nothing was measured'); s.measured.slide = j.steps.some(st => (st.slide || []).length) || !!((j.worst && j.worst.slide) || []).length;
     for (const n of j.notes || []) { s.notes.push('kit note: ' + n); if (/not measured|unmeasured|could not be measured/i.test(n)) M.unmeasured.push(`${s.name} run.json: ${n}`); }
     for (const e of j.errors || []) s.notes.push('page error in the run: ' + String(e).slice(0, 200));
     if (j.totals && j.totals.repeatable === false) s.notes.push('the second run (flagged pictures) was NOT identical to the first: flagged pictures may not show the measured step exactly');

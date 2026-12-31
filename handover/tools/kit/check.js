@@ -74,7 +74,7 @@ async function runScene(b, sc, o) {
     const stripSteps = []; let ended = false, cur = 0, frames = 0; const maxFrames = sc.maxFrames || 99;
     for (let to = 0; !ended; to += every) { const r = await g.page.evaluate(to => Kit.run(to), Math.min(to, N)); rows.push(...r.rows); cur = r.at; ended = r.ended || cur >= N;
       const take = !o.noPics && (frames < maxFrames - 1 || ended) && (cur === Math.min(to, N) || ended); if (take) { rows[cur].pics = await shots(g, dir, cur, VIEWS); rows[cur].kind = 'strip'; stripSteps.push(cur); frames++; } }
-    const res = await g.page.evaluate(() => Kit.result()); run.who = res.who; notes.push(...res.notes);
+    const res = await g.page.evaluate(() => Kit.result()); run.who = res.who; run.parts = res.parts || []; notes.push(...res.notes);
     const rec = (res.rec && res.rec.length >= rows.length ? res.rec : res.own).slice(0, rows.length), state = res.own;
     run.stepsRun = rows.length; run.views = VIEWS; run.everybody = !!(sc.everybody || o.everybody); if (run.everybody) notes.push('joint lines are of EVERYBODY in the scene, not only the watched: ' + res.who.join(', '));
     // planted limbs

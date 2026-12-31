@@ -28,19 +28,22 @@ Kit.labelNow = () => { try { return Kit.label ? Kit.label(Kit.i) : globalThis.LA
 Kit.clip = spec => {
   const C = globalThis.Clipping; if (!C) return { list: [], note: 'no clipping tool in this worktree' };
   let r = null, note = null;
-  if (spec === 'fire' || spec && spec.fire) { const set = C.fire(__game); if (Kit.parts) Kit.parts(set); r = C.check(set, null, { min: 1 }); }
+  if (spec === 'fire' || spec && spec.fire) { const set = C.fire(__game); if (Kit.parts) Kit.parts(set); Kit.seen(set); r = C.check(set, null, { min: 1 }); }
   else if (spec === 'space' || spec && spec.space) {
     if (C.strict && C.spaceSolid) { Kit.SOL = Kit.SOL || C.spaceSolid(__game); r = C.strict(__game, null, null, Kit.SOL, {}); }
     else if (C.space) r = C.space(__game, null, null);
     if (r) { /* the space measures read every suit and person in the station: kept to the pairs the watched are in, unless everybody was asked for. Their names there: P1, P2 ... for the crew, their own name for the others */ const s = S(), nm = Kit.people().map(d => d.own ? 'P' + (s.crew.indexOf(d) + 1) : d.name || 'somebody');
       if (!Kit.everybody) { r = { ...r, list: (r.list || []).filter(l => nm.some(n => String(l.a).startsWith(n + ' ') || String(l.b).startsWith(n + ' '))) }; note = 'space clipping: only the pairs the watched suit is in (' + nm.join(', ') + ' in the lines); --everybody lists everyone in the station'; } else note = 'space clipping: EVERYBODY in the station is in the list; the watched suit is ' + nm.join(', '); }
     else return { list: [], note: 'this worktree\'s clipping.js has no measure for space (Clipping.space): clipping NOT measured' };
-  } else if (Kit.sea && AA.set) { const set = AA.set(spec || {}); if (Kit.parts) Kit.parts(set); r = C.check(set, null, { min: 1 }); }
+  } else if (Kit.sea && AA.set) { const set = AA.set(spec || {}); if (Kit.parts) Kit.parts(set); Kit.seen(set); r = C.check(set, null, { min: 1 }); }
   else if (Kit.set) r = C.check(Kit.set(), null, { min: 1 });
   else return { list: [], note: 'no parts named for this scene: clipping NOT measured' };
   const list = (r.list || []).filter(l => l.bad !== undefined ? l.bad : l.cm > (l.allowed ?? 2)).map(l => ({ a: l.a, b: l.b, cm: l.cm, allowed: l.allowed ?? 2, at: l.at || null, cyl: l.cyl ?? undefined }));
   return { list, note };
 };
+
+// every part that was given to the clipping tool on any step, by name: what is not in this list was not measured (a strap, a rope, new gear)
+Kit.partNames = new Set(); Kit.seen = set => { for (const p of (set && set.parts) || []) if (p && p.name) Kit.partNames.add(p.name); };
 
 // ----- one row for the record: where every joint of everybody watched is, and what carries them -----
 Kit.sample = () => {
@@ -51,7 +54,7 @@ Kit.sample = () => {
 };
 
 // ----- the run: steps from..to (a step is one 1/60 s of the game), every one measured. Step 0 is the moment the setup left, before anything moves -----
-Kit.begin = (clipSpec, everybody) => { Kit.spec = clipSpec; Kit.everybody = !!everybody; Kit.i = 0; Kit.ended = false; Kit.JW = globalThis.Joints ? Joints.watch() : null; if (Kit.sea && !AA.stub) { AA.on = true; AA.i = 0; AA.rec.length = 0; } Kit.rec = []; };
+Kit.begin = (clipSpec, everybody) => { Kit.spec = clipSpec; Kit.everybody = !!everybody; Kit.i = 0; Kit.ended = false; Kit.JW = globalThis.Joints ? Joints.watch() : null; if (Kit.sea && !AA.stub) { AA.on = true; AA.i = 0; AA.rec.length = 0; } Kit.rec = []; Kit.partNames = new Set(); };
 Kit.measure = quick => {
   const i = Kit.i; if (Kit.sea && !AA.stub) { if (AA.rec.length <= i) AA.sample(); } Kit.rec[i] = Kit.sample();
   const row = { step: i, clip: [], joints: [], label: Kit.labelNow() }; if (quick) return row;
@@ -67,7 +70,7 @@ Kit.run = (to, quick) => {
   while (Kit.i < to && !Kit.ended) { const i = Kit.i; if (Kit.act) Kit.act(i); if (JT.act) JT.act(i); go(1); Kit.i = i + 1; rows.push(Kit.measure(quick)); if (Kit.done && Kit.done(i) || JT.done && JT.done(i)) Kit.ended = true; }
   return { rows, ended: Kit.ended, at: Kit.i };
 };
-Kit.result = () => ({ rec: Kit.sea && !AA.stub ? AA.rec : null, own: Kit.rec, who: Kit.people().map(d => Kit.nameOf(d)), jointLines: Kit.JW ? Kit.JW.lines() : null, jointList: Kit.JW ? Kit.JW.list().map(f => ({ who: f.who, joint: f.joint, kind: f.what, value: f.figure, limit: f.limit, unit: f.unit, step: f.step, steps: f.steps, first: f.first, last: f.last, at: f.at.map(r4), drawn: !!f.drawn, severity: f.severity })) : null, notes: Kit.notes });
+Kit.result = () => ({ parts: [...Kit.partNames], rec: Kit.sea && !AA.stub ? AA.rec : null, own: Kit.rec, who: Kit.people().map(d => Kit.nameOf(d)), jointLines: Kit.JW ? Kit.JW.lines() : null, jointList: Kit.JW ? Kit.JW.list().map(f => ({ who: f.who, joint: f.joint, kind: f.what, value: f.figure, limit: f.limit, unit: f.unit, step: f.step, steps: f.steps, first: f.first, last: f.last, at: f.at.map(r4), drawn: !!f.drawn, severity: f.severity })) : null, notes: Kit.notes });
 
 // ----- pictures: the four views. A view is { heli: [eye, at, fov] } in the helicopter's own metres, { body: [right, up, forward], aim: [right, up, forward], fov, who } in the watched body's own axes from its middle,
 // { from: k, fov } out of the head of watched body k at the first, { world: [eye, at, fov] }, or a function in the page giving [eye, at, fov]. -----
