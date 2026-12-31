@@ -1,0 +1,49 @@
+wire out 1.36 hook at 2.86 0.16 0.03 | rescuer at 5.05 -12.72 -0.63 free wet 0.83
+ 0.02 falling top 0.00 at 2.01 -1.10 -0.55 | bag 2.04 -0.93 -0.55 | len 0.4 stretch -0.23 F 0 | held no | hook 2.86 0.16 0.03 | hook to rescuer 13.1 m
+ 0.03 falling top 0.00 at 2.03 -1.16 -0.55 | bag 2.08 -0.93 -0.55 | len 0.4 stretch -0.17 F 0 | held no | hook 2.87 0.16 0.03 | hook to rescuer 13.1 m
+ 0.05 falling top 0.00 at 2.04 -1.22 -0.55 | bag 2.12 -0.93 -0.55 | len 0.4 stretch -0.10 F 0 | held no | hook 2.87 0.16 0.03 | hook to rescuer 13.1 m
+ 0.33 falling top 0.00 at 2.27 -2.21 -0.55 | bag 2.76 -1.33 -0.55 | len 1.1 stretch -0.08 F 0 | held no | hook 2.96 0.14 0.10 | hook to rescuer 13.0 m
+ 0.67 falling top 0.00 at 2.32 -2.44 -0.55 | bag 3.39 -2.72 -0.51 | len 1.3 stretch -0.19 F 0 | held no | hook 2.97 0.15 0.12 | hook to rescuer 12.8 m
+ 1.00 falling top 0.00 at 2.32 -2.44 -0.55 | bag 3.89 -4.98 -0.43 | len 2.9 stretch 0.05 F 0 | held no | hook 2.93 0.14 0.08 | hook to rescuer 12.7 m
+ 1.33 falling top 0.00 at 2.32 -2.44 -0.55 | bag 4.30 -8.02 -0.31 | len 5.8 stretch 0.13 F 0 | held no | hook 2.89 0.14 0.04 | hook to rescuer 12.7 m
+ 1.55 TAKEN   top 0.03 at 2.34 -2.35 -0.53 | bag 4.10 -12.52 -0.13 | len 9.8 stretch 0.50 F 0 | held yes | hook 2.88 0.14 0.02 | hook to rescuer 12.8 m
+ 1.67 held    top 0.27 at 2.47 -1.75 -0.40 | bag 4.38 -12.12 -0.13 | len 10.0 stretch 0.50 F 0 | held yes | hook 2.88 0.14 0.02 | hook to rescuer 12.9 m
+ 2.00 held    top 0.93 at 2.86 -0.03 -0.02 | bag 4.99 -11.45 -0.38 | len 11.1 stretch 0.50 F 0 | held yes | hook 2.89 0.14 0.02 | hook to rescuer 12.7 m
+ 2.05 ON HOOK top 1.00 at 2.90 0.14 0.03 | bag 5.06 -11.38 -0.40 | len 11.2 stretch 0.52 F 57 | held yes | hook 2.90 0.14 0.03 | hook to rescuer 12.6 m
+ 2.33 held    top 1.00 at 2.95 0.14 0.03 | bag 5.47 -10.90 -0.46 | len 10.4 stretch 0.87 F 111 | held yes | hook 2.95 0.14 0.03 | hook to rescuer 12.2 m
+ 2.67 held    top 1.00 at 3.09 0.15 0.00 | bag 5.67 -10.55 -0.39 | len 9.6 stretch 1.36 F 220 | held yes | hook 3.09 0.15 0.00 | hook to rescuer 11.8 m
+ 3.00 held    top 1.00 at 3.09 0.15 -0.03 | bag 5.61 -10.64 -0.34 | len 9.6 stretch 1.48 F 271 | held yes | hook 3.09 0.15 -0.03 | hook to rescuer 11.9 m
+ 3.33 held    top 1.00 at 3.09 0.15 -0.01 | bag 5.74 -10.99 -0.31 | len 9.7 stretch 1.82 F 341 | held yes | hook 3.09 0.15 -0.01 | hook to rescuer 12.3 m
+ 3.67 held    top 1.00 at 3.09 0.15 -0.00 | bag 5.79 -11.38 -0.34 | len 10.0 stretch 1.82 F 330 | held yes | hook 3.09 0.15 -0.00 | hook to rescuer 12.7 m
+ 4.00 held    top 1.00 at 3.09 0.15 -0.02 | bag 5.74 -11.58 -0.39 | len 10.2 stretch 1.80 F 314 | held yes | hook 3.09 0.15 -0.02 | hook to rescuer 12.9 m
+ 4.33 held    top 1.00 at 3.09 0.15 -0.02 | bag 5.68 -11.63 -0.43 | len 10.3 stretch 1.80 F 306 | held yes | hook 3.09 0.15 -0.02 | hook to rescuer 12.9 m
+ 4.67 held    top 1.00 at 3.09 0.15 -0.01 | bag 5.71 -11.62 -0.48 | len 10.3 stretch 1.79 F 305 | held yes | hook 3.09 0.15 -0.01 | hook to rescuer 12.9 m
+ 5.00 held    top 1.00 at 3.09 0.15 -0.02 | bag 5.82 -11.61 -0.51 | len 10.3 stretch 1.80 F 310 | held yes | hook 3.09 0.15 -0.02 | hook to rescuer 12.9 m
+ 5.33 held    top 1.00 at 3.09 0.15 -0.02 | bag 5.92 -11.68 -0.51 | len 10.4 stretch 1.81 F 316 | held yes | hook 3.09 0.15 -0.02 | hook to rescuer 13.0 m
+ 5.67 held    top 1.00 at 3.09 0.15 -0.01 | bag 5.99 -11.80 -0.49 | len 10.5 stretch 1.81 F 315 | held yes | hook 3.09 0.15 -0.01 | hook to rescuer 13.1 m
+ 6.00 held    top 1.00 at 3.09 0.15 -0.02 | bag 6.06 -11.85 -0.46 | len 10.6 stretch 1.80 F 305 | held yes | hook 3.09 0.15 -0.02 | hook to rescuer 13.2 m
+ 6.33 held    top 1.00 at 3.09 0.15 -0.02 | bag 6.13 -11.73 -0.44 | len 10.6 stretch 1.70 F 277 | held yes | hook 3.09 0.15 -0.02 | hook to rescuer 13.1 m
+ 6.67 held    top 1.00 at 3.09 0.15 -0.01 | bag 6.21 -11.48 -0.45 | len 10.6 stretch 1.48 F 234 | held yes | hook 3.09 0.15 -0.01 | hook to rescuer 12.9 m
+ 7.00 held    top 1.00 at 3.09 0.15 -0.01 | bag 6.29 -11.22 -0.47 | len 10.4 stretch 1.38 F 221 | held yes | hook 3.09 0.15 -0.01 | hook to rescuer 12.6 m
+ 7.33 held    top 1.00 at 3.09 0.15 -0.02 | bag 6.34 -11.07 -0.52 | len 10.3 stretch 1.39 F 232 | held yes | hook 3.09 0.15 -0.02 | hook to rescuer 12.5 m
+ 7.67 held    top 1.00 at 3.09 0.15 -0.03 | bag 6.39 -11.08 -0.61 | len 10.3 stretch 1.41 F 246 | held yes | hook 3.09 0.15 -0.03 | hook to rescuer 12.5 m
+ 8.00 held    top 1.00 at 3.09 0.15 -0.03 | bag 6.43 -11.19 -0.72 | len 10.3 stretch 1.53 F 271 | held yes | hook 3.09 0.15 -0.03 | hook to rescuer 12.7 m
+ 8.33 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.46 -11.29 -0.83 | len 10.3 stretch 1.65 F 285 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 12.8 m
+ 8.67 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.47 -11.31 -0.88 | len 10.3 stretch 1.68 F 285 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 12.8 m
+ 9.00 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.47 -11.32 -0.88 | len 10.3 stretch 1.68 F 286 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 12.8 m
+ 9.33 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.47 -11.38 -0.83 | len 10.3 stretch 1.73 F 301 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 12.9 m
+ 9.67 held    top 1.00 at 3.09 0.15 -0.03 | bag 6.47 -11.49 -0.78 | len 10.3 stretch 1.81 F 314 | held yes | hook 3.09 0.15 -0.03 | hook to rescuer 13.0 m
+10.00 held    top 1.00 at 3.09 0.15 -0.03 | bag 6.48 -11.58 -0.75 | len 10.4 stretch 1.80 F 311 | held yes | hook 3.09 0.15 -0.03 | hook to rescuer 13.0 m
+10.33 held    top 1.00 at 3.09 0.15 -0.03 | bag 6.51 -11.61 -0.77 | len 10.5 stretch 1.80 F 309 | held yes | hook 3.09 0.15 -0.03 | hook to rescuer 13.1 m
+10.67 held    top 1.00 at 3.09 0.15 -0.03 | bag 6.56 -11.63 -0.82 | len 10.5 stretch 1.80 F 308 | held yes | hook 3.09 0.15 -0.03 | hook to rescuer 13.1 m
+11.00 held    top 1.00 at 3.09 0.15 -0.03 | bag 6.61 -11.62 -0.88 | len 10.5 stretch 1.80 F 305 | held yes | hook 3.09 0.15 -0.03 | hook to rescuer 13.1 m
+11.33 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.65 -11.58 -0.91 | len 10.5 stretch 1.77 F 298 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 13.1 m
+11.67 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.68 -11.50 -0.94 | len 10.5 stretch 1.71 F 286 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 13.0 m
+12.00 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.71 -11.41 -0.97 | len 10.5 stretch 1.64 F 273 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 13.0 m
+12.33 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.74 -11.33 -1.01 | len 10.5 stretch 1.57 F 264 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 12.9 m
+12.67 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.76 -11.32 -1.08 | len 10.5 stretch 1.57 F 270 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 12.9 m
+13.00 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.78 -11.41 -1.12 | len 10.5 stretch 1.67 F 293 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 13.0 m
+13.33 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.80 -11.57 -1.13 | len 10.5 stretch 1.81 F 320 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 13.2 m
+13.67 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.83 -11.72 -1.10 | len 10.7 stretch 1.81 F 315 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 13.3 m
+14.00 held    top 1.00 at 3.09 0.15 -0.04 | bag 6.86 -11.74 -1.05 | len 10.7 stretch 1.79 F 299 | held yes | hook 3.09 0.15 -0.04 | hook to rescuer 13.3 m
+taken after 1.55 s; top on the hook 0.50 s after the take
