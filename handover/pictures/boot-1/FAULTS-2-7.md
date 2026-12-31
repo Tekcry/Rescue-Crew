@@ -39,3 +39,7 @@ How each cause was found: the sheet's own page, zoomed, with every outline paint
 - Back: the thin line along the top edge of the cuff (new, see 6).
 - Sole: thin blue slivers of trouser hem at the outer side of the kid's boots, as before.
 - No new clipping seen.
+
+## Tests on this code
+- smoke 16 ok, 0 FAIL. body 30 ok, 0 FAIL. seats 38 ok, 0 FAIL. skid 52 ok, 0 FAIL. test/sizes.js is not on this branch (it is on branch test-sizes), so it was not run.
+- Kit check, same rows as recorded at 665b0b6 (kit-table.txt): deck-walk FAIL, 385 steps, 32 clip pairs, deepest 21.7 cm, 18 joint lines, slide 10.4 cm, 0 errors. skid-off FAIL, 121 steps, 33 pairs, 33 cm, 0 joint lines, slide 0. door-sit pass, 211 steps, 0, 0, 0, 0. No number changed.
