@@ -32,6 +32,7 @@ Object.assign(LOOK, {
   police: { ...civ(0x1b2238, 0x1b2238, 0xe0a37c, 'police', 0x1b2238), band: 0xe8ff7a }, police2: { ...civ(0x1b2238, 0x1b2238, 0x7a4a2e, 'police', 0x1b2238), band: 0xe8ff7a }, para: { ...civ(0x2f7d5a, 0x2f7d5a, 0xf6c6a2, 'short', 0xc98a3c), band: 0xe8ff7a }, para2: { ...civ(0x2f7d5a, 0x2f7d5a, 0x8d5a3a, 'mate', 0), band: 0xe8ff7a }
 });
 const CIVS = ['civ1', 'civ2', 'civ3', 'civ4', 'civ5', 'civ6', 'civ7', 'civ8', 'civ9', 'civ10', 'civ11', 'civ12'];
+const HUM0 = { sh: [.21, .48, 0], hp: [.12, 0, 0], nk: [0, .56, 0], hd: [0, .86, .03], arm: [.27, .27], leg: [.36, .36] }; // the body before the approved one: the fire street's bystanders keep it until the fire mission is fitted (o.old)
 const HUM = { sh: [.225, .43, 0], hp: [.13, 0, 0], nk: [0, .559, .026], hd: [0, .883, .071], back: .02, arm: [.27, .27], leg: [.36, .36] };
 // Each arm: where the elbow and then the hand point, from the shoulder: [out to its own side, up, forward]
 const POSE = {
@@ -42,7 +43,7 @@ const POSE = {
 };
 function person(look, pose, o) { return lite(() => person_(look, pose, o), 2); }
 function person_(look, pose = 'stand', o = {}) {
-  const S = o.scale || 1.2, P = POSE[pose] || POSE.stand, sit = P.legs, hip = sit ? .52 * S : .785 * S, at = (x, y, z) => ({ x: x * S, y: hip + y * S, z: -z * S }), D = HUM, p = { hd: at(0, D.hd[1], D.hd[2] - (o.gaze || 0) * .09), nk: at(...D.nk) };
+  const S = o.scale || 1.2, P = POSE[pose] || POSE.stand, sit = P.legs, hip = sit ? .52 * S : .785 * S, at = (x, y, z) => ({ x: x * S, y: hip + y * S, z: -z * S }), D = o.old ? HUM0 : HUM, p = { hd: at(0, D.hd[1], D.hd[2] - (o.gaze || 0) * .09), nk: at(...D.nk) };
   for (const [s, k] of [[-1, 'L'], [1, 'R']]) {
     const sh = [s * D.sh[0], D.sh[1], 0]; p['s' + k] = at(...sh); p['h' + k] = at(s * D.hp[0], 0, 0);
     const a = P[k] || [[.19, -1, -.1], [.04, -1, .19]], n = l => { const m = Math.hypot(...l) || 1; return l.map(v => v / m * .27); }, e = n(a[0]), h = n(a[1]), el = [sh[0] + s * e[0], sh[1] + e[1], e[2]]; p['e' + k] = at(...el); p['a' + k] = at(el[0] + s * h[0], el[1] + h[1], el[2] + h[2]);
