@@ -16,3 +16,9 @@ carry exit 0 ok 16 FAIL 0
 swimmers exit 0 ok 28 FAIL 0
 rope exit 0 ok 19 FAIL 0
 raft exit 0 ok 15 FAIL 0
+climb exit 0 ok 9 FAIL 0
+respawn exit 0 ok 74 FAIL 0
+plights exit 0 ok 49 FAIL 0
+solo-winch exit 0 ok 27 FAIL 0
+pilot-seat exit 0 ok 8 FAIL 0
+people exit 0 ok 10 FAIL 0
