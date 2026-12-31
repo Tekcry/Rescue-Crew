@@ -5,7 +5,7 @@
 // a turnout coat's hem .46 by .1 by .32 at .13 up. x is to the body's right, y up, forward is -z. The right arm is measured; the left is its mirror.
 // New against today: the forearm is drawn narrowing to the wrist (the approved sheet's sleeve), and the sim's hand point is the middle of the palm, so the wrist is 6 cm short of it.
 // In a page (after three and js/hand.js) it only gives HandRest, for the pictures.
-const inNode = typeof module !== 'undefined' && typeof require === 'function'; if (inNode) { const path = require('path'), root = path.join(__dirname, '..', '..', '..'); globalThis.THREE = require(path.join(root, 'vendor', 'three.min.js')); globalThis.Hand = require(path.join(root, 'js', 'hand.js')); }
+const inNode = typeof module !== 'undefined' && typeof require === 'function'; if (inNode) { const path = require('path'), root = path.join(__dirname, '..', '..', '..'); globalThis.THREE = require(path.join(root, 'vendor', 'three.min.js')); globalThis.Hand = require(path.join(root, 'handover', 'tools', 'hand', 'hand.js')); }
 const Hand = globalThis.Hand, T = globalThis.THREE, DEG = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const WEAR = [['Casualty, bare', 'bare', 1.2, 1, 0], ['Rescue swimmer', 'rescue', 1.2, 1, 0], ['Pilot, winch operator', 'flight', 1.02, 1, 0], ['Firefighter', 'fire', 1, 1, 1], ['Paramedic', 'medical', 1.2, 1, 0], ['Astronaut', 'space', 1.2, 1.27, 0]];
 const rbox = (c, h, r) => p => { const qx = Math.abs(p.x - c[0]) - h[0] + r, qy = Math.abs(p.y - c[1]) - h[1] + r, qz = Math.abs(p.z - c[2]) - h[2] + r; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r; };

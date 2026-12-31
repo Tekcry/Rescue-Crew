@@ -4,7 +4,7 @@
 (function (root) {
 'use strict';
 const inNode = typeof module !== 'undefined' && typeof require === 'function';
-if (inNode && !root.Hand) { const path = require('path'), r = path.join(__dirname, '..', '..', '..'); root.THREE = require(path.join(r, 'vendor', 'three.min.js')); root.Hand = require(path.join(r, 'js', 'hand.js')); }
+if (inNode && !root.Hand) { const path = require('path'), r = path.join(__dirname, '..', '..', '..'); root.THREE = require(path.join(r, 'vendor', 'three.min.js')); root.Hand = require(path.join(r, 'handover', 'tools', 'hand', 'hand.js')); }
 if (inNode && !root.Joints && process.env.JOINTS && require('fs').existsSync(process.env.JOINTS)) root.Joints = require(process.env.JOINTS); // the joint tool (on main), when it is named: a gripping arm is then also kept inside human range
 const T = root.THREE, H = root.Hand, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), DEG = Math.PI / 180, cm = v => Math.round(v * 1000) / 10;
 

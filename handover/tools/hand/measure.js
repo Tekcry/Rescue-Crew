@@ -2,7 +2,7 @@
 // node handover/tools/hand/measure.js [--joints] [--md]     (from the repository's root; no browser needed)
 // Exits 1 if anything is over: 2 cm anywhere, 0.5 cm for a finger or thumb in the held thing, a joint outside its limit, or a grip where the palm or fewer than three digits are on the thing.
 const path = require('path'), root = path.join(__dirname, '..', '..', '..');
-globalThis.THREE = require(path.join(root, 'vendor', 'three.min.js')); const Hand = require(path.join(root, 'js', 'hand.js'));
+globalThis.THREE = require(path.join(root, 'vendor', 'three.min.js')); const Hand = require(path.join(root, 'handover', 'tools', 'hand', 'hand.js'));
 // what hands hold in the game, in metres
 const HELD = [
   ['Lever, 1.2 cm bar', { type: 'bar', r: .012 }], ['Rail, 2 cm bar', { type: 'bar', r: .02 }], ['Space rail, 2.4 cm bar', { type: 'bar', r: .024 }], ['Thick rail, 3 cm bar', { type: 'bar', r: .03 }],
