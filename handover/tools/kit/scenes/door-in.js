@@ -1,9 +1,10 @@
 // Wound up to the door: feet on to the skid, into the cabin, sitting down. Ported from anim-audit-scenes.js 'door-in'.
+const OLD = [['Winch operator: ', 'helicopter|Winch operator: ', 99]]; // the winch operator in their seat is not part of this move: only what they touch of the rescuer counts
 module.exports = {
   name: 'door-in', area: 'heli', title: 'Wound up to the door: feet on to the skid, into the cabin, sitting down',
   mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'],
   steps: 225, every: 15,
-  clip: { heli: true },
+  clip: { heli: true, allow: OLD },
   setup: () => { const s = S(), d = s.swimmer; pin = s.heli.pos.clone(); go(120); tap(0); go(110); hold(13); let n = 0; while (s.L < 4.5 && n++ < 900) go(1); hold(13, false); go(90); Kit.watch = [d, s.crew]; Kit.names = ['Rescuer', 'Winch operator']; AA.tracks = Kit.watch; AA.names = Kit.names; let pr = -1;
     Kit.act = i => { if (i === 4) hold(12); if (d.mode === 'skid') hold(12, false); if (d.mode === 'skid' && pr < 0 && s.canClimb && s.t > (d.own.skidT || 0) + .5) pr = i; if (pr >= 0) hold(0, i < pr + 3); }; Kit.label = () => d.mode + (d.own.step ? ' ' + d.own.step : '') + ' wire ' + s.L.toFixed(1); return { L: s.L, mode: d.mode }; },
   planted: require('./_holds.js').DOOR,
