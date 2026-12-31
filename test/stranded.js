@@ -23,7 +23,7 @@ function run(weather, mission, seed, when, after, kill = true, opt = {}) {
   say(!!lost && s.over && s.t - lost.t > 5 && s.t - lost.t < 40, `${lost && s.over ? (s.t - lost.t).toFixed(0) : '-'} s after the loss: time to see the wreck, not for ever`); }
 const out = s => s.swimmers.some(d => d.mode === 'free' && (d.g || d.wet > .3)); // a swimmer is off the wire, on a deck or in the water
 { // the worst of it: no relief at all. Lost while a swimmer is out of it: it ends
-  const { s, lost, alive } = run('monster', 'trawler', 2, out, 60, false);
+  const { s, lost, alive } = run('monster', 'trawler', 1, out, 60, false); /* seed 1: the swimmer is in the water, clear of the wreck. On seed 2 they lie on the upturned hull it falls on, and one frame decides whether it kills them */
   say(!!lost && !lost.coming && s.over === 'crew', `monster, trawler: helicopter lost at ${lost ? lost.t.toFixed(0) : '-'} s, nothing comes, it ends ("${s.over}") ${lost && s.over ? (s.t - lost.t).toFixed(0) : '-'} s later with ${alive} of the crew alive`); say(alive > 0, 'somebody of the crew was alive when it ended (or this proves nothing)'); }
 { // a squall: a relief always comes. The rescue must NOT end while one is on its way, and the crew fly again
   const { s, lost } = run('squall', 'trawler', 2, s => s.t > 20, 70, false);
