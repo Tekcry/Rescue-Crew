@@ -1,0 +1,5 @@
+outfit exit 0 ok 12 FAIL 0
+same-trawler exit 0 ok 1 FAIL 0
+smoke exit 0 ok 16 FAIL 0
+stranded exit 0 ok 8 FAIL 0
+swimmers exit 0 ok 28 FAIL 0

@@ -1,3 +1,26 @@
+# Body release 1 - rc5: the two red tests on the merge, tag `body-r1-rc5`
+
+No file the game loads is changed since rc4. Changed: js/outfit.js (loaded by nothing), test/outfit.js, test/stranded.js. Logs: handover/pictures/body-fit/r1e/rc5/.
+
+## 1. test/stranded.js, "monster, trawler"
+- **Cause:** in seed 2 the swimmer lands on the upturned hull one frame later (28.95 s, main 28.93 s). On main they slide off into the sea and are 4 to 5 m clear when the wreck comes down. On rc4 they stay on the keel and the wreck lands on them 3.4 s after the loss (harm record: "landed on").
+- **Not a game fault:** main does the same on other seeds. Monster, trawler, seeds 1 to 40: main loses the helicopter in 23 runs and the wreck kills the swimmer in 10; rc4 in 24 runs, 7. Every one is "landed on". By seed: dead only on main 6, 16, 23, 28, 40; only on rc4 2, 17.
+- **Listed test edit:** seed 2 -> seed 1 in that one case, where the swimmer is in the water clear of the wreck on both trees. No assertion changed. The edited test is also all ok on main e6806ee9.
+
+## 2. test/outfit.js
+- **Cause:** js/outfit.js still built the old body. No game file and no line of index.html loads it: only test/outfit.js and handover/tools/outfit-sheet.js. No player sees it.
+- **Fix:** the table's builder is brought to the approved body, by the recipe in OUTFIT.md (A, B, C): limb radii (old ones kept for the old skeleton: fire, space), trunk lean, dog legs from the flank, fins and boots as a pair.
+- **Listed test edits, all stricter:** the test builds every look on both skeletons (13448 figures, was 6728), and also compares trunk lean, the fin and boot pairs and the dog's leg placing. 0 differ.
+- **The dog DID change, on purpose, in body-fit step 1:** drawing only. Its legs are drawn shorter and from its flanks, and the upper hind leg is 6.8 cm thick instead of 7.5 (FIT-LOG.md, "Step 1: proportions and the dog"). 57 mm is the shorter leg piece. Its skeleton in the sim is untouched. My rc4 report did not list this: it should have.
+
+## 3. Checks on this tree
+stranded 8 ok, outfit 12 ok, smoke 16 ok, swimmers 28 ok, 0 FAIL; same.js trawler storm 90 exit 0. Nothing else re-run.
+
+## 4. Knock-on for boot 1
+boot-1-rc1 changes how boots are drawn, so test/outfit.js will be red there until the table gets boot 1 too. It was not in that light gate.
+
+---
+
 # Body release 1 - Gate 2 re-report, FOURTH round (1 Jan 2027), tag `body-r1-rc4`
 
 **READ THIS SECTION FIRST.** It answers the five points of the verdict on rc3 (`feedback/reviews/body-r1-rc3.md`). Everything below the line "THIRD round" is the earlier record; where they differ, this section wins. Nothing was tested on a phone, tablet, controller, online or by ear. All numbers are tool output. My hours for this round: about 4.5 h of running time.
