@@ -102,6 +102,8 @@ A4, basket look: `art.js:355` raises the stowed basket 15.8 cm, scales it to 0.9
 
 ## 6. Fault 5 - kit review sheet
 
+SCENE FILES: build and main are both run with the SAME scene files, those of this branch (`handover/tools/kit/scenes/` as merged from main 831937d, before the workbench change 03d2f9d to deck-walk steps 265-384 and rib-feet steps 300-360). The main side is `check.js ... --root <export of main b5454f6>` started from this branch, so only the game differs. Figures here do not compare with runs made with the newer scene files.
+
 KIT CHECK (branch body-fit-r1b 0e821c1, kit as merged from main 831937d): `node handover/tools/kit/check.js changed --base main` (OLD, ended 22:07). 13 scenes, 442.5 s. Whole table with every CLIP, JOINT, SLIDE line: `r1c/lists/kit-table-build.txt`. Main beside it (`check.js <the same 13 scenes> --root <main tree> --no-sheet`): `r1c/lists/kit-table-main.txt` - KITMAIN.
 
 ```
