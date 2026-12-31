@@ -67,7 +67,7 @@ Kit.measure = quick => {
 // to: the last step wanted. quick: nothing measured but the positions (the second run, for the flagged pictures)
 Kit.run = (to, quick) => {
   const rows = []; if (Kit.i === 0 && !Kit.rec.length) rows.push(Kit.measure(quick));
-  while (Kit.i < to && !Kit.ended) { const i = Kit.i; if (Kit.act) Kit.act(i); if (JT.act) JT.act(i); go(1); Kit.i = i + 1; rows.push(Kit.measure(quick)); if (Kit.soles && !quick) Kit.soleStep(Kit.i); if (Kit.done && Kit.done(i) || JT.done && JT.done(i)) Kit.ended = true; }
+  while (Kit.i < to && !Kit.ended) { const i = Kit.i; if (Kit.act) Kit.act(i); if (globalThis.AA && AA.act && AA.act !== Kit.act) AA.act(i); /* a scene taken from the audit list says it this way */ if (JT.act) JT.act(i); go(1); Kit.i = i + 1; rows.push(Kit.measure(quick)); if (Kit.soles && !quick) Kit.soleStep(Kit.i); if (Kit.done && Kit.done(i) || JT.done && JT.done(i)) Kit.ended = true; }
   return { rows, ended: Kit.ended, at: Kit.i };
 };
 // The soles against the deck the body stands on (a scene's setup sets Kit.soles = true): every drawn point of each boot and its fin (what is hidden is left out), in the deck's own frame, against the deck's own surface (its floor(), or the hull's skin()).
