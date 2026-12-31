@@ -1,0 +1,12 @@
+// Wound up to the door: feet on to the skid, into the cabin, sitting down. Ported from anim-audit-scenes.js 'door-in'.
+module.exports = {
+  name: 'door-in', area: 'heli', title: 'Wound up to the door: feet on to the skid, into the cabin, sitting down',
+  mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'],
+  steps: 225, every: 15,
+  clip: { heli: true },
+  setup: () => { const s = S(), d = s.swimmer; pin = s.heli.pos.clone(); go(120); tap(0); go(110); hold(13); let n = 0; while (s.L < 4.5 && n++ < 900) go(1); hold(13, false); go(90); Kit.watch = [d, s.crew]; Kit.names = ['Rescuer', 'Winch operator']; AA.tracks = Kit.watch; AA.names = Kit.names; let pr = -1;
+    Kit.act = i => { if (i === 4) hold(12); if (d.mode === 'skid') hold(12, false); if (d.mode === 'skid' && pr < 0 && s.canClimb && s.t > (d.own.skidT || 0) + .5) pr = i; if (pr >= 0) hold(0, i < pr + 3); }; Kit.label = () => d.mode + (d.own.step ? ' ' + d.own.step : '') + ' wire ' + s.L.toFixed(1); return { L: s.L, mode: d.mode }; },
+  planted: [{ who: 0, j: 'fL', on: 'the skid step', frame: 'hl', when: r => r.mode === 'skid' }, { who: 0, j: 'fR', on: 'the skid step', frame: 'hl', when: r => r.mode === 'skid' }, { who: 0, j: 'aR', on: 'the door sill', frame: 'hl', when: r => r.mode === 'skid' }],
+  views: { front: { heli: [[8.6, -1.6, .15], [2.3, -2.2, .15], 46] }, side: { heli: [[3.6, -1.8, -5.6], [2.4, -2.2, .1], 46] }, back: { heli: [[.15, .25, .15], [2.3, -1.6, .15], 74] }, other: { heli: [[2.25, .3, 1.75], [2.3, -1.6, 0], 74] } },
+  viewNotes: { back: 'from inside the cabin, behind them', other: 'from the next doorway seat' }
+};

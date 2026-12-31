@@ -13,6 +13,8 @@ const AREAS = {
   heli: { tests: ['apart', 'hoist', 'wire-heli', 'winch-call', 'carry', 'strop', 'solo-winch', 'seats', 'skid', 'winch-pose', 'pilot-seat', 'seat-wheel', 'swimmers', 'dive-stays', 'joints door-sit seat-to-skid swim'], lockstep: ['sea', 'trawler'] },
   trawler: { tests: ['hull-climb', 'hull-clip', 'hull-prompt', 'climb', 'swimmers', 'orders-sea trawler', 'joints hull-climb'], lockstep: ['trawler'] },
   rest: { tests: ['limp', 'bodies', 'body', 'seats', 'carry'], lockstep: ['trawler'] },
+  water: { tests: ['swimmers', 'dive-stays', 'joints swim'], lockstep: ['sea'] },
+  deck: { tests: ['deck', 'orders-sea tanker', 'joints deck-run-turn'], lockstep: ['tanker'] },
   fire: { tests: ['axe', 'blaze', 'doors', 'escape', 'hose', 'lift-clip', 'lift-operator', 'nozzle', 'orders-fire', 'plights-fire', 'reel', 'respawn-fire', 'rope', 'shaft', 'fire squall 1', 'joints walk-flat boom-lift'], lockstep: ['fire'] },
   space: { tests: ['space-*', 'dead-*', 'dead', 'space', 'joints space-float space-hand-over-hand dead-float dead-hand-over-hand'], lockstep: ['space', 'dead'] }
 };
