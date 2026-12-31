@@ -39,10 +39,19 @@ What the pages show:
 No clipping of the new parts seen in any picture, with the one known exception of item 3 (middle rope through the stowed hook), which these three scenes do not picture.
 
 ## Arms and rings (E)
-ARMS-PLACEHOLDER
+Scene `rope-anchor` (three go down their slide ropes in turn), run on this branch; four pictures opened by me: `r2/arms/front-0060.jpg`, `other-0100.jpg`, `side-0100.jpg`, `back-0100.jpg`. Log `r2/arms/check.log`.
+- Both arms, each with its brace and a steel ring under the end, are there at the head of the door, forward and aft, from outside, from above and from inside. Each end rope starts at its ring. The middle rope starts at its ring under the drum.
+- They are 3.8 cm (item 6) and still read thin, like rods, beside the 30 cm drum and the 7 cm ropes of main. Said so the reviewer can judge it against the owner's sheet; nothing changed.
+- FAULT, known, item 3: in `front-0060` the middle rope and the winch wire are one line - the rope runs down through the stowed hook. Not fixed, ruling awaited.
+- In `back-0100` the two end ropes lean away from plumb below their rings: each runs to where its foot lies on the deck, and the forward one is in a rescuer's hands. As on main; the ring only moved where the top is.
+- The scene's lists (265 pairs, 32.2 cm, 61 joint lines) are the slide move itself - heads through the sill and the skid step on the way down. Not the new parts, not touched here. On anim-audit the same scene gave 203 pairs; main's slide is the older one.
 
 ## Tests (this branch, no test file edited)
-TESTS-PLACEHOLDER
+- `test/line.js`: 25 ok, 0 FAIL (main: 0 FAIL). Run three times as the line code changed.
+- `area.js heli --jobs 1`: 15 ok; 4 listed as FAIL only because this new worktree has no `node_modules` ("Cannot find module 'playwright'"); 1 absent (`winch-pose` is not on main). Log `r2/area-heli.log`.
+- Those four re-run by hand with `NODE_PATH` set to rc-audit's modules: `pilot-seat` 8 ok 0 FAIL, `seat-wheel` 5 ok 0 FAIL, `joints door-sit seat-to-skid swim` exit 0, `smoke` exit 0.
+- Lockstep in that run: sea and trawler, full crew and one person plus AI: 4 ok.
+- Rest of the suite: not run on this branch.
 
 ## Not done, not claimed
 - Item 3 (middle ring and rope), awaiting the ruling.
