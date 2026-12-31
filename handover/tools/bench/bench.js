@@ -4,7 +4,7 @@
 //        Serves the game of a worktree (default: the worktree this file is in) and prints the address of the page. Where that worktree has no handover/tools/bench or
 //        handover/tools/kit of its own, this checkout's are laid over it (the rule kit/boot.js uses for the measuring tools), so any branch's body can be put on the bench unmerged.
 //        --lan answers other devices on the network too (a tablet): it shows them the whole worktree, so only on a network you trust.
-//   node handover/tools/bench/bench.js shot [--root worktree] [--out folder] [--look a,b|all] [--pose a,b|all] [--prop crate] [--prop-at right,up,front] [--own] [--gear] [--dry] [--balls] [--no-pics] [--scene name --steps 60 --every 20]
+//   node handover/tools/bench/bench.js shot [--root worktree] [--out folder] [--look a,b|all] [--pose a,b|all] [--prop crate] [--prop-at right,up,front] [--own] [--gear] [--dry] [--balls] [--no-pics] [--viewport 956x440] [--touch] [--scene name --steps 60 --every 20]
 //        Headless, through the kit's Boot.launch(): opens the page, takes front / side / back / other pictures and the measures, writes result.json and table.txt. Exit 0 = the page
 //        started, ran with no page error and clipping was measured in every cell (n/m in the table = not measured, never clean). It is NOT "the move is right".
 //   node handover/tools/bench/bench.js list [--root worktree]      looks, poses and scenes the page offers for that worktree
@@ -47,11 +47,12 @@ function serve(port, host) {
     console.log('a move: add ?move=<name>   scenes: ' + scenes().map(s => s.name).join(' ')); console.log('Ctrl+C stops it.'); return;
   }
   const srv = await serve(0, '127.0.0.1'), base = 'http://127.0.0.1:' + srv.address().port + '/handover/tools/bench/bench.html', b = await Boot.launch({ root: ROOT }), errors = [];
-  const open = async q => { const c = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await c.newPage(); p.setDefaultTimeout(600000); p.on('pageerror', e => errors.push('ERR ' + String(e.message).split('\n')[0])); p.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) errors.push('CON ' + m.text().slice(0, 300)); });
+  const open = async q => { const vp = String(opt('viewport', '1280x720')).split('x').map(Number), c = await b.newContext({ viewport: { width: vp[0], height: vp[1] }, ...(opt('touch', false) ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) }), p = await c.newPage(); p.setDefaultTimeout(600000); p.on('pageerror', e => errors.push('ERR ' + String(e.message).split('\n')[0])); p.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) errors.push('CON ' + m.text().slice(0, 300)); });
     await p.goto(base + (q ? '?' + q : '')); await p.waitForFunction('globalThis.Bench && (Bench.ready || Bench.error)'); const err = await p.evaluate(() => Bench.error); if (err) throw new Error(err); return { p, close: () => c.close() }; };
   let code = 0;
   try {
     if (cmd === 'list') { const g = await open(''), l = await g.p.evaluate(() => Bench.lists()); console.log('looks (' + l.looks.length + '): ' + l.looks.join(' ')); console.log('poses (' + (l.poses.length - 1) + '): ' + l.poses.filter(Boolean).join(' ')); console.log('props: ' + l.props.filter(Boolean).join(' ')); console.log('scenes: ' + scenes().map(s => s.name + ' [' + s.mission + ']').join('  ')); await g.close(); }
+    else if (cmd === 'scenes') { console.log(JSON.stringify(scenes())); /* for a static site with no server: > handover/tools/bench/scenes.json */ }
     else if (cmd === 'shot') {
       const out = path.resolve(opt('out', path.join(ROOT, 'handover', 'bench-out'))); fs.mkdirSync(out, { recursive: true }); const res = { ...info(), when: new Date().toISOString(), cells: [] }, lines = [], VIEWS = ['front', 'side', 'back', 'other'];
       const shoot = async (g, stem) => { const pics = {}; for (const v of VIEWS) { await g.p.evaluate(v => { Bench.view(v); }, v); const n = stem + '-' + v + '.png'; await g.p.screenshot({ path: path.join(out, n) }); pics[v] = n; } return pics; };
@@ -59,6 +60,7 @@ function serve(port, host) {
       const tell = m => (m.clip || []).map(l => '    CLIP ' + l.a + ' in ' + l.b + ': ' + l.cm + ' cm').concat((m.joints || []).map(j => '    JOINT ' + j.who + ' ' + j.joint + ' ' + j.kind + ' ' + j.value + ' ' + (j.unit || '') + ' (limit ' + j.limit + ')'));
       const scene = opt('scene', '');
       if (scene) { const g = await open('move=' + encodeURIComponent(scene)), N = +opt('steps', 60), every = +opt('every', 20);
+        if (opt('balls', false)) console.log('  solids: ' + JSON.stringify(await g.p.evaluate(async () => { Bench.solids(true); await new Promise(r => setTimeout(r, 1500)); return Bench.solids(true); })));
         for (let i = 0; i <= N; i += every) { const m = await g.p.evaluate(n => n ? Bench.step(n) : Bench.measure(), i ? every : 0), stem = scene + '-' + String(m.step).padStart(4, '0'), pics = await shoot(g, stem); res.cells.push({ scene, step: m.step, label: m.label, clip: m.clip, joints: m.joints, pics }); lines.push('MOVE ' + scene + ' step ' + m.step + ' ' + (m.label || '') + ': ' + nm(m), ...tell(m)); if (unmeasured(m)) code = 1; }
         const m = await g.p.evaluate(() => Bench.measure()); res.worst = m.worst; res.jointList = m.jointList; res.notes = m.notes; res.who = m.who; lines.push('  worst over the steps run: ' + (m.worst || []).length + ' clip pairs, ' + (m.jointList || []).length + ' joint lines', ...(m.notes || []).map(n => '  note: ' + n)); await g.close(); }
       else { const g = await open(''), L = await g.p.evaluate(() => Bench.lists()), looks = opt('look', 'swimmer') === 'all' ? L.looks : String(opt('look', 'swimmer')).split(','), poses = opt('pose', '') === 'all' ? L.poses : String(opt('pose', '')).split(','), prop = opt('prop', '') === true ? '' : opt('prop', '');
