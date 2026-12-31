@@ -3,14 +3,14 @@ ok   trawler  storm: 60 s played by hand in the rescuer's seat, 6 people, 1 kind
 ok   trawler  storm: 60 s played by hand in the pilot's seat, 6 people, 1 kinds of AI watched, 12 pictures, the darkest 98% lit
 ok   tanker   storm: 60 s played, 12 people, 1 kinds of AI watched, 12 pictures, the darkest 100% lit
 ok   rig      storm: 60 s played, 12 people, 1 kinds of AI watched, 12 pictures, the darkest 100% lit
-ok   tanker   storm: 60 s played by hand in the rescuer's seat, 12 people, 1 kinds of AI watched, 12 pictures, the darkest 94% lit
-ok   rig      storm: 60 s played by hand in the pilot's seat, 12 people, 1 kinds of AI watched, 12 pictures, the darkest 87% lit
+ok   tanker   storm: 60 s played by hand in the rescuer's seat, 12 people, 1 kinds of AI watched, 12 pictures, the darkest 92% lit
+ok   rig      storm: 60 s played by hand in the pilot's seat, 12 people, 1 kinds of AI watched, 12 pictures, the darkest 91% lit
 ok   tanker   storm: 60 s played by hand in the pilot's seat, 12 people, 1 kinds of AI watched, 12 pictures, the darkest 99% lit
 ok   flood    storm: 60 s played, 10 people, 1 kinds of AI watched, 12 pictures, the darkest 100% lit
-ok   rig      storm: 60 s played by hand in the rescuer's seat, 12 people, 1 kinds of AI watched, 12 pictures, the darkest 99% lit
+ok   rig      storm: 60 s played by hand in the rescuer's seat, 12 people, 1 kinds of AI watched, 12 pictures, the darkest 98% lit
+ok   space    storm: 60 s played by the AI, now in room 4, 5 people, one body and no AI beside it, 2 kinds of AI watched, 12 pictures, the darkest 56% lit
 ok   flood    storm: 60 s played by hand in the pilot's seat, 10 people, 1 kinds of AI watched, 12 pictures, the darkest 99% lit
-ok   space    storm: 60 s played by the AI, now in room 0, 5 people, one body and no AI beside it, 2 kinds of AI watched, 12 pictures, the darkest 84% lit
-ok   flood    storm: 60 s played by hand in the rescuer's seat, 10 people, 1 kinds of AI watched, 12 pictures, the darkest 99% lit
-ok   fire     storm: 70 s played by the AI, 6 people, the player and the AI on the truck and nobody else, 3 kinds of AI watched, then 10 s with one AI left alive, 13 pictures, the darkest 33% lit
+ok   fire     storm: 70 s played by the AI, 6 people, the player and the AI on the truck and nobody else, 3 kinds of AI watched, then 10 s with one AI left alive, 13 pictures, the darkest 29% lit
+ok   flood    storm: 60 s played by hand in the rescuer's seat, 10 people, 1 kinds of AI watched, 12 pictures, the darkest 57% lit
 ok   dead     storm: 60 s played by the AI, now in room 0, 8 people, one body and no AI beside it, 3 kinds of AI watched, 12 pictures, the darkest 76% lit
-ok   menu     every rescue turned to twice: the longest frame 61 ms, turning to fire (200 allowed)
+ok   menu     every rescue turned to twice: the longest frame 50 ms, turning to fire (200 allowed)

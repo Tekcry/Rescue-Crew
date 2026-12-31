@@ -1,4 +1,4 @@
-tree e0760ecd 0 game files uncommitted, started 05:02
+tree ab6d5306 0 game files uncommitted, started 08:11
 outfit exit 0 :: node test/outfit.js
 sizes exit 0 :: node test/sizes.js
 sizes-hoist exit 0 :: node test/sizes-hoist.js
@@ -9,4 +9,4 @@ same-trawler exit 0 :: node test/same.js trawler storm 90
 same-sea-solo exit 0 :: SOLO=1 node test/same.js sea storm 90
 same-trawler-solo exit 0 :: SOLO=1 node test/same.js trawler storm 90
 cmp exit 0
-ALL-DONE 05:06
+ALL-DONE 08:16
