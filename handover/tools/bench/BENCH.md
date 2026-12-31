@@ -28,9 +28,22 @@ node handover/tools/bench/bench.js serve --root C:/Users/Micha/RescueCrew/rc-han
 
 A STAND pose is the limbs pulled to the pose's own targets on a held torso. It is NOT the game's physics: no gravity, seat, wire, water or deck. Five poses are done against something else and get a stand-in (the page says which): `sill` a hook in the lap, `skid` a wire, sill and step, `climb` a pipe, `hug` and `carry` somebody 0.4 m in front. "as placed" is how the body is built, not a pose the game shows. Use STAND to compare bodies, outfits and props. Its figures are never a release figure.
 
-**MOVE - a kit scene in the real game.** Pick a scene (the same files `kit/check.js` runs, `handover/tools/kit/scenes/`). The page plays the game to the scene's moment, then `+1 +10 +60 play` step it and each step is measured by the kit's own `Kit.run`: the same clipping pairs and joint lines `check.js` prints. Free camera round the watched body; `front side back other` use the scene's own views where it has them. `again` starts the scene over. This is the measure that counts, but the release proof is still `check.js` and its review sheet: the page does not measure planted-limb slide, does no second run and makes no sheet.
+**MOVE - a kit scene in the real game.** Pick a scene (the same files `kit/check.js` runs, `handover/tools/kit/scenes/`). The page plays the game to the scene's moment, then `+1 +10 +60 play` step it and each step is measured by the kit's own `Kit.run`: the same clipping pairs and joint lines `check.js` prints. Free camera, or the game's own (see "Loading, the timeline and the cameras"); `front side back other` use the scene's own views where it has them. `again` starts the scene over. This is the measure that counts, but the release proof is still `check.js` and its review sheet: the page does not measure planted-limb slide, does no second run and makes no sheet.
 
 Address parameters: `?move=<scene>`; for STAND `?look=pilot&pose=sit&prop=crate`. (`?scene=` and `?mission=` belong to the game's own direct links and are not used.)
+
+## Loading, the timeline and the cameras (owner's play, 31 Dec)
+
+**Loading.** The page shows a line that says what it is doing and a bar that keeps moving even while the page itself stands still (starting the game and playing a scene to its moment each freeze the page for some seconds). The line stays up until the first picture has been drawn, so there is never a bare stage. If the browser cannot run the page at all, or takes the 3D picture away, the line says so.
+
+**Step and rewind.** Every step that is run is recorded. The slider under "Step and rewind" goes back and forth through them; `|<  -10  -1  +1  +10  +60  >|` do the same by buttons; `play` runs forward (`slow` = a quarter speed). Rewound, the picture, "Measured now" and the solids are those of that step, and the camera is still free. `+1` and `play` first go forward through the recording, then run the game on from its last step.
+- How: at the end of each step the game's own state is kept (every plain object, list and number table reachable from the sim in MOVE, from the doll in STAND; a thing that has not changed is kept once). Going back puts those values into the same objects and draws. About 900 things and under 1 ms a step at sea. Nothing about the game is written in the bench.
+- Proof to run: `shot --scene <name> --rewind` goes back to the first step and the middle, checks the last step is put back thing for thing, runs on 20 steps and compares every joint of everybody watched, the clip pairs and the joint lines with a second page that never went back. It prints SAME or DIFFERENT and exits 1 on DIFFERENT.
+- Limits: what is not the game's state is not rewound: sea spray, smoke and other drawn effects, and the game's own eased camera, carry on from where they are. In STAND the recording starts over at each new person or pose. The oldest steps go after 3600 (a minute).
+
+**Camera.** `follow` turns about the watched body and rides with it; `fixed` turns about a point that stays put while the body moves; `in-game` (MOVE only) is the game's own camera and screen as the player has it, and a drag turns it as the right stick does (at sea; on the fire and station stages the drag does nothing). Drag turns; two fingers, the right button or Shift+drag slide the camera anywhere; wheel, pinch or `- +` for distance; `centre` brings it back to the body. `about:` picks which watched body it turns about. `front side back other` are the scene's own views (the ones `check.js` pictures), `top` is from above.
+- `follow` keeps the chosen body whole and in the middle of the part of the window the panel leaves, also after a rewind: it backs off until every part is in, and a view asked for by name (`front side back other`, and the start) that has something in the way (a door post, a seat) is swung round the body by the least that clears it. A scene's own view is used only where it shows the whole body in plain sight in this window; otherwise the bench's own view from the same side. Your own pinch, wheel, `- +` or slide is left alone; `centre` or a view button frames it again.
+- A MOVE opens in the in-game view when the window is wider than tall. Held upright the game itself shows only its "turn your device" sign, so there a MOVE opens in the free camera. `?cam=follow` opens in the free camera always.
 
 ## Headless: pictures and a table
 
@@ -40,6 +53,7 @@ node handover/tools/bench/bench.js shot --out <folder> --look swimmer,pilot --po
 node handover/tools/bench/bench.js shot --out <folder> --look all --no-pics              # every person as placed: does each build, what clips
 node handover/tools/bench/bench.js shot --out <folder> --look swimmer --pose stand --prop helicopter --own --gear --balls
 node handover/tools/bench/bench.js shot --out <folder> --scene skid-out --steps 120 --every 60
+node handover/tools/bench/bench.js shot --out <folder> --scene skid-out --steps 60 --every 30 --game --rewind      # + in-game and free-camera pictures, and the rewind proof
 ```
 
 Writes `<stem>-front|side|back|other.png` (1280 x 720, panel included), `table.txt`, `result.json`. Default folder `handover/bench-out` in the served worktree (do not commit it; give `--out` when the worktree is not yours). Exit 0 = the page started, no page error, clipping measured in every cell. `n/m` = not measured, never clean. One heavy browser run at a time on this machine.
@@ -75,5 +89,20 @@ Writes `<stem>-front|side|back|other.png` (1280 x 720, panel included), `table.t
 
 - Tick `show solids` (STAND and MOVE). Pink wire balls are what the physics has for each person (every ball of every body in the scene, at its own radius). Where the art shows outside every ball - boots, fins, helmet rim, hands - the picture can pass through things.
 - MOVE also loads the game's own `js/solid.js` and `js/solidview.js` and draws its boxes: green can be stood on, red blocks a person, blue stops the helicopter and wire only.
-- LIMIT: the game declares boxes for the flood town's buildings only. Helicopter, ships, hull and props collide by their own code and are NOT drawn. No kit scene is in the flood town yet, so the box part has shown 0 boxes in every run and is not seen working by anybody.
+- LIMIT: the game declares boxes for the flood town's buildings only. Helicopter, ships, hull and props collide by their own code and are NOT drawn. To see boxes pick `MOVE: flood-town` (kit scene `flood-town.js`, made for this): 54 buildings drawn with their roofs, walls, chimneys and wires.
 - Headless: add `--balls` to `shot` (with `--scene` it prints the counts).
+
+A drag in the in-game view turns the picture only. It is put on the game's view for the length of one picture and taken off before the next step, because at sea the stick is read against the game's view: before 31 Dec a drag steered every scripted walker (the owner's deck runner went into the rail and fell). A scene now walks the same path whatever the camera was dragged to.
+
+A scene's `before` (a switch the game reads as it starts, e.g. the rescue boat in rib-feet) is run by the bench as check.js runs it. `Bench.doll()` gives a script the body on show.
+
+## People viewer for a preview: `bench.html?preview=<name>`
+
+For the owner's phone or iPad: the people of a PREVIEW (`handover/tools/PREVIEW.md`), standing still, nothing else.
+
+- Link: `https://tekcry.github.io/Rescue-Crew/handover/tools/bench/bench.html?preview=<name>` (for example `?preview=boot-1`, `?preview=helmet-1`). Add `&person=pilot` to open on one person (a name from the picker or a look name).
+- The game files are the preview's own (`preview/<name>/`, all 101 scripts; none from the live game); the tools are the bench's. A name that is not a current preview says so and gives the list's address.
+- On screen: the person, one bar along the bottom with a picker (Swimmer 1 to 5 in boots, Swimmer 1 in fins and gear, Pilot, Crewman, Casualty, Kid, Firefighter) and the preview's label (name, commit, time, "not released"). One finger turns, two fingers pinch for distance and slide.
+- No panel, no poses, no props, no measures in this mode: the body is "as placed" (how it is built), not a game pose.
+- Saved data: the preview's own first script is run, so anything saved goes under the preview's keys, never the live game's.
+- Checked headless only (390x844, 844x390 and 1180x820 with touch emulation). Not tried on a real phone or iPad.
