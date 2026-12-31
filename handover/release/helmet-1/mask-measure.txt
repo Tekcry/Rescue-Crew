@@ -1,4 +1,8 @@
 frame tube surface | deepest through the shell surface: 0.00 | least gap where it lies over the shell: 1.14 | least gap to the edge roll (minus = into it): 0.36 at 0.089,0.087,-0.246 | through at null
 skirt rim | deepest through the shell surface: 0.00 | least gap where it lies over the shell: 2.79 | least gap to the edge roll (minus = into it): 1.61 at -0.111,0.078,-0.250 | through at null
 glass to eyeball, least: 0.13
-torch body and head | deepest through the shell: 0.00  | least gap to the shell: 1.32 | least gap to the strap band: 1.25
+torch body and head | deepest through the shell: -0.19 at -0.302,-0.019,0.000 | least gap to the shell: -0.19 | least gap to the strap band: 0.54
+-0.1   -     -     -   -0.204 -0.223 -0.248 -0.266 -0.274 -0.270 -0.256 -0.239 -0.226
+bracket foot set into the shell 0.54 to 2.32
+bracket plate to shell, least gap 1.89 | plate to strap band outer face, least gap 0.20
+clamps to shell, least gap (minus = pressed into it) -0.29

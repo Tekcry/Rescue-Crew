@@ -1,0 +1,10 @@
+door-sit: 211 steps, 0 without a figure
+  Rescuer -> own body: least gap 30.8 cm at step 0, nearest on 211 steps, into it on 0 (head space -0.15,-0.25,-0.11)
+three-up: 210 steps, 0 without a figure
+  Rescuer 1 -> Rescuer 2: least gap 22.6 cm at step 0, nearest on 145 steps, into it on 0 (head space -0.54,0.04,-0.06)
+  Rescuer 2 -> helicopter or gear: least gap 21.5 cm at step 0, nearest on 210 steps, into it on 0 (head space -0.53,-0.01,0.04)
+  Rescuer 3 -> own body: least gap 30.8 cm at step 0, nearest on 145 steps, into it on 0 (head space -0.15,-0.25,-0.11)
+  Rescuer 3 -> Rescuer 1: least gap 2.1 cm at step 85, nearest on 65 steps, into it on 0 (head space -0.38,-0.02,-0.16)
+  Rescuer 1 -> own body: least gap 30.1 cm at step 91, nearest on 65 steps, into it on 0 (head space -0.16,-0.24,-0.05)
+wire-hang: 121 steps, 0 without a figure
+  Rescuer -> own body: least gap 4.6 cm at step 0, nearest on 121 steps, into it on 0 (head space -0.28,-0.06,0.02)
