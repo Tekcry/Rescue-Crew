@@ -1,0 +1,2 @@
+     lost at 479 s: Cook, was water on nothing at -197,-4,18, 314 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 5/6 in 479 s, lowest grip 0.00, dropped 1, lowest height 9.1 m, airframe 1.00, helicopters lost 0, swimmers lost 0, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 2545, 5 trips, 0 s on foot, 0 falls, 0 seas aboard, 1.63 ms a step

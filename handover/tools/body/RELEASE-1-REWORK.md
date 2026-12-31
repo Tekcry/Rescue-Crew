@@ -1,232 +1,278 @@
-# Body release 1, reworked - Gate 2 re-report
+# Body release 1, reworked - Gate 2 re-report, second round
 
-31 Dec 2026. Branch `body-fit-r1b` (worktree in the session scratchpad, merged into `body-fit`).
-Replaces `RELEASE-1-GATE2.md` (`body-fit-r1` 3655df4, not accepted).
-Scope is unchanged: plan steps 1 and 2, the approved skeleton and figure in the game, fins on everywhere.
-`main` merged before this report (3c4329e, preview folders only, no game file changed).
+31 Dec 2026, late evening (machine clock about 22:50). Branch `body-fit-r1b`. Answers `feedback/reviews/body-fit-940e2e2.md` (faults 1 to 14) and its addendum on 10546ac (A1 to A7), point by point.
+Replaces the report at 940e2e2 and the rejected `RELEASE-1-GATE2.md`.
+
+Written by a session that started with no context at 22:32 (the one before was cut off at 22:10). What I ran and opened myself is marked ME. What the cut-off session ran before 22:10 is marked OLD and I say where I re-ran it. Nothing a left-over process of that session wrote after 22:10 is used.
 
 Nothing here was tested on a phone, tablet, controller, online or by ear. All numbers are tool output.
-Pictures: `handover/pictures/body-fit/r1b/` (main's copies in `main/`, every list in `lists/`).
-Every picture named below was opened and enlarged by the build session.
 
-## 1. What changed against the rejected release
+## 0. Which tree
 
-| File | Change |
+- Game, test and tool files: commit **0e821c1**. The commits after it (631b948 and this report's commit) add only pictures, lists, logs, notes and this file. Check: `git diff --stat 0e821c1 HEAD -- js test index.html handover/tools ':!handover/tools/body/RELEASE-1-REWORK.md' ':!handover/tools/body/probes'` prints nothing but the probe copy `dive-many.js` (section 7).
+- Tested tree: `git archive 631b948` unpacked (ME, 22:36). Its `js/` and `test/` are byte-identical to 0e821c1.
+- Kit check and scene pictures: run from the worktree at 0e821c1 (OLD, 21:48 to 22:07).
+- Based on main 831937d (v0.5.22, the live game). Main is now b5454f6: tools, tests nothing runs and previews only since then. That is why `git diff main` lists `test/lib/*`, `test/sizes*.js` as missing: they are newer on main, not removed here.
+- NOT merged into `body-fit` (tried earlier, 4 conflicts in `js/storm/art.js` and `sim.js`; 1 h, after acceptance).
+
+## 1. Full file list against main (fault 13)
+
+`git diff --stat 831937d 0e821c1 -- js test index.html`:
+
+| File | What |
 |---|---|
-| `js/storm/sim.js` | Wire change 99a8ab9 taken out (line is main's again). Head stick of the harness scaled to the new neck. Bench arms: an arm is tucked only on a side where a neighbour sits. Neighbours worked out at the aboard pose call. |
-| `js/storm/art.js` | `finFlat`: a worn fin near a deck is drawn flat on it and lifted clear, drawing only. |
-| `js/hand.js` | Removed from the game. The file lives at `handover/tools/hand/hand.js`, tools repointed. |
-| `test/swimmers.js` | Dive limit 9.3 back to 9.0 (was 8.6 on main). Float guard back to air > 30, the float block seeded 5 instead of 1. |
-| `handover/tools/anim-audit-scenes.js` | New scenes: `cabin-door`, `cabin-fins`, `cabin-heads`, `cabin-floor`, `bench-head`, `bench-side`. |
+| `js/storm/sim.js` | Approved skeleton numbers (HUMAN, DOG; the old one kept as HUMAN0). Ready stance, bench seat by height, floor sit. Harness head stick scaled to the new neck. Bench arm tucked only on a side with a neighbour. Floor seat moved into the aisle (SEATS[6]). Wave hand lower. |
+| `js/storm/art.js` | Approved figure proportions, dog legs. `finFlat`: a worn fin near a deck is drawn flat on it. Stowed basket moved (line 355). `finBack` is OUT (85ba6f5): `grep -c finBack js/storm/art.js js/main.js` = 0 and 0. |
+| `js/storm/limp.js` | Limp rules tuned for the approved body (0d6d75f): hand rule stands down while the arm rule works, softer neck rule, smaller hand push. |
+| `js/storm/ships.js` | One number: standing lean added to the upright force on a deck (.023). |
+| `js/scenery.js` | Skeleton numbers for bystanders. |
+| `js/space/sim.js` | Space and Dead Air keep the old skeleton (HUMAN0). |
+| `js/main.js` | No change. It is main's file (85ba6f5). |
+| `js/hand.js` | Not in the release. |
+| `test/swimmers.js` | See section 3. |
 
-## 2. The seven review points
+The wire change is not in (no `spool` line against main).
 
-### 1. Seed 3 trawler run that never ended - traced, not a body fault, now ends
+## 2. Fault 1 - passed-out body (WEIGHT)
 
-72 seeded rows kept as logs in `handover/tools/body/probes/results/crew-r1b/` plus 24 on this build.
-Command, one row a process: `SEED=n HOLD=h HARM=1 WHO=1 node test/zz-crew.js storm pilot trawler`.
+Research: WATER-AND-DECK section 11, HOIST 181 - dead weight that hangs and settles.
 
-| Build | Rows ended | Saved of 144 | Swimmers lost | Helicopters lost |
+`node test/limp.js` (ME, 22:42, tested tree): **12 ok, 0 FAIL.** Test file is main's, no limit changed.
+
+| limp.js line | main (ME, same minute) | rejected report | this build |
+|---|---|---|---|
+| still at rest (limit 0.5 m/s) | FAIL 0.50 | FAIL 8.33 | ok 0.09 |
+| nothing flies off (limit 12) | ok 11.9 | FAIL 20.6 | ok 8.3 |
+| walks and they slide behind | ok 5.6 / 4.6 m | ok | ok 5.6 / 4.6 m |
+| dragged, nothing faster than 12 | ok | FAIL 12.2 | ok 6.1 |
+
+Picture: `handover/pictures/body-fit/r1c/limp-build/limp-strip.jpg` (12 frames: passing out, falling, down, at rest 2 s and 5 s, lifted, over the shoulder, dragged by the wrist at four times), main beside it in `limp-main/limp-strip.jpg`. Opened by ME: build strip. What it shows: frames 3 to 5 both bodies lie flat on the floor, limbs loose, highest point 0.2 to 0.29 m. Frame 7 the carried body hangs folded over the shoulder, head down. Frames 9 to 12 the second body trails along the floor by one wrist, hips 0.13 to 0.23 m.
+
+Still not right, said plainly:
+- The strip's own captions read a fastest point of 8.4 m/s (elbow, frame 7) and 9.3 m/s (head, frame 11) on the CARRIED body while the carrier walks. The test limit is 12 and it passes, but main reads about 2 there (OLD figure, not re-measured by me). A carried body's head and arms swing harder on this build.
+- Frames 9 to 12 are dark (the fire corridor); the dragged body's far arm cannot be judged.
+- Found by the old session, on main too, not a body fault: in the live fire game a passed-out person with plight "ledge" is still moved to the window by the mission script (0.3 to 1 m/s along the floor). Logged here as its own fault for the fire stream.
+
+## 3. Fault 3 - `test/swimmers.js` float block (ruling applied as given)
+
+- The float block is back on `Dice.seed(1)`, guard `air > 30`, exactly main's lines. It is a **KNOWN FAIL by one frame**: 30 frames in the air, needs over 30; the float is kept. `node test/swimmers.js`: 27 ok, 1 FAIL (that line).
+- An identical block on `Dice.seed(5)` is added after it: ok.
+- Dive limit 9.0 (main 8.6), ruled accepted. Trace: `Doll.orient` pushes the body sideways as well as turning it; seeded 32 m dives go in at 7.93 to 8.73 m on this body, 7.60 to 8.32 on main; with orient made a pure turn both give 5.87 to 6.26. Probe `handover/tools/body/probes/divetrace.js`.
+- `git diff 831937d 0e821c1 -- test`: only `test/swimmers.js`, those two things. No test retired.
+
+**LOST FLOAT, logged as its own fault (not fixed, not a body fault):** monster sea, one swimmer, four minutes (`probes/floatair.js`, lists `r1c/lists/floatair-tip.txt` and `floatair-main.txt`, OLD 21:52 and 21:55):
+
+| Seed | main | this build |
+|---|---|---|
+| 1 | kept | kept |
+| 2 | kept | LOST, swimmer dead |
+| 3 | kept | LOST |
+| 4 | LOST | LOST |
+| 5 | kept | kept |
+| 6 | LOST, swimmer dead | LOST, swimmer dead |
+| 7 | kept | kept |
+| 8 | LOST | kept |
+
+Main loses it on 4, 6, 8; this build on 2, 3, 4, 6. So it is 3 of 8 against 4 of 8, and seeds 2 and 3 are worse on this build. The float packs itself away in a big sea on both. Needs its own fix.
+
+## 4. Faults 2, A1, A2, A4 - the stowed basket and the head
+
+Pictures (ME opened both): `r1c/build/bench-head-01.png` against `r1c/main/bench-head-01.png`. Main: the lower red float sits at the hat. Build: both floats are above and behind the hat, clear of it by the picture. Also `bench-head-strip.jpg`, `cabin-heads-01.png` (ME opened), `bench-side-strip.jpg` (ME opened).
+
+Lists (`r1c/lists/aud-build-bench-head.log`, `aud-main-bench-head.log`, OLD 21:50):
+
+| Scene | main, head in cabin fittings | this build |
+|---|---|---|
+| `bench-head` | 17.4, 24.2 cm | 12.0, 13.3 |
+| `bench` (4 frames) | 16.3 to 25.6 | 11.7 to 14.3 |
+| `bench-side` | 23.5 | 13.2 |
+| kit `bench-rest` deepest | 27.6 | 14.5 |
+
+**A2, still over 2 cm: 11.7 to 14.5 cm.** What the head is in now: by the old session's probe (its note, not re-run by me) the head ball is about 14 cm into the bench's own headrest pad (the fitting at -1.36, .45, 1.41 in helicopter axes, 34 x 20 x 14 cm) and the hat about 17 cm into the wall panel above it. In `bench-side-strip.jpg` the back of the head rests in the pad, as a head on a headrest does; the tool counts the pad as solid. Better than main, not under the limit. **Ruling wanted: count the headrest pad as soft (a head rests in it), or move the bench sitter's head forward (changes the seated pose, about 1 h).**
+
+A4, basket look: `art.js:355` raises the stowed basket 15.8 cm, scales it to 0.9 and moves both floats into its upper half. The mesh `cage` is built in `art.js` for the stowed basket only; its one other user is `js/main.js`, which hides it while the real basket is out (`H.cage.visible = !sim.basket && !sim.rig`). The basket on the hook is drawn in `js/storm/fleet.js`, which this release does not touch (`git diff 831937d 0e821c1 -- js/storm/fleet.js` is empty). Stowed look against main: the two `bench-head-01.png` pictures. There is NO new picture of the basket on the hook; it is unchanged code.
+
+## 5. Fault 4 and 12 - one tree, records on the branch
+
+- One game tree, 0e821c1 (section 0). Battery in section 7 from an export of it.
+- Seeded crew rows of this build: `handover/tools/body/probes/results/crew-tip/` (24 rows of the build OLD before 22:05, 24 rows of main re-run by ME). Old rows of earlier commits: `probes/results/crew-old-commits/` (record only).
+- Probes on this branch: `handover/tools/body/probes/` (README there): `divetrace.js`, `floatair.js`, `stranded.js`, `dive-seeded.js`, `dive-many.js`, `crew-seeded.js`, `limp-rules/`.
+- Battery logs: `handover/pictures/body-fit/r1c/battery/`.
+- Header corrected: this branch is NOT merged into `body-fit`.
+
+## 6. Fault 5 - kit review sheet
+
+KIT CHECK (branch body-fit-r1b 0e821c1, kit as merged from main 831937d): `node handover/tools/kit/check.js changed --base main` (OLD, ended 22:07). 13 scenes, 442.5 s. Whole table with every CLIP, JOINT, SLIDE line: `r1c/lists/kit-table-build.txt`. Main beside it (`check.js <the same 13 scenes> --root <main tree> --no-sheet`): `r1c/lists/kit-table-main.txt` - KITMAIN.
+
+```
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice
+space-hand-over-hand  FAIL      601        n/m        n/m           3 none set      0  yes
+casualty-in           FAIL      145        145       33.3          18 none set      0  yes
+door-in               FAIL      226         48         33          18        0      0  yes
+door-sit              pass      211          0          0           0        0      0  -
+skid-off              FAIL      121         33         33           0        0      0  yes
+skid-out              FAIL      205          0          0           3      1.8      0  yes
+three-up              FAIL      210          7        7.2           3 none set      0  yes
+two-up                FAIL      241         65       31.7           5     22.2      0  yes
+wire-hang             FAIL      121         13         33           0        0      0  yes
+hull-climb            FAIL      592          5        7.3          17 none set      0  yes
+bench-rest            FAIL      121          9       14.5           0      0.3      0  yes
+swim                  FAIL      481         15       18.2          11 none set      0  yes
+deck-walk             FAIL      385         32       21.7          18     10.4      0  yes
+REVIEW SHEET: FLAGGED 162 of 217 pictured steps = 648 of 868 step pictures
+  tier 1 (measured fault): 97 steps; tier 2 (worth a look): 19 steps; tier 3 (key pose): 46 steps
+  review-1.png to review-169.png: 1 first page, 162 enlarged pages, the rest index and lists
+```
+
+Build against main, each cell build / main:
+
+| scene | clip pairs | deepest cm | joint lines | slide cm |
 |---|---|---|---|---|
-| main b6e1667 | 24 of 24 | 124 | 7 | 3 |
-| main + wire change | 24 of 24, each row identical to main | 124 | 7 | 3 |
-| rejected release 1 | 23 of 24 (seed 3 hold 1 never ended) | 116 | 8 | - |
-| this build | 24 of 24 | 121 | 8 | 1 |
+| bench-rest | 9 / 21 | 14.5 / 27.6 | 0 / 1 | 0.3 / 3.2 |
+| casualty-in | 145 / 153 | 33.3 / 36.5 | **18 / 16** | - |
+| deck-walk | **32 / 28** | 21.7 / 22.9 | **18 / 17** | **10.4 / 9.3** |
+| door-in | 48 / 55 | 33 / 33 | **18 / 17** | 0 / 0 |
+| door-sit | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| hull-climb | 5 / 10 | 7.3 / 11.3 | 17 / 17 | - |
+| skid-off | **33 / 32** | 33 / 33 | 0 / 2 | 0 / 0 |
+| skid-out | 0 / 0 | 0 / 0 | 3 / 3 | 1.8 / 1.8 |
+| space-hand-over-hand | n/m | n/m | 3 / 3 | - |
+| swim | 15 / 17 | 18.2 / 19.5 | 11 / 11 | - |
+| three-up | **7 / 0** | **7.2 / 0** | 3 / 3 | - |
+| two-up | 65 / 69 | 31.7 / 34.9 | 5 / 6 | 22.2 / 24.5 |
+| wire-hang | 13 / 15 | **33 / 32.3** | 0 / 0 | 0 / 0 |
 
-Hover hold on (12 rows): main 71 of 72 saved, this build 71 of 72.
-Hover hold off (12 rows): main 53, this build 50. Three of this build's rows end "crew" (seeds 2, 4, 5).
-Swimmers killed by the helicopter itself (landed on, rotor, struck): main 4, this build 6. Same causes on both; 24 rows cannot separate that from chance. Not traced further.
+Every scene but door-sit fails its lists on BOTH builds. Bold = worse than main. All scenes repeat ("same twice" yes).
 
-The hang: the swimmer faded, the helicopter was lost, the relief swimmer stood on the trawler and nothing could end the mission. Probe `probes/stranded.js` reproduces it on main (seed 3: not ended at 1200 s). It is the mission-end gap of section 5, on main too. The rejected build only happened to walk into it.
+Review sheet: 169 pages. **Who opened what:**
+- ME: pages 1, 77 (three-up step 78, the 7.2 cm arms) and 100 (bench-rest step 30). Copies: `r1c/kit/review-1.png`, `review-77.png`, `review-100.png`.
+- OLD session itself: pages 1 and 163 to 169 (index and lists).
+- OLD session's six helpers: pages 2 to 162, every page, one note per page: `handover/pictures/body-fit/r1c/kit/pages-002-028.md` to `pages-137-162.md` (written 22:10 to 22:11). Each file starts by saying all its pages opened and none failed.
+- So every page was opened by somebody and has a note; 166 of them were NOT opened by the session writing this report. The page pictures themselves are not committed (169 pages, about 400 MB of step pictures behind them); the run is repeatable with the command above.
 
-### 2. `test/swimmers.js` limits - cause traced, one limit still 0.4 m looser than main
+Flagged, section A (faults), by scene, from the page notes and the table:
+- three-up steps 38, 78, 79 (pages 76 to 78): the middle rescuer's arms in both neighbours' arms, up to 7.2 cm, for 3 to 8 steps as they go out. Main 0. The approved shoulders are 3 cm wider. Seen on page 77 (ME): yellow rescuer's right arm into the orange rescuer's left arm. **Ruled to the helicopter session (its doorway pose); listed so it is not lost.**
+- three-up steps 91, 156, 159 and skid-out 65, 130, 133: right elbow bent backwards 105.8 deg, shoulder twisted. Same on main. Helicopter session's move (cards 1+2 replace it).
+- casualty-in, door-in, skid-off, wire-hang, two-up: hands and forearms in the head up to 33 cm, bodies merged, winch operator's shins in the floor 33 cm. Same or deeper on main. Helicopter session's poses, not re-fitted here by ruling. Joint lines 18 against 16 and 17: explained as the longer approved forearm in the same poses; not fixed.
+- deck-walk: shin in shin 21.7, fin in fin 14.4, knee backwards 33.5 deg, foot slide 10.4. Main has the same kinds (22.9 deepest); pairs 32 against 28 and slide 10.4 against 9.3 are worse. Not fixed: fins on a deck are ruled "known, replaced by the waist clip"; walking joints are the joint-limit release.
+- swim: elbows backwards 101 to 105 deg, head turned 180 deg "as drawn", head in hand 18.2 (main 19.5). Same on main.
+- hull-climb: toes pulled up 73 deg standing on the hull, elbow backwards 45.7 for 4 steps. Same on main; trawler session's move.
+- bench-rest: head in fittings 14.5 (section 4), own hands in thighs 3 to 5.5 (main 13 to 16).
+- space-hand-over-hand: wrists 66 to 72 deg, 8 CAMERA frames (camera inside a wall; picture faults). Space keeps the old skeleton; same 3 joint lines on main.
 
-- Dive distance: `Doll.orient` is not a pure torque, it pushes the body sideways, and the push scales with the body's mass spread. Seeded 32 m dives: main 7.60-8.32 m, new body 7.93-8.73 m. With orient made a pure torque both builds give 5.87-6.26 m. The limit is 9.0 (main 8.6). Making orient a pure torque is a physics change for every move, so it is not in a body release.
-- Float guard: the count of frames in the air is chaotic by seed on both builds (main seeds 1-6: 56 / 1818 / 60 / 1444 / 138 / 1427; main loses the float on seeds 4 and 6). Guard is back at 30; the block's seed went 1 to 5. That is a seed picked so the test passes, said plainly.
-- `node test/swimmers.js`: 27 ok, 0 FAIL (dive 5.7 / 7.3 / 8.5 m, float 2.2 s in air).
+Flagged, section B (looks), from the notes: bench-rest steps 30, 60 (seen by ME on page 100: the casualty sits on the bench, boots on the floor, head above the seat back; in the "back" view the camera is behind the seat backs, a picture fault); door-sit 30 to 120 no fault noted; skid-off 30, 90 and door-in 60, 75, 180 hands at the face as above; swim 80, 400 body under water, cannot be judged; three-up 57, 114 arms close; deck-walk 96 fins.
 
-### 3. Wire change out
+Key poses (section C) against a technique card: this release has no move card. Steps 1 and 2 are proportions and rest poses; the research lines are BODY-AT-REST and WATER-AND-DECK section 10 (seated), shown in the fit sheets (section 8). The key poses of the moves in these scenes belong to the helicopter and trawler sessions' cards.
 
-Out of this branch (b43878b). Own branch `wire-dive` = main + the one line. Proof: section 6.
+Not measured in this run (from page 1, ME): clipping in space (this worktree's clipping.js has no measure for space); planted limbs in casualty-in, hull-climb, space-hand-over-hand, swim, three-up. Straps, ropes and the guide line are not parts the tool knows.
 
-### 4. Missing pictures, and the head in the cabin fittings
+AREA: `node handover/tools/kit/area.js changed --base main --jobs 1` - AREALINE
+Not tested: a tablet, a phone, a real controller, online play.
 
-- Fins inside the cabin beside neighbours: `cabin-door-01.png`, `cabin-fins-01.png`. Three rescuers in the doorway, fins edge to edge, no fin line in the list.
-- Floor sit in the game: `cabin-floor-01.png`.
-- Heads at the roof: `cabin-heads-01.png`, `bench-head-01.png`, `bench-side-01.png`.
+## 7. Tests (ME, from the tested tree, 22:36 onward)
 
-Full cabin (7 aboard, 3 rescuers), pairs over 2 cm: main 168, worst thigh in neighbour's thigh 19.3. This build 61, worst between bench neighbours 7.8.
+BATTERYBLOCK
 
-Still over the limit in the cabin, all visible in the pictures:
-- Floor sitter's legs against the boots and shins of the bench sitters facing them: 15.8 cm (main 15.7). The floor seat position is main's. Not changed.
-- Head in cabin fittings, the point the review asked to resolve. NOT resolved. Measured: the piece is the rescue basket stowed on the back wall over bench seat 1, its lower red float. The captain's hat is under it. Main 23.9-26.3 cm, this build 28.4-31. The new body sits 4 cm taller and 6 cm further back. The float's underside is at 0.65 m, the hat top at 0.92 m, the roof at 1.63 m, the basket 0.75 m tall: it cannot go higher, and no sitting posture clears it. Fix needs the stowed basket moved or stowed flatter (helicopter art, about 0.5 h). Left for the orchestrator's ruling because it changes the cabin's look. `bench-head-01.png` against `main/bench-head-01.png` shows both.
-- Bench casualty alone (`bench` scene): main 22 lines, this build 9. After the head: thigh in own hand 4.1-5.2, torso in own hand 3.2-4.3.
+Seeded AI crew, trawler, storm, AI pilot beside a person, seeds 1 to 12, hover hold on and off, one row a process (`SEED=n HOLD=h HARM=1 WHO=1 node test/zz-crew.js storm pilot trawler`; reported, not a gate):
 
-### 5. Fin blades into the deck - fixed on a steady deck; known on an unstable boat, replaced by the waist clip
+CREWBLOCK
 
-Owner, 31 Dec 19:25, from play: "feet/flippers still clip when on a boat that is unstable". Ruling: fins go to a clip at the waist out of the water (own release, technique card first). No more work on this fix.
+`test/dive-many.js` did not exist in the old session's tested tree, so its "dive-many FAIL 0" line was an error message, not a result. The probe is now on the branch as `handover/tools/body/probes/dive-many.js` and was run by ME: DIVEMANY
 
-`deck-run`, sampled five times a build (the scene's timing is not repeatable, one sample is not a number):
+## 8. Faults 6 to 10 - what is still worse than main or over the limit
 
-| Build | Foot or fin in the deck, worst | Body on body, worst |
-|---|---|---|
-| main | 15.2 - 18.6 cm in every sample | 9.6 - 14.8 |
-| this build | none (shin in deck 2.6 - 4.5 in some samples) | 9.2 - 14.7 |
-
-`deck-run-strip.jpg`, `deck-run-05.png`, `-11`, `-12`: planted fins lie flat on the deck.
-Still there, as on main: the pumping hand passes through the raised thigh in the run (up to 14.7). Widening the arm swing was tried and showed no gain inside the scatter; not shipped.
-
-### 6. `js/hand.js` - out of the release (0a5c9c0)
-
-### 7. Dog - NOT matched to main on count
-
-| Pose | main | this build |
-|---|---|---|
-| Standing | 4 lines, worst 9.8 | 5 lines, worst 6.1 |
-| Seated low | 6, worst 14.2 | 8, worst 8.9 |
-| Paddling | 6, worst 13.6 | 8, worst 8.9 |
-
-Depth is better, count is worse. The added lines are each paw against its own upper leg (3.4-6.5 cm): the approved dog has 13 cm legs and 8.4 cm paws, so the paw ball overlaps the leg it hangs from. Clearing it needs smaller paws or longer legs, a change to the approved look. Needs a ruling. `fit-dog.png`.
-
-## 3. Fit sheets, every wearer (`fit.js`, main beside this build)
+Fit sheets (`node handover/tools/body/fit.js`, OLD 21:48, list `r1c/lists/fit-all.log`; sheets `r1c/fit/fit-*.png`, ME opened fit-swimmer):
 
 | Wearer | Standing | Cabin bench | Floor | Treading | Other |
 |---|---|---|---|---|---|
-| Rescue swimmer | clean (main 6) | clean (main 13) | clean (main 6) | clean | Low seat 10, worst 11.0 (main 11, 13.2). On the wire 7, worst 18.9 (main 9, 16.3) |
-| Pilot, crewman | clean (main 6) | clean (main 13) | - | - | Pilot seat 10, worst 20.9 (main 11, 22.9), 2 joint lines both builds |
-| Casualty in lifejacket | clean (main 2) | clean (main 14) | clean (main 8) | clean | - |
-| Ordinary person | clean (main 2) | clean (main 14) | clean (main 4) | clean | Low seat 10, worst 9.1 (main 10, 11.0). Waving 2, worst 6.4 (main 3, 5.5) |
-| Kid | clean | clean (main 14) | clean (main 2) | clean | Low seat 10, worst 6.4 (main 10, 7.7) |
-| Dog | see point 7 | | | | |
+| Rescue swimmer | clean (main 6) | clean (main 13) | 2, worst 2.3 (main 6, 5.5, 4 joint lines) | clean | Low seat 10, worst 11.0 (main 11, 13.2). On the wire 7, worst 18.9 (main 9, 16.3) |
+| Pilot, crewman | clean (main 6) | clean (main 13) | - | - | Old pilot pose 10, worst 20.9 (main 11, 22.9), 2 joint lines both |
+| Casualty in lifejacket | clean (main 2) | clean (main 14) | 2, torso in shin 7.6 (main 8, worst 7.1) | clean | - |
+| Ordinary person | clean (main 2) | clean (main 14) | clean (main 4) | clean | Low seat 10, worst 9.1. Waving 2, worst 4.6 (main 3, 5.5) |
+| Kid | clean | clean (main 14) | clean (main 2) | clean | Low seat 10, worst 6.4 |
+| Dog | 5, worst 6.1 (main 4, 9.8) | - | - | - | Seated 8, worst 8.9 (main 6, 14.2). Paddling 8, 8.9 (main 6, 13.6) |
 
-Worse than main: head in hand on the wire 18.9 against 16.3, waving 6.4 against 5.5. Both are hand grips, step 4 of the plan.
-`door-sit` and `skid-out` (the helicopter session's moves, not re-fitted): nothing over the allowance on either build.
-`swim`: worst head in hand 10.4 (main 13.7).
+Fault 6:
+- On the wire, still pose "hang": head in right hand 18.9 (main 16.3). NOT fixed: worse than main by 2.6 cm. This is the old stand-alone hang pose; in the game the hanging pose is the helicopter session's. In-game picture `r1c/build/wire-hang-strip.jpg` (ME opened): frames 5 and 6 the hands are on the strap at the chest and the face is clear; frames 3 and 4 a hand is at the chin. The in-game list reads head in hand 33 cm on both builds (the tool's head is the helmet ball). Not re-fitted here by ruling.
+- Waving: FIXED below main, 4.6 against 5.5 (was 6.4). Hand lowered (260b1ab). Still over 2 cm.
+- `node test/joints.js`: JOINTSLINE
+- Kit joint lines and deck-walk: section 6.
+- three-up 7.2 cm: section 6, helicopter session.
+- Dog 5, 8, 8 against 4, 6, 6: KNOWN by ruling (each paw against its own short leg, 3.4 to 6.5 cm; depths are lower than main). `r1c/fit/fit-dog.png`.
+- New on this build: casualty on the cabin floor, torso in own shins 7.6 cm (main's worst there is 7.1, torso in forearm). Knees-up sit with a lifejacket. Not fixed.
 
-## 4. Reads stiff - not changed in this release
+Fault 7, floor sitter against the bench sitters' legs: floor seat moved into the aisle (SEATS[6], 260b1ab). Scene `cabin-floor` (OLD 21:53): main 15.7 to 15.8 cm (old report; main's capped list now shows only its 19.3 cm neighbour pairs), this build **7.1 cm** (bench sitter's left foot in the floor sitter's left foot) and 6.5 (a bench sitter's foot in the floor sitter's torso), on all 31 steps. **Better, NOT under 2 cm.** The old session also saw 0 to 7 cm run to run in this scene. Pictures ME opened: `r1c/build/cabin-floor-strip.jpg`, `cabin-heads-01.png`: the floor sitter sits knees up between the two benches, one boot against a bench sitter's boot. The cabin floor between the benches is narrower than a seated person with knees up. **Ruling wanted: accept as known until seats (step 3), or fold the floor sitter's legs to one side (about 1 h, a pose change).**
+Bench neighbours: worst 7.1 cm upper arm in upper arm (main 19.3 thigh in thigh).
 
-- Casualty perched on the front edge of the bench: the seat sits short legs forward so shins clear the cushion. `bench-side-01.png`. Step 3 (seats).
-- Pilot seat splayed: step 3.
+Fault 8, fin over fin on the deck: still there. `deck-run` (OLD 21:49): left foot in right foot 10.6, shin in the other foot 10.3 (frame 9), 4.3 (frame 12); main 6.7 in the frame shown. **Worse than main in that sample.** Seen in `r1c/build/deck-run-strip.jpg` frame 9 (ME). Known, replaced by the waist clip.
 
-## 5. Mission cannot end: helicopter lost, live swimmer on the trawler (sized, not built)
+Fault 9 and A7, deck joints, both builds over the limits:
 
-On main. `sim.js` rules line: "done" needs every living swimmer seated, parked at base or afloat in the rib. With the helicopter lost and no relief coming, a swimmer standing on the casualty vessel fits none of them. Other seeds end only because the sea sweeps the swimmer off.
-Fix: when the helicopter is down, no relief is coming and no one is left to save, end the mission after a short hold. One condition in the rules line plus one case in `test/relief.js`. About 1 hour with its seeded proof. Changes play, so its own release.
-
-## 6. Wire change, own branch `wire-dive`
-
-Branch `wire-dive` 5dde19f = main 3c4329e + the one line of 99a8ab9 ("after a dive the free-running wire is no longer stopped by a 'lower' press, only by winding in").
-
-| Test | main | wire-dive |
-|---|---|---|
-| `test/dive-stays.js` | 6 ok, 0 FAIL | 6 ok, 0 FAIL |
-| 12-seed storm dive sweep (`zz-dive-many.js`) | 36 ok, 0 FAIL | 36 ok, 0 FAIL |
-| swimmers, wire-heli, hoist, solo-winch, winch-call, strop, skid | 27, 6, 15, 27, 4, 25, 52 ok, 0 FAIL | the same |
-| Lockstep sea, trawler, tanker (storm, 90 s) and smoke | pass | pass |
-| 24 seeded trawler crew rows (main b6e1667) | - | every row identical to main |
-
-No test tells the two apart. The change was written for the rejected body, whose hook slipped past the head on a dive; that is now cured in the body's own harness numbers, and `dive-stays` passes on the rework without it. Recommendation: do not release it. The branch is kept.
-
-## 7. Tests on this build
-
-Tested tree: export of 9040623; every game and test file is identical to the tip (checked with diff). The later merges of main changed no game or test file.
-
-- Lockstep `node test/same.js <mission> storm 90`: sea, trawler, tanker, rig, flood, space, dead - all pass.
-- `node test/smoke.js`: pass.
-- Feature tests, ok / FAIL: seats 38/0, skid 52/0, step 5/0, hoist 15/0, strop 25/0, wire-heli 6/0, carry 16/0, swimmers 27/0, rope 19/0, raft 15/0, climb 9/0, respawn 74/0, plights 49/0, solo-winch 27/0, pilot-seat 8/0, people 10/0, bodies 16/0, monitor 29/0, lift-clip 1/0, lift-operator 38/0, winch-call 4/0, dive-stays 6/0, own-plan 10/0, relief 23/0.
-- 12-seed storm dive sweep: 0 FAIL.
-- `test/hull-climb.js`: 38 ok, 1 FAIL ("squall: with somebody in hand there is no climb"). The same line fails on main b6e1667. Not the body.
-- **`test/limp.js`: 9 ok, 3 FAIL. OPEN FAULT OF THE NEW BODY, NOT FIXED.**
-
-| limp.js line | main | rejected release 1 | this build |
+| Line | limit | deck-run build / main | deck-roll build / main |
 |---|---|---|---|
-| still at rest (limit 0.5 m/s) | FAIL 0.50 | FAIL 8.33 | FAIL 8.33 |
-| nothing flies off (limit 12 m/s) | ok | FAIL 20.6 | FAIL 20.6 |
-| dragged along the floor, nothing faster than 12 m/s | ok | FAIL 12.2 | FAIL 12.2 |
+| knee bent the wrong way | 10 deg | 18 / 16 | 20 / 96 |
+| thigh behind the body | 30 deg | 64 / 70 | 67 / 73 |
+| thigh folded to the chest | 125 deg | 134 / 126 | 126 / 131 |
+| upper arm behind the body | 60 deg | 65 / none | none / 66 |
+| planted foot slide, worst | 2 cm | 9.0 / 8.7 | **21.9 / 11.1** |
+| foot or shin in the deck | 2 cm | 2.6 (1 frame) / 21.6 | 5.9 (1 frame) / 21.5 |
+| own hands in own body | 2 cm | 10.8 / 11.1 | 10.8 / 11.0 |
 
-A passed-out person on the floor (fire mission) twitches: on main an elbow already moves at 4 m/s and the test sits on its limit; on the approved body the head and elbows are thrown (head 8.9 m/s on seed 1). The rejected release had it too and its report did not show it. Traced so far: `js/storm/limp.js` is unchanged from main; the body's links are the same list with the new lengths; switching off the limp rule that pushes hands out of the trunk brings the rest figure from 8.33 to 1.50, the neck rule to 6.28, the arm rule to 4.76, so it is not one rule.
+One sample each; the scene is not repeatable run to run. Not fixed in this release: joints are the joint-limit release, the deck run itself is the feet-on-surfaces stream. Planted-foot slide on `deck-roll` is worse than main in this sample.
 
-Further trace (31 Dec, late; full record `handover/tools/body/probes/limp/FINDINGS.md` on branch `body-fit` 362623e): the head point of the approved skeleton carries most of it (old head numbers on the new body: rest 1.40, flies 11.7). On main the twitch is two limp rules pushing against each other; making the hand rule stand down while the arm rule works gives main 0.33 and every line ok, the new body 1.56. A softer neck rule then brings the new body to 0.53, but the same changes put main at 6.15. Tuning numbers moves the fault from one body to the other. NOT FIXED. A proper cure (the limp rules pushing both ways, damped, every mission with a limp body re-proved) is about 3 to 4 h and changes play, so it is its own release. Release 1 should not go out before it unless the orchestrator rules that a twitching passed-out body is acceptable for now.
+Fault 10, reads stiff: `r1c/build/bench-side-strip.jpg` (ME): the casualty now sits back with the back on the seat back. Every bench sitter still holds the same hands-on-knees pose. Pilot seat in play: `r1c/build/pilot-seat-strip.jpg` (ME): hands on the stick and the lever, feet at the pedals; in-game list 10 pairs, worst thigh in hand 16.4 (main 12 or more, 17.2). Seats and controls are step 3, not this release.
 
-- `node test/joints.js`: exit 0. 211 JOINT lines, main 197: 14 more than main. Joint limits in the shared solver are the next release; nothing was done about joints here.
-- hull-clip (15 minutes, alone): not run.
-- KIT CHECK: see section 9.
+## 9. Fault 11 and A6 - pictures
 
-## 9. Kit check (ruling of 31 Dec, about 20:50)
+All under `handover/pictures/body-fit/r1c/build/` with main's in `r1c/main/`. Opened by ME unless said.
 
-KIT CHECK (branch body-fit-r1b 030c59b, kit on main d265733): `node handover/tools/kit/check.js changed` - 14 scenes, 437 s. Baseline, same kit: `check.js all --root <main b6e1667 tree> --no-sheet`.
-Whole tables with every CLIP, JOINT and SLIDE line: `handover/pictures/body-fit/r1b/lists/kit-table-build.txt` and `kit-table-main.txt`. The top of each:
+| Picture | What it now shows | Left wrong |
+|---|---|---|
+| `bench-side-strip.jpg`, `bench-head-01.png` | Head in frame, basket floats above | In bench-side the hat's crown touches the top edge of the frame |
+| `deck-run-strip.jpg` | Camera over the rail: both feet visible in all 12 frames | - |
+| `deck-roll-strip.jpg` | Feet visible in all 12; each frame labelled with the deck tilt (2 to 4 deg) | Frame 8: a blade points down at the deck beside the planted foot; frame 12: one blade tilted. Not in the list as "in deck" for those frames. Front-on frames 11 and 12 cannot show feet against the deck |
+| `cabin-fins-01.png` | From above: each pair of blades separate, gaps between neighbours | Frame cuts the outer two rescuers at the edges |
+| `pilot-seat-strip.jpg` | In-game pilot seat, 4 views | Frame 1: the door post crosses the pilot |
+| `wire-hang-strip.jpg` | In-game, on the wire | Frame 4: head partly behind the strap |
+| `limp-strip.jpg` | Limp body, 12 frames | Frames 9 to 12 dark |
+| `cabin-floor-strip.jpg`, `cabin-heads-01.png` | Seven aboard, floor sitter | cabin-heads-01 list carries "CAMERA inside Rescuer 1: head" |
 
-This build:
-```
-KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/317964979583/scratchpad/r1b  body-fit-r1b 030c59b  limit 2 cm clipping, 2 cm slide
-scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
-bench-rest            FAIL      121          9       31.4           0      0.3      0  yes            28.5
-casualty-in           FAIL      145        145       33.3          18 none set      0  yes            27.3
-deck-walk             FAIL      385         32       21.7          18     10.4      0  yes            35.5
-door-in               FAIL      226         48         33          18        0      0  yes            30.8
-door-sit              pass      211          0          0           0        0      0  -              14.9
-fire-boom             FAIL      421          0          0           2 none set      0  yes            45.2
-hull-climb            FAIL      592          5        7.3          17 none set      0  yes            47.1
-skid-off              FAIL      121         33         33           0        0      0  yes            27.2
-skid-out              FAIL      205          0          0           3      1.8      0  yes            33.1
-space-hand-over-hand  FAIL      601        n/m        n/m           3 none set      0  yes            40.8
-swim                  FAIL      481         15       18.2          11 none set      0  yes            32.2
-three-up              FAIL      210          7        7.2           3 none set      0  yes            25.4
-two-up                FAIL      241         65       31.7           5     22.2      0  yes            27.8
-```
-main:
-```
-KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/317964979583/scratchpad/main  ? ?  limit 2 cm clipping, 2 cm slide
-scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
-bench-rest            FAIL      121         21       27.6           1      3.2      0  yes            29.7
-casualty-in           FAIL      145        153       36.5          16 none set      0  yes            47.4
-deck-walk             FAIL      385         28       22.9          17      9.3      0  yes            43.6
-door-in               FAIL      226         55         33          17        0      0  yes            31.8
-door-sit              pass      211          0          0           0        0      0  -                16
-fire-boom             FAIL      421          0          0           2 none set      0  yes            49.4
-hull-climb            FAIL      650         10       11.3          17 none set      0  yes            49.2
-skid-off              FAIL      121         32         33           2        0      0  yes            39.7
-skid-out              FAIL      205          0          0           3      1.8      0  yes            32.5
-space-hand-over-hand  FAIL      601        n/m        n/m           3 none set      0  yes            33.5
-swim                  FAIL      481         17       19.5          11 none set      0  yes              32
-three-up              FAIL      210          0          0           3 none set      0  yes            29.5
-two-up                FAIL      241         69       34.9           6     24.5      0  yes            31.4
-```
+NOT opened by ME (opened by the old session, its note): `bench-strip`, `cabin-door`, `casualty-water`, `door-sit`, `skid-out`, `swim`, `three-up`, `knock` strips, the single frames, five of the six fit sheets, and every picture under `r1c/main/` except `bench-head-01.png`.
+No other-player view set and no four-view set for these scenes beyond the kit pages. Said, not done.
 
-Every scene but door-sit fails its lists on BOTH builds. Scene by scene against main:
-- Better or level: casualty-in (145 pairs against 153, deepest 33.3 against 36.5), door-in (48 against 55), hull-climb (5 against 10, deepest 7.3 against 11.3), swim (15 against 17), two-up (65 against 69, slide 22.2 against 24.5), wire-hang (13 against 15), skid-off (33 against 32, joints 0 against 2), skid-out, fire-boom, space (clipping not measured there), deck-walk feet in the deck (none against 22.9).
-- WORSE than main:
-  - bench-rest deepest 31.4 against 27.6: the hat under the stowed basket, review point 4.
-  - three-up 7 pairs up to 7.2 cm against 0: the middle rescuer's arms against both neighbours' arms for 3 to 8 steps as they go out. The approved shoulders are 3 cm wider. Picture `kit-three-up-front-0078.png`, opened. The doorway is the helicopter session's move.
-  - Joint lines: casualty-in 18 against 16, deck-walk 18 against 17, door-in 18 against 17.
-  - deck-walk foot slide 10.4 against 9.3, clip pairs 32 against 28.
-- All scenes repeat ("same twice" yes).
+## 10. A3, A5 - rolling deck (owner 31 Dec 19:25: "feet/flippers still clip when on a boat that is unstable")
 
-Review sheet: scratchpad `kit-r1b/review-1.png` to `review-174.png` (174 pages; 664 of 920 step pictures flagged). Opened by me: page 1 only (copy `kit-review-1.png`), and the three-up picture above. THE OTHER 173 PAGES WERE NOT OPENED: with every scene failing on main too, the sheet flags nearly everything.
-Flagged, section A (faults): not gone through page by page. The table differences above are what the body changes.
-Flagged, section B (looks): not gone through.
-Key poses (section C) against a technique card: this release has no move card; steps 1 and 2 are proportions and rest poses, shown in the fit sheets of section 3.
-Not measured in this run (from page 1): clipping in space (no measure in this worktree's clipping.js); planted limbs in casualty-in, fire-boom, hull-climb, space, swim, three-up, two-up.
-AREA: `area.js` not run. The battery of section 7 is the test record.
-Not tested: a tablet, a phone, a real controller, online play.
+- `deck-roll` is the tanker in the biggest sea. Its title and every frame label now say the tilt: 2 to 4 degrees. **It is not the unstable boat.** A scene on a deck that really rolls (tilt forced, four views) is NOT built. Not done.
+- Upturned trawler hull, `node test/hull-clip.js` (ME): HULLCLIP
+- The rescue boat (RIB) is in no mission (no mission defines its wharf). Rafts: not measured.
+- So the owner's report still has no picture and only the hull-clip figure. By ruling it is "known, replaced by the waist clip"; the clip build measures it again on a forced-tilt scene.
+- A6, upright sprint in fins with both hands free (WATER-AND-DECK 169, 247): same on main, not this release. Passed on.
 
-## 8. Rulings wanted
+## 11. Fault 14 - passed on, not this release
 
-0. `test/limp.js` fails on the approved body (section 7). Not fixed after 1 h more of tracing; the limp solver itself needs work, 3 to 4 h, own release (section 7). Rule: do that first, or release the body with it known.
+Two of three doorway rescuers bare-headed with fins on (HOIST 43): helmets for all five swimmers are on branch `helmets` (outfit session). No seat belts or safety strap (HOIST 40): helicopter session's card 1.
 
-1. Stowed rescue basket over bench seat 1: move it or stow it flatter (about 0.5 h), or accept the hat under it as on main.
-2. Dog: accept the paw lines, or allow smaller paws.
-3. Swimmers dive limit 9.0 against main's 8.6, and the float block's seed: accept, or make `orient` a pure torque as its own release.
-4. Mission-end gap: build it (about 1 h)?
-5. Three in the doorway: neighbours' arms touch by up to 7.2 cm with the approved shoulders (section 9). Helicopter session's move.
+## 12. Gate 2 items
 
-## 10. Feet on a rolling deck (own line, owner 31 Dec 19:25)
+1. Technique: rest poses only. Seated upright on the cushion, feet flat, back on the seat back (`bench-side-strip.jpg`); casualties on the benches (HOIST 40, `cabin-heads-01.png`); finned feet outside the door (HOIST 44, `cabin-door-01.png`, not re-opened by me).
+2. Contact: not a move release. Bench neighbours touch at the upper arms (7.1 cm through, over the limit).
+3. Weight: seated bodies rest on the cushion, boots flat; limp bodies lie flat and hang when carried (section 2). No mass changed.
+4. Limbs: no move changed. Joint lines section 8.
+5. Clipping and joints: NOT clean. Sections 4, 6, 8.
+6. Tests, lockstep, AI crew: section 7.
+7. Pictures: section 9. Front, side, back and other-player sets exist only as kit pages.
 
-Owner: "feet/flippers still clip when on a boat that is unstable."
+## 13. Rulings wanted
 
-- The rescue boat (RIB, `js/storm/rib.js`) is in no mission: no mission defines its wharf, so it is never made. Not measurable in play.
-- Tanker in a storm, new scene `deck-roll` (the deck run, weather storm), three samples a build: the tanker tilts 2 degrees at most, so this is NOT the unstable boat the owner means. Foot or shin in the deck, worst: this build 3.3 cm in one sample and none in two; main 19.7, 15.5, 14.9. Planted-foot slide, worst: this build 8.4, 9.2, 8.2 cm; main 15.4, 7.4, 8.8. Strip opened: `deck-roll-strip.jpg`.
-- Upturned trawler hull: the fin-on-deck drawing fix does not act there (it leaves keel-up hulls alone), which fits what the owner saw. Measured by `test/hull-clip.js`: HULLCLIP
-- Rafts: not measured.
-- The waist clip replaces fins on every deck and hull, so this line is re-measured after that build.
+1. Head in the bench's own headrest pad, 11.7 to 14.5 cm (main 16 to 27.6): soft pad, or move the head (section 4).
+2. Floor sitter 7.1 cm against a bench sitter's boot (main 15.8): known until seats, or fold the legs (section 8).
+3. Carried limp body: head and elbow read 8.4 to 9.3 m/s while carried (limit 12, passes; main about 2): accept, or tune further (about 1 h).
+4. Lost float in a monster sea (section 3): who fixes it.
+
+## 14. Not done, not checked
+
+- Forced-tilt deck scene. Other-player view sets. Basket-on-the-hook picture.
+- 166 of 169 kit pages not opened by the session writing this (opened by the old session and its helpers, notes on the branch).
+- Main's pictures not re-opened except one.
+- Old-session figures used without a re-run by me: scene lists and pictures (21:48 to 21:56), fit sheets, floatair, kit check on the build, the build's 24 crew rows. All were written before 22:10 by runs that finished.
+- Phone, tablet, controller, online, sound.
