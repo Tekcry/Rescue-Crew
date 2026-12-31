@@ -115,11 +115,40 @@ Fix: when the helicopter is down, no relief is coming and no one is left to save
 
 ## 6. Wire change, own branch `wire-dive`
 
-WIREPROOF
+Branch `wire-dive` 5dde19f = main 3c4329e + the one line of 99a8ab9 ("after a dive the free-running wire is no longer stopped by a 'lower' press, only by winding in").
+
+| Test | main | wire-dive |
+|---|---|---|
+| `test/dive-stays.js` | 6 ok, 0 FAIL | 6 ok, 0 FAIL |
+| 12-seed storm dive sweep (`zz-dive-many.js`) | 36 ok, 0 FAIL | 36 ok, 0 FAIL |
+| swimmers, wire-heli, hoist, solo-winch, winch-call, strop, skid | 27, 6, 15, 27, 4, 25, 52 ok, 0 FAIL | the same |
+| Lockstep sea, trawler, tanker (storm, 90 s) and smoke | pass | pass |
+| 24 seeded trawler crew rows (main b6e1667) | - | every row identical to main |
+
+No test tells the two apart. The change was written for the rejected body, whose hook slipped past the head on a dive; that is now cured in the body's own harness numbers, and `dive-stays` passes on the rework without it. Recommendation: do not release it. The branch is kept.
 
 ## 7. Tests on this build
 
-BATTERY
+Tested tree: export of 9040623; every game and test file is identical to the tip (checked with diff). The later merges of main changed no game or test file.
+
+- Lockstep `node test/same.js <mission> storm 90`: sea, trawler, tanker, rig, flood, space, dead - all pass.
+- `node test/smoke.js`: pass.
+- Feature tests, ok / FAIL: seats 38/0, skid 52/0, step 5/0, hoist 15/0, strop 25/0, wire-heli 6/0, carry 16/0, swimmers 27/0, rope 19/0, raft 15/0, climb 9/0, respawn 74/0, plights 49/0, solo-winch 27/0, pilot-seat 8/0, people 10/0, bodies 16/0, monitor 29/0, lift-clip 1/0, lift-operator 38/0, winch-call 4/0, dive-stays 6/0, own-plan 10/0, relief 23/0.
+- 12-seed storm dive sweep: 0 FAIL.
+- `test/hull-climb.js`: 38 ok, 1 FAIL ("squall: with somebody in hand there is no climb"). The same line fails on main b6e1667. Not the body.
+- **`test/limp.js`: 9 ok, 3 FAIL. OPEN FAULT OF THE NEW BODY, NOT FIXED.**
+
+| limp.js line | main | rejected release 1 | this build |
+|---|---|---|---|
+| still at rest (limit 0.5 m/s) | FAIL 0.50 | FAIL 8.33 | FAIL 8.33 |
+| nothing flies off (limit 12 m/s) | ok | FAIL 20.6 | FAIL 20.6 |
+| dragged along the floor, nothing faster than 12 m/s | ok | FAIL 12.2 | FAIL 12.2 |
+
+A passed-out person on the floor (fire mission) twitches: on main an elbow already moves at 4 m/s and the test sits on its limit; on the approved body the head and elbows are thrown (head 8.9 m/s on seed 1). The rejected release had it too and its report did not show it. Traced so far: `js/storm/limp.js` is unchanged from main; the body's links are the same list with the new lengths; switching off the limp rule that pushes hands out of the trunk brings the rest figure from 8.33 to 1.50, the neck rule to 6.28, the arm rule to 4.76, so it is not one rule. Not found. About 1.5 h. Release 1 should not go out with it.
+
+- `node test/joints.js`: exit 0. 211 JOINT lines, main 197: 14 more than main. Joint limits in the shared solver are the next release; nothing was done about joints here.
+- hull-clip (15 minutes, alone): not run.
+- KIT CHECK: KITBLOCK
 
 ## 8. Rulings wanted
 
