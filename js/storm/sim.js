@@ -219,55 +219,72 @@ class Doll {
   get wet() { return (this.p.sL.sub + this.p.sR.sub + this.p.hL.sub + this.p.hR.sub) / 4; }
 
   // ---- Poses. s is -1 left, +1 right; numbers are body-relative positions ----
+  // One function per pose (below), so that a pose can be changed without touching the others. s is -1 left, +1 right; o is half a turn for the right side; ph the body's own clock.
   pose(name, t, arg) {
     const ph = t + this.seed; this.riding = name === 'ride'; /* for the picture: fins stand up inside the basket */
     for (const s of [-1, 1]) {
       const o = s > 0 ? Math.PI : 0;
       if (this.dog && name !== 'sit' && name !== 'limp' && name !== 'hug' && name !== 'trot') name = 'paddle';
-      switch (name) {
-        case 'sill': // on the door edge, feet over the side, both hands on the rope
-          this.reach('arm', s, a4.set(arg.x, arg.y + .05 + s * .1, arg.z), 1); this.feet(s, s * .15, -.5 + .03 * Math.sin(ph * 2 + o), .4 + .1 * Math.sin(ph * 2.3 + o), .7); break;
-        case 'skid': // standing on the step of the skid, facing the cabin: feet planted, one hand on the wire above the hook and the other on the door sill
-          this.reach('arm', s, s < 0 ? a4.set(arg.k.x, arg.k.y + .14, arg.k.z) : a4.copy(arg.sill), 1); this.reach('leg', s, a4.copy(arg.feet[s < 0 ? 0 : 1]), 1.2, true); break;
-        case 'ready': this.hands(s, s * (.3 - .22 * arg), .3 + .75 * arg, .25 - .1 * arg, 1); this.feet(s, s * .1, -.42, .42 - .2 * arg, .8); break; // arms going up on the door edge
-        case 'panic': { const a = ph * 9 + o; this.hands(s, s * (.36 + .1 * Math.sin(a * .7)), .62 + .3 * Math.sin(a), .34 + .12 * Math.cos(a), 1.1); this.feet(s, s * (.18 + .1 * Math.cos(a * 1.2)), -.5, .16 + .16 * Math.sin(a * 1.1), .7); break; } // beating at the water, trying to climb out of it
-        case 'back': this.hands(s, s * .13, .2 + .02 * Math.sin(ph * 1.3 + o), .24, .7); this.feet(s, s * (.13 + .03 * Math.sin(ph * 1.1 + o)), -.64, .03 + .06 * Math.sin(ph * 2.2 + o), .5); break; // towed on their back: hands on the chest, feet trailing
-        case 'swan': this.hands(s, s * (.3 + .5 * arg), .42 + .12 * arg, -.12 * arg, 1); this.feet(s, s * .07, -.73, -.1 * arg, 1); break;
-        case 'entry': this.hands(s, s * .05, 1.16, .06, 1.3); this.feet(s, s * .06, -.74, -.02, 1.2); break;
-        case 'float': { const h = arg.hold && arg.hold[s]; if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else this.hands(s, s * .3, .3, .42, .9); this.feet(s, s * .16, -.6, -.1 + .16 * Math.sin(ph * 4 + o), .4); break; }
-        case 'hang': // hold the cable, legs loose. Tired arms shake and let go in turns
-          if (arg < .3 && Math.sin(ph * 2.4) * s > .1) this.hands(s, s * .34, .1 + .04 * Math.sin(ph * 5), .12, .3); else this.hands(s, s * .06, .92 + s * .06, .3); this.feet(s, s * .13, -.64, .1 + .05 * Math.sin(ph * 1.7 + o), .25); break;
-        case 'swing': // tuck and kick to pump the swing
-          this.hands(s, s * .06, .92 + s * .06, .3); this.feet(s, s * .14 + arg.x * .3, -.5, .15 + arg.y * .4, .6); break;
-        case 'swim': { // front crawl with a flutter kick
-          const a = ph * 6.2 + o, sh = this.D.sh; this.hands(s, s * (sh[0] + .06), sh[1] + .5 * Math.cos(a), .42 * Math.sin(a), .9); this.feet(s, s * .11, -.69, .17 * Math.sin(ph * 15 + o), .8); break; }
-        case 'tread': { const a = ph * 4 + o; this.hands(s, s * (.42 + .12 * Math.sin(a)), .32, .24 + .1 * Math.cos(a), .7); this.feet(s, s * (.17 + .09 * Math.cos(a * 1.3)), -.55, .14 + .12 * Math.sin(a * 1.3), .5); break; }
-        case 'wave': { const hi = s > 0; if (hi) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else this.hands(s, -.46, .3 + .1 * Math.sin(ph * 5), .22, .7); this.feet(s, s * .16, -.55, .16 * Math.sin(ph * 5 + o), .5); break; }
-        case 'flare': if (s > 0) this.hands(s, .28 + .12 * Math.sin(ph * 3), 1.06, .12, 1); else this.hands(s, -.34, .12, .28, .8); this.feet(s, s * .24, -.4, s > 0 ? .3 : -.22, .8); break;
-        case 'paddle': { const a = ph * 9 + o; this.reach('arm', s, this.local(s * .14, .6 + .13 * Math.cos(a), .2 + .1 * Math.sin(a), a4), .9); this.reach('leg', s, this.local(s * .12, .02 + .12 * Math.cos(a + 1.5), .22 + .1 * Math.sin(a + 1.5), a4), .9); break; }
-        case 'climb': { const a = ph * 7 + o, k = .5 + .5 * Math.sin(a); this.reach('arm', s, a4.set(arg.x, this.f.hip.y + (.62 + .42 * k) * this.S * 1.05, arg.z), 1); this.reach('leg', s, this.local(s * .16, -.42 + .24 * (1 - k), .34, a5), .9); break; } // hand over hand up a pipe, feet walking the wall
-        case 'hug': { const q = arg.f; this.reach('arm', s, a4.copy(q.c).addScaledVector(q.up, .2 * s * this.S).addScaledVector(q.fwd, -.16).addScaledVector(q.right, s * -.16), .9);
-          if (this.dog) this.feet(s, s * .12, -.1, .25, .4); else this.feet(s, s * .2, -.55, .22, .4); break; }
-        case 'carry': { const q = arg.f; if (s < 0) this.hands(s, -.05, .94, .28, 1); else this.reach('arm', s, a4.copy(q.c).addScaledVector(q.fwd, -.15), 1); this.feet(s, s * .27, -.42, .36, .6); break; } // legs wrap the casualty
-        case 'jam': if (arg.wave && s > 0) this.hands(s, .26 + .24 * Math.sin(ph * 6), 1.12, .12, 1); else this.hands(s, s * .52, .5 + .03 * Math.sin(ph * 2.4 + o), .24, .9); this.feet(s, s * .13, -.55, .1 + .16 * Math.sin(ph * 4 + o), .5); break; // through a gap in a roof to the chest: one hand on the slates, the other waving, feet kicking at nothing
-        case 'perch': { const hi = arg.call && s > 0 && Math.sin(ph * .8) > -.5; /* sitting, kneeling or standing on something, with an arm up when help is near */
-          if (hi) this.hands(1, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (arg.wait === 'sit') this.hands(s, s * .17, .1, .34, .6); else this.hands(s, s * .34, .2 + .04 * Math.sin(ph * 2 + o), .14, .6);
-          if (arg.wait === 'dangle') { this.hands(s, s * .2, 1.12, .04, 1); this.feet(s, s * .11 + .05 * Math.sin(ph * 1.7 + s), -.86, .05 * Math.sin(ph * 2.3 + s * 2), .35); break; } /* at arm's length under their own hands, legs working at nothing */
-          if (arg.wait === 'sit') this.feet(s, s * .15, -.28, .44, .8); else if (arg.wait === 'stand') this.feet(s, s * .15, -.74, .03, 1.1); else this.feet(s, s * .24, -.4, s > 0 ? .3 : -.22, .8); break; }
-        case 'floor': this.feet(s, s * .16, -.04, .46, .8); this.hands(s, s * .2, .2, .34, .6); break; // on the cabin floor, knees up and hands on them
-        case 'ride': this.feet(s, s * .12, -.16, .32, .8); this.hands(s, s * .5, .26, .1, .7); break; // sat on the floor of the rescue basket: knees up, a hand on each rail
-        case 'sit': if (this.dog) { this.hands(s, s * .12, .3, .28, .5); this.feet(s, s * .13, .08, .26, .5); } else { this.feet(s, s * .14, -.3, .42, .8); this.hands(s, s * .16, .12, .32, .6); } break;
-        case 'pilot': if (s > 0) this.hands(s, .1 + arg.x * .11, .16, .4 + arg.y * .1, 1); else this.hands(s, -.26, .06 + arg.up * .1, .28, 1); this.feet(s, s * .13, -.26, .44 + s * (arg.yaw || 0) * .07, 1); break;
-        case 'stand': case 'run': { // feet on a deck: a planted stance, or a run with high knees and pumping arms
-          const k = name === 'run' ? .35 + arg.k * .65 : 0, a = (this.gait || 0) + o, h = arg.hold && arg.hold[s];
-          this.feet(s, s * (.13 - .04 * k), -.72 + .3 * k * Math.max(0, Math.cos(a)), .46 * k * Math.sin(a), 1.3);
-          if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else if (arg.arms && s > 0) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (k) this.hands(s, s * .27, .2 + .12 * k * Math.sin(a + 3.1), .12 + .34 * k * Math.sin(a + 3.1), .9); else this.hands(s, s * .3, .02, .06, .5); break; }
-        case 'trot': { const k = .15 + arg.k * .85, a = (this.gait || 0) + o; this.reach('arm', s, this.local(s * .14, .56 + .2 * k * Math.sin(a), .34 - .12 * k * Math.max(0, Math.cos(a)), a4), 1); this.reach('leg', s, this.local(s * .12, .02 + .2 * k * Math.sin(a + 3.1), .34 - .12 * k * Math.max(0, Math.cos(a + 3.1)), a4), 1); break; }
-        case 'crew': if (s > 0) this.hands(s, .1, .8 + .06 * Math.sin(ph * 2) + arg * .1, .46, 1); else this.hands(s, -.34, .5, .25, 1); this.feet(s, s * .16, -.42, s > 0 ? .3 : .46, .8); break;
-      }
+      const fn = POSE.get(name); if (fn) fn.call(this, s, o, ph, arg, name);
     }
   }
+  poseSill(s, o, ph, arg) { // on the door edge, feet over the side, both hands on the rope
+    this.reach('arm', s, a4.set(arg.x, arg.y + .05 + s * .1, arg.z), 1); this.feet(s, s * .15, -.5 + .03 * Math.sin(ph * 2 + o), .4 + .1 * Math.sin(ph * 2.3 + o), .7);
+  }
+  poseSkid(s, o, ph, arg) { // standing on the step of the skid, facing the cabin: feet planted, one hand on the wire above the hook and the other on the door sill
+    this.reach('arm', s, s < 0 ? a4.set(arg.k.x, arg.k.y + .14, arg.k.z) : a4.copy(arg.sill), 1); this.reach('leg', s, a4.copy(arg.feet[s < 0 ? 0 : 1]), 1.2, true);
+  }
+  poseReady(s, o, ph, arg) { this.hands(s, s * (.3 - .22 * arg), .3 + .75 * arg, .25 - .1 * arg, 1); this.feet(s, s * .1, -.42, .42 - .2 * arg, .8); // arms going up on the door edge
+  }
+  posePanic(s, o, ph, arg) { { const a = ph * 9 + o; this.hands(s, s * (.36 + .1 * Math.sin(a * .7)), .62 + .3 * Math.sin(a), .34 + .12 * Math.cos(a), 1.1); this.feet(s, s * (.18 + .1 * Math.cos(a * 1.2)), -.5, .16 + .16 * Math.sin(a * 1.1), .7); } // beating at the water, trying to climb out of it
+  }
+  poseBack(s, o, ph, arg) { this.hands(s, s * .13, .2 + .02 * Math.sin(ph * 1.3 + o), .24, .7); this.feet(s, s * (.13 + .03 * Math.sin(ph * 1.1 + o)), -.64, .03 + .06 * Math.sin(ph * 2.2 + o), .5); // towed on their back: hands on the chest, feet trailing
+  }
+  poseSwan(s, o, ph, arg) { this.hands(s, s * (.3 + .5 * arg), .42 + .12 * arg, -.12 * arg, 1); this.feet(s, s * .07, -.73, -.1 * arg, 1); }
+  poseEntry(s, o, ph, arg) { this.hands(s, s * .05, 1.16, .06, 1.3); this.feet(s, s * .06, -.74, -.02, 1.2); }
+  poseFloat(s, o, ph, arg) { { const h = arg.hold && arg.hold[s]; if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else this.hands(s, s * .3, .3, .42, .9); this.feet(s, s * .16, -.6, -.1 + .16 * Math.sin(ph * 4 + o), .4); } }
+  poseHang(s, o, ph, arg) { // hold the cable, legs loose. Tired arms shake and let go in turns
+    if (arg < .3 && Math.sin(ph * 2.4) * s > .1) this.hands(s, s * .34, .1 + .04 * Math.sin(ph * 5), .12, .3); else this.hands(s, s * .06, .92 + s * .06, .3); this.feet(s, s * .13, -.64, .1 + .05 * Math.sin(ph * 1.7 + o), .25);
+  }
+  poseSwing(s, o, ph, arg) { // tuck and kick to pump the swing
+    this.hands(s, s * .06, .92 + s * .06, .3); this.feet(s, s * .14 + arg.x * .3, -.5, .15 + arg.y * .4, .6);
+  }
+  poseSwim(s, o, ph, arg) { { // front crawl with a flutter kick
+    const a = ph * 6.2 + o, sh = this.D.sh; this.hands(s, s * (sh[0] + .06), sh[1] + .5 * Math.cos(a), .42 * Math.sin(a), .9); this.feet(s, s * .11, -.69, .17 * Math.sin(ph * 15 + o), .8); }
+  }
+  poseTread(s, o, ph, arg) { { const a = ph * 4 + o; this.hands(s, s * (.42 + .12 * Math.sin(a)), .32, .24 + .1 * Math.cos(a), .7); this.feet(s, s * (.17 + .09 * Math.cos(a * 1.3)), -.55, .14 + .12 * Math.sin(a * 1.3), .5); } }
+  poseWave(s, o, ph, arg) { { const hi = s > 0; if (hi) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else this.hands(s, -.46, .3 + .1 * Math.sin(ph * 5), .22, .7); this.feet(s, s * .16, -.55, .16 * Math.sin(ph * 5 + o), .5); } }
+  poseFlare(s, o, ph, arg) { if (s > 0) this.hands(s, .28 + .12 * Math.sin(ph * 3), 1.06, .12, 1); else this.hands(s, -.34, .12, .28, .8); this.feet(s, s * .24, -.4, s > 0 ? .3 : -.22, .8); }
+  posePaddle(s, o, ph, arg) { { const a = ph * 9 + o; this.reach('arm', s, this.local(s * .14, .6 + .13 * Math.cos(a), .2 + .1 * Math.sin(a), a4), .9); this.reach('leg', s, this.local(s * .12, .02 + .12 * Math.cos(a + 1.5), .22 + .1 * Math.sin(a + 1.5), a4), .9); } }
+  poseClimb(s, o, ph, arg) { { const a = ph * 7 + o, k = .5 + .5 * Math.sin(a); this.reach('arm', s, a4.set(arg.x, this.f.hip.y + (.62 + .42 * k) * this.S * 1.05, arg.z), 1); this.reach('leg', s, this.local(s * .16, -.42 + .24 * (1 - k), .34, a5), .9); } // hand over hand up a pipe, feet walking the wall
+  }
+  poseHug(s, o, ph, arg) { { const q = arg.f; this.reach('arm', s, a4.copy(q.c).addScaledVector(q.up, .2 * s * this.S).addScaledVector(q.fwd, -.16).addScaledVector(q.right, s * -.16), .9);
+    if (this.dog) this.feet(s, s * .12, -.1, .25, .4); else this.feet(s, s * .2, -.55, .22, .4); }
+  }
+  poseCarry(s, o, ph, arg) { { const q = arg.f; if (s < 0) this.hands(s, -.05, .94, .28, 1); else this.reach('arm', s, a4.copy(q.c).addScaledVector(q.fwd, -.15), 1); this.feet(s, s * .27, -.42, .36, .6); } // legs wrap the casualty
+  }
+  poseJam(s, o, ph, arg) { if (arg.wave && s > 0) this.hands(s, .26 + .24 * Math.sin(ph * 6), 1.12, .12, 1); else this.hands(s, s * .52, .5 + .03 * Math.sin(ph * 2.4 + o), .24, .9); this.feet(s, s * .13, -.55, .1 + .16 * Math.sin(ph * 4 + o), .5); // through a gap in a roof to the chest: one hand on the slates, the other waving, feet kicking at nothing
+  }
+  posePerch(s, o, ph, arg) { { const hi = arg.call && s > 0 && Math.sin(ph * .8) > -.5; /* sitting, kneeling or standing on something, with an arm up when help is near */
+    if (hi) this.hands(1, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (arg.wait === 'sit') this.hands(s, s * .17, .1, .34, .6); else this.hands(s, s * .34, .2 + .04 * Math.sin(ph * 2 + o), .14, .6);
+    if (arg.wait === 'dangle') { this.hands(s, s * .2, 1.12, .04, 1); this.feet(s, s * .11 + .05 * Math.sin(ph * 1.7 + s), -.86, .05 * Math.sin(ph * 2.3 + s * 2), .35); return; } /* at arm's length under their own hands, legs working at nothing */
+    if (arg.wait === 'sit') this.feet(s, s * .15, -.28, .44, .8); else if (arg.wait === 'stand') this.feet(s, s * .15, -.74, .03, 1.1); else this.feet(s, s * .24, -.4, s > 0 ? .3 : -.22, .8); }
+  }
+  poseFloor(s, o, ph, arg) { this.feet(s, s * .16, -.04, .46, .8); this.hands(s, s * .2, .2, .34, .6); // on the cabin floor, knees up and hands on them
+  }
+  poseRide(s, o, ph, arg) { this.feet(s, s * .12, -.16, .32, .8); this.hands(s, s * .5, .26, .1, .7); // sat on the floor of the rescue basket: knees up, a hand on each rail
+  }
+  poseSit(s, o, ph, arg) { if (this.dog) { this.hands(s, s * .12, .3, .28, .5); this.feet(s, s * .13, .08, .26, .5); } else { this.feet(s, s * .14, -.3, .42, .8); this.hands(s, s * .16, .12, .32, .6); } }
+  posePilot(s, o, ph, arg) { if (s > 0) this.hands(s, .1 + arg.x * .11, .16, .4 + arg.y * .1, 1); else this.hands(s, -.26, .06 + arg.up * .1, .28, 1); this.feet(s, s * .13, -.26, .44 + s * (arg.yaw || 0) * .07, 1); }
+  poseStand(s, o, ph, arg, name) { { // feet on a deck: a planted stance, or a run with high knees and pumping arms
+    const k = name === 'run' ? .35 + arg.k * .65 : 0, a = (this.gait || 0) + o, h = arg.hold && arg.hold[s];
+    this.feet(s, s * (.13 - .04 * k), -.72 + .3 * k * Math.max(0, Math.cos(a)), .46 * k * Math.sin(a), 1.3);
+    if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else if (arg.arms && s > 0) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (k) this.hands(s, s * .27, .2 + .12 * k * Math.sin(a + 3.1), .12 + .34 * k * Math.sin(a + 3.1), .9); else this.hands(s, s * .3, .02, .06, .5); }
+  }
+  poseTrot(s, o, ph, arg) { { const k = .15 + arg.k * .85, a = (this.gait || 0) + o; this.reach('arm', s, this.local(s * .14, .56 + .2 * k * Math.sin(a), .34 - .12 * k * Math.max(0, Math.cos(a)), a4), 1); this.reach('leg', s, this.local(s * .12, .02 + .2 * k * Math.sin(a + 3.1), .34 - .12 * k * Math.max(0, Math.cos(a + 3.1)), a4), 1); } }
+  poseCrew(s, o, ph, arg) { if (s > 0) this.hands(s, .1, .8 + .06 * Math.sin(ph * 2) + arg * .1, .46, 1); else this.hands(s, -.34, .5, .25, 1); this.feet(s, s * .16, -.42, s > 0 ? .3 : .46, .8); }
 }
+const POSE = (P => new Map(Object.entries({ sill: P.poseSill, skid: P.poseSkid, ready: P.poseReady, panic: P.posePanic, back: P.poseBack, swan: P.poseSwan, entry: P.poseEntry, float: P.poseFloat, hang: P.poseHang, swing: P.poseSwing, swim: P.poseSwim, tread: P.poseTread, wave: P.poseWave, flare: P.poseFlare, paddle: P.posePaddle, climb: P.poseClimb, hug: P.poseHug, carry: P.poseCarry, jam: P.poseJam, perch: P.posePerch, floor: P.poseFloor, ride: P.poseRide, sit: P.poseSit, pilot: P.posePilot, stand: P.poseStand, run: P.poseStand, trot: P.poseTrot, crew: P.poseCrew })))(Doll.prototype); // pose name -> its function
 
 // ---------- The wreck: an upturned trawler hull ----------
 const BIG = 1.75, HULL = { half: 7.2 * BIG, beam: 2.1 * BIG, deep: 1.3 * BIG, cy: -.25 * BIG, big: BIG, roll: THREE.MathUtils.degToRad(163) };

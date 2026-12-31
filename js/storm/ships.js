@@ -598,27 +598,45 @@ const extra = {
   },
 
   // ---- How people behave on a deck, in a raft, in hand or on the hook ----
+  // One function per branch (below), so that one way of standing, sitting or being held can be changed without touching the others.
   folk(d, t, to) {
-    if (d.state === 'rib') return this.riding(d, t); const sw = d.state === 'held' ? d.by : this.nearest(d.f.c), D2 = sw.own.dir2, f = d.f, wet = d.wet; if (this.fallen(d)) { if (d.state === 'deck' && d.grips && d.hangs && d.g === d.ves && t - (d.swept ?? -9) < 3.5) this.cling(d, d.g, d.grips); /* off their feet, but they still have the rail */ else if (d.state === 'deck' && wet > .35) d.state = 'water'; if (d.hurt && d.state === 'held' && d.g) { const k = this.helped(d, sw) ? 30 : 2.4, v = sw.f.v; for (const q of d.all) { q.ax += clamp((v.x - q.vx) * k, -60, 60); q.az += clamp((v.z - q.vz) * k, -60, 60); } } /* dragged along the deck: a dead weight for one, and no trouble with someone on the other side */ return; }
-    if (d.state === 'raft') {
-      const r = d.raft, a = d.place6 * 1.047, p = r.world(Math.cos(a) * 1.15, .3, Math.sin(a) * 1.15, l3).clone(), v = r.velAt(p, l4).clone(), k = d.raftT = Math.min(1, (d.raftT || 0) + DT); if (d.dog) d.orient(l5.copy(to).setY(.5).normalize(), V(0, -1, 0), 50, 10); else d.orient(UP, to, 60, 12); d.pose('sit', t);
-      for (const q of [d.p.hL, d.p.hR]) { const m = 90 * k; q.ax += clamp((p.x - q.x) * 150 - (q.vx - v.x) * 17, -m, m); q.ay += clamp((p.y - q.y) * 150 - (q.vy - v.y) * 17, -60, m) + G * 2; q.az += clamp((p.z - q.z) * 150 - (q.vz - v.z) * 17, -m, m); } return;
-    }
-    if (d.state === 'hung' && d.g && wet < .3 && !d.hurt && !this.basket && d.gap < d.tall + .1 && !(d.g.keel)) { // on the hook, with their feet still on the deck: they stand, hands on the strop, and step along if the cable draws them aside. It has to lift them, or be snatched, to take them off their feet
-      const k = this.hook, x = k.x - f.c.x, z = k.z - f.c.z, n = Math.hypot(x, z), v = n > .45 ? Math.min(2.2, (n - .3) * 1.6) : 0; this.walk(d, n ? x / n * v : 0, n ? z / n * v : 0, to); this.legs(d, t, 0, d.dog ? undefined : { [-1]: V(k.x, Math.min(k.y, f.c.y + .75) - .1, k.z).addScaledVector(f.right, -.07), [1]: V(k.x, Math.min(k.y, f.c.y + .75) - .16, k.z).addScaledVector(f.right, .07) }); return;
-    }
-    if (d.state === 'hung') { d.orient(null, to, 12, 5); d.pose(d.dog || this.basket ? 'sit' : 'hang', t, .9); return; }
-    if (d.state === 'held') {
-      const hold = { [-d.side]: d.side < 0 ? sw.p.aL : sw.p.aR }, r = sw.f.right, back = d.g && sw.pace > .8 ? .45 : 0, gx = sw.f.c.x + r.x * d.side * .85 - sw.f.fwd.x * back - f.c.x, gz = sw.f.c.z + r.z * d.side * .85 - sw.f.fwd.z * back - f.c.z;
-      if (d.g && wet < .3) { const v = d.g.velAt(f.hip, l4), k = 5; let x = gx * k + sw.f.v.x - v.x, z = gz * k + sw.f.v.z - v.z; const n = Math.hypot(x, z), m = n > 6 ? 6 / n : n < .5 ? 0 : 1; const fw = n > 1 ? V(x / n, 0, z / n) : (D2 || to).clone(); this.walk(d, x * m, z * m, fw); this.legs(d, t, d.strop > 0 && d.strop < 1 ? BOTH : 0, hold); } /* arms up out of the way while the strop goes round */
-      else if (d.fight > 0) { // face to face, and climbing
-        d.fight -= DT; d.orient(UP, to, 40, 9); d.pose('hug', t, { f: { c: l6.copy(sw.f.c).setY(sw.f.c.y + .22), up: UP, fwd: sw.f.fwd, right: sw.f.right } }); for (const q of [...sw.core, sw.p.hd]) q.ay -= 9 * q.sub; for (const q of d.core) { q.ay += 6 * q.sub; q.ax += clamp((sw.f.c.x - f.c.x) * 9, -7, 7); q.az += clamp((sw.f.c.z - f.c.z) * 9, -7, 7); } sw.own.grip = Math.max(0, sw.own.grip - DT * .1);
-      } else if (!d.dog) { // on their back, head to the rescuer's shoulder, legs trailing
-        const D = l5.copy(D2 && D2.lengthSq() > .1 ? D2 : to).setY(0).normalize(), k = 1, X = sw.f.c.x + r.x * d.side * .52 - D.x * .2 - f.c.x, Z = sw.f.c.z + r.z * d.side * .52 - D.z * .2 - f.c.z; d.orient(l6.copy(D).setY(.24).normalize(), UP, 38, 9); d.pose('back', t); for (const q of [...d.core, d.p.hd]) q.ay += q === d.p.hd ? 15 * Math.min(1, q.sub * 1.6) : 5 * q.sub; for (const q of d.core) { q.ax += clamp((X * 3 + sw.f.v.x - f.v.x) * 4, -9, 9) * k; q.az += clamp((Z * 3 + sw.f.v.z - f.v.z) * 4, -9, 9) * k; }
-      } else { d.orient(d.dog ? l5.copy(to).setY(.22).normalize() : UP, d.dog ? V(0, -1, 0) : to, 24, 7); d.pose(d.dog ? 'paddle' : 'tread', t); const k = wet > .1 ? 1 : .3; for (const q of d.core) { q.ax += clamp((gx * 2 + sw.f.v.x - f.v.x) * 3, -8, 8) * k; q.az += clamp((gz * 2 + sw.f.v.z - f.v.z) * 3, -8, 8) * k; } } return;
-    }
-    // 'deck' or 'safe'
-    if (d.state === 'safe') { d.safeT += DT; if (d.inside || (d.g === this.base && d.ves === this.base && this.base.local(f.hip, l1).z < d.spot.z + 1) || d.safeT > 9) { d.inside = true; return; } } // through the door and out of the weather
+    if (d.state === 'rib') return this.riding(d, t); const sw = d.state === 'held' ? d.by : this.nearest(d.f.c), D2 = sw.own.dir2, wet = d.wet;
+    if (this.fallen(d)) return this.folkDown(d, t, sw, wet);
+    if (d.state === 'raft') return this.folkRaft(d, t, to);
+    if (d.state === 'hung' && d.g && wet < .3 && !d.hurt && !this.basket && d.gap < d.tall + .1 && !(d.g.keel)) return this.folkHookedOnDeck(d, t, to);
+    if (d.state === 'hung') return this.folkHung(d, t, to);
+    if (d.state === 'held') return this.folkHeld(d, t, to, sw, D2, wet);
+    return this.folkOnDeck(d, t, to, sw, wet);
+  },
+  // Off their feet: still on the rail, washed into the water, or dragged along the deck by a rescuer
+  folkDown(d, t, sw, wet) { if (d.state === 'deck' && d.grips && d.hangs && d.g === d.ves && t - (d.swept ?? -9) < 3.5) this.cling(d, d.g, d.grips); /* off their feet, but they still have the rail */ else if (d.state === 'deck' && wet > .35) d.state = 'water'; if (d.hurt && d.state === 'held' && d.g) { const k = this.helped(d, sw) ? 30 : 2.4, v = sw.f.v; for (const q of d.all) { q.ax += clamp((v.x - q.vx) * k, -60, 60); q.az += clamp((v.z - q.vz) * k, -60, 60); } } /* dragged along the deck: a dead weight for one, and no trouble with someone on the other side */ },
+  // Sat in the raft, hands to its side
+  folkRaft(d, t, to) {
+    const r = d.raft, a = d.place6 * 1.047, p = r.world(Math.cos(a) * 1.15, .3, Math.sin(a) * 1.15, l3).clone(), v = r.velAt(p, l4).clone(), k = d.raftT = Math.min(1, (d.raftT || 0) + DT); if (d.dog) d.orient(l5.copy(to).setY(.5).normalize(), V(0, -1, 0), 50, 10); else d.orient(UP, to, 60, 12); d.pose('sit', t);
+    for (const q of [d.p.hL, d.p.hR]) { const m = 90 * k; q.ax += clamp((p.x - q.x) * 150 - (q.vx - v.x) * 17, -m, m); q.ay += clamp((p.y - q.y) * 150 - (q.vy - v.y) * 17, -60, m) + G * 2; q.az += clamp((p.z - q.z) * 150 - (q.vz - v.z) * 17, -m, m); }
+  },
+  // On the hook, with their feet still on the deck: they stand, hands on the strop, and step along if the cable draws them aside. It has to lift them, or be snatched, to take them off their feet
+  folkHookedOnDeck(d, t, to) {
+    const f = d.f; const k = this.hook, x = k.x - f.c.x, z = k.z - f.c.z, n = Math.hypot(x, z), v = n > .45 ? Math.min(2.2, (n - .3) * 1.6) : 0; this.walk(d, n ? x / n * v : 0, n ? z / n * v : 0, to); this.legs(d, t, 0, d.dog ? undefined : { [-1]: V(k.x, Math.min(k.y, f.c.y + .75) - .1, k.z).addScaledVector(f.right, -.07), [1]: V(k.x, Math.min(k.y, f.c.y + .75) - .16, k.z).addScaledVector(f.right, .07) });
+  },
+  // Lifted on the hook
+  folkHung(d, t, to) { d.orient(null, to, 12, 5); d.pose(d.dog || this.basket ? 'sit' : 'hang', t, .9); },
+  // In a rescuer's hand: led along a deck, fighting them in the water, towed on their back, or (the dog) paddling beside them
+  folkHeld(d, t, to, sw, D2, wet) {
+    const f = d.f, hold = { [-d.side]: d.side < 0 ? sw.p.aL : sw.p.aR }, r = sw.f.right, back = d.g && sw.pace > .8 ? .45 : 0, gx = sw.f.c.x + r.x * d.side * .85 - sw.f.fwd.x * back - f.c.x, gz = sw.f.c.z + r.z * d.side * .85 - sw.f.fwd.z * back - f.c.z;
+    if (d.g && wet < .3) this.heldOnDeck(d, t, to, sw, D2, hold, gx, gz); else if (d.fight > 0) this.heldFighting(d, t, to, sw); else if (!d.dog) this.heldOnBack(d, t, to, sw, D2, r); else this.heldBeside(d, t, to, sw, gx, gz, wet);
+  },
+  heldOnDeck(d, t, to, sw, D2, hold, gx, gz) { const f = d.f; const v = d.g.velAt(f.hip, l4), k = 5; let x = gx * k + sw.f.v.x - v.x, z = gz * k + sw.f.v.z - v.z; const n = Math.hypot(x, z), m = n > 6 ? 6 / n : n < .5 ? 0 : 1; const fw = n > 1 ? V(x / n, 0, z / n) : (D2 || to).clone(); this.walk(d, x * m, z * m, fw); this.legs(d, t, d.strop > 0 && d.strop < 1 ? BOTH : 0, hold); }, // arms up out of the way while the strop goes round
+  heldFighting(d, t, to, sw) { // face to face, and climbing
+    const f = d.f; d.fight -= DT; d.orient(UP, to, 40, 9); d.pose('hug', t, { f: { c: l6.copy(sw.f.c).setY(sw.f.c.y + .22), up: UP, fwd: sw.f.fwd, right: sw.f.right } }); for (const q of [...sw.core, sw.p.hd]) q.ay -= 9 * q.sub; for (const q of d.core) { q.ay += 6 * q.sub; q.ax += clamp((sw.f.c.x - f.c.x) * 9, -7, 7); q.az += clamp((sw.f.c.z - f.c.z) * 9, -7, 7); } sw.own.grip = Math.max(0, sw.own.grip - DT * .1);
+  },
+  heldOnBack(d, t, to, sw, D2, r) { // on their back, head to the rescuer's shoulder, legs trailing
+    const f = d.f; const D = l5.copy(D2 && D2.lengthSq() > .1 ? D2 : to).setY(0).normalize(), k = 1, X = sw.f.c.x + r.x * d.side * .52 - D.x * .2 - f.c.x, Z = sw.f.c.z + r.z * d.side * .52 - D.z * .2 - f.c.z; d.orient(l6.copy(D).setY(.24).normalize(), UP, 38, 9); d.pose('back', t); for (const q of [...d.core, d.p.hd]) q.ay += q === d.p.hd ? 15 * Math.min(1, q.sub * 1.6) : 5 * q.sub; for (const q of d.core) { q.ax += clamp((X * 3 + sw.f.v.x - f.v.x) * 4, -9, 9) * k; q.az += clamp((Z * 3 + sw.f.v.z - f.v.z) * 4, -9, 9) * k; }
+  },
+  heldBeside(d, t, to, sw, gx, gz, wet) { const f = d.f; d.orient(d.dog ? l5.copy(to).setY(.22).normalize() : UP, d.dog ? V(0, -1, 0) : to, 24, 7); d.pose(d.dog ? 'paddle' : 'tread', t); const k = wet > .1 ? 1 : .3; for (const q of d.core) { q.ax += clamp((gx * 2 + sw.f.v.x - f.v.x) * 3, -8, 8) * k; q.az += clamp((gz * 2 + sw.f.v.z - f.v.z) * 3, -8, 8) * k; } },
+  // 'deck' or 'safe': people on a deck by themselves
+  folkOnDeck(d, t, to, sw, wet) {
+    const f = d.f; if (d.state === 'safe') { d.safeT += DT; if (d.inside || (d.g === this.base && d.ves === this.base && this.base.local(f.hip, l1).z < d.spot.z + 1) || d.safeT > 9) { d.inside = true; return; } } // through the door and out of the weather
     else if (wet > .35) { d.state = 'water'; d.leap = false; return; } const g = d.g; if (!g || d.leap) { if (d.airT > .15) d.pose(d.dog ? 'paddle' : 'tread', t); return; }
     if (g.rig) { d.ves = g; return this.crowd(d, t, to, g); }
     if (g !== d.ves || !d.spot) { d.ves = g; d.spot = g.local(f.hip, V()); d.refuge = null; } const l = g.local(f.hip, l1).clone();
