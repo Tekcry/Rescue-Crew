@@ -31,7 +31,7 @@ A piece is one row: `[shape, sizes, colour, where, more]`, in metres on a body o
 
 | kit in the row | not a player | a player (`d.own`) |
 |---|---|---|
-| `rescue` (swimmer, swimmer2-5, pilot, crew) | harness (orange straps), hems, boots | harness (red straps), arm bands, leg loops, knee pads, FINS; with strops: spare strops, flare pistol, knife, (axe) |
+| `rescue` (swimmer, swimmer2-5, pilot, crew) | harness (red straps, as the players'; owner 31 Dec 21:48), hems, boots | harness (red straps), arm bands, leg loops, knee pads, FINS; with strops: spare strops, flare pistol, knife, (axe) |
 | `survivor` | lifejacket; dry: shirt | as above but lifejacket |
 | `civilian` | harness if wet, shirt if dry | - |
 | `turnout` | turnout coat, bands, fire boots, helmet and mask | same |
@@ -55,7 +55,7 @@ A new scenario dresses someone its own way without a new branch: `Outfit.build(d
 
 1. Only the FIRST swimmer has a helmet. `swimmer2` to `swimmer5` have no `head` in `LOOK`, so they are drawn bare-headed with no hair (`art.js:141`: the helmet is for looks named exactly swimmer, pilot, crew). The table copies this; giving them `head: 'swimHelmet'` is a five-word change once looks may change.
 2. A player in the pilot's seat is drawn with FINS and knee pads today (`fins = d.own && !fire && !space`, `art.js:82`). Owner rule "the pilot outfit follows the player" and "fins on a waist clip out of the water" both land here: in the table this is one cell (`feet` for flight crew).
-3. The non-player pilot and crewman wear the orange-strapped harness, players the red.
+3. Everyone's harness straps are red (owner 31 Dec 21:48; before, the non-player pilot and crewman had orange).
 4. Space crew indoors are `space: 1`, always dry: shirt and trousers, same rows as townspeople.
 5. Figures that do NOT come from `Figure` and so are not in the table: paramedics' limbs (`js/fire/medart.js:33`, own limb builder, body sizes restated), first-person arms and gloves in fire (`js/fire/art.js:572`) and space (`js/space/art.js:200-206`), the cockpit arm (`js/main.js:266`), the extra hi-vis bands bystanders get after the figure is built (`js/scenery.js:52`, `L.band`). The fire first-person view reads `LOOK` for sleeve colours (`fire/art.js:574`, `:623`).
 6. Colour tables are in four files (`storm/art.js:50`, `scenery.js:28`, `fire/art.js:6`, `space/art.js:7`); `PEOPLE` is all of them in one place.
@@ -123,7 +123,7 @@ Read from `rc-hands`, branch `body-fit-r1b` tip 10546ac (release 1 rework, NOT y
 1. ONLY THE FIRST SWIMMER HAS A HELMET. `swimmer2` to `swimmer5` are bare-headed with no hair (sheet pages 01 and 15-16). In the table it is `head: 'swimHelmet'` on four rows. Changes how people look: his call. Options: helmets for all five / leave / hair instead.
 2. A PLAYER IN THE PILOT'S SEAT WEARS FINS AND KNEE PADS (sheet page 17, "pilot player"). Fins are worn by every player who is not in fire or space, whatever the seat. His rules "pilot is dressed as the pilot" and "fins on a waist clip" meet here. Options: flight crew get boots and no knee pads, no clip / flight crew get the waist clip like swimmers (a pilot in the back plays as a swimmer) / leave.
 3. Same root: a SWIMMER-LOOK player keeps the swimmer look at the controls (orchestrator's reading 20:06, "outfit follows the player"); the table can instead dress by seat. Only if he wants it.
-4. Players' harness straps are RED, the AI pilot's and crewman's ORANGE (pages 01 and 17). Likely meant (tells players from AI); say if not.
+4. ANSWERED 31 Dec 21:48: straps ALL RED for everyone. Built on branch `straps-red` (art.js three cells, `strap: RED` here).
 5. Release 1 boots under the fins are BLACK for every swimmer, whatever their fin colour (C above). Seen once fins come off (waist clip). Body session's choice; mention when the clip is shown to him.
 
 ## Limits
