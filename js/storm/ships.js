@@ -474,7 +474,7 @@ const extra = {
   lineTop(l) {
     const hk = this.hook; if (l.top === undefined) l.top = 1; if (l.top >= 1) { l.cap = 34; l.D = null; return hk; }
     const h = this.heli, A = l.A || (l.A = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, n: 0 }); l.age += DT; const a = Math.min(1, l.age / .4), S = h.point(l1.set(LINESILL[0] + (LINESKID[0] - LINESILL[0]) * a, LINESILL[1] + (LINESKID[1] - LINESILL[1]) * a, LINESILL[2]), l1), dist = Math.hypot(hk.x - S.x, hk.y - S.y, hk.z - S.z);
-    if (l.clip) l.top = Math.min(1, l.top + DT * Math.min(2, 12 / Math.max(dist, .01))); const u = l.top, x = S.x + (hk.x - S.x) * u, y = S.y + (hk.y - S.y) * u, z = S.z + (hk.z - S.z) * u;
+    if (l.clip) { l.len = Math.min(34, l.len + dist); /* the winch operator lets out the stretch from the skid step up to the hook with it */ l.top = 1; } /* made fast to the hook in the same step it is taken below: its top is never in mid-air between the door and the hook */ const u = l.top, x = S.x + (hk.x - S.x) * u, y = S.y + (hk.y - S.y) * u, z = S.z + (hk.z - S.z) * u;
     if (A.n++) { A.vx = (x - A.x) / DT; A.vy = (y - A.y) / DT; A.vz = (z - A.z) / DT; } else { A.vx = h.v.x; A.vy = h.v.y; A.vz = h.v.z; } A.x = x; A.y = y; A.z = z; l.cap = 34 + (1 - u) * dist; /* from the door it has the hook's depth further to go */
     if (u > 0) l.D = null; else { const D = h.point(l2.set(...LINESILL), l2), o = l.D || (l.D = { x: 0, y: 0, z: 0 }); o.x = D.x; o.y = D.y; o.z = D.z; } /* for the eye: the stretch from the sill down to the skid step */ return u >= 1 ? hk : A;
   },
