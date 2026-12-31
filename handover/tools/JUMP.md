@@ -21,7 +21,7 @@ One person opens a link. On a helicopter rescue the AI takes the other seat, as 
 
 The page needs `m` or `at` in its address to do anything. Any other address is the ordinary game: `js/jump.js` is not even fetched.
 
-## Places (30 links: 12 beginnings and these 18)
+## Places (34 links: 12 beginnings and these 22)
 
 - trawler: `doorway` (seated, over the upturned hull), `hook` (on the wire just above the water), `hull-low` (in the water at the low side: the climb prompt), `on-hull` (standing on it), `pilot-hover` (flying, over somebody in the water)
 - tanker: `doorway`, `pilot-hover` (over one of her crew on the main deck), `deck` (on foot beside them)
@@ -29,6 +29,7 @@ The page needs `m` or `at` in its address to do anything. Any other address is t
 - flood: `doorway`, `pilot-hover` (over the garage roof), `roof-edge` (on foot at its edge: the dive prompt), `roof-low` (in the water under its eaves: the climb prompt)
 - fire: `lift` (the truck's seat, at the boom lift's controls)
 - space: `rail` (inside at the first rail past the port, helmet on, port open), `hull` (outside holding a rail, helmet on, one lanyard hooked on)
+- trawler, tanker, rig, flood: `parked` (as the pilot, down on the pad at the base with the rotor turning: the Step out prompt). The helicopter is let down the last metres on its own power, held over the middle of the pad, until the rescue itself says it is parked. The trawler in a squall has no base: the link says so on the menu. In the flood the view opens turned to the side (from straight behind, the game's own camera there shows one dark colour)
 - dead: no places yet, only its beginning
 
 ## Add a place

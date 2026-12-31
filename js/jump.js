@@ -50,7 +50,12 @@ const heli = where => ({
     ok: k => k.mode === 'sill' && flat(k.s.hoistNow, where(k)[0]) < 3 },
   'pilot-hover': { as: 'pilot', say: 'Flying, in a hover over the work',
     go: k => { const [p, y] = where(k); k.over(p, 12, y); k.run(20); k.pin = null; },
-    ok: k => k.s.seatOf(k.d) === 'fly' && flat(k.s.hoistNow, where(k)[0]) < 8 && k.s.heli.pos.y > where(k)[1] + 6 }
+    ok: k => k.s.seatOf(k.d) === 'fly' && flat(k.s.hoistNow, where(k)[0]) < 8 && k.s.heli.pos.y > where(k)[1] + 6 },
+  // Down on the pad at the base (the lighthouse rock, the supply ship, the hill): let down the last metres on its own power, held over the middle of the pad, until the rescue itself says it is parked
+  parked: { as: 'pilot', say: 'Parked on the pad at the base, rotor turning: the pilot can step out',
+    go: k => { const s = k.s, b = s.base, h = s.heli, lim = (v, a, z) => Math.max(a, Math.min(z, v)), at = () => b.world(0, b.level(0, b.pad), b.pad, V()); if (!b) throw new Error('this rescue has no base to park at'); const p = at(); k.heli(V(p.x, p.y + 6.5, p.z)); k.run(10); k.pin = null; let n = 0;
+      while (!s.parked && n++ < 1800) { const q = at(), gap = h.pos.y - q.y - 2.6, vy = h.v.y - (b.v ? b.v.y : 0); h.pos.x = q.x; h.pos.z = q.z; h.v.x = h.v.z = 0; h.w.set(0, 0, 0); s.holdAt.x = q.x; s.holdAt.z = q.z; /* held over the middle of the pad all the way down: left to the wind off the trawler's rock it drifted 18 m and put its blades into the lighthouse */ k.run(1, {}, { pilot: { x: 0, y: 0, yaw: 0, up: gap < .12 ? 0 : lim((-.6 - gap * .25 - vy) * .4, -.6, .3) } }); } k.run(40); },
+    ok: k => !!k.s.parked && k.s.parked.v === k.s.base && k.s.seatOf(k.d) === 'fly' && k.asks('Step out') }
 });
 const wet = k => { const p = k.s.people.filter(p => p.state === 'water' && !p.dog).sort((a, b) => flat(a.f.c, k.b.pos) - flat(b.f.c, k.b.pos))[0] || k.s.people[0]; return [p.f.c.clone(), k.level(p.f.c.x, p.f.c.z)]; };
 const trawler = {
@@ -64,7 +69,8 @@ const trawler = {
   'on-hull': { as: 'swimmer', say: 'Standing on the upturned hull (put there, not climbed: the climb is one press from hull-low)',
     go: k => { k.over(k.hull(1, .1, 9), 14); k.run(10); k.free(k.hull(1, .1), V(-1, 0, 0).applyQuaternion(k.b.q)); k.run(2); k.free(k.keelTop(), V(0, 0, 1).applyQuaternion(k.b.q)); k.run(60); },
     ok: k => k.mode === 'free' && !!k.d.g && !!k.d.g.keel && k.d.wet < .15 },
-  'pilot-hover': { ...heli(wet)['pilot-hover'], say: 'Flying, in a hover over somebody in the water' }
+  'pilot-hover': { ...heli(wet)['pilot-hover'], say: 'Flying, in a hover over somebody in the water' },
+  parked: { ...heli(wet).parked, say: 'Parked on the lighthouse rock, rotor turning: the pilot can step out (storm and monster: in a squall the trawler has no base, and the link says so)' }
 };
 const aboard = k => { const T = k.s.tanker, p = k.s.people.filter(p => p.state === 'deck' && (p.ves || p.g) === T).sort((a, b) => a.f.c.y - b.f.c.y)[0] || k.s.people[0], /* the lowest of them: on the main deck, not up on the bridge */ l = T.local(p.f.c, V()); return [T, l.x, l.z]; }, onShip = k => { const [T, x, z] = aboard(k), p = k.top(T, x, z); return [p, p.y]; };
 const tanker = {
@@ -83,6 +89,8 @@ const rig = {
 const roof = (k, id = 'garage') => k.s.town.by[id], onRoof = k => { const p = k.top(roof(k), 0, 0); return [p, p.y]; };
 const flood = {
   ...heli(onRoof),
+  // seen from the side: from straight behind (where the camera starts) a helicopter parked on the hill fills the picture with one dark colour, a fault of the game's own camera there (reported 1 Jan, not put right here)
+  parked: { ...heli(onRoof).parked, go: k => { heli(onRoof).parked.go(k); k.yaw = .8; } },
   'roof-edge': { as: 'swimmer', say: 'On foot at the edge of the garage roof: the dive prompt',
     go: k => { const r = roof(k); k.over(k.top(r, 0, 9), 14, r.pos.y); k.run(10); k.stand(r, r.hw - .5, 0, V(1, 0, 0)); k.run(40); },
     ok: k => k.on(roof(k)) && k.asks('Dive in') },
