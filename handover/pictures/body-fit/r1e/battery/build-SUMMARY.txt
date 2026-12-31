@@ -22,3 +22,12 @@ plights exit 0 ok 49 FAIL 0
 solo-winch exit 0 ok 27 FAIL 0
 pilot-seat exit 0 ok 8 FAIL 0
 people exit 0 ok 10 FAIL 0
+bodies exit 0 ok 16 FAIL 0
+monitor exit 0 ok 29 FAIL 0
+lift-clip exit 0 ok 1 FAIL 0
+lift-operator exit 0 ok 38 FAIL 0
+winch-call exit 0 ok 4 FAIL 0
+dive-stays exit 0 ok 6 FAIL 0
+own-plan exit 0 ok 10 FAIL 0
+hull-climb exit 1 ok 38 FAIL 1
+relief exit 0 ok 23 FAIL 0

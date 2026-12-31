@@ -1,0 +1,23 @@
+ok   fire or space, one of two dies and nobody comes: 6/6, 1 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   fire or space, the relief is the same body alive again: 6/6, 2 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   fire or space, the relief is a new body in the same place: 6/6, 2 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   fire or space, the dead one taken off the list and a relief put on: 6/6, 2 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   fire or space, replaced one step after dying: 6/6, 2 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   fire or space, the relief dies too and is replaced again: 6/6, 2 unharmed, 0 hurt, 2 lost, 80%, 4 stars
+ok   fire or space, three lost from a crew of two, everybody saved: 6/6, 2 unharmed, 0 hurt, 3 lost, 80%, 4 stars (never under the 80 for the people)
+ok   fire or space, the relief is hurt: one lost, and of the three at the end one hurt and two unharmed: 6/6, 2 unharmed, 1 hurt, 1 lost, 93%, 4 stars
+ok   fire or space, hurt and then dead and replaced: lost, and the relief starts unharmed: 6/6, 2 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   fire or space, everybody saved: 100% with the crew alive, 90% and 4 stars with one lost and replaced
+ok   the sea, one of two dies and nobody comes: 6/6, 1 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   the sea, the relief is the same body alive again: 6/6, 2 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   the sea, the relief is a new body in the same place: 6/6, 2 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   the sea, the dead one taken off the list and a relief put on: 6/6, 2 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   the sea, replaced one step after dying: 6/6, 2 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   the sea, the relief dies too and is replaced again: 6/6, 2 unharmed, 0 hurt, 2 lost, 80%, 4 stars
+ok   the sea, three lost from a crew of two, everybody saved: 6/6, 2 unharmed, 0 hurt, 3 lost, 80%, 4 stars (never under the 80 for the people)
+ok   the sea, the relief is hurt: one lost, and of the three at the end one hurt and two unharmed: 6/6, 2 unharmed, 1 hurt, 1 lost, 93%, 4 stars
+ok   the sea, hurt and then dead and replaced: lost, and the relief starts unharmed: 6/6, 2 unharmed, 0 hurt, 1 lost, 90%, 4 stars
+ok   the sea, everybody saved: 100% with the crew alive, 90% and 4 stars with one lost and replaced
+ok   the real sea rescue, a swimmer lost and brought back by revive: 0/6, 3 unharmed, 0 hurt, 1 lost, 0%, 0 stars
+ok   the real fire rescue, one killed and a relief asked for (it may not have come yet): 0/6, 1 unharmed, 0 hurt, 1 lost, 0%, 0 stars
+ok   the real space rescue, one killed and a relief asked for (it may not have come yet): 0/6, 2 unharmed, 0 hurt, 1 lost, 0%, 0 stars
