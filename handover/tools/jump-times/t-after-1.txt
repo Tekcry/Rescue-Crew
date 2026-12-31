@@ -1,0 +1,30 @@
+trawler start pilot        page     24 game   1415 there   1939 PLAY   3147  
+trawler start swimmer      page     11 game   2521 there   2783 PLAY   3259  
+trawler doorway            page      9 game   3035 there   3413 PLAY   3749  
+trawler hook               page      8 game    853 there   1682 PLAY   2099  
+trawler hull-low           page      8 game    787 there   1280 PLAY   1820  
+trawler on-hull            page      8 game    840 there   1306 PLAY   1780  
+trawler pilot-hover        page     10 game   1055 there   1455 PLAY   1936  
+tanker start pilot         page     29 game    959 there   1423 PLAY   2601  
+tanker start swimmer       page      8 game   1013 there   1416 PLAY   1923  
+tanker doorway             page     44 game    909 there   1543 PLAY   2042  
+tanker pilot-hover         page      7 game    925 there   1602 PLAY   1974  
+tanker deck                page      6 game    878 there   1727 PLAY   2276  
+rig start pilot            page      6 game    885 there   1624 PLAY   2525  
+rig start swimmer          page      8 game   1085 there   1923 PLAY   2460  
+rig doorway                page      6 game    893 there   1740 PLAY   2142  
+rig pilot-hover            page     11 game    844 there   1740 PLAY   2229  
+rig deck                   page      7 game    933 there   1883 PLAY   2348  
+flood start pilot          page      7 game    844 there   1454 PLAY   1940  
+flood start swimmer        page      6 game    947 there   1534 PLAY   1955  
+flood doorway              page      7 game    821 there   1474 PLAY   1863  
+flood pilot-hover          page      6 game    839 there   1472 PLAY   1894  
+flood roof-edge            page     16 game    834 there   1551 PLAY   2034  
+flood roof-low             page      6 game    769 there   1437 PLAY   1986  
+fire start truck           page      7 game    651 there   1407 PLAY   1701  
+fire start firefighter     page      6 game   1024 there   1907 PLAY   2227  
+fire lift                  page      5 game    650 there   1483 PLAY   1838  
+space start astronaut      page      5 game    681 there   1299 PLAY   2031  
+space rail                 page      6 game   1253 there   1833 PLAY   2180  
+space hull                 page      6 game    618 there   1067 PLAY   1316  
+dead start astronaut       page      6 game    682 there   1438 PLAY   1717  
