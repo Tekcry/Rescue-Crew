@@ -1,0 +1,6 @@
+tree 3c48fbf1 0 game or test files uncommitted, started 09:27. LIGHTER GATE (owner): outfit, smoke, one same.js sea; plus kit wire-hang, door-sit, three-up. NOT RUN: other kit scenes, sizes, sizes-hoist, same.js trawler, SOLO=1 runs
+outfit exit 0 :: node test/outfit.js
+smoke exit 0 :: node test/smoke.js
+same-sea exit 0 :: node test/same.js sea storm 90
+kit-torch exit 1 :: node -r ./handover/tools/torch-kit.js handover/tools/kit/check.js wire-hang door-sit three-up --out C:/Users/Micha/AppData/Local/Temp/claude/s/849121524277/scratchpad/kit7
+finished 09:31

@@ -33,6 +33,33 @@ function mesh(g, c, o = {}) {
   if (o.line !== false) m.add(new T.Mesh(g, lineMat));
   if (o.at) m.position.set(...o.at); if (o.rot) m.rotation.set(...o.rot); if (o.size) m.scale.set(...o.size); return m;
 }
+// The shell of an aircrew helmet as ONE surface, and the roll round its edge as one more. A ball cut off at the brow and nape (1.75 down from the crown) that sweeps down over each ear to `ear`: steeply in front of the ear (`fr` round from it), gently behind it (from `bk` to `bk2`), with no corner anywhere. Over the ear cup inside it the surface itself swells by `h` of its radius (`rho` wide), with its own smooth normals, so no line or seam can show round the swell.
+// The swimmers' dive mask, in the head's own space: one pane curved round the face on a circle of radius .213 (reference: a frameless single-lens mask), without a nose pocket - the lower edge rises in a shallow notch over the bridge of the nose. part 0 the frame, 1 the rim of the soft skirt round the frame, 2 the glass, 3 the skirt from that rim back on to the face (drawn dark outside and skin-coloured inside, so the eyes are not in a dark box when seen from above)
+function mask(S, part) {
+  const R = .213, ZC = -.068, Y = .028, HH = .076, HW = 0.84, N = 4.5, NH = .046, NW = .15, TP = .75, M = 40, at = (a, y, r = R) => new T.Vector3(Math.sin(a) * r * S, y * S, (ZC - Math.cos(a) * r) * S);
+  const half = u => HH * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), N)), 1 / N), top = a => Y + half(a / HW) * (1 - TP * (a / HW) * (a / HW)), bot = a => Y - half(a / HW) * (1 - NH / HH * Math.exp(-(a / NW) * (a / NW))), L = [];
+  for (let i = 0; i <= M; i++) { const a = -HW + 2 * HW * i / M; L.push([a, top(a)]); } for (let i = M - 1; i > 0; i--) { const a = -HW + 2 * HW * i / M; L.push([a, bot(a)]); }
+  const P = L.map(([a, y]) => at(a, y)); if (!part) return new T.TubeGeometry(new T.CatmullRomCurve3(P, true), 160, .014 * S, 6, true);
+  const pos = [], idx = [], g = new T.BufferGeometry();
+  if (part & 1) { const out = L.map(([a, y], i) => { const d = new T.Vector3(Math.sin(a) * .5, y - Y, 0); return P[i].clone().add(d.setLength(.012 * S)); }), face = out.map(p => p.clone().setLength(Math.max(.2 * S, Math.min(p.length() - .02 * S, .215 * S)))), n = P.length;
+    for (const [A, B] of part === 1 ? [[P, out]] : [[out, face]]) { const o = pos.length / 3; for (let i = 0; i < n; i++) { pos.push(...A[i].toArray(), ...B[i].toArray()); const j = (i + 1) % n; if (part === 3 && i >= 5 && i < M - 5) continue; /* open along the top, between brow and frame, so the whole eyes show from above as they did over the rims of goggles */ idx.push(o + i * 2, o + j * 2, o + i * 2 + 1, o + j * 2, o + j * 2 + 1, o + i * 2 + 1); } }
+  } else { const K = 5; for (let i = 0; i <= M; i++) { const a = -HW + 2 * HW * i / M; for (let j = 0; j <= K; j++) pos.push(...at(a, bot(a) + (top(a) - bot(a)) * j / K, R - .003).toArray()); } for (let i = 0; i < M; i++) for (let j = 0; j < K; j++) { const k = i * (K + 1) + j; idx.push(k, k + K + 1, k + 1, k + 1, k + K + 1, k + K + 2); } }
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function helm(R, fr, bk, bk2, ear, h, rho, roll) {
+  const P = Math.PI, TOP = 1.75, W = .16, E = [[-.945, -.322, .057], [.945, -.322, .057]], as = [], pos = [], nor = [], uv = [], idx = [], ss = x => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x));
+  for (let i = 0; i <= 40; i++) as.push(-P / 2 + i * P / 40); for (let i = 1; i < 6; i++) as.push(-fr - W + i * W / 6); as.sort((a, b) => a - b);
+  const phis = [...as, ...as.slice(0, -1).reverse().map(a => P - a)], low = phis.map((p, i) => { const a = i < as.length ? p : P - p; return TOP + (ear - TOP) * ss((a + fr + W) / W) * (1 - ss((a - bk) / (bk2 - bk))); }), n = phis.length;
+  const at = (p, t) => { const u = [-Math.cos(p) * Math.sin(t), Math.cos(t), Math.sin(p) * Math.sin(t)], g = [0, 0, 0]; let b = 0;
+    for (const e of E) { const d = [u[0] - e[0], u[1] - e[1], u[2] - e[2]], q = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) / (rho * rho); if (q < 1) { b += h * (1 - q) * (1 - q); for (let k = 0; k < 3; k++) g[k] -= 4 * h * (1 - q) * d[k] / (rho * rho); } }
+    const gu = g[0] * u[0] + g[1] * u[1] + g[2] * u[2], m = u.map((x, k) => (1 + b) * x - (g[k] - gu * x)), l = Math.hypot(...m); return { p: u.map(x => x * (1 + b)), n: m.map(x => x / l) }; };
+  if (roll) { const c = phis.slice(0, -1).map((p, i) => at(p, low[i])), m = c.length, K = 6; // the edge roll: a tube along the edge, `roll` thick
+    for (let i = 0; i < m; i++) { const a = c[(i + m - 1) % m].p, b = c[(i + 1) % m].p, u = c[i].n, t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]], l = Math.hypot(...w);
+      for (let k = 0; k < K; k++) { const co = Math.cos(k * 2 * P / K), si = Math.sin(k * 2 * P / K), q = u.map((x, j) => co * x + si * w[j] / l); pos.push(...q.map((x, j) => c[i].p[j] * (R - roll * .3) + x * roll)); nor.push(...q); uv.push(i / m, k / K); const A = i * K + k, B = i * K + (k + 1) % K, C = ((i + 1) % m) * K + k, D = ((i + 1) % m) * K + (k + 1) % K; idx.push(A, B, C, B, D, C); } }
+  } else { const N = 24; for (let j = 0; j <= N; j++) for (let i = 0; i < n; i++) { const v = at(phis[i], low[i] * j / N); pos.push(...v.p.map(x => x * R)); nor.push(...v.n); uv.push(i / (n - 1), 1 - j / N); }
+    for (let j = 0; j < N; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i + 1, b = j * n + i, c = (j + 1) * n + i, d = (j + 1) * n + i + 1; if (j) idx.push(a, b, d); idx.push(b, c, d); } }
+  const geo = new T.BufferGeometry(); geo.setIndex(idx); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); return geo;
+}
 // Box with rounded corners
 function rbox(w, h, d, r = .08, n = 3) {
   if (n === 3) n = LITE ? 1 : 2; /* two steps round a corner read as round at this size; scenery gets one */ const g = new T.BoxGeometry(w, h, d, n * 2, n * 2, n * 2), p = g.attributes.position, nn = g.attributes.normal, a = V(), b = V(), H = [w / 2 - r, h / 2 - r, d / 2 - r];
@@ -49,10 +76,10 @@ const rboxN = (w, h, d, r, n) => rbox(w, h, d, r, n);
 // ---------- People ----------
 const LOOK = {
   swimmer:  { suit: 0xffcf1f, leg: 0xffcf1f, skin: 0xf0b48a, glove: 0x20242c, boot: 0xff5a1f },
-  swimmer2: { suit: 0xff7a3c, leg: 0xff7a3c, skin: 0x8d5a3a, glove: 0x20242c, boot: 0xffcf1f },
-  swimmer3: { suit: 0x35c3b0, leg: 0x35c3b0, skin: 0xf6c6a2, glove: 0x20242c, boot: 0xff5a1f },
-  swimmer4: { suit: 0xe86a9a, leg: 0xe86a9a, skin: 0xb8774a, glove: 0x20242c, boot: 0xffcf1f },
-  swimmer5: { suit: 0x9be564, leg: 0x9be564, skin: 0xe0a47c, glove: 0x20242c, boot: 0x20242c },
+  swimmer2: { suit: 0xff7a3c, leg: 0xff7a3c, skin: 0x8d5a3a, glove: 0x20242c, boot: 0xffcf1f, head: 'swimmer' },
+  swimmer3: { suit: 0x35c3b0, leg: 0x35c3b0, skin: 0xf6c6a2, glove: 0x20242c, boot: 0xff5a1f, head: 'swimmer' },
+  swimmer4: { suit: 0xe86a9a, leg: 0xe86a9a, skin: 0xb8774a, glove: 0x20242c, boot: 0xffcf1f, head: 'swimmer' },
+  swimmer5: { suit: 0x9be564, leg: 0x9be564, skin: 0xe0a47c, glove: 0x20242c, boot: 0x20242c, head: 'swimmer' },
   pilot:    { suit: 0x33507d, leg: 0x33507d, skin: 0xc98a5e, glove: 0x20242c, boot: 0x20242c },
   crew:     { suit: 0x33507d, leg: 0x33507d, skin: 0xf0b48a, glove: 0x20242c, boot: 0x20242c },
   skipper:  { suit: 0xd8332a, leg: 0x2b3a55, skin: 0xf2b08c, glove: 0xf2b08c, boot: 0x222831, vest: 1 },
@@ -120,9 +147,9 @@ class Figure {
       else if (L.vest) { B(.47, .38, .36, .11, 0xff6a1f, 0, .37, -.01); B(.035, .3, .02, .008, 0x20242c, 0, .37, -.195, { line: false }); B(.48, .055, .37, .02, 0xffffff, 0, .29, -.01, { line: false }); add(torso, new T.TorusGeometry(.15 * S, .055 * S, 8, 18), 0xff6a1f, { at: [0, .58 * S, -.01], rot: [Math.PI / 2, 0, 0] });
         for (const s of [-1, 1]) B(.1, .065, .02, .006, 0xdfe6ea, s * .125, .475, -.186, { line: false }); B(.48, .035, .37, .014, 0x20242c, 0, .395, -.01, { line: false }); B(.075, .06, .03, .01, 0x59636e, .1, .395, -.195, { line: false }); /* reflective patches, a chest strap and its buckle */
         add(torso, pill(.014 * S, .05 * S), 0xffd21f, { at: [-.15 * S, .33 * S, -.2 * S], rot: [0, 0, .3], line: false }); B(.42, .05, .1, .02, 0xdfe6ea, 0, .5, .16, { line: false }); } /* a whistle on its cord, and a reflective strip across the back */
-      else { for (const s of [-1, 1]) B(.055, .42, .3, .02, d.own ? 0xe0312b : 0xff6a1f, s * .12, .36, 0, { line: false }); B(.44, .06, .3, .025, d.own ? 0xe0312b : 0xff6a1f, 0, .27, 0, { line: false }); add(torso, new T.TorusGeometry(.035 * S, .012 * S, 6, 12), 0xdfe6ea, { at: [0, .42 * S, -.16 * S], line: false });
+      else { for (const s of [-1, 1]) B(.055, .42, .3, .02, 0xe0312b, s * .12, .36, 0, { line: false }); B(.44, .06, .3, .025, 0xe0312b, 0, .27, 0, { line: false }); add(torso, new T.TorusGeometry(.035 * S, .012 * S, 6, 12), 0xdfe6ea, { at: [0, .42 * S, -.16 * S], line: false });
         B(.085, .11, .055, .018, 0x20242c, -.125, .46, -.155, { line: false }); add(torso, pill(.008 * S, .09 * S), 0x20242c, { at: [-.15 * S, .56 * S, -.15 * S], line: false }); add(torso, ball(.016 * S, 8, 6), new T.MeshBasicMaterial({ color: 0xff4a3a }), { at: [-.105 * S, .5 * S, -.185 * S], line: false }); /* radio */
-        B(.11, .1, .05, .015, d.own ? 0xe0312b : 0xff6a1f, .12, .14, -.14, { line: false }); B(.3, .16, .05, .02, 0x20242c, 0, .1, .15, { line: false }); } /* a pouch at the hip and a pack on the back of the belt */
+        B(.11, .1, .05, .015, 0xe0312b, .12, .14, -.14, { line: false }); B(.3, .16, .05, .02, 0x20242c, 0, .1, .15, { line: false }); } /* a pouch at the hip and a pack on the back of the belt */
     }
     if (!dog) B(.075, .055, .02, .008, 0xc9ced6, 0, .2, -.137, { line: false }); /* belt buckle */
     if (d.own && d.own.strops !== undefined) { // what a swimmer carries is on them to see: two spare strops coiled at the left hip, the flare pistol in its holster at the right
@@ -147,7 +174,7 @@ class Figure {
     this.eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .085 * S, .03 * S, -(d.dog ? .165 : .195) * S); h.add(e); e.add(mesh(ball(.056 * S, 12, 10), eyeW, { line: false })); const p = mesh(ball(.03 * S, 10, 8), black, { line: false, at: [0, 0, -.036 * S] }); e.add(p); e.pupil = p; p.add(mesh(ball(.0095 * S, 6, 5), eyeW, { line: false, cast: false, at: [.011 * S, .012 * S, -.024 * S] })); return e; });
     if (!d.dog) {
       A(ball(.036 * S), L.skin, 0, -.03, -.235, { line: false }); if (!L.fire && !helmet && (L.space !== 2 || d.nohat)) for (const s of [-1, 1]) A(ball(.058 * S, 10, 8), L.skin, s * .228, -.012, .015, { size: [.55, 1, .8] });
-      this.brows = [-1, 1].map(s => A(pill(.014 * S, .055 * S), k === 'skipper' ? 0xf4f4f0 : 0x3b2a20, s * .088, .125, -.2, { line: false, rot: [0, 0, 1.57 + s * .25] }));
+      this.brows = [-1, 1].map(s => A(pill(.014 * S, .055 * S), k === 'skipper' ? 0xf4f4f0 : 0x3b2a20, s * .088, .125, helmet ? -.185 : -.2, { line: false, rot: [0, 0, 1.57 + s * .25] }));
       this.mouth = A(ball(.05 * S, 12, 8), black, 0, -.115, -.195, { line: false, size: [1, .7, .5] });
     }
     if (L.fire) { // brimmed helmet, face mask and its hose
@@ -159,10 +186,21 @@ class Figure {
       A(new T.SphereGeometry(.32 * S, 20, 14, 0, Math.PI * 2, 0, 2.3), toon(L.suit, { side: T.DoubleSide }), 0, .02, .04, { rot: [1.3, 0, 0] }); const m = A(new T.SphereGeometry(.3 * S, 18, 10, Math.PI * .5 - 1.15, 2.3, .85, 1.35), new T.MeshToonMaterial({ color: 0xffd98a, transparent: true, opacity: .3, gradientMap: steps, side: T.DoubleSide, depthWrite: false }), 0, .02, .0, { line: false, rot: [0, Math.PI, 0] }); m.castShadow = false;
       for (const s of [-1, 1]) { A(rbox(.08 * S, .09 * S, .13 * S, .02 * S), 0x3a4652, s * .31, .12, -.02, { line: false }); A(rod(.03 * S, .02 * S, .03 * S, 10), new T.MeshBasicMaterial({ color: 0xfff6d8 }), s * .31, .12, -.092, { line: false, rot: [1.57, 0, 0] }); }
     } else if (helmet) {
-      const col = k === 'swimmer' ? 0xf4f6f4 : 0xf4f6f4, dome = new T.SphereGeometry(.275 * S, 20, 12, 0, Math.PI * 2, 0, 1.75); A(dome, toon(col, { side: T.DoubleSide }), 0, .035, .03, { rot: [.42, 0, 0] });
-      A(rbox(.09 * S, .05 * S, .5 * S, .02 * S), k === 'swimmer' ? 0xe0312b : 0xff6a1f, 0, .29, .06, { line: false, rot: [.2, 0, 0] });
-      if (k === 'swimmer') { const m = A(rbox(.34 * S, .13 * S, .07 * S, .03 * S), new T.MeshToonMaterial({ color: 0x8fe3ff, transparent: true, opacity: .35, gradientMap: steps }), 0, .035, -.235, { line: false }); m.castShadow = false; A(new T.TorusGeometry(.1 * S, .016 * S, 6, 14), 0x20242c, .085, .035, -.25, { line: false, size: [1, .75, 1] }); A(new T.TorusGeometry(.1 * S, .016 * S, 6, 14), 0x20242c, -.085, .035, -.25, { line: false, size: [1, .75, 1] }); }
-      else { for (const s of [-1, 1]) A(rbox(.07 * S, .15 * S, .14 * S, .03 * S), 0x20242c, s * .27, -.02, .02, { line: false }); A(pill(.012 * S, .16 * S), 0x20242c, .13, -.13, -.22, { rot: [0, 0, 1.2], line: false }); }
+      // the shell of an aircrew helmet: one surface that sweeps down over each ear and swells there over the ear cup inside it, with one edge roll round the whole edge (brow, down in front of the ear, under it, up to the nape); the chin strap comes out from under it
+      const stripe = k === 'swimmer' ? 0xe0312b : 0xff6a1f, W = 0xf4f6f4, INK = 0x20242c;
+      A(helm(.282 * S, .5, .5, 1.2, 2.3, .11, .42), toon(W, { side: T.DoubleSide }), 0, .035, .03, { rot: [.42, 0, 0] });
+      A(helm(.282 * S, .5, .5, 1.2, 2.3, .11, .42, .014 * S), INK, 0, .035, .03, { line: false, rot: [.42, 0, 0] });
+      A(new T.TorusGeometry(.284 * S, .01 * S, 6, 18, 2.2), stripe, 0, .035, .03, { line: false, rot: [0, 1.5708, .47], size: [1, 1, 3.5] });
+      for (const s of [-1, 0, 1]) A(rbox(.018 * S, .02 * S, .07 * S, .006 * S), INK, s * .096, s ? .28 : .299, -.076, { line: false, rot: [-.38, 0, s * -.33] });
+      A(rod(.035 * S, .03 * S, .035 * S, 10), INK, 0, -.023, .309, { line: false, rot: [1.776, 0, 0] });
+      A(rbox(.12 * S, .05 * S, .012 * S, .005 * S), 0xdfe6ea, 0, .12, .3, { line: false, rot: [-.305, 0, 0] });
+      A(new T.TorusGeometry(.243 * S, .011 * S, 6, 18, Math.PI), INK, 0, -.012, -.02, { line: false, rot: [0, 0, Math.PI] });
+      A(rbox(.09 * S, .035 * S, .07 * S, .015 * S), INK, 0, -.252, -.03, { line: false });
+      A(rbox(.03 * S, .04 * S, .018 * S, .006 * S), 0x8a94a0, .154, -.2, -.02, { line: false, rot: [0, 0, .69] });
+      if (k === 'swimmer') { const gl = A(mask(S, 2), new T.MeshToonMaterial({ color: 0xe4f7ff, transparent: true, opacity: .2, gradientMap: steps, side: T.DoubleSide }), 0, 0, 0, { line: false }); gl.castShadow = false; A(mask(S, 0), INK, 0, 0, 0, { line: false }); A(mask(S, 1), toon(0x30363f, { side: T.DoubleSide }), 0, 0, 0, { line: false }); A(mask(S, 3), toon(0x30363f, { side: T.BackSide }), 0, 0, 0, { line: false }); A(mask(S, 3), L.skin, 0, 0, 0, { line: false }); // a single-lens goggle (reference: Draeger single-lens goggle) - one pane curved round the face, a thick frame, a soft skirt back to the face
+        A(new T.TorusGeometry(.304 * S, .008 * S, 6, 28, Math.PI + 1.4), INK, 0, .035, .03, { line: false, rot: [1.5708, 0, -.7], size: [1, 1, 2.2] }); for (const s of [-1, 1]) { A(rbox(.016 * S, .035 * S, 0.098 * S, .006 * S), INK, s * 0.196, .035, -0.188, { line: false, rot: [0, s * 1.03, 0] }); A(rbox(.02 * S, .046 * S, .03 * S, .006 * S), 0x3a4652, s * 0.159, .035, -0.210, { line: false, rot: [0, -s * 0.84, 0] }); } /* the strap leaves a buckle on each swept-back side of the frame: nothing of it behind the glass */ A(rbox(.05 * S, .05 * S, .02 * S, .006 * S), 0x8a94a0, 0, .035, .338, { line: false }); for (const s of [-1, 1]) A(rbox(.034 * S, .046 * S, .02 * S, .006 * S), 0x8a94a0, s * .249, .035, .204, { line: false, rot: [0, s * .96, 0] }); // the goggle strap runs round the outside of the shell, held by a keeper at the back and a clip each side behind the ear
+        A(rbox(0.01 * S, 0.088 * S, 0.09 * S, 0.004 * S), 0x3a4652, -0.319, 0.05, -0.01, { line: false }); A(rbox(0.068 * S, 0.022 * S, 0.09 * S, 0.006 * S), 0x3a4652, -0.29, 0.085, -0.01, { line: false }); A(rod(0.031 * S, 0.014 * S, 0.031 * S, 12), 0x3a4652, -0.327, -0.012, -0.04, { line: false, rot: [1.5708, 0, 0] }); A(rod(0.031 * S, 0.014 * S, 0.031 * S, 12), 0x3a4652, -0.327, -0.012, 0.02, { line: false, rot: [1.5708, 0, 0] }); A(rod(0.025 * S, 0.13 * S, 0.025 * S, 12), 0xffd21f, -0.327, -0.012, -0.02, { line: false, rot: [1.5708, 0, 0] }); A(rod(0.0265 * S, 0.01 * S, 0.0265 * S, 12), INK, -0.327, -0.012, -0.068, { line: false, rot: [1.5708, 0, 0] }); A(rod(0.0265 * S, 0.01 * S, 0.0265 * S, 12), INK, -0.327, -0.012, 0.038, { line: false, rot: [1.5708, 0, 0] }); A(rod(0.035 * S, 0.06 * S, 0.035 * S, 12), INK, -0.327, -0.012, -0.115, { line: false, rot: [1.5708, 0, 0] }); A(rod(0.028 * S, 0.008 * S, 0.028 * S, 12), new T.MeshBasicMaterial({ color: 0xeef4ff }), -0.327, -0.012, -0.146, { line: false, rot: [1.5708, 0, 0] }); A(rbox(0.014 * S, 0.008 * S, 0.022 * S, 0.003 * S), new T.MeshBasicMaterial({ color: 0xfff2c0 }), -0.327, -0.039, -0.07, { line: false }); A(ball(0.009 * S), new T.MeshBasicMaterial({ color: 0xff3020 }), -0.327, -0.012, 0.047, { line: false }); h.userData.lamp = new T.Vector3(-0.327 * S, -0.012 * S, -0.152 * S); /* the bracket bridges the goggle strap: a foot on the shell above it, the plate down over it, two clamps round the body, which lies against the shell just under the strap */ } // a helmet torch (reference: Adalit L-30) in a bracket on the wearer's left side of the shell, lying fore-and-aft and level: yellow body with black grip bands, wide black head, step light under it, red LED at the tail: the night beam leaves from its lens (js/main.js)
+      else A(pill(.012 * S, .16 * S), INK, .13, -.13, -.22, { rot: [0, 0, 1.2], line: false });
     } else if (k === 'skipper') {
       A(rbox(.34 * S, .2 * S, .16 * S, .07 * S), 0xf4f4f0, 0, -.17, -.12); A(rod(.24 * S, .12 * S, .29 * S, 18), 0xf4f6f4, 0, .24, .02); A(rod(.245 * S, .06 * S, .245 * S, 18), 0x22305a, 0, .165, .02, { line: false }); A(rbox(.3 * S, .03 * S, .16 * S, .013 * S), 0x1b2238, 0, .15, -.24, { rot: [.25, 0, 0] });
       this.mouth.position.set(0, -.12 * S, -.215 * S);
@@ -636,5 +674,5 @@ function shaft(r0, r1, len, col = 0xfff3cf, k = .2) {
     vertexShader: 'varying vec3 n,v;varying float l;uniform float len;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;l=-position.y/len;gl_Position=projectionMatrix*p;}',
     fragmentShader: 'uniform float o;uniform vec3 c;varying vec3 n,v;varying float l;void main(){float f=abs(dot(normalize(n),normalize(v)));f=f*f*(3.-2.*f);float a=o*f*f*exp(-l*2.6)*(1.-smoothstep(.7,1.,l))*smoothstep(.0,.03,l)*smoothstep(2.,9.,length(v));gl_FragColor=vec4(c,a);}' })); m.renderOrder = 5; m.frustumCulled = false; return m;
 }
-globalThis.Art = { SlideRopes, seaMask, wetPatch, water, shaft, lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
+globalThis.Art = { SlideRopes, seaMask, wetPatch, water, shaft, lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, helm, mask, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
 })();

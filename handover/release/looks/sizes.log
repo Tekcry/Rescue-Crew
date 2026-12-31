@@ -1,0 +1,7 @@
+ok   hoist is 2.92 m out to the side (tests type 2.92)
+ok   hoist, door spot and door hold are three numbers each
+ok   the body's own 'tall' number is 0.9300000000000002 (what a body is lifted by to stand; not head height)
+ok   every one of the body's 14 balls has a radius by name
+ok   wire 1 to 58 m, step 0.016666666666666666 s
+note 14 tests type the hoist offset by hand: basket.js cable.js deck.js hold.js line.js noguard.js orders-sea.js pilot-seat.js seat-lock.js slack.js smoke.js strop.js swept.js swimmers.js
+all ok
