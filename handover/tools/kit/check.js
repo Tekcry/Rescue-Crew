@@ -35,11 +35,11 @@ function choose(words, root, base) {
 }
 
 // ---------- planted limbs: how far a hand or foot that ought to be still has moved from where it was put, in the frame of what it is on ----------
-// The same frames the animation audit's measure() uses: hl the helicopter's own, gl the deck's, hook from the hook, hookhl from the hook as the helicopter carries it, o:k:j from joint j of watched body k, w the world.
+// The same frames the animation audit's measure() uses: hl the helicopter's own, gl the deck's, hook from the hook, hookb from the hook in the body's own axes, hookhl from the hook as the helicopter carries it, o:k:j from joint j of watched body k, w the world.
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = a => Math.hypot(a[0], a[1], a[2]), at = (l, i) => [l[i * 3], l[i * 3 + 1], l[i * 3 + 2]], jid = j => J.indexOf(j);
 function inFrame(f, r, k, j) {
   const d = r.d[k]; if (!d) return null;
-  if (f === 'gl') return d.gl ? at(d.gl, jid(j)) : null; if (f === 'hook') return r.hook ? sub(at(d.w, jid(j)), r.hook) : null; if (f === 'hookhl') return r.hookL && d.hl ? sub(at(d.hl, jid(j)), r.hookL) : null;
+  if (f === 'gl') return d.gl ? at(d.gl, jid(j)) : null; if (f === 'hookb') { if (!r.hook || !d.right) return null; const e = sub(at(d.w, jid(j)), r.hook), dot = a => e[0] * a[0] + e[1] * a[1] + e[2] * a[2]; return [dot(d.right), dot(d.up), dot(d.fwd)]; } /* from the hook, in the body's own axes: a strap sewn to the chest turns with them */ if (f === 'hook') return r.hook ? sub(at(d.w, jid(j)), r.hook) : null; if (f === 'hookhl') return r.hookL && d.hl ? sub(at(d.hl, jid(j)), r.hookL) : null;
   if (f[0] === 'o') { const [, k2, j2] = f.split(':'), o = r.d[+k2]; return o ? sub(at(d.w, jid(j)), at(o.w, jid(j2))) : null; }
   return d[f] ? at(d[f], jid(j)) : null;
 }
@@ -121,7 +121,7 @@ function table(runs, o) {
     if (r.worst && r.worst.clip.length > 6) L.push('  ... ' + (r.worst.clip.length - 6) + ' more pairs in run.json');
     for (const w of (r.worst ? r.worst.joints : []).slice(0, 6)) L.push('  JOINT ' + w.who + ' ' + w.joint + ' ' + w.kind + ' ' + w.value + ' ' + w.unit + ' (limit ' + w.limit + ') at step ' + w.step + ' (' + w.steps + ' steps)');
     if (r.worst && r.worst.joints.length > 6) L.push('  ... ' + (r.worst.joints.length - 6) + ' more joint lines in run.json');
-    for (const w of (r.worst ? r.worst.slide : [])) L.push('  ' + (w.over ? 'SLIDE' : 'slide') + ' ' + w.who + ' ' + w.limb + ' on ' + w.on + ' ' + w.cm + ' cm at step ' + w.step);
+    for (const w of (r.worst ? r.worst.slide : [])) if (w.spans) L.push('  ' + (w.over ? 'SLIDE' : 'slide') + ' ' + w.who + ' ' + w.limb + ' on ' + w.on + ' ' + w.cm + ' cm at step ' + w.step);
     for (const e of (r.errors || []).slice(0, 4)) L.push('  ERROR ' + e); for (const n of r.notes || []) L.push('  note: ' + n);
     if (r.flagged && r.flagged.length) L.push('  look at: ' + r.flagged.map(f => 'step ' + f.step).join(', ') + ' (front/side/back/other-NNNN.png)'); }
   L.push(''); L.push('pictures and records: ' + fwd(o.out) + '/<scene>/  (strip.jpg, <view>-<step>.png, run.json)');
