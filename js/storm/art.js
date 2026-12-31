@@ -657,7 +657,7 @@ float a=mix(glass,cloud,vB);if(a<.02)discard;vec3 c=tint*vC*mix(.74+.3*f+hl,.9+.
 // The rope the crew slide down. It is thick and heavy: kicked out of the door it falls ahead of whoever follows it, hangs taut above their hands under their weight and loose below them,
 // lies where it lands on a deck or the water, swings with the helicopter and leans in the wind, and is hauled back in once they are down.
 // Only for the eye: each screen works out its own, and nothing in the rescue reads it.
-const ROPEAT = { z: [-.02, -1.04, 1.1].map(z => z / 1.5) /* the three doorway seats, in the helicopter model's own scale */, y: [1.458, 1.233, 1.233] /* the bottom of each ring, in metres on the helicopter */ };
+const ROPEAT = { z: [-.2, -1.04, 1.1].map(z => z / 1.5) /* the three doorway seats, in the helicopter model's own scale */, y: [1.458, 1.233, 1.233] /* the bottom of each ring, in metres on the helicopter */ };
 class SlideRopes {
   constructor(scene, n = 5) {
     this.N = 16; this.ropes = Array.from({ length: n }, () => ({ on: false, len: 0, full: 0, age: 0, rest: 0, floor: -99, P: Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0 })) }));
@@ -666,7 +666,7 @@ class SlideRopes {
   update(sim, dt) {
     const N = this.N, h = sim.heli, A = this.a, Hd = this.b, w = sim.wind; let used = 0; dt = Math.min(dt, .05);
     this.ropes.forEach((o, n) => {
-      const d = sim.swimmers[n], r = d && d.own.rope, sliding = !!r && !!d.seat && d.mode === 'out', P = o.P; if (!d) { o.on = false; return; } const sill = sim.C.sills[d.bay]; h.point(this.c.set(2.75, ROPEAT.y[d.bay] ?? sill.y + 1.2, sill.z), A); /* from the ring it hangs on */
+      const d = sim.swimmers[n], r = d && d.own.rope, sliding = !!r && !!d.seat && d.mode === 'out', P = o.P; if (!d) { o.on = false; return; } const sill = sim.C.sills[d.bay]; h.point(this.c.set(2.75, ROPEAT.y[d.bay] ?? sill.y + 1.2, sill.z + (d.bay ? 0 : -.18) /* the middle rope hangs 18 cm toward the forward seat, clear of the stowed hook: the same figure as in sim.js */), A); /* from the ring it hangs on */
       if (sliding && (!o.on || o.rest > 0)) { o.on = true; o.full = r.n + 2.4; o.len = .5; o.age = 0; o.rest = 0; for (const q of P) { q.x = q.px = A.x; q.y = q.py = A.y; q.z = q.pz = A.z; } }
       if (!o.on) return; o.age += dt;
       if (sliding) { o.len = Math.min(o.full, o.len + (7 + 9.8 * o.age) * dt); h.point(this.c.copy(d.seat), Hd); o.floor = Hd.y - 1.02; const L = d.p.aL, Rr = d.p.aR; Hd.set((L.x + Rr.x) / 2, (L.y + Rr.y) / 2, (L.z + Rr.z) / 2); }
