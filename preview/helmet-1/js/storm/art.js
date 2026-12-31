@@ -154,12 +154,17 @@ class Figure {
       A(new T.SphereGeometry(.32 * S, 20, 14, 0, Math.PI * 2, 0, 2.3), toon(L.suit, { side: T.DoubleSide }), 0, .02, .04, { rot: [1.3, 0, 0] }); const m = A(new T.SphereGeometry(.3 * S, 18, 10, Math.PI * .5 - 1.15, 2.3, .85, 1.35), new T.MeshToonMaterial({ color: 0xffd98a, transparent: true, opacity: .3, gradientMap: steps, side: T.DoubleSide, depthWrite: false }), 0, .02, .0, { line: false, rot: [0, Math.PI, 0] }); m.castShadow = false;
       for (const s of [-1, 1]) { A(rbox(.08 * S, .09 * S, .13 * S, .02 * S), 0x3a4652, s * .31, .12, -.02, { line: false }); A(rod(.03 * S, .02 * S, .03 * S, 10), new T.MeshBasicMaterial({ color: 0xfff6d8 }), s * .31, .12, -.092, { line: false, rot: [1.57, 0, 0] }); }
     } else if (helmet) {
-      // the shell of an aircrew helmet: it widens over the ears, where the ear cups sit inside it on the harness (their rims show under its edge), and the chin strap comes out from under it there
-      const stripe = k === 'swimmer' ? 0xe0312b : 0xff6a1f, W = 0xf4f6f4, INK = 0x20242c;
+      // the shell of an aircrew helmet: it comes down over each ear as one piece and swells there over the ear cup inside it; the edge roll runs round the whole edge (brow, down in front of the ear, under it, up behind it, nape) and the chin strap comes out from under it
+      const stripe = k === 'swimmer' ? 0xe0312b : 0xff6a1f, W = 0xf4f6f4, INK = 0x20242c, FR = .5, BK = .9, EAR = 2.3;
       A(new T.SphereGeometry(.282 * S, 20, 12, 0, Math.PI * 2, 0, 1.75), toon(W, { side: T.DoubleSide }), 0, .035, .03, { rot: [.42, 0, 0] });
-      for (const s of [-1, 1]) A(ball(.075 * S), INK, s * .225, -.15, .03, { line: false, size: [.6, 1, 1] });
-      for (const s of [-1, 1]) A(ball(.11 * S), W, s * .235, -.035, .03, { size: [.6, 1.1, 1.05] });
-      A(new T.TorusGeometry(.278 * S, .014 * S, 6, 28), INK, 0, -.011, .0095, { line: false, rot: [1.99, 0, 0] });
+      for (const s of [-1, 1]) { // the shell comes down over each ear as one piece and swells there over the ear cup inside it; the edge roll runs on round the bottom of it
+        A(new T.SphereGeometry(.282 * S, 8, 5, s < 0 ? -FR : Math.PI - BK, FR + BK, 1.75, EAR - 1.75), toon(W, { side: T.DoubleSide }), 0, .035, .03, { rot: [.42, 0, 0] });
+        A(ball(.1 * S), W, s * .238, -.045, .01, { size: [.48, .95, 1.05] });
+        A(new T.TorusGeometry((.282 * Math.sin(EAR) - .004) * S, .012 * S, 6, 10, FR + BK), INK, 0, .035 + .913 * .282 * Math.cos(EAR), .03 + .408 * .282 * Math.cos(EAR), { line: false, rot: [1.99, 0, s < 0 ? Math.PI - BK : -FR] });
+        for (const p of s < 0 ? [-FR, BK] : [Math.PI - BK, Math.PI + FR]) A(new T.TorusGeometry(.279 * S, .012 * S, 6, 5, EAR - 1.75), INK, 0, .035, .03, { line: false, rot: [.42, p + Math.PI, Math.PI / 2 - EAR] });
+      }
+      A(new T.TorusGeometry(.278 * S, .014 * S, 6, 16, Math.PI - 2 * FR), INK, 0, -.011, .0095, { line: false, rot: [1.99, 0, Math.PI + FR] });
+      A(new T.TorusGeometry(.278 * S, .014 * S, 6, 10, Math.PI - 2 * BK), INK, 0, -.011, .0095, { line: false, rot: [1.99, 0, BK] });
       A(new T.TorusGeometry(.284 * S, .01 * S, 6, 18, 2.2), stripe, 0, .035, .03, { line: false, rot: [0, 1.5708, .47], size: [1, 1, 3.5] });
       for (const s of [-1, 0, 1]) A(rbox(.018 * S, .02 * S, .07 * S, .006 * S), INK, s * .096, s ? .28 : .299, -.076, { line: false, rot: [-.38, 0, s * -.33] });
       A(rod(.035 * S, .03 * S, .035 * S, 10), INK, 0, -.023, .309, { line: false, rot: [1.776, 0, 0] });
