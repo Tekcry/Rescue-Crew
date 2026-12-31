@@ -255,7 +255,7 @@ class Doll {
     const a = ph * 6.2 + o, sh = this.D.sh; this.hands(s, s * (sh[0] + .06), sh[1] + .5 * Math.cos(a), .42 * Math.sin(a), .9); this.feet(s, s * .11, -.69, .17 * Math.sin(ph * 15 + o), .8); }
   }
   poseTread(s, o, ph, arg) { { const a = ph * 4 + o; this.hands(s, s * (.42 + .12 * Math.sin(a)), .32, .24 + .1 * Math.cos(a), .7); this.feet(s, s * (.17 + .09 * Math.cos(a * 1.3)), -.55, .14 + .12 * Math.sin(a * 1.3), .5); } }
-  poseWave(s, o, ph, arg) { { const hi = s > 0; if (hi) this.hands(s, .34 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else this.hands(s, -.46, .3 + .1 * Math.sin(ph * 5), .22, .7); this.feet(s, s * .16, -.55, .16 * Math.sin(ph * 5 + o), .5); } }
+  poseWave(s, o, ph, arg) { { const hi = s > 0; if (hi) this.hands(s, (this.D.back ? .34 : .3) + .2 * Math.sin(ph * 7), 1.05, .1, .9); else this.hands(s, -.46, .3 + .1 * Math.sin(ph * 5), .22, .7); this.feet(s, s * .16, -.55, .16 * Math.sin(ph * 5 + o), .5); } }
   poseFlare(s, o, ph, arg) { if (s > 0) this.hands(s, .28 + .12 * Math.sin(ph * 3), 1.06, .12, 1); else this.hands(s, -.34, .12, .28, .8); this.feet(s, s * .24, -.4, s > 0 ? .3 : -.22, .8); }
   posePaddle(s, o, ph, arg) { { const a = ph * 9 + o; this.reach('arm', s, this.local(s * .14, .6 + .13 * Math.cos(a), .2 + .1 * Math.sin(a), a4), .9); this.reach('leg', s, this.local(s * .12, .02 + .12 * Math.cos(a + 1.5), .22 + .1 * Math.sin(a + 1.5), a4), .9); } }
   poseClimb(s, o, ph, arg) { { const a = ph * 7 + o, k = .5 + .5 * Math.sin(a); this.reach('arm', s, a4.set(arg.x, this.f.hip.y + (.62 + .42 * k) * this.S * 1.05, arg.z), 1); this.reach('leg', s, this.local(s * .16, -.42 + .24 * (1 - k), .34, a5), .9); } // hand over hand up a pipe, feet walking the wall
@@ -285,8 +285,8 @@ class Doll {
   posePilot(s, o, ph, arg) { if (s > 0) this.hands(s, .1 + arg.x * .11, .16, .4 + arg.y * .1, 1); else this.hands(s, -.26, .06 + arg.up * .1, .28, 1); this.feet(s, s * .13, -.26, .44 + s * (arg.yaw || 0) * .07, 1); }
   poseStand(s, o, ph, arg, name) { { // feet on a deck: a planted stance, or a run with high knees and pumping arms
     const k = name === 'run' ? .35 + arg.k * .65 : 0, a = (this.gait || 0) + o, h = arg.hold && arg.hold[s];
-    this.feet(s, s * (.13 - .04 * k), -.72 + .012 * (1 - k) + .3 * k * Math.max(0, Math.cos(a)), .46 * k * Math.sin(a) + (k ? 0 : s > 0 ? .03 : -.01), 1.3); /* stood still: knees a little soft and one foot 4 cm ahead of the other */
-    if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else if (arg.arms && s > 0) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (k) this.hands(s, s * .27, .2 + .12 * k * Math.sin(a + 3.1), .12 + .34 * k * Math.sin(a + 3.1), .9); else this.hands(s, s * .34, .02, .06, .5); }
+    this.feet(s, s * (.13 - .04 * k), -.72 + (this.D.back ? .012 : 0) * (1 - k) + .3 * k * Math.max(0, Math.cos(a)), .46 * k * Math.sin(a) + (k || !this.D.back ? 0 : s > 0 ? .03 : -.01), 1.3); /* stood still: knees a little soft and one foot 4 cm ahead of the other */
+    if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else if (arg.arms && s > 0) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (k) this.hands(s, s * .27, .2 + .12 * k * Math.sin(a + 3.1), .12 + .34 * k * Math.sin(a + 3.1), .9); else this.hands(s, s * (this.D.back ? .34 : .3), .02, .06, .5); }
   }
   poseTrot(s, o, ph, arg) { { const k = .15 + arg.k * .85, a = (this.gait || 0) + o; this.reach('arm', s, this.local(s * .14, .56 + .2 * k * Math.sin(a), .34 - .12 * k * Math.max(0, Math.cos(a)), a4), 1); this.reach('leg', s, this.local(s * .12, .02 + .2 * k * Math.sin(a + 3.1), .34 - .12 * k * Math.max(0, Math.cos(a + 3.1)), a4), 1); } }
   poseCrew(s, o, ph, arg) { if (s > 0) this.hands(s, .1, .8 + .06 * Math.sin(ph * 2) + arg * .1, .46, 1); else this.hands(s, -.34, .5, .25, 1); this.feet(s, s * .16, -.42, s > 0 ? .3 : .46, .8); }
