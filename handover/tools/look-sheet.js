@@ -34,11 +34,11 @@ const SHEET = async ([title, rows, TW, TH]) => {
   if (MODE === 'helmets') {
     const looks = ['swimmer', 'swimmer2', 'swimmer3', 'swimmer4', 'swimmer5'], cells = looks.map(look => ({ look, own: { strops: 2 } })), pb = await open(BEFORE), pa = await open(HERE), B = await pb.evaluate(SHOOT, [cells, TW, TH]), A = await pa.evaluate(SHOOT, [cells, TW, TH]);
     const rows = looks.map((l, i) => ({ label: `Swimmer ${i + 1} (${l}), as a player with the swimmer's gear`, tiles: [{ label: 'BEFORE front', src: B[i][0] }, { label: 'AFTER front', src: A[i][0] }, { label: 'BEFORE back', src: B[i][1] }, { label: 'AFTER back', src: A[i][1] }] }));
-    save('helmets-before-after.png', await pa.evaluate(SHEET, ['Helmets for all five swimmers: before (main) and after, front and back', rows, TW, TH]));
+    save('helmets-before-after.png', await pa.evaluate(SHEET, ['Helmet 1 on all five swimmers: before (main) and after, front and back', rows, TW, TH]));
   } else if (MODE === 'red') {
     const who = [['pilot', null, 'Pilot (AI)'], ['crew', null, 'Crewman (AI)'], ['pilot', { strops: 2 }, 'Pilot (player)'], ['swimmer', { strops: 2 }, 'Swimmer 1 (player)']], looks = who.map(w => w[0]), cells = who.map(([look, own]) => (own ? { look, own } : { look })), pb = await open(BEFORE), pa = await open(HERE), B = await pb.evaluate(SHOOT, [cells, TW, TH]), A = await pa.evaluate(SHOOT, [cells, TW, TH]);
     const rows = looks.map((l, i) => ({ label: who[i][2], tiles: [{ label: 'BEFORE front', src: B[i][0] }, { label: 'AFTER front', src: A[i][0] }, { label: 'BEFORE back', src: B[i][1] }, { label: 'AFTER back', src: A[i][1] }] }));
-    save('straps-red-before-after.png', await pa.evaluate(SHEET, ['Harness straps all red: before (main) and after, front and back', rows, TW, TH]));
+    save('straps-red-before-after.png', await pa.evaluate(SHEET, [(process.env.SHEET_TITLE || 'Harness straps all red: before (main) and after, front and back'), rows, TW, TH]));
   } else {
     const RED = 0xe0312b, ORANGE = 0xff6a1f, who = [['pilot', null, 'Pilot (AI)'], ['crew', null, 'Crewman (AI)'], ['swimmer', { strops: 2 }, 'Swimmer 1 (player)'], ['swimmer2', { strops: 2 }, 'Swimmer 2 (player)']], p = await open(HERE, true), rows = [];
     for (const [label, o] of [['TODAY: players red, AI pilot and crewman orange', {}], ['OPTION 1: all straps RED', { table: 1, strap: RED, loop: RED }], ['OPTION 2: all straps ORANGE (swimmers\' leg loops orange too)', { table: 1, strap: ORANGE, loop: ORANGE }]]) {
