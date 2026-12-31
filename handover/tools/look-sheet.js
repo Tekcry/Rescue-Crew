@@ -3,7 +3,7 @@
 //   node handover/tools/look-sheet.js straps [OUTFOLDER]                  pilot, crewman and two swimmers: as today, all straps red, all straps orange (the two options come from the outfit table, js/outfit.js)
 // Default OUTFOLDER handover/pictures/looks. One light browser run each.
 const path = require('path'), fs = require('fs'), url = require('url');
-const HERE = path.resolve(__dirname, '..', '..'), [, , MODE, A2, A3] = process.argv, BEFORE = MODE === 'helmets' ? path.resolve(A2) : null, OUT = path.resolve((MODE === 'helmets' ? A3 : A2) || path.join(HERE, 'handover', 'pictures', 'looks'));
+const HERE = path.resolve(__dirname, '..', '..'), [, , MODE, A2, A3] = process.argv, TWO = MODE === 'helmets' || MODE === 'red', BEFORE = TWO ? path.resolve(A2) : null, OUT = path.resolve((TWO ? A3 : A2) || path.join(HERE, 'handover', 'pictures', 'looks'));
 function playwright() { try { return require('playwright'); } catch (e) { /* not on NODE_PATH */ } for (const d of [process.env.RC_PLAYWRIGHT, path.resolve(HERE, '..', 'rc-climb', 'node_modules'), 'C:/Users/Micha/RescueCrew/rc-climb/node_modules'].filter(Boolean)) { try { return require(path.join(d, 'playwright')); } catch (e) { /* next */ } } throw new Error('playwright not found: set RC_PLAYWRIGHT'); }
 const TW = 270, TH = 400;
 // in the page: one picture (a data URL) for each cell and side. cell: { look, own, dry, table: use Outfit.build, strap, loop }
@@ -25,7 +25,7 @@ const SHEET = async ([title, rows, TW, TH]) => {
   return cv.toDataURL('image/png');
 };
 (async () => {
-  if (MODE !== 'helmets' && MODE !== 'straps') { console.log('usage: look-sheet.js helmets BEFORE_ROOT [OUT] | straps [OUT]'); process.exit(2); }
+  if (!TWO && MODE !== 'straps') { console.log('usage: look-sheet.js helmets BEFORE_ROOT [OUT] | straps [OUT]'); process.exit(2); }
   fs.mkdirSync(OUT, { recursive: true }); const b = await playwright().chromium.launch({ args: require(path.join(__dirname, 'flags.js')) }), errors = [];
   const open = async (root, table) => { const p = await b.newPage({ viewport: { width: 1000, height: 640 } }); p.setDefaultTimeout(300000); p.on('pageerror', e => errors.push('ERR ' + String(e.message).split('\n')[0]));
     await p.addInitScript(() => { localStorage.setItem('rescue-crew.opt', JSON.stringify({ sound: false, music: 'off', hold: true })); let q = 77; Math.random = () => (q = q * 16807 % 2147483647) / 2147483647; });
@@ -35,6 +35,10 @@ const SHEET = async ([title, rows, TW, TH]) => {
     const looks = ['swimmer', 'swimmer2', 'swimmer3', 'swimmer4', 'swimmer5'], cells = looks.map(look => ({ look, own: { strops: 2 } })), pb = await open(BEFORE), pa = await open(HERE), B = await pb.evaluate(SHOOT, [cells, TW, TH]), A = await pa.evaluate(SHOOT, [cells, TW, TH]);
     const rows = looks.map((l, i) => ({ label: `Swimmer ${i + 1} (${l}), as a player with the swimmer's gear`, tiles: [{ label: 'BEFORE front', src: B[i][0] }, { label: 'AFTER front', src: A[i][0] }, { label: 'BEFORE back', src: B[i][1] }, { label: 'AFTER back', src: A[i][1] }] }));
     save('helmets-before-after.png', await pa.evaluate(SHEET, ['Helmets for all five swimmers: before (main) and after, front and back', rows, TW, TH]));
+  } else if (MODE === 'red') {
+    const who = [['pilot', null, 'Pilot (AI)'], ['crew', null, 'Crewman (AI)'], ['pilot', { strops: 2 }, 'Pilot (player)'], ['swimmer', { strops: 2 }, 'Swimmer 1 (player)']], looks = who.map(w => w[0]), cells = who.map(([look, own]) => (own ? { look, own } : { look })), pb = await open(BEFORE), pa = await open(HERE), B = await pb.evaluate(SHOOT, [cells, TW, TH]), A = await pa.evaluate(SHOOT, [cells, TW, TH]);
+    const rows = looks.map((l, i) => ({ label: who[i][2], tiles: [{ label: 'BEFORE front', src: B[i][0] }, { label: 'AFTER front', src: A[i][0] }, { label: 'BEFORE back', src: B[i][1] }, { label: 'AFTER back', src: A[i][1] }] }));
+    save('straps-red-before-after.png', await pa.evaluate(SHEET, ['Harness straps all red: before (main) and after, front and back', rows, TW, TH]));
   } else {
     const RED = 0xe0312b, ORANGE = 0xff6a1f, who = [['pilot', null, 'Pilot (AI)'], ['crew', null, 'Crewman (AI)'], ['swimmer', { strops: 2 }, 'Swimmer 1 (player)'], ['swimmer2', { strops: 2 }, 'Swimmer 2 (player)']], p = await open(HERE, true), rows = [];
     for (const [label, o] of [['TODAY: players red, AI pilot and crewman orange', {}], ['OPTION 1: all straps RED', { table: 1, strap: RED, loop: RED }], ['OPTION 2: all straps ORANGE (swimmers\' leg loops orange too)', { table: 1, strap: ORANGE, loop: ORANGE }]]) {

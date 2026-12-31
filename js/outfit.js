@@ -151,7 +151,7 @@ function wear(d, o = {}) {
   return { name: (fire ? 'firefighter' : suit ? 'pressure suit' + (d.nohat ? ', helmet off' : '') : (crew ? (hat === 'flightHelmet' ? 'flight crew' : 'rescue swimmer') + ', ' : '') + top) + (gear ? ' + swimmer\'s gear' + (d.axe ? ' + axe' : '') : ''),
     body: 'human', fat: suit ? 1.27 : 1, bands: fire ? ['turnout'] : suit ? ['suitRings'] : crew ? ['rescue', 'kneePads'] : ['hems'], hands: 'hand', feet: crew ? 'fins' : fire ? 'fireBoots' : 'boots',
     torso: ['trunk', top, 'buckle', ...(gear ? ['swimmerKit'] : []), ...(gear && d.axe ? ['crashAxe'] : [])], inHand: gear, head: ['skull', ...(d.hurt ? ['dressing'] : [])], hat: HATS[hat] ? hat : null, ears: H.ears !== false,
-    col: { cuff: fire ? L.suit : suit ? L.band : crew ? INK : ['shade', 'suit', 1.22, .82], strap: own ? RED : ORANGE, loop: L.loop ?? RED }, ...o.wear };
+    col: { cuff: fire ? L.suit : suit ? L.band : crew ? INK : ['shade', 'suit', 1.22, .82], strap: RED, loop: L.loop ?? RED }, ...o.wear };
 }
 
 // ---- The builder ----

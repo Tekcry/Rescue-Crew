@@ -31,7 +31,7 @@ A piece is one row: `[shape, sizes, colour, where, more]`, in metres on a body o
 
 | kit in the row | not a player | a player (`d.own`) |
 |---|---|---|
-| `rescue` (swimmer, swimmer2-5, pilot, crew) | harness (orange straps), hems, boots | harness (red straps), arm bands, leg loops, knee pads, FINS; with strops: spare strops, flare pistol, knife, (axe) |
+| `rescue` (swimmer, swimmer2-5, pilot, crew) | harness (red straps, as the players'; owner 31 Dec 21:48), hems, boots | harness (red straps), arm bands, leg loops, knee pads, FINS; with strops: spare strops, flare pistol, knife, (axe) |
 | `survivor` | lifejacket; dry: shirt | as above but lifejacket |
 | `civilian` | harness if wet, shirt if dry | - |
 | `turnout` | turnout coat, bands, fire boots, helmet and mask | same |
@@ -55,7 +55,7 @@ A new scenario dresses someone its own way without a new branch: `Outfit.build(d
 
 1. DONE on branch `helmets` (owner 31 Dec: "Helmets for all five"): `swimmer2` to `swimmer5` now have `head: 'swimmer'` in `LOOK` (`art.js:52-55`) and `head: 'swimHelmet'` in `PEOPLE`. Same white helmet with the red crest and goggles as the first swimmer: that helmet is not in its wearer's suit colour, so none of the five is.
 2. A player in the pilot's seat is drawn with FINS and knee pads today (`fins = d.own && !fire && !space`, `art.js:82`). Owner rule "the pilot outfit follows the player" and "fins on a waist clip out of the water" both land here: in the table this is one cell (`feet` for flight crew).
-3. The non-player pilot and crewman wear the orange-strapped harness, players the red.
+3. Everyone's harness straps are red (owner 31 Dec 21:48; before, the non-player pilot and crewman had orange).
 4. Space crew indoors are `space: 1`, always dry: shirt and trousers, same rows as townspeople.
 5. Figures that do NOT come from `Figure` and so are not in the table: paramedics' limbs (`js/fire/medart.js:33`, own limb builder, body sizes restated), first-person arms and gloves in fire (`js/fire/art.js:572`) and space (`js/space/art.js:200-206`), the cockpit arm (`js/main.js:266`), the extra hi-vis bands bystanders get after the figure is built (`js/scenery.js:52`, `L.band`). The fire first-person view reads `LOOK` for sleeve colours (`fire/art.js:574`, `:623`).
 6. Colour tables are in four files (`storm/art.js:50`, `scenery.js:28`, `fire/art.js:6`, `space/art.js:7`); `PEOPLE` is all of them in one place.
@@ -122,7 +122,7 @@ Read from `rc-hands`, branch `body-fit-r1b` tip 10546ac (release 1 rework, NOT y
 
 1. HELMETS FOR ALL FIVE SWIMMERS: done on branch `helmets` (four `LOOK` rows in `js/storm/art.js`, four `PEOPLE` rows here). Pictures `handover/pictures/looks/helmets-before-after.png`.
 2. A PLAYER IN THE PILOT'S SEAT: boots, with the fins on the waist clip, knee pads kept. Built by the body session with the fin clip, not here. The row it becomes: in `wear()`, flight crew (`head: 'flightHelmet'`) keep `bands: ['rescue', 'kneePads']`, `feet` is the same `['fins', 'swimBoots']` pair as a swimmer's (section C) with the doll's `d.fins` false while in a front seat, and the `finsStowed` clip row is worn by them too: so the `stow: false` cell proposed in section D for `pilot` and `crew` is NOT added, and release 1's "no slab for pilot and crew" (art.js:136) ends when the clip is built.
-3. STRAPS: one colour for players and AI crew, he picks from `handover/pictures/looks/straps-red-or-orange.png` (`node handover/tools/look-sheet.js straps`). In the table it is one cell: `strap: own ? RED : ORANGE` in `wear()` becomes the one colour (and `loop` if the leg loops follow). In the game today: `art.js:118-120`, `d.own ? 0xe0312b : 0xff6a1f` three times.
+3. STRAPS: answered 31 Dec 21:48, ALL RED for everyone (AI pilot and crewman change from orange). Built on branch `straps-red`: `art.js:118-120` three cells now `0xe0312b`, `strap: RED` in `wear()`. Pictures `handover/pictures/looks/straps-red-before-after.png` (the choice sheet was `straps-red-or-orange.png`). The flight helmet's crest stays orange.
 4. Dress by player or by seat: not asked again; by player stays.
 5. Black boots under every swimmer's fins in release 1: to mention when the clip is shown to him.
 
