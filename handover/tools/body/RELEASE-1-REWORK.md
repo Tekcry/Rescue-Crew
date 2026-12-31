@@ -144,7 +144,9 @@ Tested tree: export of 9040623; every game and test file is identical to the tip
 | nothing flies off (limit 12 m/s) | ok | FAIL 20.6 | FAIL 20.6 |
 | dragged along the floor, nothing faster than 12 m/s | ok | FAIL 12.2 | FAIL 12.2 |
 
-A passed-out person on the floor (fire mission) twitches: on main an elbow already moves at 4 m/s and the test sits on its limit; on the approved body the head and elbows are thrown (head 8.9 m/s on seed 1). The rejected release had it too and its report did not show it. Traced so far: `js/storm/limp.js` is unchanged from main; the body's links are the same list with the new lengths; switching off the limp rule that pushes hands out of the trunk brings the rest figure from 8.33 to 1.50, the neck rule to 6.28, the arm rule to 4.76, so it is not one rule. Not found. About 1.5 h. Release 1 should not go out with it.
+A passed-out person on the floor (fire mission) twitches: on main an elbow already moves at 4 m/s and the test sits on its limit; on the approved body the head and elbows are thrown (head 8.9 m/s on seed 1). The rejected release had it too and its report did not show it. Traced so far: `js/storm/limp.js` is unchanged from main; the body's links are the same list with the new lengths; switching off the limp rule that pushes hands out of the trunk brings the rest figure from 8.33 to 1.50, the neck rule to 6.28, the arm rule to 4.76, so it is not one rule.
+
+Further trace (31 Dec, late; full record `handover/tools/body/probes/limp/FINDINGS.md` on branch `body-fit` 362623e): the head point of the approved skeleton carries most of it (old head numbers on the new body: rest 1.40, flies 11.7). On main the twitch is two limp rules pushing against each other; making the hand rule stand down while the arm rule works gives main 0.33 and every line ok, the new body 1.56. A softer neck rule then brings the new body to 0.53, but the same changes put main at 6.15. Tuning numbers moves the fault from one body to the other. NOT FIXED. A proper cure (the limp rules pushing both ways, damped, every mission with a limp body re-proved) is about 3 to 4 h and changes play, so it is its own release. Release 1 should not go out before it unless the orchestrator rules that a twitching passed-out body is acceptable for now.
 
 - `node test/joints.js`: exit 0. 211 JOINT lines, main 197: 14 more than main. Joint limits in the shared solver are the next release; nothing was done about joints here.
 - hull-clip (15 minutes, alone): not run.
@@ -211,7 +213,7 @@ Not tested: a tablet, a phone, a real controller, online play.
 
 ## 8. Rulings wanted
 
-0. `test/limp.js` fails on the approved body (section 7). Not fixed, about 1.5 h. This blocks release 1 unless you rule otherwise.
+0. `test/limp.js` fails on the approved body (section 7). Not fixed after 1 h more of tracing; the limp solver itself needs work, 3 to 4 h, own release (section 7). Rule: do that first, or release the body with it known.
 
 1. Stowed rescue basket over bench seat 1: move it or stow it flatter (about 0.5 h), or accept the hat under it as on main.
 2. Dog: accept the paw lines, or allow smaller paws.
