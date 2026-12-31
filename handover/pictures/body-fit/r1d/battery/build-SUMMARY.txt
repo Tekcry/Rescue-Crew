@@ -1,3 +1,62 @@
 same sea exit 0
 same trawler exit 0
 same tanker exit 0
+same rig exit 0
+same flood exit 0
+same space exit 0
+same dead exit 0
+smoke exit 0
+seats exit 0 ok 38 FAIL 0
+skid exit 0 ok 52 FAIL 0
+step exit 0 ok 5 FAIL 0
+hoist exit 0 ok 15 FAIL 0
+strop exit 0 ok 25 FAIL 0
+wire-heli exit 0 ok 6 FAIL 0
+carry exit 0 ok 16 FAIL 0
+swimmers exit 1 ok 26 FAIL 2
+rope exit 0 ok 19 FAIL 0
+raft exit 0 ok 15 FAIL 0
+climb exit 0 ok 9 FAIL 0
+respawn exit 0 ok 74 FAIL 0
+plights exit 0 ok 49 FAIL 0
+solo-winch exit 0 ok 27 FAIL 0
+pilot-seat exit 0 ok 8 FAIL 0
+people exit 0 ok 10 FAIL 0
+bodies exit 0 ok 16 FAIL 0
+monitor exit 0 ok 29 FAIL 0
+lift-clip exit 0 ok 1 FAIL 0
+lift-operator exit 0 ok 38 FAIL 0
+winch-call exit 0 ok 4 FAIL 0
+dive-stays exit 0 ok 6 FAIL 0
+own-plan exit 0 ok 10 FAIL 0
+hull-climb exit 1 ok 38 FAIL 1
+relief exit 0 ok 23 FAIL 0
+limp exit 1 ok 11 FAIL 1
+sizes exit 0 ok 5 FAIL 0
+sizes-hoist exit 0 ok 3 FAIL 0
+seat-lock exit 0 ok 85 FAIL 0
+dive-many 12 storm seeds: FAIL 0
+joints exit 0 JOINT lines 205
+extra fall exit 0 ok 15 FAIL 0
+extra hurt exit 0 ok 20 FAIL 0
+extra collapse exit 0 ok 28 FAIL 0
+extra lives exit 0 ok 25 FAIL 0
+extra deadly exit 1 ok 31 FAIL 2
+extra body exit 0 ok 30 FAIL 0
+extra grab exit 0 ok 5 FAIL 0
+extra hold exit 1 ok 3 FAIL 1
+extra load exit 0 ok 49 FAIL 0
+extra respawn-fire exit 0 ok 20 FAIL 0
+extra orders-fire exit 0 ok 30 FAIL 0
+extra basket exit 0 ok 55 FAIL 0
+extra escape exit 0 ok 29 FAIL 0
+extra plights-fire exit 0 ok 34 FAIL 0
+extra axe exit 0 ok 9 FAIL 0
+extra space-limbs exit 0 ok 14 FAIL 0
+extra space-neck exit 0 ok 13 FAIL 0
+extra space-hands exit 0 ok 26 FAIL 0
+extra dead-hands exit 0 ok 1 FAIL 0
+extra fire squall 1 exit 0 FAIL 0
+extra fire storm 1 exit 0 FAIL 0
+extra fire monster 1 exit 0 FAIL 0
+DONE

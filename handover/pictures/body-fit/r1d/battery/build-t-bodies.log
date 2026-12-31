@@ -1,0 +1,16 @@
+ok   (the check itself: a foot put a metre into the deck is found, and one standing on it is not) 0.84 m, 0.00 m
+ok   killed by the rotor, they are lost and their body is left where they were Cook, 0.18 m from where they stood
+ok   it is thrown: fast at first, and a long way 18.4 m/s, 8.7 m
+ok   it holds together: no part runs away from the rest bones out by 2% at most
+ok   it never goes into anything solid deepest 0.00 m
+ok   and it comes to rest, or is afloat 0.38 m/s, lying at -53,44,-14
+ok   nothing kills it twice and nobody counts it 
+ok   tanker: blown up beside people, each of the dead leaves a body 2 bodies for 2 lost
+ok   tanker: the bodies hold together and never go into anything solid deepest 0.00 m, bones out by 6%
+ok   tanker: and they come to lie still (on a listing deck they may then slide, and go over the side) 0.23 0.00
+ok   flood: blown up beside people, each of the dead leaves a body 1 bodies for 1 lost
+ok   flood: the bodies hold together and never go into anything solid deepest 0.00 m, bones out by 4%
+ok   flood: and they come to lie still (on a listing deck they may then slide, and go over the side) 0.04
+ok   a dead crew member lies where they fell until the relief comes, and their body stays there when it does body 0.0 m from where they lay, the relief 137 m off
+ok   lost under the water, no body is left 
+ok   never more than 8 bodies at once: the oldest is let go 10 dead, 8 kept

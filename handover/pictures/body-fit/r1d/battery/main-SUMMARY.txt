@@ -1,0 +1,7 @@
+swimmers exit 0 ok 27 FAIL 0
+hull-climb exit 1 ok 38 FAIL 1
+limp exit 1 ok 11 FAIL 1
+deadly exit 1 ok 31 FAIL 2
+hold exit 1 ok 3 FAIL 1
+basket exit 0 ok 55 FAIL 0
+plights-fire exit 0 ok 34 FAIL 0
