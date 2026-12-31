@@ -4,7 +4,7 @@ const B = require('./lib/boot.js')(), Z = require('./lib/sizes.js')(B), fs = req
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 B.say(near(Z.hoistX, 2.92), `hoist is ${Z.hoistX} m out to the side (tests type 2.92)`);
 B.say(Z.hoist.every(Number.isFinite) && Z.doorOff.every(Number.isFinite) && Z.doorHold.every(Number.isFinite), 'hoist, door spot and door hold are three numbers each');
-B.say(Z.tall > 1 && Z.tall < 2.5, `the rescuer stands ${Z.tall} m`);
+B.say(Z.tall > 0 && Number.isFinite(Z.tall), `the body's own 'tall' number is ${Z.tall} (what a body is lifted by to stand; not head height)`);
 B.say(Z.parts.length > 8 && Z.parts.every(k => Z.ballOf(k) > 0), `every one of the body's ${Z.parts.length} balls has a radius by name`);
 B.say(Z.wireMin < Z.wireMax && Z.dt > 0, `wire ${Z.wireMin} to ${Z.wireMax} m, step ${Z.dt} s`);
 // the tests that still type the hoist offset: counted, so the list in the guide cannot go stale unnoticed

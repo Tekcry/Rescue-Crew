@@ -14,7 +14,7 @@ module.exports = (B, o = {}) => {
     seats: C.seats.length, sills: C.sills.length,
     home: C.home, reeled: C.reeled, near: C.near,
     wireMin: B.Rescue.LMIN, wireMax: B.Rescue.LMAX, dt: B.Rescue.DT,
-    tall: d.tall,                   // the rescuer's standing height as the sim has it
+    tall: d.tall,                   // the body's own 'tall' number: what the sim lifts a body by to stand it on a surface. NOT head height (0.93 on main)
     ballOf: name => d.p[name] ? d.p[name].r : undefined,   // radius of one of the body's balls, by the game's own part name
     parts: Object.keys(d.p)
   };
