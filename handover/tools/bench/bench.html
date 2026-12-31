@@ -59,6 +59,6 @@ body.b-pv #b-drag { left: 0 !important; bottom: 0 !important; }
 window.addEventListener('error', function (e) { if (window.Bench) return; var t = document.getElementById('b-wait-t'); if (t) t.textContent = 'Workbench stopped: this browser could not run the page.\n\n' + (e.message || 'a file did not load') + (e.filename ? '\n' + e.filename + ':' + e.lineno : ''); }, true);
 setTimeout(function () { var t = document.getElementById('b-wait-t'); if (!window.Bench && t && t.textContent === 'Workbench: starting') t.textContent = 'Workbench: still fetching the page (slow connection)'; }, 4000);
 </script>
-<script src="handover/tools/bench/bench-page.js"></script>
+<script src="handover/tools/bench/bench-page.js?v=3"></script>
 </body>
 </html>
