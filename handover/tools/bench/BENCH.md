@@ -93,3 +93,5 @@ Writes `<stem>-front|side|back|other.png` (1280 x 720, panel included), `table.t
 - Headless: add `--balls` to `shot` (with `--scene` it prints the counts).
 
 A drag in the in-game view turns the picture only. It is put on the game's view for the length of one picture and taken off before the next step, because at sea the stick is read against the game's view: before 31 Dec a drag steered every scripted walker (the owner's deck runner went into the rail and fell). A scene now walks the same path whatever the camera was dragged to.
+
+A scene's `before` (a switch the game reads as it starts, e.g. the rescue boat in rib-feet) is run by the bench as check.js runs it. `Bench.doll()` gives a script the body on show.
