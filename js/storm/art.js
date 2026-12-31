@@ -49,10 +49,10 @@ const rboxN = (w, h, d, r, n) => rbox(w, h, d, r, n);
 // ---------- People ----------
 const LOOK = {
   swimmer:  { suit: 0xffcf1f, leg: 0xffcf1f, skin: 0xf0b48a, glove: 0x20242c, boot: 0xff5a1f },
-  swimmer2: { suit: 0xff7a3c, leg: 0xff7a3c, skin: 0x8d5a3a, glove: 0x20242c, boot: 0xffcf1f },
-  swimmer3: { suit: 0x35c3b0, leg: 0x35c3b0, skin: 0xf6c6a2, glove: 0x20242c, boot: 0xff5a1f },
-  swimmer4: { suit: 0xe86a9a, leg: 0xe86a9a, skin: 0xb8774a, glove: 0x20242c, boot: 0xffcf1f },
-  swimmer5: { suit: 0x9be564, leg: 0x9be564, skin: 0xe0a47c, glove: 0x20242c, boot: 0x20242c },
+  swimmer2: { suit: 0xff7a3c, leg: 0xff7a3c, skin: 0x8d5a3a, glove: 0x20242c, boot: 0xffcf1f, head: 'swimmer' },
+  swimmer3: { suit: 0x35c3b0, leg: 0x35c3b0, skin: 0xf6c6a2, glove: 0x20242c, boot: 0xff5a1f, head: 'swimmer' },
+  swimmer4: { suit: 0xe86a9a, leg: 0xe86a9a, skin: 0xb8774a, glove: 0x20242c, boot: 0xffcf1f, head: 'swimmer' },
+  swimmer5: { suit: 0x9be564, leg: 0x9be564, skin: 0xe0a47c, glove: 0x20242c, boot: 0x20242c, head: 'swimmer' },
   pilot:    { suit: 0x33507d, leg: 0x33507d, skin: 0xc98a5e, glove: 0x20242c, boot: 0x20242c },
   crew:     { suit: 0x33507d, leg: 0x33507d, skin: 0xf0b48a, glove: 0x20242c, boot: 0x20242c },
   skipper:  { suit: 0xd8332a, leg: 0x2b3a55, skin: 0xf2b08c, glove: 0xf2b08c, boot: 0x222831, vest: 1 },

@@ -111,9 +111,9 @@ const sea = (suit, leg, skin, glove, head) => P('survivor', suit, leg, skin, glo
 const walker = (band, skin) => P('pressure', 0xf1f3f4, 0xf1f3f4, skin, 0xc9d2d8, 0xaab5bd, { band, hair: 0x3b2a20, head: 'bubble', bare: 'softCap' }), astro = (c, leg, skin, head, hair) => P('station', c, leg, skin, skin, 0x4a5663, { head, hair, hat: hair });
 const civ = (suit, leg, skin, head, hair, boot = 0x222831, o) => P('civilian', suit, leg, skin, skin, boot, { head, hair, hat: hair, ...o });
 const PEOPLE = {
-  // the crew. Only the first swimmer has a helmet today: swimmer2 to swimmer5 are bare-headed (as the game is; see OUTFIT.md)
-  swimmer: P('rescue', 0xffcf1f, 0xffcf1f, 0xf0b48a, INK, 0xff5a1f, { head: 'swimHelmet' }), swimmer2: P('rescue', 0xff7a3c, 0xff7a3c, 0x8d5a3a, INK, 0xffcf1f), swimmer3: P('rescue', 0x35c3b0, 0x35c3b0, 0xf6c6a2, INK, 0xff5a1f),
-  swimmer4: P('rescue', 0xe86a9a, 0xe86a9a, 0xb8774a, INK, 0xffcf1f), swimmer5: P('rescue', 0x9be564, 0x9be564, 0xe0a47c, INK, INK),
+  // the crew. All five swimmers wear the same helmet (owner, 31 Dec)
+  swimmer: P('rescue', 0xffcf1f, 0xffcf1f, 0xf0b48a, INK, 0xff5a1f, { head: 'swimHelmet' }), swimmer2: P('rescue', 0xff7a3c, 0xff7a3c, 0x8d5a3a, INK, 0xffcf1f, { head: 'swimHelmet' }), swimmer3: P('rescue', 0x35c3b0, 0x35c3b0, 0xf6c6a2, INK, 0xff5a1f, { head: 'swimHelmet' }),
+  swimmer4: P('rescue', 0xe86a9a, 0xe86a9a, 0xb8774a, INK, 0xffcf1f, { head: 'swimHelmet' }), swimmer5: P('rescue', 0x9be564, 0x9be564, 0xe0a47c, INK, INK, { head: 'swimHelmet' }),
   pilot: P('rescue', 0x33507d, 0x33507d, 0xc98a5e, INK, INK, { head: 'flightHelmet', loop: INK }), crew: P('rescue', 0x33507d, 0x33507d, 0xf0b48a, INK, INK, { head: 'flightHelmet', loop: INK }),
   // people at sea and on the rig
   skipper: sea(0xd8332a, 0x2b3a55, 0xf2b08c, 0xf2b08c, 'skipper'), deckhand: sea(0x1aa79c, 0x3d4f7a, 0x8d5a3a, 0x8d5a3a, 'deckhand'), cook: sea(0xfafafa, 0x50586a, 0xf6c6a2, 0xf6c6a2, 'cook'), engineer: sea(0x7d56d6, 0x7d56d6, 0xb97a50, 0xb97a50, 'engineer'),

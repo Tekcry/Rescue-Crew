@@ -53,7 +53,7 @@ A new scenario dresses someone its own way without a new branch: `Outfit.build(d
 
 ## What the survey found (nothing changed here; for decisions)
 
-1. Only the FIRST swimmer has a helmet. `swimmer2` to `swimmer5` have no `head` in `LOOK`, so they are drawn bare-headed with no hair (`art.js:141`: the helmet is for looks named exactly swimmer, pilot, crew). The table copies this; giving them `head: 'swimHelmet'` is a five-word change once looks may change.
+1. DONE on branch `helmets` (owner 31 Dec: "Helmets for all five"): `swimmer2` to `swimmer5` now have `head: 'swimmer'` in `LOOK` (`art.js:52-55`) and `head: 'swimHelmet'` in `PEOPLE`. Same white helmet with the red crest and goggles as the first swimmer: that helmet is not in its wearer's suit colour, so none of the five is.
 2. A player in the pilot's seat is drawn with FINS and knee pads today (`fins = d.own && !fire && !space`, `art.js:82`). Owner rule "the pilot outfit follows the player" and "fins on a waist clip out of the water" both land here: in the table this is one cell (`feet` for flight crew).
 3. The non-player pilot and crewman wear the orange-strapped harness, players the red.
 4. Space crew indoors are `space: 1`, always dry: shirt and trousers, same rows as townspeople.
@@ -118,13 +118,13 @@ Read from `rc-hands`, branch `body-fit-r1b` tip 10546ac (release 1 rework, NOT y
 2. Replace the body of `Figure`'s constructor and `face()` with `Object.assign(this, Outfit.build(d))`, add `js/outfit.js` to `index.html` before `js/storm/art.js` uses it, move `ball`/`pill` in by export instead of the builder's copies; `LOOK` becomes `Outfit.PEOPLE` (the other three files' `Object.assign(LOOK, ...)` rows go) (1 h). This edits game files: a release.
 3. Proof for that release: the old constructor is gone, so keep a copy of it in `test/` (frozen from the commit before) for `test/outfit.js` and the sheet to compare against; `test/smoke.js`; `test/same.js` both missions, both crew shapes (drawing only, but run it) (0.5 h).
 
-## For the owner to decide (found by the survey; nothing changed)
+## Owner's answers, 31 Dec 21:27
 
-1. ONLY THE FIRST SWIMMER HAS A HELMET. `swimmer2` to `swimmer5` are bare-headed with no hair (sheet pages 01 and 15-16). In the table it is `head: 'swimHelmet'` on four rows. Changes how people look: his call. Options: helmets for all five / leave / hair instead.
-2. A PLAYER IN THE PILOT'S SEAT WEARS FINS AND KNEE PADS (sheet page 17, "pilot player"). Fins are worn by every player who is not in fire or space, whatever the seat. His rules "pilot is dressed as the pilot" and "fins on a waist clip" meet here. Options: flight crew get boots and no knee pads, no clip / flight crew get the waist clip like swimmers (a pilot in the back plays as a swimmer) / leave.
-3. Same root: a SWIMMER-LOOK player keeps the swimmer look at the controls (orchestrator's reading 20:06, "outfit follows the player"); the table can instead dress by seat. Only if he wants it.
-4. Players' harness straps are RED, the AI pilot's and crewman's ORANGE (pages 01 and 17). Likely meant (tells players from AI); say if not.
-5. Release 1 boots under the fins are BLACK for every swimmer, whatever their fin colour (C above). Seen once fins come off (waist clip). Body session's choice; mention when the clip is shown to him.
+1. HELMETS FOR ALL FIVE SWIMMERS: done on branch `helmets` (four `LOOK` rows in `js/storm/art.js`, four `PEOPLE` rows here). Pictures `handover/pictures/looks/helmets-before-after.png`.
+2. A PLAYER IN THE PILOT'S SEAT: boots, with the fins on the waist clip, knee pads kept. Built by the body session with the fin clip, not here. The row it becomes: in `wear()`, flight crew (`head: 'flightHelmet'`) keep `bands: ['rescue', 'kneePads']`, `feet` is the same `['fins', 'swimBoots']` pair as a swimmer's (section C) with the doll's `d.fins` false while in a front seat, and the `finsStowed` clip row is worn by them too: so the `stow: false` cell proposed in section D for `pilot` and `crew` is NOT added, and release 1's "no slab for pilot and crew" (art.js:136) ends when the clip is built.
+3. STRAPS: one colour for players and AI crew, he picks from `handover/pictures/looks/straps-red-or-orange.png` (`node handover/tools/look-sheet.js straps`). In the table it is one cell: `strap: own ? RED : ORANGE` in `wear()` becomes the one colour (and `loop` if the leg loops follow). In the game today: `art.js:118-120`, `d.own ? 0xe0312b : 0xff6a1f` three times.
+4. Dress by player or by seat: not asked again; by player stays.
+5. Black boots under every swimmer's fins in release 1: to mention when the clip is shown to him.
 
 ## Limits
 
