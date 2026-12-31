@@ -224,7 +224,7 @@ class Doll {
   // ---- Poses. s is -1 left, +1 right; numbers are body-relative positions ----
   // One function per pose (below), so that a pose can be changed without touching the others. s is -1 left, +1 right; o is half a turn for the right side; ph the body's own clock.
   pose(name, t, arg) {
-    const ph = t + this.seed; this.riding = name === 'ride'; /* for the picture: fins stand up inside the basket */ this.flatFeet = name === 'floor' || name === 'sit' && !!(arg && arg.seat); this.palm = !!this.D.back && this.flatFeet; /* palms down, on the thighs or the floor (the approved body only) */ this.sole = this.flatFeet && arg && arg.up ? arg : null; /* for the picture: boots flat on the floor they are sat over */
+    const ph = t + this.seed; this.riding = name === 'ride'; /* for the picture: fins stand up inside the basket */ this.flatFeet = name === 'floor' || name === 'sit' && !!(arg && arg.seat); this.palm = !!this.D.back && this.flatFeet; this.fist = FIST.has(name); /* for the picture: the hands are on something in this pose. Until each hold is fitted to the hand, a hand that holds is a plain closed fist where the ball was */ /* palms down, on the thighs or the floor (the approved body only) */ this.sole = this.flatFeet && arg && arg.up ? arg : null; /* for the picture: boots flat on the floor they are sat over */
     for (const s of [-1, 1]) {
       const o = s > 0 ? Math.PI : 0;
       if (this.dog && name !== 'sit' && name !== 'limp' && name !== 'hug' && name !== 'trot') name = 'paddle';
@@ -292,6 +292,7 @@ class Doll {
   poseTrot(s, o, ph, arg) { { const k = .15 + arg.k * .85, a = (this.gait || 0) + o; this.reach('arm', s, this.local(s * .14, .56 + .2 * k * Math.sin(a), .34 - .12 * k * Math.max(0, Math.cos(a)), a4), 1); this.reach('leg', s, this.local(s * .12, .02 + .2 * k * Math.sin(a + 3.1), .34 - .12 * k * Math.max(0, Math.cos(a + 3.1)), a4), 1); } }
   poseCrew(s, o, ph, arg) { if (s > 0) this.hands(s, .1, .8 + .06 * Math.sin(ph * 2) + arg * .1, .46, 1); else this.hands(s, -.34, .5, .25, 1); this.feet(s, s * .16, -.42, s > 0 ? .3 : .46, .8); }
 }
+const FIST = new Set(['sill', 'skid', 'hang', 'swing', 'climb', 'jam', 'ride', 'flare', 'pilot', 'crew']);
 const POSE = (P => new Map(Object.entries({ sill: P.poseSill, skid: P.poseSkid, ready: P.poseReady, panic: P.posePanic, back: P.poseBack, swan: P.poseSwan, entry: P.poseEntry, float: P.poseFloat, hang: P.poseHang, swing: P.poseSwing, swim: P.poseSwim, tread: P.poseTread, wave: P.poseWave, flare: P.poseFlare, paddle: P.posePaddle, climb: P.poseClimb, hug: P.poseHug, carry: P.poseCarry, jam: P.poseJam, perch: P.posePerch, floor: P.poseFloor, ride: P.poseRide, sit: P.poseSit, pilot: P.posePilot, stand: P.poseStand, run: P.poseStand, trot: P.poseTrot, crew: P.poseCrew })))(Doll.prototype); // pose name -> its function
 
 // ---------- The wreck: an upturned trawler hull ----------
