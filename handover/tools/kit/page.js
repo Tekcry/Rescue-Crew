@@ -32,6 +32,8 @@ Kit.clip = spec => {
   else if (spec === 'space' || spec && spec.space) {
     if (C.strict && C.spaceSolid) { Kit.SOL = Kit.SOL || C.spaceSolid(__game); r = C.strict(__game, null, null, Kit.SOL, {}); }
     else if (C.space) r = C.space(__game, null, null);
+    if (r) { /* the space measures read every suit and person in the station: kept to the pairs the watched are in, unless everybody was asked for. Their names there: P1, P2 ... for the crew, their own name for the others */ const s = S(), nm = Kit.people().map(d => d.own ? 'P' + (s.crew.indexOf(d) + 1) : d.name || 'somebody');
+      if (!Kit.everybody) { r = { ...r, list: (r.list || []).filter(l => nm.some(n => String(l.a).startsWith(n + ' ') || String(l.b).startsWith(n + ' '))) }; note = 'space clipping: only the pairs the watched suit is in (' + nm.join(', ') + ' in the lines); --everybody lists everyone in the station'; } else note = 'space clipping: EVERYBODY in the station is in the list; the watched suit is ' + nm.join(', '); }
     else return { list: [], note: 'this worktree\'s clipping.js has no measure for space (Clipping.space): clipping NOT measured' };
   } else if (Kit.sea && AA.set) { const set = AA.set(spec || {}); if (Kit.parts) Kit.parts(set); r = C.check(set, null, { min: 1 }); }
   else if (Kit.set) r = C.check(Kit.set(), null, { min: 1 });

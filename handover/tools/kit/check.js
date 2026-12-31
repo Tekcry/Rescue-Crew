@@ -1,10 +1,12 @@
 // Tool kit: ONE check command. For each chosen scene: clipping at every step (2 cm flat, body against body and every surface the scene names), the joint-limit list at every step,
 // how far each planted hand or foot slides, a strip, and four views (front, side, back, the other player) at every strip frame and at every step the measures point at. One table at the end.
 //
-//   node <rc-kit>/handover/tools/kit/check.js <scene | area | changed | all> [more ...] [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n] [--list] [--dry] [--no-sheet] [--sheet-tier 1|2|3]
+//   node <rc-kit>/handover/tools/kit/check.js <scene | area | changed | all> [more ...] [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n] [--list] [--dry] [--no-sheet] [--sheet-tier 1|2|3] [--as "branch commit"]
 //
 // Run from the root of the worktree to be checked (or give --root): THAT worktree's game is run and THAT worktree's clipping.js, joints.js and anim-audit.js do the measuring.
 // `changed` picks scenes from `git diff --name-only <base>` through scenes/MAP.js. Record: <out>/<scene>/run.json (format: feedback/status/kit-run-format.md). Exit code 0 when every scene passes.
+// --everybody: joints (and, in space, clipping) of everyone in the scene, not only the watched bodies. The table then says so in a note.
+// --as "branch commit": what to print as the branch and commit when the root is a copy of a tip (git archive) and not a checkout.
 // After the table the review sheet is made from the run (handover/tools/flags/sheet.js): <out>/review.html, review-1.png ..., flags.json - flagged frames first, then every frame. --no-sheet leaves it out; --sheet-tier 2 enlarges faults and looks only.
 const path = require('path'), fs = require('fs'), { execFileSync } = require('child_process'), Boot = require('./boot.js');
 const VIEWS = ['front', 'side', 'back', 'other'], LIMITS = { clipCm: 2, slideCm: 2 }, J = ['hd', 'nk', 'sL', 'sR', 'hL', 'hR', 'eL', 'eR', 'aL', 'aR', 'kL', 'kR', 'fL', 'fR'];
@@ -53,10 +55,10 @@ function slides(rec, planted, who) {
 }
 
 // ---------- one scene ----------
-async function start(b, sc, root, steps) {
+async function start(b, sc, root, steps, everybody) {
   const g = await Boot.open(b, { root, mission: sc.mission, weather: sc.weather, seed: sc.seed, crew: sc.crew });
   const info = await Boot.reach(g, sc.setup);
-  await g.page.evaluate(([specs, clip, everybody]) => { Kit.specs = specs; Kit.begin(clip, everybody); }, [sc.views && typeof sc.views === 'object' ? Object.fromEntries(Object.entries(sc.views).filter(([, v]) => typeof v !== 'function')) : null, sc.clip || {}, !!sc.everybody]);
+  await g.page.evaluate(([specs, clip, everybody]) => { Kit.specs = specs; Kit.begin(clip, everybody); }, [sc.views && typeof sc.views === 'object' ? Object.fromEntries(Object.entries(sc.views).filter(([, v]) => typeof v !== 'function')) : null, sc.clip || {}, !!(sc.everybody || everybody)]);
   for (const [n, v] of Object.entries(sc.views || {})) if (typeof v === 'function') await g.page.evaluate('Kit.views = Kit.views || {}; Kit.views[' + JSON.stringify(n) + '] = ' + v.toString());
   return { g, info, steps };
 }
@@ -67,14 +69,14 @@ async function runScene(b, sc, o) {
   const N = o.steps || sc.steps, every = sc.every || Math.max(1, Math.round(N / 8)), notes = [], run = { format: 1, scene: sc.name, title: sc.title, area: sc.area, root: fwd(o.root), branch: o.branch, commit: o.commit, dirty: o.dirty, mission: sc.mission, weather: sc.weather, seed: sc.seed || 3, crew: sc.crew, when: new Date().toISOString(), seconds: 0, stepSeconds: +(1 / 60).toFixed(6), stepsRun: 0, limits: LIMITS };
   let g = null, rows = [];
   try {
-    const st = await start(b, sc, o.root, N); g = st.g; run.tools = { clipping: g.tools.clipping && fwd(g.tools.clipping), joints: g.tools.joints && fwd(g.tools.joints), audit: g.tools.audit && fwd(g.tools.audit), clippingSolid: g.tools.clippingSolid ? fwd(g.tools.clippingSolid) : undefined }; run.setup = st.info || null; notes.push(...g.tools.notes);
+    const st = await start(b, sc, o.root, N, o.everybody); g = st.g; run.tools = { clipping: g.tools.clipping && fwd(g.tools.clipping), joints: g.tools.joints && fwd(g.tools.joints), audit: g.tools.audit && fwd(g.tools.audit), clippingSolid: g.tools.clippingSolid ? fwd(g.tools.clippingSolid) : undefined }; run.setup = st.info || null; notes.push(...g.tools.notes);
     // the first run: every step measured, a picture set at every strip frame
     const stripSteps = []; let ended = false, cur = 0, frames = 0; const maxFrames = sc.maxFrames || 99;
     for (let to = 0; !ended; to += every) { const r = await g.page.evaluate(to => Kit.run(to), Math.min(to, N)); rows.push(...r.rows); cur = r.at; ended = r.ended || cur >= N;
       const take = !o.noPics && (frames < maxFrames - 1 || ended) && (cur === Math.min(to, N) || ended); if (take) { rows[cur].pics = await shots(g, dir, cur, VIEWS); rows[cur].kind = 'strip'; stripSteps.push(cur); frames++; } }
     const res = await g.page.evaluate(() => Kit.result()); run.who = res.who; notes.push(...res.notes);
     const rec = (res.rec && res.rec.length >= rows.length ? res.rec : res.own).slice(0, rows.length), state = res.own;
-    run.stepsRun = rows.length; run.views = VIEWS;
+    run.stepsRun = rows.length; run.views = VIEWS; run.everybody = !!(sc.everybody || o.everybody); if (run.everybody) notes.push('joint lines are of EVERYBODY in the scene, not only the watched: ' + res.who.join(', '));
     // planted limbs
     const SL = slides(rec, sc.planted, res.who); SL.perStep.forEach((l, i) => { if (rows[i]) rows[i].slide = l; });
     // the audit's own measure() on the same record, where the worktree has it: its planted figures beside the kit's, and its motion numbers
@@ -88,7 +90,7 @@ async function runScene(b, sc, o) {
     const flagged = [...flag.entries()].sort((a, b) => a[0] - b[0]).map(([step, why]) => ({ step, t: r3(step / 60), why }));
     // the second run, for pictures at the flagged steps: the same scene again, nothing measured, and the joints compared with the first run at each of those steps
     let repeatable = null; const need = flagged.filter(f => !rows[f.step].pics);
-    if (need.length && !o.noFlagged && !o.noPics) { await g.close(); g = null; const st2 = await start(b, sc, o.root, N); g = st2.g; repeatable = true; let worstOff = 0;
+    if (need.length && !o.noFlagged && !o.noPics) { await g.close(); g = null; const st2 = await start(b, sc, o.root, N, o.everybody); g = st2.g; repeatable = true; let worstOff = 0;
       for (const f of need) { await g.page.evaluate(to => { Kit.run(to, true); }, f.step); const now = await g.page.evaluate(i => Kit.rec[i], f.step), was = state[f.step]; let off = 0; if (now && was) now.d.forEach((d, k) => d.w.forEach((v, i) => { off = Math.max(off, Math.abs(v - was.d[k].w[i])); })); else off = 9; if (off > 1.5e-4) { repeatable = false; worstOff = Math.max(worstOff, off); } rows[f.step].pics = await shots(g, dir, f.step, VIEWS); rows[f.step].kind = 'flagged'; }
       if (!repeatable) notes.push('the second run (for the flagged pictures) was not the same run: joints up to ' + r1(worstOff * 100) + ' cm from where the first run had them at a flagged step. The flagged pictures show the second run'); }
     flagged.forEach(f => { const r = rows[f.step]; if (r.kind === 'strip') r.kind = 'strip+flagged'; });
@@ -138,9 +140,9 @@ function sheet(out, tier) {
 }
 
 async function main() {
-  const a = process.argv.slice(2), opt = {}, words = []; for (let i = 0; i < a.length; i++) { const w = a[i]; if (w === '--out') opt.out = a[++i]; else if (w === '--root') opt.root = a[++i]; else if (w === '--base') opt.base = a[++i]; else if (w === '--steps') opt.steps = +a[++i]; else if (w === '--no-flagged') opt.noFlagged = true; else if (w === '--no-pics') opt.noPics = true; else if (w === '--list') opt.list = true; else if (w === '--dry') opt.dry = true; else if (w === '--no-sheet') opt.noSheet = true; else if (w === '--sheet') opt.noSheet = false; else if (w === '--sheet-tier') opt.sheetTier = a[++i]; else words.push(w); }
+  const a = process.argv.slice(2), opt = {}, words = []; for (let i = 0; i < a.length; i++) { const w = a[i]; if (w === '--out') opt.out = a[++i]; else if (w === '--root') opt.root = a[++i]; else if (w === '--base') opt.base = a[++i]; else if (w === '--steps') opt.steps = +a[++i]; else if (w === '--no-flagged') opt.noFlagged = true; else if (w === '--no-pics') opt.noPics = true; else if (w === '--list') opt.list = true; else if (w === '--dry') opt.dry = true; else if (w === '--as') opt.as = a[++i]; else if (w === '--everybody') opt.everybody = true; else if (w === '--no-sheet') opt.noSheet = true; else if (w === '--sheet') opt.noSheet = false; else if (w === '--sheet-tier') opt.sheetTier = a[++i]; else words.push(w); }
   if (opt.list || !words.length) { console.log('scenes:'); for (const s of Object.values(SCENES)) console.log('  ' + s.name.padEnd(24) + s.area.padEnd(9) + s.title); console.log('areas: ' + AREAS.join(' ') + '\nalso: changed (from git diff --name-only main), all\nusage: node ' + fwd(path.relative(process.cwd(), __filename)) + ' <scene|area|changed|all> [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n] [--no-sheet] [--sheet-tier 1|2|3]'); process.exit(words.length || opt.list ? 0 : 1); }
-  const root = path.resolve(opt.root || '.'), o = { root, out: path.resolve(opt.out || path.join(root, 'handover', 'kit-out')), base: opt.base || 'main', steps: opt.steps, noFlagged: opt.noFlagged, noPics: opt.noPics, branch: git(root, 'rev-parse', '--abbrev-ref', 'HEAD') || '?', commit: git(root, 'rev-parse', '--short', 'HEAD') || '?', dirty: !!git(root, 'status', '--porcelain', '--untracked-files=no') };
+  const root = path.resolve(opt.root || '.'), o = { root, out: path.resolve(opt.out || path.join(root, 'handover', 'kit-out')), base: opt.base || 'main', steps: opt.steps, everybody: opt.everybody, noFlagged: opt.noFlagged, noPics: opt.noPics, branch: opt.as ? opt.as.split(' ')[0] : git(root, 'rev-parse', '--abbrev-ref', 'HEAD') || '?', commit: opt.as ? opt.as.split(' ')[1] || '?' : git(root, 'rev-parse', '--short', 'HEAD') || '?', dirty: !!git(root, 'status', '--porcelain', '--untracked-files=no') };
   const c = choose(words, root, o.base); if (c.note) console.log(c.note); if (!c.names.length) { console.log('nothing to check'); process.exit(0); } if (opt.dry) { console.log('would check: ' + c.names.join(' ')); process.exit(0); }
   fs.mkdirSync(o.out, { recursive: true }); const t0 = Date.now(), b = await Boot.launch({ root }), runs = [];
   for (const n of c.names) { process.stdout.write(n + ' ... '); const r = await runScene(b, SCENES[n], o); runs.push(r); console.log((r.failed ? 'BROKE' : r.pass ? 'pass' : 'FAIL') + ' ' + r.seconds + ' s'); }
