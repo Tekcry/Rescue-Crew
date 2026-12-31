@@ -9,3 +9,5 @@ same-sea-solo exit 0 25 s :: env SOLO=1 node test/same.js sea storm 90
 same-trawler-solo exit 0 22 s :: env SOLO=1 node test/same.js trawler storm 90
 kit exit 1 135 s :: node handover/tools/kit/check.js door-sit three-up bench-rest --out handover/kit-out
 done 22:40
+kit-cabin-full exit 1 39 s :: node handover/tools/kit/check.js cabin-full --out handover/kit-out
+kit-main exit 1 115 s :: node handover/tools/kit/check.js door-sit three-up bench-rest cabin-full --root C:/Users/Micha/RescueCrew/Rescue-Crew --out <scratchpad>/kit-main (main deec49b)
