@@ -220,3 +220,13 @@ Not tested: a tablet, a phone, a real controller, online play.
 3. Swimmers dive limit 9.0 against main's 8.6, and the float block's seed: accept, or make `orient` a pure torque as its own release.
 4. Mission-end gap: build it (about 1 h)?
 5. Three in the doorway: neighbours' arms touch by up to 7.2 cm with the approved shoulders (section 9). Helicopter session's move.
+
+## 10. Feet on a rolling deck (own line, owner 31 Dec 19:25)
+
+Owner: "feet/flippers still clip when on a boat that is unstable."
+
+- The rescue boat (RIB, `js/storm/rib.js`) is in no mission: no mission defines its wharf, so it is never made. Not measurable in play.
+- Tanker in a storm, new scene `deck-roll` (the deck run, weather storm), three samples a build: the tanker tilts 2 degrees at most, so this is NOT the unstable boat the owner means. Foot or shin in the deck, worst: this build 3.3 cm in one sample and none in two; main 19.7, 15.5, 14.9. Planted-foot slide, worst: this build 8.4, 9.2, 8.2 cm; main 15.4, 7.4, 8.8. Strip opened: `deck-roll-strip.jpg`.
+- Upturned trawler hull: the fin-on-deck drawing fix does not act there (it leaves keel-up hulls alone), which fits what the owner saw. Measured by `test/hull-clip.js`: HULLCLIP
+- Rafts: not measured.
+- The waist clip replaces fins on every deck and hull, so this line is re-measured after that build.
