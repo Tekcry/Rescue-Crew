@@ -1,1 +1,1 @@
-No seat changing in flight, pilot outfit, empty pilot seat when nobody is in it, rough
+Seat lock: no seat changing in flight, exit the pilot seat only when parked, pilot outfit, empty pilot seat - rough
