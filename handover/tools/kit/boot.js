@@ -42,7 +42,7 @@ async function launch(opt = {}) {
   return playwright().chromium.launch({ args: flags });
 }
 
-// o: { root, mission, weather, seed, crew: [role, ...] (one pad each; the first is pad 0), time, viewport: [w, h] }
+// o: { root, mission, weather, seed, crew: [role, ...] (one pad each; the first is pad 0), time, viewport: [w, h], before: function run in the page before the game starts }
 // Gives { page, context, errors, tools, sea, root, close() }.
 async function open(b, o = {}) {
   const T = tools(o.root), R = T.root, mission = o.mission || 'trawler', weather = o.weather || 'squall', seed = o.seed || 3, crew = o.crew && o.crew.length ? o.crew : ['swimmer'], [W, H] = o.viewport || [VW, VH];
@@ -59,6 +59,7 @@ async function open(b, o = {}) {
   await p.route('**/js/main.js*', r => { const t = fs.readFileSync(path.join(R, 'js', 'main.js'), 'utf8'), out = t.replace(/requestAnimationFrame\(tick\);\r?\n\}/, 'requestAnimationFrame(tick);globalThis.__x=s=>eval(s);\n}'); r.fulfill({ contentType: 'text/javascript', body: out }); });
   await p.goto(url.pathToFileURL(path.join(R, 'index.html')).href); await p.waitForFunction('globalThis.__game');
   try { await p.waitForFunction('globalThis.__game && __game.ready', null, { timeout: 6000 }); } catch (e) { /* older games have no ready flag */ }
+  if (o.before) await p.evaluate('(' + o.before.toString() + ')()'); // a scene's own switch thrown before the game starts (a mission option that is read at the start)
   const sea = await p.evaluate(([seed, crew, W, H]) => {
     requestAnimationFrame = () => 0; globalThis.V3 = (x, y, z) => new THREE.Vector3(x, y, z); globalThis.S = () => __game.sim; globalThis.St = () => __game.stage;
     Dice.seed(seed); crew.forEach((r, i) => Crew.join('pad' + i, r)); reseed(); __game.start(); globalThis.pin = null;

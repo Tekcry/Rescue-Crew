@@ -1,0 +1,32 @@
+stranded exit 0 ok 8 FAIL 0
+same sea exit 0
+same solo sea exit 0
+same trawler exit 0
+same solo trawler exit 0
+same tanker exit 0
+same solo tanker exit 0
+same rig exit 0
+same solo rig exit 0
+same flood exit 0
+same solo flood exit 0
+smoke exit 0
+relief exit 0 ok 23 FAIL 0
+respawn exit 0 ok 75 FAIL 0
+late exit 0 ok 11 FAIL 0
+score exit 0 ok 38 FAIL 0
+own-plan exit 0 ok 10 FAIL 0
+solo-winch exit 0 ok 27 FAIL 0
+dive-stays exit 0 ok 6 FAIL 0
+winch-call exit 0 ok 4 FAIL 0
+hoist exit 0 ok 15 FAIL 0
+respawn trawler exit 0
+respawn tanker exit 0
+respawn rig exit 0
+respawn flood exit 0
+crew squall pilot trawler exit 0 2 ok rows
+crew squall pilot flood exit 0 2 ok rows
+crew storm pilot trawler exit 0 2 ok rows
+crew storm pilot flood exit 0 2 ok rows
+crew monster pilot trawler exit 0 2 ok rows
+crew monster pilot flood exit 0 2 ok rows
+DONE

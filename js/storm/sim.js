@@ -178,12 +178,13 @@ class Doll {
     return f;
   }
   // Turn the torso towards a facing, as a couple on the torso points
-  orient(up, fwd, kp, kd) {
+  orient(up, fwd, kp, kd, trim) {
     const f = this.f, e = a1.set(0, 0, 0);
     if (up) { e.crossVectors(f.up, up); if (f.up.dot(up) < 0) { if (e.lengthSq() < .01) e.copy(f.right); e.normalize(); } }
     if (fwd) { a2.crossVectors(f.fwd, fwd); let s = a2.dot(f.up); if (f.fwd.dot(fwd) < 0) s = s < 0 ? -1 : 1; e.addScaledVector(f.up, s); }
     e.multiplyScalar(kp); if (up) e.addScaledVector(f.w, -kd); else e.addScaledVector(f.up, -kd * f.w.dot(f.up));
     for (const q of [...this.core, this.p.nk, this.p.hd]) { const x = q.x - f.c.x, y = q.y - f.c.y, z = q.z - f.c.z; q.ax += e.y * z - e.z * y; q.ay += e.z * x - e.x * z; q.az += e.x * y - e.y * x; }
+    if (trim) { /* the turn above is not a pure turn: it also pushes the whole body along (the points it works on do not balance about f.c). trim takes that share of the push out again. Only the dive of the approved body asks for it (diving): with its shoulders 5 cm lower the same turn carried it 0.7 to 1.0 m further out from the helicopter than the body before it */ const L = [...this.core, this.p.nk, this.p.hd]; let M = 0, fx = 0, fy = 0, fz = 0; for (const q of L) { const x = q.x - f.c.x, y = q.y - f.c.y, z = q.z - f.c.z, m = q.m; M += m; fx += m * (e.y * z - e.z * y); fy += m * (e.z * x - e.x * z); fz += m * (e.x * y - e.y * x); } fx *= trim / M; fy *= trim / M; fz *= trim / M; for (const q of L) { q.ax -= fx; q.ay -= fy; q.az -= fz; } }
   }
   drive(q, tx, ty, tz, kp) { // muscle: pull a joint to a target, push the torso back by the same force
     const kd = 1.25 * Math.sqrt(kp), v = this.f.v, fx = q.m * clamp(kp * (tx - q.x) - kd * (q.vx - v.x), -160, 160), fy = q.m * clamp(kp * (ty - q.y) - kd * (q.vy - v.y), -160, 160), fz = q.m * clamp(kp * (tz - q.z) - kd * (q.vz - v.z), -160, 160);
@@ -255,7 +256,7 @@ class Doll {
     const a = ph * 6.2 + o, sh = this.D.sh; this.hands(s, s * (sh[0] + .06), sh[1] + .5 * Math.cos(a), .42 * Math.sin(a), .9); this.feet(s, s * .11, -.69, .17 * Math.sin(ph * 15 + o), .8); }
   }
   poseTread(s, o, ph, arg) { { const a = ph * 4 + o; this.hands(s, s * (.42 + .12 * Math.sin(a)), .32, .24 + .1 * Math.cos(a), .7); this.feet(s, s * (.17 + .09 * Math.cos(a * 1.3)), -.55, .14 + .12 * Math.sin(a * 1.3), .5); } }
-  poseWave(s, o, ph, arg) { { const hi = s > 0; if (hi) this.hands(s, .34 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else this.hands(s, -.46, .3 + .1 * Math.sin(ph * 5), .22, .7); this.feet(s, s * .16, -.55, .16 * Math.sin(ph * 5 + o), .5); } }
+  poseWave(s, o, ph, arg) { { const hi = s > 0; if (hi) this.hands(s, (this.D.back ? .34 : .3) + .2 * Math.sin(ph * 7), 1.05, .1, .9); else this.hands(s, -.46, .3 + .1 * Math.sin(ph * 5), .22, .7); this.feet(s, s * .16, -.55, .16 * Math.sin(ph * 5 + o), .5); } }
   poseFlare(s, o, ph, arg) { if (s > 0) this.hands(s, .28 + .12 * Math.sin(ph * 3), 1.06, .12, 1); else this.hands(s, -.34, .12, .28, .8); this.feet(s, s * .24, -.4, s > 0 ? .3 : -.22, .8); }
   posePaddle(s, o, ph, arg) { { const a = ph * 9 + o; this.reach('arm', s, this.local(s * .14, .6 + .13 * Math.cos(a), .2 + .1 * Math.sin(a), a4), .9); this.reach('leg', s, this.local(s * .12, .02 + .12 * Math.cos(a + 1.5), .22 + .1 * Math.sin(a + 1.5), a4), .9); } }
   poseClimb(s, o, ph, arg) { { const a = ph * 7 + o, k = .5 + .5 * Math.sin(a); this.reach('arm', s, a4.set(arg.x, this.f.hip.y + (.62 + .42 * k) * this.S * 1.05, arg.z), 1); this.reach('leg', s, this.local(s * .16, -.42 + .24 * (1 - k), .34, a5), .9); } // hand over hand up a pipe, feet walking the wall
@@ -285,8 +286,8 @@ class Doll {
   posePilot(s, o, ph, arg) { if (s > 0) this.hands(s, .1 + arg.x * .11, .16, .4 + arg.y * .1, 1); else this.hands(s, -.26, .06 + arg.up * .1, .28, 1); this.feet(s, s * .13, -.26, .44 + s * (arg.yaw || 0) * .07, 1); }
   poseStand(s, o, ph, arg, name) { { // feet on a deck: a planted stance, or a run with high knees and pumping arms
     const k = name === 'run' ? .35 + arg.k * .65 : 0, a = (this.gait || 0) + o, h = arg.hold && arg.hold[s];
-    this.feet(s, s * (.13 - .04 * k), -.72 + .012 * (1 - k) + .3 * k * Math.max(0, Math.cos(a)), .46 * k * Math.sin(a) + (k ? 0 : s > 0 ? .03 : -.01), 1.3); /* stood still: knees a little soft and one foot 4 cm ahead of the other */
-    if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else if (arg.arms && s > 0) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (k) this.hands(s, s * .27, .2 + .12 * k * Math.sin(a + 3.1), .12 + .34 * k * Math.sin(a + 3.1), .9); else this.hands(s, s * .34, .02, .06, .5); }
+    this.feet(s, s * (.13 - .04 * k), -.72 + (this.D.back ? .012 : 0) * (1 - k) + .3 * k * Math.max(0, Math.cos(a)), .46 * k * Math.sin(a) + (k || !this.D.back ? 0 : s > 0 ? .03 : -.01), 1.3); /* stood still: knees a little soft and one foot 4 cm ahead of the other */
+    if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else if (arg.arms && s > 0) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (k) this.hands(s, s * .27, .2 + .12 * k * Math.sin(a + 3.1), .12 + .34 * k * Math.sin(a + 3.1), .9); else this.hands(s, s * (this.D.back ? .34 : .3), .02, .06, .5); }
   }
   poseTrot(s, o, ph, arg) { { const k = .15 + arg.k * .85, a = (this.gait || 0) + o; this.reach('arm', s, this.local(s * .14, .56 + .2 * k * Math.sin(a), .34 - .12 * k * Math.max(0, Math.cos(a)), a4), 1); this.reach('leg', s, this.local(s * .12, .02 + .2 * k * Math.sin(a + 3.1), .34 - .12 * k * Math.max(0, Math.cos(a + 3.1)), a4), 1); } }
   poseCrew(s, o, ph, arg) { if (s > 0) this.hands(s, .1, .8 + .06 * Math.sin(ph * 2) + arg * .1, .46, 1); else this.hands(s, -.34, .5, .25, 1); this.feet(s, s * .16, -.42, s > 0 ? .3 : .46, .8); }
@@ -718,7 +719,7 @@ class Sim {
     const D = d.own.dive, v = d.f.v, w = sea_(this, d.f.c.x, d.f.c.z), high = d.f.c.y - w.h, eta = v.y < -1 ? high / -v.y : 9; D.t += DT;
     if (d.wet > .2 || (d.g && D.t > .4) || D.t > 7) { const along = d.f.up.dot(a5.copy(v).normalize()), sp = Math.max(D.sp || 0, v.length()); d.own.dive = null; if (d.g) return false; this.emit('plunge', { x: d.f.c.x, y: w.h, z: d.f.c.z }, sp); d.fallV = d.fallT = 0; if (this.comeDown(d, sp, along < .55 ? 1.8 : 2.3) < 2 && along < .55 && sp > 9) { this.grip = Math.max(0, this.grip - .35); this.knock(d, null, 1); } /* a flat entry from a height is a fall like any other; a clean one buys another third */ return false; }
     D.sp = v.length(); const want = Math.atan2(v.x * D.o.x + v.z * D.o.z, v.y); D.th += clamp((D.t > .12 ? Math.max(0, want) : 0) - D.th, -3.6 * DT, 3.6 * DT); const c = Math.cos(D.th), s = Math.sin(D.th);
-    d.orient(a5.copy(D.o).multiplyScalar(s).setY(c), a6.copy(D.o).multiplyScalar(c).setY(-s), 75, 14); d.pose(eta < .5 ? 'entry' : 'swan', t, clamp(D.t * 3, 0, 1)); return true;
+    d.orient(a5.copy(D.o).multiplyScalar(s).setY(c), a6.copy(D.o).multiplyScalar(c).setY(-s), 75, 14, d.D.back ? .2 : 0); d.pose(eta < .5 ? 'entry' : 'swan', t, clamp(D.t * 3, 0, 1)); return true;
   }
 
   solveAll() {

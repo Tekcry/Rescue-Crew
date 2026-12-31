@@ -1,0 +1,4 @@
+ok   on the tanker took it 4.3 s after it was dropped, held it 100% of the time after that, grip 0.30
+ok   on the tanker with somebody beside it took it 5.7 s after it was dropped, held it 100% of the time after that, grip 0.12
+FAIL on a flooded roof never took it
+ok   in the water took it 2.9 s after it was dropped, held it 98% of the time after that, grip 1.00

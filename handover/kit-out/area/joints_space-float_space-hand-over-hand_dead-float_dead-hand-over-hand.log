@@ -1,0 +1,84 @@
+== The tool itself: poses bent wrongly on purpose, on the standing model
+ok   a plain standing pose reports nothing
+joints: 0 over
+ok   knee bent backwards: JOINT standing model left knee bent backwards 30.1 deg (limit 5 deg)
+ok   elbow bent backwards: JOINT standing model left elbow bent backwards 29.2 deg (limit 5 deg)
+ok   arm stretched: JOINT standing model right forearm longer than its bone (32.4 cm) by 12 cm (limit 1 cm)
+ok   neck turned right round: JOINT standing model neck head turned round 180 deg (limit 80 deg)
+ok   hand out of reach: JOINT standing model left hand where it is pinned is out of reach of the shoulder (arm 64.8 cm) by 38.2 cm (limit 1 cm)
+ok   knee folded past range: JOINT standing model right knee folded 169 deg (limit 135 deg)
+ok   thigh out to the side past range: JOINT standing model right hip thigh out to the side 68.2 deg (limit 45 deg)
+
+== The tool itself: the same on a real body in the running game (a firefighter stood in the street, the fire)
+ok   stood still, as the game stands them: reports nothing
+joints: 0 over
+ok   knee bent backwards: JOINT Firefighter left knee bent backwards 23.1 deg (limit 5 deg)
+ok   elbow bent backwards: JOINT Firefighter left elbow bent backwards 31.2 deg (limit 5 deg)
+ok   arm stretched: JOINT Firefighter right forearm longer than its bone (27 cm) by 12 cm (limit 1 cm)
+ok   neck turned right round: JOINT Firefighter neck head turned round 180 deg (limit 80 deg)
+ok   hand out of reach: JOINT Firefighter left hand where it is pinned is out of reach of the shoulder (arm 54 cm) by 49 cm (limit 1 cm)
+ok   knee folded past range: JOINT Firefighter right knee folded 164.4 deg (limit 135 deg)
+ok   thigh out to the side past range: JOINT Firefighter right hip thigh out to the side 68.2 deg (limit 45 deg)
+
+== space-float: Floating in space (the station: the crew in their suits, and the people aboard)
+ok   space-float: 300 steps, 5 bodies read at every step (Crew 1, Flight surgeon, Scientist, Engineer, Rigger)
+JOINT Flight surgeon left hand the hold it has is out of reach of the shoulder (arm 64.1 cm) by 4.4 cm (limit 1 cm) step 299, over on 61 steps (239 to 299) [in]
+JOINT Crew 1 left wrist bent to the side 71 deg (limit 30 deg) step 57, over on 131 steps (9 to 139) [crew]
+JOINT Crew 1 right wrist bent to the side 68.8 deg (limit 30 deg) step 167, over on 168 steps (0 to 167) [crew]
+JOINT Flight surgeon left wrist bent to the side 49.4 deg (limit 30 deg) step 173, over on 300 steps (0 to 299) [in]
+JOINT Flight surgeon right hip twisted (the shin folds 59 deg round from the back of the thigh), past range by 14.4 deg (limit 0 deg) step 293, over on 39 steps (245 to 299) [in]
+JOINT Crew 1 left hip twisted (the shin folds 48 deg round from the back of the thigh), past range by 3 deg (limit 0 deg) step 0, over on 3 steps (0 to 2) [crew]
+JOINT Crew 1 right hip twisted (the shin folds 47 deg round from the back of the thigh), past range by 1.6 deg (limit 0 deg) step 0 [crew]
+joints: 7 over
+
+== space-hand-over-hand: Hand over hand in space (the station)
+ok   space-hand-over-hand: 600 steps, 5 bodies read at every step (Crew 1, Flight surgeon, Scientist, Engineer, Rigger)
+JOINT Flight surgeon left hand the hold it has is out of reach of the shoulder (arm 64.1 cm) by 24.7 cm (limit 1 cm) step 576, over on 509 steps (91 to 599) [in]
+JOINT Crew 1 right hand the hold it has is out of reach of the shoulder (arm 64.8 cm) by 8.7 cm (limit 1 cm) step 69, over on 135 steps (45 to 269) [crew]
+JOINT Crew 1 left wrist bent to the side 74.8 deg (limit 30 deg) step 180, over on 455 steps (0 to 584) [crew]
+JOINT Crew 1 right wrist bent to the side 74.1 deg (limit 30 deg) step 126, over on 393 steps (0 to 599) [crew]
+JOINT Flight surgeon left wrist bent to the side 44.8 deg (limit 30 deg) step 13, over on 165 steps (0 to 164) [in]
+JOINT Flight surgeon left hip twisted (the shin folds 85 deg round from the back of the thigh), past range by 39.7 deg (limit 0 deg) step 409, over on 283 steps (281 to 599) [in]
+JOINT Flight surgeon left hip thigh across the other leg 39.6 deg (limit 30 deg) step 489, over on 52 steps (485 to 544) [in]
+JOINT Flight surgeon left hand jumped in one step by 8.5 cm (limit 8 cm) step 373 [in]
+joints: 8 over
+
+== dead-float: Floating in space (Dead Air: the other suit, and the people aboard)
+ok   dead-float: 300 steps, 4 bodies read at every step (Crew 1, Lena, Elin, Mara); not drawn at some or all steps, and not read then: Anton, Tomas, Rosa, Yuki, Bao, Mara, Lena
+JOINT Mara right hand the hold it has is out of reach of the shoulder (arm 63.3 cm) by 14.7 cm (limit 1 cm) step 0, over on 73 steps (0 to 72) [in]
+JOINT Mara right elbow bent backwards 30.7 deg (limit 5 deg) step 35, over on 4 steps (35 to 38) [in]
+JOINT Elin left wrist bent to the side 75.3 deg (limit 30 deg) step 3, over on 268 steps (0 to 299) [in]
+JOINT Crew 1 left hip twisted (the shin folds 123 deg round from the back of the thigh), past range by 77.6 deg (limit 0 deg) step 82, over on 64 steps (51 to 114) [crew]
+JOINT Crew 1 right hip twisted (the shin folds 118 deg round from the back of the thigh), past range by 73.2 deg (limit 0 deg) step 82, over on 59 steps (54 to 112) [crew]
+JOINT Mara right shoulder twisted outwards (the forearm folds 144 deg round from the front of the arm), past range by 54.1 deg (limit 0 deg) step 31, over on 24 steps (11 to 34) [in]
+JOINT Elin left shoulder twisted outwards (the forearm folds 111 deg round from the front of the arm), past range by 21 deg (limit 0 deg) step 28, over on 28 steps (20 to 47) [in]
+JOINT Mara right hand jumped in one step by 8.9 cm (limit 8 cm) step 39 [in]
+JOINT Elin left hand jumped in one step by 8.9 cm (limit 8 cm) step 40 [in]
+JOINT Crew 1 left hip thigh behind the body 31.1 deg (limit 30 deg) step 82 [crew]
+JOINT Mara right wrist bent to the side 30.4 deg (limit 30 deg) step 19, over on 8 steps (19 to 26) [in]
+joints: 11 over
+
+== dead-hand-over-hand: Hand over hand in space (Dead Air)
+ok   dead-hand-over-hand: 600 steps, 4 bodies read at every step (Crew 1, Lena, Elin, Mara); not drawn at some or all steps, and not read then: Anton, Tomas, Rosa, Yuki, Bao, Mara, Lena
+JOINT Mara right hand the hold it has is out of reach of the shoulder (arm 63.3 cm) by 12.9 cm (limit 1 cm) step 0, over on 566 steps (0 to 599) [in]
+JOINT Mara right elbow bent backwards 30.7 deg (limit 5 deg) step 15, over on 4 steps (15 to 18) [in]
+JOINT Crew 1 right hand the hold it has is out of reach of the shoulder (arm 64.8 cm) by 5.9 cm (limit 1 cm) step 86, over on 3 steps (86 to 88) [crew]
+JOINT Crew 1 right wrist bent to the side 74.1 deg (limit 30 deg) step 179, over on 318 steps (64 to 599) [crew]
+JOINT Crew 1 left wrist bent to the side 73.4 deg (limit 30 deg) step 179, over on 359 steps (0 to 584) [crew]
+JOINT Mara right shoulder twisted outwards (the forearm folds 144 deg round from the front of the arm), past range by 54.1 deg (limit 0 deg) step 11, over on 15 steps (0 to 14) [in]
+JOINT Elin left wrist bent to the side 41.2 deg (limit 30 deg) step 344, over on 568 steps (32 to 599) [in]
+JOINT Crew 1 left shoulder twisted inwards (the forearm folds 114 deg round from the front of the arm), past range by 23.8 deg (limit 0 deg) step 32, over on 48 steps (1 to 48) [crew]
+JOINT Elin left shoulder twisted outwards (the forearm folds 111 deg round from the front of the arm), past range by 21 deg (limit 0 deg) step 8, over on 28 steps (0 to 27) [in]
+JOINT Mara right hand jumped in one step by 8.9 cm (limit 8 cm) step 19 [in]
+JOINT Elin left hand jumped in one step by 8.9 cm (limit 8 cm) step 20 [in]
+JOINT Crew 1 left hand the hold it has is out of reach of the shoulder (arm 64.8 cm) by 1.1 cm (limit 1 cm) step 8 [crew]
+JOINT Mara right wrist bent to the side 30.4 deg (limit 30 deg) step 0, over on 7 steps (0 to 6) [in]
+joints: 13 over
+
+== In short: faults listed per move (these are in the game today; they do not fail this run)
+   7 over  space-float   worst: Flight surgeon left hand the hold it has is out of reach of the shoulder (arm 64.1 cm) by 4.4 cm (limit 1 cm)
+   8 over  space-hand-over-hand   worst: Flight surgeon left hand the hold it has is out of reach of the shoulder (arm 64.1 cm) by 24.7 cm (limit 1 cm)
+  11 over  dead-float   worst: Mara right hand the hold it has is out of reach of the shoulder (arm 63.3 cm) by 14.7 cm (limit 1 cm)
+  13 over  dead-hand-over-hand   worst: Mara right hand the hold it has is out of reach of the shoulder (arm 63.3 cm) by 12.9 cm (limit 1 cm)
+
+the tool ran to the end: every pose bent on purpose was reported, standing reported nothing, every move ran

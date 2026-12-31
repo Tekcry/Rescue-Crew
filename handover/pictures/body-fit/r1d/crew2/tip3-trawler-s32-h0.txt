@@ -1,0 +1,3 @@
+     hurt at 247 s: Deckhand, water on no deck, 8.7 m/s on something hard or struck, wire 25 m, fell for 0.0 s, helicopter 18 m above
+     lost at 404 s: Stoker, was water on nothing at -231,-4,31, 404 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 5/6 in 465 s, lowest grip 0.00, dropped 2, lowest height 9.2 m, airframe 1.00, helicopters lost 0, swimmers lost 0, killed by a fall 0, hurt or killed by the hook 1, wire parted 0, turned 2149, 6 trips, 0 s on foot, 1 falls, 0 seas aboard, 0.89 ms a step

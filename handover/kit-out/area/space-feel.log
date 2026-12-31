@@ -1,0 +1,68 @@
+ok   to the hole with the left stick alone 29 s
+ok   stick play, a hand on something 100% of the time
+ok   stick play, hands              half 0.38, 95% 1.10 (1.15), most 1.30 (1.35)
+ok   stick play, elbows             half 0.25, 95% 0.85 (1.15), most 1.01 (1.35)
+ok   stick play, legs               half 0.26, 95% 0.58 (0.9), most 0.86 (1.2)
+ok   stick play, body               half 0.47, 95% 0.79 (1.25), most 0.90 (1.42)
+ok   stick play, pull               half 0.43, 95% 1.35 (1.5), most 1.45 (3.6)
+ok   stick play, turning            half 0.36, 95% 0.55 (1.15), most 0.55 (1.25)
+ok   pushed off and caught at the other end x 26.1
+ok   and still again 0.004
+ok   has hold of them 
+ok   and brings them along 
+ok   adrift outside 
+ok   wound in and holding on again 1.0, 1.4, 4.7
+ok   push, catch, lead, no speed from nowhere 10 s let go, most gained 0.000 m/s
+ok   push, catch, lead, a hand on something 100% of the time
+ok   push, catch, lead, hands       half 0.08, 95% 1.10 (1.15), most 1.30 (1.35)
+ok   push, catch, lead, elbows      half 0.09, 95% 0.80 (1.15), most 1.01 (1.35)
+ok   push, catch, lead, legs        half 0.04, 95% 0.46 (0.9), most 0.86 (1.2)
+ok   push, catch, lead, body        half 0.66, 95% 1.14 (1.25), most 1.14 (1.42)
+ok   push, catch, lead, pull        half 0.02, 95% 0.86 (1.5), most 2.40 (3.6)
+ok   push, catch, lead, turning     half 0.00, 95% 0.55 (1.15), most 0.55 (1.25)
+ok   whoever is led, no speed from nowhere 42 s let go, most gained 0.000 m/s
+ok   whoever is led, hands          half 0.01, 95% 0.31 (1.15), most 1.10 (1.35)
+ok   whoever is led, elbows         half 0.01, 95% 0.25 (1.15), most 0.70 (1.35)
+ok   whoever is led, legs           half 0.00, 95% 0.18 (0.9), most 0.43 (1.2)
+ok   whoever is led, body           half 0.01, 95% 0.65 (1.25), most 1.12 (1.42)
+ok   whoever is led, pull           half 0.00, 95% 0.48 (1.5), most 1.76 (3.8)
+ok   whoever is led, turning        half 0.00, 95% 0.50 (1.15), most 0.50 (1.25)
+ok   ship and shaft, no speed from nowhere 5 s let go, most gained 0.000 m/s
+ok   ship and shaft, a hand on something 100% of the time
+ok   ship and shaft, hands          half 0.01, 95% 1.10 (1.15), most 1.31 (1.35)
+ok   ship and shaft, elbows         half 0.04, 95% 0.77 (1.15), most 1.01 (1.35)
+ok   ship and shaft, legs           half 0.02, 95% 0.44 (0.9), most 0.86 (1.2)
+ok   ship and shaft, body           half 0.00, 95% 0.61 (1.25), most 0.88 (1.42)
+ok   ship and shaft, pull           half 0.00, 95% 0.81 (1.5), most 1.87 (3.6)
+ok   ship and shaft, turning        half 0.00, 95% 0.55 (1.15), most 1.10 (1.25)
+ok   hands at rest stay where they are 0.000 m in 10 s
+ok   AI crew, squall, no speed from nowhere 31 s let go, most gained 0.000 m/s
+ok   AI crew, squall, a hand on something 100% of the time
+ok   AI crew, squall, hands         half 0.32, 95% 1.10 (1.15), most 1.30 (1.35)
+ok   AI crew, squall, elbows        half 0.22, 95% 0.89 (1.15), most 1.02 (1.35)
+ok   AI crew, squall, legs          half 0.13, 95% 0.54 (0.9), most 0.86 (1.2)
+ok   AI crew, squall, body          half 0.56, 95% 0.85 (1.25), most 1.20 (1.42)
+ok   AI crew, squall, pull          half 0.20, 95% 1.28 (1.5), most 1.71 (3.6)
+ok   AI crew, squall, turning       half 0.11, 95% 0.55 (1.15), most 1.10 (1.25)
+ok   survivors, squall, no speed from nowhere 383 s let go, most gained 0.031 m/s
+ok   survivors, squall, hands       half 0.01, 95% 0.44 (1.15), most 1.30 (1.35)
+ok   survivors, squall, elbows      half 0.02, 95% 0.56 (1.15), most 1.01 (1.35)
+ok   survivors, squall, legs        half 0.01, 95% 0.21 (0.9), most 0.86 (1.2)
+ok   survivors, squall, body        half 0.00, 95% 0.88 (1.25), most 1.17 (1.42)
+ok   survivors, squall, pull        half 0.00, 95% 0.55 (1.5), most 2.82 (3.8)
+ok   survivors, squall, turning     half 0.00, 95% 0.27 (1.15), most 1.10 (1.25)
+ok   AI crew, monster, no speed from nowhere 23 s let go, most gained 0.000 m/s
+ok   AI crew, monster, a hand on something 100% of the time
+ok   AI crew, monster, hands        half 0.23, 95% 1.10 (1.15), most 1.30 (1.35)
+ok   AI crew, monster, elbows       half 0.21, 95% 0.86 (1.15), most 1.01 (1.35)
+ok   AI crew, monster, legs         half 0.12, 95% 0.52 (0.9), most 0.86 (1.2)
+ok   AI crew, monster, body         half 0.51, 95% 0.94 (1.25), most 1.20 (1.42)
+ok   AI crew, monster, pull         half 0.18, 95% 1.24 (1.5), most 2.38 (3.6)
+ok   AI crew, monster, turning      half 0.10, 95% 0.55 (1.15), most 1.10 (1.25)
+ok   survivors, monster, no speed from nowhere 164 s let go, most gained 0.114 m/s
+ok   survivors, monster, hands      half 0.01, 95% 0.32 (1.15), most 1.30 (1.35)
+ok   survivors, monster, elbows     half 0.00, 95% 0.56 (1.15), most 1.02 (1.35)
+ok   survivors, monster, legs       half 0.00, 95% 0.24 (0.9), most 0.86 (1.2)
+ok   survivors, monster, body       half 0.00, 95% 0.71 (1.25), most 1.22 (1.42)
+ok   survivors, monster, pull       half 0.00, 95% 0.55 (1.5), most 2.21 (3.8)
+ok   survivors, monster, turning    half 0.00, 95% 0.32 (1.15), most 1.10 (1.25)

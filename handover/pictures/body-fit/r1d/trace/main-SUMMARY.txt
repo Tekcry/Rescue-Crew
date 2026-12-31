@@ -1,0 +1,9 @@
+deadly exit 1 ok 31 FAIL 2
+basket exit 0 ok 55 FAIL 0
+plights-fire exit 0 ok 34 FAIL 0
+hold exit 1 ok 3 FAIL 1
+collapse exit 0 ok 28 FAIL 0
+hull-climb exit 1 ok 38 FAIL 1
+swimmers exit 0 ok 27 FAIL 0
+limp exit 1 ok 11 FAIL 1
+DONE

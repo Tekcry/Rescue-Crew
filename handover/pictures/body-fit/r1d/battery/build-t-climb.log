@@ -1,0 +1,9 @@
+ok   w1: up a drainpipe, eaves 4.1 m up [Climb up,Hold on] 7.6 s, fastest 1.4 m/s, grip 1.00 to 1.00
+ok   flats: too high at 8.2 m, not offered 
+ok   shop: up a drainpipe, eaves 2.5 m up [Climb up,Hold on] 6.2 s, fastest 1.5 m/s, grip 1.00 to 1.00
+ok   m4: up a drainpipe, eaves 4.1 m up [Climb up,Hold on] 7.9 s, fastest 1.5 m/s, grip 1.00 to 1.00
+ok   church: up a drainpipe, eaves 5.2 m up [Climb up,Hold on] 8.9 s, fastest 1.5 m/s, grip 1.00 to 1.00
+ok   in the water: goes round a building to someone afloat 14 s, went in: true, grip 0.85, -6,2 -16,5 -26,6
+ok   on a roof: jumps in for someone alone in the water 11 s, went in: true, grip 0.97, -17,-10 -7,8 2,16
+ok   someone alone on another roof 18 s, went in: true, grip 1.00, -17,-8 -16,-28 -16,-36 -16,-45
+ok   nobody about: gets out of the water to wait 8 s, went in: true, grip 1.00, 0,30 2,28

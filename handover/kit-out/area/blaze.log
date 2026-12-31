@@ -1,0 +1,100 @@
+--- stairs
+ok   the stairs open on the corridor of every floor and nowhere else, in 20 buildings 
+--- tools
+ok   you start with the axe out 
+ok   the heat camera comes off the chest 
+ok   and goes back 
+ok   a crowbar forces a locked door faster than the axe 1.2 s against 8.6 s
+ok   nobody is told to: that much is common sense -:Locked
+ok   the door is whole, and open 1.00
+ok   quietly 
+ok   but it cuts no holes in doors 
+ok   or walls 
+ok   or floors 0.40
+ok   it gets a beam off somebody sooner 0.8 s against 1.5 s
+--- lift
+     fire 3: 1 in a car stopped 0.00 m level with it, floor 4
+ok   they are standing in the car 0.79
+ok   with an axe the doors stay shut -:Stuck
+ok   and chopping only rings 
+ok   with the crowbar they can be forced act:Force doors
+ok   in three heaves 3
+ok   they can be reached 
+ok   out on the landing, on their feet -0.1, 0.79
+     fire 9: 1 in a car stopped 1.06 m above the landing, floor 2
+ok   they are standing in the car 0.79
+ok   with an axe the doors stay shut -:Stuck
+ok   and chopping only rings 
+ok   with the crowbar they can be forced act:Force doors
+ok   in three heaves 3
+ok   they can be reached 
+ok   and are helped out by hand act:Help down
+ok   they do not manage it alone 
+ok   out on the landing, on their feet -0.1, 0.79
+     fire 13: 1 in a car stopped 1.01 m below it, floor 2
+ok   they are standing in the car 0.79
+ok   with an axe the doors stay shut -:Stuck
+ok   and chopping only rings 
+ok   with the crowbar they can be forced act:Force doors
+ok   in three heaves 3
+ok   they can be reached 
+ok   and are helped out by hand act:Help up
+ok   they do not manage it alone 
+ok   out on the landing, on their feet -0.2, 0.79
+ok   seen stopped above, below and level 
+ok   the doors can be reached and forced on every floor true,true,true,true,true
+ok   doors opened on the empty shaft are a real drop down to 2.9 m, on, hurt 0.45
+ok   and whoever survives it opens the nearest doors from inside and climbs out 3, -0.0,4.5,-0.7
+ok   a computer partner fetches the crowbar and gets them out 147 s, safe
+ok   told to, it brings the crowbar 0.7 s, then tool
+--- flee
+ok   beside them the button tells them to go act:Go, it's clear,lift:Carry
+ok   everybody in earshot 
+ok   down the stairs and out to the street, on their own 25 s from the fourth floor
+ok   one behind another, never through each other 0.87 m at the closest
+ok   sent 
+ok   they stop short of the flames and back off 6.4 m from them at the nearest
+ok   crouched 
+ok   and call 
+ok   once it is out they go on by themselves 28 s
+ok   nobody runs through flames in 20 fires 0.00 s with a foot in any 
+ok   and some get out without any help 5 of 24, 2 lost
+--- back
+ok   no way up on foot 
+ok   the crew brings them out by the platform all the same 117 s
+--- basket
+ok   a partner is in the basket, and nobody at the seat below true
+ok   told to, it drives itself to a window 14 s, 3.0,7.4,8.1
+ok   and works the cannon on the fire in it 6.3 down to 0.0
+--- medics
+ok   three ambulances with their back doors open 
+ok   the crews wait well clear of the fire 
+ok   they count as safe at once 6
+ok   all six are in an ambulance 60 s: Teacher 11, Plumber 12, Nurse 22, Baker 24, Gardener 46, Nan 60 
+ok   the ones who could not walk went on a stretcher 3
+ok   nobody jumps from place to place 7.2 m/s at most
+ok   or walks through the truck 
+--- smoke
+ok   the layer in the corridor by the fire comes down 3.40 to 1.57 to 1.31 m from the floor
+ok   standing you see next to nothing, crouched a good deal more 1.0 m and 14.6 m
+ok   a shut door keeps it out kitchen 0.00 against 0.73
+ok   and the stairs are clear while their door is shut 0.00 0.02 0.03 0.03 0.06
+ok   opened, the stairs fill from the top 0.00 0.01 0.31 0.30 0.47, then 0.00 0.36 0.49 0.71 0.86
+ok   until you can hardly see your hand up there 0.75 m
+ok   with clear air at the bottom 0.00
+ok   an open lift shaft carries it up too 0.00 0.02 0.66 0.85 0.86
+ok   an open window clears it, and fog out of the window faster still 0.39 shut, 0.29 open, 0.00 with fog, after 10 s
+ok   water on fire goes up in steam steam 0.40
+ok   embers are left, and they smoke 19 patches
+ok   left half wet, it flares up again after 44 s
+ok   soaked, it stays out 
+--- ragdoll
+ok   up on the shoulder 
+ok   draped: hips on the shoulder, head down behind, legs down in front hips 0.73 up, head -0.06, knee 0.39
+ok   hanging still when you stand still 1.12 m/s
+ok   swinging as you walk 0.28 0.21 0.37 0.12 0.24
+ok   nothing jerks or stretches 1.2 m/s in a step, 0.070 m
+ok   nothing passes through the carrier 0.047
+ok   the same turning round 2.9, 0.036, 0.83
+ok   and going downstairs 1.8 m down, 2.7, 0.000
+all right

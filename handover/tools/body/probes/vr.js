@@ -1,0 +1,1 @@
+const fs=require('fs');const [dir,a,b]=process.argv.slice(2);const f=dir+'/js/storm/sim.js';let s=fs.readFileSync(f,'utf8');if(s.split(a).length!==2)throw new Error('not once');fs.writeFileSync(f,s.replace(a,b));

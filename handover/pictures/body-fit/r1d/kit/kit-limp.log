@@ -1,0 +1,49 @@
+limp-deck ... FAIL 36 s
+limp-two-up ... FAIL 25.9 s
+
+KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/317964979583/scratchpad/r1b  body-fit-r1b 285a2f1 +uncommitted  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+limp-deck             FAIL      331         87       29.8          19 none set      0  yes              36
+limp-two-up           FAIL      241         60         32           5 none set      0  yes            25.9
+
+limp-deck:
+  CLIP  Rescuer: left upper arm in Casualty: head 29.8 cm at step 38 (12 steps, 35-46)
+  CLIP  Rescuer: left thigh in Casualty: head 29.3 cm at step 184 (181 steps, 38-330)
+  CLIP  Rescuer: left shin in Casualty: head 29.3 cm at step 187 (146 steps, 45-330)
+  CLIP  Rescuer: right thigh in Casualty: head 29.3 cm at step 254 (145 steps, 186-330)
+  CLIP  Casualty: head in Casualty: left hand 29.3 cm at step 294 (101 steps, 230-330)
+  CLIP  Casualty: torso in Casualty: right forearm 29 cm at step 52 (59 steps, 0-58)
+  ... 81 more pairs in run.json
+  JOINT Casualty left elbow bent backwards 139 deg (limit 5) at step 179 (13 steps)
+  JOINT Casualty right elbow bent backwards 86.7 deg (limit 5) at step 173 (158 steps)
+  JOINT Casualty right foot jumped in one step by 27.6 cm (limit 8) at step 2 (4 steps)
+  JOINT Casualty right knee jumped in one step by 27.2 cm (limit 8) at step 1 (2 steps)
+  JOINT Casualty left knee jumped in one step by 27 cm (limit 8) at step 1 (1 steps)
+  JOINT Casualty left foot jumped in one step by 24.5 cm (limit 8) at step 2 (5 steps)
+  ... 13 more joint lines in run.json
+  look at: step 2, step 38, step 173, step 179, step 184, step 187, step 254 (front/side/back/other-NNNN.png)
+
+limp-two-up:
+  CLIP  Rescuer: right forearm in Casualty: torso 32 cm at step 158 (241 steps, 0-240)
+  CLIP  Rescuer: right thigh in Casualty: left thigh 29.5 cm at step 21 (239 steps, 2-240)
+  CLIP  Rescuer: left thigh in Casualty: right thigh 29.5 cm at step 45 (239 steps, 2-240)
+  CLIP  Rescuer: right hand in Casualty: torso 26.5 cm at step 176 (241 steps, 0-240)
+  CLIP  Rescuer: torso in Casualty: torso 26.2 cm at step 193 (241 steps, 0-240)
+  CLIP  Rescuer: right thigh in Casualty: left hand 23.2 cm at step 28 (241 steps, 0-240)
+  ... 54 more pairs in run.json
+  JOINT Rescuer left hip twisted (the shin folds 98 deg round from the back of the thigh), past range by 53.3 deg (limit 0) at step 78 (182 steps)
+  JOINT Rescuer neck head bent back 58.8 deg (limit 45) at step 5 (47 steps)
+  JOINT Rescuer right hip twisted (the shin folds 63 deg round from the back of the thigh), past range by 18.4 deg (limit 0) at step 75 (145 steps)
+  JOINT Casualty neck head bent back 50.6 deg (limit 45) at step 29 (53 steps)
+  JOINT Rescuer left hip thigh out to the side 47.9 deg (limit 45) at step 110 (50 steps)
+  look at: step 5, step 21, step 45, step 75, step 78, step 158, step 176 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/kit-limp/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 62.3 s
+
+REVIEW SHEET (16 s): open C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/kit-limp/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 30 of 41 pictured steps = 120 of 164 step pictures
+  tier 1 (measured fault): 23 steps, 92 pictures; tier 2 (worth a look): 3 steps, 12 pictures; tier 3 (key pose): 4 steps, 16 pictures
+  by rule (steps): JOINT 11, KEY 6, PHASE 8, KIT 14, CLIP 14, DEEP 2, MOTION 6
+  review-1.png to review-32.png: 1 first page, 30 enlarged pages, the rest index and lists

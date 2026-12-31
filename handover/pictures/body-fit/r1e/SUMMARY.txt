@@ -1,0 +1,36 @@
+seeded dives done
+swimmers m2 run 1 exit 0 ok 27 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.1 m out, cable pull
+swimmers tip5 run 1 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 7.9 m out, cable pull
+swimmers m2 run 2 exit 0 ok 27 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.0 m out, cable pull
+swimmers tip5 run 2 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.5 m out, cable pull
+swimmers m2 run 3 exit 0 ok 27 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.0 m out, cable pull
+swimmers tip5 run 3 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 7.9 m out, cable pull
+swimmers m2 run 4 exit 0 ok 27 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.1 m out, cable pull
+swimmers tip5 run 4 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.1 m out, cable pull
+swimmers m2 run 5 exit 0 ok 27 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.0 m out, cable pull
+swimmers tip5 run 5 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.5 m out, cable pull
+swimmers m2 run 6 exit 0 ok 27 FAIL 0 | ok   dives in head first from 32 m, still on the hook 7.9 m out, cable pull
+swimmers tip5 run 6 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.7 m out, cable pull
+swimmers m2 run 7 exit 0 ok 27 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.1 m out, cable pull
+swimmers tip5 run 7 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.6 m out, cable pull
+swimmers m2 run 8 exit 0 ok 27 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.4 m out, cable pull
+swimmers tip5 run 8 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.3 m out, cable pull
+swimmers m2 run 9 exit 0 ok 27 FAIL 0 | ok   dives in head first from 32 m, still on the hook 7.7 m out, cable pull
+swimmers tip5 run 9 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.0 m out, cable pull
+swimmers m2 run 10 exit 0 ok 27 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.2 m out, cable pull
+swimmers tip5 run 10 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 7.7 m out, cable pull
+dive-many exit 0 ok   storm seed 12: and the rescue goes on for the next minute (off, 20.5 m of wire out, helicopter 1.9 m from the next casualty)
+same sea exit 0
+same trawler exit 0
+limp exit 1 ok 11 FAIL 1 identical to rc3 log
+deadly exit 1 ok 31 FAIL 2 identical to rc3 log
+body exit 0 ok 30 FAIL 0 identical to rc3 log
+escape exit 0 ok 29 FAIL 0 identical to rc3 log
+space-limbs exit 0 ok 14 FAIL 0 identical to rc3 log
+hoist exit 0 ok 15 FAIL 0 identical to rc3 log
+skid exit 0 ok 52 FAIL 0 identical to rc3 log
+seats exit 0 ok 38 FAIL 0 identical to rc3 log
+dive-stays exit 0 ok 6 FAIL 0 differs from rc3 log
+solo-winch exit 0 ok 27 FAIL 0 identical to rc3 log
+smoke exit 0
+DONE

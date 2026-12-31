@@ -1,0 +1,43 @@
+ok   squall: low side amidships up in 9.5 s on 19 holds, 1 press; a planted hand or boot moved 0 cm at most; boots -4 cm off the steel, 127 cm below the keel line; deepest in the steel 0 cm; hull turned 7 deg, heaved 1.1 m
+ok        hands and boots stay on their holds: under 3 cm in the hull's frame 
+ok        and the body does not travel with nothing planted 0.00 m/s at most
+ok        boots on the steel, nobody inside it 
+ok        and arrives low on the side, with the walk up still to do 
+ok   squall: low side aft up in 12.7 s on 23 holds, 1 press; a planted hand or boot moved 0 cm at most; boots -4 cm off the steel, 74 cm below the keel line; deepest in the steel 0 cm; hull turned 7 deg, heaved 1.1 m
+ok        hands and boots stay on their holds: under 3 cm in the hull's frame 
+ok        and the body does not travel with nothing planted 0.00 m/s at most
+ok        boots on the steel, nobody inside it 
+ok   squall: low side forward up in 11.7 s on 23 holds, 1 press; a planted hand or boot moved 0 cm at most; boots -5 cm off the steel, 68 cm below the keel line; deepest in the steel 0 cm; hull turned 7 deg, heaved 1.1 m
+ok        hands and boots stay on their holds: under 3 cm in the hull's frame 
+ok        and the body does not travel with nothing planted 0.00 m/s at most
+ok        boots on the steel, nobody inside it 
+ok   squall: high side amidships is too high 
+FAIL squall: with somebody in hand there is no climb 
+note squall: high side by the bow, where it is lower: not offered (only when a sea lifts the swimmer to it; not a check)
+note squall: high side by the stern, where it is lower: started and fell back (only when a sea lifts the swimmer to it; not a check)
+ok   storm: low side amidships up in 9.7 s on 19 holds, 1 press; a planted hand or boot moved 0 cm at most; boots -6 cm off the steel, 123 cm below the keel line; deepest in the steel 0 cm; hull turned 13 deg, heaved 1.7 m
+ok        hands and boots stay on their holds: under 3 cm in the hull's frame 
+ok        and the body does not travel with nothing planted 0.00 m/s at most
+ok        boots on the steel, nobody inside it 
+ok        and arrives low on the side, with the walk up still to do 
+ok   storm: low side aft up in 12.8 s on 23 holds, 1 press; a planted hand or boot moved 0 cm at most; boots -5 cm off the steel, 79 cm below the keel line; deepest in the steel 0 cm; hull turned 13 deg, heaved 1.7 m
+ok        hands and boots stay on their holds: under 3 cm in the hull's frame 
+ok        and the body does not travel with nothing planted 0.00 m/s at most
+ok        boots on the steel, nobody inside it 
+ok   storm: low side forward up in 10.2 s on 20 holds, 1 press; a planted hand or boot moved 0 cm at most; boots -6 cm off the steel, 83 cm below the keel line; deepest in the steel 0 cm; hull turned 13 deg, heaved 1.7 m
+ok        hands and boots stay on their holds: under 3 cm in the hull's frame 
+ok        and the body does not travel with nothing planted 0.00 m/s at most
+ok        boots on the steel, nobody inside it 
+ok   storm: high side amidships is too high 
+ok   storm: with somebody in hand there is no climb 
+note storm: high side by the bow, where it is lower: started and fell back (only when a sea lifts the swimmer to it; not a check)
+note storm: high side by the stern, where it is lower: started and fell back (only when a sea lifts the swimmer to it; not a check)
+ok   storm: the second hull, low side up in 9.7 s on 19 holds, 1 press; a planted hand or boot moved 0 cm at most; boots -6 cm off the steel, 135 cm below the keel line; deepest in the steel 0 cm; hull turned 28 deg, heaved 3.3 m
+ok        hands and boots stay on their holds: under 3 cm in the hull's frame 
+ok        and the body does not travel with nothing planted 0.00 m/s at most
+ok        boots on the steel, nobody inside it 
+ok   storm: the second hull, low side aft up in 10.6 s on 19 holds, 2 presses; a planted hand or boot moved 0 cm at most; boots -4 cm off the steel, 107 cm below the keel line; deepest in the steel 0 cm; hull turned 28 deg, heaved 3.3 m
+ok        hands and boots stay on their holds: under 3 cm in the hull's frame 
+ok        and the body does not travel with nothing planted 0.00 m/s at most
+ok        boots on the steel, nobody inside it 
+ok   storm: the second hull, high side amidships is too high 

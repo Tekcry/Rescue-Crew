@@ -113,7 +113,7 @@ class Figure {
     const add = (p, geo, col, o) => { const m = mesh(geo, col, o); p.add(m); return m; };
     const bone = (x, y, r, col, l, leg) => { const m = mesh(pill(r * fat * S, l), col); g.add(m); this.bones.push([m, d.p[x], d.p[y], leg]); return m; };
     const shade = (col, k) => new T.Color(col).multiplyScalar(k).getHex(), band = (m, r, h, col, y) => m.add(mesh(rod(r * fat * S, h * S, r * fat * S, 12), col, { at: [0, y * S, 0], line: false })); /* a ring round a limb: limbs spin freely about their length, so only round things can ride on them */
-    const [ua, fa] = d.D.arm, [th, sh] = d.D.leg, RU = .07, RF = .058, RT = .09, RS = .074; /* limb radii: upper arm, forearm, thigh, shin */
+    const [ua, fa] = d.D.arm, [th, sh] = d.D.leg, nb = !!d.D.back /* the approved body; a body still on the old skeleton (fire, space) keeps the limbs it has always had */, RU = nb ? .07 : .078, RF = nb ? .058 : .068, RT = nb ? .09 : .1, RS = nb ? .074 : .085; /* limb radii: upper arm, forearm, thigh, shin */
     // A dog's legs are drawn from its flanks, not from the spine where the skeleton has them: each leg is the skeleton's own, made shorter and moved out and down to the flank. [root joint, how much shorter, out to the side, along the spine, down from it]
     const DL = dog ? { L: [[d.p.sL, .22 / .34, -.04, .01, .12], [d.p.hL, .22 / .36, -.05, .04, .13]], R: [[d.p.sR, .22 / .34, .04, .01, .12], [d.p.hR, .22 / .36, .05, .04, .13]] } : null;
     for (const s of ['L', 'R']) {

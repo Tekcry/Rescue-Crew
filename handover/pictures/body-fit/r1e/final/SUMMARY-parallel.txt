@@ -1,0 +1,5 @@
+swimmers run d (parallel) exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.4 m out, cable pull 1.1, pointing 
+swimmers run a (parallel) exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.1 m out, cable pull 1.6, pointing 
+swimmers run e (parallel) exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.6 m out, cable pull 1.6, pointing 
+swimmers run c (parallel) exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 7.9 m out, cable pull 2.1, pointing 
+swimmers run b (parallel) exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.2 m out, cable pull 1.5, pointing 

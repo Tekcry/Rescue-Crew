@@ -1,0 +1,20 @@
+ok   trapped under a beam: cannot walk off (moved 0.32 m)
+ok   the other firefighter lifts it off without being asked in 2.2 s
+ok   and they walk again: 7.6 m in 2 s, hurt 0.15
+ok   standing in the doorway when the room blows: dead
+ok   low in the doorway: dead all the same
+ok   low and to one side: on their feet, hurt 0.35
+ok   standing to one side: down, hurt 1.00
+ok   a ceiling coming down hurts every time and traps 5 of 12
+ok   falling through a floor hurts 0.45
+ok   hurt firefighters are slower: 4.8 then 3.1 m/s
+ok   and it eases off outside in the fresh air
+ok   found: faint 854, pinned 237, wave 174, mayday 197, closet 216, walk 200, hide 343, ledge 131, lift 209, bed 127
+ok   someone lies under a beam
+ok   cannot be carried until it is lifted off
+ok   the beam comes off
+ok   then they can be carried
+ok   someone is still in bed, 0.75 m up
+ok   someone is crouched in a corner (standing 0.78), head 1.26 m up
+ok   someone who can walk takes up with the firefighter who found them
+ok   and follows them out of the building in 27 s
