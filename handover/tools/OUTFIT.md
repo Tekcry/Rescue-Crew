@@ -2,7 +2,7 @@
 
 `js/outfit.js` holds, as tables, everything class `Figure` (`js/storm/art.js:80-176`) decides today in about 35 branches over a dozen flags: one row per person, one list of rows per garment, hat or carried thing, and ONE function, `Outfit.build(d)`, that makes a figure from them.
 
-State, 31 Dec 2026: the table and builder exist and are PROVEN EQUAL to today's figures. **Nothing loads the file; nobody looks any different.** `Figure` is not changed. Switching `Figure` over to the table is the next step and waits for the body-fit branch to reach main (see "After body-fit").
+State, 31 Dec 2026 (main bb3e958, v0.5.21): the table and builder exist and are PROVEN EQUAL to today's figures, by pieces (`test/outfit.js`) and by pixels (`handover/tools/outfit-sheet.js`). **Nothing loads the file; nobody looks any different.** `Figure` is not changed. Switching `Figure` over to the table is the next step and waits for the body-fit branch to reach main (see "After body-fit").
 
 ## What is in it
 
@@ -61,23 +61,74 @@ A new scenario dresses someone its own way without a new branch: `Outfit.build(d
 6. Colour tables are in four files (`storm/art.js:50`, `scenery.js:28`, `fire/art.js:6`, `space/art.js:7`); `PEOPLE` is all of them in one place.
 7. A lifejacket's collar is placed 1 cm back whatever the body size (`art.js:115`, a missing `* S`); kept as it is with `raw`.
 
-## After body-fit (branch `body-fit` in `rc-hands`, read only, tip 17a9e93 when surveyed)
+## After body-fit: the fold-in, row by row
 
-What it changes in `Figure`, and where each lands in the table:
+Read from `rc-hands`, branch `body-fit-r1b` tip 10546ac (release 1 rework, NOT yet accepted; re-check these lines against whatever commit reaches main), `git diff main...body-fit-r1b -- js/storm/art.js`. Line numbers are that branch's `js/storm/art.js`. Release 1 changes four things `Figure`'s constructor builds; everything else in the diff is `update` (how pieces are placed each frame) and is not outfit.
 
-- Limb radii become named (`RU .07, RF .058, RT .09, RS .074`) with rings as radius + the SAME offsets this table uses: change the four numbers in `LIMB.human`; dog thigh `.068`. No row changes.
-- Hands: the ball hand is replaced by `Hand.make({ kind })` (`js/hand.js`) with kind fire / space / flight / medical / bare / rescue chosen by look. Table: `HANDS` gets a `kind` per kit and the cuff row becomes the soft wrist band; the choice by look name (`/^(medic|para)/`) becomes a column of `PEOPLE`.
-- Fins: each foot holds BOTH fins and boots and shows one (`this.fins`, `d.fins`); a slab on the back when off (`finBack`), to become the waist clip (its technique card is the branch tip). Table: `feet: 'fins'` becomes a pair with a rule, and the stowed fins a `TORSO` piece with `as` and `keep`.
-- Dog legs drawn from the flanks, the trunk tilted forward (`d.D.back`), flat feet when seated: all in `update`, not outfit; the builder must pass `leg` through `bones` and `ends`.
+### A. The approved body (release 1) - numbers only, no row changes
 
-Steps once body-fit's first release is on main (about 2.5 h agent time, one release, no look change):
-1. Rebase `outfit-table`, re-run `test/outfit.js`, fold the changes above into the rows until it is equal again (1 h).
-2. Replace the body of `Figure`'s constructor and `face()` with `Object.assign(this, Outfit.build(d))`, add `js/outfit.js` to `index.html` before `js/storm/art.js` uses it, move `ball`/`pill` in by export instead of the builder's copies; `LOOK` becomes `Outfit.PEOPLE` (the other three files' `Object.assign(LOOK, ...)` rows go) (1 h).
-3. Proof for that release: a picture test instead of this one (the old constructor is gone): the same figures rendered before and after must be the same pixels; `test/smoke.js`; `test/same.js` is not affected (drawing only) but run it (0.5 h).
+| What | Game line | Table change |
+|---|---|---|
+| Human limb radii `RU .07, RF .058, RT .09, RS .074` (were .078 .068 .1 .085) | art.js:88 | `LIMB.human = { up: .07, fore: .058, thigh: .09, shin: .074 }` |
+| Dog thigh .068 (was .075) | art.js:92 | `LIMB.dog.thigh = .068` |
+| Every ring, cuff and boot top | art.js:94-97, 101, 103, 105 | NONE. Checked one by one: body-fit writes them as radius + offset and every offset is the one the table already has (turnout +.006 +.007 +.006; suit rings +.006 +.005 +.006 +.005; arm band +.007; leg loop +.008; knee pad +.011; hem +.008; cuff fore +.015; boot top shin +.013) |
+| Trunk, hats, face, shirt, lifejacket, harness, swimmer's kit, axe | - | NONE: no line of them is in the diff |
+| Shoulders, hips, neck, head places (`HUMAN` in sim.js:133, `back: .02`) | sim.js | Not outfit: they come in with the doll (`d.D`, `d.p`) |
+| `this.tilt` (trunk leans forward of the hip-shoulder line) | art.js:83 | Not a row. The builder must set it: `out.tilt = W.body !== 'dog' && d.D.back ? [d.D.sh[1] / l, d.D.back / l] : null` with `l = Math.hypot(d.D.sh[1], d.D.back)`; `test/outfit.js` `holds()` gets `f.tilt` added |
+| Space and Dead Air stay on the old skeleton (`HUMAN0`, `old: 1`) | space/sim.js:51 | Nothing: same radii for everyone, the skeleton is the doll's |
+
+### B. Dog legs from the flanks (release 1) - one new table, builder passes it through
+
+- Game (art.js:90, 92, 107): each dog leg is drawn shorter and moved to the flank. `DL = { L: [[d.p.sL, .22/.34, -.04, .01, .12], [d.p.hL, .22/.36, -.05, .04, .13]], R: [[d.p.sR, .22/.34, .04, .01, .12], [d.p.hR, .22/.36, .05, .04, .13]] }` = per leg `[root joint, how much shorter, out, along the spine, down]`.
+- Table: `const FLANK = { dog: { fore: ['s', .22 / .34, .04, .01, .12], hind: ['h', .22 / .36, .05, .04, .13] } }` (out is signed by side: -1 left, +1 right).
+- Builder: for a dog, bone length is `d.D.arm[i] * S * fore[1]` or `d.D.leg[i] * S * hind[1]`; `out.bones.push([m, p, q, leg])` (4th item, undefined for people); each of `out.ends` gets a 5th item, the same `leg` list for a dog, `null` for people.
+- `test/outfit.js` `holds()`: add the 4th and 5th items to what is compared.
+
+### C. Fins and boots as a pair (release 1) - `FEET` gets one row set, `wear` gets a pair
+
+- Game (art.js:102-104): a player in a `rescue` or `survivor` kit has on EACH foot two groups, `fin` then `boot`, both `userData.keep`, each merged on its own (`Scenery.bake`), `fin.visible = false` when built; `this.fins = [[fin, boot], [fin, boot]]`. `update` (art.js:190-191) shows one of the two: `d.fins` on the doll decides, and with `d.fins` undefined the fins are worn everywhere, as live.
+- The boot of that pair is NOT the person's `boot` colour: it is INK `0x20242c`, sole `0x4a5260`, top `shade(INK, 1.45)` (art.js:103). So swimmer (orange fins) gets black boots.
+- Table rows:
+  - `FEET.fins` unchanged (pocket INK, blade `'boot'`).
+  - NEW `FEET.swimBoots: [['rbox', [.15, .13, .28, .055], INK, [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x4a5260, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', INK, 1.45], [0, .085, .01], nl]]` (`colour()` must take a number inside `['shade', n, k]`; it does: `colour(c[1])`).
+  - `wear()`: `feet: crew ? ['fins', 'swimBoots'] : fire ? 'fireBoots' : 'boots'`.
+- Builder: when `W.feet` is a list, make one group per name inside the foot group, in that order, bake each, `keep` each, hide the first (`fin.visible = false`), and `(out.fins ||= []).push([fin, boot])`. The foot group itself is still baked after (art.js:106), which leaves kept children alone.
+- Nobody else's feet change: `boots`, `fireBoots`, `paw` rows stay.
+
+### D. Stowed fins: the slab on the back now, the waist clip next
+
+- Release 1 (art.js:136): `if (fins && d.look !== 'pilot' && d.look !== 'crew') this.finBack = B(.28, .36, .076, .016, L.boot, 0, .37, .184)` with `keep`, added to the trunk AFTER the face is built and before the merging, WITH an outline (no `line: false`). Shown only when the fins are off; `js/main.js:279` reads `fg.finBack.visible` to push the float ring back 8 cm.
+- Table row: NEW `TORSO.finsStowed: [['rbox', [.28, .36, .076, .016], 'boot', [0, .37, .184], { as: 'finBack', keep: true }]]`.
+- `wear()`: `torso: [..., ...(crew && hat !== 'flightHelmet' ? ['finsStowed'] : [])]` LAST in the list (it is the last piece on the trunk in the game). Note the game tests the look NAME (`pilot`, `crew`); in the table that is `head: 'flightHelmet'`, or better a new column `stow: false` on those two `PEOPLE` rows.
+- Piece order check: the game adds it after `inHand` and the head's pieces, but those are on other groups (`g`, `head`); within `torso` it is last. So the table order matches.
+- WAIST CLIP (card `rc-hands/handover/tools/body/CARD-FIN-CLIP.md`, commit 17a9e93, accepted with conditions, built after release 1, NO code yet): the same pair (7.6 cm thick, 28 x 36 cm) hangs from a ring on the harness belt at the LEFT hip, blades down the outside of the left thigh; sitting, it swings on to the left thigh. When built it lands as:
+  - `TORSO.finsStowed` row moves from `[0, .37, .184]` (back) to the left hip and gains the ring: one more row `['torus', [.035, .012, 6, 12], PALE, [left hip], nl]`. Exact places come from the body session's fit sheets; not known yet.
+  - It must swing (hip when standing, thigh when seated): so it needs `as: 'finBack'` (or a new name `finClip`) and `keep`, and `update` places it. `js/main.js:279` float offset then no longer applies (clip is not on the back): that line goes with the body session's change, not ours.
+  - Two real fin shapes instead of a slab = the `FEET.fins` rows reused twice inside one kept group: the builder already has the rows.
+  - The on/off moment is the doll's `d.fins` (true worn, false boots), run by the sim: not outfit.
+  - If the clip is for pilots too (owner: a pilot in the back plays as a swimmer in pilot uniform) the `stow: false` cell on `pilot` and `crew` is the one place to change.
+
+### E. NOT in release 1 (on `body-fit` 111c419, later release) - listed so the next fold-in is known
+
+- Hands: the ball hand becomes `Hand.make({ kind })` (`js/hand.js`, 227 lines, loaded by index.html) at 1.25 size, for everyone except bystanders built as scenery (`LITE > 1` keeps the ball hand). Table: `HANDS.hand` becomes `{ make: 'Hand', kind }` plus the wrist band row; `kind` (fire / space / flight / medical / bare / rescue) becomes a column of `PEOPLE` or of the kit. `finBack` also hidden in a front seat (`d.mode` fly or gun): `update`, not outfit.
+
+### Steps once body-fit's first release is on main (about 2.5 h agent time, one release, no look change)
+
+1. Merge main into `outfit-table`. `node test/outfit.js` will FAIL on every human (limb radii) and the dog: expected. Apply A, B, C, D above (about 25 lines of `js/outfit.js`, 2 of the test) until it prints `all ok` again; re-run `node handover/tools/outfit-sheet.js` (0 cells may differ) and open the pages (1 h).
+2. Replace the body of `Figure`'s constructor and `face()` with `Object.assign(this, Outfit.build(d))`, add `js/outfit.js` to `index.html` before `js/storm/art.js` uses it, move `ball`/`pill` in by export instead of the builder's copies; `LOOK` becomes `Outfit.PEOPLE` (the other three files' `Object.assign(LOOK, ...)` rows go) (1 h). This edits game files: a release.
+3. Proof for that release: the old constructor is gone, so keep a copy of it in `test/` (frozen from the commit before) for `test/outfit.js` and the sheet to compare against; `test/smoke.js`; `test/same.js` both missions, both crew shapes (drawing only, but run it) (0.5 h).
+
+## For the owner to decide (found by the survey; nothing changed)
+
+1. ONLY THE FIRST SWIMMER HAS A HELMET. `swimmer2` to `swimmer5` are bare-headed with no hair (sheet pages 01 and 15-16). In the table it is `head: 'swimHelmet'` on four rows. Changes how people look: his call. Options: helmets for all five / leave / hair instead.
+2. A PLAYER IN THE PILOT'S SEAT WEARS FINS AND KNEE PADS (sheet page 17, "pilot player"). Fins are worn by every player who is not in fire or space, whatever the seat. His rules "pilot is dressed as the pilot" and "fins on a waist clip" meet here. Options: flight crew get boots and no knee pads, no clip / flight crew get the waist clip like swimmers (a pilot in the back plays as a swimmer) / leave.
+3. Same root: a SWIMMER-LOOK player keeps the swimmer look at the controls (orchestrator's reading 20:06, "outfit follows the player"); the table can instead dress by seat. Only if he wants it.
+4. Players' harness straps are RED, the AI pilot's and crewman's ORANGE (pages 01 and 17). Likely meant (tells players from AI); say if not.
+5. Release 1 boots under the fins are BLACK for every swimmer, whatever their fin colour (C above). Seen once fins come off (waist clip). Body session's choice; mention when the clip is shown to him.
 
 ## Limits
 
 - The builder copies `ball` and `pill` from `art.js` (they are not exported) and reads how coarse the game is building from `Art.rod`; step 2 above removes both.
 - `face()` (eyes, nose, ears, brows, mouth) is code, not rows: it is the same on everyone.
 - The table restates the colours of `LOOK` until step 2; the test fails if the two drift.
-- Not looked at on a screen: the proof is that the pieces are identical, not a picture. Nothing tried on a phone, tablet or controller.
+- Pictures: `node handover/tools/outfit-sheet.js` draws every `PEOPLE` row from the table beside the game's own figure and compares the pixels (pages in `handover/pictures/outfit-table/`, 179 cells, 0 differ on main bb3e958; `MUTATE=1` shows the compare catches a buckle moved 1 cm). One standing pose only; the dog is seen along its back; drawn on the tool's own canvas and light, not in a game scene. Nothing tried on a phone, tablet or controller.
