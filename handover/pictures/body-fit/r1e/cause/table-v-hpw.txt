@@ -1,0 +1,115 @@
+
+KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/v-hpw  ? ?  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+wire-unclip           FAIL      241         60       28.3          40 none set      0  yes            39.9
+hull-feet             FAIL      361         17       30.6           6      9.5      0  yes            38.3
+deck-feet             FAIL      421         16       17.7          10     14.8      0  yes            48.7
+tow                   FAIL      337         73         35           6    116.1      0  yes            30.5
+raft-deck             FAIL      230         37       46.8          19 none set      0  yes            28.7
+casualty-water        FAIL      361          6         19           1 none set      0  yes            24.5
+
+wire-unclip:
+  CLIP  Rescuer: left thigh in deck and fittings 28.3 cm at step 150 (15 steps, 145-197)
+  CLIP  Rescuer: left shin in deck and fittings 27.1 cm at step 149 (40 steps, 141-233)
+  CLIP  Rescuer: right thigh in deck and fittings 27.1 cm at step 149 (20 steps, 147-194)
+  CLIP  Rescuer: head in deck and fittings 25.9 cm at step 160 (47 steps, 157-203)
+  CLIP  Rescuer: torso in strop loop on the hook 24.7 cm at step 14 (24 steps, 0-23)
+  CLIP  Rescuer: right shin in deck and fittings 24.6 cm at step 149 (32 steps, 142-233)
+  ... 54 more pairs in run.json
+  JOINT Rescuer right knee bent backwards 127 deg (limit 5) at step 196 (8 steps)
+  JOINT Rescuer left elbow bent backwards 52.2 deg (limit 5) at step 152 (2 steps)
+  JOINT Rescuer right shin longer than its bone (43.2 cm) by 4.2 cm (limit 1) at step 105 (5 steps)
+  JOINT Rescuer left foot jumped in one step by 26.6 cm (limit 8) at step 140 (29 steps)
+  JOINT Rescuer right knee jumped in one step by 24.3 cm (limit 8) at step 140 (17 steps)
+  JOINT Rescuer left shin longer than its bone (43.2 cm) by 2.8 cm (limit 1) at step 144 (2 steps)
+  ... 34 more joint lines in run.json
+  look at: step 105, step 149, step 150, step 152, step 160, step 196 (front/side/back/other-NNNN.png)
+
+hull-feet:
+  CLIP  Rescuer: left foot in hull fitting 30.6 cm at step 30 (144 steps, 0-144)
+  CLIP  Rescuer: right foot in bilge keel plate 28.8 cm at step 209 (169 steps, 192-360)
+  CLIP  Rescuer: right shin in hull fitting 28.7 cm at step 129 (31 steps, 37-131)
+  CLIP  Rescuer: left shin in hull fitting 28 cm at step 102 (134 steps, 10-155)
+  CLIP  Rescuer: left foot in bilge keel plate 26 cm at step 286 (148 steps, 213-360)
+  CLIP  Rescuer: right foot in hull fitting 23.7 cm at step 129 (102 steps, 0-131)
+  ... 11 more pairs in run.json
+  JOINT Rescuer right ankle toes pulled up towards the shin (as drawn) 59.3 deg (limit 20) at step 67 (196 steps)
+  JOINT Rescuer left ankle toes pulled up towards the shin (as drawn) 55.2 deg (limit 20) at step 205 (199 steps)
+  JOINT Rescuer left foot jumped in one step by 11.1 cm (limit 8) at step 162 (9 steps)
+  JOINT Rescuer right knee jumped in one step by 10.5 cm (limit 8) at step 131 (4 steps)
+  JOINT Rescuer right foot jumped in one step by 9.6 cm (limit 8) at step 132 (6 steps)
+  JOINT Rescuer left knee jumped in one step by 8.5 cm (limit 8) at step 219 (3 steps)
+  SLIDE Rescuer left foot on the hull 5.7 cm at step 182
+  SLIDE Rescuer right foot on the hull 9.5 cm at step 209
+  sole  Rescuer left foot (boot and fin, every drawn point) on the hull: deepest 0 cm under the surface at step 0 (over 2 cm for 0 of 360 steps, mean 0 cm), lowest point on average 7.3 cm above it, widest gap under a planted foot 17.8 cm at step 204; the surface function against the DRAWN surface under the foot: -0.1 cm (worst -0.3 cm, 36 samples)
+  sole  Rescuer right foot (boot and fin, every drawn point) on the hull: deepest 0 cm under the surface at step 0 (over 2 cm for 0 of 360 steps, mean 0 cm), lowest point on average 7.7 cm above it, widest gap under a planted foot 21.5 cm at step 120; the surface function against the DRAWN surface under the foot: -0.2 cm (worst -0.3 cm, 36 samples)
+  look at: step 30, step 67, step 102, step 129, step 162, step 182, step 205, step 209 (front/side/back/other-NNNN.png)
+
+deck-feet:
+  CLIP  Rescuer: right thigh in Rescuer: right hand 17.7 cm at step 343 (311 steps, 0-420)
+  CLIP  Rescuer: right forearm in Rescuer: right thigh 16.1 cm at step 344 (104 steps, 0-414)
+  CLIP  Rescuer: right shin in Rescuer: right hand 10.5 cm at step 344 (5 steps, 342-346)
+  CLIP  Rescuer: left thigh in Rescuer: left hand 9.6 cm at step 92 (301 steps, 0-420)
+  CLIP  Rescuer: torso in Rescuer: right forearm 8.9 cm at step 291 (399 steps, 0-420)
+  CLIP  Rescuer: right shin in Rescuer: left foot 8.9 cm at step 174 (5 steps, 173-228)
+  ... 10 more pairs in run.json
+  JOINT Rescuer right ankle toes pulled up towards the shin (as drawn) 36.3 deg (limit 20) at step 190 (74 steps)
+  JOINT Rescuer left ankle toes pulled up towards the shin (as drawn) 36.1 deg (limit 20) at step 164 (108 steps)
+  JOINT Rescuer right foot jumped in one step by 14.4 cm (limit 8) at step 343 (14 steps)
+  JOINT Rescuer left hip thigh behind the body 53.6 deg (limit 30) at step 369 (29 steps)
+  JOINT Rescuer left hand jumped in one step by 12.9 cm (limit 8) at step 346 (7 steps)
+  JOINT Rescuer right knee jumped in one step by 10.7 cm (limit 8) at step 199 (3 steps)
+  ... 4 more joint lines in run.json
+  SLIDE Rescuer left foot on the deck 6.4 cm at step 145
+  SLIDE Rescuer right foot on the deck 14.8 cm at step 300
+  sole  Rescuer left foot (boot and fin, every drawn point) on the tanker: deepest 0 cm under the surface at step 0 (over 2 cm for 0 of 420 steps, mean 0 cm), lowest point on average 5.3 cm above it, widest gap under a planted foot 9.5 cm at step 189; the surface function against the DRAWN surface under the foot: 0.5 cm (worst 0.5 cm, 42 samples)
+  sole  Rescuer right foot (boot and fin, every drawn point) on the tanker: deepest 0 cm under the surface at step 0 (over 2 cm for 0 of 420 steps, mean 0 cm), lowest point on average 6.3 cm above it, widest gap under a planted foot 19.6 cm at step 403; the surface function against the DRAWN surface under the foot: 0.5 cm (worst 0.5 cm, 42 samples)
+  look at: step 92, step 145, step 164, step 190, step 343, step 344 (front/side/back/other-NNNN.png)
+
+tow:
+  CLIP  Rescuer: right hand in Casualty: torso 35 cm at step 48 (304 steps, 20-323)
+  CLIP  Rescuer: right forearm in Casualty: torso 33.3 cm at step 52 (315 steps, 22-336)
+  CLIP  Rescuer: torso in Casualty: right thigh 31.5 cm at step 58 (25 steps, 50-74)
+  CLIP  Rescuer: right upper arm in Casualty: torso 27.6 cm at step 81 (292 steps, 34-336)
+  CLIP  Rescuer: torso in Casualty: right forearm 27.5 cm at step 73 (28 steps, 62-89)
+  CLIP  Rescuer: torso in Casualty: right upper arm 26 cm at step 73 (70 steps, 66-327)
+  ... 67 more pairs in run.json
+  JOINT Rescuer right elbow bent backwards 137.7 deg (limit 5) at step 101 (14 steps)
+  JOINT Rescuer neck head turned round (as drawn) 180 deg (limit 80) at step 108 (174 steps)
+  JOINT Rescuer left ankle toes pointed down the line of the shin (as drawn) 90 deg (limit 50) at step 65 (214 steps)
+  JOINT Rescuer right ankle toes pointed down the line of the shin (as drawn) 90 deg (limit 50) at step 65 (214 steps)
+  JOINT Rescuer right shoulder twisted inwards (the forearm folds 150 deg round from the front of the arm), past range by 59.6 deg (limit 0) at step 110 (68 steps)
+  JOINT Casualty right hip twisted (the shin folds 51 deg round from the back of the thigh), past range by 5.6 deg (limit 0) at step 59 (18 steps)
+  SLIDE Rescuer right hand on the casualty's far shoulder 116.1 cm at step 92
+  look at: step 48, step 52, step 58, step 65, step 81, step 92, step 101, step 108 (front/side/back/other-NNNN.png)
+
+raft-deck:
+  CLIP  Deck crew: head in deck and fittings 46.8 cm at step 122 (101 steps, 0-229)
+  CLIP  Deck crew: left thigh in Deck crew: right foot 23.4 cm at step 105 (11 steps, 102-114)
+  CLIP  Deck crew: head in Deck crew: right forearm 21.3 cm at step 141 (17 steps, 138-154)
+  CLIP  Deck crew: head in Deck crew: right upper arm 19.9 cm at step 141 (9 steps, 137-145)
+  CLIP  Deck crew: left shin in Deck crew: right foot 18.7 cm at step 103 (15 steps, 97-114)
+  CLIP  Deck crew: torso in deck and fittings 17.1 cm at step 0 (97 steps, 0-229)
+  ... 31 more pairs in run.json
+  JOINT Deck crew right elbow bent backwards 138.1 deg (limit 5) at step 128 (11 steps)
+  JOINT Deck crew left elbow bent backwards 112.9 deg (limit 5) at step 134 (99 steps)
+  JOINT Deck crew left foot jumped in one step by 31.1 cm (limit 8) at step 111 (24 steps)
+  JOINT Deck crew right knee jumped in one step by 25.8 cm (limit 8) at step 81 (3 steps)
+  JOINT Deck crew left knee jumped in one step by 24.3 cm (limit 8) at step 81 (5 steps)
+  JOINT Deck crew right foot jumped in one step by 20.3 cm (limit 8) at step 81 (19 steps)
+  ... 13 more joint lines in run.json
+  look at: step 105, step 111, step 122, step 128, step 134, step 141 (front/side/back/other-NNNN.png)
+
+casualty-water:
+  CLIP  Casualty: head in Casualty: right hand 19 cm at step 77 (83 steps, 9-232)
+  CLIP  Casualty: head in Casualty: right forearm 11.2 cm at step 77 (59 steps, 12-126)
+  CLIP  Casualty: head in Casualty: left hand 7.7 cm at step 358 (73 steps, 245-360)
+  CLIP  Casualty: torso in Casualty: right hand 3.7 cm at step 235 (6 steps, 232-238)
+  CLIP  Casualty: torso in Casualty: right forearm 2.9 cm at step 68 (15 steps, 18-124)
+  CLIP  Casualty: torso in Casualty: left hand 2.8 cm at step 360 (7 steps, 354-360)
+  JOINT Casualty neck head turned round (as drawn) 171.5 deg (limit 80) at step 331 (30 steps)
+  look at: step 77, step 235, step 331, step 358 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/kit3-v-hpw/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 211.2 s

@@ -1,0 +1,18 @@
+same sea exit 0
+same trawler exit 0
+same tanker exit 0
+same rig exit 0
+same flood exit 0
+same space exit 0
+same dead exit 0
+smoke exit 0
+seats exit 0 ok 38 FAIL 0
+skid exit 0 ok 52 FAIL 0
+step exit 0 ok 5 FAIL 0
+hoist exit 0 ok 15 FAIL 0
+strop exit 0 ok 25 FAIL 0
+wire-heli exit 0 ok 6 FAIL 0
+carry exit 0 ok 16 FAIL 0
+swimmers exit 0 ok 28 FAIL 0
+rope exit 0 ok 19 FAIL 0
+raft exit 0 ok 15 FAIL 0
