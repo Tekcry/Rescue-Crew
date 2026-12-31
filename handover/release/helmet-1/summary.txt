@@ -1,9 +1,12 @@
-tree 70458a5 23:30
+tree 4ccddc9 23:39
+outfit exit 0 :: node test/outfit.js
 sizes exit 0 :: node test/sizes.js
 sizes-hoist exit 0 :: node test/sizes-hoist.js
 smoke exit 0 :: node test/smoke.js
 kit exit 1 :: node handover/tools/kit/check.js door-sit three-up cabin-full --out handover/kit-out
 same-sea exit 0 :: node test/same.js sea storm 90
 same-trawler exit 0 :: node test/same.js trawler storm 90
-same-sea-solo exit 0 :: SOLO=1 node test/same.js sea storm 90
-same-trawler-solo exit 0 :: SOLO=1 node test/same.js trawler storm 90
+same-sea-solo exit 0 :: node test/same.js sea storm 90
+same-trawler-solo exit 0 :: node test/same.js trawler storm 90
+cmp exit 1
+ALL-DONE

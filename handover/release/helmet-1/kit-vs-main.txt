@@ -1,11 +1,28 @@
-door-sit: looks 70458a5 pairs 0 worst 0 joints 0 | main deec49b pairs 0 worst 0 joints 0 | pairs that differ (any step, 0.5 cm up): 0; joint records identical
+door-sit: looks 3311f3e pairs 0 worst 0 joints 0 | main deec49b pairs 0 worst 0 joints 0 | pairs that differ (any step, 0.5 cm up): 0; joint records identical
   rescuer head pairs on looks (all depths recorded): none
   rescuer head pairs on main: none
-three-up: looks 70458a5 pairs 0 worst 0 joints 3 | main deec49b pairs 0 worst 0 joints 3 | pairs that differ (any step, 0.5 cm up): 0; joint records identical
+three-up: looks 3311f3e pairs 0 worst 0 joints 3 | main deec49b pairs 0 worst 0 joints 3 | pairs that differ (any step, 0.5 cm up): 0; joint records identical
   rescuer head pairs on looks (all depths recorded): none
   rescuer head pairs on main: none
-  rescuer head pairs on looks (all depths recorded): none
-  rescuer head pairs on main: none
-cabin-full: looks 70458a5 pairs 171 worst 19.3 joints 4 | main deec49b pairs 171 worst 19.3 joints 4 | pairs that differ (any step, 0.5 cm up): 0; joint records identical
-  rescuer head pairs on looks (all depths recorded): none
-  rescuer head pairs on main: none
+node:fs:560
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open 'C:\Users\Micha\RescueCrew\rc-outfit\handover\kit-out\bench-rest\run.json'
+    at Object.openSync (node:fs:560:18)
+    at Object.readFileSync (node:fs:444:35)
+    at Object.<anonymous> (C:\Users\Micha\AppData\Local\Temp\claude\s\765168849037\scratchpad\cmp.js:3:25)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\Micha\\RescueCrew\\rc-outfit\\handover\\kit-out\\bench-rest\\run.json'
+}
+
+Node.js v22.23.4

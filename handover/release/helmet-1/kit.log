@@ -1,12 +1,12 @@
-door-sit ... pass 21.9 s
-three-up ... FAIL 32.4 s
-cabin-full ... FAIL 19.2 s
+door-sit ... pass 22.9 s
+three-up ... FAIL 30.8 s
+cabin-full ... FAIL 18.7 s
 
-KIT CHECK  C:/Users/Micha/RescueCrew/rc-outfit  helmet-1 70458a5 +uncommitted  limit 2 cm clipping, 2 cm slide
+KIT CHECK  C:/Users/Micha/RescueCrew/rc-outfit  helmet-1 3311f3e +uncommitted  limit 2 cm clipping, 2 cm slide
 scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
-door-sit              pass      211          0          0           0        0      0  -              21.9
-three-up              FAIL      210          0          0           3 none set      0  yes            32.4
-cabin-full            FAIL       91        171       19.3           4 none set      0  -              19.2
+door-sit              pass      211          0          0           0        0      0  -              22.9
+three-up              FAIL      210          0          0           3 none set      0  yes            30.8
+cabin-full            FAIL       91        171       19.3           4 none set      0  -              18.7
 
 three-up:
   JOINT Rescuer 1 right elbow bent backwards 107.1 deg (limit 5) at step 157 (59 steps)
@@ -30,10 +30,10 @@ cabin-full:
 
 pictures and records: C:/Users/Micha/RescueCrew/rc-outfit/handover/kit-out/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
 n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
-total 74.3 s
+total 73.9 s
 
-REVIEW SHEET (21 s): open C:/Users/Micha/RescueCrew/rc-outfit/handover/kit-out/review-1.png first, then the rest in order (or review.html)
-  FLAGGED: 28 of 37 pictured steps = 112 of 148 step pictures
-  tier 1 (measured fault): 13 steps, 52 pictures; tier 2 (worth a look): 6 steps, 24 pictures; tier 3 (key pose): 9 steps, 36 pictures
-  by rule (steps): CLIP 7, KIT 10, KEY 10, PHASE 12, MOTION 11, DEEP 2, PLANT 2, JOINT 5
-  review-1.png to review-30.png: 1 first page, 28 enlarged pages, the rest index and lists
+REVIEW SHEET (17 s): open C:/Users/Micha/RescueCrew/rc-outfit/handover/kit-out/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 19 of 27 pictured steps = 76 of 108 step pictures
+  tier 1 (measured fault): 6 steps, 24 pictures; tier 2 (worth a look): 5 steps, 20 pictures; tier 3 (key pose): 8 steps, 32 pictures
+  by rule (steps): JOINT 4, CLIP 3, KIT 4, DEEP 1, KEY 8, PHASE 10, MOTION 7
+  review-1.png to review-21.png: 1 first page, 19 enlarged pages, the rest index and lists
