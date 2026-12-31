@@ -178,12 +178,13 @@ class Doll {
     return f;
   }
   // Turn the torso towards a facing, as a couple on the torso points
-  orient(up, fwd, kp, kd) {
+  orient(up, fwd, kp, kd, trim) {
     const f = this.f, e = a1.set(0, 0, 0);
     if (up) { e.crossVectors(f.up, up); if (f.up.dot(up) < 0) { if (e.lengthSq() < .01) e.copy(f.right); e.normalize(); } }
     if (fwd) { a2.crossVectors(f.fwd, fwd); let s = a2.dot(f.up); if (f.fwd.dot(fwd) < 0) s = s < 0 ? -1 : 1; e.addScaledVector(f.up, s); }
     e.multiplyScalar(kp); if (up) e.addScaledVector(f.w, -kd); else e.addScaledVector(f.up, -kd * f.w.dot(f.up));
     for (const q of [...this.core, this.p.nk, this.p.hd]) { const x = q.x - f.c.x, y = q.y - f.c.y, z = q.z - f.c.z; q.ax += e.y * z - e.z * y; q.ay += e.z * x - e.x * z; q.az += e.x * y - e.y * x; }
+    if (trim) { /* the turn above is not a pure turn: it also pushes the whole body along (the points it works on do not balance about f.c). trim takes that share of the push out again. Only the dive of the approved body asks for it (diving): with its shoulders 5 cm lower the same turn carried it 0.7 to 1.0 m further out from the helicopter than the body before it */ const L = [...this.core, this.p.nk, this.p.hd]; let M = 0, fx = 0, fy = 0, fz = 0; for (const q of L) { const x = q.x - f.c.x, y = q.y - f.c.y, z = q.z - f.c.z, m = q.m; M += m; fx += m * (e.y * z - e.z * y); fy += m * (e.z * x - e.x * z); fz += m * (e.x * y - e.y * x); } fx *= trim / M; fy *= trim / M; fz *= trim / M; for (const q of L) { q.ax -= fx; q.ay -= fy; q.az -= fz; } }
   }
   drive(q, tx, ty, tz, kp) { // muscle: pull a joint to a target, push the torso back by the same force
     const kd = 1.25 * Math.sqrt(kp), v = this.f.v, fx = q.m * clamp(kp * (tx - q.x) - kd * (q.vx - v.x), -160, 160), fy = q.m * clamp(kp * (ty - q.y) - kd * (q.vy - v.y), -160, 160), fz = q.m * clamp(kp * (tz - q.z) - kd * (q.vz - v.z), -160, 160);
@@ -718,7 +719,7 @@ class Sim {
     const D = d.own.dive, v = d.f.v, w = sea_(this, d.f.c.x, d.f.c.z), high = d.f.c.y - w.h, eta = v.y < -1 ? high / -v.y : 9; D.t += DT;
     if (d.wet > .2 || (d.g && D.t > .4) || D.t > 7) { const along = d.f.up.dot(a5.copy(v).normalize()), sp = Math.max(D.sp || 0, v.length()); d.own.dive = null; if (d.g) return false; this.emit('plunge', { x: d.f.c.x, y: w.h, z: d.f.c.z }, sp); d.fallV = d.fallT = 0; if (this.comeDown(d, sp, along < .55 ? 1.8 : 2.3) < 2 && along < .55 && sp > 9) { this.grip = Math.max(0, this.grip - .35); this.knock(d, null, 1); } /* a flat entry from a height is a fall like any other; a clean one buys another third */ return false; }
     D.sp = v.length(); const want = Math.atan2(v.x * D.o.x + v.z * D.o.z, v.y); D.th += clamp((D.t > .12 ? Math.max(0, want) : 0) - D.th, -3.6 * DT, 3.6 * DT); const c = Math.cos(D.th), s = Math.sin(D.th);
-    d.orient(a5.copy(D.o).multiplyScalar(s).setY(c), a6.copy(D.o).multiplyScalar(c).setY(-s), 75, 14); d.pose(eta < .5 ? 'entry' : 'swan', t, clamp(D.t * 3, 0, 1)); return true;
+    d.orient(a5.copy(D.o).multiplyScalar(s).setY(c), a6.copy(D.o).multiplyScalar(c).setY(-s), 75, 14, d.D.back ? .2 : 0); d.pose(eta < .5 ? 'entry' : 'swan', t, clamp(D.t * 3, 0, 1)); return true;
   }
 
   solveAll() {
