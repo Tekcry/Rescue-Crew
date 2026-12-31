@@ -1,0 +1,13 @@
+ok   71 looks in the game, 71 people in the table: 0 missing, 0 not in the game, 0 colours or kits differ 
+ok   13448 figures (every look x player or not, swimmer's gear, dry, hurt, helmet off, axe, two sizes, both bodies): 821028 pieces compared, 0 figures differ
+ok   trawler  11 people built and 11 moved one frame, 0 differ: 3 rescue swimmer, harness + swimmer's gear; 2 harness; 5 lifejacket; 1 dog
+ok   tanker   17 people built and 17 moved one frame, 0 differ: 3 rescue swimmer, harness + swimmer's gear; 2 harness; 11 lifejacket; 1 dog
+ok   rig      17 people built and 17 moved one frame, 0 differ: 3 rescue swimmer, harness + swimmer's gear; 2 harness; 12 lifejacket
+ok   flood    15 people built and 15 moved one frame, 0 differ: 1 rescue swimmer, harness + swimmer's gear + axe; 2 harness; 9 shirt; 1 dog, dry; 2 rescue swimmer, harness + swimmer's gear
+ok   fire     10 people built and 10 moved one frame, 0 differ: 4 firefighter; 6 shirt
+ok   space    10 people built and 10 moved one frame, 0 differ: 5 pressure suit; 5 shirt
+ok   dead     12 people built and 12 moved one frame, 0 differ: 4 pressure suit, helmet off; 8 shirt
+ok   30 background figures (fewer faces, two levels): 0 differ 
+ok   js/scenery.js loaded, for its merging
+ok   422 figures with their fixed pieces merged as the game merges them: 0 differ 
+all ok

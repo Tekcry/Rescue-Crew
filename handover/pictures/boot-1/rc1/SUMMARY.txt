@@ -1,0 +1,11 @@
+boot-1 light gate on 55a0e69e (boot-1 + body-r1-rc4)
+smoke exit 0 ok 16 FAIL 0
+sizes exit 0 ok 5 FAIL 0
+sizes-hoist exit 0 ok 3 FAIL 0
+skid exit 0 ok 52 FAIL 0
+seats exit 0 ok 38 FAIL 0
+body exit 0 ok 30 FAIL 0
+bodies exit 0 ok 16 FAIL 0
+same sea exit 0
+kit exit 1
+DONE
