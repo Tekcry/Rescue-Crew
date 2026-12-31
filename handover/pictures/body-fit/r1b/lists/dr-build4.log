@@ -1,0 +1,16 @@
+setup {"g":true,"heading":0.007931877316423988}
+deck-run-01 standing 0.2 m/s Rescuer: left thigh in Rescuer: left hand 9; Rescuer: torso in Rescuer: right forearm 7.3; Rescuer: right thigh in Rescuer: right hand 6.9 
+deck-run-02 walking 1.6 m/s Rescuer: right thigh in Rescuer: right hand 9.7; Rescuer: left thigh in Rescuer: left hand 7.1; Rescuer: torso in Rescuer: right forearm 5.7 
+deck-run-03 walking 1.9 m/s Rescuer: right thigh in Rescuer: right hand 8.2; Rescuer: torso in Rescuer: right forearm 7.9; Rescuer: torso in Rescuer: left hand 6.1 
+deck-run-04 walking 2.0 m/s Rescuer: torso in Rescuer: left hand 6; Rescuer: torso in Rescuer: right forearm 5.8; Rescuer: left thigh in Rescuer: left hand 4.5 
+deck-run-05 running 3.0 m/s  
+deck-run-06 running 5.6 m/s Rescuer: right thigh in Rescuer: right hand 7; Rescuer: torso in Rescuer: right hand 5.6; Rescuer: torso in Rescuer: left forearm 4.8 
+deck-run-07 running 5.7 m/s Rescuer: right upper arm in Rescuer: right thigh 6.9; Rescuer: right forearm in Rescuer: right thigh 4.6; Rescuer: right forearm in Rescuer: right shin 4.3 
+deck-run-08 stopping 4.0 m/s  
+deck-run-09 stopping 0.6 m/s Rescuer: right thigh in Rescuer: right hand 8.3; Rescuer: left shin in Rescuer: right foot 7.4; Rescuer: left foot in Rescuer: right foot 6.6 
+deck-run-10 turn and run 5.1 m/s Rescuer: torso in Rescuer: left hand 6.9; Rescuer: left thigh in Rescuer: left hand 6.7; Rescuer: torso in Rescuer: right forearm 5.5 
+deck-run-11 turn and run 5.7 m/s Rescuer: torso in Rescuer: right hand 7.5; Rescuer: right thigh in Rescuer: right hand 6.4; Rescuer: left shin in Rescuer: left hand 3.9 
+deck-run-12 stopping 0.4 m/s Rescuer: right thigh in Rescuer: right hand 5.6; Rescuer: torso in Rescuer: right forearm 5.1; Rescuer: torso in Rescuer: left hand 3.2 
+wire to the middle of the head, nearest (m): {"0":9}
+{"jump":{"cm":22.8,"where":"left foot at 2.18 s","fromToInBodyAxes":[[-0.08,-0.57,0.28],[-0.11,-0.47,0.48]]},"pop":{"cm":10.9,"where":"left foot at 2.22 s"},"turn":{"degPerStep":6,"at":3.88},"travel":{"cm":1874.3,"withNoLimbHolding":1648.2,"frame":"gl"},"kick":{"cmPerStep":1,"at":3.82},"planted":[{"what":"left foot on the deck","slideCm":7.3,"meanCm":4.7,"spans":8},{"what":"right foot on the deck","slideCm":6.1,"meanCm":4.5,"spans":7}],"joints":[{"what":"knee bent the wrong way","most":13,"limit":10,"unit":"deg","at":2.28,"over":true},{"what":"thigh behind the body","most":67,"limit":30,"unit":"deg","at":3.82,"over":true},{"what":"thigh folded up to the chest","most":129,"limit":125,"unit":"deg","at":4.88,"over":true}],"extra":{}}
+deepest [{"pair":"Rescuer: right thigh in Rescuer: right hand","cm":9.7,"frame":2,"allowed":2,"seen":true},{"pair":"Rescuer: left thigh in Rescuer: left hand","cm":9,"frame":1,"allowed":2,"seen":true},{"pair":"Rescuer: torso in Rescuer: right forearm","cm":7.9,"frame":3,"allowed":2,"seen":true},{"pair":"Rescuer: torso in Rescuer: right hand","cm":7.5,"frame":11,"allowed":2,"seen":true},{"pair":"Rescuer: left shin in Rescuer: right foot","cm":7.4,"frame":9,"allowed":2,"seen":true},{"pair":"Rescuer: torso in Rescuer: left hand","cm":6.9,"frame":10,"allowed":2,"seen":true}]
