@@ -91,3 +91,5 @@ Writes `<stem>-front|side|back|other.png` (1280 x 720, panel included), `table.t
 - MOVE also loads the game's own `js/solid.js` and `js/solidview.js` and draws its boxes: green can be stood on, red blocks a person, blue stops the helicopter and wire only.
 - LIMIT: the game declares boxes for the flood town's buildings only. Helicopter, ships, hull and props collide by their own code and are NOT drawn. To see boxes pick `MOVE: flood-town` (kit scene `flood-town.js`, made for this): 54 buildings drawn with their roofs, walls, chimneys and wires.
 - Headless: add `--balls` to `shot` (with `--scene` it prints the counts).
+
+A drag in the in-game view turns the picture only. It is put on the game's view for the length of one picture and taken off before the next step, because at sea the stick is read against the game's view: before 31 Dec a drag steered every scripted walker (the owner's deck runner went into the rail and fell). A scene now walks the same path whatever the camera was dragged to.
