@@ -1,0 +1,5 @@
+deadly exit 1 ok 28 FAIL 6
+basket exit 0 ok 55 FAIL 0
+plights-fire exit 1 ok 33 FAIL 1
+limp exit 1 ok 9 FAIL 3
+DONE

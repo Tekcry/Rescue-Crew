@@ -1,0 +1,16 @@
+setup {"wet":0.8409852947534527,"v":[-0.338090728713964,0,-0.9411135208664578]}
+swim-01 treading wet 0.8 Rescuer: left upper arm in Rescuer: left hand 3.2 
+swim-02 crawl wet 0.9 Rescuer: right upper arm in Rescuer: right hand 5 
+swim-03 crawl wet 0.2  
+swim-04 crawl wet 0.8 Rescuer: head in Rescuer: left hand 4.6 
+swim-05 crawl wet 0.4 Rescuer: head in Rescuer: right hand 10.4; Rescuer: head in Rescuer: right forearm 9.5; Rescuer: torso in Rescuer: left hand 9 
+swim-06 crawl wet 0.6  
+swim-07 crawl wet 0.2 Rescuer: left foot in Rescuer: right foot 3.3 
+swim-08 crawl wet 0.6 Rescuer: head in Rescuer: right hand 10; Rescuer: torso in Rescuer: left hand 9.3; Rescuer: head in Rescuer: right forearm 8.3 
+swim-09 crawl wet 0.4  
+swim-10 turn wet 0.7  
+swim-11 stopped wet 0.4 Rescuer: torso in Rescuer: left hand 6.5; Rescuer: torso in Rescuer: left forearm 5.1; Rescuer: head in Rescuer: right hand 5.1 
+swim-12 stopped wet 0.8  
+wire to the middle of the head, nearest (m): {"0":9}
+{"jump":{"cm":6.4,"where":"right hand at 5.57 s","fromToInBodyAxes":[[0.27,0.65,-0.22],[0.26,0.69,-0.17]]},"pop":{"cm":1.4,"where":"left hand at 0.53 s"},"turn":{"degPerStep":3.2,"at":0.7},"travel":{"cm":1650.2,"withNoLimbHolding":1650.2,"frame":"w"},"kick":{"cmPerStep":0.5,"at":5.53},"planted":[],"joints":[{"what":"upper arm behind the body","most":124,"limit":60,"unit":"deg","at":5.57,"over":true}],"extra":{"swimSpeed":2.59,"armCyclesPerSecond":0.66,"metresPerArmCycle":3.95}}
+deepest [{"pair":"Rescuer: head in Rescuer: right hand","cm":10.4,"frame":5,"allowed":2,"seen":true},{"pair":"Rescuer: head in Rescuer: right forearm","cm":9.5,"frame":5,"allowed":2,"seen":true},{"pair":"Rescuer: torso in Rescuer: left hand","cm":9.3,"frame":8,"allowed":2,"seen":true},{"pair":"Rescuer: torso in Rescuer: left forearm","cm":7.3,"frame":5,"allowed":2,"seen":true},{"pair":"Rescuer: left thigh in Rescuer: left hand","cm":6.2,"frame":5,"allowed":2,"seen":true},{"pair":"Rescuer: left forearm in Rescuer: left thigh","cm":5.3,"frame":8,"allowed":2,"seen":true}]

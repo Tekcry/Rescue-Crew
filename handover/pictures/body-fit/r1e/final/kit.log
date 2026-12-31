@@ -1,0 +1,38 @@
+three-up ... FAIL 30.8 s
+door-sit ... pass 15.1 s
+skid-out ... FAIL 26.7 s
+
+KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/tip7  ? ?  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+three-up              FAIL      210          3        4.2           3 none set      0  yes            30.8
+door-sit              pass      211          0          0           0        0      0  -              15.1
+skid-out              FAIL      205          0          0           3      1.8      0  yes            26.7
+
+three-up:
+  CLIP  Rescuer 1: right forearm in Rescuer 3: left upper arm 4.2 cm at step 79 (2 steps, 78-79)
+  CLIP  Rescuer 1: right upper arm in Rescuer 3: left upper arm 3.5 cm at step 79 (4 steps, 77-80)
+  CLIP  Rescuer 1: right thigh in Rescuer 1: right hand 2.4 cm at step 50 (1 steps, 50-50)
+  JOINT Rescuer 1 right elbow bent backwards 111.7 deg (limit 5) at step 156 (59 steps)
+  JOINT Rescuer 1 right shoulder twisted inwards (the forearm folds 148 deg round from the front of the arm), past range by 58.1 deg (limit 0) at step 109 (20 steps)
+  JOINT Rescuer 1 right shoulder twisted outwards (the forearm folds 148 deg round from the front of the arm), past range by 57.7 deg (limit 0) at step 159 (8 steps)
+  look at: step 50, step 79, step 109, step 156, step 159 (front/side/back/other-NNNN.png)
+
+skid-out:
+  JOINT Rescuer right elbow bent backwards 111.7 deg (limit 5) at step 130 (59 steps)
+  JOINT Rescuer right shoulder twisted inwards (the forearm folds 148 deg round from the front of the arm), past range by 58.1 deg (limit 0) at step 83 (20 steps)
+  JOINT Rescuer right shoulder twisted outwards (the forearm folds 148 deg round from the front of the arm), past range by 57.7 deg (limit 0) at step 133 (8 steps)
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  slide Rescuer right hand on the door sill 0 cm at step 0
+  slide Rescuer left hand on the hook 1.8 cm at step 64
+  look at: step 83, step 130, step 133 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/kit-final/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 73.1 s
+
+REVIEW SHEET (20 s): open C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/kit-final/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 27 of 41 pictured steps = 108 of 164 step pictures
+  tier 1 (measured fault): 8 steps, 32 pictures; tier 2 (worth a look): 7 steps, 28 pictures; tier 3 (key pose): 12 steps, 48 pictures
+  by rule (steps): KEY 12, PHASE 16, MOTION 9, JOINT 6, KIT 8, CLIP 2, DEEP 1
+  review-1.png to review-29.png: 1 first page, 27 enlarged pages, the rest index and lists

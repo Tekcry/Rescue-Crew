@@ -9,7 +9,10 @@ const nl = { line: false }, two = f => [f(-1), f(1)]; // nl: no outline. two: on
 
 // ---- Sizes ----
 // Limb thickness, in metres on a body of size 1. Bands, cuffs and boot tops are given as so much MORE than the limb they ride on, so a change of body changes them all.
-const LIMB = { human: { up: .078, fore: .068, thigh: .1, shin: .085 }, dog: { up: .062, fore: .05, thigh: .075, shin: .052 } };
+// human: the approved body. human0: the body before it, for whoever is still on the old skeleton (fire, space: a skeleton without `back`).
+const LIMB = { human: { up: .07, fore: .058, thigh: .09, shin: .074 }, human0: { up: .078, fore: .068, thigh: .1, shin: .085 }, dog: { up: .062, fore: .05, thigh: .068, shin: .052 } };
+// A dog's legs are drawn from its flanks, not from the spine: [root joint, how much shorter, out to the side, along the spine, down from it]
+const FLANK = { fore: ['s', .22 / .34, .04, .01, .12], hind: ['h', .22 / .36, .05, .04, .13] };
 const BONES = [['up', 's', 'e', 0], ['fore', 'e', 'a', 1], ['thigh', 'h', 'k', 0], ['shin', 'k', 'f', 1]]; // [limb, from joint, to joint, which of the two lengths (d.D.arm or d.D.leg)]
 
 // ---- Pieces ----
@@ -37,6 +40,7 @@ const FEET = {
   boots: [['rbox', [.15, .13, .28, .055], 'boot', [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x4a5260, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', 'boot', 1.45], [0, .085, .01], nl]], // boot, sole, top
   fireBoots: [['rbox', [.15, .13, .28, .055], 'boot', [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x15181d, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', 'boot', 1.6], [0, .085, .01], nl], ['rbox', [.155, .03, .1, .01], HIVIS, [0, .03, -.175], nl]],
   fins: [['rbox', [.15, .1, .2, .045], INK, [0, 0, -.03]], ['rbox', [.23, .035, .34, .016], 'boot', [0, -.03, -.26]]], // foot pocket and blade
+  swimBoots: [['rbox', [.15, .13, .28, .055], INK, [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x4a5260, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', INK, 1.45], [0, .085, .01], nl]], // a swimmer's boots, shown when the fins are off
   paw: [['ball', [.07], 'glove']]
 };
 const TORSO = {
@@ -149,7 +153,7 @@ function wear(d, o = {}) {
   const fire = L.kit === 'turnout', suit = L.kit === 'pressure', space = suit || L.kit === 'station', crew = own && !fire && !space, gear = own && d.own.strops !== undefined;
   const top = fire ? 'turnout' : suit ? 'pressure' : d.dry ? 'shirt' : L.kit === 'survivor' ? 'lifejacket' : 'harness';
   return { name: (fire ? 'firefighter' : suit ? 'pressure suit' + (d.nohat ? ', helmet off' : '') : (crew ? (hat === 'flightHelmet' ? 'flight crew' : 'rescue swimmer') + ', ' : '') + top) + (gear ? ' + swimmer\'s gear' + (d.axe ? ' + axe' : '') : ''),
-    body: 'human', fat: suit ? 1.27 : 1, bands: fire ? ['turnout'] : suit ? ['suitRings'] : crew ? ['rescue', 'kneePads'] : ['hems'], hands: 'hand', feet: crew ? 'fins' : fire ? 'fireBoots' : 'boots',
+    body: 'human', fat: suit ? 1.27 : 1, bands: fire ? ['turnout'] : suit ? ['suitRings'] : crew ? ['rescue', 'kneePads'] : ['hems'], hands: 'hand', feet: crew ? ['fins', 'swimBoots'] : fire ? 'fireBoots' : 'boots',
     torso: ['trunk', top, 'buckle', ...(gear ? ['swimmerKit'] : []), ...(gear && d.axe ? ['crashAxe'] : [])], inHand: gear, head: ['skull', ...(d.hurt ? ['dressing'] : [])], hat: HATS[hat] ? hat : null, ears: H.ears !== false,
     col: { cuff: fire ? L.suit : suit ? L.band : crew ? INK : ['shade', 'suit', 1.22, .82], strap: own ? RED : ORANGE, loop: L.loop ?? RED }, ...o.wear };
 }
@@ -157,7 +161,9 @@ function wear(d, o = {}) {
 // ---- The builder ----
 // Makes what class Figure's constructor makes, with the same names (g, torso, head, bones, ends, spare, pistol, inHand, eyes, brows, mouth, ears, tail), from a doll d: { S, D, p, look, dog, dry, own, ... }.
 function build(d, o = {}) {
-  const A = globalThis.Art, T = THREE, S = d.S, L = o.person || PEOPLE[d.look], W = wear(d, o), R = LIMB[W.body], fat = W.fat, out = { d, wear: W, bones: [] };
+  const A = globalThis.Art, T = THREE, S = d.S, L = o.person || PEOPLE[d.look], W = wear(d, o), R = LIMB[W.body === 'human' && !d.D.back ? 'human0' : W.body], fat = W.fat, out = { d, wear: W, bones: [] };
+  const dog = W.body === 'dog', l = Math.hypot(d.D.sh ? d.D.sh[1] : 0, d.D.back || 0); out.tilt = !dog && d.D.back ? [d.D.sh[1] / l, d.D.back / l] : null; // the trunk leans forward of the hips-to-shoulders line
+  const flank = (s, arm) => { const [j, k, x, y, z] = FLANK[arm ? 'fore' : 'hind']; return [d.p[j + s], k, s === 'L' ? -x : x, y, z]; }, legs = dog ? { L: [flank('L', 1), flank('L')], R: [flank('R', 1), flank('R')] } : null;
   const lite = { 12: 0, 9: 1, 6: 2 }[A.rod(1, 1, 1, 12).parameters.radialSegments] || 0; // how coarse the game is building just now (Art.lite): background people have fewer faces
   const ball = (r, a = 16, b = 10) => new T.SphereGeometry(r, lite ? Math.min(a, lite > 1 ? 10 : 12) : a, lite ? Math.min(b, lite > 1 ? 7 : 8) : b), pill = (r, l) => new T.CapsuleGeometry(r, l, lite > 1 ? 1 : lite ? 2 : 3, lite > 1 ? 6 : lite ? 8 : 10);
   const colour = c => typeof c === 'number' ? c : Array.isArray(c) ? new T.Color(colour(c[1])).multiplyScalar(c[3] !== undefined && colour(c[1]) === 0xfafafa ? c[3] : c[2]).getHex() : c in W.col ? colour(W.col[c]) : L[c];
@@ -174,12 +180,14 @@ function build(d, o = {}) {
   const g = out.g = new T.Group(), torso = out.torso = new T.Group(), head = out.head = new T.Group(); g.add(torso, head); torso.matrixAutoUpdate = head.matrixAutoUpdate = false;
   // limbs: a pill from joint to joint, and the rings that ride on it
   for (const s of ['L', 'R']) for (const [limb, a, b, i] of BONES) {
-    const arm = limb === 'up' || limb === 'fore', m = A.mesh(pill(R[limb] * fat * S, (arm ? d.D.arm : d.D.leg)[i] * S), colour(W.body === 'dog' || arm ? 'suit' : 'leg')); g.add(m); out.bones.push([m, d.p[a + s], d.p[b + s]]);
+    const arm = limb === 'up' || limb === 'fore', leg = dog ? legs[s][arm ? 0 : 1] : undefined, m = A.mesh(pill(R[limb] * fat * S, (arm ? d.D.arm : d.D.leg)[i] * S * (leg ? leg[1] : 1)), colour(dog || arm ? 'suit' : 'leg')); g.add(m); out.bones.push([m, d.p[a + s], d.p[b + s], leg]);
     for (const n of W.bands) for (const [on, more, h, c, y] of BANDS[n]) if (on === limb) { const r = (R[limb] + more) * fat * S; m.add(A.mesh(A.rod(r, h * S, r, 12), colour(c), { at: [0, (Array.isArray(y) ? len[y[0]] * y[1] + y[2] : y) * S, 0], line: false })); }
   }
   // hands and feet
-  out.ends = ['aL', 'aR', 'fL', 'fR'].map((k, i) => { const foot = i > 1, m = new T.Group(); m.matrixAutoUpdate = false; g.add(m); for (const row of (foot ? FEET[W.feet] : HANDS[W.hands])) put(m, row, i ? -1 : 1);
-    if (W.body !== 'dog' && globalThis.Scenery) Scenery.bake(m); return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot]; });
+  out.ends = ['aL', 'aR', 'fL', 'fR'].map((k, i) => { const foot = i > 1, m = new T.Group(); m.matrixAutoUpdate = false; g.add(m); 
+    if (foot && Array.isArray(W.feet)) { const pair = W.feet.map(n => { const q = new T.Group(); for (const row of FEET[n]) put(q, row); if (globalThis.Scenery) Scenery.bake(q); q.userData.keep = true; m.add(q); return q; }); pair[0].visible = false; (out.fins || (out.fins = [])).push(pair); } /* fins and boots: the figure's update shows one of the two */
+    else for (const row of (foot ? FEET[W.feet] : HANDS[W.hands])) put(m, row, i ? -1 : 1);
+    if (!dog && globalThis.Scenery) Scenery.bake(m); return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot, dog ? legs[k[1]][foot ? 1 : 0] : null]; });
   for (const n of W.torso) for (const row of TORSO[n]) put(torso, row);
   if (W.inHand) { out.inHand = A.mesh(shape(IN_HAND[0], IN_HAND[1]), colour(IN_HAND[2]), { line: false }); out.inHand.visible = false; g.add(out.inHand); }
   for (const n of W.head) for (const row of HEAD[n]) put(head, row);

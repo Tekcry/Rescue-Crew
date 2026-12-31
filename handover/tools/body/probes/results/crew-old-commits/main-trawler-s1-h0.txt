@@ -1,0 +1,20 @@
+     killed at 35 s: Cook, water on no deck, 12.4 m/s on something hard or struck, wire 29 m, fell for 31.7 s, helicopter 20 m above
+     hurt at 35 s: Swimmer, crew off on no deck, 8.7 m/s on something hard or struck, wire 29 m, fell for 34.9 s, helicopter 20 m above
+     lost at 35 s: Cook, was water on nothing at -68,2,-24, 0 s in that state
+  HARMKILL by landed on sp 11.3 heli.v -0.5,-3.3,2.1 rel -1.77,-0.81,-5.14 head rel -1.10,-0.68,-4.84
+  DIE t=40.7 swimmer#0(active) mode free g none hipY 16.85 sea 0.44 hipAbove 16.40 wet 0.00 grip 0.01 own.grip 0.01 fade null load 29.81 maxLoad3s 30.21 fallV 0.00 fallT 2.18 prevFallV 0.00 prevFallT 2.18 dive<3s false sinceDive 139.73 L 7.70 heliAbove 2.41 modes 22.6:out 24.6:skid 26.0:out 26.8:off 40.5:free
+      at Sim.harmKill (zz-crew.js:8:341), <anonymous>:115:21)
+      at P.harmKill (zz-crew.js:10:576)
+      at Sim.peopleStep (zz-crew.js:8:341), <anonymous>:110:35)
+      at Sim.harmStep (zz-crew.js:8:341), <anonymous>:145:44)
+     lost at 404 s: Deckhand, was water on nothing at -69,-3,-22, 404 s in that state
+     lost at 404 s: Cadet, was water on nothing at -142,-3,57, 404 s in that state
+     lost at 405 s: Biscuit, was water on nothing at -132,-4,25, 405 s in that state
+     lost at 405 s: Stoker, was water on nothing at -51,-4,-20, 405 s in that state
+     lost at 457 s: Skipper, was water on nothing at -131,-3,34, 339 s in that state
+  DIE t=595.5 swimmer#0(active) mode free g none hipY -0.88 sea -0.54 hipAbove -0.35 wet 0.68 grip 1.00 own.grip 1.00 fade null load 0.00 maxLoad3s 0.00 fallV 0.00 fallT 0.00 prevFallV 0.00 prevFallT 0.00 dive<3s false sinceDive 694.53 L 2.20 heliAbove -1.04 modes 175.6:in 176.5:sill 186.2:free
+      at Sim.rules (zz-crew.js:8:341), <anonymous>:825:404)
+      at Sim.rules (zz-crew.js:8:341), <anonymous>:50:22)
+      at Sim.step (zz-crew.js:8:341), <anonymous>:462:10)
+      at P.step (zz-crew.js:11:42)
+ok   trawler   storm    fight wind person: pilot    done saved 0/6 in 596 s, lowest grip 0.00, dropped 0, lowest height -3.5 m, airframe 0.00, helicopters lost 1, swimmers lost 2, killed by a fall 1, hurt or killed by the hook 2, wire parted 0, turned 2121, 15 trips, 45 s on foot, 11 falls, 0 seas aboard, 1.95 ms a step

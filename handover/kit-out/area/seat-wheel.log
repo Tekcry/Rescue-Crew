@@ -1,0 +1,5 @@
+ok   a person in the pilot's seat to begin with: fly
+ok   Y held and the right stick pushed: no seat is picked (fly)
+ok   Y held and the left stick pushed at a seat: no seat is picked either, the wheel is off (fly)
+ok   and the left stick goes on flying the helicopter while Y is held (0.301)
+ok   no error on the page

@@ -1,0 +1,11 @@
+  DIE t=181.9 swimmer#0(active) mode free g none hipY -0.35 sea -0.04 hipAbove -0.32 wet 0.76 grip 0.00 own.grip 0.00 fade null load 1.94 maxLoad3s 9.59 fallV 0.00 fallT 0.00 prevFallV 0.00 prevFallT 0.00 dive<3s false sinceDive 280.93 L 19.32 heliAbove 17.47 modes 127.2:skid 127.6:in 128.7:sill 143.0:out 145.0:skid 146.3:out 147.1:off 166.6:free
+      at Sim.fading (zz-crew.js:8:341), <anonymous>:860:10)
+      at Sim.gripStep (zz-crew.js:8:341), <anonymous>:840:518)
+      at eval (zz-crew.js:8:341), <anonymous>:824:58)
+      at Sim.as (zz-crew.js:8:341), <anonymous>:352:61)
+     lost at 389 s: Cadet, was water on nothing at -58,-3,34, 222 s in that state
+     lost at 404 s: Deckhand, was water on nothing at -181,-4,31, 404 s in that state
+     lost at 404 s: Stoker, was water on nothing at -235,-4,24, 404 s in that state
+     lost at 479 s: Cook, was water on nothing at -195,-4,25, 314 s in that state
+FAIL trawler   storm    hover hold person: pilot    not ended saved 2/6 in 1200 s, lowest grip 0.00, dropped 1, lowest height -3.5 m, airframe 0.00, helicopters lost 1, swimmers lost 1, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 5620, 14 trips, 928 s on foot, 11 falls, 0 seas aboard, 2.18 ms a step
+     unfinished: swimmer free undefined 5,8,97 helicopter -312,-3,362 cable 1.0 ferry false tank undefined left 

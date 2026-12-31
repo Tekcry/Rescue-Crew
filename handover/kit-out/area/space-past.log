@@ -1,0 +1,7 @@
+ok   the length of the Habitat with nobody in the way 6.3 s
+ok   somebody adrift in the middle of the room: they go round, and the one touched drifts off 6.3 s (6.3 s with nobody there), held up for 0.0 s at the longest, 1.75 m apart at the least
+ok   somebody adrift right on their line: they go round, and the one touched drifts off 6.1 s (6.3 s with nobody there), held up for 0.0 s at the longest, 0.67 m apart at the least
+ok   somebody adrift a little to one side of it: they go round, and the one touched drifts off 6.1 s (6.3 s with nobody there), held up for 0.0 s at the longest, 0.66 m apart at the least
+ok   one of the computer's crew on their line gets out of the way 6.2 s (6.3 s with nobody there), held up for 0.0 s at the longest, 0.71 m apart at the least
+ok   another player holding on with both hands on their line: round them 6.1 s (6.3 s with nobody there), held up for 0.0 s at the longest, 0.66 m apart at the least
+ok   pressed to a wall by somebody who keeps coming, they get away along it 2.2 s to get 1.2 m off, chest within 20 cm of the wall for 0.0 s

@@ -1,0 +1,51 @@
+== tip2
+FAST body 4 in step 2 fL 9.9 m/s, height over the floor 0.25
+FAST body 6 in step 2 fR 9.4 m/s, height over the floor 0.24
+FAST body 7 lost step 2 fR 10.7 m/s, height over the floor 0.26
+FAST body 7 lost step 21 fL 9.0 m/s, height over the floor 0.09
+FAST body 7 lost step 23 kL 9.8 m/s, height over the floor 0.09
+FAST body 7 lost step 24 kL 12.3 m/s, height over the floor 0.09
+FAST body 7 lost step 25 kL 12.4 m/s, height over the floor 0.08
+FAST body 7 lost step 26 kL 9.6 m/s, height over the floor 0.09
+FAST body 9 lost step 2 fR 9.2 m/s, height over the floor 0.24
+FAST body 10 in step 2 fR 9.3 m/s, height over the floor 0.23
+FAST body 11 lost step 2 fR 9.8 m/s, height over the floor 0.24
+FAST body 14 in step 2 fL 10.1 m/s, height over the floor 0.26
+FAST body 15 lost step 2 fR 9.8 m/s, height over the floor 0.23
+FAST body 17 lost step 2 fR 9.4 m/s, height over the floor 0.23
+FAST body 18 in step 38 sL 9.5 m/s, height over the floor 0.40
+FAST body 18 in step 39 sL 11.1 m/s, height over the floor 0.23
+FAST body 18 in step 40 sL 11.3 m/s, height over the floor 0.14
+FAST body 18 in step 40 sR 9.6 m/s, height over the floor 0.19
+FAST body 18 in step 40 eR 10.6 m/s, height over the floor 0.43
+FAST body 18 in step 40 aR 10.8 m/s, height over the floor 0.69
+FAST body 20 in step 2 fR 9.3 m/s, height over the floor 0.23
+FAST body 21 lost step 2 fR 11.1 m/s, height over the floor 0.25
+ok   still at rest: 0.45 m/s
+FAIL nothing flies off: 12.4 m/s at most
+== m2
+FAST body 1 lost step 2 fL 9.6 m/s, height over the floor 0.23
+FAST body 4 in step 2 fL 9.8 m/s, height over the floor 0.26
+FAST body 6 in step 2 fR 9.5 m/s, height over the floor 0.25
+FAST body 7 lost step 2 fR 11.0 m/s, height over the floor 0.26
+FAST body 7 lost step 22 fL 9.5 m/s, height over the floor 0.09
+FAST body 9 lost step 2 fR 9.3 m/s, height over the floor 0.24
+FAST body 9 lost step 34 fL 11.9 m/s, height over the floor 0.15
+FAST body 9 lost step 35 fL 11.8 m/s, height over the floor 0.18
+FAST body 9 lost step 36 fL 9.4 m/s, height over the floor 0.21
+FAST body 9 lost step 37 fL 9.0 m/s, height over the floor 0.23
+FAST body 9 lost step 38 kL 9.3 m/s, height over the floor 0.30
+FAST body 10 in step 2 fR 9.4 m/s, height over the floor 0.23
+FAST body 11 lost step 2 fR 9.4 m/s, height over the floor 0.24
+FAST body 14 in step 2 fL 10.4 m/s, height over the floor 0.26
+FAST body 15 lost step 2 fR 9.8 m/s, height over the floor 0.24
+FAST body 17 lost step 2 fR 9.6 m/s, height over the floor 0.24
+FAST body 18 in step 38 sL 10.4 m/s, height over the floor 0.30
+FAST body 18 in step 39 sL 10.6 m/s, height over the floor 0.14
+FAST body 18 in step 39 sR 9.2 m/s, height over the floor 0.25
+FAST body 18 in step 39 aR 9.4 m/s, height over the floor 0.76
+FAST body 18 in step 40 nk 9.6 m/s, height over the floor 0.10
+FAST body 20 in step 2 fR 9.5 m/s, height over the floor 0.24
+FAST body 21 lost step 2 fR 11.2 m/s, height over the floor 0.26
+FAIL still at rest: 0.50 m/s
+ok   nothing flies off: 11.9 m/s at most

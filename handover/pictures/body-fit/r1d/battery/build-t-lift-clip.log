@@ -1,0 +1,8 @@
+     moving: ladder 144, bracket 2, basket deck 2, basket rails 30, basket gate 3, water cannon 10, turntable seat 2, turntable controls 4, turntable 3
+     standing: truck cab 54, truck outriggers 12, truck body 296, ambulance 1 69, ambulance 1 doors 14, ambulance 2 69, ambulance 2 doors 14, ambulance 3 69, ambulance 3 doors 14, building front 714, awning over the door 2, building 1, ground 74, shop awnings 3, street furniture 792
+     deepest ladder in bracket: 16 cm (allowed 99) at -2.99,3.85,11.13, pose -0.9,0.02,5.2 grid
+     deepest bracket in basket deck: 9 cm (allowed 99) at 3.96,0.41,9.24, pose 0.75,-0.562,6.176 the kerb
+     deepest basket rails in water cannon: 3 cm (allowed 99) at 4.11,1.86,8.23, pose 0.75,-0.562,6.176 the kerb
+     deepest ladder in turntable: 1.1 cm (allowed 8) at -0.84,3.9,12.83, pose -1.25,0.58,8.4 grid
+     deepest basket deck in basket rails: 0.5 cm (allowed 99) at -10.19,2.55,10.01, pose -1.3,-0.148,9.2 edge
+ok   19904 poses of the ladder and basket drawn and measured (7087 of them at the edge of where it may go): nothing of the ladder, bracket or basket is in the truck, the building, an awning, an ambulance or the street by more than 2 cm

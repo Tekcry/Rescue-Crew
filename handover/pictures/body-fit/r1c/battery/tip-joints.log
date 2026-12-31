@@ -1,0 +1,275 @@
+== The tool itself: poses bent wrongly on purpose, on the standing model
+ok   a plain standing pose reports nothing
+joints: 0 over
+ok   knee bent backwards: JOINT standing model left knee bent backwards 30.1 deg (limit 5 deg)
+ok   elbow bent backwards: JOINT standing model left elbow bent backwards 29.2 deg (limit 5 deg)
+ok   arm stretched: JOINT standing model right forearm longer than its bone (32.4 cm) by 12 cm (limit 1 cm)
+ok   neck turned right round: JOINT standing model neck head turned round 180 deg (limit 80 deg)
+ok   hand out of reach: JOINT standing model left hand where it is pinned is out of reach of the shoulder (arm 64.8 cm) by 38.2 cm (limit 1 cm)
+ok   knee folded past range: JOINT standing model right knee folded 169 deg (limit 135 deg)
+ok   thigh out to the side past range: JOINT standing model right hip thigh out to the side 68.2 deg (limit 45 deg)
+
+== The tool itself: the same on a real body in the running game (a firefighter stood in the street, the fire)
+ok   stood still, as the game stands them: reports nothing
+joints: 0 over
+ok   knee bent backwards: JOINT Firefighter left knee bent backwards 22.2 deg (limit 5 deg)
+ok   elbow bent backwards: JOINT Firefighter left elbow bent backwards 31.2 deg (limit 5 deg)
+ok   arm stretched: JOINT Firefighter right forearm longer than its bone (27 cm) by 12 cm (limit 1 cm)
+ok   neck turned right round: JOINT Firefighter neck head turned round 180 deg (limit 80 deg)
+ok   hand out of reach: JOINT Firefighter left hand where it is pinned is out of reach of the shoulder (arm 54 cm) by 49 cm (limit 1 cm)
+ok   knee folded past range: JOINT Firefighter right knee folded 162.3 deg (limit 135 deg)
+ok   thigh out to the side past range: JOINT Firefighter right hip thigh out to the side 68.2 deg (limit 45 deg)
+
+== walk-flat: Standing and walking on flat ground (the street in the fire)
+ok   walk-flat: 420 steps, 6 bodies read at every step (Crew 1, Crew 2, Kid, Gardener, Teacher, Baker)
+JOINT Kid neck wider or longer than the standing model (22.9 cm) by 5.3 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left forearm longer than its bone (18.9 cm) by 4.8 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right forearm longer than its bone (18.9 cm) by 4.7 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right side of the torso longer than its bone (30.8 cm) by 4.6 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left side of the torso longer than its bone (30.8 cm) by 4.4 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Crew 2 left knee bent backwards 20 deg (limit 5 deg) step 371, over on 4 steps (370 to 373) [crew]
+JOINT Kid neck head bent forward 131.1 deg (limit 45 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Crew 2 right knee bent backwards 14.2 deg (limit 5 deg) step 107, over on 3 steps (107 to 317) [crew]
+JOINT Crew 2 left foot jumped in one step by 20.6 cm (limit 8 cm) step 324, over on 45 steps (107 to 389) [crew]
+JOINT Crew 2 head jumped in one step by 18.3 cm (limit 8 cm) step 285, over on 3 steps (250 to 285) [crew]
+JOINT Crew 2 left hip thigh behind the body 65.2 deg (limit 30 deg) step 373, over on 17 steps (369 to 385) [crew]
+JOINT Crew 2 left hip thigh across the other leg 60.9 deg (limit 30 deg) step 333, over on 15 steps (326 to 340) [crew]
+JOINT Crew 2 right foot jumped in one step by 16.1 cm (limit 8 cm) step 103, over on 40 steps (101 to 365) [crew]
+JOINT Crew 2 left shin shorter than its bone (36 cm) by 1.9 cm (limit 1 cm) step 257 [crew]
+JOINT Crew 2 right knee jumped in one step by 12.8 cm (limit 8 cm) step 252, over on 10 steps (138 to 348) [crew]
+JOINT Crew 2 left knee jumped in one step by 12.5 cm (limit 8 cm) step 369, over on 22 steps (115 to 388) [crew]
+JOINT Crew 2 left hip twisted (the shin folds 94 deg round from the back of the thigh), past range by 49.3 deg (limit 0 deg) step 324, over on 54 steps (116 to 328) [crew]
+JOINT Crew 2 right hip twisted (the shin folds 86 deg round from the back of the thigh), past range by 41 deg (limit 0 deg) step 258, over on 56 steps (104 to 349) [crew]
+JOINT Kid left hip thigh behind the body 40.2 deg (limit 30 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right hip thigh behind the body 40 deg (limit 30 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Crew 2 right hip thigh out to the side 59.3 deg (limit 45 deg) step 320, over on 7 steps (316 to 322) [crew]
+JOINT Kid left shoulder upper arm behind the body (arm below the shoulder) 70.8 deg (limit 60 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Crew 1 left hip twisted (the shin folds 54 deg round from the back of the thigh), past range by 9.1 deg (limit 0 deg) step 13, over on 420 steps (0 to 419) [crew]
+JOINT Crew 1 right hip twisted (the shin folds 54 deg round from the back of the thigh), past range by 9.1 deg (limit 0 deg) step 376, over on 420 steps (0 to 419) [crew]
+JOINT Crew 2 left shoulder twisted inwards (the forearm folds 98 deg round from the front of the arm), past range by 8.4 deg (limit 0 deg) step 252, over on 61 steps (251 to 311) [crew]
+JOINT Kid right shoulder upper arm behind the body (arm below the shoulder) 64 deg (limit 60 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Crew 2 left hand jumped in one step by 8 cm (limit 8 cm) step 249 [crew]
+JOINT Crew 2 right forearm shorter than its bone (27 cm) by 1 cm (limit 1 cm) step 250 [crew]
+joints: 28 over
+
+== deck-run-turn: Running and a sharp turn on a deck (the tanker)
+ok   deck-run-turn: 384 steps, 12 bodies read at every step (Rescuer, Pilot, Winch, Captain, Cook, Deckhand, Engineer, Bosun, Cadet, Stoker, Mate, Medic)
+JOINT Bosun right elbow bent backwards 116.4 deg (limit 5 deg) step 132, over on 6 steps (24 to 136) [deck]
+JOINT Deckhand right elbow bent backwards 36.3 deg (limit 5 deg) step 354 [deck]
+JOINT Rescuer right knee bent backwards 33.5 deg (limit 5 deg) step 230, over on 9 steps (229 to 348) [free]
+JOINT Captain right elbow bent backwards 17.2 deg (limit 5 deg) step 37, over on 384 steps (0 to 383) [deck]
+JOINT Captain left elbow bent backwards 17.1 deg (limit 5 deg) step 0, over on 384 steps (0 to 383) [deck]
+JOINT Bosun right hand jumped in one step by 24.4 cm (limit 8 cm) step 211, over on 84 steps (5 to 383) [deck]
+JOINT Cadet right hand jumped in one step by 24.3 cm (limit 8 cm) step 42, over on 79 steps (29 to 366) [deck]
+JOINT Deckhand right hand jumped in one step by 23.9 cm (limit 8 cm) step 246, over on 71 steps (1 to 364) [deck]
+JOINT Rescuer right knee jumped in one step by 21.4 cm (limit 8 cm) step 228, over on 30 steps (99 to 346) [free]
+JOINT Mate right hand jumped in one step by 21.3 cm (limit 8 cm) step 338, over on 5 steps (336 to 340) [deck]
+JOINT Rescuer left foot jumped in one step by 20.6 cm (limit 8 cm) step 123, over on 70 steps (25 to 339) [free]
+JOINT Rescuer right hip thigh behind the body 73.5 deg (limit 30 deg) step 230, over on 27 steps (228 to 356) [free]
+JOINT Rescuer right foot jumped in one step by 18.3 cm (limit 8 cm) step 227, over on 66 steps (49 to 358) [free]
+JOINT Rescuer right elbow bent backwards 11.4 deg (limit 5 deg) step 231, over on 5 steps (230 to 347) [free]
+JOINT Stoker right hand jumped in one step by 18.1 cm (limit 8 cm) step 278, over on 9 steps (10 to 285) [deck]
+JOINT Rescuer left ankle toes pulled up towards the shin (as drawn) 43.3 deg (limit 20 deg) step 300, over on 149 steps (55 to 383) [free]
+JOINT Rescuer right ankle toes pulled up towards the shin (as drawn) 42.3 deg (limit 20 deg) step 320, over on 132 steps (32 to 379) [free]
+JOINT Mate left hand jumped in one step by 16.5 cm (limit 8 cm) step 338, over on 6 steps (336 to 341) [deck]
+JOINT Mate right elbow jumped in one step by 15.7 cm (limit 8 cm) step 337, over on 4 steps (336 to 339) [deck]
+JOINT Rescuer right hand jumped in one step by 14.4 cm (limit 8 cm) step 228, over on 18 steps (127 to 345) [free]
+JOINT Rescuer right hip twisted (the shin folds 117 deg round from the back of the thigh), past range by 71.9 deg (limit 0 deg) step 143, over on 39 steps (134 to 304) [free]
+JOINT Rescuer neck head turned round (as drawn) 143.4 deg (limit 80 deg) step 137 [free]
+JOINT Cadet right elbow jumped in one step by 14 cm (limit 8 cm) step 114, over on 56 steps (29 to 366) [deck]
+JOINT Bosun right elbow jumped in one step by 13.8 cm (limit 8 cm) step 142, over on 60 steps (8 to 351) [deck]
+JOINT Deckhand right elbow jumped in one step by 13.7 cm (limit 8 cm) step 154, over on 51 steps (11 to 363) [deck]
+JOINT Deckhand right shoulder upper arm behind the body (arm at or above the shoulder) 76.5 deg (limit 45 deg) step 244, over on 2 steps (244 to 245) [deck]
+JOINT Rescuer left knee jumped in one step by 13.4 cm (limit 8 cm) step 202, over on 20 steps (25 to 317) [free]
+JOINT Deckhand right shoulder twisted outwards (the forearm folds 150 deg round from the front of the arm), past range by 59.7 deg (limit 0 deg) step 353, over on 7 steps (67 to 353) [deck]
+JOINT Cadet right shoulder twisted inwards (the forearm folds 147 deg round from the front of the arm), past range by 57.4 deg (limit 0 deg) step 216, over on 5 steps (113 to 232) [deck]
+JOINT Bosun right shoulder twisted inwards (the forearm folds 144 deg round from the front of the arm), past range by 54.5 deg (limit 0 deg) step 335, over on 10 steps (11 to 336) [deck]
+JOINT Deckhand right shoulder twisted inwards (the forearm folds 144 deg round from the front of the arm), past range by 54.1 deg (limit 0 deg) step 69, over on 7 steps (69 to 230) [deck]
+JOINT Cadet right shoulder twisted outwards (the forearm folds 140 deg round from the front of the arm), past range by 50.3 deg (limit 0 deg) step 214, over on 6 steps (115 to 231) [deck]
+JOINT Bosun right shoulder twisted outwards (the forearm folds 139 deg round from the front of the arm), past range by 49.1 deg (limit 0 deg) step 131, over on 5 steps (9 to 333) [deck]
+JOINT Bosun right shoulder upper arm behind the body (arm at or above the shoulder) 68.8 deg (limit 45 deg) step 24, over on 2 steps (24 to 25) [deck]
+JOINT Cadet left foot jumped in one step by 11.1 cm (limit 8 cm) step 312, over on 4 steps (231 to 313) [deck]
+JOINT Bosun right knee jumped in one step by 10.9 cm (limit 8 cm) step 346, over on 4 steps (8 to 347) [deck]
+JOINT Cook right hand jumped in one step by 10.8 cm (limit 8 cm) step 22, over on 6 steps (22 to 352) [deck]
+JOINT Bosun right shoulder upper arm behind the body (arm below the shoulder) 80.7 deg (limit 60 deg) step 23, over on 2 steps (22 to 23) [deck]
+JOINT Cadet right knee jumped in one step by 10.3 cm (limit 8 cm) step 362, over on 3 steps (319 to 362) [deck]
+JOINT Deckhand right shoulder upper arm behind the body (arm below the shoulder) 75.5 deg (limit 60 deg) step 243, over on 2 steps (242 to 243) [deck]
+JOINT Deckhand right knee jumped in one step by 10 cm (limit 8 cm) step 10 [deck]
+JOINT Bosun left knee jumped in one step by 10 cm (limit 8 cm) step 144, over on 3 steps (144 to 289) [deck]
+JOINT Deckhand left knee jumped in one step by 10 cm (limit 8 cm) step 248, over on 2 steps (248 to 362) [deck]
+JOINT Bosun right foot jumped in one step by 9.7 cm (limit 8 cm) step 9, over on 2 steps (9 to 346) [deck]
+JOINT Rescuer left hip twisted (the shin folds 64 deg round from the back of the thigh), past range by 18.7 deg (limit 0 deg) step 319, over on 27 steps (161 to 323) [free]
+JOINT Cadet right shoulder upper arm behind the body (arm at or above the shoulder) 53.3 deg (limit 45 deg) step 114 [deck]
+JOINT Medic right hand jumped in one step by 9.1 cm (limit 8 cm) step 257, over on 2 steps (257 to 261) [deck]
+JOINT Cadet right foot jumped in one step by 9.1 cm (limit 8 cm) step 361, over on 2 steps (361 to 362) [deck]
+JOINT Pilot left hip twisted (the shin folds 56 deg round from the back of the thigh), past range by 10.7 deg (limit 0 deg) step 52, over on 384 steps (0 to 383) [pinned]
+JOINT Rescuer left shin shorter than its bone (43.2 cm) by 1.1 cm (limit 1 cm) step 138, over on 2 steps (138 to 218) [free]
+JOINT Cadet left knee jumped in one step by 8.8 cm (limit 8 cm) step 214, over on 3 steps (214 to 312) [deck]
+JOINT Stoker right knee jumped in one step by 8.8 cm (limit 8 cm) step 279, over on 3 steps (243 to 279) [deck]
+JOINT Bosun left foot jumped in one step by 8.8 cm (limit 8 cm) step 337, over on 3 steps (288 to 337) [deck]
+JOINT Rescuer left hip thigh across the other leg 32.7 deg (limit 30 deg) step 283 [free]
+JOINT Pilot right hip twisted (the shin folds 51 deg round from the back of the thigh), past range by 6.2 deg (limit 0 deg) step 0, over on 384 steps (0 to 383) [pinned]
+JOINT Rescuer left hand jumped in one step by 8.6 cm (limit 8 cm) step 270, over on 4 steps (210 to 271) [free]
+JOINT Rescuer left hip thigh behind the body 32.1 deg (limit 30 deg) step 348, over on 5 steps (347 to 351) [free]
+JOINT Mate left elbow jumped in one step by 8.5 cm (limit 8 cm) step 337 [deck]
+JOINT Cadet left hip twisted (the shin folds 49 deg round from the back of the thigh), past range by 4.1 deg (limit 0 deg) step 309 [deck]
+JOINT Rescuer right hip thigh out to the side 46.6 deg (limit 45 deg) step 141, over on 3 steps (140 to 142) [free]
+JOINT Pilot neck head bent back 46.3 deg (limit 45 deg) step 74, over on 190 steps (70 to 383) [pinned]
+JOINT Cook right knee jumped in one step by 8.2 cm (limit 8 cm) step 255 [deck]
+JOINT Cadet right shoulder upper arm behind the body (arm below the shoulder) 60.4 deg (limit 60 deg) step 113 [deck]
+JOINT Cadet left hand jumped in one step by 8.1 cm (limit 8 cm) step 319 [deck]
+JOINT Bosun left hip twisted (the shin folds 45 deg round from the back of the thigh), past range by 0 deg (limit 0 deg) step 333 [deck]
+joints: 65 over
+
+== swim: Swimming: treading water, front crawl, a turn, stopping
+ok   swim: 480 steps, 5 bodies read at every step (Rescuer, Pilot, Winch, Skipper, Deckhand)
+JOINT Rescuer right elbow bent backwards 104.8 deg (limit 5 deg) step 380, over on 63 steps (74 to 386) [free]
+JOINT Rescuer left elbow bent backwards 101.4 deg (limit 5 deg) step 289, over on 56 steps (49 to 354) [free]
+JOINT Rescuer neck head turned round (as drawn) 180 deg (limit 80 deg) step 59, over on 314 steps (53 to 409) [free]
+JOINT Deckhand right hip twisted (the shin folds 122 deg round from the back of the thigh), past range by 76.9 deg (limit 0 deg) step 205, over on 480 steps (0 to 479) [hull]
+JOINT Deckhand left hip twisted (the shin folds 120 deg round from the back of the thigh), past range by 74.7 deg (limit 0 deg) step 203, over on 480 steps (0 to 479) [hull]
+JOINT Rescuer left ankle toes pointed down the line of the shin (as drawn) 90 deg (limit 50 deg) step 34, over on 326 steps (34 to 402) [free]
+JOINT Rescuer right ankle toes pointed down the line of the shin (as drawn) 90 deg (limit 50 deg) step 34, over on 326 steps (34 to 402) [free]
+JOINT Rescuer left shoulder twisted outwards (the forearm folds 150 deg round from the front of the arm), past range by 59.5 deg (limit 0 deg) step 48, over on 7 steps (42 to 48) [free]
+JOINT Rescuer left shoulder twisted inwards (the forearm folds 150 deg round from the front of the arm), past range by 59.8 deg (limit 0 deg) step 174, over on 67 steps (53 to 361) [free]
+JOINT Rescuer right shoulder twisted inwards (the forearm folds 149 deg round from the front of the arm), past range by 59 deg (limit 0 deg) step 265, over on 74 steps (65 to 388) [free]
+JOINT Rescuer left shoulder upper arm behind the body (arm at or above the shoulder) 59.3 deg (limit 45 deg) step 51, over on 16 steps (51 to 293) [free]
+JOINT Rescuer right shoulder upper arm behind the body (arm at or above the shoulder) 50.1 deg (limit 45 deg) step 260, over on 18 steps (78 to 384) [free]
+JOINT Pilot left hip twisted (the shin folds 53 deg round from the back of the thigh), past range by 8.3 deg (limit 0 deg) step 226, over on 480 steps (0 to 479) [pinned]
+JOINT Pilot right hip twisted (the shin folds 51 deg round from the back of the thigh), past range by 5.8 deg (limit 0 deg) step 32, over on 480 steps (0 to 479) [pinned]
+JOINT Pilot neck head bent back 47.5 deg (limit 45 deg) step 455, over on 480 steps (0 to 479) [pinned]
+JOINT Rescuer left shoulder upper arm behind the body (arm below the shoulder) 61.8 deg (limit 60 deg) step 49, over on 4 steps (47 to 50) [free]
+joints: 16 over
+
+== door-sit: Sitting in the helicopter doorway
+ok   door-sit: 240 steps, 5 bodies read at every step (Rescuer, Pilot, Winch operator, Skipper, Deckhand)
+JOINT Deckhand right hip twisted (the shin folds 132 deg round from the back of the thigh), past range by 86.8 deg (limit 0 deg) step 58, over on 240 steps (0 to 239) [hull]
+JOINT Deckhand left hip twisted (the shin folds 130 deg round from the back of the thigh), past range by 84.7 deg (limit 0 deg) step 55, over on 240 steps (0 to 239) [hull]
+JOINT Pilot left hip twisted (the shin folds 55 deg round from the back of the thigh), past range by 9.8 deg (limit 0 deg) step 46, over on 240 steps (0 to 239) [pinned]
+JOINT Pilot right hip twisted (the shin folds 53 deg round from the back of the thigh), past range by 7.6 deg (limit 0 deg) step 0, over on 240 steps (0 to 239) [pinned]
+JOINT Pilot neck head bent back 47.1 deg (limit 45 deg) step 63, over on 182 steps (58 to 239) [pinned]
+joints: 5 over
+
+== seat-to-skid: From the seat on to the step of the skid
+ok   seat-to-skid: 204 steps, 5 bodies read at every step (Rescuer, Pilot, Winch operator, Skipper, Deckhand)
+JOINT Rescuer right elbow bent backwards 105.7 deg (limit 5 deg) step 129, over on 65 steps (65 to 131) [skid]
+JOINT Deckhand right hip twisted (the shin folds 132 deg round from the back of the thigh), past range by 86.8 deg (limit 0 deg) step 58, over on 204 steps (0 to 203) [hull]
+JOINT Deckhand left hip twisted (the shin folds 130 deg round from the back of the thigh), past range by 84.8 deg (limit 0 deg) step 58, over on 204 steps (0 to 203) [hull]
+JOINT Rescuer right shoulder twisted inwards (the forearm folds 150 deg round from the front of the arm), past range by 59.6 deg (limit 0 deg) step 64, over on 14 steps (53 to 80) [out]
+JOINT Rescuer right shoulder twisted outwards (the forearm folds 147 deg round from the front of the arm), past range by 57.1 deg (limit 0 deg) step 132, over on 8 steps (132 to 139) [skid]
+JOINT Pilot left hip twisted (the shin folds 55 deg round from the back of the thigh), past range by 9.7 deg (limit 0 deg) step 46, over on 204 steps (0 to 203) [pinned]
+JOINT Pilot right hip twisted (the shin folds 53 deg round from the back of the thigh), past range by 7.6 deg (limit 0 deg) step 0, over on 204 steps (0 to 203) [pinned]
+JOINT Pilot neck head bent back 47 deg (limit 45 deg) step 62, over on 146 steps (58 to 203) [pinned]
+joints: 8 over
+
+== hull-climb: The trawler hull climb, out of the water on to the upturned hull
+ok   hull-climb: 591 steps, 5 bodies read at every step (Rescuer, Pilot, Winch, Skipper, Deckhand), {"began":true,"up":true}
+JOINT Rescuer right elbow bent backwards 45.7 deg (limit 5 deg) step 86, over on 4 steps (86 to 89) [free]
+JOINT Rescuer right ankle toes pulled up towards the shin 73.4 deg (limit 20 deg) step 505, over on 144 steps (447 to 590) [free]
+JOINT Rescuer left ankle toes pulled up towards the shin 57.1 deg (limit 20 deg) step 504, over on 62 steps (453 to 514) [free]
+JOINT Rescuer right elbow jumped in one step by 22.5 cm (limit 8 cm) step 37 [free]
+JOINT Rescuer left elbow jumped in one step by 19.7 cm (limit 8 cm) step 30, over on 4 steps (26 to 501) [free]
+JOINT Rescuer left ankle toes pointed down the line of the shin 89.8 deg (limit 50 deg) step 192, over on 214 steps (1 to 225) [free]
+JOINT Rescuer right ankle toes pointed down the line of the shin 89.8 deg (limit 50 deg) step 177, over on 208 steps (2 to 211) [free]
+JOINT Deckhand right hip twisted (the shin folds 114 deg round from the back of the thigh), past range by 69 deg (limit 0 deg) step 27, over on 591 steps (0 to 590) [hull]
+JOINT Deckhand left hip twisted (the shin folds 109 deg round from the back of the thigh), past range by 64.5 deg (limit 0 deg) step 36, over on 591 steps (0 to 590) [hull]
+JOINT Rescuer left hand jumped in one step by 13.2 cm (limit 8 cm) step 502, over on 4 steps (501 to 504) [free]
+JOINT Rescuer right hand jumped in one step by 13.2 cm (limit 8 cm) step 503, over on 5 steps (501 to 505) [free]
+JOINT Rescuer right shoulder twisted outwards (the forearm folds 147 deg round from the front of the arm), past range by 56.7 deg (limit 0 deg) step 85, over on 24 steps (62 to 85) [free]
+JOINT Rescuer right shoulder twisted inwards (the forearm folds 136 deg round from the front of the arm), past range by 45.5 deg (limit 0 deg) step 90, over on 3 steps (90 to 92) [free]
+JOINT Rescuer right foot jumped in one step by 9.3 cm (limit 8 cm) step 501 [free]
+JOINT Rescuer left hip twisted (the shin folds 58 deg round from the back of the thigh), past range by 13.4 deg (limit 0 deg) step 301, over on 23 steps (298 to 320) [free]
+JOINT Rescuer right knee jumped in one step by 9.1 cm (limit 8 cm) step 515 [free]
+JOINT Pilot right hip twisted (the shin folds 56 deg round from the back of the thigh), past range by 11.2 deg (limit 0 deg) step 0, over on 591 steps (0 to 590) [pinned]
+JOINT Pilot left hip twisted (the shin folds 55 deg round from the back of the thigh), past range by 10.2 deg (limit 0 deg) step 0, over on 591 steps (0 to 590) [pinned]
+JOINT Rescuer left upper arm shorter than its bone (32.4 cm) by 1.1 cm (limit 1 cm) step 32 [free]
+JOINT Rescuer right upper arm longer than its bone (32.4 cm) by 1.1 cm (limit 1 cm) step 37 [free]
+JOINT Rescuer right hip twisted (the shin folds 51 deg round from the back of the thigh), past range by 6.3 deg (limit 0 deg) step 14, over on 3 steps (8 to 15) [free]
+JOINT Pilot neck head bent back 47.6 deg (limit 45 deg) step 580, over on 465 steps (126 to 590) [pinned]
+JOINT Deckhand right hand jumped in one step by 8.3 cm (limit 8 cm) step 259, over on 2 steps (259 to 260) [hull]
+joints: 23 over
+
+== boom-lift: The boom lift: the ladder truck worked from its seat, slewed, raised and run out
+ok   boom-lift: 420 steps, 5 bodies read at every step (Crew 1, Kid, Gardener, Teacher, Baker)
+JOINT Kid neck wider or longer than the standing model (22.9 cm) by 5.3 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left forearm longer than its bone (18.9 cm) by 4.8 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right forearm longer than its bone (18.9 cm) by 4.7 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right side of the torso longer than its bone (30.8 cm) by 4.6 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left side of the torso longer than its bone (30.8 cm) by 4.4 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid neck head bent forward 131.1 deg (limit 45 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left hip thigh behind the body 40.2 deg (limit 30 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right hip thigh behind the body 40 deg (limit 30 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left shoulder upper arm behind the body (arm below the shoulder) 70.8 deg (limit 60 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Crew 1 left hip twisted (the shin folds 56 deg round from the back of the thigh), past range by 11.4 deg (limit 0 deg) step 110, over on 420 steps (0 to 419) [crew]
+JOINT Crew 1 right hip twisted (the shin folds 54 deg round from the back of the thigh), past range by 9 deg (limit 0 deg) step 122, over on 420 steps (0 to 419) [crew]
+JOINT Kid right shoulder upper arm behind the body (arm below the shoulder) 64 deg (limit 60 deg) step 0, over on 420 steps (0 to 419) [in]
+joints: 12 over
+
+== space-float: Floating in space (the station: the crew in their suits, and the people aboard)
+ok   space-float: 300 steps, 5 bodies read at every step (Crew 1, Flight surgeon, Scientist, Engineer, Rigger)
+JOINT Flight surgeon left hand the hold it has is out of reach of the shoulder (arm 64.1 cm) by 4.4 cm (limit 1 cm) step 299, over on 61 steps (239 to 299) [in]
+JOINT Crew 1 left wrist bent to the side 71 deg (limit 30 deg) step 57, over on 131 steps (9 to 139) [crew]
+JOINT Crew 1 right wrist bent to the side 68.8 deg (limit 30 deg) step 167, over on 168 steps (0 to 167) [crew]
+JOINT Flight surgeon left wrist bent to the side 49.4 deg (limit 30 deg) step 173, over on 300 steps (0 to 299) [in]
+JOINT Flight surgeon right hip twisted (the shin folds 59 deg round from the back of the thigh), past range by 14.4 deg (limit 0 deg) step 293, over on 39 steps (245 to 299) [in]
+JOINT Crew 1 left hip twisted (the shin folds 48 deg round from the back of the thigh), past range by 3 deg (limit 0 deg) step 0, over on 3 steps (0 to 2) [crew]
+JOINT Crew 1 right hip twisted (the shin folds 47 deg round from the back of the thigh), past range by 1.6 deg (limit 0 deg) step 0 [crew]
+joints: 7 over
+
+== space-hand-over-hand: Hand over hand in space (the station)
+ok   space-hand-over-hand: 600 steps, 5 bodies read at every step (Crew 1, Flight surgeon, Scientist, Engineer, Rigger)
+JOINT Flight surgeon left hand the hold it has is out of reach of the shoulder (arm 64.1 cm) by 23.3 cm (limit 1 cm) step 593, over on 508 steps (92 to 599) [in]
+JOINT Crew 1 right hand the hold it has is out of reach of the shoulder (arm 64.8 cm) by 8.7 cm (limit 1 cm) step 70, over on 88 steps (46 to 179) [crew]
+JOINT Crew 1 right wrist bent to the side 75.7 deg (limit 30 deg) step 226, over on 361 steps (0 to 599) [crew]
+JOINT Crew 1 left wrist bent to the side 74.2 deg (limit 30 deg) step 91, over on 459 steps (0 to 584) [crew]
+JOINT Flight surgeon left wrist bent to the side 44.8 deg (limit 30 deg) step 14, over on 168 steps (0 to 167) [in]
+JOINT Flight surgeon left hip twisted (the shin folds 85 deg round from the back of the thigh), past range by 39.7 deg (limit 0 deg) step 442, over on 260 steps (310 to 569) [in]
+JOINT Flight surgeon left hand jumped in one step by 9 cm (limit 8 cm) step 314 [in]
+JOINT Flight surgeon left hip thigh across the other leg 32.7 deg (limit 30 deg) step 598, over on 2 steps (598 to 599) [in]
+joints: 8 over
+
+== dead-float: Floating in space (Dead Air: the other suit, and the people aboard)
+ok   dead-float: 300 steps, 4 bodies read at every step (Crew 1, Lena, Elin, Mara); not drawn at some or all steps, and not read then: Anton, Tomas, Rosa, Yuki, Bao, Mara, Lena
+JOINT Mara right hand the hold it has is out of reach of the shoulder (arm 63.3 cm) by 14.7 cm (limit 1 cm) step 0, over on 73 steps (0 to 72) [in]
+JOINT Mara right elbow bent backwards 30.7 deg (limit 5 deg) step 35, over on 4 steps (35 to 38) [in]
+JOINT Elin left wrist bent to the side 75.3 deg (limit 30 deg) step 3, over on 268 steps (0 to 299) [in]
+JOINT Crew 1 left hip twisted (the shin folds 123 deg round from the back of the thigh), past range by 77.6 deg (limit 0 deg) step 82, over on 64 steps (51 to 114) [crew]
+JOINT Crew 1 right hip twisted (the shin folds 118 deg round from the back of the thigh), past range by 73.2 deg (limit 0 deg) step 82, over on 59 steps (54 to 112) [crew]
+JOINT Mara right shoulder twisted outwards (the forearm folds 144 deg round from the front of the arm), past range by 54.1 deg (limit 0 deg) step 31, over on 24 steps (11 to 34) [in]
+JOINT Elin left shoulder twisted outwards (the forearm folds 111 deg round from the front of the arm), past range by 21 deg (limit 0 deg) step 28, over on 28 steps (20 to 47) [in]
+JOINT Mara right hand jumped in one step by 8.9 cm (limit 8 cm) step 39 [in]
+JOINT Elin left hand jumped in one step by 8.9 cm (limit 8 cm) step 40 [in]
+JOINT Crew 1 left hip thigh behind the body 31.1 deg (limit 30 deg) step 82 [crew]
+JOINT Mara right wrist bent to the side 30.4 deg (limit 30 deg) step 19, over on 8 steps (19 to 26) [in]
+joints: 11 over
+
+== dead-hand-over-hand: Hand over hand in space (Dead Air)
+ok   dead-hand-over-hand: 600 steps, 4 bodies read at every step (Crew 1, Lena, Elin, Mara); not drawn at some or all steps, and not read then: Anton, Tomas, Rosa, Yuki, Bao, Mara, Lena
+JOINT Mara right hand the hold it has is out of reach of the shoulder (arm 63.3 cm) by 12.9 cm (limit 1 cm) step 0, over on 564 steps (0 to 599) [in]
+JOINT Mara right elbow bent backwards 30.7 deg (limit 5 deg) step 14, over on 4 steps (14 to 17) [in]
+JOINT Crew 1 right wrist bent to the side 73.6 deg (limit 30 deg) step 325, over on 308 steps (70 to 599) [crew]
+JOINT Crew 1 left wrist bent to the side 72.8 deg (limit 30 deg) step 118, over on 342 steps (2 to 584) [crew]
+JOINT Mara right shoulder twisted outwards (the forearm folds 144 deg round from the front of the arm), past range by 54.1 deg (limit 0 deg) step 10, over on 14 steps (0 to 13) [in]
+JOINT Elin left wrist bent to the side 41.2 deg (limit 30 deg) step 343, over on 569 steps (31 to 599) [in]
+JOINT Crew 1 left shoulder twisted inwards (the forearm folds 114 deg round from the front of the arm), past range by 23.8 deg (limit 0 deg) step 37, over on 47 steps (7 to 53) [crew]
+JOINT Elin left shoulder twisted outwards (the forearm folds 111 deg round from the front of the arm), past range by 21 deg (limit 0 deg) step 7, over on 27 steps (0 to 26) [in]
+JOINT Mara right hand jumped in one step by 8.9 cm (limit 8 cm) step 18 [in]
+JOINT Elin left hand jumped in one step by 8.9 cm (limit 8 cm) step 19 [in]
+JOINT Crew 1 left hand the hold it has is out of reach of the shoulder (arm 64.8 cm) by 1.1 cm (limit 1 cm) step 13 [crew]
+JOINT Mara right wrist bent to the side 30.4 deg (limit 30 deg) step 0, over on 6 steps (0 to 5) [in]
+joints: 12 over
+
+== In short: faults listed per move (these are in the game today; they do not fail this run)
+  28 over  walk-flat   worst: Kid neck wider or longer than the standing model (22.9 cm) by 5.3 cm (limit 1 cm)
+  65 over  deck-run-turn   worst: Bosun right elbow bent backwards 116.4 deg (limit 5 deg)
+  16 over  swim   worst: Rescuer right elbow bent backwards 104.8 deg (limit 5 deg)
+   5 over  door-sit   worst: Deckhand right hip twisted (the shin folds 132 deg round from the back of the thigh), past range by 86.8 deg (limit 0 deg)
+   8 over  seat-to-skid   worst: Rescuer right elbow bent backwards 105.7 deg (limit 5 deg)
+  23 over  hull-climb   worst: Rescuer right elbow bent backwards 45.7 deg (limit 5 deg)
+  12 over  boom-lift   worst: Kid neck wider or longer than the standing model (22.9 cm) by 5.3 cm (limit 1 cm)
+   7 over  space-float   worst: Flight surgeon left hand the hold it has is out of reach of the shoulder (arm 64.1 cm) by 4.4 cm (limit 1 cm)
+   8 over  space-hand-over-hand   worst: Flight surgeon left hand the hold it has is out of reach of the shoulder (arm 64.1 cm) by 23.3 cm (limit 1 cm)
+  11 over  dead-float   worst: Mara right hand the hold it has is out of reach of the shoulder (arm 63.3 cm) by 14.7 cm (limit 1 cm)
+  12 over  dead-hand-over-hand   worst: Mara right hand the hold it has is out of reach of the shoulder (arm 63.3 cm) by 12.9 cm (limit 1 cm)
+
+the tool ran to the end: every pose bent on purpose was reported, standing reported nothing, every move ran

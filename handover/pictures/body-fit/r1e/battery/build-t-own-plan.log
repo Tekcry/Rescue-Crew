@@ -1,0 +1,10 @@
+ok   trawler: nobody says a word, and the rescuer is down at work after 30 s
+ok   tanker: nobody says a word, and the rescuer is down at work after 38 s
+ok   flood: nobody says a word, and the rescuer is down at work after 34 s
+ok   rig: nobody says a word, and the rescuer is down at work after 94 s
+ok   told to hold: once stopped it stays within 5.2 m for the next 12 s
+ok   nothing more said: 23 s after the order it is away about its own plan
+ok   sent to a place 260 m off: 26 s later the order still stands and it is 92 m from it
+ok   and it gets there
+ok   it waits there for 15 s
+ok   nothing more said, it goes about its own plan (24 s after getting there)

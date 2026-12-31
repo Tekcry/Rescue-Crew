@@ -1,0 +1,13 @@
+     torso off flat / sharpest hip / sharpest knee: 1/154/136 4/155/144 1/155/137 1/155/139 2/158/148 1/158/149 4/153/138 1/159/151 1/159/155 0/159/151 1/157/143 1/160/153 1/149/132 1/152/130 1/160/154 1/159/154 2/157/149 1/160/154 1/159/149 1/156/142 1/153/132 1/159/150 1/158/147 1/163/169
+ok   24 of 24 end up lying down
+ok   0 folded over at the hips
+ok   highest point 0.26 m off the floor
+ok   still at rest: 0.45 m/s
+FAIL nothing flies off: 12.4 m/s at most
+ok   offers to carry
+ok   one over the shoulder
+ok   then offers to drag the other (Shut,Drag)
+ok   takes them by the wrist
+ok   walks 3.8 m and they slide 2.7 m behind
+ok   along the floor: hips no higher than 0.24 m, nothing faster than 4.4 m/s
+ok   lets go of one and keeps the other

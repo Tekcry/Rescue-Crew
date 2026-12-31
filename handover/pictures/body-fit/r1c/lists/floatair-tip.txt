@@ -1,0 +1,8 @@
+C:/Users/Micha/AppData/Local/Temp/claude/s/467709599058/scratchpad/tip - seed 1 air frames 30 in 1 spells; mean wet 0.574 float on true kept true mode free
+C:/Users/Micha/AppData/Local/Temp/claude/s/467709599058/scratchpad/tip - seed 2 air frames 2010 in 23 spells; mean wet 0.543 float on true kept false mode dead
+C:/Users/Micha/AppData/Local/Temp/claude/s/467709599058/scratchpad/tip - seed 3 air frames 1333 in 16 spells; mean wet 0.436 float on true kept false mode free
+C:/Users/Micha/AppData/Local/Temp/claude/s/467709599058/scratchpad/tip - seed 4 air frames 1319 in 18 spells; mean wet 0.423 float on true kept false mode free
+C:/Users/Micha/AppData/Local/Temp/claude/s/467709599058/scratchpad/tip - seed 5 air frames 133 in 3 spells; mean wet 0.577 float on true kept true mode free
+C:/Users/Micha/AppData/Local/Temp/claude/s/467709599058/scratchpad/tip - seed 6 air frames 1474 in 18 spells; mean wet 0.580 float on true kept false mode dead
+C:/Users/Micha/AppData/Local/Temp/claude/s/467709599058/scratchpad/tip - seed 7 air frames 84 in 2 spells; mean wet 0.577 float on true kept true mode free
+C:/Users/Micha/AppData/Local/Temp/claude/s/467709599058/scratchpad/tip - seed 8 air frames 1684 in 20 spells; mean wet 0.538 float on true kept true mode free

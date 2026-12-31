@@ -1,0 +1,20 @@
+ok   Smoky: relief after 45.0 s
+ok   somebody else: Crew 2 fire2, now Crew 4 fire5
+ok   the body stays where it fell, 0.06 m from there
+ok   they step down by the second truck with a full bottle, an axe, a rope and a clean coat
+ok   and stand on the street, clear of it
+ok   crew lost: 1
+ok   a second truck again; one who dies while it is on its way comes with it, 45.0 s, crew lost 3
+ok   the whole crew dead, and it waits for relief
+ok   which takes over
+ok   bodies in one piece
+ok   the result page: 3 unharmed 0 hurt 6 lost
+ok   Blaze: relief after 90.0 s
+ok   no second relief, and the others play on
+ok   told once that it is coming: 1
+ok   one left: it goes on
+ok   the last one down inside: over at once (crew)
+ok   Inferno: nobody comes, and nobody is told they will
+ok   one who goes down outside gets up again
+ok   nobody left: over at once (crew)
+ok   the same with and without pictures, through a death and the relief: 8688.4486493347 1

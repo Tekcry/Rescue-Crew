@@ -1,0 +1,50 @@
+ok   10 doors open 
+ok   and shut again 
+ok   opens with someone standing behind it (hinge side) 1.00, moved them 0.8 m
+ok   and they are not thrown 
+ok   opens with someone standing behind it (handle side) 1.00, moved them 1.7 m
+ok   and they are not thrown 
+ok   opens with someone lying behind it (hinge side) 1.00, moved them 1.0 m
+ok   and they are not thrown 
+ok   opens with someone lying behind it (handle side) 1.00, moved them 0.5 m
+ok   and they are not thrown 
+ok   shutting it while in the doorway moves you out 0.00
+ok   gently 1.7
+ok   a locked door rattles 
+ok   and says so 
+ok   you take hold 
+ok   it takes a moment 1.15 s
+ok   knees bend 2.88 m
+ok   hips end on the right shoulder 0.26 right, 0.70 up
+ok   head hangs down behind 0.53 back
+ok   no jerk 2.0
+ok   still there after walking 
+ok   set down again 
+ok   carried in one hand 0.53
+ok   both hands on the axe for a swing 0.16 to 0.39 m apart
+ok   sounding tells a sound floor from a weak one 1 and 0.55
+ok   a sealed room stays primed air 0.13
+ok   opening it sets it off 
+ok   the door is gone 
+ok   walls or floors go too 0 walls, 16 floor patches
+ok   it knocks you down 6.4
+ok   crouched, the door offers a crack Open a crack
+ok   it opens a hand wide 0.13
+ok   fog through the gap calms the room gas 0.15, 93 degrees
+ok   then it opens without a blast 
+ok   venting the window first makes the door safe gas 0.00
+ok   a reel is in reach at the door 
+ok   facing the door, the button opens it Open
+ok   looking down, it takes the reel Take reel
+ok   and the door opens 1.00
+ok   every swing at a door lands 360 of 360 
+ok   the handle falls with the wood round it 
+ok   and lands on the floor 0.04
+ok   tapping quickly keeps the blows coming 6 blows
+     straight through the lock side or not, open in 8.6 s
+ok   then one hand again 
+ok   lifted from any way round: 32 tries 
+ok   a locked door stops someone walking into it 
+ok   the handle comes off and the door is not in pieces 
+ok   and it says Push 
+ok   then walking into it opens it 1.00

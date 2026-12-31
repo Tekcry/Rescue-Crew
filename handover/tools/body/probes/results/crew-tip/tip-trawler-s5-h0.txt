@@ -1,0 +1,11 @@
+     lost at 135 s: Cook, was hull on nothing at -90,1,-20, 135 s in that state
+  HARMKILL by landed on sp 7.6 heli.v 2.0,0.0,1.0 rel -0.42,-2.63,-2.24 head rel 0.20,-2.15,-2.33
+  DIE t=185.0 swimmer#0(active) mode free g none hipY 15.29 sea -0.53 hipAbove 15.82 wet 0.00 grip 0.00 own.grip 0.00 fade null load 10.58 maxLoad3s 10.88 fallV 0.00 fallT 2.92 prevFallV 0.00 prevFallT 2.92 dive<3s false sinceDive 284.00 L 6.39 heliAbove 3.09 modes 63.6:off 63.8:free 119.4:off 120.5:free 134.4:off 140.4:free 179.2:off 185.0:free
+      at Sim.harmKill (zz-crew.js:8:341), <anonymous>:115:21)
+      at P.harmKill (zz-crew.js:10:576)
+      at Sim.peopleStep (zz-crew.js:8:341), <anonymous>:110:35)
+      at Sim.harmStep (zz-crew.js:8:341), <anonymous>:145:44)
+     lost at 404 s: Stoker, was water on nothing at -51,-4,-19, 404 s in that state
+     lost at 404 s: Cadet, was water on nothing at -132,-5,64, 404 s in that state
+     lost at 405 s: Biscuit, was water on nothing at -131,-5,26, 405 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 2/6 in 488 s, lowest grip 0.00, dropped 0, lowest height 9.2 m, airframe 0.83, helicopters lost 0, swimmers lost 1, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 3001, 20 trips, 54 s on foot, 18 falls, 0 seas aboard, 1.36 ms a step

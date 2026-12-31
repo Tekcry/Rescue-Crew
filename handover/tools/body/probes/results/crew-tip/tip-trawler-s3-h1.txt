@@ -1,0 +1,2 @@
+     lost at 404 s: Stoker, was water on nothing at -235,-3,27, 404 s in that state
+ok   trawler   storm    hover hold person: pilot    done saved 5/6 in 404 s, lowest grip 0.00, dropped 1, lowest height 9.3 m, airframe 1.00, helicopters lost 0, swimmers lost 0, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 2209, 7 trips, 0 s on foot, 2 falls, 0 seas aboard, 2.22 ms a step

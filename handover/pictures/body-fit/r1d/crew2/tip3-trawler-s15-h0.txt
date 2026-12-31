@@ -1,0 +1,1 @@
+ok   trawler   storm    fight wind person: pilot    done saved 6/6 in 407 s, lowest grip 0.05, dropped 0, lowest height 9.2 m, airframe 1.00, helicopters lost 0, swimmers lost 0, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 2105, 8 trips, 1 s on foot, 2 falls, 0 seas aboard, 0.97 ms a step

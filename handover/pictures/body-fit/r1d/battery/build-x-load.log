@@ -1,0 +1,49 @@
+ok   trawler: rated for 5, nothing to report up to there 
+ok   trawler: full, but one more can still get in 
+ok   trawler: one over 
+ok   trawler: two over, and no rule against a third while there is a place left 
+ok   trawler: everybody has a place of their own 0 1 2 3 4 5 6
+ok   trawler: and nobody is sat in anybody else 0.09 m between Skipper/Cook
+ok   trawler: two off, and it is back within limits 
+ok   trawler: the only limit is the places in the cabin 7 aboard, 2 over
+ok   tanker: rated for 6, nothing to report up to there 
+ok   tanker: full, but one more can still get in 
+ok   tanker: one over 
+ok   tanker: two over, and no rule against a third while there is a place left 
+ok   tanker: everybody has a place of their own 0 1 2 3 4 5 6 7
+ok   tanker: and nobody is sat in anybody else 0.09 m between Captain/Cook
+ok   tanker: two off, and it is back within limits 
+ok   tanker: the only limit is the places in the cabin 10 aboard, 4 over
+ok   flood: rated for 6, nothing to report up to there 
+ok   flood: full, but one more can still get in 
+ok   flood: one over 
+ok   flood: two over, and no rule against a third while there is a place left 
+ok   flood: everybody has a place of their own 0 1 2 3 4 5 6 7
+ok   flood: and nobody is sat in anybody else 0.09 m between Driver/Nan
+ok   flood: two off, and it is back within limits 
+ok   flood: the only limit is the places in the cabin 10 aboard, 4 over
+ok   rig: rated for 8, nothing to report up to there 
+ok   rig: full, but one more can still get in 
+ok   rig: one over 
+ok   rig: two over, and no rule against a third while there is a place left 
+ok   rig: everybody has a place of their own 0 1 2 3 4 5 6 7 8 9
+ok   rig: and nobody is sat in anybody else 0.09 m between Cook/Medic
+ok   rig: two off, and it is back within limits 
+ok   rig: the only limit is the places in the cabin 10 aboard, 2 over
+ok   someone on the hook is taken in past the rated load 
+ok   and one more 
+ok   and a third: nothing but the weight is against it aboard
+ok   squall: left alone it sinks further with each one over 2.4, 3.6, 4.5 m in 45 s
+ok   squall: and climbs more slowly 7.1, 4.8, 3.0 m/s
+ok   squall: and loses more height in a hard turn 2.3, 5.8, 9.6 m
+ok   storm: left alone it sinks further with each one over 1.8, 3.4, 5.2 m in 45 s
+ok   storm: and climbs more slowly 7.0, 4.7, 2.8 m/s
+ok   storm: and loses more height in a hard turn 1.6, 5.8, 10.8 m
+ok   monster: left alone it sinks further with each one over 0.9, 2.9, 4.9 m in 45 s
+ok   monster: and climbs more slowly 7.0, 4.7, 2.7 m/s
+ok   monster: and loses more height in a hard turn 2.1, 6.3, 12.1 m
+ok   two over still climbs, three over sinks at full power, four over is in the sea 30.7, -7.5, -19.0 (in the sea) m in 10 s
+ok   within limits the panel is silent 
+ok   one over: a chime every two and a half seconds 
+ok   two over: twice as often 
+ok   and it stops the moment the load is off 

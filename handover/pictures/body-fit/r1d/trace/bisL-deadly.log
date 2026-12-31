@@ -1,0 +1,35 @@
+ok   the window says the same on every floor: Climb out,Climb out,Climb out
+ok   ground floor: out and standing
+ok   first floor: lands hurt 0.30, on
+ok   second floor: dead
+ok   fourth floor: dead, lying at 0.1 m
+FAIL with somebody over the shoulder, both: on, lost
+ok   the platform says "Step off" at 4.0 m and at 15.5 m
+ok   from the low one: on their feet, hurt 0.30
+ok   from the high one: dead, at 0.1 m
+ok   no air in thick smoke: down in 1.7 s (smoke 1.00)
+ok   standing in the doorway: dead
+ok   on their knees in the doorway: dead
+ok   low and to one side: on their feet, hurt 0.35
+ok   a resident in the doorway: lost
+FAIL could not get them over the shoulder
+FAIL put down in the flames: in after 8.1 s (life 0.50, 0.50, 0.50)
+ok   an axe into a crew mate standing in front: hurt 0.60, off their feet
+ok   one standing beside them: untouched
+ok   into a resident: life 1.00 to 0.60
+ok   a crowbar does less: 0.35
+ok   "Shut" with somebody in the doorway: it hits them, hurt 0.25 after 0.1 s
+ok   and puts them on the floor
+ok   a straight jet full on somebody: off their feet in 0.5 s
+ok   the water itself does not injure
+ok   with their back to an open window on the third floor: out of it, dead, at 0.2 m
+ok   at the head of the stairs: down them, 1.3 m lower, hurt 0.30, on
+ok   a floor board against the wall, with fire under it: through after 248 s (it was 1.00 thick)
+ok   run out into the building with somebody in the platform: thrown off their feet, hurt 0.14 (after 1.5 s, top speed 2.8 m/s)
+FAIL swung round into somebody at 0.0 m/s: on, hurt 0.00
+FAIL handed in over the rail or laid on the deck while the platform moves at 0.0 m/s: carried, not hit (life 1.00 to 1.00)
+FAIL unhurt, the AI waits 13 s at flame it knows of and then runs through
+ok   hurt 0.87, it does not: held all 13 s
+ok   seed 4: Nan lies in a cold bath with their head against the wall of a hot hall; after 10 s they have lost 0.00 of their life
+ok   of 144 people in 24 houses, 0 start in a room that is alight or above 150 degrees
+6 FAILED

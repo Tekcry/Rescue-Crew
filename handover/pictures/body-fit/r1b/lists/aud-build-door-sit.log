@@ -1,0 +1,13 @@
+setup {"mode":"sill","lead":true}
+door-sit-01 sill  
+door-sit-02 sill  
+door-sit-03 sill  
+door-sit-04 sill  
+door-sit-05 sill  
+door-sit-06 sill  
+door-sit-07 sill  
+door-sit-08 sill  
+wire to the middle of the head, nearest (m): {"0":0.7394}
+every step (211): nothing over the allowance
+{"jump":{"cm":0,"where":"left hand at 1.08 s","fromToInBodyAxes":[[-0.43,0.03,0.39],[-0.43,0.03,0.39]]},"pop":{"cm":0,"where":"left hand at 1.10 s"},"turn":{"degPerStep":0.1,"at":0.18},"travel":{"cm":0,"withNoLimbHolding":0,"frame":"hl"},"kick":{"cmPerStep":0,"at":1.68},"planted":[{"what":"left hand on the hook","slideCm":0,"meanCm":0,"spans":1}],"joints":[],"extra":{}}
+deepest []

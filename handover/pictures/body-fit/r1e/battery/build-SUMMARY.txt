@@ -1,0 +1,33 @@
+same sea exit 0
+same trawler exit 0
+same tanker exit 0
+same rig exit 0
+same flood exit 0
+same space exit 0
+same dead exit 0
+smoke exit 0
+seats exit 0 ok 38 FAIL 0
+skid exit 0 ok 52 FAIL 0
+step exit 0 ok 5 FAIL 0
+hoist exit 0 ok 15 FAIL 0
+strop exit 0 ok 25 FAIL 0
+wire-heli exit 0 ok 6 FAIL 0
+carry exit 0 ok 16 FAIL 0
+swimmers exit 0 ok 28 FAIL 0
+rope exit 0 ok 19 FAIL 0
+raft exit 0 ok 15 FAIL 0
+climb exit 0 ok 9 FAIL 0
+respawn exit 0 ok 74 FAIL 0
+plights exit 0 ok 49 FAIL 0
+solo-winch exit 0 ok 27 FAIL 0
+pilot-seat exit 0 ok 8 FAIL 0
+people exit 0 ok 10 FAIL 0
+bodies exit 0 ok 16 FAIL 0
+monitor exit 0 ok 29 FAIL 0
+lift-clip exit 0 ok 1 FAIL 0
+lift-operator exit 0 ok 38 FAIL 0
+winch-call exit 0 ok 4 FAIL 0
+dive-stays exit 0 ok 6 FAIL 0
+own-plan exit 0 ok 10 FAIL 0
+hull-climb exit 1 ok 38 FAIL 1
+relief exit 0 ok 23 FAIL 0

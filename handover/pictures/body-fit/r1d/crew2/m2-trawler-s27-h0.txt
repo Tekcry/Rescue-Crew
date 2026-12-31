@@ -1,0 +1,14 @@
+     lost at 134 s: Deckhand, was carried on nothing at -101,22,-7, 8 s in that state
+  HARMKILL by rotor sp 0.0 heli.v -0.3,-2.5,-1.3 rel 2.48,3.06,-1.49 head rel 2.04,2.97,-0.94
+  DIE t=134.0 swimmer#0(active)(lead/on wire) mode off g none hipY 22.30 sea 0.19 hipAbove 22.11 wet 0.00 grip 0.71 own.grip 0.71 fade null load 0.04 maxLoad3s 5.62 fallV 2.00 fallT 3.18 prevFallV 2.00 prevFallT 3.18 dive<3s false sinceDive 232.97 L 5.27 heliAbove -3.99 modes 104.6:in 105.4:skid 106.0:in 107.1:sill 113.6:out 115.6:skid 116.9:out 117.7:off
+      at Sim.harmKill (zz-crew.js:8:341), <anonymous>:115:21)
+      at P.harmKill (zz-crew.js:10:576)
+      at Sim.peopleStep (zz-crew.js:8:341), <anonymous>:107:435)
+      at Sim.harmStep (zz-crew.js:8:341), <anonymous>:145:44)
+  HARMKILL by struck sp 5.2 heli.v -1.8,0.6,-0.5 rel -0.10,-1.84,-5.04 head rel 0.39,-1.33,-4.82
+  DIE t=225.5 swimmer#0(active) mode free g deck hipY 7.22 sea -0.48 hipAbove 7.70 wet 0.00 grip 0.91 own.grip 0.91 fade null load 0.47 maxLoad3s 1.34 fallV 0.00 fallT 0.00 prevFallV 0.00 prevFallT 0.00 dive<3s false sinceDive 324.50 L 4.16 heliAbove 3.20 modes 
+      at Sim.harmKill (zz-crew.js:8:341), <anonymous>:115:21)
+      at P.harmKill (zz-crew.js:10:576)
+      at Sim.peopleStep (zz-crew.js:8:341), <anonymous>:110:35)
+      at Sim.harmStep (zz-crew.js:8:341), <anonymous>:145:44)
+ok   trawler   storm    fight wind person: pilot    crew saved 1/6 in 226 s, lowest grip 0.14, dropped 1, lowest height 9.9 m, airframe 1.00, helicopters lost 0, swimmers lost 2, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 1001, 17 trips, 2 s on foot, 3 falls, 0 seas aboard, 1.31 ms a step

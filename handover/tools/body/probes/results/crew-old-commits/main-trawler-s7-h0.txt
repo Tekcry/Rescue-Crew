@@ -1,0 +1,2 @@
+     lost at 135 s: Cook, was hull on nothing at -92,2,-21, 135 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 5/6 in 436 s, lowest grip 0.00, dropped 1, lowest height 9.8 m, airframe 0.87, helicopters lost 0, swimmers lost 0, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 2325, 5 trips, 0 s on foot, 0 falls, 0 seas aboard, 1.09 ms a step

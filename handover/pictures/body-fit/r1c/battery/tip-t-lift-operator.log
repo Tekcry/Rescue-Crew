@@ -1,0 +1,39 @@
+ok   told nothing, it is at the controls and not following anybody: seat
+ok   an order for somebody on foot: it stays, and says so: says: I'm staying with the truck
+ok   Ladder to that window: there in 8 s, says: Platform to that window, floor 3
+ok   and it holds the platform at that window until told otherwise: moved 0.00 m in 20 s
+ok   Bring it down (the order that was Wait): at the street in 7 s, says: Platform to that window, floor 4 / Bringing it down
+ok   Spray that fire: the cannon ran, 9 squares alight before and 0 after 90 s, says: Water on it, floor 2 / Fire out / Platform to that window, floor 2
+ok   told to a window with the room behind it in flames: it goes, no refusal, in 8 s
+ok   never on foot and never in the basket, even for the hydrant: 0 steps off the seat, says: I'm staying with the truck
+ok   told to ride the ladder: it stays in the seat
+ok   somebody waving at a front window, told nothing: the platform goes to them in 9 s, says: Somebody at a window, floor 4, going up
+ok   waiting for you at a window in flames with nobody at it: it holds 1.5 m below the sill, says: Holding below the flames, floor 3
+ok   and comes up when you step to the window: 2 s
+ok   a person at the basket panel: it lets go (moved 0.00 m in 8 s) and takes it back when they leave, there in 6 s
+ok   somebody lying put in the basket and the firefighter gone back in, no order: it comes down without them in 20 s, says: At your window, floor 4 / Bringing them down
+ok   the ambulance pair takes them straight off the deck: counted safe 1 s after it is down, on the stretcher 27 s later
+ok   the ambulance crew, the stretcher and whoever they carry are never inside the basket, its rail, the ladder or the truck: clear on the way in, at the deck and on the way out
+ok   the deck empty again: back at the window it came from in 13 s and holding there (moved 0.00 m in 15 s), says: At your window, floor 4 / Bringing them down / Back at your window, floor 4
+ok   somebody lying across the far side of it put in the basket and the firefighter gone back in, no order: it comes down without them in 20 s, says: At your window, floor 4 / Bringing them down
+ok   the ambulance pair takes them straight off the deck: counted safe 1 s after it is down, on the stretcher 38 s later
+ok   the ambulance crew, the stretcher and whoever they carry are never inside the basket, its rail, the ladder or the truck: clear on the way in, at the deck and on the way out
+ok   the deck empty again: back at the window it came from in 14 s and holding there (moved 0.00 m in 15 s), says: At your window, floor 4 / Bringing them down / Back at your window, floor 4
+ok   somebody walking put in the basket and the firefighter gone back in, no order: it comes down without them in 20 s, says: At your window, floor 4 / Bringing them down
+ok   the ambulance crew meets them as they step off: counted safe 5 s after it is down, met 0 s later
+ok   the ambulance crew, the stretcher and whoever they carry are never inside the basket, its rail, the ladder or the truck: clear on the way in, at the deck and on the way out
+ok   the deck empty again: back at the window it came from in 9 s and holding there (moved 0.00 m in 15 s), says: At your window, floor 4 / Bringing them down / Back at your window, floor 4
+ok   parked at 28 of 28 front windows: at most 0.0 degrees off square, 0.10 m off the sill, 0.13 m to one side, the rail 0.69 to 0.82 m from the wall
+ok   down at the kerb the gate is open: 1.00
+ok   off the ground it is shut and solid: open 0.00 at most on the way up
+ok   and it opens again when the basket is down
+ok   a person shuts it with the button, and can open it again: Shut gate, then Open gate
+ok   set down, and the firefighter back through the window inside 4 s: it starts down 4.2 s after they were set down, and the firefighter stays in the building, says: At your window, floor 4 / Bringing them down
+ok   set down, and the firefighter stays standing in it: it starts down 4.2 s after, and they ride down with it
+ok   somebody across the sill, even told to bring it down: it did not move in 12 s, and went down once they were off it
+ok   another one set down 3 s after the first: the count starts again, down 7.2 s after the first
+ok   Bring it down with somebody just set down: no wait, moving 0.3 s after the order
+ok   somebody lying beyond the truck: fetched and in the ambulance in 29 s, nothing of the crew or the stretcher inside the truck, the ladder or the basket
+ok   somebody lying at its front end: fetched and in the ambulance in 37 s, nothing of the crew or the stretcher inside the truck, the ladder or the basket
+ok   somebody lying in front, beyond the basket: fetched and in the ambulance in 39 s, nothing of the crew or the stretcher inside the truck, the ladder or the basket
+all ok

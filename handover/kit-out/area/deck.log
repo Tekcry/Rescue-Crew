@@ -1,0 +1,22 @@
+ok   runs on deck top 5.9 m/s, off the ground 0%, 99th percentile push 33.6 m/s2
+ok   stands still on deck 99th percentile push 6.7 m/s2
+ok   takes someone by the hand 1.37 m away, free, lock 2.8 at 2.6, held
+ok   keeps hold while the button is down 
+ok   lets go with the button 
+ok   leaves them somewhere to wait deck, moved 0.7 m
+ok   swims someone to the raft raft, 12 s, 0.9 m from its middle, raft tilt 12
+ok   swimmer can climb into the raft beside
+ok   lands on the pad gap 2.60 m, airframe 1.00, fuel 272
+ok   ship takes everyone in 7.1 s
+ok   containers slide off as she sinks 62 then every 20 s: 62 62 61 55 37 20 3 1 0. Typical speed - - 0.1 0.8 1.7 1.9 3.5 0.8 -, fastest 6.5 m/s
+ok   a sliding container knocks you down, and you get up up 1.00, in one piece on deck
+ok   up the stairs into the control room 6 s, at 3.0,9.1,71.5
+ok   takes the hook again after being knocked into the sea 1.0 s
+ok   a sea on deck takes you off your feet ankle deep: up, 0.2 m, water 0.04 m at 0.0 m/s. Waist deep: down, 14.7 m, water 0.74 m at 8.1 m/s
+ok   two hands on a rail hold, one hand does not hold a big one two: up, 0.2 m, water 0.52 m at 6.8 m/s. One: down, 1.1 m, water 0.89 m at 9.8 m/s
+ok   containers break the force of it behind: up, 0.1 m, water 0.06 m at 0.0 m/s. In the open: down, 14.5 m, water 0.62 m at 7.0 m/s
+ok   it runs downhill across the deck and pours off the low side 862 m3 on, 781 off, 81.4 left standing
+ok   people stay spread out along the ship closest 5.93 m in passing, longest under 0.8 m 0.0 s, over 135 m of deck, 1 on the deckhouse
+ok   walking into the side of the bridge ramp throws nobody: they are stopped, or climb on to it highest 3.0 m over the deck (standing on the ramp there is 2.8), fastest upward 4.4 m/s over the deck's own
+ok   and from its foot they still walk up it 7.7 m up, fastest upward 3.9 m/s
+ok   a strop put on someone on the hull: both stand, and neither is inside the other their hips -0.17 m against the rescuer's at the lowest, bodies -0.05 m apart at the nearest (hL/kR), over 7.5 s

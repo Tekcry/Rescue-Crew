@@ -1,0 +1,2 @@
+// node apply-fix.js TREE : writes the head-clearance fix into TREE/js/storm/sim.js (tie(): hook-to-head minimum distance follows the head's height over the shoulders)
+const fs = require('fs'), f = process.argv[2] + '/js/storm/sim.js', a = "stick(k, p.hd, .26, 2, 1.2e-5)]", b = "stick(k, p.hd, .26 + (d.D.hd[1] - d.D.sh[1] - .38) * d.S, 2, 1.2e-5)]"; let s = fs.readFileSync(f, 'utf8'); if (!s.includes(a)) throw new Error('not found / already applied'); fs.writeFileSync(f, s.replace(a, b)); console.log('applied');

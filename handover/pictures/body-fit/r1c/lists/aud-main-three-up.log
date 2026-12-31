@@ -1,0 +1,16 @@
+setup {"modes":["sill","sill","sill"],"bays":[0,1,2],"lead":0,"first":0,"other":1}
+three-up-01 sill / sill / sill  
+three-up-02 sill / sill / sill  
+three-up-03 out / sill / sill  
+three-up-04 out / sill / sill  
+three-up-05 out / sill / sill  
+three-up-06 out / sill / sill  
+three-up-07 out / sill / sill  
+three-up-08 out / sill / sill  
+three-up-09 skid / sill / sill  
+three-up-10 skid / sill / sill  
+three-up-11 skid / sill / sill  
+three-up-12 skid / sill / sill  
+wire to the middle of the head, nearest (m): {"0":0.3932,"1":1.151,"2":1.2649}
+every step (210): nothing over the allowance
+deepest []

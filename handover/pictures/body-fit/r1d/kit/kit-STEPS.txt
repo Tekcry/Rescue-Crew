@@ -1,0 +1,4 @@
+kit build exit 1
+scenes: ai-lift bench-rest casualty-in casualty-water dead-hand-over-hand deck-feet deck-knock deck-lead deck-walk deck-wash dive door-in door-sit fire-boom fire-walk hook-up hull-climb hull-feet hull-slack hull-strop raft-deck rib-feet skid-in skid-off skid-out slide-rope space-hand-over-hand step-deck strop-hang swim swing-in three-up tow two-up wire-hang wire-unclip 
+kit main exit 1
+area exit 1 DONE

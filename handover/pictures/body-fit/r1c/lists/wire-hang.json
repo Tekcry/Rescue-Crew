@@ -1,0 +1,4179 @@
+{
+ "scene": "wire-hang",
+ "title": "3b Hanging on the wire alone, 5 m out, at rest (the pose itself)",
+ "root": "C:\\Users\\Micha\\AppData\\Local\\Temp\\claude\\s\\467709599058\\scratchpad\\m",
+ "mission": "trawler",
+ "weather": "squall",
+ "framesEvery": 20,
+ "who": {},
+ "clipping": {
+  "deepest": [
+   {
+    "pair": "Rescuer: head in Rescuer: right hand",
+    "cm": 33,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: head in Rescuer: left hand",
+    "cm": 33,
+    "frame": 3,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: head in Rescuer: right forearm",
+    "cm": 33,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: head in Rescuer: left forearm",
+    "cm": 32,
+    "frame": 3,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: head in hook",
+    "cm": 27.3,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: torso in strop loop on the hook",
+    "cm": 22.8,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: head in Rescuer: right upper arm",
+    "cm": 21.2,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: head in Rescuer: left upper arm",
+    "cm": 20.7,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left shin in Rescuer: right shin",
+    "cm": 18.4,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: right forearm in Rescuer: left hand",
+    "cm": 17,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left forearm in Rescuer: right hand",
+    "cm": 16.9,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left thigh in Rescuer: right shin",
+    "cm": 15.8,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left thigh in Rescuer: right thigh",
+    "cm": 15.7,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: head in strop loop on the hook",
+    "cm": 15.3,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left shin in Rescuer: right thigh",
+    "cm": 14.7,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left forearm in Rescuer: right forearm",
+    "cm": 14.6,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left hand in Rescuer: right hand",
+    "cm": 14.3,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: right hand in helicopter door sill and frame",
+    "cm": 14,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: right shin in Rescuer: left foot",
+    "cm": 13.4,
+    "frame": 3,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: right forearm in helicopter door sill and frame",
+    "cm": 11.6,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left forearm in hook",
+    "cm": 11.3,
+    "frame": 3,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left foot in Rescuer: right foot",
+    "cm": 10.9,
+    "frame": 3,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: torso in Rescuer: left forearm",
+    "cm": 9,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: right upper arm in helicopter door sill and frame",
+    "cm": 8.1,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left hand in hook",
+    "cm": 7.7,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left forearm in strop loop on the hook",
+    "cm": 7.7,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: right upper arm in strop loop on the hook",
+    "cm": 7,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: torso in Rescuer: right forearm",
+    "cm": 7,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left shin in Rescuer: right foot",
+    "cm": 6.5,
+    "frame": 3,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left hand in strop loop on the hook",
+    "cm": 5.5,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: left upper arm in strop loop on the hook",
+    "cm": 4.4,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: right foot in helicopter skid step",
+    "cm": 4.1,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: right forearm in strop loop on the hook",
+    "cm": 3.1,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: right forearm in helicopter cabin floor",
+    "cm": 3,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Rescuer: right hand in helicopter cabin floor",
+    "cm": 3,
+    "frame": 4,
+    "allowed": 2,
+    "seen": true
+   }
+  ],
+  "cameraInside": [],
+  "frames": [
+   {
+    "frame": 1,
+    "step": 0,
+    "label": "off wire 2.91 m",
+    "bad": [
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: right hand",
+      "cm": 31.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.89,
+       22.89,
+       111.17
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "hook",
+      "cm": 27.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.76,
+       22.79,
+       111.4
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.08 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left hand",
+      "cm": 26.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.75,
+       22.81,
+       111.12
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: right forearm",
+      "cm": 26.1,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.96,
+       22.8,
+       111.26
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left forearm",
+      "cm": 24,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.65,
+       22.76,
+       111.19
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "strop loop on the hook",
+      "cm": 20.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.81,
+       22.23,
+       111.5
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: right upper arm",
+      "cm": 17.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       3.02,
+       22.68,
+       111.43
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "strop loop on the hook",
+      "cm": 15.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.81,
+       22.74,
+       111.5
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left upper arm",
+      "cm": 13.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.54,
+       22.67,
+       111.36
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "Rescuer: left hand",
+      "cm": 10,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.84,
+       22.81,
+       111.16
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "Rescuer: right hand",
+      "cm": 9.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.8,
+       22.84,
+       111.17
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Rescuer: left hand",
+      "b": "Rescuer: right hand",
+      "cm": 7.8,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.82,
+       22.85,
+       111.15
+      ],
+      "pieces": [
+       "0.22 x 0.22 x 0.20",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "Rescuer: right forearm",
+      "cm": 5.5,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.82,
+       22.73,
+       111.22
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: right upper arm",
+      "b": "strop loop on the hook",
+      "cm": 5.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.94,
+       22.53,
+       111.48
+      ],
+      "pieces": [
+       "0.20 x 0.20 x 0.06",
+       "0.20 x 0.06 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left upper arm",
+      "b": "strop loop on the hook",
+      "cm": 3.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.6,
+       22.39,
+       111.52
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.20 x 0.06 x 0.06"
+      ]
+     }
+    ],
+    "touching": [
+     {
+      "a": "Rescuer: right thigh",
+      "b": "Rescuer: right shin",
+      "cm": 26.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.95,
+       21.39,
+       111.39
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: left shin",
+      "cm": 24.6,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.61,
+       21.4,
+       111.31
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right thigh",
+      "cm": 22.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.89,
+       21.81,
+       111.48
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "Rescuer: right hand",
+      "cm": 22.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.91,
+       22.88,
+       111.19
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "Rescuer: left hand",
+      "cm": 22.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.73,
+       22.8,
+       111.13
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left thigh",
+      "cm": 21.6,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.65,
+       21.81,
+       111.47
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: left upper arm",
+      "b": "Rescuer: left forearm",
+      "cm": 21.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.53,
+       22.63,
+       111.25
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: right upper arm",
+      "b": "Rescuer: right forearm",
+      "cm": 20.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       3.02,
+       22.66,
+       111.34
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: left foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.63,
+       20.98,
+       111.3
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: right shin",
+      "b": "Rescuer: right foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.94,
+       20.96,
+       111.39
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right upper arm",
+      "cm": 10.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.98,
+       22.37,
+       111.46
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left upper arm",
+      "cm": 10.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.57,
+       22.37,
+       111.44
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: head",
+      "cm": 6.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.78,
+       22.52,
+       111.48
+      ],
+      "pieces": [
+       "0.20 x 0.18 x 0.18",
+       "0.56 x 0.56 x 0.56"
+      ]
+     },
+     {
+      "a": "hook",
+      "b": "strop loop on the hook",
+      "cm": 3.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.78,
+       22.73,
+       111.48
+      ],
+      "pieces": [
+       "0.08 x 0.08 x 0.06",
+       "0.14 x 0.10 x 0.06"
+      ]
+     }
+    ],
+    "cameraInside": []
+   },
+   {
+    "frame": 2,
+    "step": 20,
+    "label": "in wire 2.15 m",
+    "bad": [
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: right forearm",
+      "cm": 33,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.86,
+       23.61,
+       111.29
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: right hand",
+      "cm": 33,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.74,
+       23.67,
+       111.22
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left hand",
+      "cm": 32.5,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.73,
+       23.62,
+       111.16
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left forearm",
+      "cm": 30.8,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.62,
+       23.58,
+       111.24
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: right upper arm",
+      "cm": 21.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.98,
+       23.52,
+       111.39
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "strop loop on the hook",
+      "cm": 19.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.9,
+       23.09,
+       111.45
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.20 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "hook",
+      "cm": 18,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.68,
+       23.62,
+       111.45
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.08 x 0.06 x 0.08"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "Rescuer: left hand",
+      "cm": 17,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.75,
+       23.62,
+       111.2
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "Rescuer: right hand",
+      "cm": 16.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.72,
+       23.63,
+       111.22
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left upper arm",
+      "cm": 15.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.52,
+       23.5,
+       111.39
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "strop loop on the hook",
+      "cm": 14.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.75,
+       23.52,
+       111.49
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "Rescuer: right forearm",
+      "cm": 14.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.74,
+       23.55,
+       111.27
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left hand",
+      "b": "Rescuer: right hand",
+      "cm": 14.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.74,
+       23.65,
+       111.19
+      ],
+      "pieces": [
+       "0.22 x 0.22 x 0.20",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: right upper arm",
+      "b": "strop loop on the hook",
+      "cm": 7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.93,
+       23.31,
+       111.44
+      ],
+      "pieces": [
+       "0.20 x 0.20 x 0.06",
+       "0.20 x 0.06 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left foot",
+      "b": "Rescuer: right foot",
+      "cm": 6.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.59,
+       21.75,
+       111.52
+      ],
+      "pieces": [
+       "0.24 x 0.18 x 0.12",
+       "0.40 x 0.28 x 0.04"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: right foot",
+      "cm": 5.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.6,
+       21.75,
+       111.45
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.40 x 0.28 x 0.04"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "strop loop on the hook",
+      "cm": 3.1,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.9,
+       23.47,
+       111.42
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.20 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left upper arm",
+      "b": "strop loop on the hook",
+      "cm": 3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.61,
+       23.17,
+       111.52
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.20 x 0.06 x 0.06"
+      ]
+     }
+    ],
+    "touching": [
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: left shin",
+      "cm": 27.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.54,
+       22.18,
+       111.47
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: right thigh",
+      "b": "Rescuer: right shin",
+      "cm": 27.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.9,
+       22.16,
+       111.47
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left thigh",
+      "cm": 25.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.67,
+       22.6,
+       111.49
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "Rescuer: right hand",
+      "cm": 22.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.76,
+       23.66,
+       111.23
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "Rescuer: left hand",
+      "cm": 22.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.71,
+       23.61,
+       111.17
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right thigh",
+      "cm": 21.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.89,
+       22.6,
+       111.48
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: right upper arm",
+      "b": "Rescuer: right forearm",
+      "cm": 21.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.96,
+       23.48,
+       111.35
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left upper arm",
+      "b": "Rescuer: left forearm",
+      "cm": 21.3,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.52,
+       23.45,
+       111.31
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: left foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.55,
+       21.79,
+       111.55
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: right shin",
+      "b": "Rescuer: right foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.79,
+       21.83,
+       111.64
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right upper arm",
+      "cm": 12.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.95,
+       23.16,
+       111.4
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left upper arm",
+      "cm": 9.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.57,
+       23.16,
+       111.42
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "hook",
+      "b": "strop loop on the hook",
+      "cm": 6.7,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.74,
+       23.5,
+       111.48
+      ],
+      "pieces": [
+       "0.08 x 0.08 x 0.06",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: head",
+      "cm": 6.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.77,
+       23.32,
+       111.43
+      ],
+      "pieces": [
+       "0.18 x 0.18 x 0.20",
+       "0.56 x 0.56 x 0.56"
+      ]
+     }
+    ],
+    "cameraInside": []
+   },
+   {
+    "frame": 3,
+    "step": 40,
+    "label": "in wire 2.13 m",
+    "bad": [
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left hand",
+      "cm": 33,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.55,
+       23.88,
+       111.76
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.22 x 0.24 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left forearm",
+      "cm": 32,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.47,
+       23.84,
+       111.75
+      ],
+      "pieces": [
+       "0.66 x 0.66 x 0.38",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "hook",
+      "cm": 26.1,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.51,
+       23.77,
+       111.75
+      ],
+      "pieces": [
+       "0.56 x 0.56 x 0.56",
+       "0.08 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left upper arm",
+      "cm": 20.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.38,
+       23.6,
+       111.66
+      ],
+      "pieces": [
+       "0.56 x 0.56 x 0.56",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "strop loop on the hook",
+      "cm": 19.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.63,
+       23.14,
+       111.78
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: right shin",
+      "b": "Rescuer: left foot",
+      "cm": 13.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.3,
+       22.35,
+       112.54
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "strop loop on the hook",
+      "cm": 13.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.63,
+       23.64,
+       111.78
+      ],
+      "pieces": [
+       "0.56 x 0.56 x 0.56",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: right shin",
+      "cm": 11.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.33,
+       22.44,
+       112.35
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "hook",
+      "cm": 11.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.51,
+       23.77,
+       111.75
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.08 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left foot",
+      "b": "Rescuer: right foot",
+      "cm": 10.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.3,
+       22.29,
+       112.53
+      ],
+      "pieces": [
+       "0.24 x 0.18 x 0.12",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: right thigh",
+      "cm": 8.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.49,
+       22.68,
+       112.11
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: right thigh",
+      "cm": 8.8,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.43,
+       22.54,
+       112.21
+      ],
+      "pieces": [
+       "0.22 x 0.22 x 0.12",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: left hand",
+      "b": "hook",
+      "cm": 7.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.51,
+       23.77,
+       111.81
+      ],
+      "pieces": [
+       "0.20 x 0.20 x 0.08",
+       "0.08 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: right shin",
+      "cm": 6.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.48,
+       22.53,
+       112.2
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.22 x 0.22 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: right foot",
+      "cm": 6.5,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.33,
+       22.32,
+       112.49
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: left upper arm",
+      "b": "strop loop on the hook",
+      "cm": 3.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.46,
+       23.56,
+       111.82
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.20 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right forearm",
+      "cm": 2.8,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.57,
+       23.39,
+       111.97
+      ],
+      "pieces": [
+       "0.50 x 0.36 x 0.06",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "strop loop on the hook",
+      "cm": 2.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.5,
+       23.59,
+       111.82
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.20 x 0.08 x 0.06"
+      ]
+     }
+    ],
+    "touching": [
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: left shin",
+      "cm": 24,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.32,
+       22.54,
+       112.19
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: right thigh",
+      "b": "Rescuer: right shin",
+      "cm": 23.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.52,
+       22.5,
+       112.21
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left upper arm",
+      "b": "Rescuer: left forearm",
+      "cm": 22,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.4,
+       23.6,
+       111.75
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left thigh",
+      "cm": 21.7,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.47,
+       22.82,
+       111.93
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right thigh",
+      "cm": 21.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.59,
+       22.87,
+       112.02
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right upper arm",
+      "cm": 20.6,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.6,
+       23.41,
+       111.88
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "Rescuer: left hand",
+      "cm": 19.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.53,
+       23.86,
+       111.75
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.24 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "Rescuer: right hand",
+      "cm": 19,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.19,
+       23.37,
+       111.96
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.24 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: right upper arm",
+      "b": "Rescuer: right forearm",
+      "cm": 18.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.48,
+       23.42,
+       111.97
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left upper arm",
+      "cm": 18.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.41,
+       23.35,
+       111.68
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: left foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.25,
+       22.37,
+       112.56
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: right shin",
+      "b": "Rescuer: right foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.34,
+       22.26,
+       112.49
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: head",
+      "cm": 7.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.58,
+       23.55,
+       111.67
+      ],
+      "pieces": [
+       "0.20 x 0.18 x 0.18",
+       "0.56 x 0.56 x 0.56"
+      ]
+     },
+     {
+      "a": "hook",
+      "b": "strop loop on the hook",
+      "cm": 3.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.68,
+       23.68,
+       111.78
+      ],
+      "pieces": [
+       "0.08 x 0.08 x 0.06",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "strop loop on the hook",
+      "cm": 1.3,
+      "allowed": 2,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.48,
+       23.45,
+       111.88
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.20 x 0.06 x 0.06"
+      ]
+     }
+    ],
+    "cameraInside": []
+   },
+   {
+    "frame": 4,
+    "step": 60,
+    "label": "in wire 2.12 m",
+    "bad": [
+     {
+      "a": "Rescuer: torso",
+      "b": "strop loop on the hook",
+      "cm": 22.8,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.34,
+       23.24,
+       112.19
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.20 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left upper arm",
+      "cm": 20.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.27,
+       23.55,
+       112.09
+      ],
+      "pieces": [
+       "0.56 x 0.56 x 0.56",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left hand",
+      "cm": 20.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.31,
+       23.72,
+       112.22
+      ],
+      "pieces": [
+       "0.56 x 0.56 x 0.56",
+       "0.20 x 0.20 x 0.08"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "Rescuer: left forearm",
+      "cm": 19.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.29,
+       23.69,
+       112.21
+      ],
+      "pieces": [
+       "0.56 x 0.56 x 0.56",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: right shin",
+      "cm": 18.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.22,
+       22.32,
+       112.74
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: right shin",
+      "cm": 15.8,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.33,
+       22.43,
+       112.65
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.22 x 0.22 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: right thigh",
+      "cm": 15.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.36,
+       22.61,
+       112.59
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: right thigh",
+      "cm": 14.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.3,
+       22.45,
+       112.61
+      ],
+      "pieces": [
+       "0.22 x 0.22 x 0.12",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: right hand",
+      "b": "helicopter door sill and frame",
+      "cm": 14,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       1.91,
+       23.13,
+       112.22
+      ],
+      "pieces": [
+       "0.22 x 0.22 x 0.22",
+       "6.24 x 0.22 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "helicopter door sill and frame",
+      "cm": 11.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       1.98,
+       23.18,
+       112.33
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "6.24 x 0.22 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "strop loop on the hook",
+      "cm": 9.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.34,
+       23.59,
+       112.19
+      ],
+      "pieces": [
+       "0.56 x 0.56 x 0.56",
+       "0.20 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: head",
+      "b": "hook",
+      "cm": 9.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.37,
+       23.67,
+       112.08
+      ],
+      "pieces": [
+       "0.56 x 0.56 x 0.56",
+       "0.08 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left forearm",
+      "cm": 9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.33,
+       23.53,
+       112.22
+      ],
+      "pieces": [
+       "0.20 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: right upper arm",
+      "b": "helicopter door sill and frame",
+      "cm": 8.1,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.09,
+       23.34,
+       112.46
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "6.24 x 0.22 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "strop loop on the hook",
+      "cm": 7.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.34,
+       23.59,
+       112.19
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.20 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left hand",
+      "b": "hook",
+      "cm": 7.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.44,
+       23.79,
+       112.22
+      ],
+      "pieces": [
+       "0.20 x 0.22 x 0.22",
+       "0.08 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: right shin",
+      "b": "Rescuer: left foot",
+      "cm": 7.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.2,
+       22.18,
+       112.85
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right forearm",
+      "cm": 7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.19,
+       23.18,
+       112.33
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "hook",
+      "cm": 5.8,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.4,
+       23.7,
+       112.22
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.08 x 0.08 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left hand",
+      "b": "strop loop on the hook",
+      "cm": 5.5,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.38,
+       23.68,
+       112.16
+      ],
+      "pieces": [
+       "0.20 x 0.20 x 0.08",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: right foot",
+      "cm": 4.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.22,
+       22.11,
+       112.77
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: left upper arm",
+      "b": "strop loop on the hook",
+      "cm": 4.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.32,
+       23.51,
+       112.2
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.20 x 0.06 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: right foot",
+      "b": "helicopter skid step",
+      "cm": 4.1,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.34,
+       21.91,
+       112.75
+      ],
+      "pieces": [
+       "0.40 x 0.28 x 0.04",
+       "3.30 x 0.38 x 0.04"
+      ]
+     },
+     {
+      "a": "Rescuer: left foot",
+      "b": "Rescuer: right foot",
+      "cm": 3.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.21,
+       22.11,
+       112.85
+      ],
+      "pieces": [
+       "0.24 x 0.18 x 0.12",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "helicopter cabin floor",
+      "cm": 3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       1.85,
+       23.18,
+       112.33
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "3.40 x 0.20 x 6.26"
+      ]
+     },
+     {
+      "a": "Rescuer: right hand",
+      "b": "helicopter cabin floor",
+      "cm": 3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       1.84,
+       23.13,
+       112.22
+      ],
+      "pieces": [
+       "0.22 x 0.22 x 0.22",
+       "3.40 x 0.20 x 6.26"
+      ]
+     }
+    ],
+    "touching": [
+     {
+      "a": "Rescuer: right thigh",
+      "b": "Rescuer: right shin",
+      "cm": 25.3,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.34,
+       22.45,
+       112.72
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left thigh",
+      "cm": 24.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.34,
+       22.79,
+       112.43
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: left shin",
+      "cm": 24.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.24,
+       22.44,
+       112.59
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "Rescuer: left hand",
+      "cm": 22.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.35,
+       23.81,
+       112.24
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.20 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right upper arm",
+      "cm": 21.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.31,
+       23.31,
+       112.45
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right thigh",
+      "cm": 20.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.36,
+       22.85,
+       112.56
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: right upper arm",
+      "b": "Rescuer: right forearm",
+      "cm": 20.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.13,
+       23.22,
+       112.42
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "Rescuer: right hand",
+      "cm": 20.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       1.92,
+       23.15,
+       112.24
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Rescuer: left upper arm",
+      "b": "Rescuer: left forearm",
+      "cm": 20.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.27,
+       23.56,
+       112.17
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left upper arm",
+      "cm": 18.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.28,
+       23.33,
+       112.14
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: left foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.2,
+       22.18,
+       112.92
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: right shin",
+      "b": "Rescuer: right foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.22,
+       22.05,
+       112.77
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: head",
+      "cm": 6.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.33,
+       23.52,
+       112.22
+      ],
+      "pieces": [
+       "0.20 x 0.18 x 0.18",
+       "0.56 x 0.56 x 0.56"
+      ]
+     },
+     {
+      "a": "hook",
+      "b": "strop loop on the hook",
+      "cm": 6,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.38,
+       23.66,
+       112.14
+      ],
+      "pieces": [
+       "0.08 x 0.08 x 0.06",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: right shin",
+      "b": "helicopter skid step",
+      "cm": 1.3,
+      "allowed": 2,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.26,
+       22.25,
+       112.74
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "3.30 x 0.38 x 0.04"
+      ]
+     }
+    ],
+    "cameraInside": []
+   },
+   {
+    "frame": 5,
+    "step": 80,
+    "label": "skid wire 2.48 m",
+    "bad": [
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: right thigh",
+      "cm": 6.1,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.42,
+       22.64,
+       112.51
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.68 x 0.24 x 0.24"
+      ]
+     }
+    ],
+    "touching": [
+     {
+      "a": "Rescuer: right thigh",
+      "b": "Rescuer: right shin",
+      "cm": 28.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.42,
+       22.51,
+       112.83
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: left shin",
+      "cm": 27.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.43,
+       22.36,
+       112.42
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left thigh",
+      "cm": 24.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.37,
+       22.79,
+       112.38
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right thigh",
+      "cm": 24.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.37,
+       22.84,
+       112.58
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: right upper arm",
+      "b": "Rescuer: right forearm",
+      "cm": 21.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.66,
+       23.41,
+       112.49
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "Rescuer: left hand",
+      "cm": 21.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.87,
+       23.05,
+       112.05
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "Rescuer: right hand",
+      "cm": 20.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.84,
+       23.44,
+       112.27
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Rescuer: left upper arm",
+      "b": "Rescuer: left forearm",
+      "cm": 20.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.64,
+       23.23,
+       112.03
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: left foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.39,
+       21.96,
+       112.53
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: right shin",
+      "b": "Rescuer: right foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.38,
+       22.14,
+       113
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right upper arm",
+      "cm": 13.6,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.38,
+       23.38,
+       112.5
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left upper arm",
+      "cm": 12.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.36,
+       23.25,
+       112.09
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "hook",
+      "b": "strop loop on the hook",
+      "cm": 8.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.83,
+       23.09,
+       112.39
+      ],
+      "pieces": [
+       "0.08 x 0.08 x 0.06",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: head",
+      "cm": 4.3,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.33,
+       23.54,
+       112.24
+      ],
+      "pieces": [
+       "0.20 x 0.18 x 0.18",
+       "0.56 x 0.56 x 0.56"
+      ]
+     }
+    ],
+    "cameraInside": []
+   },
+   {
+    "frame": 6,
+    "step": 100,
+    "label": "skid wire 2.65 m",
+    "bad": [
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: right thigh",
+      "cm": 6.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       2.42,
+       22.65,
+       112.51
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.68 x 0.24 x 0.24"
+      ]
+     }
+    ],
+    "touching": [
+     {
+      "a": "Rescuer: right thigh",
+      "b": "Rescuer: right shin",
+      "cm": 28.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.42,
+       22.51,
+       112.83
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left thigh",
+      "b": "Rescuer: left shin",
+      "cm": 27.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.43,
+       22.36,
+       112.42
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left thigh",
+      "cm": 24.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.38,
+       22.8,
+       112.38
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right thigh",
+      "cm": 24.6,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.37,
+       22.85,
+       112.58
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Rescuer: right forearm",
+      "b": "Rescuer: right hand",
+      "cm": 20.7,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.85,
+       23.44,
+       112.27
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Rescuer: right upper arm",
+      "b": "Rescuer: right forearm",
+      "cm": 20.6,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.67,
+       23.42,
+       112.49
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left upper arm",
+      "b": "Rescuer: left forearm",
+      "cm": 20.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.59,
+       23.05,
+       112.01
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Rescuer: left forearm",
+      "b": "Rescuer: left hand",
+      "cm": 19.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.87,
+       23.05,
+       112.05
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.24 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Rescuer: left shin",
+      "b": "Rescuer: left foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.39,
+       21.96,
+       112.53
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: right shin",
+      "b": "Rescuer: right foot",
+      "cm": 16.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.38,
+       22.14,
+       113
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.18 x 0.12"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: right upper arm",
+      "cm": 14.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.38,
+       23.39,
+       112.5
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: left upper arm",
+      "cm": 12.6,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.39,
+       23.18,
+       112.09
+      ],
+      "pieces": [
+       "0.50 x 0.44 x 0.32",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "hook",
+      "b": "strop loop on the hook",
+      "cm": 6.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.83,
+       23.09,
+       112.39
+      ],
+      "pieces": [
+       "0.08 x 0.08 x 0.06",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Rescuer: torso",
+      "b": "Rescuer: head",
+      "cm": 4.3,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       2.35,
+       23.54,
+       112.24
+      ],
+      "pieces": [
+       "0.20 x 0.18 x 0.18",
+       "0.56 x 0.56 x 0.56"
+      ]
+     }
+    ],
+    "cameraInside": []
+   }
+  ],
+  "model": [
+   "Rescuer: torso: 1 balls, 41 boxes",
+   "Rescuer: head: 9 balls, 6 boxes",
+   "Rescuer: left upper arm: 0 balls, 2 boxes",
+   "Rescuer: left forearm: 0 balls, 1 boxes",
+   "Rescuer: left thigh: 0 balls, 2 boxes",
+   "Rescuer: left shin: 0 balls, 2 boxes",
+   "Rescuer: right upper arm: 0 balls, 2 boxes",
+   "Rescuer: right forearm: 0 balls, 1 boxes",
+   "Rescuer: right thigh: 0 balls, 2 boxes",
+   "Rescuer: right shin: 0 balls, 2 boxes",
+   "Rescuer: left hand: 1 balls, 2 boxes",
+   "Rescuer: right hand: 1 balls, 2 boxes",
+   "Rescuer: left foot: 0 balls, 2 boxes",
+   "Rescuer: right foot: 0 balls, 2 boxes",
+   "hook: 0 balls, 12 boxes",
+   "strop loop on the hook: 0 balls, 12 boxes",
+   "helicopter cabin floor: 0 balls, 1 boxes",
+   "helicopter cabin floor: 0 balls, 11 boxes",
+   "helicopter skid step: 0 balls, 1 boxes",
+   "helicopter skids and struts: 0 balls, 30 boxes",
+   "helicopter door sill and frame: 0 balls, 17 boxes",
+   "helicopter winch operator seat and cabin fittings: 0 balls, 171 boxes"
+  ],
+  "bootsOnStep": {
+   "stepSizeM": [
+    3.3,
+    0.39,
+    0.04
+   ],
+   "boots": [
+    {
+     "boot": "Rescuer: left foot",
+     "aboveStepCm": 0.2,
+     "middleOverTheStep": false,
+     "bootLengthCm": 26.9,
+     "ofItOnTheStepCm": 13.2
+    },
+    {
+     "boot": "Rescuer: right foot",
+     "aboveStepCm": -0.1,
+     "middleOverTheStep": false,
+     "bootLengthCm": 27,
+     "ofItOnTheStepCm": 13.2
+    }
+   ]
+  },
+  "everyStep": {
+   "steps": 101,
+   "within": [
+    {
+     "pair": "Rescuer: left thigh / Rescuer: right shin",
+     "cm": 2,
+     "steps": 4,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right hand / hook",
+     "cm": 2,
+     "steps": 4,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right forearm / helicopter door sill and frame",
+     "cm": 2,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right hand / helicopter cabin floor",
+     "cm": 2,
+     "steps": 4,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: head / Rescuer: left hand",
+     "cm": 2,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left thigh / Rescuer: right thigh",
+     "cm": 1.9,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: torso / Rescuer: right forearm",
+     "cm": 1.9,
+     "steps": 3,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: torso / Rescuer: right hand",
+     "cm": 1.9,
+     "steps": 3,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left upper arm / hook",
+     "cm": 1.9,
+     "steps": 5,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left forearm / strop loop on the hook",
+     "cm": 1.9,
+     "steps": 2,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: torso / Rescuer: left forearm",
+     "cm": 1.9,
+     "steps": 3,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right forearm / helicopter cabin floor",
+     "cm": 1.9,
+     "steps": 3,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right shin / helicopter skid step",
+     "cm": 1.9,
+     "steps": 11,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left foot / helicopter skid step",
+     "cm": 1.9,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right hand / strop loop on the hook",
+     "cm": 1.8,
+     "steps": 2,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right forearm / hook",
+     "cm": 1.8,
+     "steps": 3,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right upper arm / strop loop on the hook",
+     "cm": 1.8,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left shin / helicopter skid step",
+     "cm": 1.8,
+     "steps": 5,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left hand / strop loop on the hook",
+     "cm": 1.7,
+     "steps": 4,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left upper arm / Rescuer: right hand",
+     "cm": 1.6,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left hand / hook",
+     "cm": 1.6,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left upper arm / Rescuer: right forearm",
+     "cm": 1.6,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left upper arm / strop loop on the hook",
+     "cm": 1.5,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right foot / helicopter skid step",
+     "cm": 1.4,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right forearm / strop loop on the hook",
+     "cm": 1.3,
+     "steps": 2,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left foot / Rescuer: right foot",
+     "cm": 1.2,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: head / Rescuer: right upper arm",
+     "cm": 1.1,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: left forearm / Rescuer: right hand",
+     "cm": 1.1,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: right hand / helicopter door sill and frame",
+     "cm": 1.1,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: torso / Rescuer: left hand",
+     "cm": 1.1,
+     "steps": 1,
+     "allowed": 2
+    },
+    {
+     "pair": "Rescuer: head / Rescuer: right forearm",
+     "cm": 1,
+     "steps": 1,
+     "allowed": 2
+    }
+   ],
+   "over": [
+    {
+     "pair": "Rescuer: head in Rescuer: right hand",
+     "cm": 33.1,
+     "steps": 34,
+     "first": 0.0167,
+     "last": 0.5667,
+     "at": 0.4,
+     "pieces": [
+      "0.66 x 0.66 x 0.38",
+      "0.10 x 0.10 x 0.10"
+     ],
+     "inBodyAxes": [
+      -0.04,
+      1.07,
+      0.03
+     ],
+     "joints": "hd 0,1.03,0.04 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.23,0.9,-0.01 | eR 0.15,0.87,-0.1 | aL 0,1.1,0.08 | aR -0.13,1.02,-0.02"
+    },
+    {
+     "pair": "Rescuer: head in Rescuer: left hand",
+     "cm": 33,
+     "steps": 68,
+     "first": 0.0167,
+     "last": 1.1333,
+     "at": 0.3667,
+     "pieces": [
+      "0.66 x 0.66 x 0.38",
+      "0.22 x 0.22 x 0.20"
+     ],
+     "inBodyAxes": [
+      -0.01,
+      1.09,
+      0.17
+     ],
+     "joints": "hd 0,1.02,0.12 | nk 0,0.67,0 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.25,0.89,0.07 | eR 0.18,0.89,-0.01 | aL -0.01,1.08,0.18 | aR -0.05,1.09,0.1"
+    },
+    {
+     "pair": "Rescuer: head in Rescuer: right forearm",
+     "cm": 33,
+     "steps": 34,
+     "first": 0.0167,
+     "last": 0.5667,
+     "at": 0.3333,
+     "pieces": [
+      "0.66 x 0.66 x 0.38",
+      "0.48 x 0.16 x 0.16"
+     ],
+     "inBodyAxes": [
+      0.13,
+      1.02,
+      0.15
+     ],
+     "joints": "hd 0,0.99,0.19 | nk 0,0.67,0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.26,0.86,0.16 | eR 0.22,0.89,0.08 | aL -0.02,1.05,0.28 | aR 0.04,1.11,0.22"
+    },
+    {
+     "pair": "Rescuer: head in Rescuer: left forearm",
+     "cm": 33,
+     "steps": 71,
+     "first": 0.0167,
+     "last": 1.1833,
+     "at": 0.3833,
+     "pieces": [
+      "0.66 x 0.66 x 0.38",
+      "0.48 x 0.16 x 0.16"
+     ],
+     "inBodyAxes": [
+      -0.12,
+      1.06,
+      0.06
+     ],
+     "joints": "hd 0,1.02,0.08 | nk 0,0.67,0 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.24,0.9,0.03 | eR 0.17,0.88,-0.06 | aL 0,1.1,0.13 | aR -0.09,1.06,0.04"
+    },
+    {
+     "pair": "Rescuer: torso in Rescuer: right forearm",
+     "cm": 29.7,
+     "steps": 46,
+     "first": 0.4833,
+     "last": 1.2333,
+     "at": 1.15,
+     "pieces": [
+      "0.50 x 0.44 x 0.32",
+      "0.48 x 0.16 x 0.16"
+     ],
+     "inBodyAxes": [
+      -0.04,
+      0.43,
+      -0.03
+     ],
+     "joints": "hd 0,1.03,-0.05 | nk 0,0.67,0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.01,0.78,0.02 | eR 0.07,0.32,-0.08 | aL -0.02,0.77,0.34 | aR -0.15,0.54,0.02"
+    },
+    {
+     "pair": "Rescuer: head in hook",
+     "cm": 28.8,
+     "steps": 65,
+     "first": 0.0167,
+     "last": 1.0833,
+     "at": 0.5167,
+     "pieces": [
+      "0.66 x 0.66 x 0.38",
+      "0.08 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.03,
+      0.99,
+      -0.21
+     ],
+     "joints": "hd 0,1.01,-0.14 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.17,0.83,-0.18 | eR 0.07,0.7,-0.24 | aL 0.03,1.09,-0.16 | aR -0.25,0.72,-0.26"
+    },
+    {
+     "pair": "Rescuer: torso in Rescuer: right hand",
+     "cm": 26.4,
+     "steps": 10,
+     "first": 0.5,
+     "last": 1.2,
+     "at": 1.15,
+     "pieces": [
+      "0.50 x 0.44 x 0.32",
+      "0.20 x 0.20 x 0.08"
+     ],
+     "inBodyAxes": [
+      -0.06,
+      0.45,
+      -0.02
+     ],
+     "joints": "hd 0,1.03,-0.05 | nk 0,0.67,0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.01,0.78,0.02 | eR 0.07,0.32,-0.08 | aL -0.02,0.77,0.34 | aR -0.15,0.54,0.02"
+    },
+    {
+     "pair": "Rescuer: torso in strop loop on the hook",
+     "cm": 24.1,
+     "steps": 65,
+     "first": 0.0167,
+     "last": 1.0833,
+     "at": 0.9167,
+     "pieces": [
+      "0.50 x 0.44 x 0.32",
+      "0.20 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      -0.08,
+      0.45,
+      0
+     ],
+     "joints": "hd 0,0.99,-0.19 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.03,0.76,-0.13 | eR 0.11,0.4,-0.23 | aL 0.18,1,-0.05 | aR -0.13,0.37,-0.45"
+    },
+    {
+     "pair": "Rescuer: head in Rescuer: right upper arm",
+     "cm": 21.2,
+     "steps": 35,
+     "first": 0.0167,
+     "last": 0.5833,
+     "at": 0.35,
+     "pieces": [
+      "0.66 x 0.66 x 0.38",
+      "0.52 x 0.18 x 0.18"
+     ],
+     "inBodyAxes": [
+      0.21,
+      0.93,
+      -0.01
+     ],
+     "joints": "hd 0,1,0.16 | nk 0,0.67,0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.25,0.88,0.12 | eR 0.2,0.89,0.04 | aL -0.02,1.07,0.23 | aR -0.01,1.11,0.16"
+    },
+    {
+     "pair": "Rescuer: left shin in Rescuer: right shin",
+     "cm": 21.1,
+     "steps": 48,
+     "first": 0.3833,
+     "last": 1.1667,
+     "at": 1.1167,
+     "pieces": [
+      "0.64 x 0.20 x 0.20",
+      "0.64 x 0.20 x 0.20"
+     ],
+     "inBodyAxes": [
+      0.07,
+      -0.61,
+      -0.07
+     ],
+     "joints": "hd 0.01,1.01,-0.14 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.02,0.8,-0.04 | eR 0.08,0.39,-0.2 | aL 0.12,0.99,0.18 | aR -0.23,0.46,-0.27"
+    },
+    {
+     "pair": "Rescuer: head in Rescuer: left upper arm",
+     "cm": 21,
+     "steps": 71,
+     "first": 0.0167,
+     "last": 1.1833,
+     "at": 0.6167,
+     "pieces": [
+      "0.56 x 0.56 x 0.56",
+      "0.52 x 0.18 x 0.18"
+     ],
+     "inBodyAxes": [
+      -0.16,
+      0.81,
+      -0.16
+     ],
+     "joints": "hd 0,0.98,-0.2 | nk 0,0.67,-0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.11,0.78,-0.21 | eR 0.07,0.57,-0.27 | aL 0.08,1.04,-0.23 | aR -0.24,0.54,-0.36"
+    },
+    {
+     "pair": "Rescuer: left forearm in Rescuer: right hand",
+     "cm": 20.6,
+     "steps": 41,
+     "first": 0.0167,
+     "last": 1.25,
+     "at": 0.4333,
+     "pieces": [
+      "0.48 x 0.16 x 0.16",
+      "0.24 x 0.22 x 0.20"
+     ],
+     "inBodyAxes": [
+      -0.18,
+      0.95,
+      -0.09
+     ],
+     "joints": "hd 0,1.03,-0.02 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.22,0.89,-0.08 | eR 0.11,0.82,-0.16 | aL 0.01,1.11,-0.01 | aR -0.19,0.94,-0.11"
+    },
+    {
+     "pair": "Rescuer: left forearm in Rescuer: right forearm",
+     "cm": 18.2,
+     "steps": 39,
+     "first": 0.0167,
+     "last": 1.2333,
+     "at": 0.4333,
+     "pieces": [
+      "0.48 x 0.16 x 0.16",
+      "0.48 x 0.16 x 0.16"
+     ],
+     "inBodyAxes": [
+      -0.1,
+      0.91,
+      -0.1
+     ],
+     "joints": "hd 0,1.03,-0.02 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.22,0.89,-0.08 | eR 0.11,0.82,-0.16 | aL 0.01,1.11,-0.01 | aR -0.19,0.94,-0.11"
+    },
+    {
+     "pair": "Rescuer: left upper arm in Rescuer: right hand",
+     "cm": 17.9,
+     "steps": 23,
+     "first": 0.3833,
+     "last": 1.2667,
+     "at": 0.4667,
+     "pieces": [
+      "0.52 x 0.18 x 0.18",
+      "0.24 x 0.22 x 0.20"
+     ],
+     "inBodyAxes": [
+      -0.22,
+      0.85,
+      -0.15
+     ],
+     "joints": "hd 0,1.03,-0.08 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.2,0.87,-0.13 | eR 0.09,0.77,-0.2 | aL 0.01,1.11,-0.07 | aR -0.23,0.85,-0.18"
+    },
+    {
+     "pair": "Rescuer: right forearm in Rescuer: left hand",
+     "cm": 17,
+     "steps": 29,
+     "first": 0.0167,
+     "last": 1.2,
+     "at": 0.35,
+     "pieces": [
+      "0.48 x 0.16 x 0.16",
+      "0.22 x 0.22 x 0.20"
+     ],
+     "inBodyAxes": [
+      0,
+      1.06,
+      0.19
+     ],
+     "joints": "hd 0,1,0.16 | nk 0,0.67,0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.25,0.88,0.12 | eR 0.2,0.89,0.04 | aL -0.02,1.07,0.23 | aR -0.01,1.11,0.16"
+    },
+    {
+     "pair": "Rescuer: left hand in Rescuer: right hand",
+     "cm": 16.9,
+     "steps": 31,
+     "first": 0.0167,
+     "last": 1.2167,
+     "at": 0.4,
+     "pieces": [
+      "0.20 x 0.20 x 0.08",
+      "0.24 x 0.22 x 0.20"
+     ],
+     "inBodyAxes": [
+      -0.1,
+      1.02,
+      0.01
+     ],
+     "joints": "hd 0,1.03,0.04 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.23,0.9,-0.01 | eR 0.15,0.87,-0.1 | aL 0,1.1,0.08 | aR -0.13,1.02,-0.02"
+    },
+    {
+     "pair": "Rescuer: right hand in helicopter door sill and frame",
+     "cm": 16.9,
+     "steps": 21,
+     "first": 0.7833,
+     "last": 1.1167,
+     "at": 1.1,
+     "pieces": [
+      "0.20 x 0.22 x 0.22",
+      "6.24 x 0.22 x 0.06"
+     ],
+     "inBodyAxes": [
+      -0.21,
+      0.43,
+      -0.37
+     ],
+     "joints": "hd 0.01,1.01,-0.18 | nk 0,0.67,-0.04 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.03,0.81,-0.06 | eR 0.08,0.42,-0.22 | aL 0.14,1.03,0.1 | aR -0.21,0.43,-0.37"
+    },
+    {
+     "pair": "Rescuer: left thigh in Rescuer: right shin",
+     "cm": 16.3,
+     "steps": 38,
+     "first": 0.4667,
+     "last": 1.1333,
+     "at": 1.0833,
+     "pieces": [
+      "0.68 x 0.24 x 0.24",
+      "0.22 x 0.22 x 0.12"
+     ],
+     "inBodyAxes": [
+      0.03,
+      -0.44,
+      -0.07
+     ],
+     "joints": "hd 0,1,-0.17 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.04,0.81,-0.07 | eR 0.07,0.41,-0.21 | aL 0.15,1.03,0.08 | aR -0.2,0.43,-0.4"
+    },
+    {
+     "pair": "Rescuer: left thigh in Rescuer: right thigh",
+     "cm": 16.2,
+     "steps": 75,
+     "first": 0.3833,
+     "last": 1.6833,
+     "at": 1.1,
+     "pieces": [
+      "0.68 x 0.24 x 0.24",
+      "0.68 x 0.24 x 0.24"
+     ],
+     "inBodyAxes": [
+      0.06,
+      -0.24,
+      -0.01
+     ],
+     "joints": "hd 0.01,1.01,-0.18 | nk 0,0.67,-0.04 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.03,0.81,-0.06 | eR 0.08,0.42,-0.22 | aL 0.14,1.03,0.1 | aR -0.21,0.43,-0.37"
+    },
+    {
+     "pair": "Rescuer: head in strop loop on the hook",
+     "cm": 16.1,
+     "steps": 65,
+     "first": 0.0167,
+     "last": 1.0833,
+     "at": 0.3,
+     "pieces": [
+      "0.66 x 0.66 x 0.38",
+      "0.14 x 0.10 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.03,
+      0.94,
+      0
+     ],
+     "joints": "hd 0,0.96,0.23 | nk 0,0.67,0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.26,0.82,0.21 | eR 0.24,0.87,0.14 | aL -0.04,1.01,0.35 | aR 0.1,1.1,0.31"
+    },
+    {
+     "pair": "Rescuer: left upper arm in Rescuer: right forearm",
+     "cm": 15.9,
+     "steps": 19,
+     "first": 0.3833,
+     "last": 1.2333,
+     "at": 0.45,
+     "pieces": [
+      "0.52 x 0.18 x 0.18",
+      "0.48 x 0.16 x 0.16"
+     ],
+     "inBodyAxes": [
+      -0.21,
+      0.85,
+      -0.12
+     ],
+     "joints": "hd 0,1.03,-0.05 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.21,0.88,-0.11 | eR 0.1,0.8,-0.18 | aL 0.01,1.11,-0.04 | aR -0.21,0.89,-0.15"
+    },
+    {
+     "pair": "Rescuer: left shin in Rescuer: right thigh",
+     "cm": 15.6,
+     "steps": 31,
+     "first": 0.6333,
+     "last": 1.1333,
+     "at": 1.0833,
+     "pieces": [
+      "0.64 x 0.20 x 0.20",
+      "0.68 x 0.24 x 0.24"
+     ],
+     "inBodyAxes": [
+      0.04,
+      -0.42,
+      -0.11
+     ],
+     "joints": "hd 0,1,-0.17 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.04,0.81,-0.07 | eR 0.07,0.41,-0.21 | aL 0.15,1.03,0.08 | aR -0.2,0.43,-0.4"
+    },
+    {
+     "pair": "Rescuer: right shin in Rescuer: left foot",
+     "cm": 14.2,
+     "steps": 49,
+     "first": 0.3833,
+     "last": 1.1833,
+     "at": 0.8333,
+     "pieces": [
+      "0.64 x 0.20 x 0.20",
+      "0.24 x 0.18 x 0.12"
+     ],
+     "inBodyAxes": [
+      0.14,
+      -0.72,
+      -0.32
+     ],
+     "joints": "hd 0,0.98,-0.2 | nk 0,0.67,-0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.04,0.76,-0.16 | eR 0.12,0.42,-0.25 | aL 0.18,0.99,-0.13 | aR -0.13,0.37,-0.45"
+    },
+    {
+     "pair": "Rescuer: right forearm in strop loop on the hook",
+     "cm": 13.7,
+     "steps": 20,
+     "first": 0.35,
+     "last": 0.6667,
+     "at": 0.4333,
+     "pieces": [
+      "0.48 x 0.16 x 0.16",
+      "0.20 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.15,
+      0.82,
+      -0.16
+     ],
+     "joints": "hd 0,1.03,-0.02 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.22,0.89,-0.08 | eR 0.11,0.82,-0.16 | aL 0.01,1.11,-0.01 | aR -0.19,0.94,-0.11"
+    },
+    {
+     "pair": "Rescuer: right upper arm in strop loop on the hook",
+     "cm": 13.2,
+     "steps": 39,
+     "first": 0.0167,
+     "last": 0.65,
+     "at": 0.5,
+     "pieces": [
+      "0.52 x 0.18 x 0.18",
+      "0.20 x 0.06 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.19,
+      0.71,
+      -0.12
+     ],
+     "joints": "hd 0,1.02,-0.12 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.18,0.84,-0.17 | eR 0.08,0.72,-0.23 | aL 0.02,1.1,-0.13 | aR -0.25,0.76,-0.24"
+    },
+    {
+     "pair": "Rescuer: right forearm in helicopter door sill and frame",
+     "cm": 13.1,
+     "steps": 19,
+     "first": 0.8167,
+     "last": 1.1167,
+     "at": 1.1,
+     "pieces": [
+      "0.48 x 0.16 x 0.16",
+      "6.24 x 0.22 x 0.06"
+     ],
+     "inBodyAxes": [
+      -0.07,
+      0.43,
+      -0.33
+     ],
+     "joints": "hd 0.01,1.01,-0.18 | nk 0,0.67,-0.04 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.03,0.81,-0.06 | eR 0.08,0.42,-0.22 | aL 0.14,1.03,0.1 | aR -0.21,0.43,-0.37"
+    },
+    {
+     "pair": "Rescuer: left hand in hook",
+     "cm": 12.6,
+     "steps": 37,
+     "first": 0.4833,
+     "last": 1.0833,
+     "at": 0.8,
+     "pieces": [
+      "0.20 x 0.24 x 0.22",
+      "0.08 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.16,
+      0.97,
+      -0.13
+     ],
+     "joints": "hd 0,0.98,-0.21 | nk 0,0.67,-0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.04,0.75,-0.17 | eR 0.11,0.44,-0.26 | aL 0.17,0.99,-0.16 | aR -0.14,0.38,-0.45"
+    },
+    {
+     "pair": "Rescuer: left forearm in hook",
+     "cm": 12.6,
+     "steps": 37,
+     "first": 0.4833,
+     "last": 1.0833,
+     "at": 0.7333,
+     "pieces": [
+      "0.48 x 0.16 x 0.16",
+      "0.08 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.11,
+      0.94,
+      -0.2
+     ],
+     "joints": "hd 0,0.98,-0.21 | nk 0,0.67,-0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.06,0.76,-0.19 | eR 0.1,0.48,-0.27 | aL 0.15,1,-0.21 | aR -0.18,0.41,-0.43"
+    },
+    {
+     "pair": "Rescuer: left foot in Rescuer: right foot",
+     "cm": 11.7,
+     "steps": 51,
+     "first": 0.3333,
+     "last": 1.1667,
+     "at": 0.8,
+     "pieces": [
+      "0.24 x 0.18 x 0.12",
+      "0.24 x 0.18 x 0.12"
+     ],
+     "inBodyAxes": [
+      0.1,
+      -0.78,
+      -0.32
+     ],
+     "joints": "hd 0,0.98,-0.21 | nk 0,0.67,-0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.04,0.75,-0.17 | eR 0.11,0.44,-0.26 | aL 0.17,0.99,-0.16 | aR -0.14,0.38,-0.45"
+    },
+    {
+     "pair": "Rescuer: torso in Rescuer: left forearm",
+     "cm": 11,
+     "steps": 30,
+     "first": 0.7333,
+     "last": 1.2167,
+     "at": 1.1333,
+     "pieces": [
+      "0.20 x 0.18 x 0.18",
+      "0.48 x 0.16 x 0.16"
+     ],
+     "inBodyAxes": [
+      0,
+      0.76,
+      0
+     ],
+     "joints": "hd -0.01,1.02,-0.09 | nk 0,0.67,0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.01,0.79,-0.02 | eR 0.08,0.35,-0.15 | aL 0.07,0.89,0.28 | aR -0.2,0.5,-0.12"
+    },
+    {
+     "pair": "Rescuer: left shin in Rescuer: right foot",
+     "cm": 10.4,
+     "steps": 51,
+     "first": 0.3333,
+     "last": 1.1667,
+     "at": 1.1333,
+     "pieces": [
+      "0.64 x 0.20 x 0.20",
+      "0.24 x 0.18 x 0.12"
+     ],
+     "inBodyAxes": [
+      -0.02,
+      -0.8,
+      0
+     ],
+     "joints": "hd -0.01,1.02,-0.09 | nk 0,0.67,0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.01,0.79,-0.02 | eR 0.08,0.35,-0.15 | aL 0.07,0.89,0.28 | aR -0.2,0.5,-0.12"
+    },
+    {
+     "pair": "Rescuer: right forearm in hook",
+     "cm": 9.5,
+     "steps": 7,
+     "first": 0.3667,
+     "last": 0.4667,
+     "at": 0.3833,
+     "pieces": [
+      "0.48 x 0.16 x 0.16",
+      "0.08 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.08,
+      0.97,
+      -0.07
+     ],
+     "joints": "hd 0,1.02,0.08 | nk 0,0.67,0 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.24,0.9,0.03 | eR 0.17,0.88,-0.06 | aL 0,1.1,0.13 | aR -0.09,1.06,0.04"
+    },
+    {
+     "pair": "Rescuer: right upper arm in helicopter door sill and frame",
+     "cm": 9.4,
+     "steps": 12,
+     "first": 0.9333,
+     "last": 1.1167,
+     "at": 1.1,
+     "pieces": [
+      "0.52 x 0.18 x 0.18",
+      "6.24 x 0.22 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.15,
+      0.5,
+      -0.25
+     ],
+     "joints": "hd 0.01,1.01,-0.18 | nk 0,0.67,-0.04 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.03,0.81,-0.06 | eR 0.08,0.42,-0.22 | aL 0.14,1.03,0.1 | aR -0.21,0.43,-0.37"
+    },
+    {
+     "pair": "Rescuer: left forearm in strop loop on the hook",
+     "cm": 7.8,
+     "steps": 25,
+     "first": 0.6833,
+     "last": 1.0833,
+     "at": 1.0333,
+     "pieces": [
+      "0.48 x 0.16 x 0.16",
+      "0.20 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.02,
+      0.81,
+      0.01
+     ],
+     "joints": "hd 0,1,-0.18 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.03,0.79,-0.09 | eR 0.09,0.4,-0.22 | aL 0.16,1.02,0.04 | aR -0.17,0.4,-0.42"
+    },
+    {
+     "pair": "Rescuer: right upper arm in hook",
+     "cm": 7.4,
+     "steps": 7,
+     "first": 0.3833,
+     "last": 0.4833,
+     "at": 0.3833,
+     "pieces": [
+      "0.52 x 0.18 x 0.18",
+      "0.08 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.1,
+      0.93,
+      -0.09
+     ],
+     "joints": "hd 0,1.02,0.08 | nk 0,0.67,0 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.24,0.9,0.03 | eR 0.17,0.88,-0.06 | aL 0,1.1,0.13 | aR -0.09,1.06,0.04"
+    },
+    {
+     "pair": "Rescuer: right hand in hook",
+     "cm": 6.9,
+     "steps": 10,
+     "first": 0.3667,
+     "last": 1.2667,
+     "at": 0.4333,
+     "pieces": [
+      "0.20 x 0.20 x 0.08",
+      "0.08 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      -0.07,
+      0.94,
+      -0.22
+     ],
+     "joints": "hd 0,1.03,-0.02 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.22,0.89,-0.08 | eR 0.11,0.82,-0.16 | aL 0.01,1.11,-0.01 | aR -0.19,0.94,-0.11"
+    },
+    {
+     "pair": "Rescuer: left hand in strop loop on the hook",
+     "cm": 5.9,
+     "steps": 21,
+     "first": 0.75,
+     "last": 1.0833,
+     "at": 1.0833,
+     "pieces": [
+      "0.20 x 0.20 x 0.08",
+      "0.14 x 0.10 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.01,
+      0.92,
+      0.1
+     ],
+     "joints": "hd 0,1,-0.17 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.04,0.81,-0.07 | eR 0.07,0.41,-0.21 | aL 0.15,1.03,0.08 | aR -0.2,0.43,-0.4"
+    },
+    {
+     "pair": "Rescuer: left upper arm in strop loop on the hook",
+     "cm": 5.1,
+     "steps": 49,
+     "first": 0.0167,
+     "last": 1.0833,
+     "at": 0.8333,
+     "pieces": [
+      "0.52 x 0.18 x 0.18",
+      "0.20 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      0.04,
+      0.74,
+      -0.11
+     ],
+     "joints": "hd 0,0.98,-0.2 | nk 0,0.67,-0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.04,0.76,-0.16 | eR 0.12,0.42,-0.25 | aL 0.18,0.99,-0.13 | aR -0.13,0.37,-0.45"
+    },
+    {
+     "pair": "Rescuer: right hand in strop loop on the hook",
+     "cm": 4.8,
+     "steps": 6,
+     "first": 0.4333,
+     "last": 0.5167,
+     "at": 0.4667,
+     "pieces": [
+      "0.20 x 0.20 x 0.08",
+      "0.20 x 0.08 x 0.06"
+     ],
+     "inBodyAxes": [
+      -0.09,
+      0.78,
+      -0.24
+     ],
+     "joints": "hd 0,1.03,-0.08 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.2,0.87,-0.13 | eR 0.09,0.77,-0.2 | aL 0.01,1.11,-0.07 | aR -0.23,0.85,-0.18"
+    },
+    {
+     "pair": "Rescuer: right foot in helicopter skid step",
+     "cm": 4.5,
+     "steps": 9,
+     "first": 0.9667,
+     "last": 1.1,
+     "at": 1.05,
+     "pieces": [
+      "0.40 x 0.28 x 0.04",
+      "3.30 x 0.38 x 0.04"
+     ],
+     "inBodyAxes": [
+      -0.07,
+      -0.95,
+      -0.07
+     ],
+     "joints": "hd 0,1,-0.17 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.03,0.8,-0.08 | eR 0.08,0.4,-0.22 | aL 0.16,1.02,0.06 | aR -0.18,0.41,-0.41"
+    },
+    {
+     "pair": "Rescuer: left foot in helicopter skid step",
+     "cm": 4.3,
+     "steps": 3,
+     "first": 1.1333,
+     "last": 1.1667,
+     "at": 1.15,
+     "pieces": [
+      "0.40 x 0.28 x 0.04",
+      "3.30 x 0.38 x 0.04"
+     ],
+     "inBodyAxes": [
+      0.05,
+      -0.96,
+      0
+     ],
+     "joints": "hd 0,1.03,-0.05 | nk 0,0.67,0.02 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.01,0.78,0.02 | eR 0.07,0.32,-0.08 | aL -0.02,0.77,0.34 | aR -0.15,0.54,0.02"
+    },
+    {
+     "pair": "Rescuer: right hand in helicopter cabin floor",
+     "cm": 3,
+     "steps": 6,
+     "first": 0.9667,
+     "last": 1.05,
+     "at": 1,
+     "pieces": [
+      "0.22 x 0.22 x 0.22",
+      "3.40 x 0.20 x 6.26"
+     ],
+     "inBodyAxes": [
+      -0.16,
+      0.4,
+      -0.5
+     ],
+     "joints": "hd 0,0.99,-0.18 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.03,0.78,-0.1 | eR 0.1,0.4,-0.22 | aL 0.17,1.01,0.02 | aR -0.15,0.39,-0.43"
+    },
+    {
+     "pair": "Rescuer: right forearm in helicopter cabin floor",
+     "cm": 3,
+     "steps": 6,
+     "first": 0.9667,
+     "last": 1.05,
+     "at": 1,
+     "pieces": [
+      "0.48 x 0.16 x 0.16",
+      "3.40 x 0.20 x 6.26"
+     ],
+     "inBodyAxes": [
+      -0.05,
+      0.4,
+      -0.5
+     ],
+     "joints": "hd 0,0.99,-0.18 | nk 0,0.67,-0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.03,0.78,-0.1 | eR 0.1,0.4,-0.22 | aL 0.17,1.01,0.02 | aR -0.15,0.39,-0.43"
+    },
+    {
+     "pair": "Rescuer: torso in Rescuer: left hand",
+     "cm": 2.9,
+     "steps": 1,
+     "first": 1.1667,
+     "last": 1.1667,
+     "at": 1.1667,
+     "pieces": [
+      "0.06 x 0.04 x 0.04",
+      "0.20 x 0.20 x 0.08"
+     ],
+     "inBodyAxes": [
+      -0.12,
+      0.64,
+      0.21
+     ],
+     "joints": "hd 0,1.03,-0.02 | nk 0,0.67,0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.01,0.77,0.09 | eR 0.07,0.31,0.01 | aL -0.09,0.65,0.38 | aR -0.09,0.56,0.14"
+    },
+    {
+     "pair": "Rescuer: left shin in helicopter skid step",
+     "cm": 2.9,
+     "steps": 3,
+     "first": 1.1833,
+     "last": 1.2167,
+     "at": 1.2,
+     "pieces": [
+      "0.64 x 0.20 x 0.20",
+      "3.30 x 0.38 x 0.04"
+     ],
+     "inBodyAxes": [
+      -0.16,
+      -0.62,
+      -0.05
+     ],
+     "joints": "hd 0,1.03,0.03 | nk 0,0.67,0.01 | sL -0.25,0.58,0 | sR 0.25,0.58,0 | eL -0.06,0.69,0.23 | eR 0.1,0.34,0.17 | aL -0.19,0.5,0.45 | aR -0.03,0.6,0.32"
+    }
+   ]
+  }
+ },
+ "wireToHeadCentreM": {
+  "0": 0.0845
+ }
+}

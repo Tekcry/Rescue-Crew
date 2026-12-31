@@ -1,0 +1,81 @@
+ok   it gathers way slowly 2.40 m/s after 4 s
+ok   and stops by itself when the sticks are let go 0.001
+ok   turns to the right with the stick 0.83
+ok   keeps its place beside a station that is turning 0.00
+ok   and comes back level 
+ok   without the helper it drifts on 
+ok   and slides off as the station turns 
+ok   and turns on 
+ok   a touch does nothing 
+ok   a knock dents and holes hull 0.90
+ok   and it bounces off 
+ok   a crash is the end of it 
+ok   never through the station 
+ok   wreckage knocks it, and is knocked away 
+ok   it begins just after sunset 
+ok   and is dark for a minute and a half at least 
+ok   but not for ever 174 s
+ok   in the dark nothing shows by itself 
+ok   the lamps in the nose show it 
+ok   and so does the one on a camera, where it looks 
+ok   by day all of it does 
+ok   looking about the cabin finds nothing 
+ok   nor does a glance through the camera 
+ok   held on it for a second, it is on the list 
+ok   people inside do not show in a plain picture 
+ok   but in the heat picture they do 
+ok   and nothing is seen through the station 
+ok   four people, four seats 
+ok   nowhere to go while all are taken 
+ok   near the port there is the shaft to work 
+ok   and with nobody flying the ship keeps its place 
+ok   the free seat is the next one round 
+ok   changing over is quick but not a jump 3.3 m/s
+ok   roof: the petals catch {"side":0,"lean":0,"turn":0,"v":0}
+ok   roof: and it comes to rest on them 0.000,0.000
+ok   roof: held, but not shut 
+ok   roof: winding the stick closes the hooks 
+ok   roof: the ship's up is the station's 
+ok   roof: the hatch will not move before the pressures match 
+ok   roof: and then it will 
+ok   roof: out of the seat, on foot in the cabin 
+FAIL roof: and through into the station 76 s
+ok   roof: too fast, and it bounces off 0.36 m/s
+ok   roof: too far to one side, no catch 
+ok   roof: pulled at hard, the petals let go 
+ok   flown all the way in and joined on, squall 31 s, hull 1.00, found 0 of 3
+ok   flown all the way in and joined on, monster 31 s, hull 1.00, found 0 of 3
+ok   a ship that joins by its nose goes to the end of the Hub 
+ok   nose: the petals catch {"side":0,"lean":0,"turn":0,"v":0}
+ok   nose: and it comes to rest on them 0.000,0.000
+ok   nose: held, but not shut 
+ok   nose: winding the stick closes the hooks 
+ok   nose: the ship's up is the station's 
+ok   nose: the hatch will not move before the pressures match 
+ok   nose: and then it will 
+ok   nose: out of the seat, on foot in the cabin 
+ok   nose: and through into the station 4 s
+ok   nose: too fast, and it bounces off 0.36 m/s
+ok   nose: too far to one side, no catch 
+ok   nose: pulled at hard, the petals let go 
+ok   tail: the petals catch {"side":0,"lean":0,"turn":0,"v":0}
+ok   tail: and it comes to rest on them 0.000,0.000
+ok   tail: held, but not shut 
+ok   tail: winding the stick closes the hooks 
+ok   tail: the ship's up is the station's 
+ok   tail: the hatch will not move before the pressures match 
+ok   tail: and then it will 
+ok   tail: out of the seat, on foot in the cabin 
+ok   tail: and through into the station 35 s
+ok   tail: too fast, and it bounces off 0.36 m/s
+ok   tail: too far to one side, no catch 
+ok   tail: pulled at hard, the petals let go 
+ok   tail: it is backed in 
+ok   out of a seat while it flies 
+ok   from end to end of it and back, by stick alone 6.8, -8.4
+ok   no faster or rougher than anywhere else 1.17 m/s, 2.31 m/s2
+ok   and never into a wall 
+ok   where they are in the world goes with the ship 0.000
+ok   asking what they could do changes nothing at all 
+ok   joined on with somebody up and about 
+ok   a whole rescue with the long ship joined on at 32 s, 5 of 5 home in 529 s, hull 1.00

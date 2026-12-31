@@ -63,6 +63,8 @@ A new scenario dresses someone its own way without a new branch: `Outfit.build(d
 
 ## After body-fit: the fold-in, row by row
 
+**A, B and C are DONE in js/outfit.js (tag body-r1-rc5). D does not apply: release 1 has no fins on the back.**
+
 Read from `rc-hands`, branch `body-fit-r1b` tip 10546ac (release 1 rework, NOT yet accepted; re-check these lines against whatever commit reaches main), `git diff main...body-fit-r1b -- js/storm/art.js`. Line numbers are that branch's `js/storm/art.js`. Release 1 changes four things `Figure`'s constructor builds; everything else in the diff is `update` (how pieces are placed each frame) and is not outfit.
 
 ### A. The approved body (release 1) - numbers only, no row changes

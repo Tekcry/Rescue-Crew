@@ -1,0 +1,1512 @@
+{
+ "scene": "bench-side",
+ "title": "6h The casualty on the bench from the side: how far back they sit",
+ "root": "C:\\Users\\Micha\\AppData\\Local\\Temp\\claude\\s\\467709599058\\scratchpad\\m",
+ "mission": "trawler",
+ "weather": "squall",
+ "framesEvery": 30,
+ "who": {
+  "Casualty": {
+   "steps": 31,
+   "seconds": 0.52,
+   "jointJump": {
+    "cm": 0.1,
+    "where": "left foot at 0.02 s",
+    "fromToInBodyAxes": [
+     [
+      -0.18,
+      -0.69,
+      0.51
+     ],
+     [
+      -0.18,
+      -0.69,
+      0.51
+     ]
+    ]
+   },
+   "pop": {
+    "cm": 0,
+    "where": "left knee at 0.37 s"
+   },
+   "torsoTurn": {
+    "degPerStep": 0.1,
+    "at": 0.02
+   },
+   "bodyTravel": {
+    "cm": 1.4,
+    "withNoLimbHolding": 0,
+    "frame": "hl"
+   },
+   "bodyKick": {
+    "cmPerStep": 0,
+    "at": 0.03
+   },
+   "planted": [],
+   "joints": [
+    {
+     "what": "knee bent the wrong way",
+     "most": 0,
+     "limit": 10,
+     "unit": "deg",
+     "at": null,
+     "over": false
+    },
+    {
+     "what": "thigh behind the body",
+     "most": 0,
+     "limit": 30,
+     "unit": "deg",
+     "at": null,
+     "over": false
+    },
+    {
+     "what": "thigh out to the side",
+     "most": 21,
+     "limit": 50,
+     "unit": "deg",
+     "at": 0,
+     "over": false
+    },
+    {
+     "what": "thigh folded up to the chest",
+     "most": 91,
+     "limit": 125,
+     "unit": "deg",
+     "at": 0.5,
+     "over": false
+    },
+    {
+     "what": "upper arm behind the body",
+     "most": 0,
+     "limit": 60,
+     "unit": "deg",
+     "at": null,
+     "over": false
+    },
+    {
+     "what": "head off the line of the spine",
+     "most": 42,
+     "limit": 55,
+     "unit": "deg",
+     "at": 0,
+     "over": false
+    },
+    {
+     "what": "hand behind the back and across it",
+     "most": 0,
+     "limit": 25,
+     "unit": "cm",
+     "at": null,
+     "over": false
+    },
+    {
+     "what": "knee folded",
+     "most": 83,
+     "limit": 150,
+     "unit": "deg",
+     "at": 0,
+     "over": false
+    }
+   ]
+  }
+ },
+ "clipping": {
+  "deepest": [
+   {
+    "pair": "Casualty: head in helicopter winch operator seat and cabin fittings",
+    "cm": 23.5,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: left thigh in Casualty: left hand",
+    "cm": 16.4,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: right thigh in Casualty: right hand",
+    "cm": 15.5,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: right shin in Casualty: right hand",
+    "cm": 13.9,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: left shin in Casualty: left hand",
+    "cm": 13.4,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: right forearm in Casualty: right thigh",
+    "cm": 13.2,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: left forearm in Casualty: left thigh",
+    "cm": 12.6,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: torso in Casualty: right forearm",
+    "cm": 12.1,
+    "frame": 2,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: right shin in helicopter cabin floor",
+    "cm": 11.5,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: left forearm in Casualty: left shin",
+    "cm": 11.3,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: torso in Casualty: left forearm",
+    "cm": 11,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: left shin in helicopter cabin floor",
+    "cm": 11,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: right forearm in Casualty: right shin",
+    "cm": 10.8,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: right foot in helicopter cabin floor",
+    "cm": 10,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: left foot in helicopter cabin floor",
+    "cm": 9.8,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: right thigh in helicopter winch operator seat and cabin fittings",
+    "cm": 9.3,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: right shin in helicopter winch operator seat and cabin fittings",
+    "cm": 9.1,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: left shin in helicopter winch operator seat and cabin fittings",
+    "cm": 8.4,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: left thigh in helicopter winch operator seat and cabin fittings",
+    "cm": 7.9,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: head in Casualty: right upper arm",
+    "cm": 3.8,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   },
+   {
+    "pair": "Casualty: head in Casualty: left upper arm",
+    "cm": 3.6,
+    "frame": 1,
+    "allowed": 2,
+    "seen": true
+   }
+  ],
+  "cameraInside": [],
+  "frames": [
+   {
+    "frame": 1,
+    "step": 0,
+    "label": "aboard seat 0",
+    "bad": [
+     {
+      "a": "Casualty: head",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 16.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.45,
+       13.93,
+       113.13
+      ],
+      "pieces": [
+       "0.68 x 0.70 x 0.14",
+       "0.78 x 0.78 x 0.14"
+      ]
+     },
+     {
+      "a": "Casualty: left thigh",
+      "b": "Casualty: left hand",
+      "cm": 16.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.55,
+       12.55,
+       112.71
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right thigh",
+      "b": "Casualty: right hand",
+      "cm": 15.5,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.15,
+       12.58,
+       112.72
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right shin",
+      "b": "Casualty: right hand",
+      "cm": 13.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.14,
+       12.52,
+       112.73
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: left shin",
+      "b": "Casualty: left hand",
+      "cm": 13.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.55,
+       12.49,
+       112.72
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right forearm",
+      "b": "Casualty: right thigh",
+      "cm": 13.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.11,
+       12.62,
+       112.79
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Casualty: left forearm",
+      "b": "Casualty: left thigh",
+      "cm": 12.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.61,
+       12.6,
+       112.79
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: right forearm",
+      "cm": 12,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.16,
+       12.85,
+       112.82
+      ],
+      "pieces": [
+       "0.56 x 0.50 x 0.48",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: right shin",
+      "b": "helicopter cabin floor",
+      "cm": 11.5,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.1,
+       12.27,
+       112.77
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "3.40 x 0.20 x 6.26"
+      ]
+     },
+     {
+      "a": "Casualty: left forearm",
+      "b": "Casualty: left shin",
+      "cm": 11.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.6,
+       12.51,
+       112.77
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: left forearm",
+      "cm": 11,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.57,
+       12.83,
+       112.82
+      ],
+      "pieces": [
+       "0.56 x 0.50 x 0.48",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: left shin",
+      "b": "helicopter cabin floor",
+      "cm": 11,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.56,
+       12.24,
+       112.77
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "3.40 x 0.20 x 6.26"
+      ]
+     },
+     {
+      "a": "Casualty: right forearm",
+      "b": "Casualty: right shin",
+      "cm": 10.8,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.11,
+       12.54,
+       112.77
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right foot",
+      "b": "helicopter cabin floor",
+      "cm": 10,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.16,
+       11.98,
+       112.72
+      ],
+      "pieces": [
+       "0.36 x 0.20 x 0.04",
+       "3.40 x 0.20 x 6.26"
+      ]
+     },
+     {
+      "a": "Casualty: left foot",
+      "b": "helicopter cabin floor",
+      "cm": 9.8,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.46,
+       11.96,
+       112.72
+      ],
+      "pieces": [
+       "0.36 x 0.20 x 0.04",
+       "3.40 x 0.20 x 6.26"
+      ]
+     },
+     {
+      "a": "Casualty: right thigh",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 9.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.16,
+       12.46,
+       113.02
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.70 x 0.70 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: right shin",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 9.1,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.12,
+       12.42,
+       112.85
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.70 x 0.70 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: left shin",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 8.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.53,
+       12.41,
+       112.85
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.70 x 0.70 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: left thigh",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 7.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.53,
+       12.44,
+       113.02
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.70 x 0.70 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: head",
+      "b": "Casualty: right upper arm",
+      "cm": 3.8,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.21,
+       13.24,
+       112.91
+      ],
+      "pieces": [
+       "0.40 x 0.24 x 0.20",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Casualty: head",
+      "b": "Casualty: left upper arm",
+      "cm": 3.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.58,
+       13.22,
+       112.91
+      ],
+      "pieces": [
+       "0.40 x 0.24 x 0.20",
+       "0.52 x 0.18 x 0.18"
+      ]
+     }
+    ],
+    "touching": [
+     {
+      "a": "Casualty: left thigh",
+      "b": "Casualty: left shin",
+      "cm": 25.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.56,
+       12.43,
+       112.77
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right thigh",
+      "b": "Casualty: right shin",
+      "cm": 24,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.1,
+       12.47,
+       112.77
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: right thigh",
+      "cm": 23.7,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.23,
+       12.63,
+       113.07
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Casualty: right shin",
+      "b": "Casualty: right foot",
+      "cm": 23.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.12,
+       12.16,
+       112.79
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.24 x 0.06"
+      ]
+     },
+     {
+      "a": "Casualty: left forearm",
+      "b": "Casualty: left hand",
+      "cm": 22.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.57,
+       12.57,
+       112.72
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right forearm",
+      "b": "Casualty: right hand",
+      "cm": 22.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.14,
+       12.6,
+       112.72
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: left thigh",
+      "cm": 22.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.47,
+       12.62,
+       113.07
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Casualty: left upper arm",
+      "b": "Casualty: left forearm",
+      "cm": 20.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.65,
+       12.8,
+       112.86
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: left shin",
+      "b": "Casualty: left foot",
+      "cm": 20.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.52,
+       12.14,
+       112.78
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.24 x 0.06"
+      ]
+     },
+     {
+      "a": "Casualty: right upper arm",
+      "b": "Casualty: right forearm",
+      "cm": 19.3,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.11,
+       12.85,
+       112.86
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: right upper arm",
+      "cm": 15.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.16,
+       13.01,
+       112.88
+      ],
+      "pieces": [
+       "0.56 x 0.50 x 0.48",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: left upper arm",
+      "cm": 15.7,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.61,
+       12.99,
+       112.88
+      ],
+      "pieces": [
+       "0.56 x 0.50 x 0.48",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: head",
+      "cm": 14.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.4,
+       13.3,
+       112.94
+      ],
+      "pieces": [
+       "0.50 x 0.48 x 0.14",
+       "0.40 x 0.24 x 0.20"
+      ]
+     },
+     {
+      "a": "hook",
+      "b": "strop loop on the hook",
+      "cm": 7.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": false,
+      "at": [
+       2.77,
+       11.96,
+       112.22
+      ],
+      "pieces": [
+       "0.08 x 0.08 x 0.06",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 2,
+      "allowed": 2,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.36,
+       12.54,
+       113.08
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.52 x 0.50 x 0.02"
+      ]
+     }
+    ],
+    "cameraInside": []
+   },
+   {
+    "frame": 2,
+    "step": 30,
+    "label": "aboard seat 0",
+    "bad": [
+     {
+      "a": "Casualty: head",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 23.5,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.46,
+       13.93,
+       113.13
+      ],
+      "pieces": [
+       "0.70 x 0.70 x 0.14",
+       "0.80 x 0.80 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: left thigh",
+      "b": "Casualty: left hand",
+      "cm": 15.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.55,
+       12.57,
+       112.72
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right thigh",
+      "b": "Casualty: right hand",
+      "cm": 15.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.15,
+       12.61,
+       112.72
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Casualty: right shin",
+      "b": "Casualty: right hand",
+      "cm": 13.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.13,
+       12.55,
+       112.73
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Casualty: left shin",
+      "b": "Casualty: left hand",
+      "cm": 13.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.55,
+       12.51,
+       112.73
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right forearm",
+      "b": "Casualty: right thigh",
+      "cm": 13.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.11,
+       12.64,
+       112.81
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Casualty: left forearm",
+      "b": "Casualty: left thigh",
+      "cm": 12.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.6,
+       12.61,
+       112.8
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: right forearm",
+      "cm": 12.1,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.16,
+       12.86,
+       112.84
+      ],
+      "pieces": [
+       "0.56 x 0.50 x 0.48",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: left forearm",
+      "cm": 10.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.56,
+       12.84,
+       112.84
+      ],
+      "pieces": [
+       "0.56 x 0.50 x 0.48",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: left forearm",
+      "b": "Casualty: left shin",
+      "cm": 10.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.6,
+       12.53,
+       112.76
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right forearm",
+      "b": "Casualty: right shin",
+      "cm": 9.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.11,
+       12.57,
+       112.76
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: left shin",
+      "b": "helicopter cabin floor",
+      "cm": 8.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.54,
+       12.26,
+       112.76
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "3.40 x 0.20 x 6.26"
+      ]
+     },
+     {
+      "a": "Casualty: right foot",
+      "b": "helicopter cabin floor",
+      "cm": 7.7,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.14,
+       12.01,
+       112.71
+      ],
+      "pieces": [
+       "0.36 x 0.20 x 0.04",
+       "3.40 x 0.20 x 6.26"
+      ]
+     },
+     {
+      "a": "Casualty: left foot",
+      "b": "helicopter cabin floor",
+      "cm": 7.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.44,
+       11.98,
+       112.7
+      ],
+      "pieces": [
+       "0.36 x 0.20 x 0.04",
+       "3.40 x 0.20 x 6.26"
+      ]
+     },
+     {
+      "a": "Casualty: right shin",
+      "b": "helicopter cabin floor",
+      "cm": 7.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.09,
+       12.3,
+       112.76
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "3.40 x 0.20 x 6.26"
+      ]
+     },
+     {
+      "a": "Casualty: right shin",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 7.2,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.11,
+       12.43,
+       112.85
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.70 x 0.70 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: right thigh",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 6.9,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.15,
+       12.49,
+       113.03
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.70 x 0.70 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: left shin",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 6.4,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.52,
+       12.42,
+       112.85
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.70 x 0.70 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: left thigh",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 5.3,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.48,
+       12.51,
+       113.06
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.52 x 0.50 x 0.02"
+      ]
+     },
+     {
+      "a": "Casualty: head",
+      "b": "Casualty: right upper arm",
+      "cm": 3.6,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.21,
+       13.25,
+       112.94
+      ],
+      "pieces": [
+       "0.40 x 0.24 x 0.20",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Casualty: head",
+      "b": "Casualty: left upper arm",
+      "cm": 3.5,
+      "allowed": 2,
+      "bad": true,
+      "seen": true,
+      "at": [
+       -1.58,
+       13.23,
+       112.93
+      ],
+      "pieces": [
+       "0.40 x 0.24 x 0.20",
+       "0.52 x 0.18 x 0.18"
+      ]
+     }
+    ],
+    "touching": [
+     {
+      "a": "Casualty: left thigh",
+      "b": "Casualty: left shin",
+      "cm": 25.7,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.55,
+       12.45,
+       112.76
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: right thigh",
+      "cm": 23.6,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.23,
+       12.64,
+       113.09
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Casualty: right thigh",
+      "b": "Casualty: right shin",
+      "cm": 23.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.09,
+       12.5,
+       112.76
+      ],
+      "pieces": [
+       "0.68 x 0.24 x 0.24",
+       "0.64 x 0.20 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right shin",
+      "b": "Casualty: right foot",
+      "cm": 23.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.11,
+       12.19,
+       112.77
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.24 x 0.24 x 0.06"
+      ]
+     },
+     {
+      "a": "Casualty: left forearm",
+      "b": "Casualty: left hand",
+      "cm": 22.8,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.56,
+       12.59,
+       112.73
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.20"
+      ]
+     },
+     {
+      "a": "Casualty: right forearm",
+      "b": "Casualty: right hand",
+      "cm": 22.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.13,
+       12.62,
+       112.73
+      ],
+      "pieces": [
+       "0.48 x 0.16 x 0.16",
+       "0.22 x 0.22 x 0.22"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: left thigh",
+      "cm": 21.9,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.46,
+       12.62,
+       113.09
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.68 x 0.24 x 0.24"
+      ]
+     },
+     {
+      "a": "Casualty: right upper arm",
+      "b": "Casualty: right forearm",
+      "cm": 21.4,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.11,
+       12.86,
+       112.89
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: left shin",
+      "b": "Casualty: left foot",
+      "cm": 20.3,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.5,
+       12.16,
+       112.77
+      ],
+      "pieces": [
+       "0.64 x 0.20 x 0.20",
+       "0.22 x 0.22 x 0.06"
+      ]
+     },
+     {
+      "a": "Casualty: left upper arm",
+      "b": "Casualty: left forearm",
+      "cm": 18.2,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.65,
+       12.81,
+       112.88
+      ],
+      "pieces": [
+       "0.52 x 0.18 x 0.18",
+       "0.48 x 0.16 x 0.16"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: left upper arm",
+      "cm": 17.5,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.61,
+       13,
+       112.9
+      ],
+      "pieces": [
+       "0.56 x 0.50 x 0.48",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: right upper arm",
+      "cm": 17,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.16,
+       13.03,
+       112.91
+      ],
+      "pieces": [
+       "0.56 x 0.50 x 0.48",
+       "0.52 x 0.18 x 0.18"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "Casualty: head",
+      "cm": 14.1,
+      "allowed": 99,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.41,
+       13.31,
+       112.97
+      ],
+      "pieces": [
+       "0.50 x 0.48 x 0.14",
+       "0.40 x 0.24 x 0.20"
+      ]
+     },
+     {
+      "a": "hook",
+      "b": "strop loop on the hook",
+      "cm": 8.3,
+      "allowed": 99,
+      "bad": false,
+      "seen": false,
+      "at": [
+       2.9,
+       11.98,
+       112.24
+      ],
+      "pieces": [
+       "0.08 x 0.08 x 0.06",
+       "0.14 x 0.10 x 0.06"
+      ]
+     },
+     {
+      "a": "Casualty: torso",
+      "b": "helicopter winch operator seat and cabin fittings",
+      "cm": 1.4,
+      "allowed": 2,
+      "bad": false,
+      "seen": true,
+      "at": [
+       -1.35,
+       12.56,
+       113.09
+      ],
+      "pieces": [
+       "0.42 x 0.36 x 0.30",
+       "0.52 x 0.50 x 0.02"
+      ]
+     }
+    ],
+    "cameraInside": []
+   }
+  ]
+ }
+}

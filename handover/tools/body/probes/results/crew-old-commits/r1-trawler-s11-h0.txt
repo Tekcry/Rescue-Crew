@@ -1,0 +1,9 @@
+     lost at 392 s: Deckhand, was water on nothing at -137,-3,9, 185 s in that state
+     lost at 405 s: Stoker, was water on nothing at -232,-5,34, 405 s in that state
+  DIE t=411.4 swimmer#0(active) mode free g none hipY -1.32 sea -0.89 hipAbove -0.43 wet 0.83 grip 0.00 own.grip 0.00 fade null load 30.58 maxLoad3s 30.58 fallV 0.00 fallT 0.00 prevFallV 0.00 prevFallT 0.00 dive<3s false sinceDive 510.38 L 15.34 heliAbove 19.03 modes 185.3:skid 186.6:out 187.4:off 207.3:free 286.4:off 289.3:free 314.4:off 315.5:free
+      at Sim.fading (zz-crew.js:8:341), <anonymous>:860:10)
+      at Sim.gripStep (zz-crew.js:8:341), <anonymous>:840:518)
+      at eval (zz-crew.js:8:341), <anonymous>:824:58)
+      at Sim.as (zz-crew.js:8:341), <anonymous>:352:61)
+     lost at 479 s: Cook, was water on nothing at -196,-4,19, 313 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 3/6 in 479 s, lowest grip 0.00, dropped 2, lowest height 9.4 m, airframe 1.00, helicopters lost 0, swimmers lost 1, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 2007, 11 trips, 0 s on foot, 1 falls, 0 seas aboard, 1.88 ms a step

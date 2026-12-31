@@ -1,0 +1,30 @@
+ok   leaves the truck to follow
+ok   keeps up to the next floor: 1.1 m behind
+ok   and back out: 1.0 m
+ok   waits where it is told: moved 0.0 m
+ok   does nothing it was not asked to
+ok   searches floor 1: 1 of 2 brought out in 105 s, Too hot in there
+ok   takes a reel in 1 s
+ok   then follows
+ok   connects it on the next floor in 11 s
+ok   puts out 1 hall: 9 squares alight, 0 after 200 s, Hose too short
+ok   sent to the corridor, it goes on to the rooms beside it that burn: hall, living, living, kitchen
+ok   and has them out or nearly in 141 s, 0 squares left, Fire out
+ok   and stays on the floor it was sent to
+ok   told to connect where a hose is on: leaves it alone, Pipe in use
+ok   told to fight a fire up there: does not bring a reel to that pipe, it backs up whoever has the line, in 2 s
+ok   on the ground floor with the pipe in use it takes the truck: out0 in 1 s
+ok   with a dry reel at a pipe in use there is nothing to press: inuse, door
+ok   and pressing does nothing
+ok   with empty hands, a hose somebody is holding cannot be taken off
+ok   one that was put down can
+ok   opens a door in 2 s
+ok   shuts it in 6 s
+ok   breaks through a locked one on floor 0 in 6 s
+ok   carries Gardener out in 62 s
+ok   and comes back
+ok   goes back to the truck and puts the ladder at a window in 12 s
+ok   connects the truck to the hydrant in 5 s
+ok   gets on the ladder for the player on the truck in 2 s
+ok   and stays on
+ok   gets off again when called
