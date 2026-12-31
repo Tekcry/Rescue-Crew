@@ -555,7 +555,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Water cannon on or off, on the oil rig. On a keyboard T and G (Y and H) then aim it up and down | B | Space | L |
 | Life raft, everywhere else | B | Space | L |
 | Rescue basket on or off the hook | D-pad up | G | H |
-| Step out: on to what is under the door, or just out | A | Space | L |
+| Step out, only when parked: on to what is under the door | A | Space | L |
 
 | Swimmer | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
