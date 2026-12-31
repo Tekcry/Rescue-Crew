@@ -1,0 +1,11 @@
+// The casualty in at the door and to a seat, the rescuer with them. Ported from anim-audit-scenes.js 'casualty-in'.
+module.exports = {
+  name: 'casualty-in', area: 'heli', title: 'The casualty in at the door and to a seat',
+  mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'],
+  steps: 144, every: 12,
+  clip: { heli: true },
+  setup: () => { const s = S(), d = s.swimmer, q = pickup(true); hold(7); hold(6); go(25); hold(2); let n = 0; while (!(s.carry && s.latched) && n++ < 500) go(1); hold(2, false); hold(7, false); hold(6, false); go(30); hold(12); n = 0; while (s.L > 2.6 && n++ < 900) go(1); Kit.watch = [q, d, s.crew]; Kit.names = ['Casualty', 'Rescuer', 'Winch operator']; AA.tracks = Kit.watch; AA.names = Kit.names;
+    Kit.label = () => q.state + ' / ' + d.mode; return { carry: !!s.carry, latched: !!s.latched, L: s.L }; },
+  views: { front: { heli: [[8.2, -.9, .3], [1.6, -1.2, .3], 44] }, side: { heli: [[6.4, .9, -3.4], [.8, -.7, .5], 40] }, back: { heli: [[-.6, .3, .9], [1.9, -1.0, .3], 74] }, other: { heli: [[.9, -.2, -.9], [1.7, -1.0, .5], 74] } },
+  viewNotes: { back: 'from inside the cabin, behind the bench', other: 'from the winch operator\'s side of the cabin' }
+};

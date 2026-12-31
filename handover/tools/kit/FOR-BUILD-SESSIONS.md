@@ -1,0 +1,55 @@
+# Checking your worktree: one command, one sheet
+
+For every build session. Tools only: nothing here changes the game. Full detail: `KIT.md` (same folder) and `../flags/FLAGS.md`.
+
+## 1. Run it
+
+From the root of YOUR worktree (Git Bash). `<kit>` is `handover/tools/kit` once the kit is on main and merged into your branch; until then use `C:/Users/Micha/RescueCrew/rc-kit/handover/tools/kit`.
+
+```
+node <kit>/check.js --list                      # the scenes and areas
+node <kit>/check.js changed                     # the scenes your branch's changed files call for
+node <kit>/check.js skid-out skid-off           # or name scenes
+node <kit>/check.js heli                        # or a whole area: heli trawler rest water deck fire space
+node <kit>/area.js changed --jobs 1             # the area's tests + lockstep (full crew, and one person + AI) + smoke
+```
+
+- Output goes to `handover/kit-out/` in your worktree (do not commit it). Give `--out <folder>` to put it elsewhere, and ALWAYS when the worktree is not yours.
+- One heavy browser run at a time on this machine: do not start two `check.js` at once, and keep `area.js` at `--jobs 1` while helicopter work is running.
+- Time, measured 31 Dec with seven other sessions running: a scene 20 to 75 s, the review sheet 1 to 3 minutes on top, `area.js heli` see `feedback/status/tool-kit.md`.
+- Exit code 0 = every scene passes its lists. It is not "the move is right".
+
+## 2. Look at it
+
+1. `handover/kit-out/table.txt` - the table and every CLIP, JOINT, SLIDE line.
+2. `handover/kit-out/review-1.png` - page 1: what was flagged and why, what each record measured, what was NOT measured.
+3. `review-2.png` onward, in order: A measured faults, B worth a look, C key poses (four views of each step side by side), then the index of every frame.
+4. Open every enlarged page. Technique, contact, weight and limbs are judged by you from the key-pose pages (section C): the tool cannot judge them.
+
+Every picture you report must be opened and checked for clipping by you first (owner's rule).
+
+## 3. Paste into the Gate 2 report
+
+```
+KIT CHECK (branch <branch> <commit>, kit <kit commit>): node <kit>/check.js <what you ran>
+<the whole of handover/kit-out/table.txt, including the REVIEW SHEET lines at its end>
+
+Review sheet: <path>/review-1.png to review-N.png (N pages). Opened by me: all / pages ...
+Flagged, section A (faults): <each flagged step: fixed in <commit> | explained: ...>
+Flagged, section B (looks): <one line each>
+Key poses (section C) checked against the technique card: <card line> - <page number that shows it>
+Not measured in this run (from page 1): <the lines, or "nothing listed">
+AREA: node <kit>/area.js <area>   <the last line of its table: n ok, n KNOWN, n FAIL, n TIMEOUT>
+Not tested: a tablet, a phone, a real controller, online play.
+```
+
+Rules for that block:
+- Paste the table as printed. Do not summarise a FAIL line away: fix it or explain it against its picture.
+- A scene whose `same twice` column says `NO` is not repeatable: say so.
+- `n/m` (not measured) can never be reported as clean.
+- Kit clipping on the hull climb is a box measure and overstates round limbs: the release figure there is `handover/tools/sea/hullclip.js` and `test/hull-clip.js` (see `feedback/status/tool-kit.md`).
+- Gear the scene does not name is not measured. Page 1 of the sheet lists what was. Say what your move adds that is not on that list.
+
+## 4. If your move has no scene
+
+Add one file in `<kit>/scenes/` (copy the nearest; `KIT.md` "Add a scene", about ten lines) on YOUR branch, and say so in the report. Scenes are new files, so they merge cleanly.
