@@ -43,6 +43,12 @@ body.b-port.b-shut #b-drag { bottom: 50px; }
 @keyframes b-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 #b-wait.stopped #b-bar, #b-wait.stopped small { display: none; }
 #b-time { margin: 2px 0 6px; }
+/* bench.html?preview=<name>, the people viewer: no panel, the whole window turns the picture, one bar along the bottom with the picker and the preview's label */
+body.b-pv #kit-mark { display: none; }
+body.b-pv #b-drag { left: 0 !important; bottom: 0 !important; }
+#b-pv { position: fixed; left: 0; right: 0; bottom: 0; z-index: 99999; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; box-sizing: border-box; padding: 8px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); background: rgba(16, 24, 34, .93); color: #e8eef4; font: 14px/1.3 system-ui, sans-serif; pointer-events: none; }
+#b-pv select { pointer-events: auto; font: inherit; font-size: 16px; color: #e8eef4; background: #24384a; border: 1px solid #40607a; border-radius: 5px; padding: 8px 10px; min-height: 44px; max-width: 100%; }
+#b-pv-l { color: #ffb08a; font-weight: 700; font-size: 12px; }
 </style>
 </head>
 <body>
