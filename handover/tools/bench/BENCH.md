@@ -70,3 +70,10 @@ Writes `<stem>-front|side|back|other.png` (1280 x 720, panel included), `table.t
 - Two requests fail quietly on a static site and that is expected: `info.json` (branch and commit line, only the node server knows it) and `clipping-solid.js` (only on body-fit).
 - Headless at a device size: `node handover/tools/bench/bench.js shot --viewport 956x440 --touch ...`.
 - Checked in a headless browser at 956x440, 440x956 and 1180x820 with touch emulation. NOT checked on a real iPad or iPhone or with a finger.
+
+## Show solids
+
+- Tick `show solids` (STAND and MOVE). Pink wire balls are what the physics has for each person (every ball of every body in the scene, at its own radius). Where the art shows outside every ball - boots, fins, helmet rim, hands - the picture can pass through things.
+- MOVE also loads the game's own `js/solid.js` and `js/solidview.js` and draws its boxes: green can be stood on, red blocks a person, blue stops the helicopter and wire only.
+- LIMIT: the game declares boxes for the flood town's buildings only. Helicopter, ships, hull and props collide by their own code and are NOT drawn. No kit scene is in the flood town yet, so the box part has shown 0 boxes in every run and is not seen working by anybody.
+- Headless: add `--balls` to `shot` (with `--scene` it prints the counts).
