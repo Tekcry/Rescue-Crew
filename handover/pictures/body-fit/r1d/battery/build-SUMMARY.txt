@@ -1,0 +1,3 @@
+same sea exit 0
+same trawler exit 0
+same tanker exit 0
