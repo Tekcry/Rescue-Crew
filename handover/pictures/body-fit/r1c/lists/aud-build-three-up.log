@@ -1,0 +1,16 @@
+setup {"modes":["sill","sill","sill"],"bays":[0,1,2],"lead":0,"first":0,"other":1}
+three-up-01 sill / sill / sill  
+three-up-02 sill / sill / sill  
+three-up-03 out / sill / sill Rescuer 1: left upper arm in Rescuer 2: right upper arm 4.3; Rescuer 1: left forearm in Rescuer 2: right upper arm 2.6 
+three-up-04 out / sill / sill  
+three-up-05 out / sill / sill Rescuer 1: right upper arm in Rescuer 3: left upper arm 3.1 
+three-up-06 out / sill / sill  
+three-up-07 out / sill / sill  
+three-up-08 out / sill / sill  
+three-up-09 skid / sill / sill  
+three-up-10 skid / sill / sill  
+three-up-11 skid / sill / sill  
+three-up-12 skid / sill / sill  
+wire to the middle of the head, nearest (m): {"0":0.3206,"1":1.1594,"2":1.2027}
+every step (210): Rescuer 1: right upper arm in Rescuer 3: left upper arm 7 cm at 1.3333 s (8 steps); Rescuer 1: right forearm in Rescuer 3: left upper arm 6.3 cm at 1.3333 s (5 steps); Rescuer 1: right upper arm in Rescuer 3: left forearm 4.9 cm at 1.3333 s (4 steps); Rescuer 1: left upper arm in Rescuer 2: right upper arm 4.3 cm at 0.65 s (5 steps); Rescuer 1: right forearm in Rescuer 3: left forearm 3.8 cm at 1.3333 s (4 steps); Rescuer 1: left hand in Rescuer 2: right upper arm 3.7 cm at 0.55 s (1 steps); Rescuer 1: left forearm in Rescuer 2: right upper arm 3.5 cm at 0.6167 s (3 steps); Rescuer 1: left upper arm in Rescuer 2: right forearm 2.6 cm at 0.6167 s (2 steps)
+deepest [{"pair":"Rescuer 1: left upper arm in Rescuer 2: right upper arm","cm":4.3,"frame":3,"allowed":2,"seen":true},{"pair":"Rescuer 1: right upper arm in Rescuer 3: left upper arm","cm":3.1,"frame":5,"allowed":2,"seen":true},{"pair":"Rescuer 1: left forearm in Rescuer 2: right upper arm","cm":2.6,"frame":3,"allowed":2,"seen":true}]

@@ -1,0 +1,410 @@
+{
+ "scene": "pilot-seat",
+ "title": "16 The pilot in the seat in play: hands on the stick and the lever, feet on the pedals",
+ "root": "C:\\Users\\Micha\\AppData\\Local\\Temp\\claude\\s\\467709599058\\scratchpad\\m",
+ "mission": "trawler",
+ "weather": "squall",
+ "framesEvery": 45,
+ "who": {
+  "Pilot": {
+   "steps": 136,
+   "seconds": 2.27,
+   "jointJump": {
+    "cm": 0.4,
+    "where": "right hand at 0.88 s",
+    "fromToInBodyAxes": [
+     [
+      0.13,
+      -0.11,
+      0.4
+     ],
+     [
+      0.13,
+      -0.11,
+      0.4
+     ]
+    ]
+   },
+   "pop": {
+    "cm": 0.1,
+    "where": "right hand at 0.82 s"
+   },
+   "torsoTurn": {
+    "degPerStep": 0.2,
+    "at": 1.22
+   },
+   "bodyTravel": {
+    "cm": 0.8,
+    "withNoLimbHolding": 0,
+    "frame": "hl"
+   },
+   "bodyKick": {
+    "cmPerStep": 0,
+    "at": 1.83
+   },
+   "planted": [],
+   "joints": [
+    {
+     "what": "knee bent the wrong way",
+     "most": 0,
+     "limit": 10,
+     "unit": "deg",
+     "at": null,
+     "over": false
+    },
+    {
+     "what": "thigh behind the body",
+     "most": 0,
+     "limit": 30,
+     "unit": "deg",
+     "at": null,
+     "over": false
+    },
+    {
+     "what": "thigh out to the side",
+     "most": 25,
+     "limit": 50,
+     "unit": "deg",
+     "at": 2.25,
+     "over": false
+    },
+    {
+     "what": "thigh folded up to the chest",
+     "most": 94,
+     "limit": 125,
+     "unit": "deg",
+     "at": 1.13,
+     "over": false
+    },
+    {
+     "what": "upper arm behind the body",
+     "most": 0,
+     "limit": 60,
+     "unit": "deg",
+     "at": null,
+     "over": false
+    },
+    {
+     "what": "head off the line of the spine",
+     "most": 29,
+     "limit": 55,
+     "unit": "deg",
+     "at": 2.25,
+     "over": false
+    },
+    {
+     "what": "hand behind the back and across it",
+     "most": 0,
+     "limit": 25,
+     "unit": "cm",
+     "at": null,
+     "over": false
+    },
+    {
+     "what": "knee folded",
+     "most": 86,
+     "limit": 150,
+     "unit": "deg",
+     "at": 1.03,
+     "over": false
+    }
+   ]
+  }
+ },
+ "clipping": {
+  "deepest": [],
+  "cameraInside": [],
+  "frames": [
+   {
+    "frame": 1,
+    "step": 0,
+    "label": "pilot, from the right front",
+    "bad": [],
+    "touching": [],
+    "cameraInside": []
+   },
+   {
+    "frame": 2,
+    "step": 45,
+    "label": "pilot, from the front",
+    "bad": [],
+    "touching": [],
+    "cameraInside": []
+   },
+   {
+    "frame": 3,
+    "step": 90,
+    "label": "pilot, stick pushed: hands and knees, close",
+    "bad": [],
+    "touching": [],
+    "cameraInside": []
+   },
+   {
+    "frame": 4,
+    "step": 135,
+    "label": "pilot, legs and feet, from above",
+    "bad": [],
+    "touching": [],
+    "cameraInside": []
+   }
+  ],
+  "model": [
+   "hook: 0 balls, 12 boxes",
+   "helicopter cabin floor: 0 balls, 1 boxes",
+   "helicopter cabin floor: 0 balls, 11 boxes",
+   "helicopter skid step: 0 balls, 1 boxes",
+   "helicopter skids and struts: 0 balls, 30 boxes",
+   "helicopter door sill and frame: 0 balls, 17 boxes",
+   "helicopter winch operator seat and cabin fittings: 0 balls, 171 boxes"
+  ],
+  "bootsOnStep": {
+   "stepSizeM": [
+    3.3,
+    0.39,
+    0.05
+   ],
+   "boots": []
+  },
+  "everyStep": {
+   "steps": 136,
+   "within": [
+    {
+     "pair": "Pilot: left forearm / helicopter winch operator seat and cabin fittings",
+     "cm": 2,
+     "steps": 27,
+     "allowed": 2
+    },
+    {
+     "pair": "Pilot: right forearm / Pilot: right shin",
+     "cm": 1.7,
+     "steps": 72,
+     "allowed": 2
+    },
+    {
+     "pair": "Pilot: torso / Pilot: left forearm",
+     "cm": 1.2,
+     "steps": 66,
+     "allowed": 2
+    }
+   ],
+   "over": [
+    {
+     "pair": "Pilot: left forearm in Pilot: left thigh",
+     "cm": 17.2,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 0.0167,
+     "pieces": [
+      "0.42 x 0.14 x 0.14",
+      "0.58 x 0.20 x 0.20"
+     ],
+     "inBodyAxes": [
+      -0.27,
+      0.04,
+      0.19
+     ],
+     "joints": "hd 0,0.85,0.13 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.2,0.27,0.17 | aL -0.27,0.04,0.27 | aR 0.11,0.14,0.39"
+    },
+    {
+     "pair": "Pilot: left thigh in Pilot: left hand",
+     "cm": 17.1,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 0.0167,
+     "pieces": [
+      "0.58 x 0.20 x 0.20",
+      "0.18 x 0.18 x 0.18"
+     ],
+     "inBodyAxes": [
+      -0.26,
+      0.03,
+      0.28
+     ],
+     "joints": "hd 0,0.85,0.13 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.2,0.27,0.17 | aL -0.27,0.04,0.27 | aR 0.11,0.14,0.39"
+    },
+    {
+     "pair": "Pilot: left shin in Pilot: left hand",
+     "cm": 16,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 1.1,
+     "pieces": [
+      "0.54 x 0.16 x 0.18",
+      "0.18 x 0.18 x 0.18"
+     ],
+     "inBodyAxes": [
+      -0.26,
+      0.03,
+      0.31
+     ],
+     "joints": "hd 0,0.85,0.13 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.21,0.29,0.19 | aL -0.26,0.04,0.27 | aR 0.16,0.15,0.42"
+    },
+    {
+     "pair": "Pilot: left forearm in Pilot: left shin",
+     "cm": 13.9,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 2.1833,
+     "pieces": [
+      "0.42 x 0.14 x 0.14",
+      "0.54 x 0.18 x 0.18"
+     ],
+     "inBodyAxes": [
+      -0.26,
+      0.04,
+      0.3
+     ],
+     "joints": "hd 0,0.84,0.16 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.21,0.29,0.18 | aL -0.27,0.04,0.27 | aR 0.16,0.14,0.42"
+    },
+    {
+     "pair": "Pilot: left thigh in helicopter winch operator seat and cabin fittings",
+     "cm": 10,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 1.9333,
+     "pieces": [
+      "0.58 x 0.20 x 0.20",
+      "1.00 x 0.50 x 0.36"
+     ],
+     "inBodyAxes": [
+      -0.34,
+      -0.03,
+      0.26
+     ],
+     "joints": "hd 0,0.85,0.15 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.21,0.29,0.19 | aL -0.27,0.04,0.27 | aR 0.16,0.14,0.42"
+    },
+    {
+     "pair": "Pilot: torso in Pilot: right forearm",
+     "cm": 8.7,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 0.0167,
+     "pieces": [
+      "0.44 x 0.30 x 0.06",
+      "0.42 x 0.14 x 0.14"
+     ],
+     "inBodyAxes": [
+      0.13,
+      0.29,
+      0.13
+     ],
+     "joints": "hd 0,0.85,0.13 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.2,0.27,0.17 | aL -0.27,0.04,0.27 | aR 0.11,0.14,0.39"
+    },
+    {
+     "pair": "Pilot: right thigh in Pilot: right hand",
+     "cm": 8.5,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 2.1333,
+     "pieces": [
+      "0.58 x 0.20 x 0.20",
+      "0.20 x 0.20 x 0.16"
+     ],
+     "inBodyAxes": [
+      0.17,
+      0.09,
+      0.38
+     ],
+     "joints": "hd 0,0.84,0.16 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.21,0.29,0.18 | aL -0.27,0.04,0.27 | aR 0.16,0.14,0.42"
+    },
+    {
+     "pair": "Pilot: left shin in helicopter winch operator seat and cabin fittings",
+     "cm": 8.3,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 1.7333,
+     "pieces": [
+      "0.54 x 0.18 x 0.18",
+      "1.00 x 0.50 x 0.36"
+     ],
+     "inBodyAxes": [
+      -0.3,
+      -0.18,
+      0.4
+     ],
+     "joints": "hd 0,0.85,0.14 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.21,0.29,0.19 | aL -0.27,0.04,0.27 | aR 0.16,0.15,0.42"
+    },
+    {
+     "pair": "Pilot: right shin in Pilot: right hand",
+     "cm": 6.8,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 1.9833,
+     "pieces": [
+      "0.54 x 0.18 x 0.16",
+      "0.18 x 0.18 x 0.18"
+     ],
+     "inBodyAxes": [
+      0.18,
+      0.07,
+      0.41
+     ],
+     "joints": "hd 0,0.85,0.15 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.21,0.29,0.19 | aL -0.27,0.04,0.27 | aR 0.16,0.14,0.42"
+    },
+    {
+     "pair": "Pilot: right forearm in Pilot: right thigh",
+     "cm": 5.1,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 1.15,
+     "pieces": [
+      "0.42 x 0.14 x 0.14",
+      "0.58 x 0.20 x 0.20"
+     ],
+     "inBodyAxes": [
+      0.19,
+      0.11,
+      0.28
+     ],
+     "joints": "hd 0,0.86,0.13 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.21,0.29,0.19 | aL -0.26,0.04,0.27 | aR 0.16,0.15,0.42"
+    },
+    {
+     "pair": "Pilot: left hand in helicopter winch operator seat and cabin fittings",
+     "cm": 4.8,
+     "steps": 136,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 1.75,
+     "pieces": [
+      "0.18 x 0.20 x 0.18",
+      "1.00 x 0.50 x 0.36"
+     ],
+     "inBodyAxes": [
+      -0.33,
+      -0.01,
+      0.28
+     ],
+     "joints": "hd 0,0.85,0.14 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.21,0.29,0.19 | aL -0.27,0.04,0.27 | aR 0.16,0.15,0.42"
+    },
+    {
+     "pair": "Pilot: left forearm in helicopter winch operator seat and cabin fittings",
+     "cm": 2.9,
+     "steps": 109,
+     "first": 0.0167,
+     "last": 2.2667,
+     "at": 1.8333,
+     "pieces": [
+      "0.42 x 0.14 x 0.14",
+      "1.00 x 0.50 x 0.36"
+     ],
+     "inBodyAxes": [
+      -0.33,
+      0,
+      0.21
+     ],
+     "joints": "hd 0,0.85,0.14 | nk 0,0.57,0.01 | sL -0.21,0.49,0 | sR 0.21,0.49,0 | eL -0.29,0.24,0.08 | eR 0.21,0.29,0.19 | aL -0.27,0.04,0.27 | aR 0.16,0.15,0.42"
+    }
+   ]
+  }
+ }
+}

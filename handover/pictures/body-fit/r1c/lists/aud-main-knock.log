@@ -1,0 +1,16 @@
+setup {"g":true}
+knock-01 standing Rescuer: torso in Rescuer: right forearm 11; Rescuer: left shin in deck and fittings 10.4; Rescuer: right thigh in Rescuer: right hand 9.5 
+knock-02 standing Rescuer: left shin in deck and fittings 10.6; Rescuer: right shin in deck and fittings 10.2; Rescuer: torso in Rescuer: right forearm 8.7 
+knock-03 down 0.9 s Rescuer: left foot in deck and fittings 25.8; Rescuer: right foot in deck and fittings 21.7; Rescuer: torso in Rescuer: right forearm 9.8 
+knock-04 down 0.6 s Rescuer: left foot in deck and fittings 20.5; Rescuer: right foot in deck and fittings 20.1; Rescuer: right shin in deck and fittings 17.2 
+knock-05 down 0.4 s Rescuer: left foot in deck and fittings 20.8; Rescuer: left shin in deck and fittings 17.8; Rescuer: right foot in deck and fittings 17.7 
+knock-06 down 0.2 s Rescuer: left foot in deck and fittings 21.5; Rescuer: left shin in deck and fittings 18.5; Rescuer: right thigh in Rescuer: right hand 17.4 
+knock-07 getting up 9% Rescuer: left foot in deck and fittings 27; Rescuer: right foot in deck and fittings 22.1; Rescuer: left thigh in deck and fittings 21.1 
+knock-08 getting up 40% Rescuer: left shin in deck and fittings 18.8; Rescuer: left foot in deck and fittings 18.2; Rescuer: left forearm in Rescuer: left shin 15.8 
+knock-09 getting up 71% Rescuer: left foot in deck and fittings 18.1; Rescuer: right foot in deck and fittings 14.9; Rescuer: left shin in deck and fittings 13.9 
+knock-10 standing Rescuer: right shin in deck and fittings 13.1; Rescuer: right foot in deck and fittings 12.4; Rescuer: left shin in deck and fittings 12.1 
+knock-11 standing Rescuer: torso in Rescuer: right forearm 11.6; Rescuer: left shin in deck and fittings 11.5; Rescuer: right shin in deck and fittings 9.8 
+knock-12 standing Rescuer: left shin in deck and fittings 10.4; Rescuer: right shin in deck and fittings 9.7; Rescuer: torso in Rescuer: right forearm 8.8 
+wire to the middle of the head, nearest (m): {"0":9}
+{"jump":{"cm":29.7,"where":"left knee at 0.02 s","fromToInBodyAxes":[[-0.16,-0.71,0.08],[-0.17,-0.56,0.34]]},"pop":{"cm":30.6,"where":"right knee at 0.03 s"},"turn":{"degPerStep":7.2,"at":0.02},"travel":{"cm":302.7,"withNoLimbHolding":256.5,"frame":"gl"},"kick":{"cmPerStep":2.6,"at":0.03},"planted":[],"joints":[{"what":"knee bent the wrong way","most":71,"limit":10,"unit":"deg","at":1.35,"over":true},{"what":"thigh out to the side","most":86,"limit":50,"unit":"deg","at":1.33,"over":true},{"what":"thigh folded up to the chest","most":161,"limit":125,"unit":"deg","at":1.35,"over":true}],"extra":{}}
+deepest [{"pair":"Rescuer: left foot in deck and fittings","cm":27,"frame":7,"allowed":2,"seen":true},{"pair":"Rescuer: right foot in deck and fittings","cm":22.1,"frame":7,"allowed":2,"seen":true},{"pair":"Rescuer: left thigh in deck and fittings","cm":21.1,"frame":7,"allowed":2,"seen":true},{"pair":"Rescuer: right thigh in Rescuer: right hand","cm":20.6,"frame":7,"allowed":2,"seen":true},{"pair":"Rescuer: left shin in deck and fittings","cm":18.8,"frame":8,"allowed":2,"seen":true},{"pair":"Rescuer: right thigh in deck and fittings","cm":18.6,"frame":7,"allowed":2,"seen":true}]

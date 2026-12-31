@@ -1,0 +1,16 @@
+skid-out-01 sill held: left hand  
+skid-out-02 out held: left hand  
+skid-out-03 out held: left hand, right hand  
+skid-out-04 out held: left hand, right hand  
+skid-out-05 out held: left hand, right hand  
+skid-out-06 out held: left hand, right hand  
+skid-out-07 out held: left hand, right hand, left foot, right foot  
+skid-out-08 out held: left hand, right hand, left foot, right foot  
+skid-out-09 skid held: left hand, right hand, left foot, right foot  
+skid-out-10 skid held: left hand, right hand, left foot, right foot  
+skid-out-11 skid held: left hand, right hand, left foot, right foot  
+skid-out-12 skid held: left hand, right hand, left foot, right foot  
+wire to the middle of the head, nearest (m): {"0":0.4367}
+every step (188): nothing over the allowance
+{"jump":{"cm":4.5,"where":"right hand at 0.40 s","fromToInBodyAxes":[[0.41,0,0.28],[0.42,-0.04,0.27]]},"pop":{"cm":2.6,"where":"right elbow at 2.10 s"},"turn":{"degPerStep":3.2,"at":1.2},"travel":{"cm":114.9,"withNoLimbHolding":0.1,"frame":"hl"},"kick":{"cmPerStep":0.5,"at":1},"planted":[{"what":"left foot on the skid step","slideCm":0,"meanCm":0,"spans":1},{"what":"right foot on the skid step","slideCm":0,"meanCm":0,"spans":1},{"what":"right hand on the door sill","slideCm":0,"meanCm":0,"spans":1},{"what":"left hand on the hook","slideCm":1.8,"meanCm":1.8,"spans":1}],"joints":[],"extra":{}}
+deepest []
