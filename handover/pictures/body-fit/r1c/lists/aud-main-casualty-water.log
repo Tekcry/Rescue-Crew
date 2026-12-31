@@ -1,0 +1,15 @@
+setup {"state":"water","wet":0.7258925978192858}
+casualty-water-01 waving, rescuer 4.5 m off Casualty: head in Casualty: right hand 13.1; Casualty: head in Casualty: right forearm 12; Casualty: head in Casualty: right upper arm 4.9 
+casualty-water-02 waving, rescuer 4.5 m off  
+casualty-water-03 waving, rescuer 4.4 m off Casualty: head in Casualty: right hand 11.6; Casualty: head in Casualty: right forearm 9.8; Casualty: head in Casualty: right upper arm 5.1 
+casualty-water-04 waving, rescuer 4.2 m off Casualty: head in Casualty: left upper arm 3.4; Casualty: head in Casualty: right upper arm 2.2 
+casualty-water-05 panic, rescuer 4.0 m off Casualty: head in Casualty: right upper arm 3; Casualty: head in Casualty: left upper arm 2.7; Casualty: head in Casualty: right hand 2.7 
+casualty-water-06 panic, rescuer 3.7 m off Casualty: head in Casualty: left upper arm 2.5; Casualty: head in Casualty: right upper arm 2.5 
+casualty-water-07 panic, rescuer 3.4 m off Casualty: head in Casualty: right upper arm 3.8; Casualty: head in Casualty: left upper arm 3.6 
+casualty-water-08 panic, rescuer 3.2 m off Casualty: head in Casualty: right upper arm 3.4; Casualty: head in Casualty: left upper arm 2.7 
+casualty-water-09 worn out, rescuer 2.9 m off Casualty: head in Casualty: left upper arm 2.6; Casualty: head in Casualty: right upper arm 2.6 
+casualty-water-10 worn out, rescuer 2.8 m off Casualty: torso in Casualty: left hand 3.4; Casualty: head in Casualty: left upper arm 2.9; Casualty: left upper arm in Casualty: left hand 2.4 
+casualty-water-11 worn out, rescuer 2.7 m off Casualty: torso in Casualty: left hand 4.5; Casualty: head in Casualty: left upper arm 3.2 
+casualty-water-12 worn out, rescuer 2.7 m off Casualty: torso in Casualty: left hand 4.4 
+{"jump":{"cm":4.7,"where":"right hand at 2.03 s","fromToInBodyAxes":[[0.34,0.81,0.14],[0.36,0.77,0.15]]},"pop":{"cm":1.1,"where":"right hand at 2.02 s"},"turn":{"degPerStep":1,"at":5.5},"travel":{"cm":401.1,"withNoLimbHolding":401.1,"frame":"w"},"kick":{"cmPerStep":0.1,"at":2.03},"planted":[],"joints":[],"extra":{}}
+deepest [{"pair":"Casualty: head in Casualty: right hand","cm":13.1,"frame":1,"allowed":2,"seen":true},{"pair":"Casualty: head in Casualty: right forearm","cm":12,"frame":1,"allowed":2,"seen":true},{"pair":"Casualty: head in Casualty: right upper arm","cm":5.1,"frame":3,"allowed":2,"seen":true},{"pair":"Casualty: torso in Casualty: left hand","cm":4.5,"frame":11,"allowed":2,"seen":true},{"pair":"Casualty: head in Casualty: left upper arm","cm":3.6,"frame":7,"allowed":2,"seen":true},{"pair":"Casualty: left upper arm in Casualty: left hand","cm":2.4,"frame":10,"allowed":2,"seen":true}]

@@ -1,0 +1,2 @@
+     lost at 126 s: Skipper, was carried on nothing at -35,20,8, 9 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 5/6 in 347 s, lowest grip 0.00, dropped 2, lowest height 9.9 m, airframe 1.00, helicopters lost 0, swimmers lost 0, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 1832, 6 trips, 0 s on foot, 2 falls, 0 seas aboard, 1.02 ms a step

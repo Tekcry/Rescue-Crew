@@ -1,0 +1,73 @@
+ok   trawler   rescuer down there, on a deck or in the water, after 28 s
+ok   trawler   crash with a rescuer out: rescue goes on; it hit at 11.9 m/s, 2 of those aboard killed and 0 thrown clear, the passenger lost
+ok   trawler   relief helicopter 45.0 s after the first was lost, airframe 1, fuel 1.00
+ok   trawler   whoever died in it stays dead, and somebody new is in their place in the new one (sill)
+ok   trawler   and it flies: 17 m up
+ok   trawler   squall: rescuer dead, pilot alive: rescue goes on
+ok   trawler   squall: relief 1 after 45.0 s, a new body in the helicopter; the dead one stays dead where it lies
+ok   trawler   squall: and goes out again
+ok   trawler   squall: relief 2 after 45.0 s, a new body in the helicopter; the dead one stays dead where it lies
+ok   trawler   storm: rescuer dead, pilot alive: rescue goes on
+ok   trawler   storm: relief 1 after 90.0 s, a new body at the base; the dead one stays dead where it lies
+ok   trawler   storm: picked up from the base after 3 s
+ok   trawler   storm: and goes out again
+ok   trawler   storm: after that nobody comes: still dead 0 s on, rescue over: crew
+ok   trawler   monster: rescuer dead, pilot alive: rescue goes on
+ok   trawler   monster: in a monster nobody comes: still dead 0 s on, rescue over: crew
+ok   trawler   squall, crash with everyone aboard: it waits for the relief, which comes after 45 s with a whole crew
+ok   trawler   monster, blades lost 60 m up with everyone aboard: crew when it hits, 4.2 s later (26 m/s)
+ok   tanker    rescuer down there, on a deck or in the water, after 38 s
+ok   tanker    crash with a rescuer out: rescue goes on; it hit at 13.0 m/s, 1 of those aboard killed and 1 thrown clear, the passenger lost
+ok   tanker    relief helicopter 45.0 s after the first was lost, airframe 1, fuel 1.00
+ok   tanker    and it flies: 23 m up
+ok   tanker    squall: rescuer dead, pilot alive: rescue goes on
+ok   tanker    squall: relief 1 after 45.0 s, a new body at the base; the dead one stays dead where it lies
+ok   tanker    squall: picked up from the base after 5 s
+ok   tanker    squall: and goes out again
+ok   tanker    squall: relief 2 after 45.0 s, a new body at the base; the dead one stays dead where it lies
+ok   tanker    storm: rescuer dead, pilot alive: rescue goes on
+ok   tanker    storm: relief 1 after 90.0 s, a new body at the base; the dead one stays dead where it lies
+ok   tanker    storm: picked up from the base after 3 s
+ok   tanker    storm: and goes out again
+ok   tanker    storm: after that nobody comes: still dead 0 s on, rescue over: crew
+ok   tanker    monster: rescuer dead, pilot alive: rescue goes on
+ok   tanker    monster: in a monster nobody comes: still dead 0 s on, rescue over: crew
+ok   tanker    squall, crash with everyone aboard: it waits for the relief, which comes after 45 s with a whole crew
+ok   tanker    monster, blades lost 60 m up with everyone aboard: crew when it hits, 4.4 s later (26 m/s)
+ok   rig       rescuer down there, on a deck or in the water, after 92 s
+ok   rig       crash with a rescuer out: rescue goes on; it hit at 9.2 m/s, 1 of those aboard killed and 2 thrown clear, the passenger lost
+ok   rig       relief helicopter 45.0 s after the first was lost, airframe 1, fuel 1.00
+ok   rig       and it flies: 24 m up
+ok   rig       squall: rescuer dead, pilot alive: rescue goes on
+ok   rig       squall: relief 1 after 45.0 s, a new body at the base; the dead one stays dead where it lies
+ok   rig       squall: picked up from the base after 3 s
+ok   rig       squall: and goes out again
+ok   rig       squall: relief 2 after 45.0 s, a new body at the base; the dead one stays dead where it lies
+ok   rig       storm: rescuer dead, pilot alive: rescue goes on
+ok   rig       storm: relief 1 after 90.0 s, a new body at the base; the dead one stays dead where it lies
+ok   rig       storm: picked up from the base after 4 s
+ok   rig       storm: and goes out again
+ok   rig       storm: after that nobody comes: still dead 0 s on, rescue over: crew
+ok   rig       monster: rescuer dead, pilot alive: rescue goes on
+ok   rig       monster: in a monster nobody comes: still dead 0 s on, rescue over: crew
+ok   rig       squall, crash with everyone aboard: it waits for the relief, which comes after 45 s with a whole crew
+ok   rig       monster, blades lost 60 m up with everyone aboard: crew when it hits, 7.1 s later (35 m/s)
+ok   flood     rescuer down there, on a deck or in the water, after 34 s
+ok   flood     crash with a rescuer out: rescue goes on; it hit at 10.5 m/s, 2 of those aboard killed and 0 thrown clear, the passenger lost
+ok   flood     relief helicopter 45.0 s after the first was lost, airframe 1, fuel 1.00
+ok   flood     whoever died in it stays dead, and somebody new is in their place in the new one (sill)
+ok   flood     and it flies: 18 m up
+ok   flood     squall: rescuer dead, pilot alive: rescue goes on
+ok   flood     squall: relief 1 after 45.0 s, a new body at the base; the dead one stays dead where it lies
+ok   flood     squall: picked up from the base after 3 s
+ok   flood     squall: and goes out again
+ok   flood     squall: relief 2 after 45.0 s, a new body at the base; the dead one stays dead where it lies
+ok   flood     storm: rescuer dead, pilot alive: rescue goes on
+ok   flood     storm: relief 1 after 90.0 s, a new body at the base; the dead one stays dead where it lies
+ok   flood     storm: picked up from the base after 3 s
+ok   flood     storm: and goes out again
+ok   flood     storm: after that nobody comes: still dead 0 s on, rescue over: crew
+ok   flood     monster: rescuer dead, pilot alive: rescue goes on
+ok   flood     monster: in a monster nobody comes: still dead 0 s on, rescue over: crew
+ok   flood     squall, crash with everyone aboard: it waits for the relief, which comes after 45 s with a whole crew
+ok   flood     monster, blades lost 60 m up with everyone aboard: crew when it hits, 4.4 s later (25 m/s)

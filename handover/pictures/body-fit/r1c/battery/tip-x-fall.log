@@ -1,0 +1,15 @@
+ok   rescuer, 1.2 m on to the deck: fine
+ok   rescuer, 3 m on to the deck: fine
+ok   rescuer, 7 m on to the deck: hurt, grip 1.00 to 0.53
+ok   rescuer, 14 m on to the deck: dead
+ok   rescuer, 30 m on to the deck: dead
+ok   survivor, 1.2 m on to the deck: fine
+ok   survivor, 7 m on to the deck: hurt
+ok   survivor, 14 m on to the deck: dead
+ok   rescuer, 6 m into the sea, not diving: fine
+ok   rescuer, 14 m into the sea, not diving: fine
+ok   rescuer, 28 m into the sea, not diving: hurt
+ok   rescuer, 55 m into the sea, not diving: dead
+ok   survivor, 28 m into the sea: hurt
+ok   survivor, 55 m into the sea: dead
+ok   ten minutes of a squall on the trawler with nobody doing anything: nobody dies of a fall (0)

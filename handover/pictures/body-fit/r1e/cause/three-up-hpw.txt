@@ -1,0 +1,21 @@
+
+KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/v-hpw  ? ?  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+three-up              FAIL      210          7          7           3 none set      0  yes            30.8
+
+three-up:
+  CLIP  Rescuer 1: right upper arm in Rescuer 3: left upper arm 7 cm at step 79 (8 steps, 46-82)
+  CLIP  Rescuer 1: right forearm in Rescuer 3: left upper arm 6.5 cm at step 79 (5 steps, 77-81)
+  CLIP  Rescuer 1: right upper arm in Rescuer 3: left forearm 4.9 cm at step 79 (4 steps, 77-80)
+  CLIP  Rescuer 1: left upper arm in Rescuer 2: right upper arm 4.3 cm at step 38 (5 steps, 36-40)
+  CLIP  Rescuer 1: right forearm in Rescuer 3: left forearm 3.8 cm at step 79 (4 steps, 77-80)
+  CLIP  Rescuer 1: left forearm in Rescuer 2: right upper arm 3.5 cm at step 36 (3 steps, 36-38)
+  ... 1 more pairs in run.json
+  JOINT Rescuer 1 right elbow bent backwards 105.8 deg (limit 5) at step 156 (65 steps)
+  JOINT Rescuer 1 right shoulder twisted inwards (the forearm folds 150 deg round from the front of the arm), past range by 59.6 deg (limit 0) at step 106 (14 steps)
+  JOINT Rescuer 1 right shoulder twisted outwards (the forearm folds 147 deg round from the front of the arm), past range by 57.1 deg (limit 0) at step 159 (8 steps)
+  look at: step 38, step 79, step 106, step 156, step 159 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/kit-v-hpw/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 31.3 s

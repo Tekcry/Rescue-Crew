@@ -1,0 +1,12 @@
+deadly exit 1 ok 29 FAIL 5
+basket exit 1 ok 52 FAIL 3
+plights-fire exit 1 ok 33 FAIL 1
+hold exit 1 ok 3 FAIL 1
+collapse exit 1 ok 27 FAIL 1
+hull-climb exit 1 ok 38 FAIL 1
+swimmers exit 1 ok 27 FAIL 1
+limp exit 0 ok 12 FAIL 0
+sizes exit 0 ok 5 FAIL 0
+sizes-hoist exit 0 ok 3 FAIL 0
+seat-lock exit 0 ok 85 FAIL 0
+DONE

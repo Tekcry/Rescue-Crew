@@ -1,0 +1,14 @@
+ok   walks in at floor 1, nothing under: dead at the bottom dead at 1.0 m after 1.2 s
+ok   walks in at floor 2, nothing under: dead at the bottom dead at 1.0 m after 1.6 s
+ok   and stays dead, with a second crew sent for dead, relief in 85 s
+ok   walks in at floor 3, nothing under: dead at the bottom dead at 0.8 m after 2.0 s
+ok   walks in at floor 4, nothing under: dead at the bottom dead at 0.8 m after 2.2 s
+ok   a short step down on to the car: alive on, hurt 0.00, feet at 6.0
+ok   and there is a way out from there Climb out here
+ok   which gets them out 
+ok   two floors down on to the car roof kills dead
+ok   passed out in there behind shut doors: not left lying dead
+ok   somebody else who falls to the bottom is lost lost
+ok   and somebody on the car roof can be handed out in Help up
+ok   and stands on the landing -0.8,8.1,-0.2
+ok   carrying somebody in: both gone, nobody left alive down there true dead lost

@@ -1,0 +1,55 @@
+-- pressure
+ok   the line is in their hands and charged 
+ok   it comes up to pressure over about half a second 0.55 s
+ok   the jet leaves at 31 m/s 32.0 m/s at most
+ok   and is no more water than it was 6.5 litres a second of 6.5
+ok   and dies away when it is shut 0.33 s
+ok   fog is slower 17.3 m/s
+-- alone
+ok   braced, one person holds it where they stand pushed 0.13 m in 3 s
+ok   alone they can only creep with the water on 1.2 m/s, 3.8 with it shut
+ok   the nozzle climbs and wanders 6.7 degrees off, 8.4 at most
+ok   crouching steadies it 2.7 degrees
+ok   with somebody behind it is nearly still 0.6 degrees
+-- backed
+ok   the button says Back up, Hose Back up / Hose
+ok   they take hold behind 
+ok   the two of them walk it forward 3.2 m/s
+ok   and whoever is behind keeps up without being told to 1.1 to 1.3 m behind
+ok   walking off lets go of it 
+ok   and the one in front still has it 
+-- run
+ok   opened at a run, alone, it gets away after 0.30 s
+ok   whips about, then shuts itself off 1.8 s, up to 1.5 m
+ok   and can be picked up again 
+ok   with two on it, it does not 
+-- shove
+ok   it throws light furniture over a lamp in 1.2 s
+ok   it washes debris along the floor 3.4 m
+ok   it bursts open a door that is not latched 0.9 s
+ok   and only rattles a locked one 7 thuds
+ok   and drives back whoever stands in it, or puts them on the floor down, 2.3 m back
+-- cannon
+ok   the cannon builds up too 0.68 s
+ok   it throws at 40 m/s 41.2 m/s
+ok   the basket leans back from it 12.2 cm at most, 9.8 held, 18 m out
+ok   backwards, not sideways or on 
+ok   and shivers a little 0.5 cm
+ok   it drains the tank as fast as before 24.0 litres a second
+ok   and swings back to rest 0.01 cm
+-- partner
+ok   an AI partner takes the line behind you 0.7 s
+ok   and comes on with you 3.3 m/s
+ok   out of the way of the water 
+ok   and lets go when you put it down hose false, rear false
+-- behind
+ok   shuts the door on a fire behind it door 0.00 open
+ok   not with a hose through the doorway door 1.00 open
+ok   not with somebody standing in it door 1.00 open
+-- drop
+ok   a hole drops you through to the floor below 18 of 18
+ok   takes the hose out of your hands 0
+ok   and never throws you up 0.00 m
+-- still
+ok   the AI drives the platform 1.00
+ok   but not while somebody climbs on or off 0.00

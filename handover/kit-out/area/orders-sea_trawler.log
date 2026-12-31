@@ -1,0 +1,21 @@
+ok   a full cabin (3 of 5) sends it off without being told
+ok   3 of 3 safe in 77 s over 0 landings
+ok   told to hold, it holds still: drifted 4.2 m in 12 s
+ok   flies to Skipper in 16 s
+ok   and stays there: 1.0 m
+ok   holds when told: 0.2 m
+ok   with the player on the cable, someone is aboard in 29 s, order now none: its own plan
+ok   told nothing, it collects people: the first is aboard in 37 s
+ok   fetches Skipper in 34 s
+ok   and nobody else: 0
+ok   then sits down again in 3 s
+ok   brings people one after another: two in 53 s
+ok   comes back when called in 3 s
+FAIL goes down into the sea in -1 s
+FAIL then waits: down
+ok   and comes back up in 1 s
+ok   pushes the raft out in 15 s
+ok   it opens in 3.3 s and the pilot says so
+ok   has no second one: "No raft aboard"
+ok   puts someone in the raft in 25 s
+ok   and takes nobody up to the cabin: 0

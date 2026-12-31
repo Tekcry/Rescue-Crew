@@ -1,0 +1,28 @@
+ok   dives in head first from 12 m, still on the hook 5.8 m out, cable pull 0.6, pointing down -1.00, 13 m/s, 2.7 m deep, back up
+ok   dives in head first from 20 m, still on the hook 6.8 m out, cable pull 1.5, pointing down -0.99, 16 m/s, 3.7 m deep, back up
+ok   dives in head first from 32 m, still on the hook 8.5 m out, cable pull 1.9, pointing down -0.99, 19 m/s, 4.6 m deep, back up
+FAIL a float stays out through four minutes of the biggest seas clear of the water for 0.5 s in all
+ok   and on a second sea the float stays out through four minutes clear of the water for 2.2 s in all
+ok   and can let go of the hook in the water 
+ok   rests on the float grip 0.10 to 0.91 in 5 s
+ok   swimming tires the swimmer 0.91 to 0.67 in 20 s
+ok   hanging on the hook costs nothing 1.00 to 1.00 in 40 s
+ok   the guide line brings the hook in hook 11.0 m away, on it after 3 s, grip left 0.99
+ok   and parts when the helicopter leaves gone 54 m, 2 left
+ok   or is wound back in 
+ok   flare every ten seconds 3 in 21 s, up to 40 m
+ok   the pilot knows who sent it 
+ok   three sit in the doorway 
+ok   the first goes out on the hook, onto the skid 
+ok   the second presses too, and stays in their seat: the hook is out on the step 
+ok   the second dives from their seat, the first keeps the hook 
+ok   the one on the hook catches the other 5 s
+ok   both come up on one winch 7 s, grip left 0.92
+ok   and both are back in the doorway 
+ok   then the third takes the hook 
+ok   one swimmer can tow another 5 m
+ok   dives off a ship 
+ok   jumps off a ship with someone still holding on
+ok   fatigue kills after 15 s 15.0 s
+ok   a ring buys more time 29.9 s, other swimmer free
+ok   a rope in reach saves them off

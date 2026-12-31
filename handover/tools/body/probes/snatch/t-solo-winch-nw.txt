@@ -1,0 +1,27 @@
+ok   out on the step with no buttons pressed and no order given, the AI pilot pays out for them (2.7 to 8.0 m)
+ok   held down for 3 s: 8.0 to 20.6 m
+ok   let go, it stops, and the AI leaves it alone for 12 s (21.6 m)
+ok   up again: 17.6 m
+ok   the "Winch up" order still works once the buttons are quiet (16.0 to 2.7 m)
+ok   with a person flying, the swimmer's buttons do not move the winch (2.7 m)
+ok   trawler, squall: alone with an AI pilot, working the winch by hand: saved 3 of 3 in 71 s
+ok   tanker, squall: alone with an AI pilot, working the winch by hand: saved 10 of 10 in 316 s
+ok   trawler, squall: the AI pilot lifts whoever is strapped and hooked on by itself: 3 of 3 saved in 79 s, 3 lifts nobody asked for
+ok   trawler, squall: never while a strop is still going on (0 steps)
+ok   trawler, squall: and it does not keep them waiting (0.0 s stood still with a load on)
+ok   tanker, squall: the AI pilot lifts whoever is strapped and hooked on by itself: 8 of 10 saved in 393 s, 9 lifts nobody asked for
+ok   tanker, squall: never while a strop is still going on (0 steps)
+ok   tanker, squall: and it does not keep them waiting (0.0 s stood still with a load on)
+ok   trawler, storm: the AI pilot lifts whoever is strapped and hooked on by itself: 6 of 6 saved in 247 s, 6 lifts nobody asked for
+ok   trawler, storm: never while a strop is still going on (0 steps)
+ok   trawler, storm: and it does not keep them waiting (0.0 s stood still with a load on)
+ok   a touch on the winch and it waits (15.9 to 15.9 m in 3.5 s), then takes them up (2.0 m)
+ok   squall: off the hook, the AI pilot works the winch to keep the hook near (19.0 to 21.7 m of wire)
+ok   squall: and the guide line comes down unasked if the hook hangs out of reach for long (after 2.3 s)
+ok   squall: their own winch buttons still come first (21.7 to 29.5 m, then left alone for 3 s: 29.5 m)
+ok   squall: a pull on the line brings the hook to them (2.4 m)
+ok   storm: off the hook, the AI pilot works the winch to keep the hook near (19.0 to 22.1 m of wire)
+ok   storm: and the guide line comes down unasked if the hook hangs out of reach for long (after 3.2 s)
+ok   storm: their own winch buttons still come first (22.1 to 29.9 m, then left alone for 3 s: 29.9 m)
+ok   storm: a pull on the line brings the hook to them (2.3 m)
+ok   swimming about with the hook out of reach (5 s of it, 9.3 m at most): the guide line comes down unasked after 6 s

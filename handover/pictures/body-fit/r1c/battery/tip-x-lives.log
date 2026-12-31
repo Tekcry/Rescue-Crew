@@ -1,0 +1,25 @@
+ok   easiest: somebody dies, and a relief is there after 45 s: somebody new in their place, and the dead one still lies there dead for at least a step, the relief after 45.0 s
+ok   easiest: and again, as often as it is needed 45.0 s and 45.0 s
+ok   middle: a relief after 90 s 90.0 s
+ok   middle: once only. The next to die stays dead, and the rest play on still going after 200 s
+ok   middle: with the last of them dead and nothing coming, it ends crew
+ok   hardest: nobody comes 
+ok   hardest: the last one dead, it ends at once crew
+ok   everybody dead with a relief on its way: it waits for it, and one relief brings somebody for each of them both places filled 70.0 s after the second died
+ok   they ride it down: nobody is out of it or dead until it hits down after 3.4 s
+ok   from 60 m nobody aboard lives hit at 24.8 m/s, 2 dead
+ok   easiest: another helicopter 45 s after the first was lost, with a crew in it 45.0 s after the blades went
+ok   and it flies 23 m up
+ok   ditched gently, everybody aboard lives, and is out of it in the water hit at 4.1 m/s
+ok   the relief helicopter still comes, and they are still out there 
+ok   a middling crash kills some of those aboard and not others at 8.2 m/s, over 12 crashes: 11 killed, 13 thrown clear alive
+ok   blown up with them aboard, nobody lives 
+ok   middle: the relief helicopter after 90 s 90 s
+ok   middle: lost again with everybody aboard, it ends when they hit crew after 3.8 s
+ok   hardest: lost with everybody aboard, it ends when they hit and not before crew after 3.7 s
+ok   hardest: ditched gently, the crew are alive in the sea with no helicopter, and it plays on over null, down true, free,free
+ok   somebody already rescued rides it down too, and is lost with it 
+ok   or is back in the water, if it was gentle hit at 2.9 m/s
+ok   tanker: the relief for a lost crew member is waiting at base free at -4,8,128
+ok   flood: the relief for a lost crew member is waiting at base free at 114,9,-17
+ok   rig: the relief for a lost crew member is waiting at base free at 21,7,96

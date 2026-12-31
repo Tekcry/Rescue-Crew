@@ -1,0 +1,29 @@
+ok   standing in the basket 
+ok   the cannon can be taken hold of Water cannon
+ok   both hands on it 
+ok   hands on the grips 0.001
+ok   and they stay there all the way round, up and down, elbows bent 0.014 m off at most, elbows at 57 degrees or more
+ok   it points where you look 0.50, 0.20
+ok   but not back over the truck 1.00
+ok   the trigger opens it tank 1.00 to 0.98
+ok   and it shuts when let go 
+ok   the same button changes over to the controls use,Water act,Controls swap,Let go
+ok   hands off 
+ok   and taken again 
+ok   walking away lets go of it 
+ok   the panel can be taken hold of Controls
+ok   standing at it 
+ok   a hand on each lever 0.008
+ok   the right trigger runs it out 0.5
+ok   and the left one in 1.6
+ok   the stick takes it up 2.6 m in 5 s
+ok   and round 0.45
+ok   they are still in it, on their feet 
+ok   one alone cannot do both 
+ok   the seat below overrides it -0.04
+ok   one button changes over to the cannon 
+ok   and one lets go 
+ok   two of them drive and spray at the same time up 2.1 m, tank 1.00 to 0.95
+ok   with room for the two they brought out 0.73 m between the closest two
+ok   aiming towards the panel does not push the driver off it 0.60
+ok   back at the ground they step out by themselves safe,safe

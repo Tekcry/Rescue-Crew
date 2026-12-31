@@ -1,0 +1,16 @@
+setup {"wet":0.841764442460698,"v":[-0.3504463743933762,0,-0.9365827986219573]}
+swim-01 treading wet 0.8  
+swim-02 crawl wet 0.8 Rescuer: torso in Rescuer: right hand 8.1; Rescuer: torso in Rescuer: right forearm 4.1; Rescuer: left upper arm in Rescuer: left hand 3.8 
+swim-03 crawl wet 0.2 Rescuer: head in Rescuer: right hand 9.5; Rescuer: head in Rescuer: right forearm 6; Rescuer: torso in Rescuer: left hand 4.3 
+swim-04 crawl wet 0.8  
+swim-05 crawl wet 0.4 Rescuer: head in Rescuer: left hand 7.6; Rescuer: torso in Rescuer: right hand 6.5; Rescuer: head in Rescuer: left forearm 6.2 
+swim-06 crawl wet 0.6 Rescuer: head in Rescuer: right hand 12; Rescuer: head in Rescuer: right forearm 8.5; Rescuer: torso in Rescuer: left hand 8.3 
+swim-07 crawl wet 0.2  
+swim-08 crawl wet 0.6 Rescuer: head in Rescuer: left hand 5.2; Rescuer: torso in Rescuer: right hand 3.5; Rescuer: head in Rescuer: left forearm 2.1 
+swim-09 crawl wet 0.4 Rescuer: head in Rescuer: right hand 13.9; Rescuer: torso in Rescuer: left hand 10.2; Rescuer: head in Rescuer: right forearm 10.2 
+swim-10 turn wet 0.7  
+swim-11 stopped wet 0.4 Rescuer: left upper arm in Rescuer: left hand 4.4 
+swim-12 stopped wet 0.8 Rescuer: left thigh in Rescuer: right thigh 4.7 
+wire to the middle of the head, nearest (m): {"0":9}
+{"jump":{"cm":6.1,"where":"left hand at 0.62 s","fromToInBodyAxes":[[-0.55,0.28,0.23],[-0.53,0.34,0.2]]},"pop":{"cm":1.7,"where":"left hand at 6.62 s"},"turn":{"degPerStep":2.9,"at":0.72},"travel":{"cm":1632.1,"withNoLimbHolding":1632.1,"frame":"w"},"kick":{"cmPerStep":0.5,"at":5.53},"planted":[],"joints":[{"what":"upper arm behind the body","most":116,"limit":60,"unit":"deg","at":1.65,"over":true}],"extra":{"swimSpeed":2.7,"armCyclesPerSecond":0.99,"metresPerArmCycle":2.72}}
+deepest [{"pair":"Rescuer: head in Rescuer: right hand","cm":13.9,"frame":9,"allowed":2,"seen":true},{"pair":"Rescuer: head in Rescuer: right forearm","cm":10.2,"frame":9,"allowed":2,"seen":true},{"pair":"Rescuer: torso in Rescuer: left hand","cm":10.2,"frame":9,"allowed":2,"seen":true},{"pair":"Rescuer: left thigh in Rescuer: left hand","cm":9.3,"frame":9,"allowed":2,"seen":true},{"pair":"Rescuer: torso in Rescuer: left forearm","cm":8.5,"frame":9,"allowed":2,"seen":true},{"pair":"Rescuer: torso in Rescuer: right hand","cm":8.1,"frame":2,"allowed":2,"seen":true}]

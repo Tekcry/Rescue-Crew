@@ -1,0 +1,63 @@
+# notes-02 - pages 51 to 100
+
+page 51 | deck-knock step 56 | CLIP | rescuer standing after knock-down; both gloved hands rest pressed into the outside of the thighs (left hand sunk a little into left thigh); otherwise a normal stand | visible: barely
+page 52 | deck-knock step 90 | CLIP KIT | rescuer in deep squat on the round deck plate; toes of both boots poke down into the plate; in side view whole body leans far back in the squat (would fall over), hands clamped on knees | visible: barely (feet), yes (backward lean)
+page 53 | deck-knock step 91 | CLIP KIT | same squat; right boot toe in deck plate, right hand sunk into right thigh/knee; body still leaning back off balance | visible: barely
+page 54 | deck-knock step 98 | CLIP | rescuer kneeling; shins folded under so each shin passes through the other foot, feet vanish under the body and lower legs look sunk flat into the deck plate; hands buried on thighs | visible: barely
+page 55 | deck-lead step 26 | PLANT JOINT MOTION KEY PHASE | rescuer and survivor jammed chest to chest, faces touching; survivor's raised foot is on top of the rescuer's fin (rescuer wears orange fins on deck); grab hand jumps (60 cm) so hold snaps on | visible: yes
+page 56 | deck-lead step 39 | CLIP KIT | rescuer's right forearm goes straight into survivor's side / life jacket and is hidden (about a forearm deep); survivor's own forearm folded flat into own jacket front; survivor in very long stride | visible: yes
+page 57 | deck-lead step 43 | JOINT PLANT KIT | survivor's left leg folds the wrong way at the knee (shin swings forward-up in side view, leg looks broken); survivor right foot slides a little; rescuer hand still inside survivor's side | visible: yes (brief, 8 steps)
+page 58 | deck-lead step 70 | JOINT PLANT KIT MOTION | running pair; rescuer's raised knee and fin swing across the survivor's legs; heads pressed together (goggles touch survivor's head); survivor's forearm lies across rescuer's chest strap; rescuer left foot slides | visible: yes
+page 59 | deck-lead step 75 | CLIP KIT | survivor's left forearm bent across and sunk into own life jacket; rescuer's trailing fin passes through the survivor's lower leg area; rescuer's holding hand not visible (inside survivor) | visible: yes
+page 60 | deck-lead step 79 | CLIP KIT DEEP | rescuer's right hand and wrist fully inside the survivor's torso (arm just ends at the jacket); survivor forearm through own jacket; rescuer fin overlaps survivor's foot | visible: yes
+page 61 | deck-lead step 81 | CLIP KIT | survivor's left hand gone inside own torso/jacket (hand not visible at all); survivor's shins pass close/through each other mid-stride; rescuer's fin sits under/through survivor's front foot | visible: yes
+page 62 | deck-lead step 130 | CLIP | running side by side; rescuer's right forearm runs through the survivor's left hand at the survivor's hip (glove and fist merged into one lump); rescuer's rear fin flips up flat behind | visible: barely
+page 63 | deck-lead step 148 | JOINT KIT | survivor's left knee snaps (25 cm in one step); in side view survivor's lifted boot overlaps the rescuer's rear knee/thigh; rest of run reads fine | visible: barely (as a twitch)
+page 64 | deck-lead step 149 | JOINT KIT | same moment, survivor's left foot snaps; lifted boot sits inside the rescuer's rear knee in side view | visible: barely (as a twitch)
+page 65 | deck-lead step 156 | PLANT | running pair, survivor's planted foot slides a few cm; nothing else visible (only oddity: rescuer runs in fins on deck) | visible: no
+page 66 | deck-lead step 182 | CLIP PLANT | rescuer's grip hand merged into the survivor's hand (one lump, no separate fingers/fist); rescuer's fin tip under survivor's boot in side view | visible: barely
+page 67 | deck-lead step 208 | JOINT | survivor's legs look tangled: lifted knee crosses in front of the standing leg, shin across the other knee; rescuer's fin passes under the survivor's foot; flagged rescuer knee not visible here (measured step 218) | visible: barely
+page 68 | deck-lead step 234 | JOINT MOTION | pair stopping; survivor in long stride, rescuer upright on fins; flagged survivor knee over-bend not visible in this picture (measured at step 225); nothing visible | visible: no
+page 69 | deck-walk step 124 | JOINT PLANT KIT KEY PHASE | rescuer alone, feet together, two fins overlapping each other on the deck; walk-to-run change is a foot snap (not visible in a still); nothing else | visible: barely (fins crossing)
+page 70 | deck-walk step 128 | CLIP | rescuer running in fins; left fist brushes into the hip/torso side a little; rear fin flips up; nothing else visible | visible: no
+page 71 | deck-walk step 160 | JOINT CLIP KIT | fast run; lifted leg tucked so tight its fin and foot pass through the other shin (fin blade sticks out through the standing leg); toes pulled up hard | visible: barely
+page 72 | deck-walk step 192 | CLIP PHASE | run stride; front fin hangs straight down off the raised foot, rear fin flips up; fist close to torso; nothing clearly wrong | visible: no
+page 73 | deck-walk step 229 | JOINT KIT | stopping; whole body leans back about 30 degrees with both legs out front like a skid, fins flat and overlapping each other; knee/foot snap not visible in a still | visible: barely
+page 74 | deck-walk step 231 | JOINT PLANT KIT | stopping; body leaning back as if sitting in the air; right leg folded wrong (thigh out front, shin angled back down, knee reads as bent backwards), that fin points nose-down at the deck; left foot slides | visible: yes
+page 75 | deck-walk step 288 | JOINT KEY PHASE | front view camera far too close (head cut off, thigh fills frame) so front picture is near useless; side view: crouched turn-and-run start, rear thigh thrown far back, both fins tip-down on the deck | visible: barely
+page 76 | deck-walk step 320 | CLIP MOTION PHASE | run stride, rear fin flipped up flat; flagged thigh/foot overlap not visible here (measured step 313); nothing visible | visible: no
+page 77 | deck-walk step 334 | CLIP KIT KEY PHASE | start of stop; lifted leg folded tight, its foot/fin tucked into the other thigh and knee; two fins cross each other at the deck | visible: barely
+page 78 | deck-walk step 335 | CLIP KIT DEEP | same pose; left shin passes through the right foot/fin, fins form an X through each other | visible: barely (yes for the crossed fins)
+page 79 | deck-walk step 343 | CLIP JOINT KIT | stopping; rescuer leans back with knees bent as if sitting on nothing; fins crossed through each other, one fin tip sticking up; right hand sunk into right thigh | visible: yes
+page 80 | deck-wash step 75 | JOINT | deck crew (captain) blown along pipe deck, leaning forward hard; boots sit partly into the yellow pipe in side view; foot snap not visible in a still | visible: barely
+page 81 | deck-wash step 82 | CLIP KIT | captain pitching forward with knees bent; both boots sunk into the yellow pipe up to about the ankle (side view) | visible: barely
+page 82 | deck-wash step 98 | JOINT KIT | captain face-down on the pipes; front view is useless (top of the hat fills the frame, camera at his head); side view: red arm bent the wrong way at the elbow and lying up across his back, face/nose pressed into the pipe | visible: yes (arm), front picture useless
+page 83 | deck-wash step 125 | JOINT MOTION | captain crawling/getting up on the pipes, bent double; back view half blocked by a dark container wall; boots sit into the pipe surface; foot snap not visible in a still | visible: barely
+page 84 | deck-wash step 150 | CAMERA | front and other views are solid dark (camera inside a container) - useless; side view: captain cut in half by the blue container edge (body passing through or hidden by the corner); back view: captain flung upright in mid air with feet well off the deck | visible: yes (flung in air); 2 of 4 pictures useless
+page 85 | deck-wash step 200 | CLIP JOINT | captain face-down across the pipes; legs folded up into one dark lump with boots in the air; left hand tucked into chest/jacket; hat brim pressed into the yellow pipe | visible: barely
+page 86 | deck-wash step 201 | CLIP KIT | same lying pose; head/hat sunk into the pipe (hat disc cuts into the yellow pipe end in side view, about a fifth of the head) | visible: barely
+page 87 | deck-wash step 202 | CLIP KIT DEEP | same lying pose; thighs, shin and foot pushed through each other - legs are one dark knot, no readable knee | visible: barely (dark legs hide it)
+page 88 | deck-wash step 204 | CLIP KIT | same; shin through the other foot, one boot hanging down through the pipe | visible: barely
+page 89 | deck-wash step 206 | JOINT KIT | same; left knee folded backwards (127 deg) - lower leg doubles back under the thigh the wrong way, boot points down past the pipe | visible: barely (dark tangle)
+page 90 | deck-wash step 207 | JOINT KIT | same; right knee folded backwards (130 deg), boot hanging below the pipe; legs read as a knot | visible: barely (dark tangle)
+page 91 | deck-wash step 225 | CLIP | captain getting up, bent forward with one hand down at the pipe, feet on the pipe; boots sit slightly into the pipe; flagged shin/thigh overlap not visible here (measured step 232) | visible: no
+page 92 | dive step 0 | CAMERA KEY PHASE | rescuer standing on the helicopter skid in fins holding the winch hook; back view about 70% blocked by dark hull (useless); front view: winch cable runs straight down across the face/goggles to the chest hook; fin toes overhang the skid | visible: barely (cable across face); back picture useless
+page 93 | dive step 12 | JOINT KIT CAMERA KEY PHASE | front view camera too close/low (head cut off, hook fills frame); back view blocked by hull; side view: right arm held back to the airframe with the elbow kinked the wrong way, forearm folded up like a stump at shoulder height | visible: barely
+page 94 | dive step 15 | JOINT KIT CAMERA | same stance; right shoulder twisted so the forearm folds round behind, glove up beside the head, upper arm looks short and stubby in side view; back view blocked by hull | visible: barely
+page 95 | dive step 29 | JOINT KIT KEY PHASE | front view too close again; left hand snaps up to head height on the cabin edge; in side view the glove overlaps the chin/face; back view blocked by hull | visible: barely
+page 96 | dive step 34 | CLIP KIT | hands tucked up at the shoulders, each glove slightly into its own upper arm; glove against the face in side view; front view too close, back view blocked by hull | visible: no
+page 97 | dive step 60 | JOINT KEY PHASE | on the skid, arms out; winch cable crosses the face in front view; in side view the left glove sits in front of/into the side of the head and the cable kinks sharply into the chest; back view mostly blocked by hull | visible: barely
+page 98 | dive step 90 | CLIP KIT | tipping forward off the skid; both fins pressed together and the left shin/foot cut slightly into the skid step; back view mostly blocked by skid bars | visible: no
+page 99 | dive step 139 | CLIP KIT DEEP | head-down dive, arms out; legs pressed into one (shins and fins merged, about 6 cm); yellow strop loop wraps round/through the helmet and the hook ring sits on the back of the head | visible: barely (legs), yes (strop loop on the head)
+page 100 | door-in step 0 | CLIP KIT DEEP KEY PHASE | rescuer hanging on the wire; right arm goes up behind the neck and the hand is completely inside the head (33 cm, not visible at all); wire and hook meet the back of the helmet so he looks hung by the head, not the harness | visible: yes
+
+## Totals
+pages opened: 50 (51 to 100)
+pages not opened: none
+
+## 5 worst things seen
+1. page 84 (deck-wash step 150): captain flung upright in mid air / cut through a container corner, and two of the four pictures are solid dark (camera inside a container).
+2. page 100 (door-in step 0): rescuer's right hand fully inside the head (33 cm) and the wire meets the helmet - he hangs by the head.
+3. pages 56, 59, 60, 61 (deck-lead steps 39 to 81; flagged for 230+ steps): rescuer's forearm/hand buried in the survivor's torso (up to 27 cm) and the survivor's own forearm/hand buried in own jacket, all through the led run; rescuer also runs the deck in fins that pass through the survivor's feet.
+4. page 57 (deck-lead step 43): survivor's left knee folds backwards 90 degrees - leg looks broken.
+5. pages 74 and 79 (deck-walk steps 231, 343): stopping pose is a lean-back "sitting on nothing" with a knee bent backwards and the two fins crossed through each other (also 77, 78). Runner-up: pages 82, 89, 90 (deck-wash) captain's elbows and knees folded backwards while lying on the pipes, front picture of 82 useless.

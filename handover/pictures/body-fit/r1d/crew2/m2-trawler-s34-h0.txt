@@ -1,0 +1,2 @@
+     hurt at 44 s: Swimmer, crew free on a deck, 9.0 m/s on something hard or struck, wire 14 m, fell for 43.5 s, helicopter 13 m above
+ok   trawler   storm    fight wind person: pilot    done saved 6/6 in 364 s, lowest grip 0.18, dropped 0, lowest height 8.8 m, airframe 1.00, helicopters lost 0, swimmers lost 0, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 2134, 6 trips, 14 s on foot, 1 falls, 0 seas aboard, 0.88 ms a step

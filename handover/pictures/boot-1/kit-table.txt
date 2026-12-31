@@ -1,0 +1,48 @@
+
+KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/318018561856/scratchpad/boot1  boot-1 84a9c7a  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+deck-walk             FAIL      385         32       21.7          18     10.4      0  yes              48
+skid-off              FAIL      121         33         33           0        0      0  yes            28.4
+door-sit              pass      211          0          0           0        0      0  -              15.8
+
+deck-walk:
+  CLIP  Rescuer: left shin in Rescuer: right shin 21.7 cm at step 279 (10 steps, 245-292)
+  CLIP  Rescuer: right shin in Rescuer: left foot 20.2 cm at step 276 (46 steps, 74-376)
+  CLIP  Rescuer: left shin in Rescuer: right foot 17.4 cm at step 344 (37 steps, 45-345)
+  CLIP  Rescuer: left shin in Rescuer: right thigh 15.6 cm at step 279 (5 steps, 278-288)
+  CLIP  Rescuer: left foot in Rescuer: right foot 14.4 cm at step 316 (116 steps, 44-384)
+  CLIP  Rescuer: right thigh in Rescuer: right hand 11 cm at step 49 (180 steps, 0-384)
+  ... 26 more pairs in run.json
+  JOINT Rescuer right knee bent backwards 33.5 deg (limit 5) at step 231 (9 steps)
+  JOINT Rescuer right knee jumped in one step by 21.4 cm (limit 8) at step 229 (30 steps)
+  JOINT Rescuer left foot jumped in one step by 20.6 cm (limit 8) at step 124 (70 steps)
+  JOINT Rescuer right hip thigh behind the body 73.5 deg (limit 30) at step 231 (27 steps)
+  JOINT Rescuer right foot jumped in one step by 18.3 cm (limit 8) at step 228 (66 steps)
+  JOINT Rescuer right elbow bent backwards 11.4 deg (limit 5) at step 232 (5 steps)
+  ... 12 more joint lines in run.json
+  SLIDE Rescuer left foot on the deck 10.4 cm at step 231
+  SLIDE Rescuer right foot on the deck 4.7 cm at step 125
+  look at: step 124, step 229, step 231, step 276, step 279, step 344 (front/side/back/other-NNNN.png)
+
+skid-off:
+  CLIP  Rescuer: head in Rescuer: right hand 33 cm at step 59 (107 steps, 14-120)
+  CLIP  Rescuer: head in Rescuer: left hand 33 cm at step 95 (102 steps, 19-120)
+  CLIP  Rescuer: head in Rescuer: left forearm 33 cm at step 100 (99 steps, 22-120)
+  CLIP  Rescuer: head in Rescuer: right forearm 30.8 cm at step 60 (105 steps, 16-120)
+  CLIP  Rescuer: head in hook 28.8 cm at step 51 (89 steps, 32-120)
+  CLIP  Rescuer: torso in strop loop on the hook 23.4 cm at step 118 (94 steps, 27-120)
+  ... 27 more pairs in run.json
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  slide Rescuer left hand on the hook 0 cm at step 0
+  look at: step 59, step 60, step 95, step 100 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/AppData/Local/Temp/claude/s/318018561856/scratchpad/kit-boot1/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 93 s
+
+REVIEW SHEET (22 s): open C:/Users/Micha/AppData/Local/Temp/claude/s/318018561856/scratchpad/kit-boot1/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 33 of 42 pictured steps = 132 of 168 step pictures
+  tier 1 (measured fault): 17 steps, 68 pictures; tier 2 (worth a look): 6 steps, 24 pictures; tier 3 (key pose): 10 steps, 40 pictures
+  by rule (steps): KEY 13, PHASE 18, CLIP 13, MOTION 9, JOINT 5, PLANT 2, KIT 10, DEEP 2
+  review-1.png to review-35.png: 1 first page, 33 enlarged pages, the rest index and lists

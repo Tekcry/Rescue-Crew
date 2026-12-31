@@ -1,0 +1,14 @@
+== m2
+seed 9 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 10.30 m/s (eR), at 11.5 s 0.29 | head 0.54 hip 0.49 foot 0.52 | hip moved 0.43 m from where they stood, to the rescuer 1.19
+seed 1 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 1.22 m/s (kR), at 11.5 s 0.17 | head 0.54 hip 0.46 foot 0.41 | hip moved 0.73 m from where they stood, to the rescuer 1.64
+seed 2 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 0.16 m/s (kL), at 11.5 s 0.16 | head 0.54 hip 0.46 foot 0.41 | hip moved 0.42 m from where they stood, to the rescuer 1.62
+seed 3 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 1.06 m/s (kL), at 11.5 s 0.20 | head 0.54 hip 0.46 foot 0.36 | hip moved 0.66 m from where they stood, to the rescuer 1.71
+seed 4 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 0.14 m/s (kL), at 11.5 s 0.14 | head 0.54 hip 0.46 foot 0.41 | hip moved 0.48 m from where they stood, to the rescuer 1.49
+seed 5 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 0.49 m/s (kL), at 11.5 s 0.48 | head 0.54 hip 0.53 foot 0.63 | hip moved 0.59 m from where they stood, to the rescuer 1.62
+== tip2
+seed 9 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 0.28 m/s (kR), at 11.5 s 0.28 | head 0.54 hip 0.49 foot 0.52 | hip moved 0.18 m from where they stood, to the rescuer 1.36
+seed 1 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 0.56 m/s (fR), at 11.5 s 0.17 | head 0.54 hip 0.46 foot 0.41 | hip moved 0.76 m from where they stood, to the rescuer 1.62
+seed 2 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 9.52 m/s (aL), at 11.5 s 0.33 | head 0.54 hip 0.53 foot 0.62 | hip moved 0.54 m from where they stood, to the rescuer 1.05
+seed 3 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 0.16 m/s (kR), at 11.5 s 0.16 | head 0.54 hip 0.46 foot 0.41 | hip moved 0.61 m from where they stood, to the rescuer 1.68
+seed 4 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 0.30 m/s (kR), at 11.5 s 0.30 | head 0.24 hip 0.46 foot 0.41 | hip moved 0.66 m from where they stood, to the rescuer 1.97
+seed 5 hurt casualty on the tanker deck: fastest point against its own hip, 2 to 11.5 s after going down 0.47 m/s (kL), at 11.5 s 0.47 | head 0.54 hip 0.53 foot 0.63 | hip moved 0.70 m from where they stood, to the rescuer 1.74

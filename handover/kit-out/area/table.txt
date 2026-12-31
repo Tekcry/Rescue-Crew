@@ -1,0 +1,108 @@
+
+KIT AREA  fire space heli trawler rest water deck  C:/Users/Micha/AppData/Local/Temp/claude/s/317964979583/scratchpad/r1b
+run                                                 kind       exit  seconds  result
+axe                                                 test          0     10.4  ok
+blaze                                               test          0    197.8  ok
+doors                                               test          0     38.4  ok
+escape                                              test          0     12.7  ok
+hose                                                test          0      4.8  ok
+lift-clip                                           test          0     61.4  ok
+lift-operator                                       test          0       33  ok
+nozzle                                              test          0     12.2  ok
+orders-fire                                         test          0     40.3  ok
+plights-fire                                        test          0       16  ok
+reel                                                test          0        2  ok
+respawn-fire                                        test          0     24.7  ok
+rope                                                test          0      4.2  ok
+shaft                                               test          0      4.3  ok
+fire squall 1                                       test          0      9.7  ok
+joints walk-flat boom-lift                          test          0     19.7  ok
+space-adrift                                        test          0      0.9  ok
+space-ai                                            test          0      7.7  ok
+space-chase                                         test          0    197.1  ok
+space-danger                                        test          0     18.4  ok
+space-eye                                           test          0     47.3  ok
+space-faults                                        test          0     22.9  ok
+space-feel                                          test          0     16.2  ok
+space-grab                                          test          0      8.5  ok
+space-hands                                         test          0      2.8  ok
+space-know                                          test          0     15.6  ok
+space-lanyard                                       test          0      2.9  ok
+space-leave                                         test          0        2  ok
+space-limbs                                         test          0     13.1  ok
+space-neck                                          test          0      0.9  ok
+space-novice                                        test          0      8.2  ok
+space-open                                          test          0      6.8  ok
+space-past                                          test          0      1.1  ok
+space-prompts                                       test          0      1.1  ok
+space-push                                          test          0      0.7  ok
+space-rescue                                        test          0     19.4  ok
+space-roll                                          test          0     11.8  ok
+space-ship                                          test          1     14.7  KNOWN (same on main)
+space-solo                                          test          0      8.9  ok
+space-stir                                          test          0      0.3  ok
+dead-ai                                             test          0     31.1  ok
+dead-danger                                         test          0      3.3  ok
+dead-expert                                         test          0     22.9  ok
+dead-hands                                          test          0     19.2  ok
+dead-player                                         test          0      0.1  ok
+dead-power                                          test          0     31.7  ok
+dead                                                test          0     31.3  ok
+space                                               test          0      9.8  ok
+joints space-float space-hand-over-hand dead-float dead-hand-over-handtest          0     31.4  ok
+apart                                               test          0      3.4  ok
+hoist                                               test          0     13.8  ok
+wire-heli                                           test          0        7  ok
+winch-call                                          test          0     17.1  ok
+carry                                               test          0      4.6  ok
+strop                                               test          0      7.7  ok
+solo-winch                                          test          0     74.5  ok
+seats                                               test          0     30.9  ok
+skid                                                test          0      8.5  ok
+winch-pose                                          test          -        0  absent
+pilot-seat                                          test          0     61.4  ok
+seat-wheel                                          test          0      5.8  ok
+swimmers                                            test          1     37.2  FAIL
+dive-stays                                          test          0      8.1  ok
+joints door-sit seat-to-skid swim                   test          0     20.1  ok
+hull-climb                                          test          1       15  KNOWN (the test's swimmer never takes the person in tow; climb-fix is fixing the test)
+hull-clip                                           test          0    375.8  ok
+hull-prompt                                         test          -        0  absent
+climb                                               test          0      8.1  ok
+orders-sea trawler                                  test          1     12.1  KNOWN (same on main)
+joints hull-climb                                   test          0       19  ok
+limp                                                test          1      7.1  KNOWN (fails on main a6bab8e every run; found by the kit 31 Dec, not in the handover list)
+bodies                                              test          0     10.5  ok
+body                                                test          0     20.8  ok
+joints swim                                         test          0     18.2  ok
+deck                                                test          0     55.4  ok
+orders-sea tanker                                   test          0    104.4  ok
+joints deck-run-turn                                test          0     20.4  ok
+same fire storm 90                                  lockstep      0     14.3  ok
+same space storm 90                                 lockstep      0      6.2  ok
+same dead storm 90                                  lockstep      0     12.1  ok
+same sea storm 90                                   lockstep      0      7.3  ok
+same sea storm 90 (one person + AI)                 lockstep      0      7.3  ok
+same trawler storm 90                               lockstep      0      7.2  ok
+same trawler storm 90 (one person + AI)             lockstep      0      7.2  ok
+same tanker storm 90                                lockstep      0     24.7  ok
+same tanker storm 90 (one person + AI)              lockstep      0     24.4  ok
+smoke                                               smoke         0     60.1  ok
+
+space-ship - KNOWN:
+  FAIL roof: and through into the station 76 s
+
+swimmers - FAIL:
+  FAIL a float stays out through four minutes of the biggest seas clear of the water for 0.5 s in all
+
+hull-climb - KNOWN:
+  FAIL squall: with somebody in hand there is no climb
+
+orders-sea trawler - KNOWN:
+  FAIL goes down into the sea in -1 s
+  FAIL then waits: down
+
+limp - KNOWN:
+  FAIL still at rest: 0.50 m/s
+
+80 ok, 4 KNOWN (fail on main too), 1 FAIL, 0 TIMEOUT, 2 absent (this worktree has no such test). 2239 s. Logs: C:/Users/Micha/AppData/Local/Temp/claude/s/317964979583/scratchpad/r1b/handover/kit-out/area

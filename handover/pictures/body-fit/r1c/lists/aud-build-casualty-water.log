@@ -1,0 +1,15 @@
+setup {"state":"water","wet":0.7257982691628487}
+casualty-water-01 waving, rescuer 4.6 m off Casualty: head in Casualty: right hand 10.2; Casualty: head in Casualty: right forearm 6.6 
+casualty-water-02 waving, rescuer 4.6 m off  
+casualty-water-03 waving, rescuer 4.6 m off Casualty: head in Casualty: right hand 2.8 
+casualty-water-04 waving, rescuer 4.5 m off Casualty: head in Casualty: right hand 10.4; Casualty: head in Casualty: right forearm 5.6 
+casualty-water-05 panic, rescuer 4.3 m off  
+casualty-water-06 panic, rescuer 4.1 m off  
+casualty-water-07 panic, rescuer 3.9 m off  
+casualty-water-08 panic, rescuer 3.8 m off Casualty: head in Casualty: right hand 5.3 
+casualty-water-09 worn out, rescuer 3.6 m off  
+casualty-water-10 worn out, rescuer 3.5 m off  
+casualty-water-11 worn out, rescuer 3.4 m off  
+casualty-water-12 worn out, rescuer 3.2 m off Casualty: left upper arm in Casualty: left hand 3.7 
+{"jump":{"cm":4.8,"where":"right hand at 2.25 s","fromToInBodyAxes":[[0.43,0.55,0.26],[0.42,0.5,0.27]]},"pop":{"cm":0.8,"where":"left hand at 2.05 s"},"turn":{"degPerStep":1,"at":5.33},"travel":{"cm":392.9,"withNoLimbHolding":392.9,"frame":"w"},"kick":{"cmPerStep":0.1,"at":2.03},"planted":[],"joints":[],"extra":{}}
+deepest [{"pair":"Casualty: head in Casualty: right hand","cm":10.4,"frame":4,"allowed":2,"seen":true},{"pair":"Casualty: head in Casualty: right forearm","cm":6.6,"frame":1,"allowed":2,"seen":true},{"pair":"Casualty: left upper arm in Casualty: left hand","cm":3.7,"frame":12,"allowed":2,"seen":true}]

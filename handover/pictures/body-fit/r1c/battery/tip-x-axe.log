@@ -1,0 +1,9 @@
+ok   ajar | handle height 21 of 21
+ok   ajar | low 22 of 22
+ok   ajar | upper 62 of 62
+ok   open | handle height 14 of 14
+ok   open | low 22 of 22
+ok   open | upper 21 of 21
+ok   shut | handle height 31 of 31
+ok   shut | low 26 of 26
+ok   shut | upper 49 of 49

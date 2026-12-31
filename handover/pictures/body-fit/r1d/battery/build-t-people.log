@@ -1,0 +1,10 @@
+ok   someone who meets the turning main rotor is killed at once rig: Cook; blades 1
+ok   someone who meets the turning tail rotor is killed at once tanker: Engineer; blades 1
+ok   blades that are gone kill nobody killed by: nothing
+ok   trawler: the crew sitting in it are not in the way of its rotors 
+ok   flood: the crew sitting in it are not in the way of its rotors 
+ok   brought down on people standing on a deck, it kills whoever is under it Medic: landed on (the Cook it came down over was boarding)
+ok   nudged by it at a walking pace they are knocked down, not killed {"dead":false,"down":true,"who":"Cook","state":"deck","blades":1}
+ok   run into at speed they are killed {"dead":true,"down":true,"by":"struck","killed":"Cook","who":"Cook","state":"deck","blades":1}
+ok   blown up, it kills whoever is close and nobody far off 2 within 8 m killed, 6 beyond 25 m untouched
+ok   the rotor meets a loose piece of the rig: it is a strike on wreckage, and nothing throws in the disc: wreckage, a piece loose at 82 s

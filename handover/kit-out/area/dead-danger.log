@@ -1,0 +1,15 @@
+ok   the station's own dangers stay in the station: none of them runs in the hulk 
+ok   no oxygen or coolant line is ever drawn for the hulk 
+ok   and its airlock is not the station's dark airlock 
+ok   the inner airlock door opens while the outer one is shut 
+ok   and is held shut while the outer one is open, as it always was: no valve lets the room out stuck
+ok   so nobody empties the suit room through it 1.00
+ok   a room that loses its air carries nobody anywhere: they move as far as they would have 0.59 m against 0.59 m
+ok   a player who dies takes over the body the computer was playing 
+ok   and the mission goes on 
+ok   nobody comes back 
+ok   one of the crew is lost, whoever was playing it 
+ok   with the last of them dead it is over crew
+ok   with no body left to take, a dead player stays dead and the other plays on 
+ok   on the easiest setting too 
+all ok

@@ -1,0 +1,54 @@
+
+KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/v-tkA  ? ?  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+three-up              FAIL      210          7        7.2           3 none set      0  yes            30.2
+door-sit              pass      211          0          0           0        0      0  -              15.1
+skid-out              FAIL      205          0          0           3      1.8      0  yes            28.7
+skid-off              FAIL      121         33         33           0        0      0  yes            25.3
+skid-in               FAIL      145          0          0           2 none set      0  NO             22.3
+
+three-up:
+  CLIP  Rescuer 1: right forearm in Rescuer 3: left upper arm 7.2 cm at step 78 (5 steps, 77-81)
+  CLIP  Rescuer 1: right upper arm in Rescuer 3: left upper arm 7 cm at step 79 (8 steps, 46-82)
+  CLIP  Rescuer 1: right upper arm in Rescuer 3: left forearm 4.9 cm at step 79 (4 steps, 77-80)
+  CLIP  Rescuer 1: left upper arm in Rescuer 2: right upper arm 4.3 cm at step 38 (5 steps, 36-40)
+  CLIP  Rescuer 1: right forearm in Rescuer 3: left forearm 3.8 cm at step 79 (4 steps, 77-80)
+  CLIP  Rescuer 1: left forearm in Rescuer 2: right upper arm 3.5 cm at step 36 (3 steps, 36-38)
+  ... 1 more pairs in run.json
+  JOINT Rescuer 1 right elbow bent backwards 105.8 deg (limit 5) at step 156 (65 steps)
+  JOINT Rescuer 1 right shoulder twisted inwards (the forearm folds 150 deg round from the front of the arm), past range by 59.6 deg (limit 0) at step 91 (14 steps)
+  JOINT Rescuer 1 right shoulder twisted outwards (the forearm folds 147 deg round from the front of the arm), past range by 57.1 deg (limit 0) at step 159 (8 steps)
+  look at: step 38, step 78, step 79, step 91, step 156, step 159 (front/side/back/other-NNNN.png)
+
+skid-out:
+  JOINT Rescuer right elbow bent backwards 105.7 deg (limit 5) at step 130 (65 steps)
+  JOINT Rescuer right shoulder twisted inwards (the forearm folds 150 deg round from the front of the arm), past range by 59.6 deg (limit 0) at step 65 (14 steps)
+  JOINT Rescuer right shoulder twisted outwards (the forearm folds 147 deg round from the front of the arm), past range by 57.1 deg (limit 0) at step 133 (8 steps)
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  slide Rescuer right hand on the door sill 0 cm at step 0
+  slide Rescuer left hand on the hook 1.8 cm at step 64
+  look at: step 65, step 130, step 133 (front/side/back/other-NNNN.png)
+
+skid-off:
+  CLIP  Rescuer: head in Rescuer: right hand 33 cm at step 59 (107 steps, 14-120)
+  CLIP  Rescuer: head in Rescuer: left hand 33 cm at step 95 (102 steps, 19-120)
+  CLIP  Rescuer: head in Rescuer: left forearm 33 cm at step 100 (99 steps, 22-120)
+  CLIP  Rescuer: head in Rescuer: right forearm 30.8 cm at step 60 (105 steps, 16-120)
+  CLIP  Rescuer: head in hook 28.8 cm at step 51 (89 steps, 32-120)
+  CLIP  Rescuer: torso in strop loop on the hook 23.4 cm at step 118 (94 steps, 27-120)
+  ... 27 more pairs in run.json
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  slide Rescuer left hand on the hook 0 cm at step 0
+  look at: step 59, step 60, step 95, step 100 (front/side/back/other-NNNN.png)
+
+skid-in:
+  JOINT Rescuer right elbow bent backwards 105.9 deg (limit 5) at step 12 (15 steps)
+  JOINT Rescuer right shoulder twisted outwards (the forearm folds 147 deg round from the front of the arm), past range by 57.3 deg (limit 0) at step 15 (8 steps)
+  note: the second run (for the flagged pictures) was not the same run: joints up to 16.8 cm from where the first run had them at a flagged step. The flagged pictures show the second run
+  look at: step 12, step 15 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/kit-v-tkA/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 121.9 s

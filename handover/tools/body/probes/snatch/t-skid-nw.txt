@@ -1,0 +1,52 @@
+ok   squall: out of the door they come to stand on the skid 
+ok   squall: both feet stay on the step 259 of 259 frames, head within 0.56 m
+ok   squall: and they stay there, clipped on, until the winch pays out 
+ok   squall: from there they can climb back in, or dive Slide down,Hold to dive,Climb in
+ok   squall: the winch takes them down 7.9 m out
+ok   squall: no jolt as their weight comes onto the wire 1.73 times their weight at most, 27 m/s2, 4.6 m/s
+ok   squall: wound up again they get their feet on it 
+ok   squall: standing on the step 
+ok   squall: it rests their arms 
+ok   squall: and climb in from there 
+ok   storm: out of the door they come to stand on the skid 
+ok   storm: both feet stay on the step 259 of 259 frames, head within 0.56 m
+ok   storm: and they stay there, clipped on, until the winch pays out 
+ok   storm: from there they can climb back in, or dive Slide down,Hold to dive,Climb in
+ok   storm: the winch takes them down 7.9 m out
+ok   storm: no jolt as their weight comes onto the wire 1.41 times their weight at most, 27 m/s2, 4.4 m/s
+ok   storm: wound up again they get their feet on it 
+ok   storm: standing on the step 
+ok   storm: it rests their arms 
+ok   storm: and climb in from there 
+ok   monster: out of the door they come to stand on the skid 
+ok   monster: both feet stay on the step 259 of 259 frames, head within 0.56 m
+ok   monster: and they stay there, clipped on, until the winch pays out 
+ok   monster: from there they can climb back in, or dive Slide down,Hold to dive,Climb in
+ok   monster: the winch takes them down 7.9 m out
+ok   monster: no jolt as their weight comes onto the wire 1.40 times their weight at most, 27 m/s2, 4.3 m/s
+ok   monster: wound up again they get their feet on it 
+ok   monster: standing on the step 
+ok   monster: it rests their arms 
+ok   monster: and climb in from there 
+ok   with a casualty on the hook they go straight up to the door, and the casualty goes in first 6.1 s
+ok   then the rescuer gets their feet on the skid 
+ok   on the step 
+ok   and climbs in after them 
+ok   rescuer 1 stands there with the hook, and the next who presses stays in their seat 
+ok   and nobody is stood in a neighbour's legs 0.28 m clear
+ok   both back in 
+ok   rescuer 2 stands there with the hook, and the next who presses stays in their seat 
+ok   and nobody is stood in a neighbour's legs 0.29 m clear
+ok   both back in 
+ok   rescuer 3 stands there with the hook, and the next who presses stays in their seat 
+ok   and nobody is stood in a neighbour's legs 0.39 m clear
+ok   both back in 
+ok   each has a place of their own -0.02 -1.04 1.10
+ok   holding dive in the seat, they dive straight from it, without the hook free
+ok   nor does a button still held from before once they are out there 
+ok   let go too soon and they stay standing there 
+ok   they stand facing outwards for the dive 1.00
+ok   and held on, they go 
+ok   into the water, on the wire 
+ok   with the basket fitted they sit into it from the door, with no stop on the skid 
+ok   if the helicopter goes down with someone on the skid, they go down with it, and are killed when it hits 

@@ -1,0 +1,14 @@
+// The foot sheets: node handover/tools/body/foot-pics.js [OUTFOLDER] [only]   (from the repository's root; needs playwright)
+// only: a sheet's name (swimmer-1, swimmer-2, swimmer-3, casualty, kid, fire), or: close <wearer>,<row>,<option>,<view>[,zoom] ...  for one large picture each (view: body, c1, c2)
+// Opens the game's own page for its Doll, Figure, paint and outline, and draws on a canvas of its own. The game is not started and nothing of it is changed.
+// Writes the pictures and measured.json (every number under every picture) into the folder.
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), root = path.join(__dirname, '..', '..', '..'), OUT = process.argv[2] || path.join(root, 'handover', 'pictures', 'foot'), only = process.argv[3];
+const SHEETS = [['swimmer-1', 'swimmer', ['flat', 'roll', 'pitch'], '1 of 3'], ['swimmer-2', 'swimmer', ['heel', 'toeoff', 'crouch'], '2 of 3'], ['swimmer-3', 'swimmer', ['seat', 'step', 'water'], '3 of 3'], ['casualty', 'casualty', ['flat', 'roll', 'pitch']], ['kid', 'kid', ['flat', 'roll', 'pitch']], ['fire', 'fire', ['flat', 'roll', 'pitch']]];
+(async () => { fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.launch({ args: require(path.join(root, 'handover', 'tools', 'flags.js')) }), p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(600000); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('console', m.text().slice(0, 300)); });
+  await p.addInitScript(() => localStorage.setItem('rescue-crew.opt', JSON.stringify({ sound: false, music: 'off' }))); await p.goto('file:///' + root.replace(/\\/g, '/') + '/index.html'); await p.waitForFunction('globalThis.__game && globalThis.Art && globalThis.Rescue');
+  for (const f of ['handover/tools/hand/props.js', 'handover/tools/hand/rest.js', 'handover/tools/hand/sheet.js', 'handover/tools/body/foot.js']) await p.addScriptTag({ path: path.join(root, f) });
+  const save = (name, url) => { fs.writeFileSync(path.join(OUT, name), Buffer.from(url.split(',')[1], 'base64')); console.log(name); };
+  if (only === 'close') { for (const a of process.argv.slice(4)) { const q = a.split(','); save('close-' + q.slice(0, 4).join('-') + '.png', await p.evaluate(q => Foot.close(q[0], q[1], q[2], q[3], 1200, 800, +q[4] || 1), q)); } await b.close(); return; }
+  for (const [file, wk, rows, part] of SHEETS) { if (only && only !== file) continue; save('foot-' + file + '.png', await p.evaluate(([wk, rows, part]) => Foot.sheet(wk, rows, part), [wk, rows, part])); }
+  if (!only) fs.writeFileSync(path.join(OUT, 'measured.json'), JSON.stringify(await p.evaluate(() => ({ ankle: Foot.LIM, pictures: Foot.TABLE, steepestDeckDeg: Foot.limits() })), null, 1));
+  await b.close(); })();

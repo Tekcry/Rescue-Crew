@@ -1,0 +1,4 @@
+tip3 collapse run 2 exit 0 FAIL 0
+m2 collapse run 2 exit 0 FAIL 0
+tip3 collapse run 3 exit 0 FAIL 0
+m2 collapse run 3 exit 0 FAIL 0

@@ -74,7 +74,7 @@ const Orders = globalThis.Orders = {
   // Which AI this player gives orders to, if there is one
   partner(id) {
     const m = Crew.members.get(id), g = this.game, s = g.s; if (!m) return null; if (s.staged) { const l = g.stage.ids(), me = l.indexOf(id), to = s.space ? -1 : s.crew.findIndex((d, i) => !l[i] && d.role === 'truck'); /* on foot the only AI is the one on the fire's truck: in space there is nobody to order, and the button is the radio between people */ return me < 0 || to < 0 || !s.crew[me] ? null : { fire: !s.space, space: !!s.space, me, to }; }
-    if (m.role === 'boat') return null; const l = Crew.bodies(), me = l.indexOf(id), d = s.swimmers[me]; if (!d) return null; const to = s.swimmers.findIndex((d, k) => !l[k] && d.mode !== 'dead'), fly = s.flyer; /* what they can order depends on where they sit, not on where they started */ if (fly && l[fly.n]) return to < 0 ? null : { to, me };
+    if (m.role === 'boat') return null; const l = Crew.bodies(), me = l.indexOf(id), d = s.swimmers[me]; if (!d) return null; const to = s.swimmers.findIndex((d, k) => !l[k] && d.mode !== 'dead'), fly = s.flyer; /* what they can order depends on where they sit, not on where they started */ if (fly && l[fly.n] || g.held && g.held()) return to < 0 ? null : { to, me }; /* held: parked with its pilot out it goes nowhere, so there are no orders for the pilot, only for the AI rescuer */
     return { to: 'pilot', me, aft: to >= 0 && ['gun', 'fly'].includes(s.seatOf(d)) ? to : undefined };
   },
   // With nobody but people about there is no one to order, but there is the radio: the same button and the same wheel, with things to say to each other
@@ -103,7 +103,7 @@ const Orders = globalThis.Orders = {
     if (q.smute && !q.sopen) { const [x, y] = Input.point(id, true); if (!sat || Math.hypot(x, y) < .2) { q.smute = false; if (!q.mute) delete Input.quiet[id]; } }
     if (!sat) { q.son = q.sopen = false; return; }
     if (on && !q.son) { q.son = true; q.st = t; q.sopen = false; q.spick = -1; q.sgone = 0; }
-    if (on && !q.sopen && t - q.st > HOLD) { q.sopen = true; q.smute = true; Input.quiet[id] = 'L'; /* the left stick picks the seat: it is nearer the thumb than the right */ q.sfrom = Input.point(id, true).join(); }
+    if (on && !q.sopen && t - q.st > HOLD && g.seatWheel) { /* switched off: js/main.js gives no seatWheel, so the wheel never opens and a hold is a tap */ q.sopen = true; q.smute = true; Input.quiet[id] = 'L'; /* the left stick picks the seat: it is nearer the thumb than the right */ q.sfrom = Input.point(id, true).join(); }
     if (on && q.sopen) { q.sl = seatWheel(g, m.body); const v = Input.point(id, true), [x, y] = v, n = q.sfrom === v.join() ? 0 : Math.hypot(x, y); if (n) q.sfrom = ''; if (n > .45) { const N = q.sl.length, i = (Math.round(Math.atan2(x, y) / (Math.PI * 2 / N)) + N) % N; q.spick = q.sl[i].free ? i : -1; q.sgone = t; } else if (t - q.sgone > .35) q.spick = -1; }
     if (!on && q.son) { q.son = false; const e = q.sopen ? q.sl[q.spick] : { to: true }; q.sopen = false; if (e && (e.to === true || e.free)) g.seatTo(id, e.to); }
   },

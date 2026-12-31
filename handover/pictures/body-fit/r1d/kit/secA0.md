@@ -1,0 +1,6 @@
+## A0. Which tree
+
+- Branch `body-fit-r1b`, tag **`body-r1-rc3`**. Game and test files are frozen at commit **b1aadcd** = main 961469a (v0.5.24, live) merged in (clean) + the accepted candidate + the gating in A2. Every later commit adds only logs, pictures, kit scenes, probes and this file: `git diff --stat b1aadcd body-r1-rc3 -- js test index.html` prints nothing.
+- Tested tree: `git archive b1aadcd` unpacked. Main side: `git archive main` (961469a) unpacked. No test was edited by this session; `test/swimmers.js` carries the 6 lines of the 31 Dec round (listed in section 6 below, ruled then).
+- `git diff --stat main b1aadcd -- js test index.html`: `js/fire/art.js` 4, `js/fire/sim.js` 4, `js/scenery.js` 5, `js/space/sim.js` 2, `js/storm/art.js` 46, `js/storm/ships.js` 2, `js/storm/sim.js` 37, `test/swimmers.js` 6. **`js/storm/limp.js` is main's file.**
+- **Main moved once more during the run**: db9a569 (v0.5.25, flood hill pad view) changes `js/storm/townart.js` (7 lines) and `index.html` (version strings) only - no file this branch touches. The frozen tree was NOT re-merged (that would have restarted the battery); `git merge-tree b1aadcd main` is clean. Comparison "main" in this report = 961469a throughout.

@@ -279,7 +279,7 @@ const extra = {
     const t = l3.set((wv.x + dv.x - f.v.x) * 14, 0, (wv.z + dv.z - f.v.z) * 14); if (v.keel) t.y += G; /* boots hold on steel until the slope beats them, they do not creep down it */ t.addScaledVector(n, -t.dot(n)); t.clampLength(0, max * (.4 + .6 * up));
     for (const q of d.all) { q.ax += n.x * lift + t.x; q.ay += n.y * lift + t.y; q.az += n.z * lift + t.z; }
     d.gait = (d.gait || 0) + Math.min(d.pace, 7) * DT * 6;
-    if (d.dog) d.orient(l4.copy(fwd).setY(.1).normalize(), V(0, -1, 0), 60 * up + 5, 11); else d.orient(l4.set(clamp(ac.x / G * .32, -.24, .24) + fwd.x * d.pace * .026 + sw.x, 1, clamp(ac.z / G * .32, -.24, .24) + fwd.z * d.pace * .026 + sw.z).normalize(), fwd, 90 * up + 6, 15);
+    if (d.dog) d.orient(l4.copy(fwd).setY(.1).normalize(), V(0, -1, 0), 60 * up + 5, 11); else d.orient(l4.set(clamp(ac.x / G * .32, -.24, .24) + fwd.x * ((d.D.back ? .023 : 0) + d.pace * .026) + sw.x, 1, clamp(ac.z / G * .32, -.24, .24) + fwd.z * ((d.D.back ? .023 : 0) + d.pace * .026) + sw.z).normalize(), fwd, 90 * up + 6, 15); /* .023: stood ready, a degree forward of upright (the drawn trunk leans the rest of the 4) */
   },
   // Legs that really step. Each foot is planted and stays put while the body passes over it, the heel comes up, and it swings to where it will be needed.
   // Arms swing from the shoulder against the legs: loose at a walk, bent and pumping at a run.

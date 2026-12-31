@@ -1,0 +1,14 @@
+ok   somebody playing by hand looked at too 2585 looks, 2 runs from the ship to the end of the Lab
+ok   bodies looked at 32535
+ok   no bone is longer or shorter than it is 0.9 cm at most
+ok   no elbow or knee folds further than a joint does hand or foot never nearer than 46% of the limb's length (Crew 1, seed 4, 10.6 s, at -16.2,0.1,1.0, arm)
+ok   a hand that has closed on a rail within its reach is on it 11864 looks, 1.21% with the wrist more than 20 cm from it, 102 cm at most
+ok   an arm in the other arm  over 2 cm 0.13% (1.3%), over 5 cm 0.11% (1.1%), worst 14 cm: Crew 1, seed 4, 232.1 s, at 11.6,0.9,-0.9
+ok   a forearm in their own chest over 2 cm 0.57% (2.0%), over 5 cm 0.23% (1.4%), worst 26 cm: Crew 1, seed 4, 70.0 s, at 1.7,0.5,4.6
+ok   a shoulder outside what a person's does 2.53% of 43570 arms (3.5%), worst 0.90 over: the player, seed 1, 22.0 s, at 7.8,-0.3,1.0, R
+ok   a elbow outside what a person's does 0.00% of 43570 arms (0.3%)
+ok   a wrist outside what a person's does 0.00% of 43570 arms (0.3%)
+ok   a limb in a wall         over 2 cm 0.41% (0.6%), over 5 cm 0.10% (0.3%), worst 18 cm: Crew 1, seed 4, 62.9 s, at 0.5,0.1,4.1
+ok   a limb in a rail         over 2 cm 0.48% (0.8%), over 5 cm 0.22% (0.4%), worst 14 cm: Crew 1, seed 1, 208.6 s, at 18.4,-0.8,0.2
+ok   a limb in somebody else  over 2 cm 0.21% (0.3%), over 5 cm 0.09% (0.2%), worst 30 cm: Crew 2, seed 1, 189.6 s, at -13.6,-0.6,0.4
+ok   a head in a wall         over 2 cm 0.03% (0.6%), over 5 cm 0.02% (0.4%), worst 16 cm: Rigger, seed 4, 165.6 s, at -4.4,0.6,0.1, limp, led

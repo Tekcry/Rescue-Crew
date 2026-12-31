@@ -1,0 +1,318 @@
+Rescue swimmer, Standing [main]: 6 over 2 cm, worst torso in right hand 5.6 cm; joints in range
+    CLIP torso in right hand 5.6 cm
+    CLIP torso in left hand 4.7 cm
+    CLIP left thigh in left hand 3.4 cm
+    CLIP right thigh in right hand 3.4 cm
+    CLIP torso in right forearm 2.6 cm
+    CLIP torso in left forearm 2.5 cm
+Rescue swimmer, Seated on the cabin bench (40 cm) [main]: 13 over 2 cm, worst left shin in left hand 13.2 cm; joints in range
+    CLIP left shin in left hand 13.2 cm
+    CLIP right shin in right hand 13.2 cm
+    CLIP left thigh in left hand 12.4 cm
+    CLIP right thigh in right hand 12.4 cm
+    CLIP left forearm in left thigh 11.7 cm
+    CLIP right forearm in right thigh 11.7 cm
+    CLIP left forearm in left shin 10.8 cm
+    CLIP right forearm in right shin 10.8 cm
+    CLIP torso in left forearm 8.3 cm
+    CLIP torso in right forearm 8.3 cm
+    CLIP left shin in seat cushion 5.2 cm
+    CLIP right shin in seat cushion 5.2 cm
+    CLIP torso in right hand 2.3 cm
+Rescue swimmer, Seated low (pose sit: boat, raft, ledge) [main]: 11 over 2 cm, worst left shin in left hand 13.2 cm; joints in range
+    CLIP left shin in left hand 13.2 cm
+    CLIP right shin in right hand 13.2 cm
+    CLIP left thigh in left hand 12.4 cm
+    CLIP right thigh in right hand 12.4 cm
+    CLIP left forearm in left thigh 11.7 cm
+    CLIP right forearm in right thigh 11.7 cm
+    CLIP left forearm in left shin 10.8 cm
+    CLIP right forearm in right shin 10.8 cm
+    CLIP torso in left forearm 8.3 cm
+    CLIP torso in right forearm 8.3 cm
+    CLIP torso in right hand 2.3 cm
+Rescue swimmer, On the cabin floor [main]: 6 over 2 cm, worst torso in right forearm 5.5 cm; 4 joint lines
+    CLIP torso in right forearm 5.5 cm
+    CLIP torso in left forearm 4.8 cm
+    CLIP left thigh in left hand 3.3 cm
+    CLIP right thigh in right hand 3.3 cm
+    CLIP left shin in floor 2.7 cm
+    CLIP right shin in floor 2.7 cm
+    JOINT Rescue swimmer left hip twisted (the shin folds 127 deg round from the back of the thigh), past range by 81.5 deg (limit 0 deg)
+    JOINT Rescue swimmer left hip thigh out to the side 51.2 deg (limit 45 deg)
+    JOINT Rescue swimmer right hip twisted (the shin folds 127 deg round from the back of the thigh), past range by 81.5 deg (limit 0 deg)
+    JOINT Rescue swimmer right hip thigh out to the side 51.2 deg (limit 45 deg)
+Rescue swimmer, Treading water [main]: nothing over 2 cm; joints in range
+Rescue swimmer, On the wire (pose hang) [main]: 9 over 2 cm, worst head in right hand 16.3 cm; joints in range
+    CLIP head in right hand 16.3 cm
+    CLIP head in right forearm 14.9 cm
+    CLIP head in left forearm 14.6 cm
+    CLIP head in right upper arm 14.4 cm
+    CLIP head in left hand 10.2 cm
+    CLIP left forearm in right hand 8.3 cm
+    CLIP right forearm in left hand 7.7 cm
+    CLIP head in left upper arm 6.4 cm
+    CLIP left hand in right hand 5.6 cm
+Rescue swimmer, Standing [this build]: nothing over 2 cm; joints in range
+Rescue swimmer, Seated on the cabin bench (40 cm) [this build]: nothing over 2 cm; joints in range
+Rescue swimmer, Seated low (pose sit: boat, raft, ledge) [this build]: 10 over 2 cm, worst left thigh in left hand 11 cm; joints in range
+    CLIP left thigh in left hand 11 cm
+    CLIP right thigh in right hand 11 cm
+    CLIP left shin in left hand 10.2 cm
+    CLIP right shin in right hand 10.2 cm
+    CLIP torso in left forearm 8.5 cm
+    CLIP torso in right forearm 7.7 cm
+    CLIP left forearm in left thigh 7.7 cm
+    CLIP right forearm in right thigh 7.7 cm
+    CLIP left forearm in left shin 6.4 cm
+    CLIP right forearm in right shin 6.4 cm
+Rescue swimmer, On the cabin floor [this build]: nothing over 2 cm; joints in range
+Rescue swimmer, Treading water [this build]: nothing over 2 cm; joints in range
+Rescue swimmer, On the wire (pose hang) [this build]: 7 over 2 cm, worst head in right hand 18.9 cm; joints in range
+    CLIP head in right hand 18.9 cm
+    CLIP head in right forearm 14.9 cm
+    CLIP head in left hand 14.4 cm
+    CLIP head in left forearm 12 cm
+    CLIP head in right upper arm 7.9 cm
+    CLIP head in left upper arm 7.6 cm
+    CLIP left hand in right hand 3.4 cm
+Pilot, crewman, Standing [main]: 6 over 2 cm, worst torso in right hand 5.6 cm; joints in range
+    CLIP torso in right hand 5.6 cm
+    CLIP torso in left hand 4.7 cm
+    CLIP left thigh in left hand 3.4 cm
+    CLIP right thigh in right hand 3.4 cm
+    CLIP torso in right forearm 2.6 cm
+    CLIP torso in left forearm 2.5 cm
+Pilot, crewman, In the pilot seat (pose pilot) [main]: 11 over 2 cm, worst left thigh in left hand 22.9 cm; 2 joint lines
+    CLIP left thigh in left hand 22.9 cm
+    CLIP left forearm in left thigh 22.3 cm
+    CLIP left shin in left hand 21.4 cm
+    CLIP left forearm in left shin 19.2 cm
+    CLIP torso in right forearm 9.7 cm
+    CLIP right shin in right hand 5.5 cm
+    CLIP torso in left forearm 5.2 cm
+    CLIP right thigh in right hand 4.7 cm
+    CLIP right forearm in right thigh 4.3 cm
+    CLIP torso in left hand 2.9 cm
+    CLIP right forearm in right shin 2.6 cm
+    JOINT Pilot, crewman left hip twisted (the shin folds 52 deg round from the back of the thigh), past range by 6.8 deg (limit 0 deg)
+    JOINT Pilot, crewman right hip twisted (the shin folds 52 deg round from the back of the thigh), past range by 6.8 deg (limit 0 deg)
+Pilot, crewman, Seated on the cabin bench (40 cm) [main]: 13 over 2 cm, worst left shin in left hand 13.2 cm; joints in range
+    CLIP left shin in left hand 13.2 cm
+    CLIP right shin in right hand 13.2 cm
+    CLIP left thigh in left hand 12.4 cm
+    CLIP right thigh in right hand 12.4 cm
+    CLIP left forearm in left thigh 11.7 cm
+    CLIP right forearm in right thigh 11.7 cm
+    CLIP left forearm in left shin 10.8 cm
+    CLIP right forearm in right shin 10.8 cm
+    CLIP torso in left forearm 8.3 cm
+    CLIP torso in right forearm 8.3 cm
+    CLIP left shin in seat cushion 5.2 cm
+    CLIP right shin in seat cushion 5.2 cm
+    CLIP torso in right hand 2.3 cm
+Pilot, crewman, Standing [this build]: nothing over 2 cm; joints in range
+Pilot, crewman, In the pilot seat (pose pilot) [this build]: 10 over 2 cm, worst left thigh in left hand 20.9 cm; 2 joint lines
+    CLIP left thigh in left hand 20.9 cm
+    CLIP left shin in left hand 19.2 cm
+    CLIP left forearm in left thigh 18.5 cm
+    CLIP left forearm in left shin 14.8 cm
+    CLIP torso in right forearm 7.2 cm
+    CLIP right thigh in right hand 4.1 cm
+    CLIP torso in left hand 3.8 cm
+    CLIP left upper arm in left thigh 3.4 cm
+    CLIP right shin in right hand 3.2 cm
+    CLIP torso in left forearm 2.7 cm
+    JOINT Pilot, crewman left hip twisted (the shin folds 53 deg round from the back of the thigh), past range by 8.3 deg (limit 0 deg)
+    JOINT Pilot, crewman right hip twisted (the shin folds 53 deg round from the back of the thigh), past range by 8.3 deg (limit 0 deg)
+Pilot, crewman, Seated on the cabin bench (40 cm) [this build]: nothing over 2 cm; joints in range
+Casualty in a lifejacket, Standing [main]: 2 over 2 cm, worst left thigh in left hand 3.4 cm; joints in range
+    CLIP left thigh in left hand 3.4 cm
+    CLIP right thigh in right hand 3.4 cm
+Casualty in a lifejacket, Seated on the cabin bench (40 cm) [main]: 14 over 2 cm, worst left shin in left hand 13.2 cm; joints in range
+    CLIP left shin in left hand 13.2 cm
+    CLIP right shin in right hand 13.2 cm
+    CLIP left thigh in left hand 12.4 cm
+    CLIP right thigh in right hand 12.4 cm
+    CLIP left forearm in left thigh 11.7 cm
+    CLIP right forearm in right thigh 11.7 cm
+    CLIP torso in left forearm 11.6 cm
+    CLIP torso in right forearm 11.6 cm
+    CLIP left forearm in left shin 10.8 cm
+    CLIP right forearm in right shin 10.8 cm
+    CLIP left shin in seat cushion 5.2 cm
+    CLIP right shin in seat cushion 5.2 cm
+    CLIP left foot in seat cushion 2.2 cm
+    CLIP right foot in seat cushion 2.2 cm
+Casualty in a lifejacket, On the cabin floor [main]: 8 over 2 cm, worst torso in left forearm 7.1 cm; 4 joint lines
+    CLIP torso in left forearm 7.1 cm
+    CLIP torso in right forearm 7.1 cm
+    CLIP left foot in floor 4.7 cm
+    CLIP right foot in floor 4.7 cm
+    CLIP left thigh in left hand 3.3 cm
+    CLIP right thigh in right hand 3.3 cm
+    CLIP left shin in floor 2.7 cm
+    CLIP right shin in floor 2.7 cm
+    JOINT Casualty in a lifejacket left hip twisted (the shin folds 127 deg round from the back of the thigh), past range by 81.5 deg (limit 0 deg)
+    JOINT Casualty in a lifejacket left hip thigh out to the side 51.2 deg (limit 45 deg)
+    JOINT Casualty in a lifejacket right hip twisted (the shin folds 127 deg round from the back of the thigh), past range by 81.5 deg (limit 0 deg)
+    JOINT Casualty in a lifejacket right hip thigh out to the side 51.2 deg (limit 45 deg)
+Casualty in a lifejacket, Treading water [main]: nothing over 2 cm; joints in range
+Casualty in a lifejacket, Standing [this build]: nothing over 2 cm; joints in range
+Casualty in a lifejacket, Seated on the cabin bench (40 cm) [this build]: nothing over 2 cm; joints in range
+Casualty in a lifejacket, On the cabin floor [this build]: nothing over 2 cm; joints in range
+Casualty in a lifejacket, Treading water [this build]: nothing over 2 cm; joints in range
+Ordinary person, Standing [main]: 2 over 2 cm, worst left thigh in left hand 5.6 cm; joints in range
+    CLIP left thigh in left hand 5.6 cm
+    CLIP right thigh in right hand 5.6 cm
+Ordinary person, Seated on the cabin bench (40 cm) [main]: 14 over 2 cm, worst left shin in left hand 11 cm; joints in range
+    CLIP left shin in left hand 11 cm
+    CLIP right shin in right hand 11 cm
+    CLIP left thigh in left hand 10.3 cm
+    CLIP right thigh in right hand 10.3 cm
+    CLIP left forearm in left thigh 9.7 cm
+    CLIP right forearm in right thigh 9.7 cm
+    CLIP left shin in seat cushion 9.5 cm
+    CLIP right shin in seat cushion 9.5 cm
+    CLIP left forearm in left shin 9 cm
+    CLIP right forearm in right shin 9 cm
+    CLIP left foot in seat cushion 8.9 cm
+    CLIP right foot in seat cushion 8.9 cm
+    CLIP torso in left forearm 6.7 cm
+    CLIP torso in right forearm 6.7 cm
+Ordinary person, Seated low (pose sit: boat, raft, ledge) [main]: 10 over 2 cm, worst left shin in left hand 11 cm; joints in range
+    CLIP left shin in left hand 11 cm
+    CLIP right shin in right hand 11 cm
+    CLIP left thigh in left hand 10.3 cm
+    CLIP right thigh in right hand 10.3 cm
+    CLIP left forearm in left thigh 9.7 cm
+    CLIP right forearm in right thigh 9.7 cm
+    CLIP left forearm in left shin 9 cm
+    CLIP right forearm in right shin 9 cm
+    CLIP torso in left forearm 6.7 cm
+    CLIP torso in right forearm 6.7 cm
+Ordinary person, On the cabin floor [main]: 4 over 2 cm, worst torso in left forearm 3.1 cm; 4 joint lines
+    CLIP torso in left forearm 3.1 cm
+    CLIP torso in right forearm 3.1 cm
+    CLIP left thigh in left hand 2.7 cm
+    CLIP right thigh in right hand 2.7 cm
+    JOINT Ordinary person left hip twisted (the shin folds 127 deg round from the back of the thigh), past range by 81.5 deg (limit 0 deg)
+    JOINT Ordinary person left hip thigh out to the side 51.2 deg (limit 45 deg)
+    JOINT Ordinary person right hip twisted (the shin folds 127 deg round from the back of the thigh), past range by 81.5 deg (limit 0 deg)
+    JOINT Ordinary person right hip thigh out to the side 51.2 deg (limit 45 deg)
+Ordinary person, Treading water [main]: nothing over 2 cm; joints in range
+Ordinary person, Waving [main]: 3 over 2 cm, worst head in right hand 5.5 cm; joints in range
+    CLIP head in right hand 5.5 cm
+    CLIP head in right upper arm 4.7 cm
+    CLIP head in right forearm 4.2 cm
+Ordinary person, Standing [this build]: nothing over 2 cm; joints in range
+Ordinary person, Seated on the cabin bench (40 cm) [this build]: nothing over 2 cm; joints in range
+Ordinary person, Seated low (pose sit: boat, raft, ledge) [this build]: 10 over 2 cm, worst left thigh in left hand 9.1 cm; joints in range
+    CLIP left thigh in left hand 9.1 cm
+    CLIP right thigh in right hand 9.1 cm
+    CLIP left shin in left hand 8.5 cm
+    CLIP right shin in right hand 8.5 cm
+    CLIP left forearm in left thigh 6.4 cm
+    CLIP right forearm in right thigh 6.4 cm
+    CLIP left forearm in left shin 5.3 cm
+    CLIP right forearm in right shin 5.3 cm
+    CLIP torso in left forearm 3.7 cm
+    CLIP torso in right forearm 3.7 cm
+Ordinary person, On the cabin floor [this build]: nothing over 2 cm; joints in range
+Ordinary person, Treading water [this build]: nothing over 2 cm; joints in range
+Ordinary person, Waving [this build]: 2 over 2 cm, worst head in right hand 6.4 cm; joints in range
+    CLIP head in right hand 6.4 cm
+    CLIP head in right forearm 3.3 cm
+Kid, Standing [main]: nothing over 2 cm; joints in range
+Kid, Seated on the cabin bench (40 cm) [main]: 14 over 2 cm, worst left shin in seat cushion 15.9 cm; joints in range
+    CLIP left shin in seat cushion 15.9 cm
+    CLIP right shin in seat cushion 15.9 cm
+    CLIP left foot in seat cushion 11.4 cm
+    CLIP right foot in seat cushion 11.4 cm
+    CLIP left shin in left hand 7.7 cm
+    CLIP right shin in right hand 7.7 cm
+    CLIP left thigh in left hand 7.2 cm
+    CLIP right thigh in right hand 7.2 cm
+    CLIP left forearm in left thigh 6.8 cm
+    CLIP right forearm in right thigh 6.8 cm
+    CLIP left forearm in left shin 6.3 cm
+    CLIP right forearm in right shin 6.3 cm
+    CLIP torso in left forearm 4.7 cm
+    CLIP torso in right forearm 4.7 cm
+Kid, Seated low (pose sit: boat, raft, ledge) [main]: 10 over 2 cm, worst left shin in left hand 7.7 cm; joints in range
+    CLIP left shin in left hand 7.7 cm
+    CLIP right shin in right hand 7.7 cm
+    CLIP left thigh in left hand 7.2 cm
+    CLIP right thigh in right hand 7.2 cm
+    CLIP left forearm in left thigh 6.8 cm
+    CLIP right forearm in right thigh 6.8 cm
+    CLIP left forearm in left shin 6.3 cm
+    CLIP right forearm in right shin 6.3 cm
+    CLIP torso in left forearm 4.7 cm
+    CLIP torso in right forearm 4.7 cm
+Kid, On the cabin floor [main]: 2 over 2 cm, worst torso in left forearm 2.2 cm; 4 joint lines
+    CLIP torso in left forearm 2.2 cm
+    CLIP torso in right forearm 2.2 cm
+    JOINT Kid left hip twisted (the shin folds 127 deg round from the back of the thigh), past range by 81.5 deg (limit 0 deg)
+    JOINT Kid left hip thigh out to the side 51.2 deg (limit 45 deg)
+    JOINT Kid right hip twisted (the shin folds 127 deg round from the back of the thigh), past range by 81.5 deg (limit 0 deg)
+    JOINT Kid right hip thigh out to the side 51.2 deg (limit 45 deg)
+Kid, Treading water [main]: nothing over 2 cm; joints in range
+Kid, Standing [this build]: nothing over 2 cm; joints in range
+Kid, Seated on the cabin bench (40 cm) [this build]: nothing over 2 cm; joints in range
+Kid, Seated low (pose sit: boat, raft, ledge) [this build]: 10 over 2 cm, worst left thigh in left hand 6.4 cm; joints in range
+    CLIP left thigh in left hand 6.4 cm
+    CLIP right thigh in right hand 6.4 cm
+    CLIP left shin in left hand 6 cm
+    CLIP right shin in right hand 6 cm
+    CLIP left forearm in left thigh 4.5 cm
+    CLIP right forearm in right thigh 4.5 cm
+    CLIP left forearm in left shin 3.7 cm
+    CLIP right forearm in right shin 3.7 cm
+    CLIP torso in left forearm 2.6 cm
+    CLIP torso in right forearm 2.6 cm
+Kid, On the cabin floor [this build]: nothing over 2 cm; joints in range
+Kid, Treading water [this build]: nothing over 2 cm; joints in range
+Dog, Standing [main]: 4 over 2 cm, worst torso in right shin 9.8 cm; joints in range
+    CLIP torso in right shin 9.8 cm
+    CLIP torso in left forearm 8.7 cm
+    CLIP torso in left shin 8.1 cm
+    CLIP torso in right forearm 7.5 cm
+Dog, Seated low (pose sit: boat, raft, ledge) [main]: 6 over 2 cm, worst torso in left forearm 14.2 cm; joints in range
+    CLIP torso in left forearm 14.2 cm
+    CLIP torso in right forearm 14.2 cm
+    CLIP torso in left shin 11.3 cm
+    CLIP torso in right shin 11.3 cm
+    CLIP torso in left hand 4.2 cm
+    CLIP torso in right hand 4.2 cm
+Dog, Paddling [main]: 6 over 2 cm, worst torso in right forearm 13.6 cm; joints in range
+    CLIP torso in right forearm 13.6 cm
+    CLIP torso in right shin 10.9 cm
+    CLIP torso in left shin 10.2 cm
+    CLIP torso in right hand 8.4 cm
+    CLIP torso in right foot 8.4 cm
+    CLIP torso in left forearm 7 cm
+Dog, Standing [this build]: 5 over 2 cm, worst left thigh in left foot 6.1 cm; joints in range
+    CLIP left thigh in left foot 6.1 cm
+    CLIP right thigh in right foot 6.1 cm
+    CLIP left upper arm in left hand 5.3 cm
+    CLIP right upper arm in right hand 3.4 cm
+    CLIP torso in left forearm 2.4 cm
+Dog, Seated low (pose sit: boat, raft, ledge) [this build]: 8 over 2 cm, worst torso in left forearm 8.9 cm; joints in range
+    CLIP torso in left forearm 8.9 cm
+    CLIP torso in right forearm 8.9 cm
+    CLIP torso in left shin 5.5 cm
+    CLIP torso in right shin 5.5 cm
+    CLIP left thigh in left foot 3.5 cm
+    CLIP right thigh in right foot 3.5 cm
+    CLIP left upper arm in left hand 3.4 cm
+    CLIP right upper arm in right hand 3.4 cm
+Dog, Paddling [this build]: 8 over 2 cm, worst torso in right forearm 8.9 cm; joints in range
+    CLIP torso in right forearm 8.9 cm
+    CLIP right thigh in right foot 6.5 cm
+    CLIP left thigh in left foot 5.9 cm
+    CLIP torso in right shin 4.9 cm
+    CLIP left upper arm in left hand 3.5 cm
+    CLIP right upper arm in right hand 2.8 cm
+    CLIP torso in right hand 2.5 cm
+    CLIP torso in right foot 2.1 cm

@@ -1,0 +1,600 @@
+ai-lift ... FAIL 31.6 s
+bench-rest ... FAIL 19.5 s
+casualty-in ... FAIL 25.8 s
+casualty-water ... FAIL 21.1 s
+dead-hand-over-hand ... FAIL 32.6 s
+deck-feet ... FAIL 32.7 s
+deck-knock ... FAIL 25.1 s
+deck-lead ... FAIL 28.9 s
+deck-walk ... FAIL 32.1 s
+deck-wash ... FAIL 26.3 s
+dive ... FAIL 23.5 s
+door-in ... FAIL 25.8 s
+door-sit ... pass 12.5 s
+fire-boom ... FAIL 29.8 s
+fire-walk ... FAIL 31.1 s
+hook-up ... FAIL 23.9 s
+hull-climb ... FAIL 31.2 s
+hull-feet ... FAIL 25.4 s
+hull-slack ... FAIL 26 s
+hull-strop ... FAIL 23.6 s
+raft-deck ... FAIL 23.9 s
+rib-feet ... FAIL 24.6 s
+skid-in ... FAIL 21.6 s
+skid-off ... FAIL 23.7 s
+skid-out ... FAIL 23.3 s
+slide-rope ... FAIL 24.4 s
+space-hand-over-hand ... FAIL 22.5 s
+step-deck ... FAIL 23.7 s
+strop-hang ... FAIL 28.3 s
+swim ... FAIL 24.8 s
+swing-in ... FAIL 23.9 s
+three-up ... FAIL 23.8 s
+tow ... FAIL 23.7 s
+two-up ... FAIL 25.3 s
+wire-hang ... FAIL 20.4 s
+wire-unclip ... FAIL 27.1 s
+
+KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/m2  ? ?  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+ai-lift               FAIL      301         44         33           2 none set      0  yes            31.6
+bench-rest            FAIL      121         21       27.6           1      3.2      0  yes            19.5
+casualty-in           FAIL      145        139       36.5          16 none set      0  yes            25.8
+casualty-water        FAIL      361          8       13.6           0 none set      0  yes            21.1
+dead-hand-over-hand   FAIL      481        n/m        n/m           6 none set      0  yes            32.6
+deck-feet             FAIL      421         19         18          11      6.1      0  yes            32.7
+deck-knock            FAIL      169         30       22.9          10 none set      0  yes            25.1
+deck-lead             FAIL      261         91       28.8          25     54.8      0  yes            28.9
+deck-walk             FAIL      385         32       22.9          16      7.3      0  yes            32.1
+deck-wash             FAIL      301         41         25          27 none set      0  yes            26.3
+dive                  FAIL      145         14        9.9           5        0      0  yes            23.5
+door-in               FAIL      226         55         33          17        0      0  yes            25.8
+door-sit              pass      211          0          0           0        0      0  -              12.5
+fire-boom             FAIL      421          0          0           2 none set      0  yes            29.8
+fire-walk             FAIL      421          0          0          16        0      0  yes            31.1
+hook-up               FAIL      217         74       34.6           3    179.8      0  yes            23.9
+hull-climb            FAIL      650         10       11.3          17 none set      0  yes            31.2
+hull-feet             FAIL      361         25         31           7      9.5      0  yes            25.4
+hull-slack            FAIL      361         30       29.6           7      5.2      0  yes              26
+hull-strop            FAIL      215        122       37.4          26 none set      0  yes            23.6
+raft-deck             FAIL      230         39         31          22 none set      0  yes            23.9
+rib-feet              FAIL      361         22         50           4     13.6      0  yes            24.6
+skid-in               FAIL      145          1        5.7           2 none set      0  yes            21.6
+skid-off              FAIL      121         32         33           2        0      0  yes            23.7
+skid-out              FAIL      205          0          0           3      1.8      0  yes            23.3
+slide-rope            FAIL      121         29         33           4 none set      0  yes            24.4
+space-hand-over-hand  FAIL      601        n/m        n/m           3 none set      0  yes            22.5
+step-deck             FAIL      121         46       27.8          13 none set      0  yes            23.7
+strop-hang            FAIL      361         67       38.9           4 none set      0  yes            28.3
+swim                  FAIL      481         17       19.5          11 none set      0  yes            24.8
+swing-in              FAIL      235         66       36.3           8 none set      0  yes            23.9
+three-up              FAIL      210          0          0           3 none set      0  yes            23.8
+tow                   FAIL      337         64       32.7           6     64.6      0  yes            23.7
+two-up                FAIL      241         69       34.9           6     24.5      0  yes            25.3
+wire-hang             FAIL      121         15       32.3           0        0      0  yes            20.4
+wire-unclip           FAIL      241         37       24.5          19 none set      0  yes            27.1
+
+ai-lift:
+  CLIP  Rescuer: head in Rescuer: left hand 33 cm at step 8 (301 steps, 0-300)
+  CLIP  Rescuer: head in Rescuer: left forearm 31.6 cm at step 58 (301 steps, 0-300)
+  CLIP  Rescuer: torso in Casualty: torso 30.6 cm at step 59 (301 steps, 0-300)
+  CLIP  Rescuer: torso in Casualty: right forearm 28.5 cm at step 10 (301 steps, 0-300)
+  CLIP  Casualty: torso in Casualty: left forearm 27.8 cm at step 58 (301 steps, 0-300)
+  CLIP  Casualty: torso in Casualty: left hand 27.8 cm at step 58 (301 steps, 0-300)
+  ... 38 more pairs in run.json
+  JOINT Rescuer right shoulder twisted inwards (the forearm folds 101 deg round from the front of the arm), past range by 11.1 deg (limit 0) at step 199 (280 steps)
+  JOINT Rescuer neck head bent forward 46.8 deg (limit 45) at step 58 (18 steps)
+  look at: step 8, step 10, step 58, step 59, step 199 (front/side/back/other-NNNN.png)
+
+bench-rest:
+  CLIP  Casualty: head in helicopter winch operator seat and cabin fittings 27.6 cm at step 50 (121 steps, 0-120)
+  CLIP  Casualty: left thigh in Casualty: left hand 15.8 cm at step 109 (121 steps, 0-120)
+  CLIP  Casualty: right thigh in Casualty: right hand 15.5 cm at step 0 (121 steps, 0-120)
+  CLIP  Casualty: right shin in Casualty: right hand 14.5 cm at step 15 (121 steps, 0-120)
+  CLIP  Casualty: left shin in Casualty: left hand 13.5 cm at step 110 (121 steps, 0-120)
+  CLIP  Casualty: right forearm in Casualty: right thigh 13.4 cm at step 0 (121 steps, 0-120)
+  ... 15 more pairs in run.json
+  JOINT Casualty neck head bent back 47 deg (limit 45) at step 117 (121 steps)
+  SLIDE Casualty left foot on the cabin floor 3.2 cm at step 74
+  SLIDE Casualty right foot on the cabin floor 3.1 cm at step 63
+  look at: step 0, step 15, step 50, step 74, step 109, step 117 (front/side/back/other-NNNN.png)
+
+casualty-in:
+  CLIP  Casualty: torso in Rescuer: right forearm 36.5 cm at step 78 (93 steps, 0-92)
+  CLIP  Casualty: left thigh in Rescuer: right thigh 31.9 cm at step 84 (91 steps, 0-90)
+  CLIP  Casualty: torso in Rescuer: right hand 31 cm at step 77 (90 steps, 0-89)
+  CLIP  Casualty: right forearm in Rescuer: torso 30.2 cm at step 91 (97 steps, 0-96)
+  CLIP  Casualty: torso in Casualty: left forearm 28.6 cm at step 91 (145 steps, 0-144)
+  CLIP  Casualty: left foot in helicopter cabin floor 26.7 cm at step 124 (48 steps, 97-144)
+  ... 133 more pairs in run.json
+  JOINT Rescuer right hand jumped in one step by 16.8 cm (limit 8) at step 129 (6 steps)
+  JOINT Casualty neck head bent back 79.5 deg (limit 45) at step 93 (61 steps)
+  JOINT Rescuer left hand jumped in one step by 14.1 cm (limit 8) at step 128 (5 steps)
+  JOINT Casualty left shoulder upper arm across the chest 71.9 deg (limit 45) at step 109 (39 steps)
+  JOINT Casualty right hip twisted (the shin folds 84 deg round from the back of the thigh), past range by 39 deg (limit 0) at step 105 (39 steps)
+  JOINT Casualty left hip thigh across the other leg 38.9 deg (limit 30) at step 111 (26 steps)
+  ... 10 more joint lines in run.json
+  look at: step 77, step 78, step 84, step 91, step 93, step 128, step 129 (front/side/back/other-NNNN.png)
+
+casualty-water:
+  CLIP  Casualty: head in Casualty: right hand 13.6 cm at step 84 (57 steps, 8-119)
+  CLIP  Casualty: head in Casualty: right forearm 12.4 cm at step 84 (49 steps, 8-93)
+  CLIP  Casualty: head in Casualty: right upper arm 7 cm at step 27 (281 steps, 14-360)
+  CLIP  Casualty: torso in Casualty: right hand 5.3 cm at step 234 (6 steps, 233-238)
+  CLIP  Casualty: head in Casualty: left upper arm 4.7 cm at step 259 (250 steps, 0-360)
+  CLIP  Casualty: torso in Casualty: left hand 2.9 cm at step 351 (21 steps, 340-360)
+  ... 2 more pairs in run.json
+  look at: step 27, step 84, step 234 (front/side/back/other-NNNN.png)
+
+dead-hand-over-hand:
+  JOINT Astronaut left hand the hold it has is out of reach of the shoulder (arm 64.8 cm) by 7.6 cm (limit 1) at step 383 (84 steps)
+  JOINT Astronaut right hand the hold it has is out of reach of the shoulder (arm 64.8 cm) by 6.9 cm (limit 1) at step 289 (28 steps)
+  JOINT Astronaut right wrist bent to the side 75.3 deg (limit 30) at step 168 (273 steps)
+  JOINT Astronaut left wrist bent to the side 75.1 deg (limit 30) at step 181 (220 steps)
+  JOINT Astronaut left elbow bent backwards 11.4 deg (limit 5) at step 174 (11 steps)
+  JOINT Astronaut left shoulder twisted outwards (the forearm folds 143 deg round from the front of the arm), past range by 52.8 deg (limit 0) at step 203 (167 steps)
+  note: this worktree's clipping.js has no measure for space (Clipping.space): clipping NOT measured
+  look at: step 168, step 289, step 383 (front/side/back/other-NNNN.png)
+
+deck-feet:
+  CLIP  Rescuer: right foot in deck and fittings 18 cm at step 140 (148 steps, 128-420)
+  CLIP  Rescuer: right thigh in Rescuer: right hand 17 cm at step 343 (353 steps, 0-420)
+  CLIP  Rescuer: left foot in deck and fittings 16.9 cm at step 373 (146 steps, 149-420)
+  CLIP  Rescuer: right forearm in Rescuer: right thigh 13.7 cm at step 344 (296 steps, 0-420)
+  CLIP  Rescuer: left thigh in Rescuer: left hand 12.5 cm at step 380 (360 steps, 0-420)
+  CLIP  Rescuer: torso in Rescuer: right forearm 11.8 cm at step 118 (418 steps, 0-420)
+  ... 13 more pairs in run.json
+  JOINT Rescuer left foot jumped in one step by 14.7 cm (limit 8) at step 357 (23 steps)
+  JOINT Rescuer left knee jumped in one step by 14 cm (limit 8) at step 353 (11 steps)
+  JOINT Rescuer left hip twisted (the shin folds 112 deg round from the back of the thigh), past range by 66.5 deg (limit 0) at step 355 (4 steps)
+  JOINT Rescuer right elbow bent backwards 8.6 deg (limit 5) at step 355 (2 steps)
+  JOINT Rescuer left hand jumped in one step by 13 cm (limit 8) at step 345 (7 steps)
+  JOINT Rescuer right foot jumped in one step by 12.2 cm (limit 8) at step 342 (11 steps)
+  ... 5 more joint lines in run.json
+  SLIDE Rescuer left foot on the deck 6.1 cm at step 144
+  SLIDE Rescuer right foot on the deck 5.6 cm at step 227
+  sole  Rescuer left foot (boot and fin, every drawn point) on the tanker: deepest 21.9 cm under the surface at step 160 (over 2 cm for 140 of 420 steps, mean 4.4 cm), lowest point on average -2.3 cm above it, widest gap under a planted foot 9.3 cm at step 134; the surface function against the DRAWN surface under the foot: 0.5 cm (worst 0.5 cm, 42 samples)
+  sole  Rescuer right foot (boot and fin, every drawn point) on the tanker: deepest 23 cm under the surface at step 185 (over 2 cm for 140 of 420 steps, mean 4.5 cm), lowest point on average -2.3 cm above it, widest gap under a planted foot 14.9 cm at step 397; the surface function against the DRAWN surface under the foot: 0.5 cm (worst 0.5 cm, 42 samples)
+  look at: step 140, step 144, step 343, step 344, step 353, step 355, step 357, step 373 (front/side/back/other-NNNN.png)
+
+deck-knock:
+  CLIP  Rescuer: right shin in Rescuer: left foot 22.9 cm at step 93 (21 steps, 92-112)
+  CLIP  Rescuer: left shin in Rescuer: right foot 22.5 cm at step 107 (22 steps, 91-112)
+  CLIP  Rescuer: torso in Rescuer: right foot 22 cm at step 96 (13 steps, 93-105)
+  CLIP  Rescuer: left foot in deck and fittings 21.7 cm at step 47 (161 steps, 0-168)
+  CLIP  Rescuer: right foot in deck and fittings 21.5 cm at step 47 (161 steps, 0-168)
+  CLIP  Rescuer: torso in Rescuer: left foot 20 cm at step 99 (11 steps, 95-105)
+  ... 24 more pairs in run.json
+  JOINT Rescuer left knee jumped in one step by 29.7 cm (limit 8) at step 15 (8 steps)
+  JOINT Rescuer right knee jumped in one step by 29 cm (limit 8) at step 15 (10 steps)
+  JOINT Rescuer left foot jumped in one step by 22.1 cm (limit 8) at step 15 (13 steps)
+  JOINT Rescuer right foot jumped in one step by 21 cm (limit 8) at step 15 (14 steps)
+  JOINT Rescuer left shin shorter than its bone (43.2 cm) by 1.6 cm (limit 1) at step 92 (1 steps)
+  JOINT Rescuer right shin shorter than its bone (43.2 cm) by 1.6 cm (limit 1) at step 92 (1 steps)
+  ... 4 more joint lines in run.json
+  look at: step 15, step 47, step 93, step 96, step 107 (front/side/back/other-NNNN.png)
+
+deck-lead:
+  CLIP  Survivor: torso in Survivor: left hand 28.8 cm at step 78 (235 steps, 26-260)
+  CLIP  Rescuer: right hand in Survivor: torso 27.5 cm at step 78 (234 steps, 27-260)
+  CLIP  Survivor: torso in Survivor: left forearm 27 cm at step 78 (261 steps, 0-260)
+  CLIP  Rescuer: right forearm in Survivor: torso 25.8 cm at step 37 (234 steps, 27-260)
+  CLIP  Survivor: left shin in Survivor: right shin 24 cm at step 85 (12 steps, 57-86)
+  CLIP  Rescuer: right forearm in Survivor: left hand 23.2 cm at step 129 (248 steps, 13-260)
+  ... 85 more pairs in run.json
+  JOINT Survivor left knee bent backwards 95.2 deg (limit 5) at step 41 (11 steps)
+  JOINT Rescuer right elbow bent backwards 37.6 deg (limit 5) at step 206 (4 steps)
+  JOINT Rescuer left knee bent backwards 24.8 deg (limit 5) at step 223 (6 steps)
+  JOINT Survivor left knee jumped in one step by 26.1 cm (limit 8) at step 148 (20 steps)
+  JOINT Survivor left foot jumped in one step by 25.7 cm (limit 8) at step 149 (45 steps)
+  JOINT Rescuer right foot jumped in one step by 18.5 cm (limit 8) at step 69 (35 steps)
+  ... 19 more joint lines in run.json
+  SLIDE Rescuer left foot on the deck 7.9 cm at step 70
+  SLIDE Rescuer right foot on the deck 8.7 cm at step 228
+  SLIDE Rescuer right hand on the survivor's hand 54.8 cm at step 23
+  SLIDE Survivor left foot on the deck 7.3 cm at step 164
+  SLIDE Survivor right foot on the deck 7.6 cm at step 43
+  look at: step 37, step 41, step 70, step 78, step 206, step 223 (front/side/back/other-NNNN.png)
+
+deck-walk:
+  CLIP  Rescuer: right foot in deck and fittings 22.9 cm at step 208 (185 steps, 28-384)
+  CLIP  Rescuer: left foot in deck and fittings 21.8 cm at step 188 (165 steps, 51-384)
+  CLIP  Rescuer: left shin in Rescuer: right foot 20.7 cm at step 331 (22 steps, 102-331)
+  CLIP  Rescuer: right shin in Rescuer: left foot 19.3 cm at step 311 (45 steps, 76-311)
+  CLIP  Rescuer: left thigh in Rescuer: right foot 16.7 cm at step 287 (16 steps, 134-336)
+  CLIP  Rescuer: right thigh in Rescuer: left foot 14.6 cm at step 310 (9 steps, 161-314)
+  ... 26 more pairs in run.json
+  JOINT Rescuer right knee bent backwards 24.9 deg (limit 5) at step 232 (4 steps)
+  JOINT Rescuer left foot jumped in one step by 25.2 cm (limit 8) at step 127 (73 steps)
+  JOINT Rescuer left knee jumped in one step by 19 cm (limit 8) at step 126 (32 steps)
+  JOINT Rescuer right elbow bent backwards 11.8 deg (limit 5) at step 347 (4 steps)
+  JOINT Rescuer right hip thigh behind the body 64.3 deg (limit 30) at step 232 (27 steps)
+  JOINT Rescuer left hip thigh behind the body 62.4 deg (limit 30) at step 281 (26 steps)
+  ... 10 more joint lines in run.json
+  SLIDE Rescuer left foot on the deck 6.3 cm at step 228
+  SLIDE Rescuer right foot on the deck 7.3 cm at step 365
+  look at: step 126, step 127, step 188, step 208, step 228, step 232, step 311, step 331 (front/side/back/other-NNNN.png)
+
+deck-wash:
+  CLIP  Deck crew: left shin in Deck crew: right shin 25 cm at step 237 (12 steps, 104-257)
+  CLIP  Deck crew: left foot in deck and fittings 21.5 cm at step 115 (124 steps, 13-290)
+  CLIP  Deck crew: right foot in deck and fittings 20.9 cm at step 84 (136 steps, 8-300)
+  CLIP  Deck crew: left shin in Deck crew: right foot 20.8 cm at step 237 (23 steps, 104-280)
+  CLIP  Deck crew: torso in Deck crew: left forearm 20.7 cm at step 159 (104 steps, 0-226)
+  CLIP  Deck crew: torso in deck and fittings 17.7 cm at step 183 (28 steps, 177-204)
+  ... 35 more pairs in run.json
+  JOINT Deck crew right knee bent backwards 121.5 deg (limit 5) at step 108 (7 steps)
+  JOINT Deck crew right elbow bent backwards 69 deg (limit 5) at step 173 (35 steps)
+  JOINT Deck crew left knee bent backwards 48.3 deg (limit 5) at step 127 (5 steps)
+  JOINT Deck crew right hip thigh behind the body 176.6 deg (limit 30) at step 206 (10 steps)
+  JOINT Deck crew left hip thigh behind the body 164.2 deg (limit 30) at step 205 (19 steps)
+  JOINT Deck crew left elbow bent backwards 27.3 deg (limit 5) at step 97 (30 steps)
+  ... 21 more joint lines in run.json
+  look at: step 84, step 108, step 115, step 127, step 173, step 237 (front/side/back/other-NNNN.png)
+
+dive:
+  CLIP  Rescuer: left shin in Rescuer: right shin 9.9 cm at step 124 (79 steps, 66-144)
+  CLIP  Rescuer: left upper arm in Rescuer: left hand 8 cm at step 32 (9 steps, 30-38)
+  CLIP  Rescuer: right upper arm in Rescuer: right hand 7.2 cm at step 34 (11 steps, 29-39)
+  CLIP  Rescuer: right shin in Rescuer: left foot 7.1 cm at step 132 (76 steps, 69-144)
+  CLIP  Rescuer: left shin in Rescuer: right foot 7.1 cm at step 136 (74 steps, 71-144)
+  CLIP  Rescuer: left foot in Rescuer: right foot 5.9 cm at step 135 (81 steps, 64-144)
+  ... 8 more pairs in run.json
+  JOINT Rescuer right elbow bent backwards 107.2 deg (limit 5) at step 13 (16 steps)
+  JOINT Rescuer right shoulder twisted outwards (the forearm folds 145 deg round from the front of the arm), past range by 55.2 deg (limit 0) at step 16 (16 steps)
+  JOINT Rescuer left hand jumped in one step by 11 cm (limit 8) at step 29 (3 steps)
+  JOINT Rescuer left elbow jumped in one step by 9 cm (limit 8) at step 28 (2 steps)
+  JOINT Rescuer left shoulder twisted outwards (the forearm folds 90 deg round from the front of the arm), past range by 0.4 deg (limit 0) at step 66 (1 steps)
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  look at: step 13, step 16, step 29, step 32, step 34, step 124, step 132 (front/side/back/other-NNNN.png)
+
+door-in:
+  CLIP  Rescuer: head in Rescuer: right hand 33 cm at step 15 (122 steps, 0-187)
+  CLIP  Rescuer: head in Rescuer: left hand 33 cm at step 78 (146 steps, 0-184)
+  CLIP  Rescuer: head in Rescuer: right forearm 33 cm at step 76 (120 steps, 0-185)
+  CLIP  Rescuer: head in Rescuer: left forearm 33 cm at step 79 (144 steps, 0-182)
+  CLIP  Rescuer: torso in Rescuer: right forearm 28.6 cm at step 125 (47 steps, 82-128)
+  CLIP  Rescuer: head in hook 28.2 cm at step 86 (122 steps, 0-121)
+  ... 49 more pairs in run.json
+  JOINT Rescuer left hand jumped in one step by 16.5 cm (limit 8) at step 125 (10 steps)
+  JOINT Rescuer right hand jumped in one step by 15.4 cm (limit 8) at step 125 (9 steps)
+  JOINT Rescuer left shoulder upper arm across the chest 66.4 deg (limit 45) at step 125 (8 steps)
+  JOINT Rescuer right shoulder twisted inwards (the forearm folds 128 deg round from the front of the arm), past range by 38.2 deg (limit 0) at step 123 (9 steps)
+  JOINT Rescuer head jumped in one step by 11.1 cm (limit 8) at step 223 (2 steps)
+  JOINT Rescuer neck head bent back 60.2 deg (limit 45) at step 199 (31 steps)
+  ... 11 more joint lines in run.json
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  slide Rescuer left hand on the hook 0 cm at step 0
+  look at: step 15, step 76, step 78, step 79, step 125 (front/side/back/other-NNNN.png)
+
+fire-boom:
+  JOINT operator left hip twisted (the shin folds 55 deg round from the back of the thigh), past range by 10.4 deg (limit 0) at step 111 (421 steps)
+  JOINT operator right hip twisted (the shin folds 52 deg round from the back of the thigh), past range by 7.1 deg (limit 0) at step 126 (421 steps)
+  look at: step 111, step 126 (front/side/back/other-NNNN.png)
+
+fire-walk:
+  JOINT Firefighter left knee bent backwards 19.2 deg (limit 5) at step 371 (3 steps)
+  JOINT Firefighter right knee bent backwards 14 deg (limit 5) at step 108 (4 steps)
+  JOINT Firefighter left foot jumped in one step by 19.7 cm (limit 8) at step 325 (45 steps)
+  JOINT Firefighter left hip thigh behind the body 65.7 deg (limit 30) at step 371 (20 steps)
+  JOINT Firefighter right foot jumped in one step by 16.3 cm (limit 8) at step 104 (46 steps)
+  JOINT Firefighter left hip thigh across the other leg 56.7 deg (limit 30) at step 335 (13 steps)
+  ... 10 more joint lines in run.json
+  slide Firefighter left foot on the street 0 cm at step 5
+  slide Firefighter right foot on the street 0 cm at step 5
+  look at: step 108, step 325, step 371 (front/side/back/other-NNNN.png)
+
+hook-up:
+  CLIP  Rescuer: right hand in Casualty: torso 34.6 cm at step 63 (195 steps, 22-216)
+  CLIP  Rescuer: right forearm in Casualty: torso 34.2 cm at step 64 (193 steps, 24-216)
+  CLIP  Rescuer: head in Rescuer: left hand 33 cm at step 51 (194 steps, 23-216)
+  CLIP  Rescuer: head in Rescuer: left forearm 32.9 cm at step 71 (193 steps, 24-216)
+  CLIP  Rescuer: left thigh in Casualty: right shin 28.6 cm at step 82 (163 steps, 54-216)
+  CLIP  Rescuer: torso in hook 22.4 cm at step 5 (144 steps, 0-143)
+  ... 68 more pairs in run.json
+  JOINT Rescuer left hip thigh out to the side 48.2 deg (limit 45) at step 71 (33 steps)
+  JOINT Rescuer left hip twisted (the shin folds 47 deg round from the back of the thigh), past range by 1.8 deg (limit 0) at step 73 (15 steps)
+  JOINT Rescuer right hip twisted (the shin folds 46 deg round from the back of the thigh), past range by 1.4 deg (limit 0) at step 97 (14 steps)
+  SLIDE Rescuer left hand on the casualty's shoulder 179.8 cm at step 148
+  SLIDE Rescuer right hand on the casualty's shoulder 90.1 cm at step 199
+  look at: step 51, step 63, step 64, step 71, step 73, step 97, step 148 (front/side/back/other-NNNN.png)
+
+hull-climb:
+  CLIP  Rescuer: right thigh in Rescuer: right hand 11.3 cm at step 566 (7 steps, 564-570)
+  CLIP  Rescuer: right thigh in Rescuer: right foot 9 cm at step 564 (5 steps, 561-565)
+  CLIP  Rescuer: right upper arm in Rescuer: right hand 8.1 cm at step 316 (25 steps, 303-327)
+  CLIP  Rescuer: right forearm in Rescuer: right thigh 7.9 cm at step 566 (3 steps, 565-567)
+  CLIP  Rescuer: left thigh in Rescuer: right thigh 7.6 cm at step 331 (321 steps, 42-577)
+  CLIP  Rescuer: torso in Rescuer: right forearm 7.1 cm at step 567 (7 steps, 564-571)
+  ... 4 more pairs in run.json
+  JOINT Rescuer right elbow bent backwards 45.2 deg (limit 5) at step 83 (5 steps)
+  JOINT Rescuer right ankle toes pulled up towards the shin 81.3 deg (limit 20) at step 564 (188 steps)
+  JOINT Rescuer left ankle toes pulled up towards the shin 57.5 deg (limit 20) at step 562 (117 steps)
+  JOINT Rescuer right elbow jumped in one step by 16.6 cm (limit 8) at step 41 (4 steps)
+  JOINT Rescuer left hand jumped in one step by 14.7 cm (limit 8) at step 561 (4 steps)
+  JOINT Rescuer left ankle toes pointed down the line of the shin 89.9 deg (limit 50) at step 190 (218 steps)
+  ... 11 more joint lines in run.json
+  look at: step 83, step 316, step 562, step 564, step 566 (front/side/back/other-NNNN.png)
+
+hull-feet:
+  CLIP  Rescuer: left shin in bilge keel plate 31 cm at step 309 (152 steps, 208-359)
+  CLIP  Rescuer: right foot in bilge keel plate 30 cm at step 224 (177 steps, 184-360)
+  CLIP  Rescuer: left shin in hull fitting 29.7 cm at step 99 (77 steps, 62-150)
+  CLIP  Rescuer: right shin in hull fitting 28.9 cm at step 120 (56 steps, 0-126)
+  CLIP  Rescuer: left foot in hull fitting 26.9 cm at step 96 (136 steps, 0-150)
+  CLIP  Rescuer: left foot in bilge keel plate 26.1 cm at step 206 (93 steps, 204-360)
+  ... 19 more pairs in run.json
+  JOINT Rescuer right ankle toes pulled up towards the shin (as drawn) 59.9 deg (limit 20) at step 62 (235 steps)
+  JOINT Rescuer left ankle toes pulled up towards the shin (as drawn) 54.7 deg (limit 20) at step 83 (188 steps)
+  JOINT Rescuer right knee jumped in one step by 13.4 cm (limit 8) at step 67 (5 steps)
+  JOINT Rescuer right foot jumped in one step by 10.7 cm (limit 8) at step 67 (10 steps)
+  JOINT Rescuer left knee jumped in one step by 9.6 cm (limit 8) at step 151 (3 steps)
+  JOINT Rescuer left foot jumped in one step by 9.6 cm (limit 8) at step 152 (6 steps)
+  ... 1 more joint lines in run.json
+  SLIDE Rescuer left foot on the hull 9.5 cm at step 45
+  SLIDE Rescuer right foot on the hull 9 cm at step 201
+  sole  Rescuer left foot (boot and fin, every drawn point) on the hull: deepest 0 cm under the surface at step 0 (over 2 cm for 0 of 360 steps, mean 0 cm), lowest point on average 9.1 cm above it, widest gap under a planted foot 19.6 cm at step 141; the surface function against the DRAWN surface under the foot: -0.2 cm (worst -0.4 cm, 36 samples)
+  sole  Rescuer right foot (boot and fin, every drawn point) on the hull: deepest 0 cm under the surface at step 0 (over 2 cm for 0 of 360 steps, mean 0 cm), lowest point on average 8.4 cm above it, widest gap under a planted foot 18.3 cm at step 261; the surface function against the DRAWN surface under the foot: -0.3 cm (worst -0.4 cm, 36 samples)
+  look at: step 45, step 62, step 67, step 83, step 99, step 120, step 224, step 309 (front/side/back/other-NNNN.png)
+
+hull-slack:
+  CLIP  Rescuer: left thigh in Rescuer: right thigh 29.6 cm at step 20 (48 steps, 4-268)
+  CLIP  Rescuer: right shin in Rescuer: left foot 27 cm at step 27 (29 steps, 26-276)
+  CLIP  Rescuer: left thigh in Rescuer: left foot 25.3 cm at step 1 (7 steps, 0-29)
+  CLIP  Rescuer: left shin in Rescuer: right shin 24.4 cm at step 26 (43 steps, 19-276)
+  CLIP  Rescuer: torso in strop loop on the hook 22.1 cm at step 302 (306 steps, 0-346)
+  CLIP  Rescuer: left shin in Rescuer: right thigh 20.4 cm at step 26 (48 steps, 8-270)
+  ... 24 more pairs in run.json
+  JOINT Rescuer left ankle toes pulled up towards the shin (as drawn) 80.3 deg (limit 20) at step 27 (258 steps)
+  JOINT Rescuer right ankle toes pulled up towards the shin (as drawn) 61.1 deg (limit 20) at step 242 (292 steps)
+  JOINT Rescuer left hip thigh across the other leg 64.3 deg (limit 30) at step 14 (17 steps)
+  JOINT Rescuer right foot jumped in one step by 9.1 cm (limit 8) at step 291 (2 steps)
+  JOINT Rescuer right hip thigh across the other leg 32.5 deg (limit 30) at step 24 (3 steps)
+  JOINT Rescuer right knee jumped in one step by 8.2 cm (limit 8) at step 149 (1 steps)
+  ... 1 more joint lines in run.json
+  SLIDE Rescuer left foot on the hull 5.2 cm at step 54
+  SLIDE Rescuer right foot on the hull 5.2 cm at step 26
+  look at: step 1, step 14, step 20, step 26, step 27, step 54, step 242 (front/side/back/other-NNNN.png)
+
+hull-strop:
+  CLIP  Rescuer: torso in Casualty: torso 37.4 cm at step 208 (173 steps, 42-214)
+  CLIP  Rescuer: torso in Casualty: left upper arm 34.9 cm at step 214 (110 steps, 34-214)
+  CLIP  Rescuer: right hand in Casualty: torso 34.4 cm at step 104 (188 steps, 27-214)
+  CLIP  Rescuer: right forearm in Casualty: torso 32.5 cm at step 108 (180 steps, 35-214)
+  CLIP  Rescuer: torso in Casualty: left forearm 32.2 cm at step 190 (193 steps, 22-214)
+  CLIP  Casualty: left thigh in Casualty: right thigh 30 cm at step 40 (133 steps, 19-214)
+  ... 116 more pairs in run.json
+  JOINT Rescuer right ankle toes pulled up towards the shin (as drawn) 85.7 deg (limit 20) at step 71 (57 steps)
+  JOINT Rescuer left ankle toes pulled up towards the shin (as drawn) 68.8 deg (limit 20) at step 38 (76 steps)
+  JOINT Casualty left foot jumped in one step by 15.9 cm (limit 8) at step 44 (8 steps)
+  JOINT Casualty left shin shorter than its bone (43.2 cm) by 1.9 cm (limit 1) at step 1 (1 steps)
+  JOINT Casualty right shin shorter than its bone (43.2 cm) by 1.9 cm (limit 1) at step 1 (1 steps)
+  JOINT Rescuer left hip twisted (the shin folds 118 deg round from the back of the thigh), past range by 72.6 deg (limit 0) at step 183 (129 steps)
+  ... 20 more joint lines in run.json
+  look at: step 38, step 44, step 71, step 104, step 108, step 208, step 214 (front/side/back/other-NNNN.png)
+
+raft-deck:
+  CLIP  Deck crew: head in deck and fittings 31 cm at step 115 (79 steps, 0-229)
+  CLIP  Deck crew: torso in Deck crew: right hand 26.2 cm at step 229 (197 steps, 0-229)
+  CLIP  Deck crew: left thigh in Deck crew: right foot 23.4 cm at step 106 (5 steps, 103-107)
+  CLIP  Deck crew: left upper arm in deck and fittings 22.1 cm at step 163 (76 steps, 0-229)
+  CLIP  Deck crew: torso in Deck crew: right forearm 21.9 cm at step 194 (213 steps, 0-229)
+  CLIP  Deck crew: left forearm in deck and fittings 21 cm at step 163 (89 steps, 0-229)
+  ... 33 more pairs in run.json
+  JOINT Deck crew left elbow bent backwards 139.8 deg (limit 5) at step 162 (83 steps)
+  JOINT Deck crew right elbow bent backwards 131.2 deg (limit 5) at step 188 (61 steps)
+  JOINT Deck crew right foot jumped in one step by 27.4 cm (limit 8) at step 109 (26 steps)
+  JOINT Deck crew right knee jumped in one step by 26.2 cm (limit 8) at step 81 (6 steps)
+  JOINT Deck crew left foot jumped in one step by 25.5 cm (limit 8) at step 108 (18 steps)
+  JOINT Deck crew left knee jumped in one step by 24.8 cm (limit 8) at step 81 (6 steps)
+  ... 16 more joint lines in run.json
+  look at: step 106, step 109, step 115, step 162, step 163, step 188, step 229 (front/side/back/other-NNNN.png)
+
+rib-feet:
+  CLIP  Bow crew: right shin in deck and fittings 50 cm at step 54 (361 steps, 0-360)
+  CLIP  Bow crew: left shin in deck and fittings 49.7 cm at step 290 (361 steps, 0-360)
+  CLIP  Bow crew: right foot in deck and fittings 44.8 cm at step 341 (361 steps, 0-360)
+  CLIP  Bow crew: left foot in deck and fittings 44.3 cm at step 302 (361 steps, 0-360)
+  CLIP  Bow crew: left shin in Bow crew: right shin 26.2 cm at step 301 (12 steps, 298-309)
+  CLIP  Bow crew: left thigh in deck and fittings 21.6 cm at step 161 (356 steps, 0-360)
+  ... 16 more pairs in run.json
+  JOINT Bow crew left foot jumped in one step by 14.7 cm (limit 8) at step 298 (5 steps)
+  JOINT Bow crew left knee jumped in one step by 11.7 cm (limit 8) at step 298 (2 steps)
+  JOINT Bow crew right foot jumped in one step by 8.6 cm (limit 8) at step 112 (1 steps)
+  JOINT Bow crew right hand jumped in one step by 8.4 cm (limit 8) at step 308 (1 steps)
+  SLIDE Bow crew left foot on the deck of the boat 8.9 cm at step 257
+  SLIDE Bow crew right foot on the deck of the boat 13.6 cm at step 312
+  sole  Bow crew left foot (boot and fin, every drawn point) on the rib: deepest 30.9 cm under the surface at step 161 (over 2 cm for 349 of 360 steps, mean 18.1 cm), lowest point on average -18.1 cm above it, widest gap under a planted foot 1.1 cm at step 90; the surface function against the DRAWN surface under the foot: 0 cm (worst 0 cm, 36 samples)
+  sole  Bow crew right foot (boot and fin, every drawn point) on the rib: deepest 27.7 cm under the surface at step 359 (over 2 cm for 360 of 360 steps, mean 20.6 cm), lowest point on average -20.6 cm above it, widest gap under a planted foot 0 cm at step 0; the surface function against the DRAWN surface under the foot: 0 cm (worst 0 cm, 36 samples)
+  look at: step 54, step 112, step 257, step 290, step 298, step 302, step 341 (front/side/back/other-NNNN.png)
+
+skid-in:
+  CLIP  Rescuer: left thigh in Rescuer: right thigh 5.7 cm at step 135 (17 steps, 120-144)
+  JOINT Rescuer right elbow bent backwards 107.2 deg (limit 5) at step 13 (16 steps)
+  JOINT Rescuer right shoulder twisted outwards (the forearm folds 145 deg round from the front of the arm), past range by 55.2 deg (limit 0) at step 16 (7 steps)
+  look at: step 13, step 16, step 135 (front/side/back/other-NNNN.png)
+
+skid-off:
+  CLIP  Rescuer: head in Rescuer: right hand 33 cm at step 96 (109 steps, 12-120)
+  CLIP  Rescuer: head in Rescuer: left hand 33 cm at step 48 (104 steps, 17-120)
+  CLIP  Rescuer: head in hook 32.3 cm at step 56 (91 steps, 30-120)
+  CLIP  Rescuer: head in Rescuer: left forearm 30.9 cm at step 51 (102 steps, 19-120)
+  CLIP  Rescuer: head in Rescuer: right forearm 29.1 cm at step 120 (108 steps, 13-120)
+  CLIP  Rescuer: torso in strop loop on the hook 25.5 cm at step 111 (92 steps, 29-120)
+  ... 26 more pairs in run.json
+  JOINT Rescuer left shoulder twisted inwards (the forearm folds 97 deg round from the front of the arm), past range by 6.7 deg (limit 0) at step 34 (9 steps)
+  JOINT Rescuer neck head bent forward 47.2 deg (limit 45) at step 118 (5 steps)
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  slide Rescuer left hand on the hook 0 cm at step 0
+  look at: step 34, step 48, step 51, step 56, step 96, step 118 (front/side/back/other-NNNN.png)
+
+skid-out:
+  JOINT Rescuer right elbow bent backwards 107.1 deg (limit 5) at step 131 (59 steps)
+  JOINT Rescuer right shoulder twisted inwards (the forearm folds 149 deg round from the front of the arm), past range by 59.3 deg (limit 0) at step 86 (19 steps)
+  JOINT Rescuer right shoulder twisted outwards (the forearm folds 145 deg round from the front of the arm), past range by 54.8 deg (limit 0) at step 134 (7 steps)
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  slide Rescuer right hand on the door sill 0 cm at step 0
+  slide Rescuer left hand on the hook 1.8 cm at step 64
+  look at: step 86, step 131, step 134 (front/side/back/other-NNNN.png)
+
+slide-rope:
+  CLIP  Rescuer: head in Rescuer: left hand 33 cm at step 114 (39 steps, 82-120)
+  CLIP  Rescuer: head in Rescuer: left forearm 33 cm at step 117 (38 steps, 83-120)
+  CLIP  Rescuer: head in Rescuer: right hand 27.4 cm at step 120 (46 steps, 48-120)
+  CLIP  Rescuer: head in hook 23.2 cm at step 117 (28 steps, 93-120)
+  CLIP  Rescuer: head in Rescuer: right forearm 22.8 cm at step 120 (44 steps, 77-120)
+  CLIP  Rescuer: torso in strop loop on the hook 21 cm at step 112 (29 steps, 92-120)
+  ... 23 more pairs in run.json
+  JOINT Rescuer right elbow bent backwards 107.1 deg (limit 5) at step 23 (26 steps)
+  JOINT Rescuer right knee bent backwards 17.7 deg (limit 5) at step 110 (4 steps)
+  JOINT Rescuer right shoulder twisted outwards (the forearm folds 145 deg round from the front of the arm), past range by 55.4 deg (limit 0) at step 26 (7 steps)
+  JOINT Rescuer left shoulder twisted inwards (the forearm folds 95 deg round from the front of the arm), past range by 5.1 deg (limit 0) at step 100 (10 steps)
+  look at: step 23, step 26, step 110, step 114, step 117, step 120 (front/side/back/other-NNNN.png)
+
+space-hand-over-hand:
+  JOINT Astronaut right wrist bent to the side 72.3 deg (limit 30) at step 122 (133 steps)
+  JOINT Astronaut left wrist bent to the side 66.5 deg (limit 30) at step 108 (156 steps)
+  JOINT Astronaut left shoulder twisted inwards (the forearm folds 135 deg round from the front of the arm), past range by 45 deg (limit 0) at step 447 (27 steps)
+  note: this worktree's clipping.js has no measure for space (Clipping.space): clipping NOT measured
+  look at: step 108, step 122, step 447 (front/side/back/other-NNNN.png)
+
+step-deck:
+  CLIP  Rescuer: head in Rescuer: right hand 27.8 cm at step 52 (45 steps, 12-56)
+  CLIP  Rescuer: head in Rescuer: left hand 27.6 cm at step 54 (43 steps, 14-56)
+  CLIP  Rescuer: right foot in deck and fittings 26.5 cm at step 78 (51 steps, 61-111)
+  CLIP  Rescuer: head in Rescuer: right forearm 25.8 cm at step 52 (44 steps, 13-56)
+  CLIP  Rescuer: left foot in deck and fittings 25.5 cm at step 56 (45 steps, 45-89)
+  CLIP  Rescuer: head in Rescuer: left forearm 24 cm at step 54 (43 steps, 14-56)
+  ... 40 more pairs in run.json
+  JOINT Rescuer right elbow bent backwards 22.8 deg (limit 5) at step 118 (3 steps)
+  JOINT Rescuer right knee jumped in one step by 25.8 cm (limit 8) at step 109 (7 steps)
+  JOINT Rescuer right hand jumped in one step by 24.1 cm (limit 8) at step 58 (9 steps)
+  JOINT Rescuer right foot jumped in one step by 23 cm (limit 8) at step 109 (6 steps)
+  JOINT Rescuer left hand jumped in one step by 21.6 cm (limit 8) at step 57 (17 steps)
+  JOINT Rescuer left foot jumped in one step by 21.4 cm (limit 8) at step 114 (9 steps)
+  ... 7 more joint lines in run.json
+  look at: step 52, step 54, step 58, step 78, step 109, step 118 (front/side/back/other-NNNN.png)
+
+strop-hang:
+  CLIP  Rescuer: right forearm in Casualty: torso 38.9 cm at step 217 (361 steps, 0-360)
+  CLIP  Rescuer: torso in Casualty: torso 37.4 cm at step 229 (361 steps, 0-360)
+  CLIP  Rescuer: right hand in Casualty: torso 35.7 cm at step 200 (361 steps, 0-360)
+  CLIP  Rescuer: left thigh in Casualty: torso 27.6 cm at step 206 (361 steps, 0-360)
+  CLIP  Rescuer: right upper arm in Casualty: torso 26.2 cm at step 218 (361 steps, 0-360)
+  CLIP  Rescuer: right thigh in Casualty: torso 25.7 cm at step 269 (361 steps, 0-360)
+  ... 61 more pairs in run.json
+  JOINT Rescuer neck head bent back 72.1 deg (limit 45) at step 141 (210 steps)
+  JOINT Rescuer right hip twisted (the shin folds 76 deg round from the back of the thigh), past range by 31.1 deg (limit 0) at step 142 (157 steps)
+  JOINT Casualty neck head bent back 57.1 deg (limit 45) at step 215 (24 steps)
+  JOINT Rescuer left hip twisted (the shin folds 52 deg round from the back of the thigh), past range by 6.5 deg (limit 0) at step 128 (149 steps)
+  look at: step 141, step 142, step 200, step 206, step 215, step 217, step 229 (front/side/back/other-NNNN.png)
+
+swim:
+  CLIP  Rescuer: head in Rescuer: right hand 19.5 cm at step 334 (104 steps, 82-401)
+  CLIP  Rescuer: torso in Rescuer: right hand 15 cm at step 363 (97 steps, 51-370)
+  CLIP  Rescuer: head in Rescuer: right forearm 14.2 cm at step 335 (87 steps, 83-400)
+  CLIP  Rescuer: head in Rescuer: left hand 13.7 cm at step 181 (88 steps, 50-311)
+  CLIP  Rescuer: torso in Rescuer: right forearm 13.6 cm at step 363 (68 steps, 52-369)
+  CLIP  Rescuer: head in Rescuer: left forearm 13.1 cm at step 242 (72 steps, 52-309)
+  ... 11 more pairs in run.json
+  JOINT Rescuer right elbow bent backwards 105 deg (limit 5) at step 381 (61 steps)
+  JOINT Rescuer left elbow bent backwards 101.3 deg (limit 5) at step 290 (54 steps)
+  JOINT Rescuer neck head turned round (as drawn) 180 deg (limit 80) at step 66 (313 steps)
+  JOINT Rescuer left ankle toes pointed down the line of the shin (as drawn) 90 deg (limit 50) at step 35 (329 steps)
+  JOINT Rescuer right ankle toes pointed down the line of the shin (as drawn) 90 deg (limit 50) at step 35 (329 steps)
+  JOINT Rescuer right shoulder twisted inwards (the forearm folds 150 deg round from the front of the arm), past range by 59.6 deg (limit 0) at step 317 (76 steps)
+  ... 5 more joint lines in run.json
+  look at: step 66, step 181, step 290, step 334, step 335, step 363, step 381 (front/side/back/other-NNNN.png)
+
+swing-in:
+  CLIP  Rescuer: torso in Casualty: torso 36.3 cm at step 119 (235 steps, 0-234)
+  CLIP  Rescuer: torso in Casualty: right forearm 33.1 cm at step 117 (235 steps, 0-234)
+  CLIP  Rescuer: head in Rescuer: left hand 33 cm at step 13 (235 steps, 0-234)
+  CLIP  Rescuer: head in Rescuer: left forearm 32.8 cm at step 23 (235 steps, 0-234)
+  CLIP  Rescuer: right thigh in Casualty: torso 30 cm at step 121 (235 steps, 0-234)
+  CLIP  Casualty: torso in Casualty: left hand 29.5 cm at step 122 (235 steps, 0-234)
+  ... 60 more pairs in run.json
+  JOINT Rescuer left hip thigh out to the side 71 deg (limit 45) at step 120 (17 steps)
+  JOINT Rescuer neck head bent forward 69.6 deg (limit 45) at step 19 (32 steps)
+  JOINT Rescuer right shoulder twisted inwards (the forearm folds 131 deg round from the front of the arm), past range by 41.3 deg (limit 0) at step 117 (128 steps)
+  JOINT Casualty neck head bent back 65.2 deg (limit 45) at step 125 (24 steps)
+  JOINT Rescuer left foot jumped in one step by 9.5 cm (limit 8) at step 115 (3 steps)
+  JOINT Rescuer left hip twisted (the shin folds 51 deg round from the back of the thigh), past range by 6.4 deg (limit 0) at step 120 (7 steps)
+  ... 2 more joint lines in run.json
+  look at: step 13, step 19, step 23, step 117, step 119, step 120 (front/side/back/other-NNNN.png)
+
+three-up:
+  JOINT Rescuer 1 right elbow bent backwards 107.1 deg (limit 5) at step 157 (59 steps)
+  JOINT Rescuer 1 right shoulder twisted inwards (the forearm folds 149 deg round from the front of the arm), past range by 59.3 deg (limit 0) at step 112 (19 steps)
+  JOINT Rescuer 1 right shoulder twisted outwards (the forearm folds 145 deg round from the front of the arm), past range by 54.8 deg (limit 0) at step 160 (7 steps)
+  look at: step 112, step 157, step 160 (front/side/back/other-NNNN.png)
+
+tow:
+  CLIP  Rescuer: right forearm in Casualty: torso 32.7 cm at step 68 (316 steps, 21-336)
+  CLIP  Rescuer: right upper arm in Casualty: torso 31.4 cm at step 74 (257 steps, 30-336)
+  CLIP  Rescuer: torso in Rescuer: right forearm 31.3 cm at step 97 (55 steps, 85-319)
+  CLIP  Rescuer: torso in Rescuer: right hand 31.1 cm at step 97 (111 steps, 84-321)
+  CLIP  Rescuer: torso in Casualty: right upper arm 30.3 cm at step 82 (120 steps, 64-336)
+  CLIP  Rescuer: right hand in Casualty: torso 26.6 cm at step 51 (304 steps, 21-324)
+  ... 58 more pairs in run.json
+  JOINT Rescuer neck head turned round (as drawn) 180 deg (limit 80) at step 107 (171 steps)
+  JOINT Rescuer left ankle toes pointed down the line of the shin (as drawn) 90 deg (limit 50) at step 65 (214 steps)
+  JOINT Rescuer right ankle toes pointed down the line of the shin (as drawn) 90 deg (limit 50) at step 65 (214 steps)
+  JOINT Casualty left hip twisted (the shin folds 63 deg round from the back of the thigh), past range by 17.7 deg (limit 0) at step 63 (30 steps)
+  JOINT Rescuer right shoulder twisted inwards (the forearm folds 106 deg round from the front of the arm), past range by 16.3 deg (limit 0) at step 101 (41 steps)
+  JOINT Casualty left hip thigh out to the side 45.5 deg (limit 45) at step 35 (5 steps)
+  SLIDE Rescuer right hand on the casualty's far shoulder 64.6 cm at step 94
+  look at: step 65, step 68, step 74, step 94, step 97, step 107 (front/side/back/other-NNNN.png)
+
+two-up:
+  CLIP  Rescuer: right forearm in Casualty: torso 34.9 cm at step 228 (241 steps, 0-240)
+  CLIP  Rescuer: right thigh in Casualty: left thigh 32.4 cm at step 70 (241 steps, 0-240)
+  CLIP  Rescuer: left thigh in Casualty: right thigh 32.3 cm at step 56 (234 steps, 0-240)
+  CLIP  Rescuer: right hand in Casualty: torso 30.5 cm at step 239 (241 steps, 0-240)
+  CLIP  Rescuer: head in Rescuer: left hand 27.3 cm at step 16 (49 steps, 0-48)
+  CLIP  Rescuer: head in hook 26.9 cm at step 39 (94 steps, 33-129)
+  ... 63 more pairs in run.json
+  JOINT Rescuer right hip twisted (the shin folds 102 deg round from the back of the thigh), past range by 56.7 deg (limit 0) at step 108 (142 steps)
+  JOINT Casualty neck head bent back 61.2 deg (limit 45) at step 47 (90 steps)
+  JOINT Rescuer left hip twisted (the shin folds 61 deg round from the back of the thigh), past range by 16.2 deg (limit 0) at step 124 (163 steps)
+  JOINT Rescuer neck head bent back 49.9 deg (limit 45) at step 150 (103 steps)
+  JOINT Rescuer head jumped in one step by 8.1 cm (limit 8) at step 40 (1 steps)
+  JOINT Rescuer right hip thigh out to the side 45 deg (limit 45) at step 138 (1 steps)
+  SLIDE Rescuer left hand on the casualty 24.5 cm at step 240
+  SLIDE Rescuer right hand on the casualty 17.6 cm at step 240
+  look at: step 47, step 56, step 70, step 108, step 124, step 228, step 239, step 240 (front/side/back/other-NNNN.png)
+
+wire-hang:
+  CLIP  Rescuer: head in Rescuer: right hand 32.3 cm at step 79 (121 steps, 0-120)
+  CLIP  Rescuer: head in Rescuer: left hand 27.6 cm at step 109 (121 steps, 0-120)
+  CLIP  Rescuer: head in Rescuer: right forearm 27 cm at step 20 (121 steps, 0-120)
+  CLIP  Rescuer: head in hook 26.6 cm at step 41 (121 steps, 0-120)
+  CLIP  Rescuer: head in Rescuer: left forearm 25 cm at step 14 (121 steps, 0-120)
+  CLIP  Rescuer: torso in strop loop on the hook 24 cm at step 104 (121 steps, 0-120)
+  ... 9 more pairs in run.json
+  look at: step 20, step 41, step 79, step 109 (front/side/back/other-NNNN.png)
+
+wire-unclip:
+  CLIP  Rescuer: torso in strop loop on the hook 24.5 cm at step 14 (27 steps, 0-26)
+  CLIP  Rescuer: left shin in Rescuer: right foot 23.9 cm at step 122 (6 steps, 119-124)
+  CLIP  Rescuer: torso in Rescuer: left forearm 17.5 cm at step 128 (123 steps, 118-240)
+  CLIP  Rescuer: left forearm in Rescuer: left foot 16.8 cm at step 121 (1 steps, 121-121)
+  CLIP  Rescuer: right shin in Rescuer: left foot 15.4 cm at step 125 (1 steps, 125-125)
+  CLIP  Rescuer: left thigh in Rescuer: right foot 14.7 cm at step 120 (3 steps, 120-122)
+  ... 31 more pairs in run.json
+  JOINT Rescuer left hand jumped in one step by 22.6 cm (limit 8) at step 119 (5 steps)
+  JOINT Rescuer right foot jumped in one step by 20.7 cm (limit 8) at step 129 (10 steps)
+  JOINT Rescuer right hand jumped in one step by 20 cm (limit 8) at step 119 (2 steps)
+  JOINT Rescuer right side of the torso shorter than its bone (58.6 cm) by 2.4 cm (limit 1) at step 118 (2 steps)
+  JOINT Rescuer right elbow bent backwards 11.8 deg (limit 5) at step 146 (5 steps)
+  JOINT Rescuer left foot jumped in one step by 17.9 cm (limit 8) at step 115 (7 steps)
+  ... 13 more joint lines in run.json
+  look at: step 14, step 119, step 121, step 122, step 128, step 129 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/kit-main/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 914.1 s

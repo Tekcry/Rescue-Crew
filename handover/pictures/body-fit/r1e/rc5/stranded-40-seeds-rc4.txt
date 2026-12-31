@@ -1,0 +1,40 @@
+END seed 1 over crew t 42.07 lost 30.05  alive 1
+END seed 2 over crew t 33.33 lost 28.95 t+3.4 on keel heli off 1.9 why  alive 0
+END seed 3 over null t 60.02 lost null  alive 1
+END seed 4 over crew t 33.68 lost 28.80 t+3.3 on keel heli off 1.9 why  alive 0
+END seed 5 over crew t 33.28 lost 29.05 t+3.4 on keel heli off 3.0 why  alive 0
+END seed 6 over crew t 47.35 lost 35.33  alive 1
+END seed 7 over null t 60.02 lost null  alive 1
+END seed 8 over crew t 40.92 lost 28.90  alive 1
+END seed 9 over crew t 41.37 lost 29.35  alive 1
+END seed 10 over null t 60.02 lost null  alive 1
+END seed 11 over crew t 34.65 lost 29.18 t+3.4 on keel heli off 3.8 why  alive 0
+END seed 12 over null t 60.02 lost null  alive 1
+END seed 13 over null t 60.02 lost null  alive 1
+END seed 14 over null t 60.02 lost null  alive 1
+END seed 15 over null t 60.02 lost null  alive 1
+END seed 16 over crew t 46.95 lost 34.93  alive 1
+END seed 17 over crew t 35.07 lost 29.60 t+3.4 on keel heli off 2.4 why  alive 0
+END seed 18 over null t 60.02 lost null  alive 1
+END seed 19 over null t 60.02 lost null  alive 1
+END seed 20 over crew t 40.92 lost 28.90  alive 1
+END seed 21 over null t 60.02 lost null  alive 1
+END seed 22 over null t 60.02 lost null  alive 1
+END seed 23 over crew t 42.17 lost 30.15  alive 1
+END seed 24 over null t 60.02 lost null  alive 1
+END seed 25 over crew t 41.43 lost 29.42  alive 1
+END seed 26 over null t 60.02 lost null  alive 1
+END seed 27 over crew t 42.48 lost 30.47  alive 1
+END seed 28 over crew t 41.53 lost 29.52  alive 1
+END seed 29 over crew t 41.45 lost 29.43  alive 1
+END seed 30 over crew t 40.88 lost 28.87  alive 1
+END seed 31 over crew t 65.03 lost 53.02  alive 1
+END seed 32 over crew t 41.10 lost 29.08  alive 1
+END seed 33 over crew t 41.18 lost 29.17  alive 1
+END seed 34 over crew t 41.43 lost 29.42  alive 1
+END seed 35 over crew t 33.62 lost 29.02 t+3.4 on keel heli off 3.9 why  alive 0
+END seed 36 over null t 60.02 lost null  alive 1
+END seed 37 over crew t 34.83 lost 30.53 t+3.5 on keel heli off 4.0 why  alive 0
+END seed 38 over null t 60.02 lost null  alive 1
+END seed 39 over null t 60.02 lost null  alive 1
+END seed 40 over crew t 41.75 lost 29.73  alive 1

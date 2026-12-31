@@ -1,0 +1,27 @@
+const fs=require('fs');function ed(f,L){let t=fs.readFileSync(f,'utf8');for(const[a,b]of L){if(t.split(a).length!==2)throw new Error(f+' x'+(t.split(a).length-1)+': '+a.slice(0,70));t=t.split(a).join(b)}fs.writeFileSync(f,t)}
+ed('js/outfit.js',[
+["const LIMB = { human: { up: .078, fore: .068, thigh: .1, shin: .085 }, dog: { up: .062, fore: .05, thigh: .075, shin: .052 } };",
+ "// human: the approved body. human0: the body before it, for whoever is still on the old skeleton (fire, space: a skeleton without `back`).\r\nconst LIMB = { human: { up: .07, fore: .058, thigh: .09, shin: .074 }, human0: { up: .078, fore: .068, thigh: .1, shin: .085 }, dog: { up: .062, fore: .05, thigh: .068, shin: .052 } };\r\n// A dog's legs are drawn from its flanks, not from the spine: [root joint, how much shorter, out to the side, along the spine, down from it]\r\nconst FLANK = { fore: ['s', .22 / .34, .04, .01, .12], hind: ['h', .22 / .36, .05, .04, .13] };"],
+["  paw: [['ball', [.07], 'glove']]\r\n};\r\nconst TORSO","  swimBoots: [['rbox', [.15, .13, .28, .055], INK, [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x4a5260, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', INK, 1.45], [0, .085, .01], nl]], // a swimmer's boots, shown when the fins are off\r\n  paw: [['ball', [.07], 'glove']]\r\n};\r\nconst TORSO"],
+["feet: crew ? 'fins' :","feet: crew ? ['fins', 'swimBoots'] :"],
+["R = LIMB[W.body], fat","R = LIMB[W.body === 'human' && !d.D.back ? 'human0' : W.body], fat"],
+["bones: [] };\r\n","bones: [] };\r\n  const dog = W.body === 'dog', l = Math.hypot(d.D.sh ? d.D.sh[1] : 0, d.D.back || 0); out.tilt = !dog && d.D.back ? [d.D.sh[1] / l, d.D.back / l] : null; // the trunk leans forward of the hips-to-shoulders line\r\n  const flank = (s, arm) => { const [j, k, x, y, z] = FLANK[arm ? 'fore' : 'hind']; return [d.p[j + s], k, s === 'L' ? -x : x, y, z]; }, legs = dog ? { L: [flank('L', 1), flank('L')], R: [flank('R', 1), flank('R')] } : null;\r\n"],
+["const arm = limb === 'up' || limb === 'fore', m = A.mesh(pill(R[limb] * fat * S, (arm ? d.D.arm : d.D.leg)[i] * S)","const arm = limb === 'up' || limb === 'fore', leg = dog ? legs[s][arm ? 0 : 1] : undefined, m = A.mesh(pill(R[limb] * fat * S, (arm ? d.D.arm : d.D.leg)[i] * S * (leg ? leg[1] : 1))"],
+["colour(W.body === 'dog' || arm","colour(dog || arm"],
+["d.p[a + s], d.p[b + s]]);","d.p[a + s], d.p[b + s], leg]);"],
+["for (const row of (foot ? FEET[W.feet] : HANDS[W.hands])) put(m, row, i ? -1 : 1);","\r\n    if (foot && Array.isArray(W.feet)) { const pair = W.feet.map(n => { const q = new T.Group(); for (const row of FEET[n]) put(q, row); if (globalThis.Scenery) Scenery.bake(q); q.userData.keep = true; m.add(q); return q; }); pair[0].visible = false; (out.fins || (out.fins = [])).push(pair); } /* fins and boots: the figure's update shows one of the two */\r\n    else for (const row of (foot ? FEET[W.feet] : HANDS[W.hands])) put(m, row, i ? -1 : 1);"],
+["if (W.body !== 'dog' && globalThis.Scenery) Scenery.bake(m); return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot]; });","if (!dog && globalThis.Scenery) Scenery.bake(m); return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot, dog ? legs[k[1]][foot ? 1 : 0] : null]; });"],
+]);
+ed('test/outfit.js',[
+["const holds=(f,d)=>JSON.stringify([where(f.g,f.torso),","const legOf=(l,d)=>l?[Object.keys(d.p).find(k=>d.p[k]===l[0]),...l.slice(1)]:null;\r\nconst holds=(f,d)=>JSON.stringify([f.tilt||null,(f.fins||[]).map(q=>q.map(m=>where(f.g,m))),where(f.g,f.torso),"],
+["f.bones.map(([m,p,q])=>[where(f.g,m),Object.keys(d.p).find(k=>d.p[k]===p),Object.keys(d.p).find(k=>d.p[k]===q)])","f.bones.map(([m,p,q,l])=>[where(f.g,m),Object.keys(d.p).find(k=>d.p[k]===p),Object.keys(d.p).find(k=>d.p[k]===q),legOf(l,d)])"],
+["f.ends.map(([m,p,q,foot])=>[where(f.g,m),Object.keys(d.p).find(k=>d.p[k]===p),Object.keys(d.p).find(k=>d.p[k]===q),foot])","f.ends.map(([m,p,q,foot,l])=>[where(f.g,m),Object.keys(d.p).find(k=>d.p[k]===p),Object.keys(d.p).find(k=>d.p[k]===q),foot,legOf(l,d)])"],
+["const HUM={arm:[.27,.27],leg:[.36,.36]},V=","const HUM={arm:[.27,.27],leg:[.36,.36]},D1=(look,o)=>new Rescue._.Doll({name:'t',look,...o}).D,NEW=D1('skipper'),DOG=D1('dog'),V="],
+["return {S,D:HUM,look,","return {S,D:o.dog?DOG:o.old?HUM:NEW,look,"],
+["for(const S of [1,1.2])STATES.push({own,dry,hurt,nohat,axe,S});","for(const S of [1,1.2])for(const old of [0,1])STATES.push({own,dry,hurt,nohat,axe,S,old}); // old: the skeleton fire and space are still on; otherwise the approved body"],
+["filter(s=>!s.own&&!s.nohat&&!s.axe)","filter(s=>!s.own&&!s.nohat&&!s.axe&&!s.old)"],
+["helmet off, axe, two sizes)","helmet off, axe, two sizes, both bodies)"],
+["'dog'])Art.lite(()=>{const d=doll(look,{dog:look==='dog',dry:1,S:1.2})","'dog'])for(const old of look==='dog'?[0]:[0,1])Art.lite(()=>{const d=doll(look,{dog:look==='dog',dry:1,S:1.2,old})"],
+["for(const o of [{dry:1},{own:{strops:2}},{}]){","for(const o of [{dry:1},{own:{strops:2}},{},{dry:1,old:1},{own:{strops:2},old:1},{old:1}]){"],
+["if(look==='dog'&&o.own)continue","if(look==='dog'&&(o.own||o.old))continue"]]);
+ed('test/stranded.js',[["run('monster', 'trawler', 2, out, 60, false);","run('monster', 'trawler', 1, out, 60, false); /* seed 1: the swimmer is in the water, clear of the wreck. On seed 2 they lie on the upturned hull it falls on, and one frame decides whether it kills them */"]]);

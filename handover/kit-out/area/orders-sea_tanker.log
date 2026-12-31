@@ -1,0 +1,24 @@
+ok   a full cabin (6 of 6) sends it off without being told
+ok   10 of 10 safe in 465 s over 2 landings
+ok   a full cabin (6 of 6) and the winch paid out: the rescuer goes all the same
+ok   a full cabin (6 of 6) and an order to get someone: the rescuer goes all the same
+ok   told to hold, it holds still: drifted 4.1 m in 12 s
+ok   flies to Captain in 42 s
+ok   and stays there: 6.0 m
+ok   holds when told: 0.8 m
+ok   with the player on the cable, someone is aboard in 45 s, order now none: its own plan
+ok   drops them off in 21 s
+ok   then says it is ready in 3 s
+ok   told nothing, it collects people: the first is aboard in 47 s
+ok   fetches Medic in 41 s
+ok   and nobody else: 0
+ok   then, still out there, carries on with the others
+ok   brings people one after another: two in 53 s
+ok   comes back when called in 20 s
+ok   goes down and unhooks in 4 s
+ok   then waits: stay
+ok   and comes back up in 12 s
+ok   pushes the raft out in 12 s
+ok   it opens in 3.9 s and the pilot says so
+ok   has no second one: "No raft aboard"
+ok   nobody in the water to try the raft on

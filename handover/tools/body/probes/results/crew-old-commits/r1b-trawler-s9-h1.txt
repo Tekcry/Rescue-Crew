@@ -1,0 +1,1 @@
+ok   trawler   storm    hover hold person: pilot    done saved 6/6 in 332 s, lowest grip 0.00, dropped 1, lowest height 9.6 m, airframe 1.00, helicopters lost 0, swimmers lost 0, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 1888, 10 trips, 0 s on foot, 1 falls, 0 seas aboard, 0.83 ms a step

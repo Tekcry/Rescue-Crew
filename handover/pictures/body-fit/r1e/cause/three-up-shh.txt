@@ -1,0 +1,14 @@
+
+KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/v-shh  ? ?  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+three-up              FAIL      210          0          0           3 none set      0  yes            36.5
+
+three-up:
+  JOINT Rescuer 1 right elbow bent backwards 109.2 deg (limit 5) at step 157 (56 steps)
+  JOINT Rescuer 1 right shoulder twisted inwards (the forearm folds 149 deg round from the front of the arm), past range by 58.8 deg (limit 0) at step 93 (21 steps)
+  JOINT Rescuer 1 right shoulder twisted outwards (the forearm folds 146 deg round from the front of the arm), past range by 55.5 deg (limit 0) at step 160 (7 steps)
+  look at: step 93, step 157, step 160 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/kit-v-shh/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 37.3 s

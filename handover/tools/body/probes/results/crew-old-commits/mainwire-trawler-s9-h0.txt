@@ -1,0 +1,8 @@
+     lost at 215 s: Biscuit, was carried on nothing at -58,22,5, 8 s in that state
+  HARMKILL by rotor sp 0.0 heli.v 1.6,-2.0,0.6 rel 1.38,2.89,-0.09 head rel 0.96,2.29,-0.02
+  DIE t=214.8 swimmer#0(active)(lead/on wire) mode off g none hipY 21.66 sea -0.87 hipAbove 22.53 wet 0.00 grip 0.73 own.grip 0.73 fade null load 0.08 maxLoad3s 8.09 fallV 8.30 fallT 3.47 prevFallV 8.30 prevFallT 3.47 dive<3s false sinceDive 313.75 L 4.35 heliAbove -3.06 modes 166.3:in 167.1:skid 167.6:in 168.8:sill 194.7:out 196.7:skid 198.0:out 198.8:off
+      at Sim.harmKill (zz-crew.js:8:341), <anonymous>:115:21)
+      at P.harmKill (zz-crew.js:10:576)
+      at Sim.peopleStep (zz-crew.js:8:341), <anonymous>:107:435)
+      at Sim.harmStep (zz-crew.js:8:341), <anonymous>:145:44)
+ok   trawler   storm    fight wind person: pilot    done saved 5/6 in 499 s, lowest grip 0.00, dropped 2, lowest height 9.6 m, airframe 1.00, helicopters lost 0, swimmers lost 1, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 2814, 15 trips, 12 s on foot, 3 falls, 0 seas aboard, 1.22 ms a step

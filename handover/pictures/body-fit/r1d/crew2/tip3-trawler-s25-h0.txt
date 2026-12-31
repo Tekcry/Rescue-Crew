@@ -1,0 +1,11 @@
+     hurt at 103 s: Cadet, water on no deck, 9.7 m/s on something hard or struck, wire 24 m, fell for 0.0 s, helicopter 17 m above
+  HARMKILL by rotor sp 0.0 heli.v -1.7,0.5,-1.4 rel 2.29,2.89,1.61 head rel 1.88,2.49,1.04
+  DIE t=192.8 swimmer#0(active)(lead/on wire) mode off g none hipY 23.94 sea -0.19 hipAbove 24.14 wet 0.00 grip 0.52 own.grip 0.52 fade null load 0.02 maxLoad3s 5.61 fallV 0.20 fallT 4.75 prevFallV 0.20 prevFallT 4.75 dive<3s false sinceDive 291.75 L 5.23 heliAbove -3.72 modes 162.2:in 163.0:skid 163.6:in 164.8:sill 171.9:out 173.9:skid 175.2:out 176.0:off
+      at Sim.harmKill (zz-crew.js:8:341), <anonymous>:115:21)
+      at P.harmKill (zz-crew.js:10:576)
+      at Sim.peopleStep (zz-crew.js:8:341), <anonymous>:107:435)
+      at Sim.harmStep (zz-crew.js:8:341), <anonymous>:145:44)
+     lost at 193 s: Cadet, was carried hurt on nothing at -94,24,31, 10 s in that state
+     lost at 404 s: Deckhand, was water on nothing at -69,-3,-22, 404 s in that state
+     lost at 405 s: Stoker, was water on nothing at -211,-4,20, 405 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 3/6 in 502 s, lowest grip 0.00, dropped 2, lowest height 9.0 m, airframe 1.00, helicopters lost 0, swimmers lost 1, killed by a fall 0, hurt or killed by the hook 1, wire parted 0, turned 2507, 22 trips, 23 s on foot, 13 falls, 0 seas aboard, 0.95 ms a step
