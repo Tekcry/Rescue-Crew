@@ -1,0 +1,102 @@
+# The tool kit
+
+One way to start the game for a tool, one list of scenes, one check command, one area command. Everything is under `handover/tools/kit/`. Nothing in the game, the old tools or the tests is changed by it.
+
+Run every command from the root of the worktree you want checked. The kit runs THAT worktree's game and measures with THAT worktree's `clipping.js`, `joints.js` and `anim-audit.js`, so a branch with a newer measuring tool is measured with its own. The kit itself can live in another worktree:
+
+```
+node C:/Users/Micha/RescueCrew/rc-kit/handover/tools/kit/check.js changed
+```
+
+Playwright is found in `rc-climb/node_modules` without setting anything (`NODE_PATH` or `RC_PLAYWRIGHT` override it). `SOFT=1` draws in software.
+
+## The three commands
+
+| Command | What it does |
+|---|---|
+| `check.js <scene\|area\|changed\|all>` | For each scene: clipping at every step, the joint list at every step, planted-limb slide, a strip, four views. One table, then ONE REVIEW SHEET (flagged frames first, then every frame). |
+| `area.js <area\|changed>` | The area's own tests, lockstep (`test/same.js`, full crew and one person + AI), then smoke. One table with exit codes and failing lines. |
+| `check.js --list` | The scenes and areas. |
+
+`changed` reads `git diff --name-only main` and picks scenes (or areas) through `scenes/MAP.js`.
+
+Options for `check.js`: `--out folder` (default `handover/kit-out` in the checked worktree, not committed; give it when the worktree is not yours), `--root worktree`, `--base branch`, `--no-flagged` (skip the second run), `--no-pics`, `--steps n`, `--no-sheet` (no review sheet), `--sheet-tier 2` (enlarge faults and looks only: a first pass, never the release review), `--everybody` (joints, and in space clipping, of everyone in the scene and not only the watched bodies), `--as "branch commit"` (the label to print when the root is a `git archive` copy of a tip).
+
+Build sessions: the short page with the exact commands and what to paste into a Gate 2 report is `FOR-BUILD-SESSIONS.md` beside this file.
+Options for `area.js`: `--jobs 3`, `--no-smoke`, `--no-lockstep`, `--timeout seconds`, `--out folder`.
+
+Time, measured 31 Dec with four build sessions also running: one scene 30 to 75 s, all six scenes 5 min 14 s. `area.js` time is the tests' own.
+
+## What comes out
+
+```
+<out>/table.txt, summary.json
+<out>/review-1.png, review-2.png ...  the review sheet, 2000 px wide pages: page 1 the summary, then the flagged frames enlarged (faults, looks, key poses), then every frame
+<out>/review.html, flags.json      the same sheet as one page, and the flags as data (made by handover/tools/flags/sheet.js; see flags/FLAGS.md)
+<out>/<scene>/run.json            every step: clipping lines, joint lines, slide, picture names
+<out>/<scene>/strip.jpg           the side view of every strip frame
+<out>/<scene>/<view>-<step>.png   front, side, back, other (the other player's view), 1000 x 640
+```
+
+Pictures are taken at every strip frame and at every flagged step (the deepest step of the worst clipping pairs, the worst joint steps, the worst slide). `run.json` is described in `feedback/status/kit-run-format.md`.
+
+## What the table means
+
+- `clip pairs`: pairs of parts deeper than 2 cm into each other on any step. Body against body, hook, helicopter, deck or whatever the scene names. Only the joined segments of one body are exempt. `deepest cm` is the worst.
+- `joint lines`: lines from the joint-limit tool (`handover/tools/JOINTS.md`), one per body, joint and fault.
+- `slide cm`: the furthest a hand or foot the scene calls planted moved from where it was put, in the frame of what it is on. Over 2 cm fails. `none set` = the scene names no planted limb.
+- `same twice`: flagged pictures come from a second run. `yes` = the second run had every joint where the first had it. `NO` = the scene is not repeatable; say so in any report.
+- `n/m`: not measured (said in a note). A scene with clipping not measured cannot pass.
+- `pass`: all of the above clean and no page error. `BROKE`: the scene did not run; the error is printed.
+
+## What it does NOT check - a person must judge these from the pictures
+
+- **Technique**: whether the move is the researched method. The kit has no idea.
+- **Contact**: whether people who should hold each other do. 2 cm is about passing through, never a reason to move people apart.
+- **Weight and gravity**: load under what carries it, limp parts drooping, effort shown.
+- Hands and feet that should be planted but that the scene does not name.
+- The curved steel of the trawler hull (`test/hull-clip.js` does, and `area.js trawler` runs it). Gear a scene does not name (straps, ropes).
+- Whether the camera is inside something in the player's own view.
+- Sound, a tablet, a real controller, online play.
+
+`pass` means the lists are clean. `feedback/ACCEPTANCE-GATE.md` still applies in full: technique, contact, weight and limbs come first, and every picture is opened.
+
+## Add a scene
+
+One file in `scenes/`, named after the scene. Copy the nearest one. The least it needs:
+
+```js
+module.exports = {
+  name: 'skid-out', area: 'heli', title: 'From the seat on to the skid step',
+  mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'],     // one pad per crew entry
+  steps: 204, every: 17,                                                  // how long it is watched; a picture set every 17 steps
+  clip: { heli: true },                                                   // at sea: heli, deck, hook: false, allow. Or 'fire', or 'space'
+  setup: () => { const s = S(), d = s.swimmer; pin = s.heli.pos.clone(); go(120);   // runs in the page: get to the moment
+    Kit.watch = [d]; Kit.names = ['Rescuer']; AA.tracks = Kit.watch; AA.names = Kit.names;   // who is measured (at sea the audit's AA wants them too)
+    Kit.act = i => { if (i === 4) hold(0); if (i === 7) hold(0, false); };            // what the controller does at each step
+    Kit.label = () => d.mode; }
+};
+```
+
+Optional: `planted: [{ who: 0, j: 'fL', on: 'the skid step', frame: 'hl', when: r => r.pin.includes('fL') }]` (frames: `hl` helicopter, `gl` deck, `hook`, `hookb` from the hook in the body's own axes, `hookhl`, `o:k:j`, `w` world; `scenes/_holds.js` has the doorway's hands and feet ready made; a limb that was never planted in the run is left out of the table); `views: { front, side, back, other }`, each `{ heli: [eye, at, fov] }`, `{ level: [right, up, ahead], fov }` round the body, `{ body: [...] }` in the body's own axes, `{ from: k }` out of watched body k's head, or set `Kit.views.side = () => [eye, at, fov]` in the setup; `Kit.done = i => bool` to stop early; `Kit.parts = set => { set.parts.push(Clipping.part(...)) }` for more surfaces; `everybody: true` to read the joints of everyone in the sim.
+
+In the page: `S()` sim, `St()` stage, `go(n)`, `hold(button, on, pad)`, `tap`, `stick(x, y, pad)`, `pin`, `V3`, `__x(code)`; at sea also the audit's `pickup`, `putFree`, `onDeck`, `aimStick`. A scene copied from `anim-audit-scenes.js` or `joints-moves.js` runs as it stands (`AA.tracks`, `AA.act`, `LABEL`, `JT.act`, `JT.done`, `JT.free`).
+
+If the scene is in a new area, add the area's files to `scenes/MAP.js` and its tests to `AREAS` in `area.js`.
+
+## Use the boot in your own tool
+
+```js
+const Boot = require('<rc-kit>/handover/tools/kit/boot.js');
+const b = await Boot.launch();
+const g = await Boot.open(b, { root: '.', mission: 'trawler', weather: 'storm', seed: 7, crew: ['swimmer', 'swimmer'] });
+const mode = await Boot.reach(g, () => { go(120); return S().swimmer.mode; });
+await g.page.screenshot({ path: 'x.png' }); await g.close(); await b.close();
+```
+
+## Known limits
+
+- Default views in a tight room (space) are brought in until no wall is in the way and the lens widened; a hand-set view per scene is better.
+- The second run doubles the time of a scene that has something flagged.
+- `area.js` knows the "fails on main too" list as of 31 Dec (top of `area.js`). Remove a line when its fix lands.
+- The old tools are untouched. Fold them into the kit after anim-audit, body-fit and space-move have merged.
