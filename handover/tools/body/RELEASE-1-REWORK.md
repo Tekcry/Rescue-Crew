@@ -62,7 +62,9 @@ Still over the limit in the cabin, all visible in the pictures:
 - Head in cabin fittings, the point the review asked to resolve. NOT resolved. Measured: the piece is the rescue basket stowed on the back wall over bench seat 1, its lower red float. The captain's hat is under it. Main 23.9-26.3 cm, this build 28.4-31. The new body sits 4 cm taller and 6 cm further back. The float's underside is at 0.65 m, the hat top at 0.92 m, the roof at 1.63 m, the basket 0.75 m tall: it cannot go higher, and no sitting posture clears it. Fix needs the stowed basket moved or stowed flatter (helicopter art, about 0.5 h). Left for the orchestrator's ruling because it changes the cabin's look. `bench-head-01.png` against `main/bench-head-01.png` shows both.
 - Bench casualty alone (`bench` scene): main 22 lines, this build 9. After the head: thigh in own hand 4.1-5.2, torso in own hand 3.2-4.3.
 
-### 5. Fin blades into the deck - fixed
+### 5. Fin blades into the deck - fixed on a steady deck; known on an unstable boat, replaced by the waist clip
+
+Owner, 31 Dec 19:25, from play: "feet/flippers still clip when on a boat that is unstable". Ruling: fins go to a clip at the waist out of the water (own release, technique card first). No more work on this fix.
 
 `deck-run`, sampled five times a build (the scene's timing is not repeatable, one sample is not a number):
 
