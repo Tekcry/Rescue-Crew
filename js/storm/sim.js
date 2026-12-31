@@ -129,11 +129,13 @@ function settle(l, k) {
 }
 
 // ---------- Active ragdoll: a jointed body whose muscles pull it towards poses ----------
-const HUMAN = { sh: [.21, .48, 0], hp: [.12, 0, 0], nk: [0, .56, 0], hd: [0, .86, .03], arm: [.27, .27], leg: [.36, .36], mass: 1 };
+// The approved body: shoulder joints lower and wider, hips a little wider, the head higher so a neck shows. back: the shoulder joints sit that far behind the middle of the chest, so the trunk is DRAWN leaning that much forward of the line from hips to shoulders (Figure, js/storm/art.js); the neck and head are placed to match
+const HUMAN = { sh: [.225, .43, 0], hp: [.13, 0, 0], nk: [0, .559, .026], hd: [0, .883, .071], back: .02, arm: [.27, .27], leg: [.36, .36], mass: 1 };
+const HUMAN0 = { sh: [.21, .48, 0], hp: [.12, 0, 0], nk: [0, .56, 0], hd: [0, .86, .03], arm: [.27, .27], leg: [.36, .36], mass: 1 }; // the body before it: space and Dead Air stay on it until their own gloves, holds and suit are fitted (js/space/limbs.js places the trunk by these numbers)
 const DOG   = { sh: [.13, .56, 0], hp: [.12, 0, 0], nk: [0, .66, -.1], hd: [0, .86, -.24], arm: [.17, .17], leg: [.18, .18], mass: .38 };
 class Doll {
   constructor(o) {
-    const D = this.D = o.look === 'dog' ? DOG : HUMAN, S = this.S = o.scale || 1.2, M = D.mass, vest = o.vest ?? (o.look === 'dog' ? 3.3 : 3);
+    const D = this.D = o.look === 'dog' ? DOG : o.old ? HUMAN0 : HUMAN, S = this.S = o.scale || 1.2, M = D.mass, vest = o.vest ?? (o.look === 'dog' ? 3.3 : 3);
     Object.assign(this, { name: o.name, look: o.look, state: 'water', dog: D === DOG, warm: 1, seed: Dice.roll() * 9 + (o.i || 0), effort: 0, limp: 0 });
     const p = this.p = {
       hd: part(6 * M, .2 * S, 1.2), nk: part(5 * M, .1 * S, vest),
@@ -279,7 +281,7 @@ class Doll {
   poseStand(s, o, ph, arg, name) { { // feet on a deck: a planted stance, or a run with high knees and pumping arms
     const k = name === 'run' ? .35 + arg.k * .65 : 0, a = (this.gait || 0) + o, h = arg.hold && arg.hold[s];
     this.feet(s, s * (.13 - .04 * k), -.72 + .3 * k * Math.max(0, Math.cos(a)), .46 * k * Math.sin(a), 1.3);
-    if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else if (arg.arms && s > 0) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (k) this.hands(s, s * .27, .2 + .12 * k * Math.sin(a + 3.1), .12 + .34 * k * Math.sin(a + 3.1), .9); else this.hands(s, s * .3, .02, .06, .5); }
+    if (h) this.reach('arm', s, a4.set(h.x, h.y, h.z), .8); else if (arg.arms && s > 0) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else if (k) this.hands(s, s * .27, .2 + .12 * k * Math.sin(a + 3.1), .12 + .34 * k * Math.sin(a + 3.1), .9); else this.hands(s, s * .32, .02, .06, .5); }
   }
   poseTrot(s, o, ph, arg) { { const k = .15 + arg.k * .85, a = (this.gait || 0) + o; this.reach('arm', s, this.local(s * .14, .56 + .2 * k * Math.sin(a), .34 - .12 * k * Math.max(0, Math.cos(a)), a4), 1); this.reach('leg', s, this.local(s * .12, .02 + .2 * k * Math.sin(a + 3.1), .34 - .12 * k * Math.max(0, Math.cos(a + 3.1)), a4), 1); } }
   poseCrew(s, o, ph, arg) { if (s > 0) this.hands(s, .1, .8 + .06 * Math.sin(ph * 2) + arg * .1, .46, 1); else this.hands(s, -.34, .5, .25, 1); this.feet(s, s * .16, -.42, s > 0 ? .3 : .46, .8); }
