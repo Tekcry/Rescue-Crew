@@ -1,0 +1,8 @@
+slide-rope            FAIL      121         29         33           4 none set      0  yes            29.3
+  CLIP  Rescuer: head in Rescuer: left hand 33 cm at step 114 (39 steps, 82-120)
+  CLIP  Rescuer: head in Rescuer: left forearm 33 cm at step 117 (38 steps, 83-120)
+  CLIP  Rescuer: head in Rescuer: right hand 27.4 cm at step 120 (46 steps, 48-120)
+  CLIP  Rescuer: head in hook 23.2 cm at step 117 (28 steps, 93-120)
+  CLIP  Rescuer: head in Rescuer: right forearm 22.8 cm at step 120 (44 steps, 77-120)
+  CLIP  Rescuer: torso in strop loop on the hook 21 cm at step 112 (29 steps, 92-120)
+  by rule (steps): KEY 4, PHASE 7, JOINT 4, KIT 6, CAMERA 1, MOTION 2, CLIP 4, DEEP 1
