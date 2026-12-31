@@ -47,9 +47,10 @@ Kit.partNames = new Set(); Kit.seen = set => { for (const p of (set && set.parts
 
 // ----- one row for the record: where every joint of everybody watched is, and what carries them -----
 Kit.sample = () => {
-  const s = S(), h = s.heli || null, qi = h && h.q ? new T.Quaternion().copy(h.q).conjugate() : null, v = new T.Vector3(), row = { t: r4(s.t || 0), d: [] };
+  const s = S(), h = s.heli || null, qi = h && h.q ? new T.Quaternion().copy(h.q).conjugate() : null, v = new T.Vector3(), row = { t: r4(s.t || 0), d: [], hook: s.hook && s.hook.x !== undefined ? [r4(s.hook.x), r4(s.hook.y), r4(s.hook.z)] : null };
   for (const d of Kit.people()) { const w = [], hl = qi ? [] : null; for (const j of J) { const q = d.p[j]; w.push(r4(q.x), r4(q.y), r4(q.z)); if (hl) { v.set(q.x, q.y, q.z).sub(h.pos).applyQuaternion(qi); hl.push(r4(v.x), r4(v.y), r4(v.z)); } }
-    row.d.push({ w, hl, mode: d.mode || d.state || '', pin: d.own && d.own.pins ? Object.keys(d.own.pins).filter(j => d.own.pins[j]).join(' ') : '' }); }
+    let ring = null; try { if (typeof d.local === 'function') { d.local(0, .4, .17, v); ring = [r4(v.x), r4(v.y), r4(v.z)]; } } catch (e) { ring = null; } /* the chest ring, where js/main.js starts the strap it draws up to the hook */
+    row.d.push({ w, hl, ring, rad: { aL: d.p.aL && d.p.aL.r || null, aR: d.p.aR && d.p.aR.r || null }, mode: d.mode || d.state || '', pin: d.own && d.own.pins ? Object.keys(d.own.pins).filter(j => d.own.pins[j]).join(' ') : '' }); }
   return row;
 };
 

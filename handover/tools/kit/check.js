@@ -43,14 +43,18 @@ function inFrame(f, r, k, j) {
   if (f[0] === 'o') { const [, k2, j2] = f.split(':'), o = r.d[+k2]; return o ? sub(at(d.w, jid(j)), at(o.w, jid(j2))) : null; }
   return d[f] ? at(d[f], jid(j)) : null;
 }
-function slides(rec, planted, who) {
+// frame 'strap': a hand on the strap between the chest ring and the hook is measured ON THE STRAP (the line the game draws, chest ring to hook): how far along it from the chest ring, and how far the hand's middle is off its line.
+// The slide is the change of the distance along it. From the hook in body axes (frame 'hookb') a hand that keeps its place on the strap still reads as moving, because the strap pivots at the chest ring as the body leans.
+function strapAt(o, k, j) { const d = o && o.d && o.d[k]; if (!d || !d.ring || !o.hook) return null; const U = sub(o.hook, d.ring), L = len(U); if (L < .2 || L > 1.3) return null; const u = U.map(x => x / L), P = sub(at(d.w, jid(j)), d.ring), al = P[0] * u[0] + P[1] * u[1] + P[2] * u[2], off = len([P[0] - al * u[0], P[1] - al * u[1], P[2] - al * u[2]]); return { al, off, L, rad: d.rad ? d.rad[j] : null }; }
+function slides(rec, planted, who, own) {
   const perStep = rec.map(() => []), worst = [];
   for (const c of planted || []) { const k = c.who || 0, f = c.frame || 'hl'; let p0 = null, gi = null, w = { who: who[k], limb: JN[c.j], on: c.on, cm: 0, meanCm: null, spans: 0, step: 0 }, sum = 0, cur = 0;
-    for (let i = Math.max(0, c.from || 0); i <= Math.min(rec.length - 1, c.to || rec.length - 1); i++) { const r = rec[i], d = r.d[k], row = d ? { ...d, t: r.t, all: r.d } : null, on = !row ? false : c.when === 'step' ? row.pl && row.pl[c.j[1] === 'L' ? 0 : 1] : c.when ? c.when(row) : true, p = on ? inFrame(f, r, k, c.j) : null;
+    for (let i = Math.max(0, c.from || 0); i <= Math.min(rec.length - 1, c.to || rec.length - 1); i++) { const r = rec[i], d = r.d[k], row = d ? { ...d, t: r.t, all: r.d } : null, on = !row ? false : c.when === 'step' ? row.pl && row.pl[c.j[1] === 'L' ? 0 : 1] : c.when ? c.when(row) : true, sp = on && f === 'strap' ? strapAt(own && own[i], k, c.j) : null, p = !on ? null : f === 'strap' ? (sp ? [sp.al, 0, 0] : null) : inFrame(f, r, k, c.j);
+      if (sp) { const S = w.strap || (w.strap = { steps: 0, alongCm: [1e9, -1e9], offCm: [1e9, -1e9], lengthCm: [1e9, -1e9], handRadiusCm: sp.rad ? r1(sp.rad * 100) : null }), mm = (a, x) => { a[0] = Math.min(a[0], r1(x * 100)); a[1] = Math.max(a[1], r1(x * 100)); }; S.steps++; mm(S.alongCm, sp.al); mm(S.offCm, sp.off); mm(S.lengthCm, sp.L); }
       if (!p || d.gi !== gi && f === 'gl') { if (p0) { sum += cur; w.spans++; } p0 = null; cur = 0; gi = d ? d.gi : null; if (!p) continue; }
       if (!p0) { p0 = p; cur = 0; perStep[i].push({ who: w.who, limb: w.limb, on: c.on, cm: 0 }); continue; }
       const e = len(sub(p, p0)) * 100; cur = Math.max(cur, e); perStep[i].push({ who: w.who, limb: w.limb, on: c.on, cm: r1(e) }); if (e > w.cm) { w.cm = r1(e); w.step = i; } }
-    if (p0) { sum += cur; w.spans++; } w.meanCm = w.spans ? r1(sum / w.spans) : null; w.over = w.cm > LIMITS.slideCm; worst.push(w); }
+    if (p0) { sum += cur; w.spans++; } w.meanCm = w.spans ? r1(sum / w.spans) : null; w.over = !c.beside && w.cm > LIMITS.slideCm; if (c.beside) w.beside = true; if (w.strap && w.strap.handRadiusCm !== null) w.strap.palmGapCm = [r1(w.strap.offCm[0] - w.strap.handRadiusCm), r1(w.strap.offCm[1] - w.strap.handRadiusCm)]; worst.push(w); }
   return { perStep, worst };
 }
 
@@ -78,7 +82,7 @@ async function runScene(b, sc, o) {
     const rec = (res.rec && res.rec.length >= rows.length ? res.rec : res.own).slice(0, rows.length), state = res.own;
     run.stepsRun = rows.length; run.views = VIEWS; run.everybody = !!(sc.everybody || o.everybody); if (run.everybody) notes.push('joint lines are of EVERYBODY in the scene, not only the watched: ' + res.who.join(', '));
     // planted limbs
-    const SL = slides(rec, sc.planted, res.who); SL.perStep.forEach((l, i) => { if (rows[i]) rows[i].slide = l; });
+    const SL = slides(rec, sc.planted, res.who, res.own); SL.perStep.forEach((l, i) => { if (rows[i]) rows[i].slide = l; });
     // the audit's own measure() on the same record, where the worktree has it: its planted figures beside the kit's, and its motion numbers
     if (g.measure && res.rec && sc.planted && sc.planted.length) { try { run.audit = {}; res.who.forEach((w, k) => { const cs = sc.planted.filter(c => (c.who || 0) === k); if (!cs.length) return; const m = g.measure(rec, k, { frame: cs[0].frame === 'hookhl' ? 'hl' : cs[0].frame || 'hl', contacts: cs }); run.audit[w] = { planted: m.planted, jointJump: m.jointJump, pop: m.pop, bodyTravel: m.bodyTravel };
       m.planted.forEach((p, i) => { const mine = SL.worst.filter(x => x.who === w)[i]; if (mine && Math.abs(mine.cm - p.slideCm) > .11) notes.push('planted ' + p.what + ': the audit\'s measure() says ' + p.slideCm + ' cm, the kit ' + mine.cm + ' cm'); }); }); } catch (e) { notes.push('the audit\'s measure() could not be run on this record: ' + e.message); } }
@@ -121,7 +125,7 @@ function table(runs, o) {
     if (r.worst && r.worst.clip.length > 6) L.push('  ... ' + (r.worst.clip.length - 6) + ' more pairs in run.json');
     for (const w of (r.worst ? r.worst.joints : []).slice(0, 6)) L.push('  JOINT ' + w.who + ' ' + w.joint + ' ' + w.kind + ' ' + w.value + ' ' + w.unit + ' (limit ' + w.limit + ') at step ' + w.step + ' (' + w.steps + ' steps)');
     if (r.worst && r.worst.joints.length > 6) L.push('  ... ' + (r.worst.joints.length - 6) + ' more joint lines in run.json');
-    for (const w of (r.worst ? r.worst.slide : [])) if (w.spans) L.push('  ' + (w.over ? 'SLIDE' : 'slide') + ' ' + w.who + ' ' + w.limb + ' on ' + w.on + ' ' + w.cm + ' cm at step ' + w.step);
+    for (const w of (r.worst ? r.worst.slide : [])) if (w.spans) L.push('  ' + (w.over ? 'SLIDE' : 'slide') + ' ' + w.who + ' ' + w.limb + ' on ' + w.on + ' ' + w.cm + ' cm at step ' + w.step + (w.beside ? ' (printed beside, not judged)' : '') + (w.strap ? '; on the strap ' + w.strap.steps + ' steps, ' + w.strap.alongCm[0] + ' to ' + w.strap.alongCm[1] + ' cm up it from the chest ring; middle of the hand ' + w.strap.offCm[0] + ' to ' + w.strap.offCm[1] + ' cm off its line' + (w.strap.palmGapCm ? ' = ' + w.strap.palmGapCm[0] + ' to ' + w.strap.palmGapCm[1] + ' cm between the surface of the hand (radius ' + w.strap.handRadiusCm + ') and the strap\'s middle line' : '') + '; strap drawn ' + w.strap.lengthCm[0] + ' to ' + w.strap.lengthCm[1] + ' cm long' : ''));
     for (const w of r.soles || []) L.push('  sole  ' + w.who + ' ' + w.limb + ' (boot and fin, every drawn point) on the ' + w.on + ': deepest ' + w.deepCm + ' cm under the surface at step ' + w.deepStep + ' (over 2 cm for ' + w.deepSteps + ' of ' + w.steps + ' steps, mean ' + w.meanDeepCm + ' cm), lowest point on average ' + w.meanHeightCm + ' cm above it, widest gap under a planted foot ' + w.gapCm + ' cm at step ' + w.gapStep + (w.surfaceSamples ? '; the surface function against the DRAWN surface under the foot: ' + w.surfaceOffCm + ' cm (worst ' + w.surfaceWorstCm + ' cm, ' + w.surfaceSamples + ' samples' + (w.surfaceNone ? ', ' + w.surfaceNone + ' with nothing drawn within 50 cm' : '') + ')' : w.surfaceSamples === 0 ? '; the surface function was NOT checked against the drawn surface' + (w.surfaceNone ? ' (' + w.surfaceNone + ' samples, nothing drawn within 50 cm): figures n/m against the picture' : '') : ''));
     for (const e of (r.errors || []).slice(0, 4)) L.push('  ERROR ' + e); for (const n of r.notes || []) L.push('  note: ' + n);
     if (r.flagged && r.flagged.length) L.push('  look at: ' + r.flagged.map(f => 'step ' + f.step).join(', ') + ' (front/side/back/other-NNNN.png)'); }
