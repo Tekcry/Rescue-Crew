@@ -1,0 +1,18 @@
+ok   trawler   rescuer down there, on a deck or in the water, after 28 s
+ok   trawler   crash with a rescuer out: rescue goes on; it hit at 11.8 m/s, 2 of those aboard killed and 0 thrown clear, the passenger lost
+ok   trawler   relief helicopter 45.0 s after the first was lost, airframe 1, fuel 1.00
+ok   trawler   whoever died in it stays dead, and somebody new is in their place in the new one (sill)
+ok   trawler   and it flies: 17 m up
+ok   trawler   squall: rescuer dead, pilot alive: rescue goes on
+ok   trawler   squall: relief 1 after 45.0 s, a new body in the helicopter; the dead one stays dead where it lies
+ok   trawler   squall: and goes out again
+ok   trawler   squall: relief 2 after 45.0 s, a new body in the helicopter; the dead one stays dead where it lies
+ok   trawler   storm: rescuer dead, pilot alive: rescue goes on
+ok   trawler   storm: relief 1 after 90.0 s, a new body at the base; the dead one stays dead where it lies
+ok   trawler   storm: picked up from the base after 3 s
+ok   trawler   storm: and goes out again
+ok   trawler   storm: after that nobody comes: still dead 0 s on, rescue over: crew
+ok   trawler   monster: rescuer dead, pilot alive: rescue goes on
+ok   trawler   monster: in a monster nobody comes: still dead 0 s on, rescue over: crew
+ok   trawler   squall, crash with everyone aboard: it waits for the relief, which comes after 45 s with a whole crew
+ok   trawler   monster, blades lost 60 m up with everyone aboard: crew when it hits, 4.2 s later (26 m/s)
