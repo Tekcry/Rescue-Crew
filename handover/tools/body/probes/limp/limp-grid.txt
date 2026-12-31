@@ -1,0 +1,11 @@
+LE=.1 LH=.004 | FAIL 3 | still at rest: 0.53 flies off: 20.3 nothing faster than 6.6  | still at rest: 0.53 m/s;nothing flies off: 20.3 m/s at most;walks 5.6 m and they slide 4.3 m be;
+LE=.1 LH=.002 | FAIL 3 | still at rest: 0.53 flies off: 20.3 nothing faster than 5.7  | still at rest: 0.53 m/s;nothing flies off: 20.3 m/s at most;walks 5.6 m and they slide 4.3 m be;
+LE=.1 LH=.007 | FAIL 3 | still at rest: 0.53 flies off: 20.3 nothing faster than 6.5  | still at rest: 0.53 m/s;nothing flies off: 20.3 m/s at most;walks 5.5 m and they slide 4.1 m be;
+LE=.06 LH=.004 | FAIL 3 | still at rest: 8.86 flies off: 20.3 nothing faster than 5.9  | still at rest: 8.86 m/s;nothing flies off: 20.3 m/s at most;walks 5.5 m and they slide 4.2 m be;
+LE=.06 LH=.002 | FAIL 3 | still at rest: 9.00 flies off: 20.3 nothing faster than 5.8  | still at rest: 9.00 m/s;nothing flies off: 20.3 m/s at most;walks 5.5 m and they slide 4.2 m be;
+LE=.06 LH=.007 | FAIL 3 | still at rest: 8.63 flies off: 20.3 nothing faster than 6.7  | still at rest: 8.63 m/s;nothing flies off: 20.3 m/s at most;walks 5.6 m and they slide 4.2 m be;
+LE=.15 LH=.004 | FAIL 3 | still at rest: 0.44 flies off: 20.3 nothing faster than 11.0  | nothing flies off: 20.3 m/s at most;walks 5.6 m and they slide 4.2 m be;along the floor: hips no higher tha;
+LE=.15 LH=.002 | FAIL 2 | still at rest: 0.45 flies off: 20.3 nothing faster than 7.4  | nothing flies off: 20.3 m/s at most;walks 5.5 m and they slide 4.2 m be;
+LE=.15 LH=.007 | FAIL 2 | still at rest: 0.46 flies off: 20.3 nothing faster than 5.8  | nothing flies off: 20.3 m/s at most;walks 5.5 m and they slide 4.1 m be;
+LE=.1 LH=.004 LT=.08 | FAIL 3 | still at rest: 0.55 flies off: 18.6 nothing faster than 7.2  | still at rest: 0.55 m/s;nothing flies off: 18.6 m/s at most;walks 5.6 m and they slide 4.2 m be;
+LE=.1 LH=.004 LT=.2 | FAIL 3 | still at rest: 2.44 flies off: 15.1 nothing faster than 5.5  | still at rest: 2.44 m/s;nothing flies off: 15.1 m/s at most;walks 5.6 m and they slide 4.3 m be;

@@ -1,0 +1,5 @@
+const fs = require('fs'), path = require('path'), root = process.argv[2], js = path.join(root, 'js'), warn = console.warn; console.warn = () => {}; require(path.join(js, 'math.js')); require(path.join(js, 'water.js')); globalThis.THREE = require(path.join(root, 'vendor/three.min.js')); console.warn = warn;
+for (const f of ['storm/sim', 'storm/limp', 'storm/ships', 'fire/tower', 'fire/wood', 'fire/ruin', 'fire/wet', 'fire/reel', 'fire/sim', 'fire/bar', 'fire/burn', 'fire/rack', 'fire/rope', 'fire/flee', 'fire/basket', 'fire/medic']) (0, eval)(fs.readFileSync(path.join(js, f + '.js'), 'utf8'));
+const { FireSim } = Fire; Dice.seed(1); const s = new FireSim('storm', { plights: false, crew: ['truck', 'firefighter'] }), d = s.people.filter(p => !p.dog)[0];
+console.log('S', d.S, 'tall', d.tall, Object.entries(d.p).map(([k, q]) => k + ' r' + (q.r || 0).toFixed(3) + ' w' + (q.w || 0).toFixed(3)).join(' | '));
+console.log(d.links.map(l => Object.values(l).filter(v => typeof v === 'number').map(v => +v.toFixed(3)).join('/')).join(' '));

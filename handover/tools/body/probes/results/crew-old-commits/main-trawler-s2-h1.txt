@@ -1,0 +1,2 @@
+     hurt at 209 s: Deckhand, water on no deck, 10.5 m/s on something hard or struck, wire 20 m, fell for 0.0 s, helicopter 19 m above
+ok   trawler   storm    hover hold person: pilot    done saved 6/6 in 387 s, lowest grip 0.00, dropped 1, lowest height 9.4 m, airframe 1.00, helicopters lost 0, swimmers lost 0, killed by a fall 0, hurt or killed by the hook 1, wire parted 0, turned 1792, 7 trips, 0 s on foot, 1 falls, 0 seas aboard, 1.82 ms a step

@@ -1,0 +1,4 @@
+// patch: replace HUMAN skeleton numbers from env. SH="x,y,z" HP= NK= HD= BACK= ; REP="a=>b" raw replace pairs separated by '|||' (each 'from=>to'), applied to sim.js
+module.exports = (f, src) => { if (f !== 'sim') return src; const a = "const HUMAN = { sh: [.225, .43, 0], hp: [.13, 0, 0], nk: [0, .559, .026], hd: [0, .883, .071], back: .02,"; if (!src.includes(a)) throw new Error('no HUMAN');
+  const e = process.env, b = `const HUMAN = { sh: [${e.SH || '.225, .43, 0'}], hp: [${e.HP || '.13, 0, 0'}], nk: [${e.NK || '0, .559, .026'}], hd: [${e.HD || '0, .883, .071'}], back: ${e.BACK || '.02'},`; src = src.replace(a, b);
+  for (const r of (e.REP || '').split('|||').filter(Boolean)) { const [x, y] = r.split('=>'); if (!src.includes(x)) throw new Error('no ' + x); src = src.replace(x, y); } return src; };

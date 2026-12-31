@@ -1,0 +1,16 @@
+main seed 1: trawler ENDED "done" at 628 s | helicopter down true | relief coming false | swimmers dead | people lost,safe,lost,lost,lost,lost
+r1 seed 1: trawler ENDED "done" at 627 s | helicopter down true | relief coming false | swimmers dead | people lost,safe,lost,lost,lost,lost
+main seed 2: trawler ENDED "done" at 602 s | helicopter down true | relief coming false | swimmers dead | people safe,lost,lost,lost,safe,lost
+r1 seed 2: trawler ENDED "done" at 609 s | helicopter down true | relief coming false | swimmers dead | people safe,lost,lost,lost,safe,lost
+main seed 3: trawler NOT ENDED at 1200 s | helicopter down true | relief coming false | swimmers free at base | people lost,lost,lost,lost,safe,lost
+r1 seed 3: trawler ENDED "done" at 615 s | helicopter down true | relief coming false | swimmers dead | people lost,lost,lost,lost,safe,lost
+main seed 4: trawler ENDED "done" at 605 s | helicopter down true | relief coming false | swimmers dead | people safe,lost,lost,lost,safe,lost
+r1 seed 4: trawler ENDED "done" at 611 s | helicopter down true | relief coming false | swimmers dead | people safe,lost,lost,lost,safe,lost
+main seed 5: trawler ENDED "done" at 601 s | helicopter down true | relief coming false | swimmers dead | people lost,safe,lost,lost,lost,lost
+r1 seed 5: trawler ENDED "done" at 619 s | helicopter down true | relief coming false | swimmers dead | people lost,safe,lost,lost,lost,lost
+main seed 6: trawler ENDED "done" at 618 s | helicopter down true | relief coming false | swimmers dead | people lost,safe,lost,lost,lost,lost
+r1 seed 6: trawler ENDED "done" at 621 s | helicopter down true | relief coming false | swimmers dead | people lost,safe,lost,lost,lost,lost
+main seed 7: trawler ENDED "done" at 610 s | helicopter down true | relief coming false | swimmers dead | people lost,safe,lost,lost,lost,lost
+r1 seed 7: trawler ENDED "done" at 609 s | helicopter down true | relief coming false | swimmers dead | people lost,safe,lost,lost,lost,lost
+main seed 8: trawler ENDED "done" at 590 s | helicopter down true | relief coming false | swimmers dead | people lost,safe,lost,lost,lost,lost
+r1 seed 8: trawler ENDED "done" at 592 s | helicopter down true | relief coming false | swimmers dead | people lost,safe,lost,lost,lost,lost

@@ -1,0 +1,1 @@
+(() => { const f2 = v => +v.toFixed(2), P3 = q => [q.x, q.y - 2 * F, q.z].map(f2).join(','), out = []; for (let i = 0; i < 5; i++) { out.push('A ' + P3(A.f.c) + ' feet ' + P3(A.p.fL) + ' ' + P3(A.p.fR) + ' head ' + P3(A.p.hd) + '   B ' + P3(B.f.c) + ' feet ' + P3(B.p.fL) + ' ' + P3(B.p.fR) + ' head ' + P3(B.p.hd)); go(60); } return out.join('\n'); })()
