@@ -65,10 +65,12 @@ Rules for a row:
 
 ## What a jumped game does differently
 
-- A small blue tag at the left edge: `JUMP <rescue> <place>`. It goes when that rescue is left (Restart, Play again, Main menu all make an ordinary one).
+- A small blue tag at the left edge. It says `JUMP loading` from the moment the page's own script has run (before `js/jump.js` has even arrived), then `JUMP <rescue> <place>`. It goes when that rescue is left (Restart, Play again, Main menu all make an ordinary one).
 - No best result is kept from it, and it is not measured against the kept best. The end screen says `(jump: not kept)`.
 - The menu's saved choices and saved seats are put back after the jump, so the next ordinary visit opens as it was. (If a setting is changed during that same visit, the jumped rescue is saved with it.)
 - Online: a page that is in an online game ignores the parameters. A jumped game can still be left for the menu and an online game opened from there in the ordinary way.
+- The starting curtain is lifted by the clock: 1.2 s after the place is reached if it has not gone by itself (`Jump.LIFT`). The game's own curtain waits for a whole picture and counts again after every frame longer than a twentieth of a second, so on a machine whose frames are all that long it never lifted: the buttons showed over a dark screen and the rescue stood still. Parts whose shaders are not built yet may appear a moment after the curtain goes.
+- A rescue with a scene of its own (fire, space, dead) is made once. Its title is no longer built first.
 - If the place or the rescue is not known, the menu stays up and the tag says why.
 
 ## Test
@@ -77,17 +79,21 @@ Rules for a row:
 export NODE_PATH="C:/Users/Micha/RescueCrew/rc-climb/node_modules" && cd /c/Users/Micha/RescueCrew/rc-links && node test/jump.js
 ```
 
-One line a link, then: no parameters (file not fetched), the same link twice (same rescue), results not kept, online ignored, touch screen seats, an unknown place, `jump.html`. Last line `errors 0 []`. `node test/jump.js trawler` runs one rescue's links only. `BASE=http://127.0.0.1:8123/preview/<name>/ node test/jump.js` runs it against a served copy.
+One line a link, with the ms from the tap until it can be played (place reached, curtain gone, rescue moving): over `LIMIT` (5000) fails the link. `THROTTLE=6 node test/jump.js` slows the processor six times, runs one link at a time and allows 5000 + 1500 for each time slower (12500 at 6); `LIMIT=<ms>` sets it by hand. Then: no parameters (file not fetched), the same link twice (same rescue), results not kept, online ignored, touch screen seats, an unknown place, the loading tag (with `js/jump.js` held back 1.5 s), slow frames (every frame made 100 ms longer: the curtain must still lift), `jump.html`. Last line `errors 0 []`. `node test/jump.js trawler` runs one rescue's links only. `BASE=http://127.0.0.1:8123/preview/<name>/ node test/jump.js` runs it against a served copy.
 
 From the console of a jumped page: `Jump.check()`.
 
 ## How it is wired
 
-- `js/main.js`: one line, above the line that begins `$('loading').remove(); aheadAll(); globalThis.__game = {`. When the address has `m=`, `mission=`, `at=` or `scene=` it fetches `js/jump.js` (same `?v=` as main.js itself) and calls `Jump.boot({ rescue, pick, clockTo, start })`.
-- `Jump.boot` sets the rescue, level and time with the menu's own functions, joins one player, and calls the game's own `start()`. The seed: `Dice.seed` is stood in for during that one call, so `start()` itself is untouched.
+- `js/main.js`: one line, above the line that begins `$('loading').remove(); aheadAll(); globalThis.__game = {`. When the address has `m=`, `mission=`, `at=` or `scene=` it fetches `js/jump.js` (same `?v=` as main.js itself) and calls `Jump.boot({ rescue, pick, clockTo, start, settleNow, unveil })`. The same line puts up the `JUMP loading` tag at once and says so on it if the file cannot be fetched.
+- `Jump.boot` sets the rescue, level and time with the menu's own functions, joins one player, and calls the game's own `start()`. The seed: `Dice.seed` is stood in for during that one call, so `start()` itself is untouched. Then `settleNow()` sets the scene out whole at once and `unveil()` is the curtain's clock (above).
 - `index.html` is not changed and no simulation file is changed.
 
 ## Limits
+
+- Engines it has been run in: Chromium (all tests) and Playwright's WebKit 27.2 on Windows, phone-sized (956x440, scale 3, touch), software drawn at about 110 ms a frame. In that WebKit every link, and the ordinary Play button too, stopped behind the curtain before the fix; with it the fire and trawler links play. NOT run on a real phone or tablet or in Safari itself.
+- The Play button on the menu still has the curtain fault on a machine whose frames are all over 50 ms (`rise()` in `js/main.js`): not changed here, the link's change is one line.
+- Time to playable is about the game's own coming up (most of it) plus the place plus at most 1.2 s of curtain. Timing tool: `node handover/tools/jump-time.js file 6` (tables in `feedback/status/scene-links.md`).
 
 - Tested headless on this machine only, from a file address. NOT yet run over http or inside a real preview copy (links are relative and jump.js is asked with main.js's own ?v=, so it should work; run the BASE line above to prove it). Not tested on an iPad, with a real controller or in a real online game.
 - On a touch screen the seat is given to the touch controls for that seat; with a keyboard to the left half of the keyboard. A controller is only known to the browser after a button press, so it takes the seat over then.
