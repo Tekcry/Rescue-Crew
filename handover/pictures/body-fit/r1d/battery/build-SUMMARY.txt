@@ -60,3 +60,5 @@ extra fire squall 1 exit 0 FAIL 0
 extra fire storm 1 exit 0 FAIL 0
 extra fire monster 1 exit 0 FAIL 0
 DONE
+hull-clip build exit 0
+ALLDONE

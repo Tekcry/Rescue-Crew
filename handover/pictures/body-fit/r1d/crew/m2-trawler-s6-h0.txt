@@ -1,0 +1,8 @@
+     lost at 405 s: Biscuit, was water on nothing at -131,-4,25, 405 s in that state
+  DIE t=539.2 swimmer#0(active)(lead/on wire) mode sill g none hipY -0.59 sea -2.16 hipAbove 1.57 wet 0.00 grip 1.00 own.grip 1.00 fade null load 11.27 maxLoad3s 11.27 fallV 15.14 fallT 246.80 prevFallV 15.21 prevFallT 246.78 dive<3s false sinceDive 638.20 L 2.20 heliAbove 1.03 modes 274.9:out 276.9:skid 278.2:out 279.0:off 298.6:in 299.3:skid 300.0:in 301.2:sill
+      at Sim.crashOut (zz-crew.js:8:341), <anonymous>:32:110)
+      at Sim.crashStep (zz-crew.js:8:341), <anonymous>:24:318)
+      at Sim.rules (zz-crew.js:8:341), <anonymous>:49:63)
+      at Sim.step (zz-crew.js:8:341), <anonymous>:462:10)
+     lost at 539 s: Stoker, was aboard on nothing at 1282,1,499, 370 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 4/6 in 539 s, lowest grip 0.08, dropped 0, lowest height 2.9 m, airframe 0.00, helicopters lost 1, swimmers lost 1, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 3190, 5 trips, 1 s on foot, 0 falls, 0 seas aboard, 0.55 ms a step
