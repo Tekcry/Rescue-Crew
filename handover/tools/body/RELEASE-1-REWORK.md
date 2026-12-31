@@ -148,11 +148,73 @@ A passed-out person on the floor (fire mission) twitches: on main an elbow alrea
 
 - `node test/joints.js`: exit 0. 211 JOINT lines, main 197: 14 more than main. Joint limits in the shared solver are the next release; nothing was done about joints here.
 - hull-clip (15 minutes, alone): not run.
-- KIT CHECK: KITBLOCK
+- KIT CHECK: see section 9.
+
+## 9. Kit check (ruling of 31 Dec, about 20:50)
+
+KIT CHECK (branch body-fit-r1b 030c59b, kit on main d265733): `node handover/tools/kit/check.js changed` - 14 scenes, 437 s. Baseline, same kit: `check.js all --root <main b6e1667 tree> --no-sheet`.
+Whole tables with every CLIP, JOINT and SLIDE line: `handover/pictures/body-fit/r1b/lists/kit-table-build.txt` and `kit-table-main.txt`. The top of each:
+
+This build:
+```
+KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/317964979583/scratchpad/r1b  body-fit-r1b 030c59b  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+bench-rest            FAIL      121          9       31.4           0      0.3      0  yes            28.5
+casualty-in           FAIL      145        145       33.3          18 none set      0  yes            27.3
+deck-walk             FAIL      385         32       21.7          18     10.4      0  yes            35.5
+door-in               FAIL      226         48         33          18        0      0  yes            30.8
+door-sit              pass      211          0          0           0        0      0  -              14.9
+fire-boom             FAIL      421          0          0           2 none set      0  yes            45.2
+hull-climb            FAIL      592          5        7.3          17 none set      0  yes            47.1
+skid-off              FAIL      121         33         33           0        0      0  yes            27.2
+skid-out              FAIL      205          0          0           3      1.8      0  yes            33.1
+space-hand-over-hand  FAIL      601        n/m        n/m           3 none set      0  yes            40.8
+swim                  FAIL      481         15       18.2          11 none set      0  yes            32.2
+three-up              FAIL      210          7        7.2           3 none set      0  yes            25.4
+two-up                FAIL      241         65       31.7           5     22.2      0  yes            27.8
+```
+main:
+```
+KIT CHECK  C:/Users/Micha/AppData/Local/Temp/claude/s/317964979583/scratchpad/main  ? ?  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+bench-rest            FAIL      121         21       27.6           1      3.2      0  yes            29.7
+casualty-in           FAIL      145        153       36.5          16 none set      0  yes            47.4
+deck-walk             FAIL      385         28       22.9          17      9.3      0  yes            43.6
+door-in               FAIL      226         55         33          17        0      0  yes            31.8
+door-sit              pass      211          0          0           0        0      0  -                16
+fire-boom             FAIL      421          0          0           2 none set      0  yes            49.4
+hull-climb            FAIL      650         10       11.3          17 none set      0  yes            49.2
+skid-off              FAIL      121         32         33           2        0      0  yes            39.7
+skid-out              FAIL      205          0          0           3      1.8      0  yes            32.5
+space-hand-over-hand  FAIL      601        n/m        n/m           3 none set      0  yes            33.5
+swim                  FAIL      481         17       19.5          11 none set      0  yes              32
+three-up              FAIL      210          0          0           3 none set      0  yes            29.5
+two-up                FAIL      241         69       34.9           6     24.5      0  yes            31.4
+```
+
+Every scene but door-sit fails its lists on BOTH builds. Scene by scene against main:
+- Better or level: casualty-in (145 pairs against 153, deepest 33.3 against 36.5), door-in (48 against 55), hull-climb (5 against 10, deepest 7.3 against 11.3), swim (15 against 17), two-up (65 against 69, slide 22.2 against 24.5), wire-hang (13 against 15), skid-off (33 against 32, joints 0 against 2), skid-out, fire-boom, space (clipping not measured there), deck-walk feet in the deck (none against 22.9).
+- WORSE than main:
+  - bench-rest deepest 31.4 against 27.6: the hat under the stowed basket, review point 4.
+  - three-up 7 pairs up to 7.2 cm against 0: the middle rescuer's arms against both neighbours' arms for 3 to 8 steps as they go out. The approved shoulders are 3 cm wider. Picture `kit-three-up-front-0078.png`, opened. The doorway is the helicopter session's move.
+  - Joint lines: casualty-in 18 against 16, deck-walk 18 against 17, door-in 18 against 17.
+  - deck-walk foot slide 10.4 against 9.3, clip pairs 32 against 28.
+- All scenes repeat ("same twice" yes).
+
+Review sheet: scratchpad `kit-r1b/review-1.png` to `review-174.png` (174 pages; 664 of 920 step pictures flagged). Opened by me: page 1 only (copy `kit-review-1.png`), and the three-up picture above. THE OTHER 173 PAGES WERE NOT OPENED: with every scene failing on main too, the sheet flags nearly everything.
+Flagged, section A (faults): not gone through page by page. The table differences above are what the body changes.
+Flagged, section B (looks): not gone through.
+Key poses (section C) against a technique card: this release has no move card; steps 1 and 2 are proportions and rest poses, shown in the fit sheets of section 3.
+Not measured in this run (from page 1): clipping in space (no measure in this worktree's clipping.js); planted limbs in casualty-in, fire-boom, hull-climb, space, swim, three-up, two-up.
+AREA: `area.js` not run. The battery of section 7 is the test record.
+Not tested: a tablet, a phone, a real controller, online play.
 
 ## 8. Rulings wanted
+
+0. `test/limp.js` fails on the approved body (section 7). Not fixed, about 1.5 h. This blocks release 1 unless you rule otherwise.
 
 1. Stowed rescue basket over bench seat 1: move it or stow it flatter (about 0.5 h), or accept the hat under it as on main.
 2. Dog: accept the paw lines, or allow smaller paws.
 3. Swimmers dive limit 9.0 against main's 8.6, and the float block's seed: accept, or make `orient` a pure torque as its own release.
 4. Mission-end gap: build it (about 1 h)?
+5. Three in the doorway: neighbours' arms touch by up to 7.2 cm with the approved shoulders (section 9). Helicopter session's move.
