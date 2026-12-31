@@ -4,12 +4,7 @@ Why: 14 tests type the hoist offset (2.92, one of them 2.9) and many more type s
 
 ## A new test
 
-```js
-const B = require('./lib/boot.js')(), Z = require('./lib/sizes.js')(B);   // more game files: require('./lib/boot.js')({ more: ['storm/rig'] })
-const s = new B.Sim('squall', { mission: 'tanker' }); B.go(s, 60);
-s.heli.pos.x -= Z.hoistX;                                                 // not 2.92
-B.say(s.hook.y < s.heli.pos.y, 'the hook hangs under the helicopter'); B.done();
-```
+See `test/sizes-hoist.js`: a whole test with no typed size, written on the two files below (3 ok on main and against body-fit).
 
 - `test/lib/boot.js`: the one sim boot (`Sim`, `V`, `go`, `say`, `done`). `GAME=<checkout>` takes the game's files from another branch.
 - `test/lib/sizes.js`: `hoist`, `hoistX`, `doorOff`, `doorHold`, `pilotSeat`, `crewSeat`, `home`, `near`, `wireMin`, `wireMax`, `dt`, `tall`, `ballOf(part)`, `parts`. All read from a sim; none typed. `tall` is the lift that stands a body on a surface (0.93), not head height.
