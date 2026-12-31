@@ -663,5 +663,5 @@ function shaft(r0, r1, len, col = 0xfff3cf, k = .2) {
     vertexShader: 'varying vec3 n,v;varying float l;uniform float len;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;l=-position.y/len;gl_Position=projectionMatrix*p;}',
     fragmentShader: 'uniform float o;uniform vec3 c;varying vec3 n,v;varying float l;void main(){float f=abs(dot(normalize(n),normalize(v)));f=f*f*(3.-2.*f);float a=o*f*f*exp(-l*2.6)*(1.-smoothstep(.7,1.,l))*smoothstep(.0,.03,l)*smoothstep(2.,9.,length(v));gl_FragColor=vec4(c,a);}' })); m.renderOrder = 5; m.frustumCulled = false; return m;
 }
-globalThis.Art = { SlideRopes, seaMask, wetPatch, water, shaft, lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
+globalThis.Art = { boot1, shinInk, SlideRopes, seaMask, wetPatch, water, shaft, lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
 })();

@@ -1,0 +1,38 @@
+ok   26892 runs, up to 24 people: one more person saved always scores more, whatever became of the crew, and never has fewer stars
+ok   100% and five stars for everybody saved and none of the crew lost, and for nothing else
+ok   the time changes neither the percentage nor the stars
+ok   coming back hurt costs nothing
+ok   losing one of the crew costs with everybody saved, and never pays
+ok   always whole numbers, 0 to 100 and 0 to 5
+ok   nobody to save
+ok   nobody saved: no stars and 0%
+ok   one saved: one star, whatever else
+ok   everybody saved and the whole crew lost: 80% and four
+ok   best is the higher percentage, then the shorter time, hurt or not
+ok   the same time on the clock is not a new best
+ok   a first run is a best, a worse one is not, a better one is
+ok   each mission and difficulty has its own, read back from the device
+ok   nobody saved is never a best
+ok   storage refused: no error, and the best holds while the page is open
+ok   storage full: the same
+ok   rubbish in the storage is passed over
+ok   trawler: no result before the end
+ok   trawler: 0/6, 3 unharmed, 0 hurt, 0 lost
+ok   tanker: no result before the end
+ok   tanker: 0/12, 3 unharmed, 0 hurt, 0 lost
+ok   rig: no result before the end
+ok   rig: 0/12, 3 unharmed, 0 hurt, 0 lost
+ok   flood: no result before the end
+ok   flood: 0/10, 3 unharmed, 0 hurt, 0 lost
+ok   a swimmer who was lost and replaced still counts as lost, and the relief is one of the three at the end: 0/6, 3 unharmed, 0 hurt, 1 lost
+ok   the helicopter goes down with the AI flying: 0/6, 0 unharmed, 0 hurt, 3 lost
+ok   somebody is flying
+ok   and with one of the players flying: 0/6, 0 unharmed, 0 hurt, 2 lost
+ok   at sea, worn out in the water is hurt and a stumble is not: 0/0, 1 unharmed, 1 hurt, 0 lost
+ok   at sea, burnt is hurt and a stumble is not: 0/0, 1 unharmed, 1 hurt, 0 lost
+ok   at sea, shocked is hurt and a stumble is not: 0/0, 1 unharmed, 1 hurt, 0 lost
+ok   at sea, under a falling plate is hurt and a stumble is not: 0/0, 1 unharmed, 1 hurt, 0 lost
+ok   fire: 0/6, 1 unharmed, 1 hurt, 1 lost, and the clock stops at the end
+ok   space: 0/6, 1 unharmed, 2 hurt, 0 lost
+ok   space, passed out and left behind: 0/6, 1 unharmed, 0 hurt, 1 lost
+ok   the rescue behind the menu has no result
