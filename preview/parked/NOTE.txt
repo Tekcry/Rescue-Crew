@@ -1,1 +1,0 @@
-Solo: parked helicopter stays put while the pilot is out; Orders wheel has no pilot orders while held, rough
