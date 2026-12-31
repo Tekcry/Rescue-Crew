@@ -33,6 +33,21 @@ function mesh(g, c, o = {}) {
   if (o.line !== false) m.add(new T.Mesh(g, lineMat));
   if (o.at) m.position.set(...o.at); if (o.rot) m.rotation.set(...o.rot); if (o.size) m.scale.set(...o.size); return m;
 }
+// The shell of an aircrew helmet as ONE surface, and the roll round its edge as one more. A ball cut off at the brow and nape (1.75 down from the crown) that sweeps down over each ear to `ear`: steeply in front of the ear (`fr` round from it), gently behind it (from `bk` to `bk2`), with no corner anywhere. Over the ear cup inside it the surface itself swells by `h` of its radius (`rho` wide), with its own smooth normals, so no line or seam can show round the swell.
+function helm(R, fr, bk, bk2, ear, h, rho, roll) {
+  const P = Math.PI, TOP = 1.75, W = .16, E = [[-.945, -.322, .057], [.945, -.322, .057]], as = [], pos = [], nor = [], uv = [], idx = [], ss = x => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x));
+  for (let i = 0; i <= 40; i++) as.push(-P / 2 + i * P / 40); for (let i = 1; i < 6; i++) as.push(-fr - W + i * W / 6); as.sort((a, b) => a - b);
+  const phis = [...as, ...as.slice(0, -1).reverse().map(a => P - a)], low = phis.map((p, i) => { const a = i < as.length ? p : P - p; return TOP + (ear - TOP) * ss((a + fr + W) / W) * (1 - ss((a - bk) / (bk2 - bk))); }), n = phis.length;
+  const at = (p, t) => { const u = [-Math.cos(p) * Math.sin(t), Math.cos(t), Math.sin(p) * Math.sin(t)], g = [0, 0, 0]; let b = 0;
+    for (const e of E) { const d = [u[0] - e[0], u[1] - e[1], u[2] - e[2]], q = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) / (rho * rho); if (q < 1) { b += h * (1 - q) * (1 - q); for (let k = 0; k < 3; k++) g[k] -= 4 * h * (1 - q) * d[k] / (rho * rho); } }
+    const gu = g[0] * u[0] + g[1] * u[1] + g[2] * u[2], m = u.map((x, k) => (1 + b) * x - (g[k] - gu * x)), l = Math.hypot(...m); return { p: u.map(x => x * (1 + b)), n: m.map(x => x / l) }; };
+  if (roll) { const c = phis.slice(0, -1).map((p, i) => at(p, low[i])), m = c.length, K = 6; // the edge roll: a tube along the edge, `roll` thick
+    for (let i = 0; i < m; i++) { const a = c[(i + m - 1) % m].p, b = c[(i + 1) % m].p, u = c[i].n, t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]], l = Math.hypot(...w);
+      for (let k = 0; k < K; k++) { const co = Math.cos(k * 2 * P / K), si = Math.sin(k * 2 * P / K), q = u.map((x, j) => co * x + si * w[j] / l); pos.push(...q.map((x, j) => c[i].p[j] * (R - roll * .3) + x * roll)); nor.push(...q); uv.push(i / m, k / K); const A = i * K + k, B = i * K + (k + 1) % K, C = ((i + 1) % m) * K + k, D = ((i + 1) % m) * K + (k + 1) % K; idx.push(A, B, C, B, D, C); } }
+  } else { const N = 24; for (let j = 0; j <= N; j++) for (let i = 0; i < n; i++) { const v = at(phis[i], low[i] * j / N); pos.push(...v.p.map(x => x * R)); nor.push(...v.n); uv.push(i / (n - 1), 1 - j / N); }
+    for (let j = 0; j < N; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i + 1, b = j * n + i, c = (j + 1) * n + i, d = (j + 1) * n + i + 1; if (j) idx.push(a, b, d); idx.push(b, c, d); } }
+  const geo = new T.BufferGeometry(); geo.setIndex(idx); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); return geo;
+}
 // Box with rounded corners
 function rbox(w, h, d, r = .08, n = 3) {
   if (n === 3) n = LITE ? 1 : 2; /* two steps round a corner read as round at this size; scenery gets one */ const g = new T.BoxGeometry(w, h, d, n * 2, n * 2, n * 2), p = g.attributes.position, nn = g.attributes.normal, a = V(), b = V(), H = [w / 2 - r, h / 2 - r, d / 2 - r];
@@ -154,17 +169,10 @@ class Figure {
       A(new T.SphereGeometry(.32 * S, 20, 14, 0, Math.PI * 2, 0, 2.3), toon(L.suit, { side: T.DoubleSide }), 0, .02, .04, { rot: [1.3, 0, 0] }); const m = A(new T.SphereGeometry(.3 * S, 18, 10, Math.PI * .5 - 1.15, 2.3, .85, 1.35), new T.MeshToonMaterial({ color: 0xffd98a, transparent: true, opacity: .3, gradientMap: steps, side: T.DoubleSide, depthWrite: false }), 0, .02, .0, { line: false, rot: [0, Math.PI, 0] }); m.castShadow = false;
       for (const s of [-1, 1]) { A(rbox(.08 * S, .09 * S, .13 * S, .02 * S), 0x3a4652, s * .31, .12, -.02, { line: false }); A(rod(.03 * S, .02 * S, .03 * S, 10), new T.MeshBasicMaterial({ color: 0xfff6d8 }), s * .31, .12, -.092, { line: false, rot: [1.57, 0, 0] }); }
     } else if (helmet) {
-      // the shell of an aircrew helmet: it comes down over each ear as one piece and swells there over the ear cup inside it; the edge roll runs round the whole edge (brow, down in front of the ear, under it, up behind it, nape) and the chin strap comes out from under it
-      const stripe = k === 'swimmer' ? 0xe0312b : 0xff6a1f, W = 0xf4f6f4, INK = 0x20242c, FR = .5, BK = .9, EAR = 2.3;
-      A(new T.SphereGeometry(.282 * S, 20, 12, 0, Math.PI * 2, 0, 1.75), toon(W, { side: T.DoubleSide }), 0, .035, .03, { rot: [.42, 0, 0] });
-      for (const s of [-1, 1]) { // the shell comes down over each ear as one piece and swells there over the ear cup inside it; the edge roll runs on round the bottom of it
-        A(new T.SphereGeometry(.282 * S, 8, 5, s < 0 ? -FR : Math.PI - BK, FR + BK, 1.75, EAR - 1.75), toon(W, { side: T.DoubleSide }), 0, .035, .03, { rot: [.42, 0, 0] });
-        A(ball(.1 * S), W, s * .238, -.045, .01, { size: [.48, .95, 1.05] });
-        A(new T.TorusGeometry((.282 * Math.sin(EAR) - .004) * S, .012 * S, 6, 10, FR + BK), INK, 0, .035 + .913 * .282 * Math.cos(EAR), .03 + .408 * .282 * Math.cos(EAR), { line: false, rot: [1.99, 0, s < 0 ? Math.PI - BK : -FR] });
-        for (const p of s < 0 ? [-FR, BK] : [Math.PI - BK, Math.PI + FR]) A(new T.TorusGeometry(.279 * S, .012 * S, 6, 5, EAR - 1.75), INK, 0, .035, .03, { line: false, rot: [.42, p + Math.PI, Math.PI / 2 - EAR] });
-      }
-      A(new T.TorusGeometry(.278 * S, .014 * S, 6, 16, Math.PI - 2 * FR), INK, 0, -.011, .0095, { line: false, rot: [1.99, 0, Math.PI + FR] });
-      A(new T.TorusGeometry(.278 * S, .014 * S, 6, 10, Math.PI - 2 * BK), INK, 0, -.011, .0095, { line: false, rot: [1.99, 0, BK] });
+      // the shell of an aircrew helmet: one surface that sweeps down over each ear and swells there over the ear cup inside it, with one edge roll round the whole edge (brow, down in front of the ear, under it, up to the nape); the chin strap comes out from under it
+      const stripe = k === 'swimmer' ? 0xe0312b : 0xff6a1f, W = 0xf4f6f4, INK = 0x20242c;
+      A(helm(.282 * S, .5, .5, 1.2, 2.3, .11, .42), toon(W, { side: T.DoubleSide }), 0, .035, .03, { rot: [.42, 0, 0] });
+      A(helm(.282 * S, .5, .5, 1.2, 2.3, .11, .42, .014 * S), INK, 0, .035, .03, { line: false, rot: [.42, 0, 0] });
       A(new T.TorusGeometry(.284 * S, .01 * S, 6, 18, 2.2), stripe, 0, .035, .03, { line: false, rot: [0, 1.5708, .47], size: [1, 1, 3.5] });
       for (const s of [-1, 0, 1]) A(rbox(.018 * S, .02 * S, .07 * S, .006 * S), INK, s * .096, s ? .28 : .299, -.076, { line: false, rot: [-.38, 0, s * -.33] });
       A(rod(.035 * S, .03 * S, .035 * S, 10), INK, 0, -.023, .309, { line: false, rot: [1.776, 0, 0] });
@@ -639,5 +647,5 @@ function shaft(r0, r1, len, col = 0xfff3cf, k = .2) {
     vertexShader: 'varying vec3 n,v;varying float l;uniform float len;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;l=-position.y/len;gl_Position=projectionMatrix*p;}',
     fragmentShader: 'uniform float o;uniform vec3 c;varying vec3 n,v;varying float l;void main(){float f=abs(dot(normalize(n),normalize(v)));f=f*f*(3.-2.*f);float a=o*f*f*exp(-l*2.6)*(1.-smoothstep(.7,1.,l))*smoothstep(.0,.03,l)*smoothstep(2.,9.,length(v));gl_FragColor=vec4(c,a);}' })); m.renderOrder = 5; m.frustumCulled = false; return m;
 }
-globalThis.Art = { SlideRopes, seaMask, wetPatch, water, shaft, lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
+globalThis.Art = { SlideRopes, seaMask, wetPatch, water, shaft, lite, BEAM, beams, shone, ash, air, dark, Figure, helicopter, wreck, junk, ocean, skyDome, rain, Puffs, glow, mesh, rod, rbox, helm, toon, textPlane, lineMat, steps, time, muddy, LOOK, PAL, FOG, V };
 })();
