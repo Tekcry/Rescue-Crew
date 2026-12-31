@@ -115,7 +115,9 @@ Kit.clearEye = (cam, view) => { if (view && view.clear === false) return cam; tr
       const d = Math.max(.35, Math.min(far, best.d)); cam = [arr(a.clone().addScaledVector(best.dir, d)), cam[1], widen(d)]; if (best.swung) Kit.swung = (Kit.swung || 0) + 1; }
   } finally { for (const [m, s] of sides) m.side = s; } } catch (err) { /* left where it is */ } return cam; };
 const DEF = { front: { level: [0, .25, 4.2] }, side: { level: [4.2, .25, 0] }, back: { level: [0, .25, -4.2] }, other: { level: [6.5, 3.5, 6.5], fov: 24 } };
-Kit.shoot = name => { const view = Kit.views && Kit.views[name] || Kit.specs && Kit.specs[name] || DEF[name], cam = Kit.cam(view); bare(true); look(...cam); return cam; };
+// a view may ask for the helicopter not to be drawn in its own picture (hide: 'heli', or a 4th item { hide: 'heli' } from a view function): from behind somebody in the doorway the cabin floor hides everything below the chest.
+// Its meshes are put on a layer no camera draws for that one picture and put back at once; people, hook and wire stay. Nothing is measured from pictures, so no figure changes.
+Kit.shoot = name => { const view = Kit.views && Kit.views[name] || Kit.specs && Kit.specs[name] || DEF[name], raw = Kit.cam(view), cam = raw.slice(0, 3), hide = view && view.hide || raw[3] && raw[3].hide, undo = []; if (hide === 'heli') { try { const people = Kit.figs().map(f => f.g).filter(Boolean); (function walk(o) { if (people.includes(o)) return; if (o.isMesh || o.isLine || o.isPoints || o.isSprite) { undo.push([o, o.layers.mask]); o.layers.set(31); } for (const k of o.children) walk(k); })(__game.heli.g); } catch (e) { /* no helicopter here */ } } bare(true); try { look(...cam); } finally { for (const [o, m] of undo) o.layers.mask = m; } return cam; };
 // a player's own body is left out of their own picture: in these pictures it is wanted (called by look() on a stage, between the game's own drawing and the shot)
 Kit.unhide = () => { const P = Kit.people(); for (const f of Kit.figs()) if (P.includes(f.d) && f.g) f.g.visible = true; };
 // every joint of everybody watched, for telling whether a second run is the same run
