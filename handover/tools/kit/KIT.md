@@ -123,6 +123,8 @@ Nothing below has been deleted or edited. `stays` = still needed as it is. `kit`
 | `sea/hullclimb.js`, `sea/slack.js`, `strop.js`, `fall.js`, `wash.js`, `swing.js`, `ailift.js`, `raftdeck.js` | one sea moment each | kit scenes hull-climb, hull-slack, hull-strop, wire-unclip, deck-wash, swing-in, ai-lift, raft-deck |
 | `sea/cut.js`, `sea/hookblow.js` | the wire parting, the hook blown | no scene: on main neither shows anything (`partWire()` returns at once) |
 | `fire-pics.js` part solo | hose poses | kit scene fire-hose |
+| `lift-pics.js` | the AI at the ladder truck going to a window | kit scene fire-lift-ai |
+| `sea/ailine.js`, `hold.js` | AI rescuer and the guide line; holding a panicking casualty | kit scenes ai-line, water-hold |
 | `space-drive.js`, `solid-pic.js` | space travel, solid picture | kit scene space-hand-over-hand; already on the kit's boot |
 | `clipping.js`, `joints.js`, `flags.js`, `sea-shot.js`, `sea/hullclip.js`, `fire-run.js`, `preview*.js/.sh`, `release.sh`, `mergeidx.py`, the node measures and reports, the menu checks, the whole playthroughs | - | stay |
 | the other fire, space and HUD picture one-offs | stills of one moment | not folded yet |
