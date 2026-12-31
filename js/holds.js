@@ -1,4 +1,4 @@
-// DRAFT, NEVER RUN (31 Dec, stopped on the usage limit). Not loaded by index.html. See feedback/status/climb-holds.md.
+// Not loaded by index.html yet: the game still uses its old finders. Proof it gives the same numbers: node test/holds.js. How to use it: handover/tools/HOLDS.md
 // Holds: where a hand can take hold of something and a body can get up on to it. One format for every map, one finder, one prompt rule.
 // Nothing here knows about a mission. A map declares its holds as data, in the metres of the thing they are on, so they move, roll and sink with it.
 // Sim state only: no drawing, no Math.random. The same on every machine.
