@@ -66,7 +66,7 @@ const trawler = {
     ok: k => k.mode === 'free' && !!k.d.g && !!k.d.g.keel && k.d.wet < .15 },
   'pilot-hover': { ...heli(wet)['pilot-hover'], say: 'Flying, in a hover over somebody in the water' }
 };
-const aboard = k => { const T = k.s.tanker, p = k.s.people.filter(p => p.state === 'deck' && p.g === T).sort((a, b) => a.f.c.y - b.f.c.y)[0] || k.s.people[0], /* the lowest of them: on the main deck, not up on the bridge */ l = T.local(p.f.c, V()); return [T, l.x, l.z]; }, onShip = k => { const [T, x, z] = aboard(k), p = k.top(T, x, z); return [p, p.y]; };
+const aboard = k => { const T = k.s.tanker, p = k.s.people.filter(p => p.state === 'deck' && (p.ves || p.g) === T).sort((a, b) => a.f.c.y - b.f.c.y)[0] || k.s.people[0], /* the lowest of them: on the main deck, not up on the bridge */ l = T.local(p.f.c, V()); return [T, l.x, l.z]; }, onShip = k => { const [T, x, z] = aboard(k), p = k.top(T, x, z); return [p, p.y]; };
 const tanker = {
   ...heli(onShip),
   deck: { as: 'swimmer', say: 'On foot on the tanker\'s deck, beside one of her crew',
@@ -94,14 +94,16 @@ const flood = {
 const fire = {
   lift: { as: 'truck', say: 'At the boom lift\'s controls, on the truck', go: k => {}, ok: k => k.mode === 'seat' && !!k.s.lift }
 };
-// The space station. Rooms are numbered from the ship's port inwards; Space.OUT is outside
+// The space station. Rooms are numbered from the ship's port inwards; Space.OUT is outside.
+// Nobody is past the port until the way in has been made, so it is made as the crew makes it and as the rescue's own moor() leaves it: helmets on, the ship's hatch unbolted, the air let through, the port open
+const wayIn = k => { const s = k.s, S = s.ship, h = s.st.hatch; for (const c of s.crew) c.nohat = false; S.dogs = S.bleed = 1; h.tube = 1; h.k = h.to = 1; s.st.sort(); };
 const space = {
-  rail: { as: 'astronaut', say: 'Inside, at the first rail past the ship\'s port (the port itself is left as the rescue has it: shut)',
-    go: k => { const st = k.s.st, h = st.hatch, r = st.rails.filter(r => r.m === 0 && r.kind === 'rail').sort((a, b) => a.c.distanceTo(h.lev[1]) - b.c.distanceTo(h.lev[1]))[0]; k.rail = r; k.s.put(k.d, r.c.clone().addScaledVector(r.n, .45), V(1, 0, 0)); k.run(20); },
-    ok: k => k.d.z.room === 0 && k.d.z.c.distanceTo(k.rail.c) < 1.2 },
-  hull: { as: 'astronaut', say: 'Outside on the hull, holding a rail, one lanyard hooked on',
-    go: k => { k.s.put(k.d, V(7, .1, 2.95), V(1, 0, 0)); k.run(30, { L: true, R: true }); const q = k.s.railFor(k.d); if (q) k.s.hookUp(k.d, q); k.run(10); },
-    ok: k => k.d.z.room === Space.OUT && k.s.hooked(k.d) === 1 && k.d.z.c.distanceTo(V(7, .1, 2.95)) < 1.5 }
+  rail: { as: 'astronaut', say: 'Inside, at the first rail past the ship\'s port, helmet on and the port open behind',
+    go: k => { wayIn(k); const st = k.s.st, h = st.hatch, r = st.rails.filter(r => r.m === 0 && r.kind === 'rail').sort((a, b) => a.c.distanceTo(h.lev[1]) - b.c.distanceTo(h.lev[1]))[0]; k.rail = r; k.s.put(k.d, r.c.clone().addScaledVector(r.n, .45), V(1, 0, 0)); k.run(20); },
+    ok: k => k.d.z.room === 0 && !k.d.nohat && k.s.st.hatch.k === 1 && k.d.z.c.distanceTo(k.rail.c) < 1.2 },
+  hull: { as: 'astronaut', say: 'Outside on the hull, helmet on, holding a rail, one lanyard hooked on',
+    go: k => { wayIn(k); k.s.put(k.d, V(7, .1, 2.95), V(1, 0, 0)); k.run(30, { L: true, R: true }); const q = k.s.railFor(k.d); if (q) k.s.hookUp(k.d, q); k.run(10); },
+    ok: k => k.d.z.room === Space.OUT && !k.d.nohat && k.s.hooked(k.d) === 1 && k.d.z.c.distanceTo(V(7, .1, 2.95)) < 1.5 }
 };
 const SEATS = ['pilot', 'swimmer'], STARTS = { trawler: SEATS, tanker: SEATS, rig: SEATS, flood: SEATS, fire: ['truck', 'firefighter'], space: ['astronaut'], dead: ['astronaut'] }, TITLES = { trawler: 'Trawler', tanker: 'Tanker', rig: 'Oil rig', flood: 'Flood', fire: 'Fire', space: 'Space station', dead: 'Dead Air' };
 const POINTS = { trawler, tanker, rig, flood, fire, space, dead: {} };
@@ -121,19 +123,19 @@ const Jump = globalThis.Jump = { POINTS, TITLES, LEVELS, Sea, Foot, read, on: nu
     if (!RESCUES[j.m]) return this.fail('no rescue called "' + j.m + '"'); const row = j.at ? (POINTS[j.m] || {})[j.at] : { as: null, go: () => {}, ok: () => true }; if (!row) return this.fail('no place called "' + j.at + '" in ' + j.m + '. Places: ' + (Object.keys(POINTS[j.m] || {}).join(', ') || 'none'));
     const keep = ['rescue-crew.opt', 'rescue-crew.roles'].map(k => [k, localStorage.getItem(k)]); /* a link is not a choice on the menu: what was chosen there comes back the next time */
     try {
-      G.rescue(j.m); if (j.d && LEVELS.includes(j.d)) G.pick(j.d); if (j.t === 'day' || j.t === 'night') G.clockTo(j.t);
+      G.rescue(j.m); if (j.d && LEVELS.includes(j.d)) G.pick(j.d); if (j.t === 'day' || j.t === 'night') G.clockTo(j.t); if (RESCUES[j.m].stage) __game.title(); /* a rescue with a scene of its own has its title put up first, as the menu does: its scene must hold a rescue before one can begin in it */
       const roles = RESCUES[j.m].roles, role = roles[j.as] ? j.as : roles[row.as] ? row.as : Object.keys(roles).find(r => roles[r].max > 1) || Object.keys(roles)[0], dev = Input.pads[0]?.id || (document.body.classList.contains('touch') ? roles[role].touch : null) || 'keysL';
       Crew.members.clear(); Crew.join(dev, role); const seedWas = Dice.seed; Dice.seed = function (n) { Dice.seed = seedWas; return seedWas.call(Dice, j.seed); }; /* the rescue's own dice, from the link: the first throw start() asks for */ try { G.start(); } finally { Dice.seed = seedWas; }
-      const s = __game.sim, me = Crew.members.get(dev), d = s.staged ? s.crew[Math.max(0, __game.stage.ids().indexOf(dev))] : s.swimmers[me.body] || s.swimmer, k = this.kit(s, d); row.go(k);
+      const s = __game.sim, me = Crew.members.get(dev), d = s.staged ? s.crew[Math.max(0, __game.stage.ids().indexOf(dev))] : s.swimmers[me.body] || s.swimmer, k = this.kit(s, d); row.go(k); const there = !!row.ok(k), mode0 = k.mode || d.state || '';
       if (k.yaw !== null && !s.staged) for (const v of __game.view) v.a = v.A = k.yaw;
-      this.on = { ...j, as: role, sim: s, k, row, name: j.m + (j.at ? ' ' + j.at : '') }; this.tag(); this.guard();
+      this.on = { ...j, as: role, sim: s, k, row, there, mode0, t0: s.t, name: j.m + (j.at ? ' ' + j.at : '') }; this.tag(); this.guard();
     } catch (e) { console.error(e); this.fail('could not get there: ' + e.message); }
     for (const [k, v] of keep) v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
   },
-  // Did it get there? For test/jump.js, and for anyone at the console
-  check() { const o = this.on; if (!o) return { ok: false, why: this.why || 'no jump' }; const k = o.k, d = k.d, c = d.f ? d.f.c : d.z.c; let ok = false; try { ok = !!o.row.ok(k); } catch (e) { return { ok: false, why: e.message }; } return { ok, name: o.name, as: o.as, mode: k.mode || d.state || '', at: [c.x, c.y, c.z].map(v => +v.toFixed(1)), level: o.sim.weather, seed: o.seed, t: +o.sim.t.toFixed(2), live: __game.sim === o.sim }; },
+  // Did it get there? For test/jump.js, and for anyone at the console. ok: the place's own check passed the moment it was reached. still: it passes now (an AI pilot may since have flown on). was: the body's mode then
+  check() { const o = this.on; if (!o) return { ok: false, why: this.why || 'no jump' }; const k = o.k, d = k.d, c = d.f ? d.f.c : d.z.c; let still = false; try { still = !!o.row.ok(k); } catch (e) { } return { ok: o.there, still, was: o.mode0, name: o.name, as: o.as, mode: k.mode || d.state || '', at: [c.x, c.y, c.z].map(v => +v.toFixed(1)), level: o.sim.weather, seed: o.seed, t: +o.sim.t.toFixed(2), live: __game.sim === o.sim }; },
   // A small label for as long as the rescue on screen is the one the link made. Restart, Play again and the menu make a rescue of their own, and it goes
-  tag() { let e = document.getElementById('jumpTag'); if (!e) { e = document.createElement('div'); e.id = 'jumpTag'; e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;pointer-events:none;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.06em;color:#10202e;background:#8fe3ff;border-radius:9px;padding:3px 9px;opacity:.85;white-space:nowrap'; document.body.append(e); setInterval(() => { e.hidden = !this.live(); }, 400); } e.textContent = this.why ? 'JUMP failed: ' + this.why : 'JUMP ' + this.on.name; e.hidden = !this.live(); },
+  tag() { let e = document.getElementById('jumpTag'); if (!e) { e = document.createElement('div'); e.id = 'jumpTag'; e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;left:calc(8px + env(safe-area-inset-left));top:46%;z-index:60;pointer-events:none;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.06em;color:#10202e;background:#8fe3ff;border-radius:9px;padding:3px 9px;opacity:.85;white-space:nowrap'; document.body.append(e); setInterval(() => { e.hidden = !this.live(); }, 400); } e.textContent = this.why ? 'JUMP failed: ' + this.why : 'JUMP ' + this.on.name; e.hidden = !this.live(); },
   live() { return this.why ? document.body.dataset.mode === 'title' : !!this.on && __game.sim === this.on.sim; },
   fail(why) { this.why = why; console.error('jump: ' + why); this.tag(); },
   // A rescue begun part of the way through is not a run: its result is shown, and no best is kept from it or measured against it
