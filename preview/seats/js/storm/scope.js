@@ -69,7 +69,7 @@ globalThis.Scope = Scope;
 // ---------- Touch: the buttons for the seat they are in. js/main.js says which set is up ----------
 const SETS = {
   fly: [['Line', 'clip', 'rare rLine'], ['Raft', 'back', 'offRig rare rRaft'], ['Water', 'back', 'onRig'], ['Basket', 'top', 'rare rBask'], ['Down', 'lift -1'], ['Up', 'lift 1'], ['Lower', 'winch -1'], ['Reel in', 'winch 1'], ['Ping', 'ping'], ['Orders', 'order 1', 'led'], ['Step out', 'act', 'down']],
-  cam: [['Camera', 'clip', 'enter'], ['Zoom out', 'lift -1', 'in'], ['Zoom in', 'lift 1', 'in'], ['Door', 'seat 1'], ['Heat', 'back', 'in'], ['Laser', 'clip 1', 'in'], ['Look up', 'act', 'in'], ['Spray', 'handR 1', 'onRig'], ['Ping', 'ping'], ['Orders', 'order 1', 'led'], ['Step out', 'act', 'down']],
+  cam: [['Camera', 'clip', 'enter'], ['Zoom out', 'lift -1', 'in'], ['Zoom in', 'lift 1', 'in'], ['Exit', 'seat 1'], ['Heat', 'back', 'in'], ['Laser', 'clip 1', 'in'], ['Look up', 'act', 'in'], ['Spray', 'handR 1', 'onRig'], ['Ping', 'ping'], ['Orders', 'order 1', 'led'], ['Step out', 'act', 'down']],
   foot: [['Left', 'handL 1'], ['Right', 'handR 1'], ['Ping', 'ping'], ['Clip', 'clip 1'], ['Climb', 'act 1'], ['Camera', 'seat 1', 'inside'], ['Flare', 'flare', 'outside'], ['Float', 'float'], ['Lower', 'winch -1', 'reel'], ['Reel in', 'winch 1', 'reel'], ['Orders', 'order 1', 'led']]
 };
 document.querySelectorAll('.seaB').forEach((e, i) => { for (const k in SETS) for (const [name, b, c] of SETS[k]) { const x = el('of ' + k + (c ? ' ' + c : ''), e, 'button'); x.dataset.b = (i ? 'touchS ' : 'touchP ') + b; x.textContent = name; } });
