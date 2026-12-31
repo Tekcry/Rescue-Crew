@@ -2,6 +2,10 @@
 
 Turns a run's pictures and measurements into one sheet: the frames worth a person's eyes first, enlarged, then an index of every frame. It orders the looking. It does not replace it: technique, contact and weight are still judged by a person (`feedback/ACCEPTANCE-GATE.md`).
 
+## With the tool kit: nothing to run
+
+`node handover/tools/kit/check.js <scene|area|changed>` makes this sheet itself after its table, beside `run.json`: `<out>/review-1.png ...`, `review.html`, `flags.json`. `--no-sheet` leaves it out, `--sheet-tier 2` is the short first pass. The commands below are for a folder of pictures the kit did not make (anim-audit, hull-climb sets) or to remake a sheet.
+
 ## Commands
 
 From any worktree. Node only. The PNG reader and the page renderer come from Playwright, already installed in `rc-climb`:
@@ -76,7 +80,8 @@ Add one object to `RULES` in `rules.js`:
 - With sparse strips (12 pictures a scene) most pictures are a phase start or end, so about two thirds get flagged. The gain is order and layout: faults first, all views of a step side by side. `--max-tier 2` gives the short first pass.
 - anim-audit takes each view on its own run and the runs differ step for step. Reasons name the run a measure came from; the other views of that step may not show it exactly.
 - audit joint and jump times are seconds inside a person's watched stretch; if a scene starts that stretch late, the flagged step is early by that offset.
-- CAMERA by flat colour is tuned on two sets (highest normal picture 49% one colour, lowest spread 32.6). It was proven on a made-up flat picture only: no real camera-inside picture was at hand.
+- CAMERA by flat colour is tuned on two sets (highest normal picture 49% one colour, lowest spread 32.6). Proven on real pictures 31 Dec: the kit's space scene, back view, steps 150 to 300 (camera in a wall, picture 90 to 100% one colour) were all flagged. It also flags dark but valid space pictures with a spread of 7 to 11 (steps 500 to 600 there): look before retaking.
+- A kit run is read from its `worst` lists: ONE flag per clipping pair, joint line and planted limb, at its worst step, with how many steps it lasted in the reason. Only the 8 deepest pairs and 8 worst joint lines of a scene are flagged; the count of the rest is in the notes on page 1 and they are all in `table.txt`. Measured on real kit runs: six scenes 70 pages (36 faults steps), fourteen scenes about 160.
 - MOTION compares pictures, so sea, rain and a moving helicopter count as change.
 - The index loads every picture at full size: about 1 minute per 100 pictures of 1280 x 720.
 - Not looked at on an iPad.
