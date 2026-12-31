@@ -28,6 +28,7 @@ node test/skid.js > "$T/skid.log" 2>&1 || E=1
 node test/load.js > "$T/load.log" 2>&1 || E=1
 node test/calm.js > "$T/calm.log" 2>&1 || E=1
 node test/solo-winch.js > "$T/solo-winch.log" 2>&1 || E=1
+node test/dive-stays.js > "$T/dive-stays.log" 2>&1 || E=1 # alone with the AI flying: a dive from the step, tied on, is not wound back out of the water
 node test/own-plan.js > "$T/own-plan.log" 2>&1 || E=1 # the AI pilot beside a person flies its own plan with no order standing, and does as it is told when it is told
 node test/fall.js > "$T/fall.log" 2>&1 || E=1
 node test/adrift.js > "$T/adrift.log" 2>&1 || E=1

@@ -47,6 +47,9 @@ class Mate {
   aimAt(s) { return s.target(); }
   // Someone standing on the skid: the winch gives them a moment to get their balance before it pays out, and does not send them straight down again when they have just come up
   skidWait(s, sw) { return sw.mode === 'skid' && (!!sw.own.skidUp || s.t - sw.own.skidT < .9); }
+  // A person who has dived in on the end of the wire, with the AI flying its own plan: they chose the water, so the winch does not pull them back out of it because the helicopter is still far from whoever is next.
+  // It holds from the dive until the helicopter has come to them once, they are back at the door, or they touch the winch themselves: after that it is as before. Their own winch buttons and the "Winch up" order still lift them
+  dived(s, sw, far) { if (!this.beside || !this.beside(sw)) return false; if (sw.own.dive) this.diveT = s.t; else if (!far || sw.mode !== 'off' || (s.handT ?? -9) > this.diveT) this.diveT = null; return this.diveT != null && !s.carry; }
   reel(s) {
     if (this.man) { const w = this.handsOff(s); if (w !== null) return w; }
     if (this.led) { if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d) || d.own.crewed))) return -1; return this.reelLed(s); }
@@ -57,7 +60,7 @@ class Mate {
       const v = sw.g, at = v && v.open ? meet(v, sw.f.c) : sw.f.c; if (s.hung) return -1; if (flat(hp, at) > 14) return s.L > 6 ? -1 : 0;
       const slack = s.L - Math.hypot(hp.x - at.x, hp.y - at.y, hp.z - at.z); return slack > 2.5 ? -1 : slack < .6 ? 1 : 0;
     }
-    if (this.fitting(s)) return 0; if (this.spentUp(s)) return -1; const v = g.d.state === 'deck' && g.d.ves, spot = v ? meet(v, g.d.f.hip) : g.d.f.c; if (flat(spot, h.pos) > 18 && g.dist > 9) return -1;
+    if (this.fitting(s)) return 0; if (this.spentUp(s)) return -1; const v = g.d.state === 'deck' && g.d.ves, spot = v ? meet(v, g.d.f.hip) : g.d.f.c; { const far = flat(spot, h.pos) > 18 && g.dist > 9; if (!this.dived(s, sw, far) && far) return -1; }
     const wh = s.sea.at(sw.f.c.x, sw.f.c.z, s.t, {}).h, floor = g.d.state === 'raft' ? g.d.f.hip.y - .6 : v ? spot.y - 1.6 : wh; if (!sw.g && v && floor > sw.f.hip.y + .3) return -1; // came down beside the ship: back up and over the rail
     if (sw.g && !sw.g.raft && s.L > h.pos.y - sw.f.hip.y + 5) return 0; return (sw.g ? s.L < h.pos.y - floor + 1 : sw.wet < .35 || s.L < h.pos.y - wh + 1.5) ? s.L > h.pos.y - Math.min(floor, wh) + 7 ? 0 : 1 : 0;
   }
