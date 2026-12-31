@@ -2,7 +2,7 @@
 
 A link that opens the game straight at a rescue, a place and a moment. No menu, no playing up to it.
 
-- All links, as a page of big buttons: `jump.html` (live: `https://tekcry.github.io/Rescue-Crew/jump.html`; in a preview: `https://tekcry.github.io/Rescue-Crew/preview/<name>/jump.html`). The page builds its list from `js/jump.js`, so a new place appears on it by itself.
+- All links, as a page of big buttons: `jump.html` (live: `<live address>/jump.html`; in a preview: `<live address>/preview/<name>/jump.html`). The page builds its list from `js/jump.js`, so a new place appears on it by itself.
 - One link by hand: `index.html?m=trawler&d=storm&t=day&seed=3&as=swimmer&at=hull-low`
 - Links are relative, so the same ones work at the live address, in any preview and from a file.
 
@@ -89,7 +89,7 @@ From the console of a jumped page: `Jump.check()`.
 
 ## Limits
 
-- Tested headless on this machine only (file address, and a preview copy over a local server). Not tested on an iPad, with a real controller or in a real online game.
+- Tested headless on this machine only, from a file address. NOT yet run over http or inside a real preview copy (links are relative and jump.js is asked with main.js's own ?v=, so it should work; run the BASE line above to prove it). Not tested on an iPad, with a real controller or in a real online game.
 - On a touch screen the seat is given to the touch controls for that seat; with a keyboard to the left half of the keyboard. A controller is only known to the browser after a button press, so it takes the seat over then.
 - After the jump the rescue is live. An AI pilot flies where it thinks best, so a hover does not stay put: `doorway` and `hook` are right at the first picture and move on from there.
 - `on-hull` stands the rescuer on the hull; it does not play the climb. The climb is one press from `hull-low`.
