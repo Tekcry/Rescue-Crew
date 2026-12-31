@@ -133,7 +133,6 @@ class Figure {
       this.inHand = mesh(rbox(.034 * S, .05 * S, .15 * S, .01 * S), 0xff6a1f, { line: false }); this.inHand.visible = false; g.add(this.inHand); for (const m of [...this.spare, this.pistol]) m.userData.keep = true; }
     this.face(head, L, S, add);
     // the parts that never move against each other become one mesh each, so that the detail costs nothing to draw
-    if (fins && d.look !== 'pilot' && d.look !== 'crew') { const m = this.finBack = B(.28, .36, .076, .016, L.boot, 0, .37, .184); m.userData.keep = true; } /* out of the water the fins are clipped on the back */
     for (const m of [...this.eyes, this.mouth, ...(this.brows || []), this.tail, ...(this.ears || [])]) if (m) m.userData.keep = true; if (globalThis.Scenery) { Scenery.bake(torso); Scenery.bake(head); }
     g.traverse(m => { m.frustumCulled = false; });
   }
@@ -188,7 +187,7 @@ class Figure {
   update(t, look, dt) {
     const d = this.d, f = d.f, S = d.S; this.g.visible = (d.state !== 'lost' || !!d.corpse) && !d.inside; /* the dead who lie out here are still to be seen */ if (!this.g.visible) return;
     if (this.fins) { const dry = !(d.wet > .25), put = dry && (d.mode === 'sill' || d.mode === 'in' || d.mode === 'fly' || d.mode === 'gun' || d.mode === 'dead' || !!d.g && !d.g.keel); this.finT = !dry ? 0 : put ? (this.finT ?? 9) + (dt || 1 / 60) : this.finT ?? 9; const on = d.fins === undefined ? true : !!d.fins; /* worn everywhere, as live (owner: "Leave flippers on for now"); d.fins on a doll is the hook for whoever later runs the moment they go on and off (true worn, false boots). The automatic rule that is switched off was:  on at the first splash; off again once sat in the helicopter or stood on a dry deck for a moment. On the wire and on an upturned hull they stay on */
-      if (on !== this.finOn) { this.finOn = on; for (const [fin, boot] of this.fins) { fin.visible = on; boot.visible = !on; } if (this.finBack) this.finBack.visible = !on; } }
+      if (on !== this.finOn) { this.finOn = on; for (const [fin, boot] of this.fins) { fin.visible = on; boot.visible = !on; } } }
     const flank = (v, l) => { const R = l[0], k = l[1], x = l[2] * S, y = l[3] * S, z = l[4] * S; v.set(R.x + (v.x - R.x) * k + f.right.x * x + f.up.x * y + f.fwd.x * z, R.y + (v.y - R.y) * k + f.right.y * x + f.up.y * y + f.fwd.y * z, R.z + (v.z - R.z) * k + f.right.z * x + f.up.z * y + f.fwd.z * z); }; /* a dog's leg joint as drawn: see DL */
     for (const [m, p, q, l] of this.bones) { a.set(p.x, p.y, p.z); b.set(q.x, q.y, q.z); if (l) { flank(a, l); flank(b, l); } m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(YU, b.sub(a).normalize()); }
     if (this.tilt) { const [k, n] = this.tilt; a.copy(f.up).multiplyScalar(k).addScaledVector(f.fwd, n); c.copy(f.fwd).multiplyScalar(-k).addScaledVector(f.up, n); M4.makeBasis(f.right, a, c); } else M4.makeBasis(f.right, f.up, c.copy(f.fwd).negate()); this.torso.matrix.copy(M4).setPosition(f.hip);
