@@ -255,7 +255,7 @@ class Doll {
     const a = ph * 6.2 + o, sh = this.D.sh; this.hands(s, s * (sh[0] + .06), sh[1] + .5 * Math.cos(a), .42 * Math.sin(a), .9); this.feet(s, s * .11, -.69, .17 * Math.sin(ph * 15 + o), .8); }
   }
   poseTread(s, o, ph, arg) { { const a = ph * 4 + o; this.hands(s, s * (.42 + .12 * Math.sin(a)), .32, .24 + .1 * Math.cos(a), .7); this.feet(s, s * (.17 + .09 * Math.cos(a * 1.3)), -.55, .14 + .12 * Math.sin(a * 1.3), .5); } }
-  poseWave(s, o, ph, arg) { { const hi = s > 0; if (hi) this.hands(s, .3 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else this.hands(s, -.46, .3 + .1 * Math.sin(ph * 5), .22, .7); this.feet(s, s * .16, -.55, .16 * Math.sin(ph * 5 + o), .5); } }
+  poseWave(s, o, ph, arg) { { const hi = s > 0; if (hi) this.hands(s, .34 + .2 * Math.sin(ph * 7), 1.05, .1, .9); else this.hands(s, -.46, .3 + .1 * Math.sin(ph * 5), .22, .7); this.feet(s, s * .16, -.55, .16 * Math.sin(ph * 5 + o), .5); } }
   poseFlare(s, o, ph, arg) { if (s > 0) this.hands(s, .28 + .12 * Math.sin(ph * 3), 1.06, .12, 1); else this.hands(s, -.34, .12, .28, .8); this.feet(s, s * .24, -.4, s > 0 ? .3 : -.22, .8); }
   posePaddle(s, o, ph, arg) { { const a = ph * 9 + o; this.reach('arm', s, this.local(s * .14, .6 + .13 * Math.cos(a), .2 + .1 * Math.sin(a), a4), .9); this.reach('leg', s, this.local(s * .12, .02 + .12 * Math.cos(a + 1.5), .22 + .1 * Math.sin(a + 1.5), a4), .9); } }
   poseClimb(s, o, ph, arg) { { const a = ph * 7 + o, k = .5 + .5 * Math.sin(a); this.reach('arm', s, a4.set(arg.x, this.f.hip.y + (.62 + .42 * k) * this.S * 1.05, arg.z), 1); this.reach('leg', s, this.local(s * .16, -.42 + .24 * (1 - k), .34, a5), .9); } // hand over hand up a pipe, feet walking the wall
@@ -272,7 +272,7 @@ class Doll {
     if (arg.wait === 'dangle') { this.hands(s, s * .2, 1.12, .04, 1); this.feet(s, s * .11 + .05 * Math.sin(ph * 1.7 + s), -.86, .05 * Math.sin(ph * 2.3 + s * 2), .35); return; } /* at arm's length under their own hands, legs working at nothing */
     if (arg.wait === 'sit') this.feet(s, s * .15, -.28, .44, .8); else if (arg.wait === 'stand') this.feet(s, s * .15, -.74, .03, 1.1); else this.feet(s, s * .24, -.4, s > 0 ? .3 : -.22, .8); }
   }
-  poseFloor(s, o, ph, arg) { const fm = this.firm; this.firm = this.kneeUp = true; /* firm: hands and boots rest where they are put, they do not sag under their own weight through the floor */ this.feet(s, s * .16, -.04, .62, .8); this.kneeUp = false; this.hands(s, s * .36, -.03, -.04, .6); this.firm = fm; // on the cabin floor, knees up, boots flat, a hand on the floor either side of the hips
+  poseFloor(s, o, ph, arg) { const fm = this.firm; this.firm = this.kneeUp = true; /* firm: hands and boots rest where they are put, they do not sag under their own weight through the floor */ this.feet(s, s * .23, -.04, .47, .8); this.kneeUp = false; this.hands(s, s * .36, -.03, .06, .6); this.firm = fm; // on the cabin floor, knees up, boots flat, a hand on the floor either side of the hips
   }
   poseRide(s, o, ph, arg) { this.feet(s, s * .12, -.16, .32, .8); this.hands(s, s * .5, .26, .1, .7); // sat on the floor of the rescue basket: knees up, a hand on each rail
   }
@@ -305,7 +305,7 @@ const AIRFRAME = [[1.86, -2, 2.2, 3.9], [2.1, -2.45, -1.25, 2.7]], /* half as wi
 // Whoever goes out on the wire stands on the step of the near skid first, and comes back in over it: one place each along the step, and the wire paid out to where they hang level with it
 const SKID = [V(2.2, -1.52, -.02), V(2.2, -1.52, -1.04), V(2.2, -1.52, 1.1), V(2.2, -1.52, -1.04), V(2.2, -1.52, 1.1)], STEP = V(1.95, -2.35, .15), OFFL = 2.15;
 // Six seats for the rescued: four across the back wall facing forward, filled from the far side, then two behind the pilots facing aft. The near side by the door is kept clear for the crew. Anyone beyond six sits on the floor between the rows, facing aft
-const SEATS = [V(-1.36, -.48, 1.06), V(-.65, -.48, 1.06), V(.06, -.48, 1.06), V(.77, -.48, 1.06), V(-1.33, -.48, -1.25), V(-.57, -.48, -1.25), V(-.38, -.86, -.3), V(-1.2, -.86, -.3), V(.42, -.86, -.3), V(.2, -.86, -1.15)], FACE = [V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1)];
+const SEATS = [V(-1.36, -.48, 1.06), V(-.65, -.48, 1.06), V(.06, -.48, 1.06), V(.77, -.48, 1.06), V(-1.33, -.48, -1.25), V(-.57, -.48, -1.25), V(-.38, -.86, -.42), V(-1.2, -.86, -.3), V(.42, -.86, -.3), V(.2, -.86, -1.15)], FACE = [V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, -1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1), V(0, 0, 1)];
 
 const GUNSEAT = V(-.55, -.72, -3.1), GUNEYE = V(-.4, .12, -3.35); // the empty seat beside the pilot, and where its eyes are
 const HELI = { kind: 'heli', hoist: HOIST, hold: HOLD, sills: SILLS, off: OFF, skid: SKID, seats: SEATS, face: FACE, bench: [-.6, -1.008] /* top of the bench cushions, and the floor under them */, pilot: V(.5, -.72, -3.1), crew: V(.95, -.86, -.8), home: 1.3, reeled: LMIN, near: 8 };
