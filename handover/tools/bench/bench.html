@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Rescue Crew workbench</title>
+<!-- Everything the game asks for by a relative address is asked for from the root of the game, three folders up. The page carries no game code: bench-page.js reads the game's own index.html. -->
+<base href="../../../">
+<style>
+html, body { margin: 0; height: 100%; background: #10202e; overflow: hidden; }
+#kit-mark { position: fixed; left: 0; top: 0; bottom: 0; width: 300px; box-sizing: border-box; padding: 8px 10px 30px; overflow-y: auto; z-index: 99999; background: rgba(16, 24, 34, .93); color: #e8eef4; font: 13px/1.35 system-ui, sans-serif; visibility: visible !important; -webkit-user-select: none; user-select: none; touch-action: pan-y; }
+#kit-mark.shut { width: 44px; overflow: hidden; padding: 8px 4px; }
+#kit-mark.shut > :not(#b-fold) { display: none; }
+#kit-mark h1 { font-size: 15px; margin: 0 0 2px; }
+#kit-mark h2 { font-size: 12px; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .06em; color: #8fb4d0; }
+#kit-mark small, #kit-mark .dim { color: #9fb0bf; }
+#kit-mark label { display: block; margin: 5px 0 1px; color: #b9c8d6; }
+#kit-mark select, #kit-mark input[type=range] { width: 100%; box-sizing: border-box; }
+#kit-mark select, #kit-mark button { font: inherit; color: #e8eef4; background: #24384a; border: 1px solid #40607a; border-radius: 5px; padding: 6px 7px; min-height: 32px; }
+#kit-mark button { cursor: pointer; margin: 2px 2px 2px 0; }
+#kit-mark button.on { background: #2f7fb8; border-color: #7cc0ee; }
+#kit-mark button:active { background: #3a6c92; }
+#kit-mark .row { display: flex; flex-wrap: wrap; align-items: center; } #kit-mark .row > * { flex: none; }
+#kit-mark .chk { display: inline-flex; align-items: center; margin: 3px 10px 3px 0; color: #e8eef4; }
+#kit-mark .chk input { margin: 0 5px 0 0; width: 18px; height: 18px; }
+#kit-mark pre { white-space: pre-wrap; word-break: break-word; font: 12px/1.35 ui-monospace, Consolas, monospace; margin: 4px 0; padding: 6px; background: #0b141d; border-radius: 5px; -webkit-user-select: text; user-select: text; }
+#kit-mark .bad { color: #ff8a78; } #kit-mark .ok { color: #9be564; } #kit-mark .warn { color: #ffd479; }
+#b-fold { float: right; }
+#b-stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 99990; display: none; touch-action: none; background: #8d99a6; }
+#b-drag { position: fixed; left: 300px; top: 0; right: 0; bottom: 0; z-index: 99995; touch-action: none; cursor: grab; }
+/* a finger, not a mouse: bigger things to press, room for the notch */
+@media (pointer: coarse) { #kit-mark { font-size: 15px; padding-left: max(10px, env(safe-area-inset-left)); } #kit-mark select, #kit-mark button { min-height: 44px; padding: 9px 11px; } #kit-mark .chk input { width: 24px; height: 24px; } #kit-mark .chk { margin: 7px 14px 7px 0; } #kit-mark input[type=range] { height: 40px; } }
+/* held upright (a phone or a narrow window): the panel goes along the bottom and the picture has the top */
+body.b-port #kit-mark { top: auto; right: 0; width: auto; height: 46%; padding-bottom: max(30px, env(safe-area-inset-bottom)); }
+body.b-port #kit-mark.shut { width: auto; height: 50px; padding: 4px 10px; }
+body.b-port #b-drag { left: 0 !important; bottom: 46%; }
+body.b-port.b-shut #b-drag { bottom: 50px; }
+#b-wait { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; background: #10202e; color: #e8eef4; font: 16px/1.4 system-ui, sans-serif; text-align: center; padding: 30px; white-space: pre-wrap; }
+#b-wait small { display: block; margin-top: 14px; color: #9fb0bf; font-size: 13px; }
+/* a bar that keeps moving while the page itself stands still (the browser moves it, not the page's script), so a long step never looks dead */
+#b-bar { width: 220px; max-width: 70vw; height: 6px; margin: 16px auto 0; border-radius: 3px; background: #24384a; overflow: hidden; }
+#b-bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: #7cc0ee; animation: b-run 1.1s linear infinite; will-change: transform; }
+@keyframes b-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+#b-wait.stopped #b-bar, #b-wait.stopped small { display: none; }
+#b-time { margin: 2px 0 6px; }
+</style>
+</head>
+<body>
+<div id="b-wait"><div><div id="b-wait-t">Workbench: starting</div><div id="b-bar"><i></i></div><small>Loading the game's own files. The first time, on a phone, allow up to a minute.</small></div></div>
+<noscript><p style="position:fixed;left:0;right:0;top:40%;z-index:100001;color:#fff;text-align:center;font:16px system-ui,sans-serif">The workbench needs JavaScript.</p></noscript>
+<script>
+// if the page's own script cannot be read or run at all (an old browser), say so on the loading line: never a silent bare screen
+window.addEventListener('error', function (e) { if (window.Bench) return; var t = document.getElementById('b-wait-t'); if (t) t.textContent = 'Workbench stopped: this browser could not run the page.\n\n' + (e.message || 'a file did not load') + (e.filename ? '\n' + e.filename + ':' + e.lineno : ''); }, true);
+setTimeout(function () { var t = document.getElementById('b-wait-t'); if (!window.Bench && t && t.textContent === 'Workbench: starting') t.textContent = 'Workbench: still fetching the page (slow connection)'; }, 4000);
+</script>
+<script src="handover/tools/bench/bench-page.js"></script>
+</body>
+</html>
