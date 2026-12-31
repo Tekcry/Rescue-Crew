@@ -10,6 +10,6 @@ module.exports = {
     Kit.act = i => { hold(7, i >= 30 && i < 300, helm); stick(i >= 150 && i < 240 ? .8 : 0, i >= 30 && i < 300 ? -1 : 0, helm); }; Kit.label = i => (d.g === r ? 'on the boat' : 'NOT ON THE BOAT') + ', boat ' + (r ? Math.hypot(r.v.x, r.v.z).toFixed(1) : '?') + ' m/s' + (i >= 150 && i < 240 ? ', turning' : '');
     return { rib: !!r, helm: !!(r && r.helm), onBoat: !!(r && d && d.g === r), swimmers: L.length, mode: d && d.mode }; },
   planted: [{ who: 0, j: 'fL', on: 'the deck of the boat', frame: 'gl', when: 'step' }, { who: 0, j: 'fR', on: 'the deck of the boat', frame: 'gl', when: 'step' }],
-  views: { front: { level: [0, -.35, 2.4], aim: [0, -.7, 0], fov: 40, clear: false }, side: { level: [2.4, -.35, 0], aim: [0, -.7, 0], fov: 40, clear: false }, back: { level: [0, -.35, -2.4], aim: [0, -.7, 0], fov: 40, clear: false }, other: { level: [3.2, 1.2, 3.2], aim: [0, -.3, 0], fov: 40 } },
-  viewNotes: { front: 'low, at the boots', side: 'low, at the boots', back: 'low, at the boots', other: 'the whole body from where somebody stood 4.5 m off on the same deck would see it' }
+  views: { front: { feet: [0, 1.5, 2.1], aim: [0, .05, 0], fov: 30, clear: false }, side: { feet: [1.9, 1.4, 0], aim: [0, .05, -.05], fov: 30, clear: false }, back: { feet: [.9, 1.7, -1.5], aim: [0, .05, .1], fov: 30, clear: false }, other: { level: [3.2, 1.2, 3.2], aim: [0, -.3, 0], fov: 40 } },
+  viewNotes: { front: 'from over the bow, looking down into the boat at the boots (a level view is hidden by the tubes)', side: 'from over the tube, looking down at the boots', back: 'from over the shoulder on the starboard quarter, looking down at the boots', other: 'the whole body from where somebody stood 4.5 m off would see it' }
 };

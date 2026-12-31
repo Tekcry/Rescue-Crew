@@ -8,6 +8,6 @@ module.exports = {
     const tilt = () => (Math.acos(Math.min(1, V3(0, 1, 0).applyQuaternion(T.q).y)) * 57.3).toFixed(1);
     Kit.act = i => { if (i === 120) stick(0, -.45); if (i === 240) stick(0, 0); if (i === 330) stick(1, 0); if (i === 345) stick(0, 0); }; Kit.label = i => (i < 120 ? 'standing' : i < 240 ? 'walking' : i < 330 ? 'standing' : 'turning') + ' ' + (d.pace || 0).toFixed(1) + ' m/s, deck tilted ' + tilt() + ' deg'; return { g: !!d.g, tilt: tilt() }; },
   planted: [{ who: 0, j: 'fL', on: 'the deck', frame: 'gl', when: 'step' }, { who: 0, j: 'fR', on: 'the deck', frame: 'gl', when: 'step' }],
-  views: { front: { level: [0, -.75, 2.7], aim: [0, -.95, 0], fov: 40 }, side: { level: [2.7, -.75, 0], aim: [0, -.95, 0], fov: 40 }, back: { level: [0, -.75, -2.7], aim: [0, -.95, 0], fov: 40 }, other: { level: [3.2, 1.2, 3.2], aim: [0, -.3, 0], fov: 40 } },
-  viewNotes: { front: 'low, at the boots', side: 'low, at the boots', back: 'low, at the boots', other: 'the whole body from where somebody stood 4.5 m off on the same deck would see it' }
+  views: { front: { feet: [0, .3, 2.3], aim: [0, .1, 0], fov: 32 }, side: { feet: [2.3, .3, 0], aim: [0, .1, 0], fov: 32 }, back: { feet: [0, .3, -2.3], aim: [0, .1, 0], fov: 32 }, other: { level: [3.2, 1.2, 3.2], aim: [0, -.3, 0], fov: 40 } },
+  viewNotes: { front: 'low, at the boots, riding with the deck', side: 'low, at the boots, riding with the deck', back: 'low, at the boots, riding with the deck', other: 'the whole body from where somebody stood 4.5 m off on the same deck would see it' }
 };

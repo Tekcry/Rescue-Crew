@@ -16,6 +16,6 @@ module.exports = {
     Kit.parts = set => { wr.updateWorldMatrix(true, true); for (const n of ['keel', 'bilge keel plate', 'barnacle', 'hull fitting']) { const p = Clipping.part(n, wr, { fixed: true, pick: bx => kind(bx) === n }); if (p.boxes.length) set.parts.push(p); } };
     return { Z, onHull: !!(d.g && d.g.keel), mode: d.mode, tilt: tilt() }; },
   planted: [{ who: 0, j: 'fL', on: 'the hull', frame: 'gl', when: 'step' }, { who: 0, j: 'fR', on: 'the hull', frame: 'gl', when: 'step' }],
-  views: { front: { level: [0, -.75, 2.7], aim: [0, -.95, 0], fov: 40 }, side: { level: [2.7, -.75, 0], aim: [0, -.95, 0], fov: 40 }, back: { level: [0, -.75, -2.7], aim: [0, -.95, 0], fov: 40 }, other: { level: [3.2, 1.2, 3.2], aim: [0, -.3, 0], fov: 40 } },
-  viewNotes: { front: 'low, at the boots', side: 'low, at the boots', back: 'low, at the boots', other: 'the whole body from where somebody stood 4.5 m off on the same deck would see it' }
+  views: { front: { feet: [0, .3, 2.3], aim: [0, .1, 0], fov: 32 }, side: { feet: [2.3, .3, 0], aim: [0, .1, 0], fov: 32 }, back: { feet: [0, .3, -2.3], aim: [0, .1, 0], fov: 32 }, other: { level: [3.2, 1.2, 3.2], aim: [0, -.3, 0], fov: 40 } },
+  viewNotes: { front: 'low, at the boots, riding with the deck', side: 'low, at the boots, riding with the deck', back: 'low, at the boots, riding with the deck', other: 'the whole body from where somebody stood 4.5 m off on the same deck would see it' }
 };
