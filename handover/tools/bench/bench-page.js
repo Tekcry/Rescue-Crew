@@ -57,7 +57,7 @@ const ui = {};
 function panel() {
   const p = el('div', { id: 'kit-mark' }), b = (text, fn, id) => el('button', { text, onclick: fn, ...(id ? { id } : {}) }), sel = (id, fn) => el('select', { id, onchange: fn }), chk = (id, text, fn) => el('label', { class: 'chk' }, [el('input', { type: 'checkbox', id, onchange: fn }), text]);
   const I = Bench.info, sc = Bench.scene;
-  p.append(b('<<', () => { p.classList.toggle('shut'); $('b-drag').style.left = p.classList.contains('shut') ? '44px' : PW + 'px'; draw(); }, 'b-fold'), el('h1', { text: 'Workbench' }),
+  p.append(b('<<', () => { p.classList.toggle('shut'); dock(); draw(); }, 'b-fold'), el('h1', { text: 'Workbench' }),
     el('small', { text: [I.branch ? I.branch + ' ' + (I.commit || '') + (I.dirty ? ' +changes' : '') : '', Bench.info.version ? 'game v' + Bench.info.version : '', I.root || ''].filter(Boolean).join(' - ') || 'branch not known (not served by bench.js)' }),
     el('h2', { text: 'What' }), ui.scene = sel('b-scene', () => { const v = ui.scene.value, q = new URLSearchParams(); if (v) q.set('move', v); location.search = q.toString(); }));
   ui.scene.append(el('option', { value: '', text: 'STAND: one person on the stage' }));
@@ -79,13 +79,15 @@ function panel() {
   for (const k of ['pointerup', 'pointercancel']) d.addEventListener(k, e => { pts.delete(e.pointerId); gap = 0; });
   d.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false });
 }
+// where the panel is: down the left when the window is wider than tall, along the bottom when it is held upright. Read again at every picture, so turning a phone round needs nothing
+function dock() { const p = $('kit-mark'), d = $('b-drag'); if (!p || !d) return [0, 0]; const port = innerWidth < innerHeight && innerWidth < 820, shut = p.classList.contains('shut'); document.body.classList.toggle('b-port', port); document.body.classList.toggle('b-shut', shut); $('b-fold').textContent = shut ? '>>' : '<<'; const r = p.getBoundingClientRect(); d.style.left = port ? '0' : r.width + 'px'; return port ? [0, r.height] : [r.width, 0]; }
 const cam = { yaw: Math.PI, pitch: .12, dist: 4.6, fov: 36, named: 'front' };
 function zoom(k) { cam.dist = Math.max(.6, Math.min(40, cam.dist * k)); cam.named = null; draw(); }
 // where the camera is for the body it turns about: f is the body's own frame (c, fwd), so "front" is from in front of the person whichever way they face
 function eyeOf(f) { const T = THREE, fw = new T.Vector3(f.fwd.x, 0, f.fwd.z); if (fw.lengthSq() < .01) fw.set(0, 0, -1); fw.normalize(); const base = Math.atan2(fw.x, fw.z), a = base + cam.yaw + Math.PI, cp = Math.cos(cam.pitch); /* yaw pi = from the front */
   const at = new T.Vector3().copy(f.c), eye = new T.Vector3(at.x + Math.sin(a) * cp * cam.dist, at.y + Math.sin(cam.pitch) * cam.dist, at.z + Math.cos(a) * cp * cam.dist);
-  // the panel covers the left of the picture: camera and aim are moved left together so that the body sits in the middle of what is left
-  const pw = $('kit-mark').classList.contains('shut') ? 44 : PW, dir = new T.Vector3().subVectors(at, eye).normalize(), right = new T.Vector3().crossVectors(dir, new T.Vector3(0, 1, 0)); if (right.lengthSq() < 1e-6) right.set(1, 0, 0); right.normalize(); const sh = pw / 2 * (2 * cam.dist * Math.tan(cam.fov * Math.PI / 360) / innerHeight); eye.addScaledVector(right, -sh); at.addScaledVector(right, -sh);
+  // the panel covers the left (or, held upright, the bottom) of the picture: camera and aim are moved together so that the body sits in the middle of what is left
+  const [pw, ph] = dock(), dir = new T.Vector3().subVectors(at, eye).normalize(), right = new T.Vector3().crossVectors(dir, new T.Vector3(0, 1, 0)); if (right.lengthSq() < 1e-6) right.set(1, 0, 0); right.normalize(); const up = new T.Vector3().crossVectors(right, dir), m = 2 * cam.dist * Math.tan(cam.fov * Math.PI / 360) / innerHeight /* metres to a pixel at the body */; eye.addScaledVector(right, -pw / 2 * m).addScaledVector(up, -ph / 2 * m); at.addScaledVector(right, -pw / 2 * m).addScaledVector(up, -ph / 2 * m);
   return [eye, at]; }
 const VIEW = { front: [Math.PI, .06], side: [Math.PI / 2, .06], back: [0, .06], other: [Math.PI * .75, .5], top: [Math.PI, 1.45] };
 Bench.view = v => { if (typeof v === 'string') { const a = VIEW[v]; if (!a) return; cam.yaw = a[0]; cam.pitch = a[1]; cam.named = v; } else Object.assign(cam, v, { named: null }); draw(); return { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }; };
