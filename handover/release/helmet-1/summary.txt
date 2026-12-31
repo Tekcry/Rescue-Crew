@@ -1,5 +1,5 @@
-tree 088c9a44 0 game or test files uncommitted, started 08:34. LIGHTER GATE (owner): outfit, smoke, one same.js sea. NOT RUN: kit 4 scenes, sizes, sizes-hoist, same.js trawler, SOLO=1 runs
+tree c33aeb81 0 game or test files uncommitted, started 08:54. LIGHTER GATE (owner): outfit, smoke, one same.js sea. NOT RUN: kit 4 scenes, sizes, sizes-hoist, same.js trawler, SOLO=1 runs
 outfit exit 0 :: node test/outfit.js
 smoke exit 0 :: node test/smoke.js
 same-sea exit 0 :: node test/same.js sea storm 90
-finished 08:36
+finished 08:56
