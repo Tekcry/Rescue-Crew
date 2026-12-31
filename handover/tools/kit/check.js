@@ -15,7 +15,7 @@ const SCENES = {}; for (const f of fs.readdirSync(path.join(__dirname, 'scenes')
 const MAP = require('./scenes/MAP.js'), AREAS = [...new Set(Object.values(SCENES).map(s => s.area))];
 const git = (root, ...a) => { try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return ''; } };
 function changedScenes(root, base) {
-  const files = git(root, 'diff', '--name-only', base).split(/\r?\n/).filter(Boolean), pick = new Set(), why = {};
+  const from = git(root, 'merge-base', base, 'HEAD') || base /* what this branch changed, not what main has gained since it was cut */, files = git(root, 'diff', '--name-only', from).split(/\r?\n/).filter(Boolean), pick = new Set(), why = {};
   for (const f of files) for (const [re, to] of MAP) if (re.test(f)) for (const t of to) for (const s of Object.values(SCENES)) if (t === 'all' || s.area === t || s.name === t) { pick.add(s.name); (why[s.name] = why[s.name] || new Set()).add(f); }
   return { files, names: [...pick], why };
 }
