@@ -87,6 +87,13 @@ NOCRASH=1 node test/same.js flood monster 420 >> "$T/same.log" 2>&1 || E=1
 SOLO=1 NOCRASH=1 node test/same.js trawler storm 90 >> "$T/same.log" 2>&1 || E=1
 for m in rig trawler tanker flood; do SEATS=1 NOCRASH=1 node test/same.js $m storm 120 || E=1; done >> "$T/same.log" 2>&1
 for t in seats parked scan; do node test/$t.js > "$T/$t.log" 2>&1 || E=1; done
+node test/sizes.js > "$T/sizes.log" 2>&1 || E=1 # every measure a test may ask for by name is there and agrees with the game's own numbers (under a second)
+node test/sizes-hoist.js > "$T/sizes-hoist.log" 2>&1 || E=1 # the hoist's place by name, the same number the tests used to type (2 s)
+node test/solid.js > "$T/solid.log" 2>&1 || E=1 # the solid-thing declaration gives the same way out and standing height as the flood town's own roofs (30 s)
+node test/outfit.js > "$T/outfit.log" 2>&1 || E=1 # the outfit table builds every person the game draws, piece for piece as the figure builder does (50 s)
+node test/holds.js > "$T/holds.log" 2>&1 || E=1 # the shared hold format finds the same climbs and holds as the game's own finders (about 6 minutes)
+node test/seat-lock.js > "$T/seat-lock.log" 2>&1 || E=1 # nobody changes seat in the helicopter: no "Change seat", no wheel of seats, for every crew, in a real browser (100 s)
+node test/jump.js > "$T/jump.log" 2>&1 || E=1 # every direct link on jump.html, in a real browser (66 s)
 node test/pilot-seat.js > "$T/pilot-seat.log" 2>&1 || E=1 # a person flying with an AI rescuer on the wire, in a real browser
 node test/seat-wheel.js > "$T/seat-wheel.log" 2>&1 || E=1 # the seat wheel is pointed with the left stick, which flies nothing meanwhile
 node test/winch-view.js > "$T/winch-view.log" 2>&1 || E=1 # the pilot's view with the wire out: up the picture stays the way the nose points, whatever angle the camera had
