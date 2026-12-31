@@ -12,6 +12,11 @@ See `test/sizes-hoist.js`: a whole test with no typed size, written on the two f
 
 ## Old tests
 
-- `node handover/tools/test-literals.js` lists every test line that types a number equal to a named size (137 lines in 63 files on main). READ each line before converting: 0.15, 0.95 and 0.12 are common numbers and most of those lines mean something else. The hoist lines (20, in 14 files) are real.
+- `node handover/tools/test-literals.js` lists the SURE lines only: the hoist offset typed on a line that places the helicopter (19 lines in 14 files on main), and two coordinates of one named point typed side by side (none on main). `--likely` adds a number equal to a named size on a line that names what it belongs to, in a test that speaks of the helicopter (read each: several are still something else). `--all` lists every equal number (137 lines in 63 files): 0.15, 0.95 and 0.12 are common numbers and most of those mean something else.
 - Convert only after body-fit, climb-fix and space-move are merged: all three edit tests. Hoist first. `test/pilot-seat.js:12` types 2.9, not 2.92 - decide whether the 2 cm is meant before changing it.
 - Not built yet: a named standing height and seat positions per seat name; add them to `sizes.js` when a test needs them, read from the sim, never typed.
+
+## The hoist conversion as a patch (NOT applied)
+
+`handover/tools/test-hoist-by-name.patch`: 8 test files, 11 places, `2.92` -> `s.C.hoist.x` (cable deck line orders-sea slack strop swept swimmers). Exact: the game's hoist.x IS 2.92, so no result can change. Apply only after body-fit, climb-fix and space-move are on main: `git apply --check handover/tools/test-hoist-by-name.patch`, then `git apply`, then run those 8 tests; if `--check` fails a branch has touched the line, redo that line by hand.
+Left out on purpose: the 9 lines that type `2.9` (basket hold noguard pilot-seat seat-lock smoke strop x2 swimmers). 2.9 is 2 cm short of the hoist; whether that is meant is a decision, so they stay typed and are listed by the scanner as `NOT the game's 2.92`.
