@@ -1,0 +1,15 @@
+// Boots and fins on the deck of the rescue boat (the RIB) under way in the flood: one at the wheel driving, the watched one stood in the bow. The boat is put away in the game today (js/rescues.js: flood boat false): the scene switches it on before the game starts, in the page only.
+module.exports = {
+  name: 'rib-feet', area: 'deck', title: 'Feet on the deck of the rescue boat under way: stood in the bow',
+  mission: 'flood', weather: 'storm', seed: 3, crew: ['boat', 'boat'],
+  before: () => { RESCUES.flood.boat = true; },
+  steps: 360, every: 30,
+  clip: { hook: false, deck: 2.5 },
+  setup: () => { const s = S(); let n = 0; while (!(s.rib && s.rib.helm) && n++ < 600) go(1); go(60); const r = s.rib, L = s.swimmers || [], d = L.find(o => o !== (r && r.helm) && o.g === r) || L.find(o => o !== (r && r.helm)) || L[0];
+    Kit.soles = true; Kit.watch = [d]; Kit.names = ['Bow crew']; AA.tracks = Kit.watch; AA.names = Kit.names; const helm = r && r.helm ? r.helm.n : 0;
+    Kit.act = i => { hold(7, i >= 30 && i < 300, helm); stick(i >= 150 && i < 240 ? .8 : 0, i >= 30 && i < 300 ? -1 : 0, helm); }; Kit.label = i => (d.g === r ? 'on the boat' : 'NOT ON THE BOAT') + ', boat ' + (r ? Math.hypot(r.v.x, r.v.z).toFixed(1) : '?') + ' m/s' + (i >= 150 && i < 240 ? ', turning' : '');
+    return { rib: !!r, helm: !!(r && r.helm), onBoat: !!(r && d && d.g === r), swimmers: L.length, mode: d && d.mode }; },
+  planted: [{ who: 0, j: 'fL', on: 'the deck of the boat', frame: 'gl', when: 'step' }, { who: 0, j: 'fR', on: 'the deck of the boat', frame: 'gl', when: 'step' }],
+  views: { front: { level: [0, -.35, 2.4], aim: [0, -.7, 0], fov: 40, clear: false }, side: { level: [2.4, -.35, 0], aim: [0, -.7, 0], fov: 40, clear: false }, back: { level: [0, -.35, -2.4], aim: [0, -.7, 0], fov: 40, clear: false }, other: { level: [3.2, 1.2, 3.2], aim: [0, -.3, 0], fov: 40 } },
+  viewNotes: { front: 'low, at the boots', side: 'low, at the boots', back: 'low, at the boots', other: 'the whole body from where somebody stood 4.5 m off on the same deck would see it' }
+};

@@ -56,7 +56,7 @@ function slides(rec, planted, who) {
 
 // ---------- one scene ----------
 async function start(b, sc, root, steps, everybody) {
-  const g = await Boot.open(b, { root, mission: sc.mission, weather: sc.weather, seed: sc.seed, crew: sc.crew });
+  const g = await Boot.open(b, { root, mission: sc.mission, weather: sc.weather, seed: sc.seed, crew: sc.crew, before: sc.before });
   const info = await Boot.reach(g, sc.setup);
   await g.page.evaluate(([specs, clip, everybody]) => { Kit.specs = specs; Kit.begin(clip, everybody); }, [sc.views && typeof sc.views === 'object' ? Object.fromEntries(Object.entries(sc.views).filter(([, v]) => typeof v !== 'function')) : null, sc.clip || {}, !!(sc.everybody || everybody)]);
   for (const [n, v] of Object.entries(sc.views || {})) if (typeof v === 'function') await g.page.evaluate('Kit.views = Kit.views || {}; Kit.views[' + JSON.stringify(n) + '] = ' + v.toString());
@@ -74,7 +74,7 @@ async function runScene(b, sc, o) {
     const stripSteps = []; let ended = false, cur = 0, frames = 0; const maxFrames = sc.maxFrames || 99;
     for (let to = 0; !ended; to += every) { const r = await g.page.evaluate(to => Kit.run(to), Math.min(to, N)); rows.push(...r.rows); cur = r.at; ended = r.ended || cur >= N;
       const take = !o.noPics && (frames < maxFrames - 1 || ended) && (cur === Math.min(to, N) || ended); if (take) { rows[cur].pics = await shots(g, dir, cur, VIEWS); rows[cur].kind = 'strip'; stripSteps.push(cur); frames++; } }
-    const res = await g.page.evaluate(() => Kit.result()); run.who = res.who; run.parts = res.parts || []; notes.push(...res.notes);
+    const res = await g.page.evaluate(() => Kit.result()); run.who = res.who; run.parts = res.parts || []; if (res.soles && res.soles.length) run.soles = res.soles; notes.push(...res.notes);
     const rec = (res.rec && res.rec.length >= rows.length ? res.rec : res.own).slice(0, rows.length), state = res.own;
     run.stepsRun = rows.length; run.views = VIEWS; run.everybody = !!(sc.everybody || o.everybody); if (run.everybody) notes.push('joint lines are of EVERYBODY in the scene, not only the watched: ' + res.who.join(', '));
     // planted limbs
@@ -122,6 +122,7 @@ function table(runs, o) {
     for (const w of (r.worst ? r.worst.joints : []).slice(0, 6)) L.push('  JOINT ' + w.who + ' ' + w.joint + ' ' + w.kind + ' ' + w.value + ' ' + w.unit + ' (limit ' + w.limit + ') at step ' + w.step + ' (' + w.steps + ' steps)');
     if (r.worst && r.worst.joints.length > 6) L.push('  ... ' + (r.worst.joints.length - 6) + ' more joint lines in run.json');
     for (const w of (r.worst ? r.worst.slide : [])) if (w.spans) L.push('  ' + (w.over ? 'SLIDE' : 'slide') + ' ' + w.who + ' ' + w.limb + ' on ' + w.on + ' ' + w.cm + ' cm at step ' + w.step);
+    for (const w of r.soles || []) L.push('  sole  ' + w.who + ' ' + w.limb + ' (boot and fin, every drawn point) on the ' + w.on + ': deepest ' + w.deepCm + ' cm under the surface at step ' + w.deepStep + ' (over 2 cm for ' + w.deepSteps + ' of ' + w.steps + ' steps, mean ' + w.meanDeepCm + ' cm), lowest point on average ' + w.meanHeightCm + ' cm above it, widest gap under a planted foot ' + w.gapCm + ' cm at step ' + w.gapStep);
     for (const e of (r.errors || []).slice(0, 4)) L.push('  ERROR ' + e); for (const n of r.notes || []) L.push('  note: ' + n);
     if (r.flagged && r.flagged.length) L.push('  look at: ' + r.flagged.map(f => 'step ' + f.step).join(', ') + ' (front/side/back/other-NNNN.png)'); }
   L.push(''); L.push('pictures and records: ' + fwd(o.out) + '/<scene>/  (strip.jpg, <view>-<step>.png, run.json)');
