@@ -36,7 +36,7 @@ function mesh(g, c, o = {}) {
 // The shell of an aircrew helmet as ONE surface, and the roll round its edge as one more. A ball cut off at the brow and nape (1.75 down from the crown) that sweeps down over each ear to `ear`: steeply in front of the ear (`fr` round from it), gently behind it (from `bk` to `bk2`), with no corner anywhere. Over the ear cup inside it the surface itself swells by `h` of its radius (`rho` wide), with its own smooth normals, so no line or seam can show round the swell.
 function helm(R, fr, bk, bk2, ear, h, rho, roll) {
   const P = Math.PI, TOP = 1.75, W = .16, E = [[-.945, -.322, .057], [.945, -.322, .057]], as = [], pos = [], nor = [], uv = [], idx = [], ss = x => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x));
-  for (let i = 0; i <= 24; i++) as.push(-P / 2 + i * P / 24); for (let i = 1; i < 6; i++) as.push(-fr - W + i * W / 6); as.sort((a, b) => a - b);
+  for (let i = 0; i <= 40; i++) as.push(-P / 2 + i * P / 40); for (let i = 1; i < 6; i++) as.push(-fr - W + i * W / 6); as.sort((a, b) => a - b);
   const phis = [...as, ...as.slice(0, -1).reverse().map(a => P - a)], low = phis.map((p, i) => { const a = i < as.length ? p : P - p; return TOP + (ear - TOP) * ss((a + fr + W) / W) * (1 - ss((a - bk) / (bk2 - bk))); }), n = phis.length;
   const at = (p, t) => { const u = [-Math.cos(p) * Math.sin(t), Math.cos(t), Math.sin(p) * Math.sin(t)], g = [0, 0, 0]; let b = 0;
     for (const e of E) { const d = [u[0] - e[0], u[1] - e[1], u[2] - e[2]], q = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) / (rho * rho); if (q < 1) { b += h * (1 - q) * (1 - q); for (let k = 0; k < 3; k++) g[k] -= 4 * h * (1 - q) * d[k] / (rho * rho); } }
@@ -44,7 +44,7 @@ function helm(R, fr, bk, bk2, ear, h, rho, roll) {
   if (roll) { const c = phis.slice(0, -1).map((p, i) => at(p, low[i])), m = c.length, K = 6; // the edge roll: a tube along the edge, `roll` thick
     for (let i = 0; i < m; i++) { const a = c[(i + m - 1) % m].p, b = c[(i + 1) % m].p, u = c[i].n, t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]], l = Math.hypot(...w);
       for (let k = 0; k < K; k++) { const co = Math.cos(k * 2 * P / K), si = Math.sin(k * 2 * P / K), q = u.map((x, j) => co * x + si * w[j] / l); pos.push(...q.map((x, j) => c[i].p[j] * (R - roll * .3) + x * roll)); nor.push(...q); uv.push(i / m, k / K); const A = i * K + k, B = i * K + (k + 1) % K, C = ((i + 1) % m) * K + k, D = ((i + 1) % m) * K + (k + 1) % K; idx.push(A, B, C, B, D, C); } }
-  } else { const N = 15; for (let j = 0; j <= N; j++) for (let i = 0; i < n; i++) { const v = at(phis[i], low[i] * j / N); pos.push(...v.p.map(x => x * R)); nor.push(...v.n); uv.push(i / (n - 1), 1 - j / N); }
+  } else { const N = 24; for (let j = 0; j <= N; j++) for (let i = 0; i < n; i++) { const v = at(phis[i], low[i] * j / N); pos.push(...v.p.map(x => x * R)); nor.push(...v.n); uv.push(i / (n - 1), 1 - j / N); }
     for (let j = 0; j < N; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i + 1, b = j * n + i, c = (j + 1) * n + i, d = (j + 1) * n + i + 1; if (j) idx.push(a, b, d); idx.push(b, c, d); } }
   const geo = new T.BufferGeometry(); geo.setIndex(idx); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); return geo;
 }
