@@ -9,8 +9,8 @@ module.exports = {
   steps: 480, every: 40,
   clip: 'space',
   setup: () => { go(60); const s = S(), d = s.crew[1]; JT.free(d); go(40); P[1].axes[2] = 1; go(40); P[1].axes[2] = 0; Kit.watch = [d]; Kit.names = ['Astronaut'];
-    Kit.act = i => { const left = Math.floor(i / 30) % 2 === 0; P[1].axes[1] = -1; hold(6, left, 1); hold(7, !left, 1); };
+    /* the station is dark and the pictures showed next to nothing: the kit sets every room's lamps full on at each step (st.lit). The GAME starts this mission dark */ Kit.act = i => { try { const L = S().st.lit; if (L) for (let k = 0; k < L.length; k++) L[k] = 1; } catch (e) { } const left = Math.floor(i / 30) % 2 === 0; P[1].axes[1] = -1; hold(6, left, 1); hold(7, !left, 1); };
     Kit.label = i => 'climbing by hand: ' + (Math.floor(i / 30) % 2 === 0 ? 'left' : 'right') + ' trigger held, the left stick forward'; return { room: d.z && d.z.room, crew: s.crew.length }; },
   views: { front: { body: [.25, .15, 2.1], fov: 58 }, side: { body: [2.1, .15, .2], fov: 58 }, back: { body: [-.25, .2, -2.1], fov: 58 }, other: { body: [1.4, .9, 1.4], fov: 58 } },
-  viewNotes: { other: 'a second suit\'s eye 2.2 m off (nobody else is in this scene)' }
+  viewNotes: { front: 'every room lamp set full on by the kit - in the game this station starts dark', other: 'a second suit\'s eye 2.2 m off (nobody else is in this scene)' }
 };
