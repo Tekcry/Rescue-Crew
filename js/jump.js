@@ -70,7 +70,7 @@ const trawler = {
     go: k => { k.over(k.hull(1, .1, 9), 14); k.run(10); k.free(k.hull(1, .1), V(-1, 0, 0).applyQuaternion(k.b.q)); k.run(2); k.free(k.keelTop(), V(0, 0, 1).applyQuaternion(k.b.q)); k.run(60); },
     ok: k => k.mode === 'free' && !!k.d.g && !!k.d.g.keel && k.d.wet < .15 },
   'pilot-hover': { ...heli(wet)['pilot-hover'], say: 'Flying, in a hover over somebody in the water' },
-  parked: heli(wet).parked
+  parked: { ...heli(wet).parked, say: 'Parked on the lighthouse rock, rotor turning: the pilot can step out (storm and monster: in a squall the trawler has no base, and the link says so)' }
 };
 const aboard = k => { const T = k.s.tanker, p = k.s.people.filter(p => p.state === 'deck' && (p.ves || p.g) === T).sort((a, b) => a.f.c.y - b.f.c.y)[0] || k.s.people[0], /* the lowest of them: on the main deck, not up on the bridge */ l = T.local(p.f.c, V()); return [T, l.x, l.z]; }, onShip = k => { const [T, x, z] = aboard(k), p = k.top(T, x, z); return [p, p.y]; };
 const tanker = {
@@ -89,6 +89,8 @@ const rig = {
 const roof = (k, id = 'garage') => k.s.town.by[id], onRoof = k => { const p = k.top(roof(k), 0, 0); return [p, p.y]; };
 const flood = {
   ...heli(onRoof),
+  // seen from the side: from straight behind (where the camera starts) a helicopter parked on the hill fills the picture with one dark colour, a fault of the game's own camera there (reported 1 Jan, not put right here)
+  parked: { ...heli(onRoof).parked, go: k => { heli(onRoof).parked.go(k); k.yaw = .8; } },
   'roof-edge': { as: 'swimmer', say: 'On foot at the edge of the garage roof: the dive prompt',
     go: k => { const r = roof(k); k.over(k.top(r, 0, 9), 14, r.pos.y); k.run(10); k.stand(r, r.hw - .5, 0, V(1, 0, 0)); k.run(40); },
     ok: k => k.on(roof(k)) && k.asks('Dive in') },
