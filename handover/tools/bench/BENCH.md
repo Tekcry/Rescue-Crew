@@ -59,3 +59,14 @@ Writes `<stem>-front|side|back|other.png` (1280 x 720, panel included), `table.t
 - Scenes whose moment takes long to reach freeze the page while they are set up (the game is played to it in one go).
 - The scene list comes from `bench.js serve`. On a plain static host there is no list; `?move=<name>` still works.
 - A page left open keeps the game stopped except when stepped: nothing plays on its own.
+
+## Phone and tablet, and a link with no server
+
+- By touch: drag one finger on the picture to turn, pinch for distance, `<<` folds the panel away. Buttons are finger size where the device has no mouse.
+- Wider than tall (phone on its side 956x440, tablet): panel down the left. Held upright and narrower than 820: panel along the bottom, picture above. The picture is always centred in what the panel leaves, and pulled back so a whole person fits.
+- No node server is needed. A plain static site works (GitHub Pages; the repo already has `.nojekyll`): the page is `<site>/handover/tools/bench/bench.html`.
+- The site must hold the game as it is at its root (`index.html`, `js/`, `lib/`, assets) plus `handover/tools/bench/` (`bench.html`, `bench-page.js`, `scenes.json`), `handover/tools/kit/` (`boot.js`, `page.js`, `scenes/`), `handover/tools/clipping.js`, `joints.js`, `anim-audit.js`. That is the repo as it stands on main: nothing is copied or built.
+- `scenes.json` is the MOVE list for a site with no server. After adding or renaming a kit scene: `node handover/tools/bench/bench.js scenes > handover/tools/bench/scenes.json`. With `bench.js serve` the list is always made fresh.
+- Two requests fail quietly on a static site and that is expected: `info.json` (branch and commit line, only the node server knows it) and `clipping-solid.js` (only on body-fit).
+- Headless at a device size: `node handover/tools/bench/bench.js shot --viewport 956x440 --touch ...`.
+- Checked in a headless browser at 956x440, 440x956 and 1180x820 with touch emulation. NOT checked on a real iPad or iPhone or with a finger.
