@@ -14,6 +14,7 @@ for m in trawler tanker rig flood; do node test/orders-sea.js $m || E=1; done > 
 node test/strop.js > "$T/strop.log" 2>&1 || E=1
 node test/score.js > "$T/score.log" 2>&1 || E=1
 node test/relief.js > "$T/relief.log" 2>&1 || E=1
+node test/stranded.js > "$T/stranded.log" 2>&1 || E=1 # the helicopter lost, no relief left, somebody of the crew alive: the rescue ends
 node test/sound.js > "$T/sound.log" 2>&1 || E=1
 node test/control.js > "$T/control.log" 2>&1 || E=1
 node test/space-danger.js > "$T/space-danger.log" 2>&1 || E=1
