@@ -1,0 +1,4 @@
+door-sit              pass      211          0          0           0        0      0  -
+three-up              FAIL      210          3        4.2           3 none set      0  y
+swim                  FAIL      481         15       18.2          11 none set      0  y
+deck-feet             FAIL      421         16       18.7          10     14.8      0  y

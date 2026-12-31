@@ -29,13 +29,15 @@ const BANDS = {
   turnout: [['fore', .006, .045, HIVIS, ['fa', .5, -.1]], ['shin', .007, .05, HIVIS, ['sh', .5, -.13]], ['up', .006, .045, HIVIS, 0]], // reflective bands on a turnout coat and trousers
   suitRings: [['up', .006, .06, 'band', 0], ['fore', .005, .03, STEEL, .02], ['thigh', .006, .06, 'band', -.04], ['shin', .005, .03, STEEL, .02]], // a pressure suit: the wearer's colour, and the rings of its joints
   rescue: [['up', .007, .05, PALE, -.02], ['thigh', .008, .035, 'loop', ['th', -.5, .12]]], // arm bands and the harness leg loops
-  kneePads: [['shin', .011, .1, INK, ['sh', -.5, .03]]],
+  kneePads: [], // not a ring any more: see KNEE
   hems: [['shin', .008, .045, ['shade', 'leg', .72], ['sh', .5, -.07]]] // trouser hems
 };
 const HANDS = {
   hand: [['ball', [.092], 'glove', null, { size: [1, 1.08, .9] }], ['ball', [.042], 'glove', [['side', .068], .03, -.055], nl], ['rod', [['fore', .015], .06, ['fore', .015], 12], 'cuff', [0, .105, 0], nl]], // palm, thumb, cuff
   paw: [['ball', [.07], 'glove']]
 };
+// A swimmer's knee pads: a group at the knee joint, turned each frame by the figure's update so the pad faces where the knee points. Rows as elsewhere; 'strap' is the band round the back of the knee, as much wider than the thigh as given.
+const KNEE = [['ball', [1, 18, 12], SLATE, [0, 0, -.062], { line: false, size: [.06, .076, .046] }], ['ball', [1, 18, 12], INK, [0, 0, -.06], { line: false, size: [.073, .09, .042] }], ['strap', [['thigh', .005]], INK, null, nl]];
 const FEET = {
   boots: [['rbox', [.15, .13, .28, .055], 'boot', [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x4a5260, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', 'boot', 1.45], [0, .085, .01], nl]], // boot, sole, top
   fireBoots: [['rbox', [.15, .13, .28, .055], 'boot', [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x15181d, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', 'boot', 1.6], [0, .085, .01], nl], ['rbox', [.155, .03, .1, .01], HIVIS, [0, .03, -.175], nl]],
@@ -181,6 +183,7 @@ function build(d, o = {}) {
   // limbs: a pill from joint to joint, and the rings that ride on it
   for (const s of ['L', 'R']) for (const [limb, a, b, i] of BONES) {
     const arm = limb === 'up' || limb === 'fore', leg = dog ? legs[s][arm ? 0 : 1] : undefined, m = A.mesh(pill(R[limb] * fat * S, (arm ? d.D.arm : d.D.leg)[i] * S * (leg ? leg[1] : 1)), colour(dog || arm ? 'suit' : 'leg')); g.add(m); out.bones.push([m, d.p[a + s], d.p[b + s], leg]);
+    if (limb === 'shin' && W.bands.includes('kneePads')) { const k = new T.Group(); for (const [kind, v, c, at, more] of KNEE) k.add(kind === 'strap' ? A.mesh(new T.SphereGeometry(size(v[0]) * S, 18, 2, 0, PI * 2, 1.41, .32), colour(c), { line: false }) : A.mesh(ball(...v), colour(c), { line: false, at: at.map(x => x * S), size: more.size.map(x => x * S) })); g.add(k); (out.knees || (out.knees = [])).push([k, d.p['h' + s], d.p['k' + s], d.p['f' + s]]); }
     for (const n of W.bands) for (const [on, more, h, c, y] of BANDS[n]) if (on === limb) { const r = (R[limb] + more) * fat * S; m.add(A.mesh(A.rod(r, h * S, r, 12), colour(c), { at: [0, (Array.isArray(y) ? len[y[0]] * y[1] + y[2] : y) * S, 0], line: false })); }
   }
   // hands and feet

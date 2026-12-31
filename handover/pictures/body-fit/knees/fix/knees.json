@@ -1,0 +1,114 @@
+{
+ "before (rc5)": [
+  {
+   "kneecap": 6,
+   "hidden": 53,
+   "deep": 2.3,
+   "bend": [
+    21,
+    20
+   ]
+  },
+  {
+   "kneecap": 0,
+   "hidden": 56,
+   "deep": 6.5,
+   "bend": [
+    54,
+    54
+   ]
+  },
+  {
+   "kneecap": 0,
+   "hidden": 68,
+   "deep": 10.4,
+   "bend": [
+    99,
+    89
+   ]
+  },
+  {
+   "kneecap": 0,
+   "hidden": 69,
+   "deep": 10.5,
+   "bend": [
+    96,
+    96
+   ]
+  },
+  {
+   "kneecap": 7,
+   "hidden": 53,
+   "deep": 2.3,
+   "bend": [
+    21,
+    21
+   ]
+  },
+  {
+   "kneecap": 0,
+   "hidden": 56,
+   "deep": 6.2,
+   "bend": [
+    52,
+    52
+   ]
+  }
+ ],
+ "after": [
+  {
+   "kneecap": 100,
+   "hidden": 44,
+   "deep": 8.8,
+   "bend": [
+    21,
+    20
+   ]
+  },
+  {
+   "kneecap": 100,
+   "hidden": 42,
+   "deep": 8.8,
+   "bend": [
+    54,
+    54
+   ]
+  },
+  {
+   "kneecap": 100,
+   "hidden": 42,
+   "deep": 8.8,
+   "bend": [
+    99,
+    89
+   ]
+  },
+  {
+   "kneecap": 100,
+   "hidden": 42,
+   "deep": 8.8,
+   "bend": [
+    96,
+    96
+   ]
+  },
+  {
+   "kneecap": 100,
+   "hidden": 44,
+   "deep": 8.8,
+   "bend": [
+    21,
+    21
+   ]
+  },
+  {
+   "kneecap": 100,
+   "hidden": 42,
+   "deep": 8.8,
+   "bend": [
+    52,
+    52
+   ]
+  }
+ ]
+}

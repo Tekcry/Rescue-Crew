@@ -1,0 +1,30 @@
+ok   flood: flown into everything in the town, no part of the body is ever more than a hand inside anything 22 flights, deepest 0.03 m (bus from 1.6 at 4 m/s, 3.5 m over the eaves, blades first); first to touch: {"body":20,"blades":2}
+ok   tanker: nor into a ship, a rock or the rig 8 flights, deepest 0.09 m (tanker from 3.1 at 4 m/s, blades first)
+ok   trawler: nor into a ship, a rock or the rig 2 flights, deepest 0.00 m (0 from 3.1 at 4 m/s, body first)
+ok   rig: nor into a ship, a rock or the rig 16 flights, deepest 0.45 m (QC from 4.7 at 14 m/s, body first)
+ok   a light knock on the cabin dents it and it flies on cabin 0.90, airframe 0.95, met a house at 2.5 m/s
+ok   a hard one crumples it cabin 0.48, airframe 0.74 at 7.0 m/s
+ok   flown into a house at speed it is finished cabin 0.00 at 15.0 m/s
+ok   with the cabin crushed in the stick gives less 11.7 m/s after 3 s whole, 4.2 with the cabin at 30%
+ok   a hurt engine has less to give, and a dead one will not hold it up full lever: 7.2 m/s whole, 5.6 at half, -8.1 with none
+ok   alight in the air the engine fades and then it blows up fuse 23 s, blew at 23 s, engine at 0.77 after 5 s
+ok   a wreck alight goes sooner fuse 3.8 s
+ok   under the water the fire is out 
+ok   a new helicopter is whole 
+ok   set down firmly nothing breaks skids 1.00, airframe 1.00
+ok   a heavy landing bends the skids skids 0.60, airframe 0.80
+ok   a harder one takes the skids off and buckles the floor skids 0.00, cabin 0.75, airframe 0.00
+ok   dropped from height it is finished cabin 0.00, blown up
+ok   with the skids gone, put down with any speed on it goes over blades 0
+ok   and put down as softly as it can be, it stays up blades 1
+ok   alight and landed hard, it blows up there 
+ok   a wire that is struck is cut, and only that one 
+ok   the cross-arm taken off takes the rest of its wires 
+ok   a pole stands a nudge and goes over to a hard blow, with the wires that ran to it 
+ok   a chimney stands a touch and is knocked off by a blow; the house stands 
+ok   the tail rotor in the wires: it is gone, and so is the wire {"lost":1,"cut":1,"blades":1,"met":"pole"}
+ok   blown up on a house, the roof under it is broken in 
+ok   trawler: standing at its base and lifting off, nothing touches it airframe 1.00
+ok   tanker: standing at its base and lifting off, nothing touches it airframe 1.00
+ok   flood: standing at its base and lifting off, nothing touches it airframe 1.00
+ok   rig: standing at its base and lifting off, nothing touches it airframe 1.00

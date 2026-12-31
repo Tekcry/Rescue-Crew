@@ -1,3 +1,9 @@
+# Body release 1 - rc6 = rc5 + the knee pads, tag `body-r1-rc6`
+
+Owner's report on the knees. What was wrong, the fix, pictures, checks and limits: handover/pictures/body-fit/knees/KNEES.md. rc5 (below) is the same build without the knee change; take either.
+
+---
+
 # Body release 1 - rc5: the two red tests on the merge, tag `body-r1-rc5`
 
 No file the game loads is changed since rc4. Changed: js/outfit.js (loaded by nothing), test/outfit.js, test/stranded.js. Logs: handover/pictures/body-fit/r1e/rc5/.
