@@ -154,10 +154,21 @@ class Figure {
       A(new T.SphereGeometry(.32 * S, 20, 14, 0, Math.PI * 2, 0, 2.3), toon(L.suit, { side: T.DoubleSide }), 0, .02, .04, { rot: [1.3, 0, 0] }); const m = A(new T.SphereGeometry(.3 * S, 18, 10, Math.PI * .5 - 1.15, 2.3, .85, 1.35), new T.MeshToonMaterial({ color: 0xffd98a, transparent: true, opacity: .3, gradientMap: steps, side: T.DoubleSide, depthWrite: false }), 0, .02, .0, { line: false, rot: [0, Math.PI, 0] }); m.castShadow = false;
       for (const s of [-1, 1]) { A(rbox(.08 * S, .09 * S, .13 * S, .02 * S), 0x3a4652, s * .31, .12, -.02, { line: false }); A(rod(.03 * S, .02 * S, .03 * S, 10), new T.MeshBasicMaterial({ color: 0xfff6d8 }), s * .31, .12, -.092, { line: false, rot: [1.57, 0, 0] }); }
     } else if (helmet) {
-      const col = k === 'swimmer' ? 0xf4f6f4 : 0xf4f6f4, dome = new T.SphereGeometry(.275 * S, 20, 12, 0, Math.PI * 2, 0, 1.75); A(dome, toon(col, { side: T.DoubleSide }), 0, .035, .03, { rot: [.42, 0, 0] });
-      A(rbox(.09 * S, .05 * S, .5 * S, .02 * S), k === 'swimmer' ? 0xe0312b : 0xff6a1f, 0, .29, .06, { line: false, rot: [.2, 0, 0] });
-      if (k === 'swimmer') { const m = A(rbox(.34 * S, .13 * S, .07 * S, .03 * S), new T.MeshToonMaterial({ color: 0x8fe3ff, transparent: true, opacity: .35, gradientMap: steps }), 0, .035, -.235, { line: false }); m.castShadow = false; A(new T.TorusGeometry(.1 * S, .016 * S, 6, 14), 0x20242c, .085, .035, -.25, { line: false, size: [1, .75, 1] }); A(new T.TorusGeometry(.1 * S, .016 * S, 6, 14), 0x20242c, -.085, .035, -.25, { line: false, size: [1, .75, 1] }); }
-      else { for (const s of [-1, 1]) A(rbox(.07 * S, .15 * S, .14 * S, .03 * S), 0x20242c, s * .27, -.02, .02, { line: false }); A(pill(.012 * S, .16 * S), 0x20242c, .13, -.13, -.22, { rot: [0, 0, 1.2], line: false }); }
+      // the shell of an aircrew helmet: it widens over the ears, where the ear cups sit inside it on the harness (their rims show under its edge), and the chin strap comes out from under it there
+      const stripe = k === 'swimmer' ? 0xe0312b : 0xff6a1f, W = 0xf4f6f4, INK = 0x20242c;
+      A(new T.SphereGeometry(.282 * S, 20, 12, 0, Math.PI * 2, 0, 1.75), toon(W, { side: T.DoubleSide }), 0, .035, .03, { rot: [.42, 0, 0] });
+      for (const s of [-1, 1]) A(ball(.07 * S), INK, s * .2, -.13, .03, { line: false, size: [.6, 1, 1] });
+      for (const s of [-1, 1]) A(ball(.11 * S), W, s * .235, -.035, .03, { size: [.6, 1.1, 1.05] });
+      A(new T.TorusGeometry(.278 * S, .014 * S, 6, 28), INK, 0, -.011, .0095, { line: false, rot: [1.99, 0, 0] });
+      A(new T.TorusGeometry(.284 * S, .01 * S, 6, 18, 2.2), stripe, 0, .035, .03, { line: false, rot: [0, 1.5708, .47], size: [1, 1, 3.5] });
+      for (const s of [-1, 0, 1]) A(rbox(.018 * S, .02 * S, .07 * S, .006 * S), INK, s * .096, s ? .28 : .299, -.076, { line: false, rot: [-.38, 0, s * -.33] });
+      A(rod(.035 * S, .03 * S, .035 * S, 10), INK, 0, -.023, .309, { line: false, rot: [1.776, 0, 0] });
+      A(rbox(.12 * S, .05 * S, .012 * S, .005 * S), 0xdfe6ea, 0, .12, .3, { line: false, rot: [-.305, 0, 0] });
+      A(new T.TorusGeometry(.243 * S, .011 * S, 6, 18, Math.PI), INK, 0, -.012, -.02, { line: false, rot: [0, 0, Math.PI] });
+      A(rbox(.09 * S, .035 * S, .07 * S, .015 * S), INK, 0, -.252, -.03, { line: false });
+      A(rbox(.03 * S, .04 * S, .018 * S, .006 * S), 0x8a94a0, .19, -.163, -.02, { line: false, rot: [0, 0, .85] });
+      if (k === 'swimmer') { for (const s of [-1, 1]) { const m = A(ball(.085 * S), new T.MeshToonMaterial({ color: 0x8fe3ff, transparent: true, opacity: .35, gradientMap: steps }), s * .085, .035, -.24, { line: false, size: [1, .75, .35] }); m.castShadow = false; } A(new T.TorusGeometry(.1 * S, .016 * S, 6, 14), INK, .085, .035, -.25, { line: false, size: [1, .75, 1] }); A(new T.TorusGeometry(.1 * S, .016 * S, 6, 14), INK, -.085, .035, -.25, { line: false, size: [1, .75, 1] }); }
+      else A(pill(.012 * S, .16 * S), INK, .13, -.13, -.22, { rot: [0, 0, 1.2], line: false });
     } else if (k === 'skipper') {
       A(rbox(.34 * S, .2 * S, .16 * S, .07 * S), 0xf4f4f0, 0, -.17, -.12); A(rod(.24 * S, .12 * S, .29 * S, 18), 0xf4f6f4, 0, .24, .02); A(rod(.245 * S, .06 * S, .245 * S, 18), 0x22305a, 0, .165, .02, { line: false }); A(rbox(.3 * S, .03 * S, .16 * S, .013 * S), 0x1b2238, 0, .15, -.24, { rot: [.25, 0, 0] });
       this.mouth.position.set(0, -.12 * S, -.215 * S);
