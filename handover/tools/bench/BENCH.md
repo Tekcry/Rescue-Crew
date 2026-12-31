@@ -95,3 +95,14 @@ Writes `<stem>-front|side|back|other.png` (1280 x 720, panel included), `table.t
 A drag in the in-game view turns the picture only. It is put on the game's view for the length of one picture and taken off before the next step, because at sea the stick is read against the game's view: before 31 Dec a drag steered every scripted walker (the owner's deck runner went into the rail and fell). A scene now walks the same path whatever the camera was dragged to.
 
 A scene's `before` (a switch the game reads as it starts, e.g. the rescue boat in rib-feet) is run by the bench as check.js runs it. `Bench.doll()` gives a script the body on show.
+
+## People viewer for a preview: `bench.html?preview=<name>`
+
+For the owner's phone or iPad: the people of a PREVIEW (`handover/tools/PREVIEW.md`), standing still, nothing else.
+
+- Link: `https://tekcry.github.io/Rescue-Crew/handover/tools/bench/bench.html?preview=<name>` (for example `?preview=boot-1`, `?preview=helmet-1`). Add `&person=pilot` to open on one person (a name from the picker or a look name).
+- The game files are the preview's own (`preview/<name>/`, all 101 scripts; none from the live game); the tools are the bench's. A name that is not a current preview says so and gives the list's address.
+- On screen: the person, one bar along the bottom with a picker (Swimmer 1 to 5 in boots, Swimmer 1 in fins and gear, Pilot, Crewman, Casualty, Kid, Firefighter) and the preview's label (name, commit, time, "not released"). One finger turns, two fingers pinch for distance and slide.
+- No panel, no poses, no props, no measures in this mode: the body is "as placed" (how it is built), not a game pose.
+- Saved data: the preview's own first script is run, so anything saved goes under the preview's keys, never the live game's.
+- Checked headless only (390x844, 844x390 and 1180x820 with touch emulation). Not tried on a real phone or iPad.
