@@ -4,7 +4,7 @@ For every build session. Tools only: nothing here changes the game. Full detail:
 
 ## 1. Run it
 
-From the root of YOUR worktree (Git Bash). `<kit>` is `handover/tools/kit` once the kit is on main and merged into your branch; until then use `C:/Users/Micha/RescueCrew/rc-kit/handover/tools/kit`.
+From the root of YOUR worktree (Git Bash). `<kit>` is `handover/tools/kit`: the kit is on main (since 901cdcc, 31 Dec), so merge main into your branch. On a branch that cannot take main yet, run main's copy by its full path from your worktree's root: `C:/Users/Micha/RescueCrew/rc-grip-rc/handover/tools/kit` (it still measures YOUR worktree, with your worktree's own clipping and joints tools).
 
 ```
 node <kit>/check.js --list                      # the scenes and areas
@@ -48,6 +48,9 @@ Rules for that block:
 - A scene whose `same twice` column says `NO` is not repeatable: say so.
 - `n/m` (not measured) can never be reported as clean.
 - Kit clipping on the hull climb is a box measure and overstates round limbs: the release figure there is `handover/tools/sea/hullclip.js` and `test/hull-clip.js` (see `feedback/status/tool-kit.md`).
+- Feet scenes (`deck-feet`, `hull-feet`, `rib-feet`) also print `sole` lines: every drawn point of boot and fin against the deck's own surface. They do not enter pass or fail; paste them with the table. A `sole` line ending `0 samples` was not checked against the drawn surface: read it as n/m.
+- `dead-hand-over-hand` sets every room lamp full on for the pictures; the game starts that station dark. `n/m` clipping there on a branch with no space measure.
+- In a tight room (fire, space) the camera is moved round the body when a wall is in the way: such a picture is not from where its view note says. Judge the pose, not the angle.
 - Gear the scene does not name is not measured. Page 1 of the sheet lists what was. Say what your move adds that is not on that list.
 
 ## 4. If your move has no scene
