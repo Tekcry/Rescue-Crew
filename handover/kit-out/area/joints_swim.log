@@ -1,0 +1,46 @@
+== The tool itself: poses bent wrongly on purpose, on the standing model
+ok   a plain standing pose reports nothing
+joints: 0 over
+ok   knee bent backwards: JOINT standing model left knee bent backwards 30.1 deg (limit 5 deg)
+ok   elbow bent backwards: JOINT standing model left elbow bent backwards 29.2 deg (limit 5 deg)
+ok   arm stretched: JOINT standing model right forearm longer than its bone (32.4 cm) by 12 cm (limit 1 cm)
+ok   neck turned right round: JOINT standing model neck head turned round 180 deg (limit 80 deg)
+ok   hand out of reach: JOINT standing model left hand where it is pinned is out of reach of the shoulder (arm 64.8 cm) by 38.2 cm (limit 1 cm)
+ok   knee folded past range: JOINT standing model right knee folded 169 deg (limit 135 deg)
+ok   thigh out to the side past range: JOINT standing model right hip thigh out to the side 68.2 deg (limit 45 deg)
+
+== The tool itself: the same on a real body in the running game (a firefighter stood in the street, the fire)
+ok   stood still, as the game stands them: reports nothing
+joints: 0 over
+ok   knee bent backwards: JOINT Firefighter left knee bent backwards 23.1 deg (limit 5 deg)
+ok   elbow bent backwards: JOINT Firefighter left elbow bent backwards 31.2 deg (limit 5 deg)
+ok   arm stretched: JOINT Firefighter right forearm longer than its bone (27 cm) by 12 cm (limit 1 cm)
+ok   neck turned right round: JOINT Firefighter neck head turned round 180 deg (limit 80 deg)
+ok   hand out of reach: JOINT Firefighter left hand where it is pinned is out of reach of the shoulder (arm 54 cm) by 49 cm (limit 1 cm)
+ok   knee folded past range: JOINT Firefighter right knee folded 164.4 deg (limit 135 deg)
+ok   thigh out to the side past range: JOINT Firefighter right hip thigh out to the side 68.2 deg (limit 45 deg)
+
+== swim: Swimming: treading water, front crawl, a turn, stopping
+ok   swim: 480 steps, 5 bodies read at every step (Rescuer, Pilot, Winch, Skipper, Deckhand)
+JOINT Rescuer right elbow bent backwards 104.8 deg (limit 5 deg) step 380, over on 63 steps (74 to 386) [free]
+JOINT Rescuer left elbow bent backwards 101.4 deg (limit 5 deg) step 289, over on 56 steps (49 to 354) [free]
+JOINT Rescuer neck head turned round (as drawn) 180 deg (limit 80 deg) step 59, over on 314 steps (53 to 409) [free]
+JOINT Deckhand right hip twisted (the shin folds 122 deg round from the back of the thigh), past range by 76.9 deg (limit 0 deg) step 205, over on 480 steps (0 to 479) [hull]
+JOINT Deckhand left hip twisted (the shin folds 120 deg round from the back of the thigh), past range by 74.7 deg (limit 0 deg) step 203, over on 480 steps (0 to 479) [hull]
+JOINT Rescuer left ankle toes pointed down the line of the shin (as drawn) 90 deg (limit 50 deg) step 34, over on 326 steps (34 to 402) [free]
+JOINT Rescuer right ankle toes pointed down the line of the shin (as drawn) 90 deg (limit 50 deg) step 34, over on 326 steps (34 to 402) [free]
+JOINT Rescuer left shoulder twisted outwards (the forearm folds 150 deg round from the front of the arm), past range by 59.5 deg (limit 0 deg) step 48, over on 7 steps (42 to 48) [free]
+JOINT Rescuer left shoulder twisted inwards (the forearm folds 150 deg round from the front of the arm), past range by 59.8 deg (limit 0 deg) step 174, over on 67 steps (53 to 361) [free]
+JOINT Rescuer right shoulder twisted inwards (the forearm folds 149 deg round from the front of the arm), past range by 59 deg (limit 0 deg) step 265, over on 74 steps (65 to 388) [free]
+JOINT Rescuer left shoulder upper arm behind the body (arm at or above the shoulder) 59.3 deg (limit 45 deg) step 51, over on 16 steps (51 to 293) [free]
+JOINT Rescuer right shoulder upper arm behind the body (arm at or above the shoulder) 50.1 deg (limit 45 deg) step 260, over on 18 steps (78 to 384) [free]
+JOINT Pilot left hip twisted (the shin folds 53 deg round from the back of the thigh), past range by 8.3 deg (limit 0 deg) step 226, over on 480 steps (0 to 479) [pinned]
+JOINT Pilot right hip twisted (the shin folds 51 deg round from the back of the thigh), past range by 5.8 deg (limit 0 deg) step 32, over on 480 steps (0 to 479) [pinned]
+JOINT Pilot neck head bent back 47.5 deg (limit 45 deg) step 455, over on 480 steps (0 to 479) [pinned]
+JOINT Rescuer left shoulder upper arm behind the body (arm below the shoulder) 61.8 deg (limit 60 deg) step 49, over on 4 steps (47 to 50) [free]
+joints: 16 over
+
+== In short: faults listed per move (these are in the game today; they do not fail this run)
+  16 over  swim   worst: Rescuer right elbow bent backwards 104.8 deg (limit 5 deg)
+
+the tool ran to the end: every pose bent on purpose was reported, standing reported nothing, every move ran

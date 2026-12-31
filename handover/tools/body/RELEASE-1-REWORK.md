@@ -1,3 +1,119 @@
+# Body release 1, reworked - Gate 2 re-report, THIRD round (1 Jan 2027), tag `body-r1-rc3`
+
+**READ THIS SECTION FIRST.** Everything below the line "SECOND ROUND" is the 31 Dec report, kept as the record of faults 1 to 14 and A1 to A7; where the two differ, this section wins. Section 2 below (limp tuned for the approved body) NO LONGER HOLDS - see A2.
+
+Nothing here was tested on a phone, tablet, controller, online or by ear. All numbers are tool output. My hours for this round: about 7 h of running time (00:10 to 04:30 and from 05:00).
+
+## 0. SAID FIRST: three things the reviewer must rule on
+
+1. **The 32 m dive lands further out than its limit on some runs (build only, intermittent).** `test/swimmers.js` "dives in head first from 32 m": limit 9.0 m from the helicopter (main's limit is 8.6; widened on 31 Dec on the strength of "12 seeds, 7.93 to 8.73 m"). That block is NOT seeded. Ten runs of the build: 9.2, 8.6, 9.0, 8.8, 8.9, 8.7 (frozen tree) and 8.7, 9.2 (the build before this round's merge and candidate, df3b63f) - **3 of 8 fail** (9.0 prints as a fail: the test wants under 9.0). Main, same hours: 7.7 to 8.2 (7 runs). So the approved body dives 0.7 to 1.0 m further out than main, not the 0.3 to 0.4 m stated on 31 Dec, and the widened limit does not cover it. It was already so before this round; the 31 Dec report missed it because single runs passed. NOT fixed (tree frozen, no tuning without a ruling). Logs `r1d/battery/swim-rep-*.log`, `swim-old-*.log`, `build-t-swimmers.log`. The seeded 12-dive check (`dive-many`) is 0 FAIL.
+2. **Crew table (solo pilot + AI swimmer, trawler, storm, 12 seeds x 2) is worse than main at "hold 0", with one mission that never ends.** Saved, of 72: hold 1 build 69 (main 71); hold 0 build 45 (main 53). Helicopters lost 4 (main 3), swimmers lost 8 (7), dropped 20 (14). Build seed 5 hold 0: swimmer killed at 310 s after being struck, helicopter lost, **mission "not ended" at 1200 s, 0/6** (main seed 5: 5/6 in 445 s). Build seeds 1 and 3: 0/6 with the helicopter lost (main seed 1 also 0/6; main seed 3 6/6). The runs are chaotic - any change of body size moves every seed - so single seeds prove little, but the table shape is worse, and the never-ending mission is the fault the `mission-end-gap` branch fixes (not in this build). Rows: `r1d/crew/tip3-*.txt` (build), `m2-*.txt` (main).
+3. **Main moved during the run**: db9a569 (v0.5.25) changes `js/storm/townart.js` (7 lines) and `index.html` only. Not re-merged (would restart the battery); `git merge-tree b1aadcd main` is clean. "Main" in this report = 961469a.
+
+The one area FAIL asked about ("then waits: down") is NOT a new fail: that line belongs to `orders-sea trawler`, which the area run lists as KNOWN (same on main). The area run's single non-known FAIL is `swimmers` "a float stays out ... clear of the water for 0.5 s in all" = the seed-1 float line ruled KNOWN on 31 Dec (main: ok, 0.9 s). Area: 80 ok, 4 KNOWN, 1 FAIL, 0 TIMEOUT, 2 absent (`r1d/kit/area-build.log`).
+
+## A0. Which tree
+
+- Branch `body-fit-r1b`, tag **`body-r1-rc3`**. Game and test files frozen at commit **b1aadcd** = main 961469a (v0.5.24) merged in (clean) + the accepted candidate + the gating in A2. Every later commit adds only logs, pictures, two kit scenes, probes and this file: `git diff --stat b1aadcd body-r1-rc3 -- js test index.html` prints nothing.
+- Tested tree: `git archive b1aadcd` unpacked. Main side: `git archive 961469a` unpacked. No test was edited in this round; `test/swimmers.js` carries the 6 lines of the 31 Dec round (dive limit 8.6 -> 9.0, see 0.1; a second float block on seed 5).
+- `git diff --stat 961469a b1aadcd -- js test index.html`: `js/fire/art.js` 4, `js/fire/sim.js` 4, `js/scenery.js` 5, `js/space/sim.js` 2, `js/storm/art.js` 46, `js/storm/ships.js` 2, `js/storm/sim.js` 37, `test/swimmers.js` 6. **`js/storm/limp.js` is main's file.**
+
+## A1. Fail lines, build against main (same hours, logs `r1d/battery/build-*.log`, `main-*.log`)
+
+| test | main 961469a | build b1aadcd | verdict |
+|---|---|---|---|
+| hull-climb | 38 ok 1 FAIL "squall: with somebody in hand there is no climb" | same line | same on main |
+| hold | 3 ok 1 FAIL "on a flooded roof never took it" | same line | same on main |
+| deadly | 31 ok 2 FAIL ("swung round into somebody", "handed in over the rail") | same 2 lines | same on main (byte-identical output) |
+| limp | 11 ok 1 FAIL "still at rest: 0.50 m/s" | same line | same on main (byte-identical output) |
+| plights-fire | 34 ok 0 FAIL | 34 ok 0 FAIL | same |
+| basket | 55 ok 0 FAIL | 55 ok 0 FAIL | same |
+| collapse | 28 ok 0 FAIL, x3 | 28 ok 0 FAIL, x3 | same (the 31 Dec timing line was load) |
+| swimmers | 27 ok 0 FAIL | 27 ok 1 FAIL (seed-1 float, KNOWN) and on 3 of 8 runs a 2nd FAIL (32 m dive, see 0.1) | **build only** |
+
+Rest of the battery on the build, all exit 0: same.js x7 (sea, trawler, tanker, rig, flood, space, dead), smoke, seats 38, skid 52, step 5, hoist 15, strop 25, wire-heli 6, carry 16, rope 19, raft 15, climb 9, respawn 74, plights 49, solo-winch 27, pilot-seat 8, people 10, bodies 16, monitor 29, lift-clip 1, lift-operator 38, winch-call 4, dive-stays 6, own-plan 10, relief 23, sizes 5, sizes-hoist 3, seat-lock 85, dive-many 12 seeds 0 FAIL, fall 15, hurt 20, lives 25, body 30, grab 5, load 49, respawn-fire 20, orders-fire 30, escape 29, axe 9, space-limbs 14, space-neck 13, space-hands 26, dead-hands 1, fire squall/storm/monster seed 1, hull-clip 52 passed (`build-SUMMARY.txt`).
+
+Joint lines (`joints` tool): build 205, main 196. The lists differ only in the deck-run scene (Bosun, Cadet: more "jumped in one step" and shoulder lines on the build; that scene is not repeatable run to run, as section 8 below already says). Not fixed: joints are the joint-limit release.
+
+How the earlier seven build-only lines went away (traced by swapping single files, logs `r1d/trace/`): basket 3 = the limb speed cap of the limp tuning (a hurt casualty toppled 1.4 m sideways out of one rescuer's reach); deadly 3 + plights-fire 1 = the approved skeleton and the tuned limp rules inside the fire mission. Five gentler caps each turned one test green and another red. Hence the candidate.
+
+## A2. What the build now is (candidate ACCEPTED by the orchestrator, 1 Jan)
+
+- **Fire-mission people keep the OLD proportions** (`old: 1` on both `new Doll` in `js/fire/sim.js`, on the street's bystanders via `HUM0` in `js/scenery.js` and `js/fire/art.js`), exactly as space and Dead Air do, **until the fire fitting (plan step 7, about 5 h). FOR THE OWNER: the approved body is in the helicopter missions only; firefighters, fire casualties and the street look as they do today.**
+- `js/storm/limp.js` is main's file. This REPLACES ruling 0 of 31 Dec ("limp tuned for the approved body").
+- Shared drawing and pose code is gated on the skeleton (`d.D.back`): limb thickness (`art.js`), standing stance and the waving hand (`sim.js`), deck lean (`ships.js`). So an old-skeleton person is computed exactly as on main: limp, deadly, escape, body, space-limbs, space-neck, space-hands print byte-identical to main (`r1d/same-as-main/`); plights-fire differs in one timing line that also varies between two runs of main.
+- **Condition 1 (the limp.js line).** There is no "nothing flies off 12.4" fail any more: that came from the fire mission using the new skeleton. With fire on the old skeleton `test/limp.js` prints main's own output, 11 ok 1 FAIL "still at rest: 0.50 m/s" (fire mission, a body dropped on the floor, same on main every run; listed KNOWN by the area tool). Test untouched.
+- **Condition 1, helicopter-mission strips** (new kit scenes `limp-deck`, `limp-two-up`, run on build and main; `r1d/limp-build/`, `r1d/limp-main/`; full sheets 32 + 29 pages, all opened by a helper, the four strips also by me):
+  - limp-deck (hurt casualty goes down on the tanker deck, lies, is held, dragged): **build looks the same as main.** One snap in both: the first step of the fall, legs from standing to a tucked crouch in one step (build 11.8 m/s at step 2, knee jump 27 cm; main 15.1 m/s at step 1, 30 cm) - main's fault too, not from the body. After that the fall peaks 3.4 m/s (main 3.2), lying / held / dragged at or under 1.2 m/s. Deepest clipping 29.8 cm (main 36.8): the casualty's head inside the rescuer's shin while held, both builds. One forearm stands up with the elbow 139 deg backwards while held, both builds. "Taken hold of" is weak in both: the head lies between the rescuer's feet.
+  - limp-two-up (limp casualty in the strop, wound up): **same as main, no fling.** Largest 1.2 m/s (main 1.1); legs hang, head tips back. Deepest clip 32 cm (main 35.1), rescuer hip twist 98 deg (main 86). From wire 3.3 m up the helicopter blocks front and side views.
+  - Not shown: carried over the shoulder and in the basket. A carry of a limp body and the basket exist in the tanker/fire tests (`basket.js` 55 ok) but I made no picture strip of them - OWED if the reviewer wants them.
+- **Condition 2, fire unchanged:** `r1d/fire/fire-walk-build-vs-main-0210.png` (build beside main, kit scene fire-walk, side view, step 210): **0 of 640,000 pixels differ**. Steps 210 to 420 are identical in all four views bar 3 pictures of step 371 (under 800 pixels). Earlier steps differ by thousands of pixels on main against main as well (`fire-main-vs-main.png`: the flashing light on the engine is not seeded); `fire-walk-build-vs-main-0105.png` shows one such frame: same firefighter, same pose, different flash. Kit rows fire-boom, fire-walk, dead-hand-over-hand, space-hand-over-hand: identical numbers on build and main.
+
+## A3. Kit check (`check.js changed --base main`, 36 scenes, tree b1aadcd; main = same scenes `--root` main)
+
+Every scene but door-sit fails its lists on BOTH builds; all repeat ("same twice" yes). Tables: `r1d/kit/build-table.txt`, `main-table.txt`. clip pairs / deepest cm / joint lines / slide cm, build then (main); **bold = worse than main**:
+
+| scene | pairs | deepest | joints | slide |
+|---|---|---|---|---|
+| ai-lift | 40 (44) | 33 (33) | 1 (2) | - |
+| casualty-in | 133 (139) | 33.3 (36.5) | **18 (16)** | - |
+| dive | 9 (14) | 6.5 (9.9) | 5 (5) | 0 |
+| door-in | 48 (55) | 33 (33) | **18 (17)** | 0 |
+| door-sit | 0 (0) pass | 0 | 0 | 0 |
+| skid-in | 0 (1) | 0 (5.7) | 2 (2) | - |
+| skid-off | **33 (32)** | 33 (33) | 0 (2) | 0 |
+| skid-out | 0 (0) | 0 | 3 (3) | 1.8 (1.8) |
+| strop-hang | 63 (67) | 38.7 (38.9) | **5 (4)** | - |
+| swing-in | 60 (66) | **40.1 (36.3)** | 7 (8) | - |
+| three-up | **7 (0)** | **7.2 (0)** | 3 (3) | - |
+| two-up | 65 (69) | 31.7 (34.9) | 5 (6) | 22.2 (24.5) |
+| wire-hang | 13 (15) | **33 (32.3)** | 0 (0) | 0 |
+| wire-unclip | **45 (37)** | **29.2 (24.5)** | **32 (19)** | - |
+| hull-climb | 5 (10) | 7.3 (11.3) | 17 (17) | - |
+| hull-feet | 22 (25) | 28.7 (31) | **10 (7)** | **29 (9.5)** |
+| hull-slack | 26 (30) | 26.4 (29.6) | 7 (7) | **6.5 (5.2)** |
+| hull-strop | 120 (122) | **40.5 (37.4)** | **28 (26)** | - |
+| bench-rest | 9 (21) | 14.5 (27.6) | 0 (1) | 0.3 (3.2) |
+| casualty-water | 6 (8) | **18.9 (13.6)** | **1 (0)** | - |
+| hook-up | 67 (74) | 33 (34.6) | 3 (3) | **181.1 (179.8)** |
+| swim | 15 (17) | 18.2 (19.5) | 11 (11) | - |
+| tow | **73 (64)** | **34.9 (32.7)** | 6 (6) | **116 (64.6)** |
+| deck-feet | 16 (19) | **18.7 (18)** | 10 (11) | **14.8 (6.1)** |
+| deck-knock | 21 (30) | 17.4 (22.9) | 7 (10) | - |
+| deck-lead | 86 (91) | 27.3 (28.8) | 24 (25) | **60.7 (54.8)** |
+| deck-walk | 31 (32) | 20.6 (22.9) | **18 (16)** | **10.4 (7.3)** |
+| deck-wash | **46 (41)** | 23.1 (25) | **29 (27)** | - |
+| raft-deck | 39 (39) | **41.2 (31)** | 19 (22) | - |
+| rib-feet | 15 (22) | 47.9 (50) | **7 (4)** | **14.5 (13.6)** |
+| slide-rope | 27 (29) | 33 (33) | 3 (4) | - |
+| step-deck | 44 (46) | **30.2 (27.8)** | **15 (13)** | - |
+| fire-boom, fire-walk, dead-hand-over-hand, space-hand-over-hand | identical to main | | | |
+
+Clip pairs are down in 25 of 32 helicopter scenes, up in 5 (skid-off +1, three-up +7, wire-unclip +8, tow +9, deck-wash +5). Worse and NOT fixed in this round (frozen tree): three-up 7.2 cm (the approved shoulders are wider; ruled to the helicopter session on 31 Dec), wire-unclip (pairs, depth, 13 more joint lines), planted-foot slide on hull-feet (29 against 9.5), deck-feet (14.8 against 6.1), tow (116 against 64.6), raft-deck deepest 41.2 against 31, casualty-water 18.9 against 13.6. None of these was looked into for cause in this round.
+
+**Review sheet: 492 pages (1 first page, 476 enlarged, the rest index and lists). All 492 opened, by ten helpers of mine (pages 1-50, 51-100, ... 451-492), one line per page in `r1d/pages/notes-01.md` to `notes-10.md`; not opened: 0. I opened none of the 492 myself**; I opened the four limp strips and the two fire comparison frames. Limp sheets: 32 + 29 pages, all opened by an eleventh helper (`notes-limp.md`). Main's kit run was made without a sheet, so the pages were NOT compared with main picture by picture: what follows is what is visibly wrong on the build, not what is new.
+
+Worst seen, by helper and page (build sheet, `P/kit-tip/review-N.png`; first page copied to `r1d/kit/build-review-1.png`):
+- Two bodies merged on the hook: ai-lift 3-8 (torsos a third inside each other the whole lift), hook-up 123-125, 426-427 (head in face, chest in chest), strop-hang 246-254, 359 (forearm 35-39 cm in the casualty, pair jammed into the helicopter belly), hull-strop 171-177, 345, 446 (40 cm, flat on the hull), swing-in 268-272 (pair upside down on the hook, 40 cm), tow 280-282, 288, 367 (casualty through the rescuer's chest; rescuer's head on backwards at step 107).
+- Hands in the own head while hanging: skid-off 208-213 (30+ cm, looks hung by the head), door-in 100, slide-rope 228-231, step-deck 238-245, 460.
+- Feet and shins in the surface: rib-feet 201-202 (46 cm, stumps), hull-feet 138-151 (foot through the bilge keel, pretzel legs), deck-knock 47-50, 395-397 (shins in the hatch, fins vanish), casualty-in 13-20 (thigh through thigh at the door; casualty jumps from door to mid-cabin between pictures).
+- Whole-body faults: raft-deck 184-187 (deck crew in a headstand, head 40 cm in the deck), wire-unclip 309-315, 476, 478 (head inside a container wall, flipped upside down, ends lying face down), step-deck 461 (ends tipped 60-70 degrees), deck-wash 84 (captain upright in mid air through a container corner), deck-lead 56-61 (rescuer's forearm 27 cm in the survivor through the whole led run; a knee folds backwards 90 degrees on 57), deck-walk 74-79 (stops "sitting on nothing", fins crossed), swim 260, 265 (elbow folded backwards about 100 degrees), dive 409 (wire through the chest).
+- Pictures that cannot be judged: camera inside a container or the hull on deck-wash 84, wire-unclip 312-313, hull-feet 138-140, fire-walk "other" view 110-113; helicopter in the way on strop-hang 359.
+- Fire and space pages (108-114 and the index pages 483, 484, 489): nothing a player would spot on a body; their joint flags are the same count as on main.
+
+By the 31 Dec report these kinds were all present on main too (merged pairs on the hook, hands in the head on the wire, fins in the deck) and are owned by other streams (helicopter cards, feet-on-surfaces, joint limits, fin clip). This round did not re-check that page by page.
+
+## A4. NOT done, plainly
+
+- No fix for 0.1 (dive distance) or the kit rows that are worse than main; no cause traced for the worse kit rows.
+- No carried-over-the-shoulder or basket picture strip of a limp body.
+- The 492 pages were opened by helpers, not by me, and not compared with main's pictures.
+- Sections 1 to 9 below were NOT rewritten: their numbers are the 31 Dec build's. Section 2 is void. Placeholders left in them (KITMAIN, AREALINE, CREWBLOCK, HULLCLIP, FAILSVSMAIN, COLLAPSEALONE) are answered by A1, A3 and section 0 above.
+
+---
+
+# SECOND ROUND (31 Dec) - kept as record
+
 # Body release 1, reworked - Gate 2 re-report, second round
 
 31 Dec 2026, late evening (machine clock about 22:50). Branch `body-fit-r1b`. Answers `feedback/reviews/body-fit-940e2e2.md` (faults 1 to 14) and its addendum on 10546ac (A1 to A7), point by point.

@@ -1,0 +1,21 @@
+ok   nobody adrift can speed up, slow down or steer 0.00000
+ok   and they turn only slowly 
+ok   held from the start, no button pressed 
+ok   and stays put 
+ok   moves with the stick and stops with it 0.82, then 0.00 m/s
+ok   nobody goes through a wall, thrown at 6 m/s 0 of 160
+ok   nor does a hand or a foot, by more than a fist 0
+ok   through every doorway, however they come at it 0 of 32 stuck
+ok   the shaft, into the station -1.9
+ok   the shaft, into the station, leading somebody -1.9, -1.6
+ok   the shaft, into the ship -10.2
+ok   the shaft, into the ship, leading somebody -10.6, -9.6
+ok   a push of 0.05 s 0.53 m/s
+ok   takes hold by itself at the end 
+ok   a push of 1 s 1.15 m/s
+ok   takes hold by itself at the end 
+ok   nothing to push off from, no push 
+ok   takes hold of somebody adrift 
+ok   and the two go on together with what they had 0.000
+ok   at one speed 
+ok   eleven people under a millisecond a step 0.380 ms

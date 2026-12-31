@@ -1,0 +1,71 @@
+== The tool itself: poses bent wrongly on purpose, on the standing model
+ok   a plain standing pose reports nothing
+joints: 0 over
+ok   knee bent backwards: JOINT standing model left knee bent backwards 30.1 deg (limit 5 deg)
+ok   elbow bent backwards: JOINT standing model left elbow bent backwards 29.2 deg (limit 5 deg)
+ok   arm stretched: JOINT standing model right forearm longer than its bone (32.4 cm) by 12 cm (limit 1 cm)
+ok   neck turned right round: JOINT standing model neck head turned round 180 deg (limit 80 deg)
+ok   hand out of reach: JOINT standing model left hand where it is pinned is out of reach of the shoulder (arm 64.8 cm) by 38.2 cm (limit 1 cm)
+ok   knee folded past range: JOINT standing model right knee folded 169 deg (limit 135 deg)
+ok   thigh out to the side past range: JOINT standing model right hip thigh out to the side 68.2 deg (limit 45 deg)
+
+== The tool itself: the same on a real body in the running game (a firefighter stood in the street, the fire)
+ok   stood still, as the game stands them: reports nothing
+joints: 0 over
+ok   knee bent backwards: JOINT Firefighter left knee bent backwards 23.1 deg (limit 5 deg)
+ok   elbow bent backwards: JOINT Firefighter left elbow bent backwards 31.2 deg (limit 5 deg)
+ok   arm stretched: JOINT Firefighter right forearm longer than its bone (27 cm) by 12 cm (limit 1 cm)
+ok   neck turned right round: JOINT Firefighter neck head turned round 180 deg (limit 80 deg)
+ok   hand out of reach: JOINT Firefighter left hand where it is pinned is out of reach of the shoulder (arm 54 cm) by 49 cm (limit 1 cm)
+ok   knee folded past range: JOINT Firefighter right knee folded 164.4 deg (limit 135 deg)
+ok   thigh out to the side past range: JOINT Firefighter right hip thigh out to the side 68.2 deg (limit 45 deg)
+
+== walk-flat: Standing and walking on flat ground (the street in the fire)
+ok   walk-flat: 420 steps, 6 bodies read at every step (Crew 1, Crew 2, Kid, Gardener, Teacher, Baker)
+JOINT Kid neck wider or longer than the standing model (21.1 cm) by 5.2 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left side of the torso longer than its bone (34.2 cm) by 4.9 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right side of the torso longer than its bone (34.2 cm) by 4.9 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left forearm longer than its bone (18.9 cm) by 4.6 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right forearm longer than its bone (18.9 cm) by 4.6 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Crew 2 left knee bent backwards 19.2 deg (limit 5 deg) step 370, over on 3 steps (369 to 371) [crew]
+JOINT Kid neck head bent forward 145.6 deg (limit 45 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Crew 2 right knee bent backwards 14 deg (limit 5 deg) step 107, over on 4 steps (107 to 361) [crew]
+JOINT Crew 2 left foot jumped in one step by 19.7 cm (limit 8 cm) step 324, over on 45 steps (107 to 390) [crew]
+JOINT Crew 2 left hip thigh behind the body 65.7 deg (limit 30 deg) step 370, over on 20 steps (367 to 386) [crew]
+JOINT Crew 2 right foot jumped in one step by 16.3 cm (limit 8 cm) step 103, over on 46 steps (101 to 363) [crew]
+JOINT Crew 2 left hip thigh across the other leg 56.7 deg (limit 30 deg) step 334, over on 13 steps (327 to 339) [crew]
+JOINT Crew 2 left knee jumped in one step by 14.7 cm (limit 8 cm) step 368, over on 18 steps (119 to 389) [crew]
+JOINT Crew 2 right hip thigh behind the body 48 deg (limit 30 deg) step 258, over on 7 steps (255 to 261) [crew]
+JOINT Crew 2 left hip twisted (the shin folds 97 deg round from the back of the thigh), past range by 52.5 deg (limit 0 deg) step 326, over on 47 steps (117 to 329) [crew]
+JOINT Kid left hip thigh behind the body 45.8 deg (limit 30 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right hip thigh behind the body 45.9 deg (limit 30 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Crew 2 right knee jumped in one step by 11.6 cm (limit 8 cm) step 251, over on 12 steps (138 to 349) [crew]
+JOINT Crew 2 right hip thigh out to the side 61.7 deg (limit 45 deg) step 320, over on 8 steps (316 to 323) [crew]
+JOINT Crew 2 right hip twisted (the shin folds 75 deg round from the back of the thigh), past range by 30 deg (limit 0 deg) step 310, over on 42 steps (104 to 349) [crew]
+JOINT Crew 2 right hand jumped in one step by 9.1 cm (limit 8 cm) step 250 [crew]
+JOINT Crew 2 left shoulder twisted inwards (the forearm folds 99 deg round from the front of the arm), past range by 9 deg (limit 0 deg) step 252, over on 68 steps (251 to 318) [crew]
+JOINT Crew 1 left hip twisted (the shin folds 53 deg round from the back of the thigh), past range by 7.8 deg (limit 0 deg) step 10, over on 420 steps (0 to 419) [crew]
+JOINT Crew 1 right hip twisted (the shin folds 53 deg round from the back of the thigh), past range by 7.9 deg (limit 0 deg) step 418, over on 420 steps (0 to 419) [crew]
+JOINT Crew 2 right elbow jumped in one step by 8.4 cm (limit 8 cm) step 253, over on 2 steps (252 to 253) [crew]
+JOINT Crew 2 left hand jumped in one step by 8.1 cm (limit 8 cm) step 367 [crew]
+joints: 26 over
+
+== boom-lift: The boom lift: the ladder truck worked from its seat, slewed, raised and run out
+ok   boom-lift: 420 steps, 5 bodies read at every step (Crew 1, Kid, Gardener, Teacher, Baker)
+JOINT Kid neck wider or longer than the standing model (21.1 cm) by 5.2 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left side of the torso longer than its bone (34.2 cm) by 4.9 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right side of the torso longer than its bone (34.2 cm) by 4.9 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left forearm longer than its bone (18.9 cm) by 4.6 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right forearm longer than its bone (18.9 cm) by 4.6 cm (limit 1 cm) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid neck head bent forward 145.6 deg (limit 45 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid left hip thigh behind the body 45.8 deg (limit 30 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Kid right hip thigh behind the body 45.9 deg (limit 30 deg) step 0, over on 420 steps (0 to 419) [in]
+JOINT Crew 1 left hip twisted (the shin folds 55 deg round from the back of the thigh), past range by 10.4 deg (limit 0 deg) step 110, over on 420 steps (0 to 419) [crew]
+JOINT Crew 1 right hip twisted (the shin folds 52 deg round from the back of the thigh), past range by 7.1 deg (limit 0 deg) step 125, over on 420 steps (0 to 419) [crew]
+joints: 10 over
+
+== In short: faults listed per move (these are in the game today; they do not fail this run)
+  26 over  walk-flat   worst: Kid neck wider or longer than the standing model (21.1 cm) by 5.2 cm (limit 1 cm)
+  10 over  boom-lift   worst: Kid neck wider or longer than the standing model (21.1 cm) by 5.2 cm (limit 1 cm)
+
+the tool ran to the end: every pose bent on purpose was reported, standing reported nothing, every move ran

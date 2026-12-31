@@ -1,0 +1,31 @@
+ok   200 runs, hardly two alike 200
+ok   every kind comes up {"life":142,"pod":102,"wing":109,"cable":109,"fire":95,"hole":133,"adrift":111,"small":99}
+ok   always one great trouble 
+ok   fewer for one, more for four {"1":[3,4],"2":[4,5],"4":[6,7]}
+ok   cable 3: one person alone puts it right 159 s, 0 shocks, 0 choked
+ok   cable 4: one person alone puts it right 120 s, 0 shocks, 0 choked
+ok   cable 5: one person alone puts it right 147 s, 0 shocks, 0 choked
+ok   wing 3: one person alone puts it right 125 s, 0 shocks, 0 choked
+ok   wing 4: one person alone puts it right 124 s, 0 shocks, 0 choked
+ok   life 3: one person alone puts it right 137 s, 0 shocks, 0 choked
+ok   life 4: one person alone puts it right 268 s, 0 shocks, 0 choked
+ok   life 5: one person alone puts it right 247 s, 0 shocks, 0 choked
+ok   pod 3: one person alone puts it right 239 s, 0 shocks, 0 choked
+ok   pod 4: one person alone puts it right 222 s, 0 shocks, 0 choked
+ok   pod 5: one person alone puts it right 283 s, 0 shocks, 0 choked
+ok   fire 3: one person alone puts it right 102 s, 0 shocks, 0 choked
+ok   fire 4: one person alone puts it right 103 s, 0 shocks, 0 choked
+ok   fire 5: one person alone puts it right 83 s, 0 shocks, 0 choked
+ok   a live end is let go of at once, and hurts 0.25
+ok   with the line off it can be held 
+ok   rooms on that line lose their fans 
+ok   started with nothing coming in, a machine chokes 
+ok   in the order of the pipe they run 
+ok   winding is quicker than only holding 0.14, 0.28
+ok   too fast and it slips 
+ok   it is held shut 
+ok   let the air through and it opens 3 s, 0.86,1.00,0.85,1.00,0.87
+ok   but not on to nothing 
+ok   the ship has hoods 
+ok   one goes on somebody who has passed out 
+ok   and they come round in it, even in thin air low 0.00
