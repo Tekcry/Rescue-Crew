@@ -134,3 +134,22 @@ The test asks that a dive from 12, 20 and 32 m goes in close to the helicopter. 
 
 ### Pictures
 `handover/pictures/body-fit/r1/`: `fit-<wearer>.png` (main | build; front, side, three-quarter, back) for swimmer, crew, cast, adult, kid, dog; `zoom-swimmer.png`, `zoom-cast.png` (this build enlarged); in the game as another player sees it: `bench-strip.jpg`, `deck-run-strip.jpg`, `swim-strip.jpg` with `-main` beside each and `-view.png`.
+
+### AI crew on the approved body (release 1 with the wire fix against main 58d6764)
+A person flies (the test's bot pilot), the AI is the swimmer: `SEED=n HOLD=h node test/crew.js storm pilot <mission>`, one row a process. Runs with no `SEED` are not repeatable (`js/math.js` seeds the dice from `Math.random()`), and a row run after another row in one process differs from the same row alone, so the first 18-row comparison (main 8 swimmers lost, release 1 16) was not a fair one. Seeded, one row a process:
+
+| Mission, rows | Body | Saved | Mean time | Swimmers lost | Ended early, both swimmers dead | Not ended |
+|---|---|---|---|---|---|---|
+| flood, fight wind, seeds 1-24 | main | 145 of 240 | 504 s | 17 | | 0 |
+| | release 1 | 156 of 240 | 472 s | 12 | | 0 |
+| tanker, fight wind, seeds 1-24 | main | 203 of 288 | 660 s | 12 | | 0 |
+| | release 1 | 203 of 288 | 635 s | 11 | | 0 |
+| flood + tanker together | main | | | 29 | 7 | 0 |
+| | release 1 | | | 23 | 8 | 0 |
+| trawler, both rows, seeds 1-12 | main | 124 of 144 | | 7 | 0 | 0 |
+| | release 1 | 116 of 144 | | 8 | 2 | 1 |
+
+- The approved body does not lose more AI swimmers than main. Split by seeds it swings both ways (seeds 1-6: main 4, release 1 8; seeds 7-24: main 25, release 1 15), which is chance at this sample size.
+- How they die, on both bodies: the swimmer on the wire swings under the bot pilot, the winch reels in, the swing winds up and at about 5 m of wire they go over the top into the main rotor (`js/storm/harm.js` `inRotor`); main 12 such deaths in 48 runs, release 1 11. Then the relief swimmer standing on a deck is struck by the helicopter coming for them. Neither is body fitting; both are live on main.
+- Swapping the old skeleton numbers back into the new body (all, shoulders only, neck and head only; 12 runs each) did not lower the losses: no body number is the cause.
+- OPEN: `SEED=3 HOLD=1 node test/crew.js storm pilot trawler` on release 1 does not end in 1200 s: saved 2 of 6, one swimmer faded in the water at 182 s, the helicopter was lost, the other swimmer stayed on foot on the trawler for 928 s with nobody left to rescue and the mission never ended. Main ends all 24 trawler runs (three of them with a helicopter lost). Not traced; it looks like a mission-end gap (helicopter gone, swimmer stranded, nobody left), reached by this seed on this body only.
