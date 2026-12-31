@@ -1,0 +1,11 @@
+tree 08514a7 22:33
+outfit exit 0 65 s :: node test/outfit.js
+sizes exit 0 1 s :: node test/sizes.js
+sizes-hoist exit 0 2 s :: node test/sizes-hoist.js
+smoke exit 0 119 s :: node test/smoke.js
+same-sea exit 0 22 s :: node test/same.js sea storm 90
+same-trawler exit 0 22 s :: node test/same.js trawler storm 90
+same-sea-solo exit 0 25 s :: env SOLO=1 node test/same.js sea storm 90
+same-trawler-solo exit 0 22 s :: env SOLO=1 node test/same.js trawler storm 90
+kit exit 1 135 s :: node handover/tools/kit/check.js door-sit three-up bench-rest --out handover/kit-out
+done 22:40
