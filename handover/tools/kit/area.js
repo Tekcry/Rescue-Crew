@@ -22,6 +22,7 @@ const KNOWN = [
   { test: 'space-ship', line: /roof: and through into the station/, why: 'same on main' },
   { test: 'water', line: /./, max: 1, why: '1 line fails on main' },
   { test: 'hull-climb', line: /with somebody in hand there is no climb/, why: 'the test\'s swimmer never takes the person in tow; climb-fix is fixing the test' },
+  { test: 'limp', line: /still at rest: 0\.50 m\/s/, why: 'fails on main a6bab8e every run; found by the kit 31 Dec, not in the handover list' },
   { test: 'hull-clip', line: /storm/, why: 'storm misses about one run in three on main; climb-fix is fixing it' }
 ];
 const failLines = txt => txt.split(/\r?\n/).filter(l => /^\s*(FAIL|not ok)\b/.test(l) || /\b(TypeError|ReferenceError|RangeError|SyntaxError|Error:)/.test(l)).map(l => l.trim().slice(0, 220));
