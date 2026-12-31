@@ -1,0 +1,2 @@
+     lost at 404 s: Stoker, was water on nothing at -232,-3,28, 404 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 5/6 in 414 s, lowest grip 0.39, dropped 0, lowest height 9.2 m, airframe 1.00, helicopters lost 0, swimmers lost 0, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 2163, 7 trips, 0 s on foot, 0 falls, 0 seas aboard, 0.91 ms a step

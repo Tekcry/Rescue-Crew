@@ -1,0 +1,9 @@
+  HARMKILL by rotor sp 0.0 heli.v -3.4,1.8,-2.9 rel 2.75,2.95,0.17 head rel 2.22,2.44,0.11
+  DIE t=262.9 swimmer#0(active)(lead/on wire) mode off g none hipY 23.51 sea -1.17 hipAbove 24.68 wet 0.00 grip 0.63 own.grip 0.63 fade null load 0.04 maxLoad3s 5.57 fallV 0.00 fallT 4.72 prevFallV 0.00 prevFallT 4.72 dive<3s false sinceDive 361.93 L 4.93 heliAbove -3.50 modes 239.8:in 240.6:skid 241.2:in 242.4:sill 244.0:out 246.0:skid 247.4:out 248.1:off
+      at Sim.harmKill (zz-crew.js:8:341), <anonymous>:115:21)
+      at P.harmKill (zz-crew.js:10:576)
+      at Sim.peopleStep (zz-crew.js:8:341), <anonymous>:107:435)
+      at Sim.harmStep (zz-crew.js:8:341), <anonymous>:145:44)
+     lost at 263 s: Stoker, was carried on nothing at -68,23,3, 8 s in that state
+     lost at 405 s: Deckhand, was water on nothing at -184,-4,26, 405 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 4/6 in 454 s, lowest grip 0.00, dropped 2, lowest height 9.0 m, airframe 0.85, helicopters lost 0, swimmers lost 1, killed by a fall 0, hurt or killed by the hook 0, wire parted 0, turned 1939, 28 trips, 4 s on foot, 2 falls, 0 seas aboard, 0.94 ms a step

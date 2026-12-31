@@ -1,0 +1,8 @@
+  DIE t=50.8 swimmer#0(active) mode free g deck hipY 3.28 sea -0.49 hipAbove 3.77 wet 0.00 grip 0.11 own.grip 0.11 fade null load 0.73 maxLoad3s 16.52 fallV 10.75 fallT 4.98 prevFallV 10.75 prevFallT 4.98 dive<3s false sinceDive 149.83 L 1.95 heliAbove 13.16 modes 25.0:out 27.0:skid 28.3:out 29.1:off 49.2:free
+      at Sim.comeDown (zz-crew.js:8:341), <anonymous>:251:189)
+      at P.comeDown (zz-crew.js:26:220)
+      at Sim.footing (zz-crew.js:8:341), <anonymous>:244:134)
+      at Sim.bodies (zz-crew.js:8:341), <anonymous>:642:240)
+     killed at 51 s: Swimmer, crew free on a deck, 10.6 m/s on something hard or struck, wire 2 m, fell for 5.0 s, helicopter 13 m above
+     lost at 404 s: Stoker, was water on nothing at -232,-3,23, 404 s in that state
+ok   trawler   storm    fight wind person: pilot    done saved 5/6 in 425 s, lowest grip 0.00, dropped 1, lowest height 9.6 m, airframe 0.94, helicopters lost 0, swimmers lost 1, killed by a fall 1, hurt or killed by the hook 0, wire parted 0, turned 2556, 18 trips, 9 s on foot, 3 falls, 0 seas aboard, 0.93 ms a step
