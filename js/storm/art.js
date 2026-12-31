@@ -142,7 +142,7 @@ class Figure {
     this.eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .085 * S, .03 * S, -(d.dog ? .165 : .195) * S); h.add(e); e.add(mesh(ball(.056 * S, 12, 10), eyeW, { line: false })); const p = mesh(ball(.03 * S, 10, 8), black, { line: false, at: [0, 0, -.036 * S] }); e.add(p); e.pupil = p; p.add(mesh(ball(.0095 * S, 6, 5), eyeW, { line: false, cast: false, at: [.011 * S, .012 * S, -.024 * S] })); return e; });
     if (!d.dog) {
       A(ball(.036 * S), L.skin, 0, -.03, -.235, { line: false }); if (!L.fire && !helmet && (L.space !== 2 || d.nohat)) for (const s of [-1, 1]) A(ball(.058 * S, 10, 8), L.skin, s * .228, -.012, .015, { size: [.55, 1, .8] });
-      this.brows = [-1, 1].map(s => A(pill(.014 * S, .055 * S), k === 'skipper' ? 0xf4f4f0 : 0x3b2a20, s * .088, .125, -.2, { line: false, rot: [0, 0, 1.57 + s * .25] }));
+      this.brows = [-1, 1].map(s => A(pill(.014 * S, .055 * S), k === 'skipper' ? 0xf4f4f0 : 0x3b2a20, s * .088, .125, helmet ? -.185 : -.2, { line: false, rot: [0, 0, 1.57 + s * .25] }));
       this.mouth = A(ball(.05 * S, 12, 8), black, 0, -.115, -.195, { line: false, size: [1, .7, .5] });
     }
     if (L.fire) { // brimmed helmet, face mask and its hose
