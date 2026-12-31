@@ -1,0 +1,34 @@
+ok   some fires have them and some do not 15 with a child in a wardrobe, 7 with someone on a sill, of 30
+ok   a child is shut in a wardrobe storm 2, floor 1, 0.70 size
+ok   and stays in it 0.01 m moved
+ok   in front of it the button opens the wardrobe Open
+ok   and the child cannot be picked up through the door 
+ok   opened, the child is standing in front of it walk, 0.01 m from the door
+ok   and that wardrobe is not offered again 
+ok   someone is out on a window sill storm 3, floor 1
+ok   sitting outside the wall hips 0.01 m from the sill, -0.12 m above it, z 6.29, head 0.67 up
+ok   and still 0.04 m/s
+ok   in the fresh air 1.00 to 1.00
+ok   a firefighter beside the window can take them Baker
+ok   when the room behind goes up they jump perch false fell 4.639600000000001 in T 567 by false g false
+ok   and the fall kills them lost after 1.0 s
+ok   some of the harder fires have one, and Smoky never does 13 of 30
+ok   a firefighter is down inside storm 1, floor 4
+ok   their alarm sounds every few seconds 3 in 8 s
+ok   and they are not getting up 
+ok   alone, the button says drag Drag
+ok   and one firefighter can only drag them 
+ok   slowly, along the floor 2.2 m in 2.5 s
+ok   the alarm stops while they are being moved 
+ok   let go 
+ok   with a second firefighter beside them it says carry Open,Carry 1.9 m
+ok   and together they get them up onto a shoulder 
+ok   a computer partner with nobody to help gets them up slowly, and out 3.7 s to lift, out in 52 s
+ok   there are lift doors on every floor of every building 150 in 30 buildings
+ok   in some fires the lift has stopped with people in it 8 of 30
+ok   someone is shut in the lift storm 3, floor 3, 1 of them
+ok   they can be heard banging on the doors 1 times in 10 s
+ok   from the car, where it stopped moved 0.02 m
+ok   at the doors the button is about them Stuck,Open
+ok   and nobody can be picked up through them 
+ok   a computer partner finds the lift and forces it storm 3: in after 39 s
