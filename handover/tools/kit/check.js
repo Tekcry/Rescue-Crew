@@ -1,7 +1,7 @@
 // Tool kit: ONE check command. For each chosen scene: clipping at every step (2 cm flat, body against body and every surface the scene names), the joint-limit list at every step,
 // how far each planted hand or foot slides, a strip, and four views (front, side, back, the other player) at every strip frame and at every step the measures point at. One table at the end.
 //
-//   node <rc-kit>/handover/tools/kit/check.js <scene | area | changed | all> [more ...] [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n] [--list]
+//   node <rc-kit>/handover/tools/kit/check.js <scene | area | changed | all> [more ...] [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n] [--list] [--dry]
 //
 // Run from the root of the worktree to be checked (or give --root): THAT worktree's game is run and THAT worktree's clipping.js, joints.js and anim-audit.js do the measuring.
 // `changed` picks scenes from `git diff --name-only <base>` through scenes/MAP.js. Record: <out>/<scene>/run.json (format: feedback/status/kit-run-format.md). Exit code 0 when every scene passes.
@@ -127,10 +127,10 @@ function table(runs, o) {
 }
 
 async function main() {
-  const a = process.argv.slice(2), opt = {}, words = []; for (let i = 0; i < a.length; i++) { const w = a[i]; if (w === '--out') opt.out = a[++i]; else if (w === '--root') opt.root = a[++i]; else if (w === '--base') opt.base = a[++i]; else if (w === '--steps') opt.steps = +a[++i]; else if (w === '--no-flagged') opt.noFlagged = true; else if (w === '--no-pics') opt.noPics = true; else if (w === '--list') opt.list = true; else words.push(w); }
+  const a = process.argv.slice(2), opt = {}, words = []; for (let i = 0; i < a.length; i++) { const w = a[i]; if (w === '--out') opt.out = a[++i]; else if (w === '--root') opt.root = a[++i]; else if (w === '--base') opt.base = a[++i]; else if (w === '--steps') opt.steps = +a[++i]; else if (w === '--no-flagged') opt.noFlagged = true; else if (w === '--no-pics') opt.noPics = true; else if (w === '--list') opt.list = true; else if (w === '--dry') opt.dry = true; else words.push(w); }
   if (opt.list || !words.length) { console.log('scenes:'); for (const s of Object.values(SCENES)) console.log('  ' + s.name.padEnd(24) + s.area.padEnd(9) + s.title); console.log('areas: ' + AREAS.join(' ') + '\nalso: changed (from git diff --name-only main), all\nusage: node ' + fwd(path.relative(process.cwd(), __filename)) + ' <scene|area|changed|all> [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n]'); process.exit(words.length || opt.list ? 0 : 1); }
   const root = path.resolve(opt.root || '.'), o = { root, out: path.resolve(opt.out || path.join(root, 'handover', 'kit-out')), base: opt.base || 'main', steps: opt.steps, noFlagged: opt.noFlagged, noPics: opt.noPics, branch: git(root, 'rev-parse', '--abbrev-ref', 'HEAD') || '?', commit: git(root, 'rev-parse', '--short', 'HEAD') || '?', dirty: !!git(root, 'status', '--porcelain', '--untracked-files=no') };
-  const c = choose(words, root, o.base); if (c.note) console.log(c.note); if (!c.names.length) { console.log('nothing to check'); process.exit(0); }
+  const c = choose(words, root, o.base); if (c.note) console.log(c.note); if (!c.names.length) { console.log('nothing to check'); process.exit(0); } if (opt.dry) { console.log('would check: ' + c.names.join(' ')); process.exit(0); }
   fs.mkdirSync(o.out, { recursive: true }); const t0 = Date.now(), b = await Boot.launch({ root }), runs = [];
   for (const n of c.names) { process.stdout.write(n + ' ... '); const r = await runScene(b, SCENES[n], o); runs.push(r); console.log((r.failed ? 'BROKE' : r.pass ? 'pass' : 'FAIL') + ' ' + r.seconds + ' s'); }
   await b.close();
