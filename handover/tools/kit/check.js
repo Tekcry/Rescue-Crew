@@ -1,0 +1,142 @@
+// Tool kit: ONE check command. For each chosen scene: clipping at every step (2 cm flat, body against body and every surface the scene names), the joint-limit list at every step,
+// how far each planted hand or foot slides, a strip, and four views (front, side, back, the other player) at every strip frame and at every step the measures point at. One table at the end.
+//
+//   node <rc-kit>/handover/tools/kit/check.js <scene | area | changed | all> [more ...] [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n] [--list]
+//
+// Run from the root of the worktree to be checked (or give --root): THAT worktree's game is run and THAT worktree's clipping.js, joints.js and anim-audit.js do the measuring.
+// `changed` picks scenes from `git diff --name-only <base>` through scenes/MAP.js. Record: <out>/<scene>/run.json (format: feedback/status/kit-run-format.md). Exit code 0 when every scene passes.
+const path = require('path'), fs = require('fs'), { execFileSync } = require('child_process'), Boot = require('./boot.js');
+const VIEWS = ['front', 'side', 'back', 'other'], LIMITS = { clipCm: 2, slideCm: 2 }, J = ['hd', 'nk', 'sL', 'sR', 'hL', 'hR', 'eL', 'eR', 'aL', 'aR', 'kL', 'kR', 'fL', 'fR'];
+const JN = { hd: 'head', nk: 'neck', sL: 'left shoulder', sR: 'right shoulder', hL: 'left hip', hR: 'right hip', eL: 'left elbow', eR: 'right elbow', aL: 'left hand', aR: 'right hand', kL: 'left knee', kR: 'right knee', fL: 'left foot', fR: 'right foot' };
+const fwd = Boot.fwd, r3 = v => Math.round(v * 1000) / 1000, r1 = v => Math.round(v * 10) / 10, pad4 = n => String(n).padStart(4, '0');
+
+// ---------- the scenes ----------
+const SCENES = {}; for (const f of fs.readdirSync(path.join(__dirname, 'scenes'))) { if (!/\.js$/.test(f) || f === 'MAP.js') continue; const s = require('./scenes/' + f); if (s && s.name) SCENES[s.name] = s; }
+const MAP = require('./scenes/MAP.js'), AREAS = [...new Set(Object.values(SCENES).map(s => s.area))];
+const git = (root, ...a) => { try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return ''; } };
+function changedScenes(root, base) {
+  const files = git(root, 'diff', '--name-only', base).split(/\r?\n/).filter(Boolean), pick = new Set(), why = {};
+  for (const f of files) for (const [re, to] of MAP) if (re.test(f)) for (const t of to) for (const s of Object.values(SCENES)) if (t === 'all' || s.area === t || s.name === t) { pick.add(s.name); (why[s.name] = why[s.name] || new Set()).add(f); }
+  return { files, names: [...pick], why };
+}
+function choose(words, root, base) {
+  const names = []; let note = '';
+  for (const w of words) {
+    if (w === 'all') names.push(...Object.keys(SCENES));
+    else if (w === 'changed') { const c = changedScenes(root, base); names.push(...c.names); note = c.files.length + ' files differ from ' + base + '; scenes picked: ' + (c.names.length ? c.names.map(n => n + ' (' + [...c.why[n]].slice(0, 2).join(', ') + (c.why[n].size > 2 ? ', ...' : '') + ')').join('; ') : 'none (nothing that differs is in scenes/MAP.js)'); }
+    else if (SCENES[w]) names.push(w);
+    else if (AREAS.includes(w)) names.push(...Object.values(SCENES).filter(s => s.area === w).map(s => s.name));
+    else throw new Error('no scene or area called "' + w + '". Scenes: ' + Object.keys(SCENES).join(' ') + '. Areas: ' + AREAS.join(' ') + '. Or: changed, all');
+  }
+  return { names: [...new Set(names)], note };
+}
+
+// ---------- planted limbs: how far a hand or foot that ought to be still has moved from where it was put, in the frame of what it is on ----------
+// The same frames the animation audit's measure() uses: hl the helicopter's own, gl the deck's, hook from the hook, hookhl from the hook as the helicopter carries it, o:k:j from joint j of watched body k, w the world.
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = a => Math.hypot(a[0], a[1], a[2]), at = (l, i) => [l[i * 3], l[i * 3 + 1], l[i * 3 + 2]], jid = j => J.indexOf(j);
+function inFrame(f, r, k, j) {
+  const d = r.d[k]; if (!d) return null;
+  if (f === 'gl') return d.gl ? at(d.gl, jid(j)) : null; if (f === 'hook') return r.hook ? sub(at(d.w, jid(j)), r.hook) : null; if (f === 'hookhl') return r.hookL && d.hl ? sub(at(d.hl, jid(j)), r.hookL) : null;
+  if (f[0] === 'o') { const [, k2, j2] = f.split(':'), o = r.d[+k2]; return o ? sub(at(d.w, jid(j)), at(o.w, jid(j2))) : null; }
+  return d[f] ? at(d[f], jid(j)) : null;
+}
+function slides(rec, planted, who) {
+  const perStep = rec.map(() => []), worst = [];
+  for (const c of planted || []) { const k = c.who || 0, f = c.frame || 'hl'; let p0 = null, gi = null, w = { who: who[k], limb: JN[c.j], on: c.on, cm: 0, meanCm: null, spans: 0, step: 0 }, sum = 0, cur = 0;
+    for (let i = Math.max(0, c.from || 0); i <= Math.min(rec.length - 1, c.to || rec.length - 1); i++) { const r = rec[i], d = r.d[k], row = d ? { ...d, t: r.t, all: r.d } : null, on = !row ? false : c.when === 'step' ? row.pl && row.pl[c.j[1] === 'L' ? 0 : 1] : c.when ? c.when(row) : true, p = on ? inFrame(f, r, k, c.j) : null;
+      if (!p || d.gi !== gi && f === 'gl') { if (p0) { sum += cur; w.spans++; } p0 = null; cur = 0; gi = d ? d.gi : null; if (!p) continue; }
+      if (!p0) { p0 = p; cur = 0; perStep[i].push({ who: w.who, limb: w.limb, on: c.on, cm: 0 }); continue; }
+      const e = len(sub(p, p0)) * 100; cur = Math.max(cur, e); perStep[i].push({ who: w.who, limb: w.limb, on: c.on, cm: r1(e) }); if (e > w.cm) { w.cm = r1(e); w.step = i; } }
+    if (p0) { sum += cur; w.spans++; } w.meanCm = w.spans ? r1(sum / w.spans) : null; w.over = w.cm > LIMITS.slideCm; worst.push(w); }
+  return { perStep, worst };
+}
+
+// ---------- one scene ----------
+async function start(b, sc, root, steps) {
+  const g = await Boot.open(b, { root, mission: sc.mission, weather: sc.weather, seed: sc.seed, crew: sc.crew });
+  const info = await Boot.reach(g, sc.setup);
+  await g.page.evaluate(([specs, clip, everybody]) => { Kit.specs = specs; Kit.begin(clip, everybody); }, [sc.views && typeof sc.views === 'object' ? Object.fromEntries(Object.entries(sc.views).filter(([, v]) => typeof v !== 'function')) : null, sc.clip || {}, !!sc.everybody]);
+  for (const [n, v] of Object.entries(sc.views || {})) if (typeof v === 'function') await g.page.evaluate('Kit.views = Kit.views || {}; Kit.views[' + JSON.stringify(n) + '] = ' + v.toString());
+  return { g, info, steps };
+}
+async function shots(g, dir, step, want) { const pics = {}; for (const v of want) { await g.page.evaluate(v => { Kit.draw(); Kit.shoot(v); }, v); const name = v + '-' + pad4(step) + '.png'; await g.page.screenshot({ path: path.join(dir, name) }); pics[v] = name; } await g.page.evaluate(() => bare(false)); return pics; }
+
+async function runScene(b, sc, o) {
+  const t0 = Date.now(), dir = path.join(o.out, sc.name); fs.mkdirSync(dir, { recursive: true }); for (const f of fs.readdirSync(dir)) if (/\.(png|jpg|json)$/.test(f)) fs.unlinkSync(path.join(dir, f));
+  const N = o.steps || sc.steps, every = sc.every || Math.max(1, Math.round(N / 8)), notes = [], run = { format: 1, scene: sc.name, title: sc.title, area: sc.area, root: fwd(o.root), branch: o.branch, commit: o.commit, dirty: o.dirty, mission: sc.mission, weather: sc.weather, seed: sc.seed || 3, crew: sc.crew, when: new Date().toISOString(), seconds: 0, stepSeconds: +(1 / 60).toFixed(6), stepsRun: 0, limits: LIMITS };
+  let g = null, rows = [];
+  try {
+    const st = await start(b, sc, o.root, N); g = st.g; run.tools = { clipping: g.tools.clipping && fwd(g.tools.clipping), joints: g.tools.joints && fwd(g.tools.joints), audit: g.tools.audit && fwd(g.tools.audit), clippingSolid: g.tools.clippingSolid ? fwd(g.tools.clippingSolid) : undefined }; run.setup = st.info || null; notes.push(...g.tools.notes);
+    // the first run: every step measured, a picture set at every strip frame
+    const stripSteps = []; let ended = false, cur = 0, frames = 0; const maxFrames = sc.maxFrames || 99;
+    for (let to = 0; !ended; to += every) { const r = await g.page.evaluate(to => Kit.run(to), Math.min(to, N)); rows.push(...r.rows); cur = r.at; ended = r.ended || cur >= N;
+      const take = !o.noPics && (frames < maxFrames - 1 || ended) && (cur === Math.min(to, N) || ended); if (take) { rows[cur].pics = await shots(g, dir, cur, VIEWS); rows[cur].kind = 'strip'; stripSteps.push(cur); frames++; } }
+    const res = await g.page.evaluate(() => Kit.result()); run.who = res.who; notes.push(...res.notes);
+    const rec = (res.rec && res.rec.length >= rows.length ? res.rec : res.own).slice(0, rows.length), state = res.own;
+    run.stepsRun = rows.length; run.views = VIEWS;
+    // planted limbs
+    const SL = slides(rec, sc.planted, res.who); SL.perStep.forEach((l, i) => { if (rows[i]) rows[i].slide = l; });
+    // the audit's own measure() on the same record, where the worktree has it: its planted figures beside the kit's, and its motion numbers
+    if (g.measure && res.rec && sc.planted && sc.planted.length) { try { run.audit = {}; res.who.forEach((w, k) => { const cs = sc.planted.filter(c => (c.who || 0) === k); if (!cs.length) return; const m = g.measure(rec, k, { frame: cs[0].frame === 'hookhl' ? 'hl' : cs[0].frame || 'hl', contacts: cs }); run.audit[w] = { planted: m.planted, jointJump: m.jointJump, pop: m.pop, bodyTravel: m.bodyTravel };
+      m.planted.forEach((p, i) => { const mine = SL.worst.filter(x => x.who === w)[i]; if (mine && Math.abs(mine.cm - p.slideCm) > .11) notes.push('planted ' + p.what + ': the audit\'s measure() says ' + p.slideCm + ' cm, the kit ' + mine.cm + ' cm'); }); }); } catch (e) { notes.push('the audit\'s measure() could not be run on this record: ' + e.message); } }
+    // worst of each, and the steps to look at
+    const clipW = new Map(); rows.forEach(r => r.clip.forEach(l => { const key = l.a + ' in ' + l.b, w = clipW.get(key); if (!w) clipW.set(key, { a: l.a, b: l.b, cm: l.cm, allowed: l.allowed, step: r.step, t: r3(r.step / 60), steps: 1, first: r.step, last: r.step, at: l.at }); else { w.steps++; w.last = r.step; if (l.cm > w.cm) { w.cm = l.cm; w.step = r.step; w.t = r3(r.step / 60); w.at = l.at; } } }));
+    const worst = { clip: [...clipW.values()].sort((a, b) => b.cm - a.cm), joints: (res.jointList || []).map(f => ({ ...f, t: r3(f.step / 60) })), slide: SL.worst.map(w => ({ ...w, t: r3(w.step / 60) })) };
+    const flag = new Map(), add = (step, why) => { if (flag.size >= 8 && !flag.has(step)) return; (flag.get(step) || flag.set(step, []).get(step)).push(why); };
+    worst.clip.slice(0, 4).forEach(w => add(w.step, 'clip: ' + w.a + ' in ' + w.b + ' ' + w.cm + ' cm')); worst.joints.slice(0, 3).forEach(w => add(w.step, 'joint: ' + w.who + ' ' + w.joint + ' ' + w.kind + ' ' + w.value + ' ' + w.unit + ' (limit ' + w.limit + ')')); worst.slide.filter(w => w.over).slice(0, 1).forEach(w => add(w.step, 'slide: ' + w.who + ' ' + w.limb + ' on ' + w.on + ' ' + w.cm + ' cm'));
+    const flagged = [...flag.entries()].sort((a, b) => a[0] - b[0]).map(([step, why]) => ({ step, t: r3(step / 60), why }));
+    // the second run, for pictures at the flagged steps: the same scene again, nothing measured, and the joints compared with the first run at each of those steps
+    let repeatable = null; const need = flagged.filter(f => !rows[f.step].pics);
+    if (need.length && !o.noFlagged && !o.noPics) { await g.close(); g = null; const st2 = await start(b, sc, o.root, N); g = st2.g; repeatable = true; let worstOff = 0;
+      for (const f of need) { await g.page.evaluate(to => { Kit.run(to, true); }, f.step); const now = await g.page.evaluate(i => Kit.rec[i], f.step), was = state[f.step]; let off = 0; if (now && was) now.d.forEach((d, k) => d.w.forEach((v, i) => { off = Math.max(off, Math.abs(v - was.d[k].w[i])); })); else off = 9; if (off > 1.5e-4) { repeatable = false; worstOff = Math.max(worstOff, off); } rows[f.step].pics = await shots(g, dir, f.step, VIEWS); rows[f.step].kind = 'flagged'; }
+      if (!repeatable) notes.push('the second run (for the flagged pictures) was not the same run: joints up to ' + r1(worstOff * 100) + ' cm from where the first run had them at a flagged step. The flagged pictures show the second run'); }
+    flagged.forEach(f => { const r = rows[f.step]; if (r.kind === 'strip') r.kind = 'strip+flagged'; });
+    // the strip: the side view of every strip frame on one sheet
+    if (stripSteps.length && !o.noPics) { const n = stripSteps.length, cols = n > 12 ? 5 : n > 6 ? 4 : n > 3 ? 3 : n, W = 500, H = 320, q = await b.newPage({ viewport: { width: cols * W, height: Math.ceil(n / cols) * H + 34 } });
+      await q.setContent(`<body style="margin:0;background:#111;font:bold 16px sans-serif"><div style="height:34px;line-height:34px;color:#fff;padding-left:8px">${sc.title} - ${sc.mission}, ${sc.weather} - side view, a frame every ${(every / 60).toFixed(2)} s - ${o.branch} ${o.commit}</div>` + stripSteps.map(s => `<div style="position:relative;float:left;width:${W}px;height:${H}px"><img style="width:${W}px;height:${H}px;display:block" src="data:image/png;base64,${fs.readFileSync(path.join(dir, rows[s].pics.side)).toString('base64')}"><span style="position:absolute;left:6px;top:4px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000">step ${s}  ${(s / 60).toFixed(2)} s  ${rows[s].label || ''}${rows[s].clip.length || rows[s].joints.length ? '  [' + rows[s].clip.length + ' clip, ' + rows[s].joints.length + ' joint]' : ''}</span></div>`).join(''));
+      await q.screenshot({ path: path.join(dir, 'strip.jpg'), type: 'jpeg', quality: 88 }); await q.close(); }
+    const jointSteps = rows.filter(r => r.joints.length).length;
+    run.totals = { clipPairs: worst.clip.length, clipWorstCm: worst.clip.length ? worst.clip[0].cm : 0, clipSteps: rows.filter(r => r.clip.length).length, jointLines: worst.joints.length, jointSteps, slideWorstCm: worst.slide.length ? Math.max(...worst.slide.map(w => w.cm)) : null, slideOver: worst.slide.filter(w => w.over).length, pageErrors: g ? g.errors.length : 0, repeatable };
+    run.worst = worst; run.flagged = flagged; run.steps = rows.map(r => ({ step: r.step, t: r3(r.step / 60), clip: r.clip, joints: r.joints, slide: r.slide || [], label: r.label, ...(r.pics ? { pics: r.pics, kind: r.kind } : {}) }));
+    run.pictures = { strip: stripSteps.length && !o.noPics ? 'strip.jpg' : null, stripSteps, flaggedSteps: flagged.map(f => f.step) }; run.viewNotes = sc.viewNotes || undefined; run.errors = g ? g.errors.slice(0, 40) : [];
+    run.measured = { clipping: !notes.some(n => /NOT measured/.test(n)), joints: !!res.jointList, slide: !!(sc.planted && sc.planted.length) };
+    run.pass = run.measured.clipping && run.totals.clipPairs === 0 && run.totals.jointLines === 0 && run.totals.slideOver === 0 && run.totals.pageErrors === 0;
+  } catch (e) { run.errors = [(g ? g.errors : []).slice(0, 20), 'KIT ' + (e.stack || e.message).split('\n').slice(0, 4).join(' | ')].flat(); run.pass = false; run.failed = true; run.totals = run.totals || { clipPairs: null, clipWorstCm: null, clipSteps: null, jointLines: null, jointSteps: null, slideWorstCm: null, slideOver: null, pageErrors: 1, repeatable: null }; run.steps = run.steps || []; }
+  if (g) await g.close();
+  run.notes = [...new Set(notes)]; run.seconds = +((Date.now() - t0) / 1000).toFixed(1); fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify(run));
+  return run;
+}
+
+// ---------- the table ----------
+function table(runs, o) {
+  const L = [], cell = (v, n) => String(v === null || v === undefined ? '-' : v).padEnd(n), num = (v, n) => String(v === null || v === undefined ? '-' : v).padStart(n);
+  L.push(''); L.push('KIT CHECK  ' + fwd(o.root) + '  ' + o.branch + ' ' + o.commit + (o.dirty ? ' +uncommitted' : '') + '  limit ' + LIMITS.clipCm + ' cm clipping, ' + LIMITS.slideCm + ' cm slide');
+  L.push(cell('scene', 22) + cell('result', 7) + num('steps', 6) + num('clip pairs', 11) + num('deepest cm', 11) + num('joint lines', 12) + num('slide cm', 9) + num('errors', 7) + cell('  same twice', 13) + num('seconds', 8));
+  for (const r of runs) { const t = r.totals; L.push(cell(r.scene, 22) + cell(r.failed ? 'BROKE' : r.pass ? 'pass' : 'FAIL', 7) + num(r.stepsRun, 6) + num(r.measured && !r.measured.clipping ? 'n/m' : t.clipPairs, 11) + num(r.measured && !r.measured.clipping ? 'n/m' : t.clipWorstCm, 11) + num(t.jointLines, 12) + num(t.slideWorstCm === null ? 'none set' : t.slideWorstCm, 9) + num(t.pageErrors, 7) + cell('  ' + (t.repeatable === null ? '-' : t.repeatable ? 'yes' : 'NO'), 13) + num(r.seconds, 8)); }
+  for (const r of runs) { if (r.pass && !(r.notes || []).length) continue; L.push(''); L.push(r.scene + ':');
+    for (const w of (r.worst ? r.worst.clip : []).slice(0, 6)) L.push('  CLIP  ' + w.a + ' in ' + w.b + ' ' + w.cm + ' cm at step ' + w.step + ' (' + w.steps + ' steps, ' + w.first + '-' + w.last + ')');
+    if (r.worst && r.worst.clip.length > 6) L.push('  ... ' + (r.worst.clip.length - 6) + ' more pairs in run.json');
+    for (const w of (r.worst ? r.worst.joints : []).slice(0, 6)) L.push('  JOINT ' + w.who + ' ' + w.joint + ' ' + w.kind + ' ' + w.value + ' ' + w.unit + ' (limit ' + w.limit + ') at step ' + w.step + ' (' + w.steps + ' steps)');
+    if (r.worst && r.worst.joints.length > 6) L.push('  ... ' + (r.worst.joints.length - 6) + ' more joint lines in run.json');
+    for (const w of (r.worst ? r.worst.slide : [])) L.push('  ' + (w.over ? 'SLIDE' : 'slide') + ' ' + w.who + ' ' + w.limb + ' on ' + w.on + ' ' + w.cm + ' cm at step ' + w.step);
+    for (const e of (r.errors || []).slice(0, 4)) L.push('  ERROR ' + e); for (const n of r.notes || []) L.push('  note: ' + n);
+    if (r.flagged && r.flagged.length) L.push('  look at: ' + r.flagged.map(f => 'step ' + f.step).join(', ') + ' (front/side/back/other-NNNN.png)'); }
+  L.push(''); L.push('pictures and records: ' + fwd(o.out) + '/<scene>/  (strip.jpg, <view>-<step>.png, run.json)');
+  L.push('n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).');
+  return L.join('\n');
+}
+
+async function main() {
+  const a = process.argv.slice(2), opt = {}, words = []; for (let i = 0; i < a.length; i++) { const w = a[i]; if (w === '--out') opt.out = a[++i]; else if (w === '--root') opt.root = a[++i]; else if (w === '--base') opt.base = a[++i]; else if (w === '--steps') opt.steps = +a[++i]; else if (w === '--no-flagged') opt.noFlagged = true; else if (w === '--no-pics') opt.noPics = true; else if (w === '--list') opt.list = true; else words.push(w); }
+  if (opt.list || !words.length) { console.log('scenes:'); for (const s of Object.values(SCENES)) console.log('  ' + s.name.padEnd(24) + s.area.padEnd(9) + s.title); console.log('areas: ' + AREAS.join(' ') + '\nalso: changed (from git diff --name-only main), all\nusage: node ' + fwd(path.relative(process.cwd(), __filename)) + ' <scene|area|changed|all> [--out folder] [--root worktree] [--base main] [--no-flagged] [--no-pics] [--steps n]'); process.exit(words.length || opt.list ? 0 : 1); }
+  const root = path.resolve(opt.root || '.'), o = { root, out: path.resolve(opt.out || path.join(root, 'handover', 'kit-out')), base: opt.base || 'main', steps: opt.steps, noFlagged: opt.noFlagged, noPics: opt.noPics, branch: git(root, 'rev-parse', '--abbrev-ref', 'HEAD') || '?', commit: git(root, 'rev-parse', '--short', 'HEAD') || '?', dirty: !!git(root, 'status', '--porcelain', '--untracked-files=no') };
+  const c = choose(words, root, o.base); if (c.note) console.log(c.note); if (!c.names.length) { console.log('nothing to check'); process.exit(0); }
+  fs.mkdirSync(o.out, { recursive: true }); const t0 = Date.now(), b = await Boot.launch({ root }), runs = [];
+  for (const n of c.names) { process.stdout.write(n + ' ... '); const r = await runScene(b, SCENES[n], o); runs.push(r); console.log((r.failed ? 'BROKE' : r.pass ? 'pass' : 'FAIL') + ' ' + r.seconds + ' s'); }
+  await b.close();
+  const sum = { format: 1, root: fwd(root), branch: o.branch, commit: o.commit, dirty: o.dirty, when: new Date().toISOString(), seconds: +((Date.now() - t0) / 1000).toFixed(1), scenes: runs.map(r => ({ scene: r.scene, area: r.area, pass: r.pass, seconds: r.seconds, folder: r.scene, totals: r.totals })) };
+  fs.writeFileSync(path.join(o.out, 'summary.json'), JSON.stringify(sum, null, 1)); const txt = table(runs, o) + '\ntotal ' + sum.seconds + ' s'; fs.writeFileSync(path.join(o.out, 'table.txt'), txt + '\n'); console.log(txt);
+  process.exit(runs.every(r => r.pass) ? 0 : 1);
+}
+if (require.main === module) main().catch(e => { console.error(e.stack || e); process.exit(2); });
+module.exports = { SCENES, AREAS, choose, changedScenes, runScene, table, slides, LIMITS, VIEWS };
