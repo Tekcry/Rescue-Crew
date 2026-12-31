@@ -1,1 +1,15 @@
 light gate on tree 7a8b7bb7 (export of the merge + seats.js change)
+smoke exit 0 ok 16 FAIL 0
+skid exit 0 ok 52 FAIL 0
+kit exit 1
+seats exit 0 ok 38 FAIL 0
+seat-lock exit 0 ok 85 FAIL 0
+dive-stays exit 0 ok 6 FAIL 0
+dive-many exit 0
+same sea exit 0
+same sea SOLO=1 exit 0
+same trawler exit 0
+same trawler SOLO=1 exit 0
+swimmers run 1 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.6 m out, cable pull 1.6, pointing 
+swimmers run 2 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 7.9 m out, cable pull 1.6, pointing 
+swimmers run 3 exit 0 ok 28 FAIL 0 | ok   dives in head first from 32 m, still on the hook 8.1 m out, cable pull 1.8, pointing 
