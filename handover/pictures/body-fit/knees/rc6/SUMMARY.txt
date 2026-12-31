@@ -1,0 +1,14 @@
+bodies exit 0 ok 16 FAIL 0
+body exit 0 ok 30 FAIL 0
+outfit exit 0 ok 12 FAIL 0
+relief exit 0 ok 23 FAIL 0
+same-sea exit 0 ok 1 FAIL 0
+same-trawler exit 0 ok 1 FAIL 0
+score exit 0 ok 38 FAIL 0
+seat-lock exit 0 ok 85 FAIL 0
+seats exit 0 ok 38 FAIL 0
+sizes exit 0 ok 5 FAIL 0
+skid exit 0 ok 52 FAIL 0
+smoke exit 0 ok 16 FAIL 0
+stranded exit 0 ok 8 FAIL 0
+swimmers exit 0 ok 28 FAIL 0
