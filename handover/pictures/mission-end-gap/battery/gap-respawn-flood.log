@@ -1,0 +1,19 @@
+ok   flood     rescuer down there, on a deck or in the water, after 34 s
+ok   flood     crash with a rescuer out: rescue goes on; it hit at 10.4 m/s, 2 of those aboard killed and 0 thrown clear, the passenger lost
+ok   flood     relief helicopter 45.0 s after the first was lost, airframe 1, fuel 1.00
+ok   flood     whoever died in it stays dead, and somebody new is in their place in the new one (sill)
+ok   flood     and it flies: 18 m up
+ok   flood     squall: rescuer dead, pilot alive: rescue goes on
+ok   flood     squall: relief 1 after 45.0 s, a new body at the base; the dead one stays dead where it lies
+ok   flood     squall: picked up from the base after 4 s
+ok   flood     squall: and goes out again
+ok   flood     squall: relief 2 after 45.0 s, a new body at the base; the dead one stays dead where it lies
+ok   flood     storm: rescuer dead, pilot alive: rescue goes on
+ok   flood     storm: relief 1 after 90.0 s, a new body at the base; the dead one stays dead where it lies
+ok   flood     storm: picked up from the base after 6 s
+ok   flood     storm: and goes out again
+ok   flood     storm: after that nobody comes: still dead 0 s on, rescue over: crew
+ok   flood     monster: rescuer dead, pilot alive: rescue goes on
+ok   flood     monster: in a monster nobody comes: still dead 0 s on, rescue over: crew
+ok   flood     squall, crash with everyone aboard: it waits for the relief, which comes after 45 s with a whole crew
+ok   flood     monster, blades lost 60 m up with everyone aboard: crew when it hits, 4.5 s later (26 m/s)
