@@ -4,7 +4,7 @@
 module.exports = {
   name: 'hull-climb', area: 'trawler', title: 'The trawler hull climb, out of the water on to the upturned hull',
   mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'],
-  steps: 1400, every: 24, maxFrames: 16,
+  steps: 1400, every: 24,
   clip: { hook: false },
   setup: () => { const s = S(), b = s.boats[0], d = s.swimmer, SIDE = 1; pin = V3(b.pos.x + 40, 45, b.pos.z + 40); go(90); let Z = 0, far = 0; for (let z = -7; z <= 7; z += .5) { const w = V3(0, 2, z).applyQuaternion(b.q).add(b.pos), n = Math.min(...s.people.map(o => o.f.c.distanceTo(w))); if (n > far) { far = n; Z = z; } }
     const at = V3(SIDE * (3.675 * Math.sqrt(1 - Math.abs(Z / 12.6) ** 3) + .35), 0, Z).applyQuaternion(b.q).add(b.pos); at.y = s.sea.at(at.x, at.z, s.t, {}).h;
