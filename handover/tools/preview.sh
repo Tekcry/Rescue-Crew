@@ -23,10 +23,8 @@ dest="$root/preview/$name"; tmp=$(mktemp -d) || die "no temp folder"; now=$(date
 trap 'rm -rf "$tmp"' EXIT
 
 # 1. the game files of that commit, byte for byte, without tests, handover, pictures, tools and any previews it carries
-git -C "$srctop" archive --format=tar -o "$tmp/game.tar" HEAD -- . \
-  ':(exclude)test' ':(exclude)handover' ':(exclude)tools' ':(exclude)preview' ':(exclude)README.md' ':(exclude)package.json' \
-  ':(exclude)package-lock.json' ':(exclude).gitignore' ':(exclude).nojekyll' ':(exclude)mn_x_*.png' ':(exclude)*.md' \
-  && mkdir "$tmp/game" && tar -xf "$tmp/game.tar" -C "$tmp/game" || die "could not copy the game files from $src"
+skip=(test handover tools preview README.md package.json package-lock.json .gitignore .nojekyll 'mn_x_*.png' '*.md'); ex=(); for x in "${skip[@]}"; do ex+=(":(exclude)$x"); done
+git -C "$srctop" archive --format=tar -o "$tmp/game.tar" HEAD -- . "${ex[@]}" && mkdir "$tmp/game" && tar -xf "$tmp/game.tar" -C "$tmp/game" || die "could not copy the game files from $src"
 [ -f "$tmp/game/index.html" ] || die "copy has no index.html"
 
 # 2. refuse what the isolation does not cover: a preview shares the live game's site, so these would be shared with it

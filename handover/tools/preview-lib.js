@@ -20,6 +20,8 @@ const shim = name => `<script>
   S.setItem = function (k, v) { return set.call(this, P + k, v); };
   S.removeItem = function (k) { return del.call(this, P + k); };
   S.clear = function () { var mine = [], i, k; for (i = 0; i < this.length; i++) { k = key.call(this, i); if (k && k.indexOf(P) === 0) mine.push(k); } for (i = 0; i < mine.length; i++) del.call(this, mine[i]); };
+  // first visit: start from the live game's settings (read only, never written back), so margins and controls need not be set again. Feedback notes are not copied.
+  try { if (!get.call(localStorage, P + 'seeded')) { for (var i = 0, n = [], k; i < localStorage.length; i++) { k = key.call(localStorage, i); if (k && k.indexOf('preview.') !== 0 && k.indexOf('feedback') < 0) n.push(k); } for (i = 0; i < n.length; i++) set.call(localStorage, P + n[i], get.call(localStorage, n[i])); set.call(localStorage, P + 'seeded', '1'); } } catch (e) {}
   var R = 'pv-${name}-', wrapped;
   function wrap(Real) { function Peer(id, o) { var p = new Real(typeof id === 'string' ? R + id : id, o), connect = p.connect; p.connect = function (to, o2) { return connect.call(p, R + to, o2); }; return p; } Peer.prototype = Real.prototype; Peer.preview = R; return Peer; }
   Object.defineProperty(window, 'Peer', { configurable: false, get: function () { return wrapped; }, set: function (v) { wrapped = v ? wrap(v) : v; } });
@@ -35,7 +37,7 @@ function stamp(dir, name, branch, commit, t, note) {
   h = swap(h, /\?v=[^"'&\s>]*/g, '?v=' + stampV, 'the ?v= on the game files'); // fresh files on every publish, never the live copy's cache entries
   h = swap(h, /(id="ver"[^>]*>)[^<]*/, '$1' + esc(label), 'the #ver version line');
   h = swap(h, /<title>[^<]*<\/title>/, `<title>PREVIEW ${name} - Rescue Crew</title>`, '<title>');
-  h = swap(h, /<head>/, '<head>' + nl + '<meta name="robots" content="noindex">' + nl + shim(name).replace(/\n/g, nl), '<head>');
+  h = swap(h, /(<meta charset=[^>]*>)/, '$1' + nl + '<meta name="robots" content="noindex">' + nl + shim(name).replace(/\n/g, nl), 'the charset line in <head>');
   h = h.replace(/(<meta name="apple-mobile-web-app-title" content=")[^"]*/, '$1PV ' + name);
   const tag = `<div id="pvTag" aria-hidden="true" style="position:fixed;z-index:2147483647;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap;font:700 11px/1.5 system-ui,sans-serif;color:#fff;background:rgba(200,50,0,.88);padding:1px 10px;border-radius:0 0 7px 7px;letter-spacing:.3px">${esc(label)}</div>`;
   h = swap(h, /(<body[^>]*>)/, '$1' + nl + tag, '<body>');
