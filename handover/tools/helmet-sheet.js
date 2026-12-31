@@ -2,7 +2,7 @@
 //   node handover/tools/helmet-sheet.js OUTFOLDER LABEL=ROOT [LABEL=ROOT ...]
 // ROOT is a folder with index.html (this worktree, or a `git archive` copy of another commit). One row per look and root.
 //   ZOOM=3 AIM=0,-.2,.25  a close crop: three times nearer, aimed that far (x, y, z in metres) from the middle of the head
-//   CONCEPT=file.js    a picture-only concept: the file is the body of function (f, T, look), run on the built figure of every row whose label starts with PROPOSAL (no game file touched)
+//   CONCEPT=file.js    a picture-only concept: the file is the body of function (f, T, look), run on the built figure of every row whose label does not start with TODAY, with VARIANT = the first letter of the label (no game file touched)
 //   LOOKS=swimmer,pilot   which looks (default the five swimmers, pilot, crew)     NAME=file name stem (default helmet)
 // Writes NAME-close.png (front, side, three-quarter, back, from below, from above and behind) and NAME-play.png (whole figure at play distance, front, side, back, three-quarter).
 const path = require('path'), fs = require('fs'), url = require('url');
@@ -36,7 +36,7 @@ const SHEET = async ([title, sub, rows, TW, TH]) => {
   for (const [label, root] of ROOTS) { const p = await b.newPage({ viewport: { width: 1000, height: 640 } }); p.setDefaultTimeout(300000); p.on('pageerror', e => errors.push('ERR ' + label + ' ' + String(e.message).split('\n')[0]));
     await p.addInitScript(() => { localStorage.setItem('rescue-crew.opt', JSON.stringify({ sound: false, music: 'off', hold: true })); let q = 77; Math.random = () => (q = q * 16807 % 2147483647) / 2147483647; });
     await p.goto(url.pathToFileURL(path.join(root, 'index.html')).href); await p.waitForFunction('globalThis.__game && globalThis.Art && globalThis.Rescue'); await p.evaluate(() => { requestAnimationFrame = () => 0; });
-    res.push(await p.evaluate(SHOOT, [LOOKS, CLOSE, PLAY, CW, CH, PW, PH, +process.env.ZOOM || 1, (process.env.AIM || '0,0,0').split(',').map(Number), !process.env.CONCEPT ? null : /^PROPOSAL/.test(label) ? fs.readFileSync(process.env.CONCEPT, 'utf8') : ''])); last = p; }
+    res.push(await p.evaluate(SHOOT, [LOOKS, CLOSE, PLAY, CW, CH, PW, PH, +process.env.ZOOM || 1, (process.env.AIM || '0,0,0').split(',').map(Number), !process.env.CONCEPT ? null : /^TODAY/.test(label) ? '' : 'const VARIANT = ' + JSON.stringify(label[0]) + ';' + fs.readFileSync(process.env.CONCEPT, 'utf8')])); last = p; }
   const save = (name, data) => { fs.writeFileSync(path.join(OUT, name), Buffer.from(data.split(',')[1], 'base64')); console.log(path.join(OUT, name).replace(/\\/g, '/')); };
   const rowsC = [], rowsP = [];
   for (const [li, look] of LOOKS.entries()) { for (const [ri, [label]] of ROOTS.entries()) rowsC.push({ label: `${look} - ${label}`, tiles: CLOSE.map(([n], i) => ({ label: n, src: res[ri][li].close[i] })) });
