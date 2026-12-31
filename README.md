@@ -14,7 +14,7 @@ Or open `index.html` in Chrome or Edge. Nothing to install, and it works offline
 2. Press **A** on each controller to join. Keyboard: **Space** joins on WASD, **L** joins on the arrows.
 3. Left or right changes role. Press **A** again when ready.
 
-Roles are chosen before each rescue and remembered separately for each. In the helicopter missions there are two: one **Pilot** and up to three **Swimmers**. That is only where you start: anyone can change to any free seat of the helicopter at any time (see Seats). Anyone dropping in mid-rescue presses **A** (or **Space** or **L** on a keyboard nobody is using) and picks from the places still free; everyone else stays where they are. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
+Roles are chosen before each rescue and remembered separately for each. In the helicopter missions there are two: one **Pilot** and up to three **Swimmers**. That seat is theirs for the rescue: nobody changes seat in the helicopter. Somebody sat in the doorway can go to the camera beside the pilot and back. Anyone dropping in mid-rescue presses **A** (or **Space** or **L** on a keyboard nobody is using) and picks from the places still free; everyone else stays where they are. AI takes the pilot or swimmer if nobody does, so solo play works from either seat.
 
 The game never tells players what to do. Working it out is part of it. The buttons are behind **Controls** on the crew screen and **Settings > Controls > Button layout**: one drawing of the controller, keyboard or touch screen in your hands, with a few words on each button. Tabs split it into Pilot, Swimmer and Camera seat (Firefighter and Truck for the fire). LB and RB turn the page.
 
@@ -222,7 +222,7 @@ The helicopter missions do not stop you doing something because it is dangerous,
 
 ## Seats
 
-The helicopter has a pilot's seat, a camera seat beside it and three places in the doorway. While you sit in one of them, a tap on one button moves you to the next that is free. Hold it and a wheel of the three comes up: push the left stick (or the move keys, or slide a finger) at a seat and let go to take it. A seat somebody is in is greyed and shows who, by their colour and number, or AI; the doorway is only greyed when all three places are taken. What you pick goes in with your other controls, so it is the same on every computer. It takes about a second, through the cabin. Every player has a body of their own, the pilot too, in a blue flight suit.
+The helicopter has a pilot's seat, a camera seat beside it and three places in the doorway. Nobody changes seat in flight: the seat picked on the crew screen is kept (the wheel of seats and the way round all three are still in the code, switched off). The one move left is for somebody sat in the doorway: one button takes them to the camera beside the pilot, with its picture up as they sit down, and the same button takes them back to the doorway. It takes about a second, through the cabin. Every player has a body of their own, the pilot too, in a blue flight suit.
 
 - **Nobody at the controls:** the AI has them at once and holds the helicopter where it is until it gets an order. When someone sits down there again it hands over without a jolt. Alone and at the controls, you get an AI rescuer.
 - **Parked.** Set the skids down on a pad, a deck, a flat roof or a field and let go of the power, and it is parked. Rotor turning, it does not slide, rock or drift, and on a rolling deck it goes exactly where the deck goes. It leaves when somebody adds power. While it is parked everyone aboard can step out at their own door, the pilot included, and get back in to any free seat. The AI does not take it away while its pilot is on foot, unless it is ordered to or whatever it stands on is going.
@@ -555,8 +555,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Water cannon on or off, on the oil rig. On a keyboard T and G (Y and H) then aim it up and down | B | Space | L |
 | Life raft, everywhere else | B | Space | L |
 | Rescue basket on or off the hook | D-pad up | G | H |
-| Step out: on to what is under the door, or just out | A | Space | L |
-| Change seat. Hold: pick a seat from the wheel (left stick or the move keys) | Y | T | Y |
+| Step out, only when parked: on to what is under the door | A | Space | L |
 
 | Swimmer | Controller | Keyboard left | Keyboard right |
 |---|---|---|---|
@@ -565,7 +564,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Hold for two seconds to fit the strop on whoever you hold, then clip them to the winch once the hook is in reach. With empty hands, clip yourself. Hold it to clip on as soon as the hook is in reach | X | X | J |
 | In the doorway: take the hook and step down on to the skid. Climb in, or over a ship's rail | A | Space | L |
 | Dive: from your seat in the doorway (without the hook), or from the step of the skid (with it) | Hold X | Hold X | Hold J |
-| Change seat, sitting down. Hold: pick a seat from the wheel (left stick or the move keys) | Y | R | I |
+| Exit camera | Y | R | I |
 | Flare | Y | R | I |
 | Float, in the water | B | F | K |
 | Winch up or down, when no person is flying | RB / LB, or D-pad up / down | T / G | Y / H |
@@ -579,7 +578,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Laser (hold), with the camera open | RB | X | J |
 | On the oil rig: spray (hold). The picture does not zoom there | RT | E | O |
 | Thermal picture on or off | B | F | K |
-| Change seat. Hold: pick a seat from the wheel (left stick or the move keys) | Y | R | I |
+| Exit camera | Y | R | I |
 | Step out: on to what is under the door, or just out | A | Space | L |
 
 | Firefighter | Controller | Keyboard left | Keyboard right |
