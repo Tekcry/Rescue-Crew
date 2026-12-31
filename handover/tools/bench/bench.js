@@ -44,7 +44,7 @@ function serve(port, host) {
     const port = +opt('port', 8765), lan = !!opt('lan', false), srv = await serve(port, lan ? '0.0.0.0' : '127.0.0.1'), i = info();
     console.log('workbench: the game of ' + i.root + ' (' + i.branch + ' ' + i.commit + (i.dirty ? ', with uncommitted changes' : '') + '), bench ' + i.bench);
     console.log('open  http://localhost:' + srv.address().port + '/handover/tools/bench/bench.html' + (lan ? '   (other devices: this machine\'s address, port ' + srv.address().port + ')' : ''));
-    console.log('a move: add ?scene=<name>   scenes: ' + scenes().map(s => s.name).join(' ')); console.log('Ctrl+C stops it.'); return;
+    console.log('a move: add ?move=<name>   scenes: ' + scenes().map(s => s.name).join(' ')); console.log('Ctrl+C stops it.'); return;
   }
   const srv = await serve(0, '127.0.0.1'), base = 'http://127.0.0.1:' + srv.address().port + '/handover/tools/bench/bench.html', b = await Boot.launch({ root: ROOT }), errors = [];
   const open = async q => { const c = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await c.newPage(); p.setDefaultTimeout(600000); p.on('pageerror', e => errors.push('ERR ' + String(e.message).split('\n')[0])); p.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) errors.push('CON ' + m.text().slice(0, 300)); });
@@ -57,7 +57,7 @@ function serve(port, host) {
       const shoot = async (g, stem) => { const pics = {}; for (const v of VIEWS) { await g.p.evaluate(v => { Bench.view(v); }, v); const n = stem + '-' + v + '.png'; await g.p.screenshot({ path: path.join(out, n) }); pics[v] = n; } return pics; };
       const tell = m => (m.clip || []).map(l => '    CLIP ' + l.a + ' in ' + l.b + ': ' + l.cm + ' cm').concat((m.joints || []).map(j => '    JOINT ' + j.who + ' ' + j.joint + ' ' + j.kind + ' ' + j.value + ' ' + (j.unit || '') + ' (limit ' + j.limit + ')'));
       const scene = opt('scene', '');
-      if (scene) { const g = await open('scene=' + encodeURIComponent(scene)), N = +opt('steps', 60), every = +opt('every', 20);
+      if (scene) { const g = await open('move=' + encodeURIComponent(scene)), N = +opt('steps', 60), every = +opt('every', 20);
         for (let i = 0; i <= N; i += every) { const m = await g.p.evaluate(n => n ? Bench.step(n) : Bench.measure(), i ? every : 0), stem = scene + '-' + String(m.step).padStart(4, '0'), pics = await shoot(g, stem); res.cells.push({ scene, step: m.step, label: m.label, clip: m.clip, joints: m.joints, pics }); lines.push('MOVE ' + scene + ' step ' + m.step + ' ' + (m.label || '') + ': ' + (m.clip || []).length + ' clip, ' + (m.joints || []).length + ' joint', ...tell(m)); }
         const m = await g.p.evaluate(() => Bench.measure()); res.worst = m.worst; res.jointList = m.jointList; res.notes = m.notes; res.who = m.who; lines.push('  worst over the steps run: ' + (m.worst || []).length + ' clip pairs, ' + (m.jointList || []).length + ' joint lines', ...(m.notes || []).map(n => '  note: ' + n)); await g.close(); }
       else { const g = await open(''), L = await g.p.evaluate(() => Bench.lists()), looks = opt('look', 'swimmer') === 'all' ? L.looks : String(opt('look', 'swimmer')).split(','), poses = opt('pose', '') === 'all' ? L.poses : String(opt('pose', '')).split(','), prop = opt('prop', '') === true ? '' : opt('prop', '');

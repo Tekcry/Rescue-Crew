@@ -3,7 +3,7 @@
 // taken as text from handover/tools/kit/boot.js: the start-up script, the __x hook on js/main.js and the helpers S() St() go() hold() look(). Then the worktree's own clipping.js, joints.js,
 // the page part of anim-audit.js and kit/page.js. If boot.js changes shape the page says so and stops: it never falls back to a copy of its own.
 //   STAND  one person alone on the bench's own canvas: any row of Art.LOOK, any pose method the Doll has, a prop from Art.junk. Measured with Clipping.check and Joints.
-//   MOVE   a kit scene (handover/tools/kit/scenes/<name>.js, bench.html?scene=<name>) set up in the real game and stepped with Kit.run: the same measure as check.js.
+//   MOVE   a kit scene (handover/tools/kit/scenes/<name>.js, bench.html?move=<name>; the game's own direct links own ?scene= and ?mission=) set up in the real game and stepped with Kit.run: the same measure as check.js.
 // For tools (bench.js shot, or the console): Bench.ready, Bench.error, Bench.stand({ look, pose, own, gear, dry, hurt, nohat, scale, prop }), Bench.step(n), Bench.view('front'), Bench.measure(), Bench.info.
 (function () {
 'use strict';
@@ -27,8 +27,8 @@ async function boot() {
   const B = await get(TOOLS + 'kit/boot.js'), cut = (re, what) => { const m = re.exec(B); if (!m) fail('handover/tools/kit/boot.js has changed shape: its ' + what + ' was not found. The workbench starts the game with the kit\'s own code and will not guess. Fix the three patterns at the top of boot() in bench-page.js.'); return m; };
   const init = cut(/addInitScript\(([\s\S]*?\})\s*,\s*\[weather,/, 'start-up script')[1], hook = cut(/t\.replace\((\/.+?\/),\s*'([^']*)'\)/, '__x hook on js/main.js'), start = cut(/const sea = await p\.evaluate\(([\s\S]*?\})\s*,\s*\[seed, crew, W, H\]\);/, 'in-page helpers')[1];
   const info = JSON.parse(await get(TOOLS + 'bench/info.json', true) || '{}'); Object.assign(Bench.info, info);
-  let sc = null; const name = Q.get('scene'); if (name) { try { sc = sceneFile(name); } catch (e) { fail('Scene "' + name + '": ' + e.message); } }
-  const o = Bench.o = { mission: Q.get('mission') || (sc && sc.mission) || 'trawler', weather: Q.get('weather') || (sc && sc.weather) || 'squall', seed: +(Q.get('seed') || (sc && sc.seed) || 3), crew: Q.get('crew') ? Q.get('crew').split(',') : (sc && sc.crew) || ['swimmer'], time: Q.get('time') || 'day' };
+  let sc = null; const name = Q.get('move'); if (name) { try { sc = sceneFile(name); } catch (e) { fail('Scene "' + name + '": ' + e.message); } }
+  const o = Bench.o = { mission: Q.get('b-mission') || (sc && sc.mission) || 'trawler', weather: Q.get('b-weather') || (sc && sc.weather) || 'squall', seed: +(Q.get('b-seed') || (sc && sc.seed) || 3), crew: Q.get('b-crew') ? Q.get('b-crew').split(',') : (sc && sc.crew) || ['swimmer'], time: Q.get('b-time') || 'day' };
   // the game keeps its options in the browser; the kit's start-up writes its own over them. On the real site that is the player's own settings: put back as soon as the game has started, and again on leaving
   const KEY = 'rescue-crew.opt', kept = localStorage.getItem(KEY), back = () => { try { if (kept === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept); } catch (e) { /* nothing to put back into */ } }; addEventListener('pagehide', back);
   run('(' + init + ')')([o.weather, o.mission, o.time, o.crew.length]);
@@ -58,7 +58,7 @@ function panel() {
   const I = Bench.info, sc = Bench.scene;
   p.append(b('<<', () => { p.classList.toggle('shut'); $('b-drag').style.left = p.classList.contains('shut') ? '44px' : PW + 'px'; draw(); }, 'b-fold'), el('h1', { text: 'Workbench' }),
     el('small', { text: [I.branch ? I.branch + ' ' + (I.commit || '') + (I.dirty ? ' +changes' : '') : '', Bench.info.version ? 'game v' + Bench.info.version : '', I.root || ''].filter(Boolean).join(' - ') || 'branch not known (not served by bench.js)' }),
-    el('h2', { text: 'What' }), ui.scene = sel('b-scene', () => { const v = ui.scene.value, q = new URLSearchParams(); if (v) q.set('scene', v); location.search = q.toString(); }));
+    el('h2', { text: 'What' }), ui.scene = sel('b-scene', () => { const v = ui.scene.value, q = new URLSearchParams(); if (v) q.set('move', v); location.search = q.toString(); }));
   ui.scene.append(el('option', { value: '', text: 'STAND: one person on the stage' }));
   if (!sc) {
     p.append(el('label', { text: 'Person (outfit)' }), ui.look = sel('b-look', remake), el('div', { class: 'row' }, [chk('b-own', 'player', remake), chk('b-gear', 'swimmer gear', remake), chk('b-dry', 'dry', remake), chk('b-hurt', 'hurt', remake), chk('b-nohat', 'helmet off', remake), chk('b-axe', 'axe', remake)]),
@@ -66,7 +66,7 @@ function panel() {
       el('label', { text: 'Pose' }), ui.pose = sel('b-pose', () => { S1.pose = ui.pose.value; settle(); }), ui.poseNote = el('small', { class: 'dim' }),
       el('label', { text: 'Prop' }), ui.prop = sel('b-prop', prop), el('div', { class: 'row' }, [b('nearer', () => nudge(0, 0, -.1)), b('further', () => nudge(0, 0, .1)), b('left', () => nudge(-.1, 0, 0)), b('right', () => nudge(.1, 0, 0)), b('up', () => nudge(0, .1, 0)), b('down', () => nudge(0, -.1, 0))]), ui.propAt = el('small', { class: 'dim' }));
   }
-  p.append(el('h2', { text: 'Step' }), el('div', { class: 'row' }, [b('+1', () => Bench.step(1)), b('+10', () => Bench.step(10)), b('+60 (1 s)', () => Bench.step(60)), ui.play = b('play', () => { Bench.playing = !Bench.playing; ui.play.classList.toggle('on', Bench.playing); }), sc ? b('again', () => location.reload()) : b('settle', settle)]), ui.at = el('pre'),
+  p.append(el('h2', { text: 'Step' }), el('div', { class: 'row' }, [b('+1', () => Bench.step(1)), b('+10', () => Bench.step(10)), b('+60', () => Bench.step(60)), ui.play = b('play', () => { Bench.playing = !Bench.playing; ui.play.classList.toggle('on', Bench.playing); }), sc ? b('again', () => location.reload()) : b('settle', settle)]), ui.at = el('pre'),
     el('h2', { text: 'Turn' }), el('div', { class: 'row' }, [...['front', 'side', 'back', 'other', 'top'].map(v => b(v, () => Bench.view(v))), b('-', () => zoom(1.2)), b('+', () => zoom(1 / 1.2))]), el('small', { class: 'dim', text: 'Drag the picture to turn it. Wheel or pinch, or - and +, for distance.' }),
     el('h2', { text: 'Measured now' }), ui.out = el('pre'), el('h2', { text: sc ? 'Worst so far in this run' : 'Notes' }), ui.sum = el('pre'), el('small', { class: 'dim', html: 'Lists are not the judgement. Technique, contact, weight and limbs are judged by a person from the picture (feedback/ACCEPTANCE-GATE.md). Not measured here: planted-limb slide (check.js does), straps and gear a scene does not name.' }));
   document.body.append(p, el('canvas', { id: 'b-stage' }), el('div', { id: 'b-drag' }));
@@ -90,7 +90,7 @@ const VIEW = { front: [Math.PI, .06], side: [Math.PI / 2, .06], back: [0, .06], 
 Bench.view = v => { if (typeof v === 'string') { const a = VIEW[v]; if (!a) return; cam.yaw = a[0]; cam.pitch = a[1]; cam.named = v; } else Object.assign(cam, v, { named: null }); draw(); return { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }; };
 
 // ---------- STAND: one person on the bench's own stage ----------
-const S1 = { d: null, f: null, pose: '', t: 0, i: 0, prop: null, propAt: [0, 0, .8], floor: 0, err: null };
+const UPY = 20, S1 = { d: null, f: null, pose: '', t: 0, i: 0, prop: null, propAt: [0, 0, .8], floor: 0, err: null };
 const ARG = { hang: .9, swing: { x: 0, y: 0 }, trot: { k: .5 }, pilot: { x: 0, y: 0, up: 0, yaw: 0 }, crew: 0, stand: { hold: [] }, run: { hold: [] }, float: { hold: [] }, perch: { wait: 'sit', call: false }, jam: { wave: false }, ready: 0, entry: 1, swan: 1 }; // what the game hands each pose when nothing special is going on (js/storm/sim.js, the callers of pose())
 function stage() {
   const T = THREE, cv = $('b-stage'); cv.style.display = 'block'; const R = S1.R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.setClearColor(0x8d99a6);
@@ -108,7 +108,7 @@ function stage() {
 function remake() {
   const T = THREE, look = ui.look.value, L = Art.LOOK[look], own = $('b-own').checked, V = (x, y, z) => new T.Vector3(x, y, z); if (S1.f) S1.scene.remove(S1.f.g);
   Dice.seed(3); const d = S1.d = new Rescue._.Doll({ look, scale: +ui.scale.value, i: 0, name: look }); d.state = 'idle'; d.dry = $('b-dry').checked ? 1 : 0; d.hurt = $('b-hurt').checked || undefined; d.nohat = $('b-nohat').checked || undefined; d.axe = $('b-axe').checked || undefined; d.own = own ? ($('b-gear').checked ? { strops: 2 } : {}) : null; if (L && L.fire) d.fire = 1; d.life = d.warm = 1; d.effort = 0;
-  d.place(V(0, 0, 0), V(0, 0, -1)); d.frame();
+  d.place(V(0, UPY, 0), V(0, 0, -1)); d.frame(); /* well above the sea's level: the game's people are drawn wet and faded below it */
   try { S1.f = new Art.Figure(d); S1.err = null; } catch (e) { S1.f = null; S1.err = 'This look could not be built alone: ' + e.message; out(); return; }
   S1.scene.add(S1.f.g); pic(); const box = new T.Box3().setFromObject(S1.f.g); S1.floor = box.min.y; S1.floorM.position.y = S1.floor; S1.tall = box.max.y - box.min.y; S1.home = d.all.map(q => [q.x, q.y, q.z]); S1.t = 0; S1.i = 0; S1.W = globalThis.Joints ? Joints.watch() : null;
   for (const q of d.core) q.w = 0; /* the torso is held where it stands: the bench shows what the limbs do, not the game's physics */
@@ -161,7 +161,7 @@ function out() {
 }
 Bench.step = n => { if (Bench.mode === 'move') stepMove(n); else { for (let i = 0; i < n; i++) tick(); pic(); } draw(); out(); return Bench.measure(); };
 Bench.measure = () => Bench.mode === 'move' ? { step: Kit.i, ...(M.rows[Kit.i] || {}), worst: [...M.worst.values()], jointList: Kit.JW ? Kit.JW.list().map(f => ({ who: f.who, joint: f.joint, kind: f.what, value: f.figure, limit: f.limit, unit: f.unit, step: f.step, steps: f.steps })) : null, notes: [...Kit.notes, ...Bench.notes], who: Kit.people().map(d => Kit.nameOf(d)) } : { step: S1.i, ...(Bench.last || measureStand()), look: S1.d && S1.d.look, pose: S1.pose, error: S1.err, notes: [...((Bench.last || {}).notes || []), ...Bench.notes] };
-Bench.stand = o => { if (Bench.mode !== 'stand') throw new Error('not in stand mode: open bench.html without ?scene='); const set = (id, v) => { if (v !== undefined) $(id).checked = !!v; }; if (o.look) { if (!Art.LOOK[o.look]) throw new Error('no look "' + o.look + '"'); ui.look.value = o.look; } set('b-own', o.own); set('b-gear', o.gear); set('b-dry', o.dry); set('b-hurt', o.hurt); set('b-nohat', o.nohat); set('b-axe', o.axe); if (o.scale) ui.scale.value = o.scale; if (o.pose !== undefined) { ui.pose.value = o.pose; if (ui.pose.value !== o.pose) throw new Error('no pose "' + o.pose + '"'); S1.pose = o.pose; } remake(); if (o.prop !== undefined) { ui.prop.value = o.prop; prop(); if (o.propAt) { S1.propAt = o.propAt.slice(); place(); draw(); out(); } } return Bench.measure(); };
+Bench.stand = o => { if (Bench.mode !== 'stand') throw new Error('not in stand mode: open bench.html without ?move='); const set = (id, v) => { if (v !== undefined) $(id).checked = !!v; }; if (o.look) { if (!Art.LOOK[o.look]) throw new Error('no look "' + o.look + '"'); ui.look.value = o.look; } set('b-own', o.own); set('b-gear', o.gear); set('b-dry', o.dry); set('b-hurt', o.hurt); set('b-nohat', o.nohat); set('b-axe', o.axe); if (o.scale) ui.scale.value = o.scale; if (o.pose !== undefined) { ui.pose.value = o.pose; if (ui.pose.value !== o.pose) throw new Error('no pose "' + o.pose + '"'); S1.pose = o.pose; } remake(); if (o.prop !== undefined) { ui.prop.value = o.prop; prop(); if (o.propAt) { S1.propAt = o.propAt.slice(); place(); draw(); out(); } } return Bench.measure(); };
 Bench.lists = () => ({ looks: Bench.mode === 'stand' ? [...ui.look.options].map(o => o.value) : Object.keys(Art.LOOK), poses: Bench.mode === 'stand' ? [...ui.pose.options].map(o => o.value) : [], props: Bench.mode === 'stand' ? [...ui.prop.options].map(o => o.value) : [] });
 
 boot().then(() => {
