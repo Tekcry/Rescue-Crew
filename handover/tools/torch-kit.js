@@ -8,8 +8,8 @@ const SETUP = () => {
   const shown = o => { for (let k = o; k; k = k.parent) if (k.visible === false) return false; return true; };
   const torch = () => { const figs = Kit.figs(), scene = __x('scene'), out = []; scene.updateMatrixWorld(true);
     const all = []; scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry.attributes.position) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || m.isShaderMaterial || m.transparent || !shown(o)) return; all.push(o); });
-    for (const f of figs) { const h = f.eyes && f.eyes[0] && f.eyes[0].parent, L = h && h.userData.lamp; if (!L || !shown(h)) continue; const S = L.x / -.353, w = h.getWorldScale(a).x, P = []; // points down the middle of the torch, from lens to tail
-      for (let z = 0; z <= .197; z += .012) P.push({ p: new T.Vector3(L.x, L.y, L.z + z * S).applyMatrix4(h.matrixWorld), r: (z < .067 ? .039 : .0295) * S * w });
+    for (const f of figs) { const h = f.eyes && f.eyes[0] && f.eyes[0].parent, L = h && h.userData.lamp; if (!L || !shown(h)) continue; const S = L.x / -.327, w = h.getWorldScale(a).x, P = []; // points down the middle of the torch, from lens to tail
+      for (let z = 0; z <= .197; z += .012) P.push({ p: new T.Vector3(L.x, L.y, L.z + z * S).applyMatrix4(h.matrixWorld), r: (z < .067 ? .035 : .0265) * S * w });
       const c = P[P.length >> 1].p; let best = { g: 1e9 };
       for (const o of all) { let mine = false; for (let k = o; k; k = k.parent) if (k === h) { mine = true; break; } if (mine) continue; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (sph.center.distanceTo(c) > sph.radius + .7) continue;
         const pos = g.attributes.position, ix = g.index, n = ix ? ix.count : pos.count, at = i => ix ? ix.getX(i) : i;
