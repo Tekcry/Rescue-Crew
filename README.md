@@ -564,7 +564,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Hold for two seconds to fit the strop on whoever you hold, then clip them to the winch once the hook is in reach. With empty hands, clip yourself. Hold it to clip on as soon as the hook is in reach | X | X | J |
 | In the doorway: take the hook and step down on to the skid. Climb in, or over a ship's rail | A | Space | L |
 | Dive: from your seat in the doorway (without the hook), or from the step of the skid (with it) | Hold X | Hold X | Hold J |
-| Back to the doorway | Y | R | I |
+| Exit camera | Y | R | I |
 | Flare | Y | R | I |
 | Float, in the water | B | F | K |
 | Winch up or down, when no person is flying | RB / LB, or D-pad up / down | T / G | Y / H |
@@ -578,7 +578,7 @@ On iPhone and iPad, tap the screen once, then press any button on the controller
 | Laser (hold), with the camera open | RB | X | J |
 | On the oil rig: spray (hold). The picture does not zoom there | RT | E | O |
 | Thermal picture on or off | B | F | K |
-| Back to the doorway | Y | R | I |
+| Exit camera | Y | R | I |
 | Step out: on to what is under the door, or just out | A | Space | L |
 
 | Firefighter | Controller | Keyboard left | Keyboard right |
