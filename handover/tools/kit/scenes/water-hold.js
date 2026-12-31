@@ -9,6 +9,6 @@ module.exports = {
     s.as(d, () => { s.letHook(); d.mode = 'free'; d.seat = d.done = null; for (const w of [d.p.hL, d.p.hR]) w.w = 1 / w.m; d.place(V3(x + .1, h, z + 1.35), V3(0, 0, -1)); }); pin = V3(x + 30, 40, z); go(6);
     Kit.watch = [d, q]; Kit.names = ['Rescuer', 'Casualty']; AA.tracks = Kit.watch; AA.names = Kit.names;
     Kit.act = i => { if (i === 0) { hold(7); stick(.9, 0); } if (i === 170) { hold(7, false); stick(0, 0); } }; Kit.label = () => d.mode + ' / ' + q.state + (q.calmed ? ', calmed' : ', panicking') + ', ' + Math.hypot(d.f.c.x - q.f.c.x, d.f.c.z - q.f.c.z).toFixed(2) + ' m apart'; return { mode: d.mode, state: q.state, wet: d.wet }; },
-  views: { front: { level: [0, .6, 4.2] }, side: { level: [4.2, .6, 0] }, back: { level: [0, .6, -4.2] }, other: { level: [5, 3.2, 5], fov: 30 } },
+  views: { front: { level: [0, 1.5, 4.2] }, side: { level: [4.2, 1.5, 0] }, back: { level: [0, 1.5, -4.2] } /* from 1.5 m above them: lower, a wave crest puts the camera under water */, other: { level: [5, 3.2, 5], fov: 30 } },
   viewNotes: { other: 'from above and to one side, as from the helicopter door (nobody else is driven in this scene)' }
 };
