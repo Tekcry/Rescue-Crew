@@ -135,7 +135,7 @@ class Mate {
   }
   // ---- On foot ----
   afoot(s, o, toward, sound, act) {
-    const sw = s.swimmer, hook = s.hook, hp = s.hoistNow, v = sw.g, at = v && v.open ? meet(v, sw.f.c) : sw.f.c, away = flat(hp, at) > 14, gap = s.hookGap(), under = away && v && v.open ? meet(v, hp) : null, walk = under && flat(hp, under) < 3 /* the winch is over open deck of the same ship: nobody stands and waits for it, they walk to where its hook comes down */, low = v && v.open && hook.y - at.y < 3 && !away ? hook : walk ? under : at, own = sw.own;
+    const sw = s.swimmer, hook = s.hook, hp = s.hoistNow, v = sw.g, at = v && v.open ? meet(v, sw.f.c) : sw.f.c, away = flat(hp, at) > 14, gap = s.hookGap(), low = v && v.open && hook.y - at.y < 3 && !away ? hook : at, own = sw.own;
     if (away && act && s.t - own.flareT > 15 && flat(hp, sw.f.c) > 24) o.flare = true; // brings the helicopter back
     if (sw.wet > .3 && act && (own.float ? s.grip > .85 && gap < 7 || gap < 2.4 && !s.hung : own.ring && s.grip < .5 && gap > 5)) o.float = true; if (own.fade !== null) { o.clip = act; return o; } if (sw.wet > .3 && act && own.ring && !own.float && s.grip > .6 && s.wx.swim < 1.3 && s.floating()) o.float = true; // rests on the ring while there is time
     if (v && v.T && v.covered) { const l = v.local(sw.f.c, V()); if (l.y > 11.5 && v.covered(l)) { const x = (l.x < 0 ? -1 : 1) * (Rescue.ROOM.x + 3); this.way = V(x, 0, l.z); this.wayT = 15; toward(v.world(x * 1.5, l.y, l.z, V())); return o; } } // came down on the control room roof: off the side of it
