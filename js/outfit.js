@@ -26,6 +26,7 @@ const BONES = [['up', 's', 'e', 0], ['fore', 'e', 'a', 1], ['thigh', 'h', 'k', 0
 //           raw: [x, y, z] (not scaled with the body; as the game has it today), mat: { double } | { glass: opacity, double, noDepth } | { basic } }
 // A ring round a limb is [limb, how much thicker than the limb, how tall, colour, how far along it]: along is metres from the middle, or [which length, times, plus].
 const BANDS = {
+  turnout0: [['fore', .006, .045, HIVIS, ['fa', .5, -.1]], ['shin', .007, .05, HIVIS, ['sh', .5, -.13]], ['up', .006, .045, HIVIS, 0]], // the same on the old skeleton, over the old boot
   turnout: [['fore', .006, .045, HIVIS, ['fa', .5, -.1]], ['shin', .007, .044, HIVIS, ['sh', .5, -.133]], ['up', .006, .045, HIVIS, 0]], // reflective bands on a turnout coat and trousers
   suitRings: [['up', .006, .06, 'band', 0], ['fore', .005, .03, STEEL, .02], ['thigh', .006, .06, 'band', -.04], ['shin', .005, .03, STEEL, .02]], // a pressure suit: the wearer's colour, and the rings of its joints
   rescue: [['up', .007, .05, PALE, -.02], ['thigh', .008, .035, 'loop', ['th', -.5, .12]]], // arm bands and the harness leg loops
@@ -41,6 +42,8 @@ const FEET = {
   boots: [['boot1', [0], 'boot']], // boot 1, the rounded work boot (Art.boot1: boot, sole, shaft and cuff in one row; [1] adds a firefighter's reflective strip)
   suitBoots: [['rbox', [.15, .13, .28, .055], 'boot', [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x4a5260, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', 'boot', 1.45], [0, .085, .01], nl]], // a suit's boot, and the station's: boot, sole, top
   fireBoots: [['boot1', [1], 'boot']],
+  fireBoots0: [['rbox', [.15, .13, .28, .055], 'boot', [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x15181d, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', 'boot', 1.6], [0, .085, .01], nl], ['rbox', [.155, .03, .1, .01], HIVIS, [0, .03, -.175], nl]], // the old skeleton's firefighter boot: the fire mission keeps it until its own fitting
+  swimBoots0: [['rbox', [.15, .13, .28, .055], INK, [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x4a5260, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', INK, 1.45], [0, .085, .01], nl]],
   fins: [['rbox', [.15, .1, .2, .045], INK, [0, 0, -.03]], ['rbox', [.23, .035, .34, .016], 'boot', [0, -.03, -.26]]], // foot pocket and blade
   swimBoots: [['boot1', [0], INK]], // a swimmer's boots, shown when the fins are off
   paw: [['ball', [.07], 'glove']]
@@ -152,10 +155,10 @@ const PEOPLE = {
 function wear(d, o = {}) {
   const L = o.person || PEOPLE[d.look], own = !!d.own, hat = L.kit === 'pressure' && d.nohat ? L.bare : L.head, H = HATS[hat] || {};
   if (d.dog) return { name: d.dry ? 'dog, dry' : 'dog', body: 'dog', fat: 1, bands: [], hands: 'paw', feet: 'paw', torso: ['dogBody', d.dry ? 'dogCollar' : 'dogJacket', 'dogTail'], head: ['dogSkull', ...(d.hurt ? ['dressing'] : []), 'dogFace'], hat: null, ears: false, col: {}, ...o.wear };
-  const fire = L.kit === 'turnout', suit = L.kit === 'pressure', space = suit || L.kit === 'station', crew = own && !fire && !space, gear = own && d.own.strops !== undefined;
+  const fire = L.kit === 'turnout', suit = L.kit === 'pressure', space = suit || L.kit === 'station', crew = own && !fire && !space, gear = own && d.own.strops !== undefined, was = !d.D.back; /* was: still on the old skeleton, which keeps the old boot */
   const top = fire ? 'turnout' : suit ? 'pressure' : d.dry ? 'shirt' : L.kit === 'survivor' ? 'lifejacket' : 'harness';
   return { name: (fire ? 'firefighter' : suit ? 'pressure suit' + (d.nohat ? ', helmet off' : '') : (crew ? (hat === 'flightHelmet' ? 'flight crew' : 'rescue swimmer') + ', ' : '') + top) + (gear ? ' + swimmer\'s gear' + (d.axe ? ' + axe' : '') : ''),
-    body: 'human', fat: suit ? 1.27 : 1, bands: fire ? ['turnout'] : suit ? ['suitRings'] : crew ? ['rescue', 'kneePads'] : space ? ['suitHems'] : ['hems'], hands: 'hand', feet: crew ? ['fins', 'swimBoots'] : fire ? 'fireBoots' : space ? 'suitBoots' : 'boots',
+    body: 'human', fat: suit ? 1.27 : 1, bands: fire ? [was ? 'turnout0' : 'turnout'] : suit ? ['suitRings'] : crew ? ['rescue', 'kneePads'] : space || was ? ['suitHems'] : ['hems'], hands: 'hand', feet: crew ? ['fins', was ? 'swimBoots0' : 'swimBoots'] : fire ? (was ? 'fireBoots0' : 'fireBoots') : space || was ? 'suitBoots' : 'boots',
     torso: ['trunk', top, 'buckle', ...(gear ? ['swimmerKit'] : []), ...(gear && d.axe ? ['crashAxe'] : [])], inHand: gear, head: ['skull', ...(d.hurt ? ['dressing'] : [])], hat: HATS[hat] ? hat : null, ears: H.ears !== false,
     col: { cuff: fire ? L.suit : suit ? L.band : crew ? INK : ['shade', 'suit', 1.22, .82], strap: own ? RED : ORANGE, loop: L.loop ?? RED }, ...o.wear };
 }
