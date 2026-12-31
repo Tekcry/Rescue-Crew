@@ -11,3 +11,13 @@ Results (`battery/gap-SUMMARY.txt`, every log beside it):
 - Kit: `check.js changed --base 961469a`: "3 files differ; scenes picked: none" - nothing drawn or posed changes, so there is no review sheet.
 
 NOT done: the same crew rows on main for comparison; no run of the seed that never ended on the body build (trawler storm seed 5 hold 0, body-r1-rc3 report section 0.2) on this branch; nothing played by a person. squall flood "fight wind" took 1192 s (19.9 min) with one helicopter lost - at the 15-20 minute mission limit; not looked into (may be the same on main).
+
+## Added later: the same crew rows on main 961469a (battery/gapmain-SUMMARY.txt)
+
+- main crew squall pilot trawler exit 0 : saved 3/3 in 261 s,saved 3/3 in 111 s, 0 not ended
+- main crew squall pilot flood exit 0 : saved 7/8 in 442 s,saved 7/8 in 610 s, 0 not ended
+- main crew storm pilot trawler exit 0 : saved 6/6 in 364 s,saved 6/6 in 401 s, 0 not ended
+- main crew storm pilot flood exit 0 : saved 6/10 in 477 s,saved 3/10 in 470 s, 0 not ended
+- main crew monster pilot trawler exit 1 : saved 5/9 in 1200 s,saved 4/9 in 373 s, 1 not ended
+- main crew monster pilot flood exit 0 : saved 4/12 in 641 s,saved 8/12 in 581 s, 0 not ended
+- DONE
