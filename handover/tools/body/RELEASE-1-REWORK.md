@@ -171,13 +171,77 @@ Not tested: a tablet, a phone, a real controller, online play.
 
 ## 7. Tests (ME, from the tested tree, 22:36 onward)
 
-BATTERYBLOCK
+Battery run by ME on an export of 631b948 (game, test and tool files equal to 0e821c1), one run at a time except where noted. Logs: `r1c/battery/`. Summary as written by the script:
+
+```
+same sea exit 0
+same trawler exit 0
+same tanker exit 0
+same rig exit 0
+same flood exit 0
+same space exit 0
+same dead exit 0
+smoke exit 0
+seats exit 0 ok 38 FAIL 0
+skid exit 0 ok 52 FAIL 0
+step exit 0 ok 5 FAIL 0
+hoist exit 0 ok 15 FAIL 0
+strop exit 0 ok 25 FAIL 0
+wire-heli exit 0 ok 6 FAIL 0
+carry exit 0 ok 16 FAIL 0
+swimmers exit 1 ok 27 FAIL 1
+rope exit 0 ok 19 FAIL 0
+raft exit 0 ok 15 FAIL 0
+climb exit 0 ok 9 FAIL 0
+respawn exit 0 ok 73 FAIL 0
+plights exit 0 ok 49 FAIL 0
+solo-winch exit 0 ok 27 FAIL 0
+pilot-seat exit 0 ok 8 FAIL 0
+people exit 0 ok 10 FAIL 0
+bodies exit 0 ok 16 FAIL 0
+monitor exit 0 ok 29 FAIL 0
+lift-clip exit 0 ok 1 FAIL 0
+lift-operator exit 0 ok 38 FAIL 0
+winch-call exit 0 ok 4 FAIL 0
+dive-stays exit 0 ok 6 FAIL 0
+own-plan exit 0 ok 10 FAIL 0
+hull-climb exit 1 ok 38 FAIL 1
+relief exit 0 ok 23 FAIL 0
+limp exit 0 ok 12 FAIL 0
+dive-many 12 storm seeds: FAIL 0
+joints exit 0 JOINT lines 209
+extra fall exit 0 ok 15 FAIL 0
+extra hurt exit 0 ok 20 FAIL 0
+extra collapse exit 1 ok 27 FAIL 1
+extra lives exit 0 ok 25 FAIL 0
+extra deadly exit 1 ok 29 FAIL 5
+extra body exit 0 ok 30 FAIL 0
+extra grab exit 0 ok 5 FAIL 0
+extra hold exit 1 ok 3 FAIL 1
+extra load exit 0 ok 49 FAIL 0
+extra respawn-fire exit 0 ok 20 FAIL 0
+extra orders-fire exit 0 ok 30 FAIL 0
+extra basket exit 1 ok 52 FAIL 3
+extra escape exit 0 ok 29 FAIL 0
+extra plights-fire exit 1 ok 33 FAIL 1
+extra axe exit 0 ok 9 FAIL 0
+extra space-limbs exit 0 ok 14 FAIL 0
+extra space-neck exit 0 ok 13 FAIL 0
+extra space-hands exit 0 ok 26 FAIL 0
+extra dead-hands exit 0 ok 1 FAIL 0
+extra fire squall 1 exit 0 FAIL 0
+extra fire storm 1 exit 0 FAIL 0
+```
+
+FAIL lines and main: FAILSVSMAIN
+
+Note: the boot sheet browser run of the boot-1 branch overlapped the extra tests from `collapse` on; `collapse` fails on a timing line ("a sensible number at once ... 3.83 ms a step, worst 155.6") and is re-run alone: COLLAPSEALONE
 
 Seeded AI crew, trawler, storm, AI pilot beside a person, seeds 1 to 12, hover hold on and off, one row a process (`SEED=n HOLD=h HARM=1 WHO=1 node test/zz-crew.js storm pilot trawler`; reported, not a gate):
 
 CREWBLOCK
 
-`test/dive-many.js` did not exist in the old session's tested tree, so its "dive-many FAIL 0" line was an error message, not a result. The probe is now on the branch as `handover/tools/body/probes/dive-many.js` and was run by ME: DIVEMANY
+`test/dive-many.js` did not exist in the old session's tested tree, so its "dive-many FAIL 0" line was an error message, not a result. The probe is now on the branch as `handover/tools/body/probes/dive-many.js` and was run by ME: 12 storm seeds, 36 ok, 0 FAIL (log `r1c/battery/tip-dive-many.log`).
 
 ## 8. Faults 6 to 10 - what is still worse than main or over the limit
 
@@ -195,7 +259,7 @@ Fit sheets (`node handover/tools/body/fit.js`, OLD 21:48, list `r1c/lists/fit-al
 Fault 6:
 - On the wire, still pose "hang": head in right hand 18.9 (main 16.3). NOT fixed: worse than main by 2.6 cm. This is the old stand-alone hang pose; in the game the hanging pose is the helicopter session's. In-game picture `r1c/build/wire-hang-strip.jpg` (ME opened): frames 5 and 6 the hands are on the strap at the chest and the face is clear; frames 3 and 4 a hand is at the chin. The in-game list reads head in hand 33 cm on both builds (the tool's head is the helmet ball). Not re-fitted here by ruling.
 - Waving: FIXED below main, 4.6 against 5.5 (was 6.4). Hand lowered (260b1ab). Still over 2 cm.
-- `node test/joints.js`: JOINTSLINE
+- `node test/joints.js`: exit 0, 209 JOINT lines on the build (log `r1c/battery/tip-joints.log`); main: MAINJOINTS
 - Kit joint lines and deck-walk: section 6.
 - three-up 7.2 cm: section 6, helicopter session.
 - Dog 5, 8, 8 against 4, 6, 6: KNOWN by ruling (each paw against its own short leg, 3.4 to 6.5 cm; depths are lower than main). `r1c/fit/fit-dog.png`.
