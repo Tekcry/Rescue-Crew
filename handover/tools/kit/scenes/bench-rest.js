@@ -10,5 +10,5 @@ module.exports = {
     Kit.views = { front: () => Kit.cam({ heli: [[sx + .35, .1, sz - 2.6], [sx, -.35, sz], 56] }), side: () => Kit.cam({ heli: [[sx + 2.7, .1, sz], [sx, -.35, sz], 56] }), back: () => Kit.cam({ heli: [[sx + .75, .62, sz + 1.7], [sx, -.3, sz], 62] }) /* from aft, high and a little inboard: over the backs of the next seats */, other: () => Kit.cam({ heli: [[2.6, -.2, sz - .6], [sx, -.3, sz], 58] }) };
     return { state: q.state, sit: q.sit, seat: q.seat ? [q.seat.x, q.seat.y, q.seat.z] : null, carry: !!s.carry }; },
   planted: [{ who: 0, j: 'fL', on: 'the cabin floor', frame: 'hl' }, { who: 0, j: 'fR', on: 'the cabin floor', frame: 'hl' }],
-  viewNotes: { other: 'from the doorway' }
+  viewNotes: { other: 'from the doorway', back: 'from aft, over the next seats: their backs hide everything but the head and neck. Tried 31 Dec and 1 Jan at three heights and from above (inside the wall rack): no back view of the body is to be had on this bench with the seats drawn. Judge the body from front, side and other' }
 };
