@@ -8,7 +8,7 @@ State, 31 Dec 2026: the table and builder exist and are PROVEN EQUAL to today's 
 
 | Table | Rows today | A row is |
 |---|---|---|
-| `PEOPLE` | 71 (every look in the game: 27 sea and rig + dog, 16 town and street, 16 fire, 12 space) | colours, `head` (a hat row), `kit` |
+| `PEOPLE` | 71 (every look in the game: 26 crew, sea and rig + dog, 16 town and street, 16 fire, 12 space) | colours, `head` (a hat row), `kit` |
 | `TORSO` | 13 | a garment or carried set: trunk, buckle, turnout, pressure, shirt, lifejacket, harness, swimmerKit, crashAxe, 4 dog pieces |
 | `HATS` | 18 | hat, helmet, hair or beard; `ears: false`, `brow`, `mouth` |
 | `BANDS` | 5 | rings round limbs: turnout bands, suit rings, rescue bands and leg loops, knee pads, hems |
