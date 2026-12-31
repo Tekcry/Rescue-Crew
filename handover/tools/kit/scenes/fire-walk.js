@@ -1,7 +1,7 @@
 // Fire: standing and walking on flat ground (the street). Ported from joints-moves.js 'walk-flat'; clipping is Clipping.fire (truck, basket, everybody in the street), as fire-boom has it.
 // The feet are named planted while the body stands still (the fire's bodies have no step state the kit can read): the slide figure is of the standing stretches only.
 module.exports = {
-  name: 'fire-walk', area: 'fire', title: 'Fire: standing and walking on the street',
+  name: 'fire-walk', area: 'fire', title: 'Fire: standing, walking from the street into the building, a step to the side',
   mission: 'fire', weather: 'squall', seed: 3, crew: ['firefighter'],
   steps: 420, every: 35,
   clip: 'fire',
