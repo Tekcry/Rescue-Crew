@@ -12,7 +12,7 @@ const LOOKS = (process.env.LOOKS || 'swimmer,swimmer2,swimmer3,swimmer4,swimmer5
 function playwright() { try { return require('playwright'); } catch (e) { /* next */ } for (const d of [process.env.RC_PLAYWRIGHT, path.resolve(HERE, '..', 'rc-climb', 'node_modules'), 'C:/Users/Micha/RescueCrew/rc-climb/node_modules'].filter(Boolean)) { try { return require(path.join(d, 'playwright')); } catch (e) { /* next */ } } throw new Error('playwright not found: set RC_PLAYWRIGHT'); }
 const CW = +process.env.SIZE || 330, CH = CW, PW = 150, PH = 230, ONLY = process.env.VIEWS ? process.env.VIEWS.split(',').map(Number) : null; // SIZE=640 VIEWS=0,1 : bigger tiles, only those close views
 // view: [name, yaw (0 = from the front, 90 = from the figure's left side), pitch up (deg)]
-const CLOSE = [['front', 0, 0], ['side', 90, 0], ['three-quarter', 40, 8], ['back', 180, 0], ['from below', 35, -30], ['above and behind', 150, 40], ['from above', 0, 48], ['left side', -90, 0], ['three-quarter left', -40, 8]].filter((v, i) => !ONLY || ONLY.includes(i)), PLAY = [['front', 0, 12], ['side', 90, 12], ['back', 180, 12], ['three-quarter', 40, 25]];
+const CLOSE = [['front', 0, 0], ['side', 90, 0], ['three-quarter', 40, 8], ['back', 180, 0], ['from below', 35, -30], ['above and behind', 150, 40], ['from above', 0, 48], ['left side', -90, 0], ['three-quarter left', -40, 8], ['straight above, long lens', 0, 89.5, 3]].filter((v, i) => !ONLY || ONLY.includes(i)), PLAY = [['front', 0, 12], ['side', 90, 12], ['back', 180, 12], ['three-quarter', 40, 25]];
 const SHOOT = ([looks, CLOSE, PLAY, CW, CH, PW, PH, ZOOM, AIM, CONCEPT]) => {
   const T = THREE, { Figure } = Art, Doll = Rescue._.Doll, V = (x, y, z) => new T.Vector3(x, y, z);
   const cv = document.createElement('canvas'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setClearColor(0x8d99a6);
@@ -21,7 +21,7 @@ const SHOOT = ([looks, CLOSE, PLAY, CW, CH, PW, PH, ZOOM, AIM, CONCEPT]) => {
   return looks.map(look => { Dice.seed(3); const d = new Doll({ look, scale: 1.2, i: 0 }); d.state = 'idle'; d.dry = 0; d.own = look === 'pilot' || look === 'crew' ? null : { strops: 2 }; d.life = d.warm = 1; d.wet = 0; d.effort = 0; d.place(V(0, 1.2, 0), V(0, 0, -1)); if (d.frame) d.frame();
     const keepS = globalThis.Scenery; if (CONCEPT !== null) globalThis.Scenery = undefined; /* a concept row: pieces left apart so the concept can swap them */ const f = new Figure(d); globalThis.Scenery = keepS; if (CONCEPT) new Function('f', 'T', 'look', CONCEPT)(f, T, look); f.update(1, null, 0); f.g.updateMatrixWorld(true); scene.add(f.g);
     const hc = f.eyes[0].parent.getWorldPosition(V()).add(V(...AIM)), box = new T.Box3().setFromObject(f.g), bc = box.getCenter(V()), bh = box.max.y - box.min.y;
-    const out = { close: CLOSE.map(([, yaw, pitch]) => shot(hc, 1.75 / ZOOM, yaw, pitch, CW, CH, 30)), play: PLAY.map(([, yaw, pitch]) => shot(bc, bh * 3.4, yaw, pitch, PW, PH, 30)) };
+    const out = { close: CLOSE.map(([, yaw, pitch, lens]) => lens ? shot(hc, 1.75 / ZOOM * 30 / lens, yaw, pitch, CW, CH, lens) : shot(hc, 1.75 / ZOOM, yaw, pitch, CW, CH, 30)), play: PLAY.map(([, yaw, pitch]) => shot(bc, bh * 3.4, yaw, pitch, PW, PH, 30)) };
     scene.remove(f.g); return out; });
 };
 const SHEET = async ([title, sub, rows, TW, TH]) => {
