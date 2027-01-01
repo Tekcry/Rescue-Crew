@@ -3,7 +3,7 @@ module.exports = {
   name: 'wire-hang', area: 'heli', title: 'Hanging on the wire alone, 5 m out, at rest',
   mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'],
   steps: 120, every: 20,
-  clip: { heli: true },
+  clip: { heli: true, allow: [['Rescuer: left hand', 'strop loop on the hook', 9]] /* the spare strop hangs from the hook and that hand holds it: a hold, not a fault (orchestrator's ruling, 2 Jan, on hang-rebuild-rc1; 6.3 cm measured) */ },
   setup: () => { const s = S(), d = s.swimmer; pin = s.heli.pos.clone(); go(120); tap(0); go(170); hold(13); let n = 0; while (s.L < 5 && n++ < 600) go(1); hold(13, false); const L0 = s.L; for (n = 0; n < 360; n++) { s.L = L0; go(1); } /* the AI pilot would wind them in: the wire is held at this length, as rc-audit's own scene does */ Kit.watch = [d]; Kit.names = ['Rescuer']; AA.tracks = Kit.watch; AA.names = Kit.names;
     Kit.act = () => { s.L = L0; }; Kit.label = () => d.mode + ' wire ' + s.L.toFixed(2) + ' m, head ' + (s.hoistNow ? (s.hoistNow.y - d.p.hd.y).toFixed(2) + ' m below the winch' : '') + (() => { const k = s.hook, D = (u, v) => Math.hypot(u.x - v.x, u.y - v.y, u.z - v.z) * 100, h = d.p.hd; return ', hand to hook eye L ' + D(d.p.aL, k).toFixed(0) + ' R ' + D(d.p.aR, k).toFixed(0) + ' cm, hand to head centre L ' + D(d.p.aL, h).toFixed(0) + ' R ' + D(d.p.aR, h).toFixed(0) + ' cm, hook eye to head centre ' + D(k, h).toFixed(0) + ' cm'; })(); return { mode: d.mode, L: s.L, L0 }; },
   planted: [{ who: 0, j: 'aL', on: 'the hook', frame: 'hook', when: r => r.pin.includes('aL') }, { who: 0, j: 'aR', on: 'the hook', frame: 'hook', when: r => r.pin.includes('aR') }],

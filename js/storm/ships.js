@@ -394,7 +394,7 @@ const extra = {
   // Clip someone to the cable on their own, for the winch to lift
   hookOn(d) {
     const k = this.hook, p = d.p; this.loosen(d); const two = this.basket && this.hung && this.hung !== d; if (two) this.hung2 = d; else this.hung = d; d.state = 'hung'; this.boardT = 0; this.lockT = this.t + .4;
-    const l = this.basket && !d.dog ? [near(k, p.sL, .74), near(k, p.sR, .74), near(k, p.hL, 1.14), near(k, p.hR, 1.14), apart(k, p.hL, 1), apart(k, p.hR, 1), apart(k, p.hd, .34)] /* sat on the basket's floor, under the bails */ : [near(k, p.sL, d.dog ? .5 : .56), near(k, p.sR, d.dog ? .5 : .56), near(k, p.nk, .5), apart(k, p.hd, .26)];
+    const l = this.basket && !d.dog ? [near(k, p.sL, .74), near(k, p.sR, .74), near(k, p.hL, 1.14), near(k, p.hR, 1.14), apart(k, p.hL, 1), apart(k, p.hR, 1), apart(k, p.hd, .34)] /* sat on the basket's floor, under the bails */ : d.dog ? [near(k, p.sL, .5), near(k, p.sR, .5), near(k, p.nk, .5), apart(k, p.hd, .26)] : [{ ...apart(k, p.hd, .36 * d.S / 1.2), c: 1e-6 }]; /* a person hangs by the strop's two straps and their own weight (sim.js hangers()): only their head is kept out of the hook */
     if (two) { const o = this.hung.p; if (!d.dog && !this.hung.dog) for (const n of ['nk', 'hL', 'hR']) l.push({ ...apart(o[n], p[n], .56), c: 0 }); /* side by side, and firmly: two people do not share a seat */ this.links2 = l; } else this.links = l; this.emit('grab', d.f.c, 1);
   },
   // The crew push a packed raft out of the door. It falls, opens on the water and holds six, who stay warm in it. One is aboard at a time: landing on the pad puts on another
@@ -694,7 +694,7 @@ const extra = {
     const f = d.f; const k = this.hook, x = k.x - f.c.x, z = k.z - f.c.z, n = Math.hypot(x, z), v = n > .45 ? Math.min(2.2, (n - .3) * 1.6) : 0; this.walk(d, n ? x / n * v : 0, n ? z / n * v : 0, to); this.legs(d, t, 0, d.dog ? undefined : { [-1]: V(k.x, Math.min(k.y, f.c.y + .75) - .1, k.z).addScaledVector(f.right, -.07), [1]: V(k.x, Math.min(k.y, f.c.y + .75) - .16, k.z).addScaledVector(f.right, .07) });
   },
   // Lifted on the hook
-  folkHung(d, t, to) { d.orient(null, to, 12, 5); d.pose(d.dog || this.basket ? 'sit' : 'hang', t, .9); },
+  folkHung(d, t, to) { const own = !(d.dog || this.basket || d.g || d.wet > .3) && this.plumb(d, to, 600, 50); if (!own) d.orient(null, to, 12, 5); if (own) { for (const s of [-1, 1]) { d.hands(s, s * .31, -.1, -.14, .7); d.feet(s, s * .12, -.68, .1, .4); } d.riding = d.flatFeet = d.palm = d.fist = false; d.sole = null; d.dangle = true; /* lifted alone in the strop their arms are DOWN, hands on their thighs: arms up is how a strop is slipped out of, and reaching for the hook put both arms through their own head (kit, 2 Jan) */ } else d.pose(d.dog || this.basket ? 'sit' : 'hang', t, .9); },
   // In a rescuer's hand: led along a deck, fighting them in the water, towed on their back, or (the dog) paddling beside them
   folkHeld(d, t, to, sw, D2, wet) {
     const f = d.f, hold = { [-d.side]: d.side < 0 ? sw.p.aL : sw.p.aR }, r = sw.f.right, back = d.g && sw.pace > .8 ? .45 : 0, gx = sw.f.c.x + r.x * d.side * .85 - sw.f.fwd.x * back - f.c.x, gz = sw.f.c.z + r.z * d.side * .85 - sw.f.fwd.z * back - f.c.z;
