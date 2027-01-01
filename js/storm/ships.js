@@ -7,7 +7,7 @@ const l1 = V(), l2 = V(), l3 = V(), l4 = V(), l5 = V(), l6 = V(), W = {}, LINES 
 const STILL = 1.9; // with the hook this close above a deck, in metres, the basket under it is sitting on the deck
 
 // Where people are, in metres from their own boat: [across, along]
-const P = (name, look, o = {}) => ({ name, look, warm: 1, ...o });
+const P = (name, look, o = {}) => ({ name, look, warm: 1, jacket: look === 'dog' ? 'dog' : 'E', ...o }); /* jacket: the lifejacket each casualty wears, E (full), A (light), none or dog. From the cast list only, so both players agree. The picture draws from it; in the water none rides lower and gets cold faster (js/storm/sim.js) */
 const FLEET = [P('Skipper', 'skipper', { hull: 0, flare: 1 }), P('Cook', 'cook', { hull: 1, flare: 1, pocket: .5 }), P('Engineer', 'engineer', { hull: 2, flare: 1 }), P('Biscuit', 'dog', { at: [9, -6], by: 0 }), P('Deckhand', 'deckhand', { at: [-10, 8], by: 1 }), P('Bosun', 'bosun', { at: [10, 9], by: 2 }), P('Cadet', 'cadet', { at: [-12, 7], by: 0 }), P('Stoker', 'stoker', { at: [9, 10], by: 1 }), P('Mate', 'mate', { at: [-9, -10], by: 2 })];
 const MISSIONS = {
   // One capsized boat in a squall. In a storm there are two, and in a monster storm three, sinking one after another, with a raft each and a lighthouse to ferry people to.
