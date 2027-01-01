@@ -12,7 +12,7 @@ ok   storm: and they sit there with it, clipped on, until the winch pays out 300
 ok   storm: one line on the button: put it back, or held, dive Put hook back / hold to dive,Slide down
 ok   storm: the wire runs from the moment the winch is pressed wire moving after 0.30 s, on the wire after 0.78 s
 ok   storm: the winch takes them out and down 11.1 m out
-ok   storm: no hard jolt as their weight comes onto the wire 2.43 times their weight at most, 57 m/s2, 6.1 m/s
+ok   storm: no hard jolt as their weight comes onto the wire 2.43 times their weight at most, 56 m/s2, 6.1 m/s
 ok   storm: wound up again they are seated, with no button pressed 
 ok   storm: in their seat, the hook in their lap 
 ok   storm: it rests their arms 

@@ -55,3 +55,9 @@ Logs in `logs/`. 0 FAIL in every one that has finished:
 
 ## Time
 About 5 h, the cap. Well over half of it waiting for tests on the loaded machine.
+
+## Added after rc1 was sent (tag seat-controls-rc2, merged with main a08ad4d9 v0.5.46)
+- The tests still running at rc1 finished on the v0.5.43 merge: noguard 33, control 17, strop 25, line 25, 0 FAIL; release.js its own 9 passed; basket 53 ok 2 FAIL.
+- basket FAIL 1, mine: "nor can it be put on under someone climbing out on the plain hook" expected the old move out to the step. test/basket.js: one line changed (they are seated with the hook in hand; the basket is still refused).
+- basket FAIL 2, NOT mine: "one rescuer can only drag them 0.7 m in 4 s" fails the same way on main v0.5.46 without this change.
+- On the merge with v0.5.46: skid 47, solo-winch 27 (whole file, with its one-line change), seats 38, 0 FAIL; basket 54 ok 1 FAIL (the one that is on main); same.js trawler storm 90 identical. The other tests were not run again on v0.5.46. The strip of stills is from the v0.5.43 merge.

@@ -26,7 +26,7 @@ ok   they ride down in it
 ok   and it cannot come off with them in it 
 ok   sat on its floor, nothing outside it on the way down worst 0.00 m , hips 1.12 m under the hook
 ok   no button offers to grab or strop anyone from in there none
-FAIL nor can it be put on under someone climbing out on the plain hook 
+ok   nor can it be put on under someone climbing out on the plain hook 
 ok   or standing on the skid with it 
 ok   empty and in reach, the button says get in Hold, Get in
 ok   in they get 
@@ -41,3 +41,15 @@ ok   squall tanker: 10 of 10 saved with the basket 392 s
 ok   and it is back in its seat at the end in
 ok   told to get Medic, it brings them up in the basket 63 s
 ok   and nobody else 1
+ok   then waits below -1 s
+ok   told to bring everyone, three are up 99 s, two together for 6 s
+ok   called back, it rides up in the basket and sits down 41 s
+ok   storm, everyone in the water, one rescuer: it stays in its seat and says the basket is swinging sill, "Basket swinging"
+ok   the oil rig helicopter has one too 
+ok   most rescues on the tanker have someone badly hurt 12 of 12, 21 people
+ok   none on the trawler 
+ok   they lie where they are and do not get up head 0.05 m above the feet
+FAIL one rescuer can only drag them 0.7 m in 4 s
+ok   with a second beside them, hands free, they move 1.6 m in 4 s, helped for 240 of 240 steps
+ok   the strop goes on slowly 6.2 s
+ok   the basket takes them straight away 0.22 s
