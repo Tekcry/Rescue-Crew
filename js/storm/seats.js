@@ -149,7 +149,7 @@ const extra = {
   // Still parked? Everything a flying helicopter keeps track of is held at rest, ready for when it goes
   resting(c, t) {
     const p = this.parked, v = p.v, h = this.heli; if ((c.up || 0) > .05 || this.downT !== null || v.gone || v.bay && v.bay.fell || v.tilt > .5) { this.parked = null; this.thrust = G * .85; this.alt = h.pos.y + .3; this.holdAt.copy(h.pos); this.hand = null; return false; }
-    const st = this.stick; st.x += clamp((c.x || 0) - st.x, -.22, .22); st.y += clamp((c.y || 0) - st.y, -.22, .22); st.z = c.up || 0; this.tip?.set(0, 0, 0); this.yawR = this.trim = 0; this.thrust += (G * .3 - this.thrust) * .05; this.alt = h.pos.y; this.holdAt.copy(h.pos); this.warn = false; this.rough = 0; this.pull?.set(0, 0, 0); this.air.set(0, 0, 0);
+    const st = this.stick; st.x += clamp((c.x || 0) - st.x, -.22, .22); st.y += clamp((c.y || 0) - st.y, -.22, .22); st.z = c.up || 0; this.tip?.set(0, 0, 0); this.yawR = this.trim = 0; this.thrust += (G * ((c.up || 0) <= .02 ? .1 : .3) - this.thrust) * .025; /* parked with the lever down the blades are at flat pitch: a tenth of the lift, and of the wash, in about 2 s (it was 30%) */ this.alt = h.pos.y; this.holdAt.copy(h.pos); this.warn = false; this.rough = 0; this.pull?.set(0, 0, 0); this.air.set(0, 0, 0);
     this.rotor = this.engine; h.f.set(0, 0, 0); h.tq.set(0, 0, 0); const w = this.sea.at(h.pos.x, h.pos.z, t, W).h; this.above = h.pos.y - w;
     const dip = w - (h.pos.y - 1.7); if (dip > 0 && !this.over) { this.damage(dip * .02, 'water'); this.wetT += dip > .8 ? DT : 0; if (this.wetT > .8) this.hull = 0; } else this.wetT = 0; return true; // the sea can still have it, deck and all
   },
