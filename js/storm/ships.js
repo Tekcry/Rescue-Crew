@@ -12,6 +12,7 @@ const l1 = V(), l2 = V(), l3 = V(), l4 = V(), l5 = V(), l6 = V(), W = {}, LINES 
 // punch: the spring punch to the low corner. pane: it drops, they turn their face away, a sweep of the forearm. belt: cut, both arms in. out: pulled out over the sill, head and shoulders first, into the rescuer's hands.
 // Let go before the end and the glass stays broken and they stay in: the hold goes on from 'belt'. The sim moves the body out along snag.out during 'out' (up to WINDOW.reach from the seat, WINDOW.lift up over the sill)
 const WINDOW = { all: 2, stages: { punch: 0, pane: .4, belt: .8, out: 1.2 }, half: 1.17, sill: .54, ahead: .46, reach: 1.45, lift: .3 };
+const LAND = { down: 2, low: 3.1, hover: 4.4, clear: 3.4, away: 5, wait: 6 }; // the drop-off: see padGap, padClear and padBusy
 const STILL = 1.9; // with the hook this close above a deck, in metres, the basket under it is sitting on the deck
 
 // Where people are, in metres from their own boat: [across, along]
@@ -606,10 +607,17 @@ const extra = {
     if (this.home(d) && this.space) { this.boardT += DT; if (this.boardT > .35) { this.links = []; this.hung = null; this.seat(d); this.emit('aboard', d.f.c, 1); } } else this.boardT = 0;
   },
 
-  // ---- The lighthouse rock: hover low over the pad and people get out one at a time ----
+  // ---- The drop-off: land on the pad and people get out one at a time ----
+  // How high over the pad the AI pilot holds its middle: LAND.down aims under where it would stand (parked, its middle is 2.62 m up), so it comes down until its skids are on the pad and it is parked.
+  // With wire still out or somebody on it, it waits LAND.hover up as it always did (skids 1.8 m clear) and winds in. With somebody in the way under the skids it comes down to LAND.low, skids half a metre clear, and people step out from there
+  padGap() { const free = !this.hung && !this.hung2 && !this.carry && !(this.lead && this.lead.mode === 'off') && this.L < 3; /* wound in: a rescuer sat in the door has the hook with 2.2 m out */ return !free ? LAND.hover : this.padClear() ? LAND.down : LAND.low; },
+  // Nobody under where the skids go: within LAND.clear of the middle of the pad, on it
+  padClear() { const b = this.base, p = b.world(0, 0, b.pad, l2); for (const d of this.dolls) { if (d.own ? d.mode !== 'free' && d.mode !== 'dead' : !['safe', 'leaving', 'deck', 'water', 'lost'].includes(d.state)) continue; const c = d.f.hip; if (Math.abs(c.y - p.y) < 2.5 && Math.hypot(c.x - p.x, c.z - p.z) < LAND.clear) return false; } return true; },
+  // Somebody has just got out and is still beside it: within LAND.away of the door side, on their feet and walking off. It is not waited for longer than LAND.wait after the last one got out
+  padBusy() { if (this.people.some(d => d.state === 'aboard')) return this.t - (this.outT ?? -99) < LAND.wait + 2; if (this.t - (this.outT ?? -99) > LAND.wait) return false; const h = this.heli.pos; return this.people.some(d => d.state === 'leaving' || d.state === 'safe' && !d.hurt && !(d.down > 0) && Math.hypot(d.f.c.x - h.x, d.f.c.z - h.z) < LAND.away); },
   unload() {
     const b = this.base; if (!b) return; const h = this.heli, l = b.local(h.pos, l1); this.onPad = Math.abs(l.x) < 5.5 && Math.abs(l.z - b.pad) < 7 && l.y < (this.wx.base ? 7.6 : 6.6) && Math.hypot(h.v.x, h.v.z) < 4;
-    if (this.onPad) { this.fuel = Math.min(this.fuelMax, this.fuel + 14 * DT); this.padT += DT; const d = this.people.find(d => d.state === 'aboard'); if (d && this.padT > 1) { this.padT = 0; this.getOut(d); } } else this.padT = .6;
+    if (this.onPad) { this.fuel = Math.min(this.fuelMax, this.fuel + 14 * DT); this.padT += DT; const d = this.people.find(d => d.state === 'aboard'), down = !!this.parked || l.y < LAND.low + .25 && (!!this.rig || !this.padClear()); /* out once it is down: nobody is let go from a hover to drop on to the pad. Two places it cannot always get down: with somebody under the skids, and on the rig's support ship, which heaves in a big sea. There they step out with the skids within 0.7 m of the deck */ if (d && down && this.padT > 1) { this.padT = 0; this.outT = this.t; this.getOut(d); } } else this.padT = .6;
     for (const d of [this.carry, this.hung]) if (d && d.g === b && d.wet < .1) { if (d === this.carry) { this.carry = null; this.straps = null; } else this.hung = null; this.links = []; this.arrive(d); } // or lower them straight onto the deck
     if (this.hung2 && this.hung2.g === b && this.hung2.wet < .1) { const d = this.hung2; this.hung2 = null; this.links2 = []; this.arrive(d); }
   },
@@ -725,5 +733,5 @@ const extra = {
   }
 };
 Object.defineProperties(Sim.prototype, Object.getOwnPropertyDescriptors(extra));
-Object.assign(Rescue, { WINDOW, MISSIONS, OUT, Ship, Rock, Raft, ROOM, RAMP, RAIL, BOX });
+Object.assign(Rescue, { LAND, WINDOW, MISSIONS, OUT, Ship, Rock, Raft, ROOM, RAMP, RAIL, BOX });
 })();
