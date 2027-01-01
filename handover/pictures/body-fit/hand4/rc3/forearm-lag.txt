@@ -1,0 +1,2 @@
+hover 5 s: top helicopter speed 0.6 m/s | worst gap between forearm end and wrist, cm: swimmer 0.0, pilot 0.0, crew 0.0, skipper 0.0, deckhand 0.0
+fly forward 10 s: top helicopter speed 30.3 m/s | worst gap between forearm end and wrist, cm: swimmer 0.0, pilot 0.0, crew 0.0, skipper 0.0, deckhand 0.0
