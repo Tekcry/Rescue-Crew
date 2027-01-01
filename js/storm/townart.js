@@ -61,13 +61,18 @@ function flat(d) {
     if (d.half > 9) { g.add(flatText('DEPOT', 6, 1, '#f4f2ea', front * (d.hw - .06), -1.3, -6, front * PI / 2)); for (let z = -d.half + 1.5; z < d.half; z += 1.4) add(box(.06, H - .4, .1), 0x7b858b, front * (d.hw - .1), -H / 2, z, { line: false }); for (const z of [-5, 3]) add(box(d.hw * 1.2, .05, 1.6), 0xbfd6e0, 0, .04, z, { line: false }); } }
   return { g: S.bake(g), lamps: [] };
 }
-function bus(d) {
-  const g = new T.Group(), add = adder(g), L = d.half * 2, y = -1.25;
-  add(rbox(d.hw * 2, 2.5, L, .22, 2), d.col, 0, y, 0); add(rbox(d.hw * 2 + .04, .85, L - .8, .1), 0x34485a, 0, -.72, 0, { line: false }); add(rbox(d.hw * 2 - .2, .1, L - .3, .04), 0xf2e6c8, 0, .02, 0, { line: false });
-  for (let z = -L / 2 + 1.4; z < L / 2 - .6; z += 1.45) for (const s of [-1, 1]) add(box(.06, .9, .12), d.col, s * (d.hw + .01), -.72, z, { line: false });
-  for (const z of [-2.6, 2.4]) { add(rbox(.9, .1, .9, .04), 0xc8ccd2, 0, .09, z); add(rbox(.5, .04, .5, .02), dark, 0, .15, z, { line: false }); } for (let z = -L / 2 + 1; z < L / 2; z += 1.6) add(box(d.hw * 2 - .5, .03, .06), 0xb89232, 0, .08, z, { line: false });
-  add(rbox(1.9, .42, .1, .04), dark, 0, -.42, -L / 2 - .01, { line: false }); g.add(flatText('42 RIVERSIDE', 1.8, .3, '#ffb020', 0, -.42, -L / 2 - .08, PI)); add(box(d.hw * 2 - .3, 1, .06), 0x34485a, 0, -1.2, -L / 2 - .02, { line: false });
-  for (const s of [-1, 1]) for (const z of [-3.6, 3.4]) add(new T.CylinderGeometry(.5, .5, .3, 14), dark, s * (d.hw - .1), -2.65, z, { rot: [0, 0, PI / 2] }); for (const s of [-1, 1]) add(rbox(.1, .3, .16, .03), dark, s * (d.hw + .2), -.6, -L / 2 + .3, { line: false });
+function bus(d) { // the roof is the deck people stand on; under it a floor, rows of seats either side of an aisle, yellow poles, a cab and real windows (the kit and the panes: js/scenery.js)
+  const g = new T.Group(), add = adder(g), L = d.half * 2, W = d.hw * 2, no = { line: false }, IN = 0x2b3038, lo = -1.16, hi = -.3, put = (geo, c, [x, y, z], o) => add(geo, c, x, y, z, o);
+  add(rbox(W, -hi, L, .14, 2), d.col, 0, hi / 2, 0); add(rbox(W - .2, .1, L - .3, .04), 0xf2e6c8, 0, .02, 0, no); add(rbox(W - .2, .04, L - .2, .01), 0xd9d3c4, 0, hi - .01, 0, no);
+  for (const s of [-1, 1]) { add(rbox(.12, 2.5 + lo, L, .05), d.col, s * (d.hw - .06), (lo - 2.5) / 2, 0); add(rbox(.04, 2.4 + lo, L - .3, .01), IN, s * (d.hw - .14), (lo - 2.5) / 2, 0, no); } for (const s of [-1, 1]) { add(rbox(W, 2.5 + lo, .14, .05), d.col, 0, (lo - 2.5) / 2, s * (L / 2 - .07)); add(rbox(W - .3, 2.4 + lo, .04, .01), IN, 0, (lo - 2.5) / 2, s * (L / 2 - .16), no); }
+  add(rbox(W - .2, .1, L - .2, .01), IN, 0, -1.9, 0, no); const mid = (hi + lo) / 2, tall = hi - lo, n = 7, step = (L - .16) / n, P = []; for (let i = 0; i <= n; i++) for (const s of [-1, 1]) add(box(.12, tall + .04, .12), d.col, s * (d.hw - .06), mid, -L / 2 + .08 + i * step, no);
+  for (let i = 0; i < n; i++) for (const [s, k] of [[-1, 'left'], [1, 'right']]) P.push([k + '-' + (i + 1), [s * (d.hw - .06), mid, -L / 2 + .08 + (i + .5) * step], [.03, tall, step - .12]]); for (const [s, k] of [[-1, 'windscreen'], [1, 'rear']]) P.push([k, [0, mid, s * (L / 2 - .07)], [W - .24, tall, .03]]); S.panes(g, P, d.panes, S.TINT());
+  const q = new T.Group(), seat = (geo, c, at, o) => { q.add(mesh(geo, c, { at, ...o })); }; q.rotation.y = PI / 2; g.add(q); /* the kit faces +x, the bus -z */
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const x = L / 2 - 3.2 - i * 1.35; S.inside.seat(seat, x, -1.45, s * (d.hw - .62), .84, [], 0x3f5f9a); if (!(i % 2)) seat(rod(.02, 1.56, .02, 6), 0xffb020, [x - .3, -1.1, s * .36], no); } for (const s of [-1, 1]) seat(rod(.018, L - 3, .018, 6), 0xffb020, [-.6, hi - .12, s * .36], { rot: [0, 0, PI / 2], line: false });
+  S.inside.dash(seat, L / 2 - .36, lo - .06, W - .34); S.inside.wheel(seat, L / 2 - .68, lo + .06, -.6); S.inside.seat(seat, L / 2 - 1.3, -1.42, -.6, .62, [0]);
+  for (const z of [-2.6, 2.4]) { add(rbox(.9, .1, .9, .04), 0xc8ccd2, 0, .09, z); add(rbox(.5, .04, .5, .02), dark, 0, .15, z, no); } for (let z = -L / 2 + 1; z < L / 2; z += 1.6) add(box(W - .5, .03, .06), 0xb89232, 0, .08, z, no);
+  add(rbox(1.9, .3, .1, .04), dark, 0, -.17, -L / 2 - .01, no); g.add(flatText('42 RIVERSIDE', 1.7, .26, '#ffb020', 0, -.17, -L / 2 - .08, PI));
+  for (const s of [-1, 1]) for (const z of [-3.6, 3.4]) add(new T.CylinderGeometry(.5, .5, .3, 14), dark, s * (d.hw - .1), -2.65, z, { rot: [0, 0, PI / 2] }); for (const s of [-1, 1]) add(rbox(.1, .3, .16, .03), dark, s * (d.hw + .2), -.6, -L / 2 + .3, no);
   return { g: S.bake(g), lamps: [] };
 }
 function church(d) {
@@ -241,7 +246,7 @@ function * valleySteps() {
     // the train: an engine and two coaches, stopped where the line is still dry
     let tx = 226; yield; for (const [L, hex, roof] of [[13, 0xc8402a, 0x39414e], [17, 0x2f5f8a, 0xcfd6da], [17, 0x2f5f8a, 0xcfd6da]]) { const cx = tx + L / 2; yield; B.box(cx, y + .75, RZ, L, 2.9, 2.8, 0, hex, roof); yield; B.box(cx, y + .2, RZ, L - 2, .6, 2.2, 0, 0x23262c); yield; for (const s of [-1, 1]) { const zz = RZ + s * 1.41; yield; s > 0 ? B.quad([cx - L / 2 + 1, y + 2.1, zz], [cx + L / 2 - 1, y + 2.1, zz], [cx + L / 2 - 1, y + 3.1, zz], [cx - L / 2 + 1, y + 3.1, zz], 0x1b2633) : B.quad([cx + L / 2 - 1, y + 2.1, zz], [cx - L / 2 + 1, y + 2.1, zz], [cx - L / 2 + 1, y + 3.1, zz], [cx + L / 2 - 1, y + 3.1, zz], 0x1b2633); yield; } yield; tx += L + .8; yield; } yield; lights.push([225.6, y + 2.2, RZ, 1.5]); yield; } yield;
   // cars and a tractor left where the road goes under
-  for (const [k, x, z, yaw, col] of [['sedan', 233, -14.2, 1.7, 0xd8563a], ['pickup', 241, -17.5, 1.5, 0x4a8fc7], ['hatch', 226.5, -12.6, 1.9, 0xf2e6c8], ['suv', -207, 21.5, -1.6, 0x5a9a6a], ['van', -198, 22.6, -1.4, 0xf2e6c8]]) { g.add(S.set(S.car(k, col), x, gh(x, z) + .3, z, yaw)); yield; yield; } tractor(249, -23.5, 1.2, 0x2f7a3a); yield; tractor(-221, 27, -1.3, 0xc8402a); yield;
+  for (const [k, x, z, yaw, col] of [['sedan', 233, -14.2, 1.7, 0xd8563a], ['pickup', 241, -17.5, 1.5, 0x4a8fc7], ['hatch', 226.5, -12.6, 1.9, 0xf2e6c8], ['suv', -207, 21.5, -1.6, 0x5a9a6a], ['van', -198, 22.6, -1.4, 0xf2e6c8]]) { g.add(S.set(S.car(k, col, { solid: 1 }), x, gh(x, z) + .3, z, yaw)); yield; yield; } tractor(249, -23.5, 1.2, 0x2f7a3a); yield; tractor(-221, 27, -1.3, 0xc8402a); yield;
   S.bake(g); yield;
   const land = new T.Mesh(B.geo(), airy(new T.MeshToonMaterial({ vertexColors: true, gradientMap: steps, side: T.DoubleSide }))); yield; land.frustumCulled = false; yield; g.add(land); yield;
   // every tree outside the town is one of three shapes, drawn as many times as there are trees: a broadleaf, a pine, and a plainer pine for the forest high up

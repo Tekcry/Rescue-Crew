@@ -63,25 +63,37 @@ function crowd(n, x0, z0, x1, z1, tx, tz, seed = 1, deep = 1.6) {
 
 // ---------- Cars ----------
 // Front is +X. Lamps are painted on; pass on: true for a car with its lights lit.
+// EVERY VEHICLE HAS AN INSIDE, from one kit of parts (floor, seats, dashboard, wheel, dark lining), and GLASS IN PANES. Front is +x in a car and -z in the bus; left and right are the driver's.
+// Each pane has a name, its middle and its size in the vehicle's own metres, in g.userData.panes: [[name, [x, y, z], [long, tall, wide]], ...]. Side windows, middles at the size they are built (the trapped car is drawn 1.3 times that):
+//   sedan, taxi  front-left/right .19, 1.38, -/+.75     back-left/right -.72, 1.38, -/+.75     hatch  front -.07, 1.38, .72   back -.95, 1.38, .72     suv  front -.03, 1.44, .81   back -1.24, 1.44, .81
+//   pickup       front only .41, 1.42, .81     van  front only 1.51, 1.44, .83     bus  left-1..left-7 and right-1..right-7 from the front, every 1.61 along z, x -/+1.24, y -.73 from its roof; windscreen, rear
+// Glass is one mesh a vehicle until somebody has to break it: car(kind, colour, { panes: true }) gives each pane its own mesh, its `name` the pane's, in g.userData.glass[name] (put .visible = false to break it). The trapped car in js/main.js is made so; so can any other be
+const IN = { lining: 0x2b3038, seat: 0x4a5563, dash: 0x1c2128, wheel: 0x14171c }, GLASS = () => GLASS.m || (GLASS.m = new T.MeshToonMaterial({ color: 0x9fc6d6, gradientMap: steps, transparent: true, opacity: .28, depthWrite: false })), TINT = () => TINT.m || (TINT.m = new T.MeshToonMaterial({ color: 0x34485a, gradientMap: steps, transparent: true, opacity: .55, depthWrite: false })) /* a bus has dark windows */;
+const inside = { // add(geometry, colour, place, options); a seat faces +x unless turned by yaw
+  floor: (add, x, y, l, w) => add(rbox(l, .08, w, .01), IN.lining, [x, y, 0], { line: false }),
+  dash: (add, x, y, w) => add(rbox(.34, .26, w, .08), IN.dash, [x, y, 0], { line: false }),
+  wheel: (add, x, y, z) => add(new T.TorusGeometry(.17, .025, 6, 16), IN.wheel, [x, y, z], { line: false, rot: [0, 1.3, 0] }),
+  seat: (add, x, y, z, wide, heads, col = IN.seat) => { const no = { line: false }; add(rbox(.5, .16, wide, .06), col, [x + .12, y, z], no); add(rbox(.14, .6, wide, .06), col, [x - .22, y + .28, z], { rot: [0, 0, .14], line: false }); for (const q of heads) add(rbox(.1, .17, .28, .05), col, [x - .28, y + .68, z + q], no); } };
+function panes(g, list, apart, glass = GLASS()) { g.userData.panes = list; const geo = ([, at, d]) => new T.BoxGeometry(...d).translate(...at); if (apart) { g.userData.glass = {}; for (const p of list) { const m = new T.Mesh(geo(p).translate(...p[1].map(v => -v)), glass); m.position.set(...p[1]); m.name = p[0]; m.receiveShadow = true; g.userData.glass[p[0]] = m; g.add(m); } return; }
+  const P = [], N = [], I = []; for (const p of list) { const q = geo(p), n = P.length / 3; P.push(...q.attributes.position.array); N.push(...q.attributes.normal.array); for (const i of q.index.array) I.push(i + n); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); q.setIndex(I); const m = new T.Mesh(q, glass); m.name = 'glass'; g.add(m); }
 const CARS = {
-  sedan: { l: 4.4, w: 1.78, h: .62, cab: [2.3, .56, -.15] }, hatch: { l: 3.8, w: 1.72, h: .64, cab: [2.25, .6, -.4] }, suv: { l: 4.6, w: 1.9, h: .8, cab: [2.9, .66, -.5], y: .36, r: .38 },
-  pickup: { l: 5.1, w: 1.9, h: .72, cab: [1.7, .64, .45], y: .38, r: .38, bed: 1 }, van: { l: 5.2, w: 1.95, h: .78, cab: [1.3, .7, 1.55], y: .34, r: .36, box: 1 }
+  sedan: { l: 4.4, w: 1.78, h: .74, cab: [2.3, .77, -.15] }, hatch: { l: 3.8, w: 1.72, h: .74, cab: [2.25, .77, -.4] }, suv: { l: 4.6, w: 1.9, h: .8, cab: [2.9, .66, -.5], y: .36, r: .38 },
+  pickup: { l: 5.1, w: 1.9, h: .74, cab: [1.7, .7, .45], y: .38, r: .38, bed: 1 }, van: { l: 5.2, w: 1.95, h: .78, cab: [1.3, .74, 1.55], y: .34, r: .36, box: 1.6 }
 };
 function car(kind, col, o) { return lite(() => car_(kind, col, o)); }
 function car_(kind, col, o = {}) {
   const base = kind === 'taxi' || kind === 'police' ? 'sedan' : kind, c = CARS[base] || CARS.sedan, { l, w, h } = c, y0 = c.y || .3, r = c.r || .33, g = new T.Group(), glass = o.on ? 0x34485a : 0x9fc6d6, dark = 0x20242c;
   const add = (geo, m, at, opt) => { const q = mesh(geo, m, { at, ...opt }); g.add(q); return q; }, top = y0 + h, ch = c.cab[1], cx = c.cab[2], cl = c.cab[0];
-  if (!o.see) add(rbox(l, h, w, .17, 2), col, [0, y0 + h / 2, 0]);
-  else { // one that somebody sits in and can be seen in: not a solid block but a bonnet, a tail and two sides, with a floor, seats, a dashboard and a wheel between them, dark inside
-    const a = cx - cl / 2 + .12, b = cx + cl / 2 - .1, m = (a + b) / 2, L = b - a, In = 0x2b3038, Seat = 0x4a5563, no = { line: false };
-    add(rbox(l / 2 - b, h, w, .17, 2), col, [(l / 2 + b) / 2, y0 + h / 2, 0]); add(rbox(a + l / 2, h, w, .17, 2), col, [(a - l / 2) / 2, y0 + h / 2, 0]);
-    for (const z of [-1, 1]) { add(rbox(L + .3, h, .1, .04), col, [m, y0 + h / 2, z * (w / 2 - .05)]); add(rbox(L, h - .1, .04, .01), In, [m, y0 + h / 2 - .03, z * (w / 2 - .115)], no); add(rbox(.34, .05, .07, .02), 0x161a20, [m + .2, top - .2, z * (w / 2 - .16)], no); }
-    add(rbox(L + .1, .08, w - .2, .01), In, [m, y0 + .1, 0], no); for (const x of [a - .015, b + .015]) add(rbox(.05, h - .1, w - .22, .01), In, [x, y0 + h / 2, 0], no);
-    add(rbox(.34, .26, w - .24, .08), 0x1c2128, [b - .15, top - .07, 0], no); add(new T.TorusGeometry(.17, .025, 6, 16), 0x14171c, [b - .42, top - .02, -.4], { line: false, rot: [0, 1.3, 0] });
-    add(rbox(.5, .16, w - .3, .06), Seat, [m + .12, y0 + .22, 0], no); add(rbox(.14, .6, w - .3, .06), Seat, [m - .22, y0 + .5, 0], { rot: [0, 0, .14], line: false }); for (const z of [-.42, .42]) add(rbox(.1, .17, .28, .05), Seat, [m - .28, y0 + .9, z], no); /* one long seat in front: whoever is shut in sits in the middle of it */
-    add(rbox(.46, .16, w - .36, .06), Seat, [a + .36, y0 + .24, 0], no); add(rbox(.15, .6, w - .36, .06), Seat, [a + .11, y0 + .52, 0], { rot: [0, 0, .12], line: false }); } add(rbox(cl, ch, w - .2, .17, 2), o.see ? new T.MeshToonMaterial({ color: glass, gradientMap: steps, transparent: true, opacity: .22, depthWrite: false }) : glass, [cx, top + ch / 2 - .06, 0], o.see ? { line: false } : undefined); add(rbox(cl - .5, .09, w - .24, .04), col, [cx, top + ch - .06, 0], { line: false });
-  for (const x of [cx - cl * .08, cx + cl / 2 - .28, cx - cl / 2 + .2]) if (o.see) { for (const z of [-1, 1]) add(rbox(.1, ch - .12, .09, .03), col, [x, top + ch / 2 - .05, z * (w / 2 - .14)], { line: false }); } /* posts, so that whoever is inside can be seen */ else add(rbox(.1, ch - .12, w - .17, .03), col, [x, top + ch / 2 - .05, 0], { line: false });
-  if (c.box) add(rbox(l - cl - .5, h + ch + .12, w, .12), col, [cx - cl / 2 - (l - cl - .5) / 2 + .08, y0 + (h + ch + .12) / 2, 0]);
+  if (o.solid) { add(rbox(l, h, w, .17, 2), col, [0, y0 + h / 2, 0]); add(rbox(cl, ch, w - .2, .17, 2), glass, [cx, top + ch / 2 - .06, 0]); add(rbox(cl - .5, .09, w - .24, .04), col, [cx, top + ch - .06, 0], { line: false }); for (const x of [cx - cl * .08, cx + cl / 2 - .28, cx - cl / 2 + .2]) add(rbox(.1, ch - .12, w - .17, .03), col, [x, top + ch / 2 - .05, 0], { line: false }); } // far off and dry: nobody will ever look in
+  else { // a bonnet, a tail and two sides with the one inside between them, a roof on posts, and panes
+    const a = cx - cl / 2 + .12, b = cx + cl / 2 - .1, m = (a + b) / 2, L = b - a, two = cl > 2 /* a second row of seats and a second pair of side windows */, no = { line: false }, at = two ? m : a + .36;
+    if (l / 2 - b > .1) add(rbox(l / 2 - b, h, w, Math.min(.17, (l / 2 - b) * .45), 2), col, [(l / 2 + b) / 2, y0 + h / 2, 0]); add(rbox(a + l / 2, h, w, .17, 2), col, [(a - l / 2) / 2, y0 + h / 2, 0]);
+    for (const z of [-1, 1]) { add(rbox(L + .3, h, .1, .04), col, [m, y0 + h / 2, z * (w / 2 - .05)]); add(rbox(L, h - .1, .04, .01), IN.lining, [m, y0 + h / 2 - .03, z * (w / 2 - .115)], no); add(rbox(.34, .05, .07, .02), 0x161a20, [at + .2, top - .2, z * (w / 2 - .16)], no); }
+    for (const x of [a - .015, b + .015]) add(rbox(.05, h - .1, w - .22, .01), IN.lining, [x, y0 + h / 2, 0], no); inside.floor(add, m, y0 + .1, L + .1, w - .2); inside.dash(add, b - .15, top - .07, w - .24); inside.wheel(add, b - .42, top - .02, -.4);
+    inside.seat(add, at, y0 + .22, 0, w - .3, [-.42, .42]); if (two) inside.seat(add, a + .33, y0 + .24, 0, w - .36, []); /* one long seat in front: whoever is shut in sits in the middle of it */
+    add(rbox(cl - .5, .09, w - .24, .04), col, [cx, top + ch - .06, 0], { line: false }); const F = cx + cl / 2 - .28, B = cx - cl * .08, E = cx - cl / 2 + .2, mid = top + ch / 2 - .05, tall = ch - .12, zp = w / 2 - .14; for (const x of two ? [B, F, E] : [F, E]) for (const z of [-1, 1]) add(rbox(.1, tall, .09, .03), col, [x, mid, z * zp], no);
+    const P = [['windscreen', [F + .03, mid, 0], [.03, tall, w - .36]], ['rear', [E - .03, mid, 0], [.03, tall, w - .36]]]; for (const [z, n] of [[-1, 'left'], [1, 'right']]) two ? P.push(['front-' + n, [(B + F) / 2, mid, z * zp], [F - B - .1, tall, .03]], ['back-' + n, [(B + E) / 2, mid, z * zp], [B - E - .1, tall, .03]]) : P.push(['front-' + n, [(F + E) / 2, mid, z * zp], [F - E - .1, tall, .03]]); panes(g, P, o.panes); }
+  if (c.box) add(rbox(l - cl - .5, c.box, w, .12), col, [cx - cl / 2 - (l - cl - .5) / 2 + .08, y0 + c.box / 2, 0]); /* as high as it has always been: Nan sits on it */
   if (c.bed) { add(rbox(l / 2 + cx - cl / 2 - .1, .34, w - .08, .06), col, [(-l / 2 + cx - cl / 2) / 2, top + .1, 0]); add(rbox(l / 2 + cx - cl / 2 - .5, .06, w - .4, .02), dark, [(-l / 2 + cx - cl / 2) / 2, top + .26, 0], { line: false }); }
   for (const a of [-1, 1]) for (const b of [-1, 1]) { add(new T.CylinderGeometry(r, r, .24, 14), dark, [a * l * .31, r, b * (w / 2 - .1)], { rot: [1.57, 0, 0] }); add(rod(r * .5, .26, r * .5, 12), 0xc8ccd2, [a * l * .31, r, b * (w / 2 - .1)], { rot: [1.57, 0, 0], line: false }); }
   for (const s of [-1, 1]) { add(rbox(.16, .2, w - .06, .05), dark, [s * (l / 2 - .03), y0 + .14, 0], { line: false });
@@ -134,5 +146,5 @@ function weld(g, live = []) {
   g.traverse(o => { const k = o.material; if (o.isLight || o.isInstancedMesh || o.isPoints || o.isLine || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender || o.isMesh && (Array.isArray(k) || k.isShaderMaterial && k !== lineMat || k.vertexColors && k !== paint || !o.geometry.attributes.normal || o.renderOrder)) o.userData.keep = true; });
   bake(g); return g;
 }
-globalThis.Scenery = { bake, weld, person, crowd, car, tree, item, set, lit, CIVS };
+globalThis.Scenery = { bake, weld, person, crowd, car, inside, panes, TINT, tree, item, set, lit, CIVS };
 })();
