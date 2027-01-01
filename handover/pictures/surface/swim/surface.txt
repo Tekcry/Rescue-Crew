@@ -1,0 +1,52 @@
+swim: Swimming: treading water, front crawl, a turn, stopping
+12 steps measured, 27.7 s, overlaps under 1 cm left out
+
+FAULTS (7), deepest first:
+  Rescuer: left hand in Rescuer: left thigh, 6.2 cm, 2 of 12 steps (deepest at step 393)
+  Rescuer: right fin in Rescuer: left fin, 2.2 cm, 2 of 12 steps (deepest at step 305)
+  Rescuer: left hand in scenery 2 (5 meshes, about 0.6 m), 1.9 cm, 1 of 12 steps (deepest at step 218)
+  Rescuer: left fin in Rescuer: right fin, 1.9 cm, 3 of 12 steps (deepest at step 393)
+  Rescuer: gear in hand or on the belt in Rescuer: left thigh, 1.9 cm, 2 of 12 steps (deepest at step 480)
+  Rescuer: left hand in Rescuer: gear in hand or on the belt, 1.4 cm, 2 of 12 steps (deepest at step 393)
+  Rescuer: left hand in Rescuer: left upper arm, 1.1 cm, 1 of 12 steps (deepest at step 44)
+
+JOINS, parts that grow out of each other (36):
+  Rescuer: left thigh in Rescuer: trunk and vest, 14.2 cm, 12 of 12 steps (deepest at step 87)
+  Rescuer: right thigh in Rescuer: trunk and vest, 14.2 cm, 12 of 12 steps (deepest at step 175)
+  Rescuer: left shin in Rescuer: left thigh, 10.2 cm, 12 of 12 steps (deepest at step 175)
+  Rescuer: right shin in Rescuer: right thigh, 10.1 cm, 12 of 12 steps (deepest at step 131)
+  Rescuer: trunk and vest in Rescuer: right thigh, 9.7 cm, 12 of 12 steps (deepest at step 436)
+  Rescuer: trunk and vest in Rescuer: left thigh, 9.4 cm, 12 of 12 steps (deepest at step 131)
+  Rescuer: left boot in Rescuer: left shin, 8.4 cm, 12 of 12 steps (deepest at step 87)
+  Rescuer: right boot in Rescuer: right shin, 8.4 cm, 12 of 12 steps (deepest at step 87)
+  Rescuer: left thigh in Rescuer: left shin, 8.4 cm, 12 of 12 steps (deepest at step 175)
+  Rescuer: right knee pad in Rescuer: right thigh, 8.3 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: left knee pad in Rescuer: left thigh, 8.2 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: right thigh in Rescuer: right shin, 8.1 cm, 12 of 12 steps (deepest at step 349)
+  Rescuer: left forearm in Rescuer: left upper arm, 7.9 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: right forearm in Rescuer: right upper arm, 7.9 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: left knee pad in Rescuer: left shin, 6.4 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: right knee pad in Rescuer: right shin, 6.4 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: right upper arm in Rescuer: trunk and vest, 6.1 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: left upper arm in Rescuer: trunk and vest, 6.1 cm, 12 of 12 steps (deepest at step 44)
+  Rescuer: trunk and vest in Rescuer: left upper arm, 5.9 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: right upper arm in Rescuer: right forearm, 5.9 cm, 12 of 12 steps (deepest at step 480)
+  Rescuer: trunk and vest in Rescuer: right upper arm, 5.7 cm, 12 of 12 steps (deepest at step 218)
+  Rescuer: left upper arm in Rescuer: left forearm, 5.7 cm, 12 of 12 steps (deepest at step 175)
+  Rescuer: left hand in Rescuer: left forearm, 5.4 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: right hand in Rescuer: right forearm, 5.4 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: left fin in Rescuer: left shin, 4.7 cm, 8 of 12 steps (deepest at step 349)
+  Rescuer: right shin in Rescuer: right knee pad, 4.5 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: left boot in Rescuer: left fin, 4.5 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: left shin in Rescuer: left knee pad, 4.5 cm, 12 of 12 steps (deepest at step 480)
+  Rescuer: right boot in Rescuer: right fin, 4.5 cm, 12 of 12 steps (deepest at step 349)
+  Rescuer: right fin in Rescuer: right shin, 4.5 cm, 8 of 12 steps (deepest at step 131)
+  Rescuer: head and helmet in Rescuer: trunk and vest, 4.2 cm, 12 of 12 steps (deepest at step 131)
+  Rescuer: left thigh in Rescuer: left knee pad, 2.8 cm, 12 of 12 steps (deepest at step 44)
+  Rescuer: right thigh in Rescuer: right knee pad, 2.8 cm, 12 of 12 steps (deepest at step 44)
+  Rescuer: left forearm in Rescuer: left hand, 2.3 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: right forearm in Rescuer: right hand, 2.3 cm, 12 of 12 steps (deepest at step 0)
+  Rescuer: left shin in Rescuer: left fin, 1.1 cm, 1 of 12 steps (deepest at step 349)
+
+NOT CLOSED SKINS (on the helicopter and scenery these are measured as sheets: a corner is through when the line from the middle of its own mesh crosses the sheet; on a body they are not gone-into parts at all, though their own corners are tested against the rest): Rescuer: head and helmet; Rescuer: left leg loop; Rescuer: right leg loop; scenery 2 (5 meshes, about 0.6 m); Rescuer: left hand; Rescuer: left knee pad; Rescuer: left fin; Rescuer: left boot; Rescuer: right knee pad; Rescuer: right fin; Rescuer: right boot; Rescuer: right hand
+PICTURES of step 393, overlap in red: overlap-side-0393.png, overlap-front-0393.png
