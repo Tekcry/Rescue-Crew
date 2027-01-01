@@ -110,3 +110,10 @@ On v0.5.49 the only way on to the skid is with the hook, and a dive from there w
 0 FAIL: strop 25, basket 55, skid 49, swimmers 29, seats 38, solo-winch 27, line 25, hoist 15, dive-stays 6; same.js trawler storm 90 and flood squall 60 identical. (The river change in town.js was made after these; only same.js flood was run after it.)
 Kit, still failing as listed for rc3: seat-hook 3 pairs 5 cm; seat-out 18 pairs 29.6 cm, 6 joint lines (rc3: 16, 37.4, 7); door-in 46 pairs 34.2 cm, 13 joint lines (rc3: 41, 36.7, 18). Only the seat-out strip was opened by me (rc4/seat-out-strip.jpg): quarter turn to the nose on the way out, hook in front of the face from 0.5 s (listed fault).
 Not done: nothing by ear, on a controller or online. Time: about 4 h (cap 1.5 h) - the strop.js cause took most of it.
+
+## rc5 (2 Jan) - needs-basket.js, four tanker-storm lines
+On main 5dbbdac5 (v0.5.59) merged clean.
+CAUSE: not the strop rules, the hold or asks(). The AI rescuer (the test's stand-in) walked to and fro for 130 s, 2.5 m from the casualty: its guide-line rule (ai.js, "The guide line") sent it for the line end hanging under the hook, gave up within 3 m because the end was over 1.8 m up, walked on to the casualty, left the 3 m circle and was sent back. With rc4 the rescuer leaves the seat about 4 s sooner, so the hook came down 5.6 m from the casualty, not 4.4 m as on main, and the casualty lay outside that circle. At 173 s it took the hook, so the basket could never be fitted, and the strop went on in the water.
+FIX: one line in ai.js: a line end found out of reach from within 3 m is left alone for 8 s.
+TESTS 0 FAIL: needs-basket 32, basket 55, strop 25, skid 49, swimmers 29, seats 38, solo-winch 27, dive-stays 6, line 25, hoist 15, powerlines 22; same.js flood squall 60 identical. body.js 29 ok, 1 FAIL "a wire that is struck is cut, and only that one" - fails the same on main 5dbbdac5 alone (run by me in rc-live). No test changed.
+Time: about 1.2 h (cap 0.75): finding the cause took seven traced runs.
