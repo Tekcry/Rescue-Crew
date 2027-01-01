@@ -1,0 +1,47 @@
+// GROUND: one answer to "what is under this point", and one clamp that rests every boot and fin on it. DRAWING ONLY: the sim is read, never written
+// (the clamp moves a person's ankle and knee for the length of one draw and puts the sim's points back before it runs again).
+//
+// FOR A NEW SCENARIO - how to make its floors count (10 lines):
+//  1. Anything in sim.decks that has local(p, out), floor(x, y, z) and world(x, y, z, out) is already a floor: ship decks, house and garage roofs,
+//     van and bus roofs, rafts, upturned hulls, every rig deck, bridge and flight of stairs. floor() gives the height in the thing's own frame, -99 for none.
+//     Slopes are read from floor() itself (a pitched roof, a ramp), so nothing more is needed for them.
+//  2. Steps: give the deck `stair` (true), `rise`, `half`, `land`, and optionally `treads` (30 if left out). Feet then land on the flat of each tread, not on the ramp under them.
+//  3. A floor that is not a deck (inside a vehicle, a prop): Ground.add((sim, p, out) => { ... out.p.set(x, y, z) the point of the surface under p; out.n.set(...) its normal, up; return true; })
+//     Return false when p is not over it. See the helicopter's cabin floor at the bottom of this file.
+//  4. Nothing else. Ground.at(sim, p, out, hint) is the lookup; Ground.pose(sim) / Ground.restore() are called once by js/main.js round the drawing of the people;
+//     js/storm/art.js asks Ground.normal(footPoint, out) for the slope under a boot. Ground.off = true switches the clamp off (for before pictures).
+(function () {
+const T = THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ex = V(), ez = V(), iq = new T.Quaternion(), l = V(), w0 = V(), w1 = V(), a = V(), b = V(), pole = V(), extra = [], saved = [], slope = new WeakMap(), state = new WeakMap(), want = V(), O = { p: V(), n: V(), v: null, stair: false }, E = .08;
+// SKIN: how far what is DRAWN stands above the floor the sim stands people on. Measured with handover/tools/body/ground-skin.js (1 Jan): tiles on a pitched house roof 12.1 cm, a flat roof 3 cm, the tender's deck 3 cm, ship and rig decks none.
+// Without it boots sink by that much however well they are posed. A deck can carry its own: v.skin (metres). Only the floor itself has a skin, not a box stood on it
+const skin = (v, x, z, f) => { if (v.skin !== undefined) return v.skin; const s = v.kind === 'roof' ? (v.pitch ? .121 : .03) : v.kind === 'tender' ? .03 : 0; return s && (!v.level || Math.abs(f - v.level(x, z)) < .01) ? s : 0; };
+// one deck's answer
+function deck(v, p, out) { if (!v || v.gone || !v.local || !v.floor || !v.world) return false; v.local(p, l); const x = l.x, y = l.y, z = l.z; let f = v.floor(x, y + .5, z); if (!(f > -50)) return false; let nx = 0, nz = 0; out.stair = false; const sk = skin(v, x, z, f); out.skin = sk;
+  if (v.stair && v.rise) { const z0 = -v.half + v.land, run = v.half * 2 - v.land * 2, N = v.treads || 30, u = (z - z0) / run; if (u > 0 && u < 1 && Math.abs(f - v.slope(x, z)) < .01) { f = (Math.floor(u * N) + .5) / N * v.rise; out.stair = true; } } /* on the flight: the flat top of the tread under the point */
+  if (!out.stair) { const fx = v.floor(x + E, y + .5, z), fz = v.floor(x, y + .5, z + E); if (fx > -50 && Math.abs(fx - f) < E * 2) nx = (fx - f) / E; if (fz > -50 && Math.abs(fz - f) < E * 2) nz = (fz - f) / E; } /* the slope, from the floor's own heights; a step up or down beside the point is not a slope */
+  f += sk; v.world(x, f, z, out.p); v.world(x, f + 1, z, out.n).sub(out.p).normalize(); if (nx || nz) { v.world(x + E, f + nx * E, z, ex).sub(out.p); v.world(x, f + nz * E, z + E, ez).sub(out.p); ex.cross(ez).normalize(); if (ex.dot(out.n) < 0) ex.negate(); out.n.copy(ex); } /* the normal from three points of the surface itself, in the world: right whichever way the thing's own frame is handed */ out.v = v; return true; }
+// THE LOOKUP. p: a point in the world. hint: the deck they are known to be on, asked first. out: { p: the surface under the point, n: its normal, v: whose floor, stair }
+function at(sim, p, out, hint) { out = out || O; if (hint && deck(hint, p, out)) return out; for (const f of extra) if (f(sim, p, out)) { out.v = null; out.stair = false; return out; } const all = sim.decks || [], more = sim.town && sim.town.decks; let best = null, by = -1e9;
+  for (const list of [all, more]) if (list) for (const v of list) { if (v === hint || v.gone || !v.pos || Math.abs(p.x - v.pos.x) + Math.abs(p.z - v.pos.z) > (v.span || v.half || 10) * 1.6 + 4) continue; if (deck(v, p, w1.o || (w1.o = { p: V(), n: V() })) && w1.o.p.y > by && w1.o.p.y < p.y + .6) { by = w1.o.p.y; best = v; } } return best && deck(best, p, out) ? out : null; }
+function leg(d, k, A) { const p = d.p, R = p['h' + k], K = p['k' + k], l1 = d.D.leg[0] * d.S, l2 = d.D.leg[1] * d.S; a.set(A.x - R.x, A.y - R.y, A.z - R.z); let n = a.length() || .01; a.divideScalar(n); n = Math.min(n, (l1 + l2) * .998); const m = (l1 * l1 - l2 * l2 + n * n) / (2 * n), h = Math.sqrt(Math.max(0, l1 * l1 - m * m));
+  pole.set(K.x - R.x, K.y - R.y, K.z - R.z); pole.addScaledVector(a, -pole.dot(a)); if (pole.lengthSq() < 1e-6) pole.copy(d.f.fwd).addScaledVector(a, -d.f.fwd.dot(a)); pole.normalize(); K.x = R.x + a.x * m + pole.x * h; K.y = R.y + a.y * m + pole.y * h; K.z = R.z + a.z * m + pole.z * h; } /* the knee takes up the height, bending the way it already bends */
+// THE CLAMP, before the people are drawn. Every boot and fin of everybody stood on something: a sole under the surface is lifted onto it, a planted one hovering over a tread is set down on it, and the slope under it is kept for the drawing of the boot. A foot in the air is left alone
+function pose(sim, dt) { saved.length = 0; if (Ground.off) return; const ease = Math.min(1, (dt || 1 / 60) * 14); for (const d of sim.dolls) { if (d.dog || d.riding || d.mode === 'dead' || (d.g && d.g.keel) || (!d.g && d.wet > .3) || d.dangle) { continue; } const S = d.S, hint = d.g || null;
+    for (let i = 0; i < 2; i++) { const k = i ? 'R' : 'L', A = d.p['f' + k], K = d.p['k' + k], q = at(sim, A, O, hint); let st = state.get(A); if (!q) { slope.delete(A); if (st) st.set(0, 0, 0); continue; } const r = A.r || .09 * S, on = d.step && d.step[i] && d.step[i].on && !!d.g; let h = (A.x - q.p.x) * q.n.x + (A.y - q.p.y) * q.n.y + (A.z - q.p.z) * q.n.z - r;
+      if (h > .3 * S || h < -.6) { slope.delete(A); if (st) st.set(0, 0, 0); continue; } let s = slope.get(A); if (!s) slope.set(A, s = V()); s.copy(q.n); s.skin = q.skin || 0; want.set(0, 0, 0);
+      if (q.stair) { const v = q.v, z0 = -v.half + v.land, run = v.half * 2 - v.land * 2, N = v.treads || 30, pitch = run / N; v.local(A, l); const x = l.x, y = l.y, z = l.z;
+        if (on) { const n = clamp(Math.round((z - z0) / pitch - .2), 0, N - 1), zt = z0 + (n + .2) * pitch, yt = (n + .5) / N * v.rise + r; v.world(x, yt, zt, w0); want.set(w0.x - A.x, w0.y - A.y, w0.z - A.z); } /* planted on a flight: on ONE tread, the ball of the foot on it and the toe short of the next riser */
+        else { let up = -h; for (const e of [.2 * S, -.08 * S]) { const u = (z + e - z0) / run; if (u > 0 && u < 1) up = Math.max(up, (Math.floor(u * N) + .5) / N * v.rise + r - y); } if (up > 0) { v.world(x, y + up, z, w0); want.set(w0.x - A.x, w0.y - A.y, w0.z - A.z); } } } /* in the air over a flight: the toe and the heel clear the treads they pass */
+      else if (h < 0) want.copy(q.n).multiplyScalar(-h); /* sunk: up onto it. On a plain floor a planted foot is the walk's own business: it rolls heel to toe and is not pulled flat */
+      if (!st) state.set(A, st = V()); if (want.distanceToSquared(st) > .16) st.copy(want); else st.lerp(want, h < 0 && !q.stair ? 1 : ease); /* eased, so a foot settling onto a tread does not jump; a sole under a plain floor is lifted at once */
+      if (st.lengthSq() < 1e-6) continue; saved.push(A, A.x, A.y, A.z, K, K.x, K.y, K.z); A.x += st.x; A.y += st.y; A.z += st.z; leg(d, k, A); } } }
+function restore() { for (let i = 0; i < saved.length; i += 4) { const q = saved[i]; q.x = saved[i + 1]; q.y = saved[i + 2]; q.z = saved[i + 3]; } saved.length = 0; }
+// the slope under a foot, as the clamp last found it (art.js lays the sole on it). Nothing when the foot is in the air or the clamp is off
+// how far the drawn surface under a foot stands above the sim's floor (art.js adds it wherever it asks the deck for its height)
+function lift(p) { const s = !Ground.off && slope.get(p); return s ? s.skin || 0 : 0; }
+function normal(p, out) { const s = !Ground.off && !Ground.flat && slope.get(p); return s ? out.copy(s) : null; }
+const Ground = globalThis.Ground = { at, add: f => { extra.push(f); }, pose, restore, normal, lift, off: false };
+// The helicopter's cabin floor: a floor that is not a deck. In the helicopter's own metres it is flat at y -1.008, from the cockpit bulkhead to the back wall, between the two door sills
+Ground.add((sim, p, out) => { const h = sim.heli; if (!h || !sim.C || sim.C.kind !== 'heli' || Math.abs(p.x - h.pos.x) + Math.abs(p.y - h.pos.y) + Math.abs(p.z - h.pos.z) > 8) return false; w0.set(p.x, p.y, p.z).sub(h.pos).applyQuaternion(iq.copy(h.q).invert()); if (Math.abs(w0.x) > 1.8 || w0.z < -1.9 || w0.z > 2 || w0.y < -1.3 || w0.y > -.5) return false; h.point(w1.set(w0.x, -1.008, w0.z), out.p); out.n.set(0, 1, 0).applyQuaternion(h.q); return true; });
+})();
