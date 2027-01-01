@@ -229,7 +229,8 @@ class Town {
   // Is this cable still up?
   lineUp(sp) { if (sp.cut) return false; const a = this.poles[sp.from], b = this.poles[sp.from + 1]; return !a || !b || !a.gone && !b.gone && a.solid.some(x => x.wire && x.n === sp.wire); }
   // Once a step. The helicopter, its winch wire, the hook and whoever is on it are one piece of metal that is earthed nowhere. On ONE live bare cable nothing happens to them: the wire is caught there (lineStrike) and that is all.
-  // They die when a circuit is made (circuit): the wire or their bodies on two cables of different phase at once, or on one while any of it is earthed - in the water, on a roof, the ground, a vehicle, a street-light arm. Nobody is warned.
+  // They die when a circuit is made (circuit): the wire or their bodies on a live cable while any of it is earthed - in the water, on a roof, the ground, a vehicle, a street-light arm, or a pole or its cross-arm (wet timber stood in flood water). Nobody is warned.
+  // Two cables of different phase at once is a short circuit: a big flash, whoever hangs free on the wire is spared (owner, an electrician, 2 Jan), and the line trips (trip).
   // A touch of the wire counts, and so does having gone from one side of a cable to the other since the last step, so a wire moving fast cannot skip through
   lines(s, t) {
     const L = this.spans; if (!L.length) return; const C = s.cable, n = C.length, top = s.hoistNow, k = s.hook, wire = !s.wireOff && s.L > 2.6, on = [], hits = []; let near = null, x0 = top.x, x1 = top.x, z0 = top.z, z1 = top.z, y0 = top.y; for (const q of C) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); y0 = Math.min(y0, q.y); }
@@ -262,26 +263,36 @@ class Town {
     const k = s.hook, l = s.lead, W = []; for (const q of [l && l.mode === 'off' ? l : null, s.carry, s.hung, s.hung2, ...s.swimmers.filter(q => !k.w && q.mode === 'free' && Math.min(Math.hypot(q.p.hL.x - k.x, q.p.hL.y - k.y, q.p.hL.z - k.z), Math.hypot(q.p.hR.x - k.x, q.p.hR.y - k.y, q.p.hR.z - k.z)) < .3)]) if (q && !W.includes(q) && (q.own ? q.mode !== 'dead' : q.state !== 'lost')) W.push(q);
     for (const d of s.people) if (d.state === 'held' && d.by && W.includes(d.by) && !W.includes(d)) W.push(d); return W;
   }
-  // Where the wire and those on it are earthed, or null: one of them in the water or stood on anything; the wire or the hook in the water; the hook lying on a roof or the ground; the wire on the steel arm of a street light
+  // Where the wire and those on it are earthed, or null: one of them in the water or stood on anything; the wire or the hook in the water; the hook lying on a roof or the ground; the wire on the steel arm of a street light, or on a wet pole or its cross-arm
   earthed(s, W) {
-    for (const d of W) if (d.g || d.wet > .15) return d.f.c; const C = s.cable, k = s.hook, top = s.hoistNow; if (s.wireOff || s.L < 2.6) return null;
+    for (const d of W) if (d.g || d.wet > .15 || this.onPole(d)) return d.f.c; const C = s.cable, k = s.hook, top = s.hoistNow; if (s.wireOff || s.L < 2.6) return null;
     for (const q of C) if (q.y < s.sea.at(q.x, q.z, s.t, l_w).h) return q;
     for (const v of s.decks) { if (v.gone || !v.floor || Math.abs(k.x - v.pos.x) + Math.abs(k.z - v.pos.z) > (v.span || v.half * 2) + 2) continue; const l = v.local(k, t1), f = v.floor(l.x, l.y + .6, l.z); if (f > -50 && l.y - f < .25 && l.y - f > -.6) return k; }
+    for (const o of this.poles) { if (o.gone || Math.abs(top.x - o.pos.x) > 14 && Math.abs(k.x - o.pos.x) > 14 || Math.min(Math.abs(top.z - o.pos.z), Math.abs(k.z - o.pos.z)) > 14) continue; for (const [a, b, r] of this.timber(o)) for (let i = 0; i < C.length; i++) { between(i ? C[i - 1] : top, C[i], a, b, l_o); if (l_o.d < r + .03) return { x: a.x + (b.x - a.x) * l_o.t, y: a.y + (b.y - a.y) * l_o.t, z: a.z + (b.z - a.z) * l_o.t }; } }
     for (const o of this.poles) { if (o.gone || !o.arm || Math.abs(top.x - o.pos.x) > 14 && Math.abs(k.x - o.pos.x) > 14 || Math.min(Math.abs(top.z - o.pos.z), Math.abs(k.z - o.pos.z)) > 14) continue; for (let j = 0; j < o.arm.length - 1; j++) for (let i = 0; i < C.length; i++) { between(i ? C[i - 1] : top, C[i], o.arm[j], o.arm[j + 1], l_o); if (l_o.d < LINE.touch + .06) { const a = o.arm[j], b = o.arm[j + 1]; return { x: a.x + (b.x - a.x) * l_o.t, y: a.y + (b.y - a.y) * l_o.t, z: a.z + (b.z - a.z) * l_o.t }; } } }
     return null;
   }
-  // on: the cables the wire lies on or touches now [{ sp, p }]. hits: bodies that touched a cable in the last step [[d, sp]]. Is a circuit made? Then everybody on the wire is dead, at once
+  // The timber of a pole: [from, to, how thick], the pole itself and its cross-arm. Wet, and stood in flood water, it is earth
+  timber(o) { const p = o.pos; return o.timber || (o.timber = [[{ x: p.x, y: p.y - 12, z: p.z }, { x: p.x, y: p.y, z: p.z }, .16], [{ x: p.x - 1.1, y: p.y - .4, z: p.z }, { x: p.x + 1.1, y: p.y - .4, z: p.z }, .12]]); }
+  // Is any of this body against a pole or its cross-arm?
+  onPole(d) { const c = d.f.c; for (const o of this.poles) { if (o.gone || Math.abs(c.x - o.pos.x) > 2.6 || Math.abs(c.z - o.pos.z) > 1.6 || c.y > o.pos.y + 1.6) continue; for (const [a, b, r] of this.timber(o)) for (const q of d.all) { between(q, q, a, b, l_o); if (l_o.d < r + .14) return true; } } return false; }
+  // The line trips: no power from cable `from` on, all three, for the rest of the mission. The street lights past it go out (linesart.js fed), a cable there only catches the wire, and an end of one in the water is dead. The breaker tries once more, 3 s on: if they are still bridged it flashes again, and then it stays off
+  trip(s, from) { const off = new Set(this.spans.filter(x => x.from >= from && x.live)); for (const x of off) x.live = false; this.downed = this.downed.filter(D => !off.has(D.sp)); if (off.size) this.again = { t: s.t + 3, from, off }; s.lineTrips = (s.lineTrips || 0) + 1; }
+  // on: the cables the wire lies on or touches now [{ sp, p }]. hits: bodies that touched a cable in the last step [[d, sp]]. Earthed on a live one: everybody on the wire is dead, at once. Two phases and no earth: a flash, and the line trips
   circuit(s, on, hits) {
     const W = this.onWire(s), chest = d => ({ x: d.f.c.x, y: d.f.c.y, z: d.f.c.z }), kill = d => { s.emit('zap', d.f.c, 1.4); d.shockT = d.byLine = s.t; s.shocked = (s.shocked || 0) + 1; if (d.own) s.die(d); else s.slay(d); }, flash = (p, to) => { if (s.events.length < 60) s.events.push({ type: 'line', x: p.x, y: p.y, z: p.z, s: 1, to, k: 1 }); s.emit('arc', p, 1); };
     for (const [d, sp] of hits) if (W.includes(d)) on.push({ sp, p: chest(d) }); // the body of somebody on the wire is the wire
-    const live = on.filter(o => this.bare(o.sp)), other = live.find(o => o.sp.phase !== live[0].sp.phase), earth = live.length && !other ? this.earthed(s, W) : null, made = !!(other || earth);
-    if (made && (W.length || !s.lineLive)) { const to = [other ? other.p : { x: earth.x, y: earth.y, z: earth.z }, ...W.map(chest)]; for (const d of W) kill(d); flash(live[0].p, to); s.lineKind = other ? 'phases' : 'earth'; } s.lineLive = made;
-    for (const [d, sp] of hits) { if (W.includes(d) || !this.bare(sp) || !(d.own ? d.mode !== 'dead' : d.state !== 'lost') || !(d.g || d.wet > .15)) continue; const c = chest(d), to = [{ x: d.f.hip.x, y: d.f.hip.y - .9, z: d.f.hip.z }, c]; kill(d); flash(c, to); } // and somebody not on the wire who touches one while stood on something or in the water
+    const R = this.again, due = R && s.t >= R.t, back = due && on.some(o => o.sp.phase !== on[0].sp.phase && (R.off.has(o.sp) || R.off.has(on[0].sp))); if (due) this.again = null; if (back) { for (const x of R.off) x.live = true; s.lineLive = false; } // the breaker's one try, on a line that is still bridged
+    const live = on.filter(o => this.bare(o.sp)), other = live.find(o => o.sp.phase !== live[0].sp.phase), earth = live.length ? this.earthed(s, W) : null, made = !!(other || earth);
+    if (made && (W.length || !s.lineLive)) { const to = [...(other ? [other.p] : []), ...(earth ? [{ x: earth.x, y: earth.y, z: earth.z }, ...W.map(chest)] : [])]; if (earth) for (const d of W) kill(d); flash(live[0].p, to); s.lineKind = earth ? 'earth' : 'phases'; } s.lineLive = made;
+    // and somebody not on the wire who touches one while stood on something, in the water or against a pole
+    for (const [d, sp] of hits) { if (W.includes(d) || !this.bare(sp) || !(d.own ? d.mode !== 'dead' : d.state !== 'lost') || !(d.g || d.wet > .15 || this.onPole(d))) continue; const c = chest(d), to = [{ x: d.f.hip.x, y: d.f.hip.y - .9, z: d.f.hip.z }, c]; kill(d); flash(c, to); }
+    if (back) for (const x of R.off) x.live = false; else if (other) this.trip(s, Math.min(live[0].sp.from, other.sp.from));
   }
   // A cable parts at u along it: its boxes go from the pole, and where each half hangs into the water the water is live, as at the pole with the wrecked transformer
   part(s, sp, u = .5) {
     if (sp.cut) return; sp.cut = clamp(u, .1, .9); const o = this.poles[sp.from]; if (o) { o.solid = o.solid.filter(x => !(x.wire && x.n === sp.wire)); o.harmN = (o.harmN || 0) + 1; } const a = sp.a, b = sp.b, len = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / len, uz = (b.z - a.z) / len, p = sag(a, b, sp.slack, sp.cut, {}); s.emit('snap', p, .6);
-    for (const [e, g, l] of [[a, 1, len * sp.cut], [b, -1, len * (1 - sp.cut)]]) { const drop = e.y - s.sea.at(e.x, e.z, s.t, {}).h; if (l > drop * 1.08) this.downed.push({ e: V(e.x + g * ux * drop * .4, 0, e.z + g * uz * drop * .4), next: s.t + .6, k: 0 }); }
+    for (const [e, g, l] of [[a, 1, len * sp.cut], [b, -1, len * (1 - sp.cut)]]) { const drop = e.y - s.sea.at(e.x, e.z, s.t, {}).h; if (l > drop * 1.08 && sp.live !== false) this.downed.push({ sp, e: V(e.x + g * ux * drop * .4, 0, e.z + g * uz * drop * .4), next: s.t + .6, k: 0 }); }
   }
   // One house, for one step
   go(s, d, t) {
