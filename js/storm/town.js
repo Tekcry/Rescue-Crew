@@ -178,7 +178,7 @@ class Town {
   // Whoever is on the wire then is dead, and the wire is caught over the cable (lineStrike). Nobody is warned
   lines(s, t) {
     const L = this.spans; if (!L.length) return; const C = s.cable, n = C.length, top = s.hoistNow, k = s.hook, wire = !s.wireOff && s.L > 2.6; let near = null, x0 = top.x, x1 = top.x, z0 = top.z, z1 = top.z, y0 = top.y; for (const q of C) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); y0 = Math.min(y0, q.y); }
-    for (const d of s.dolls) if (d.lineHit) { const sp = d.lineHit; d.lineHit = null; if (d.own ? d.mode !== 'dead' : d.state !== 'lost' && (d === s.carry || d === s.hung || d === s.hung2 || d.state === 'held' || d.state === 'carried')) this.lineStrike(s, sp, null, d); } // somebody who touched one with their own body in the step before
+    for (const d of s.dolls) if (d.cableHit) { const sp = d.cableHit; d.cableHit = null; if (d.own ? d.mode !== 'dead' : d.state !== 'lost' && (d === s.carry || d === s.hung || d === s.hung2 || d.state === 'held' || d.state === 'carried')) this.lineStrike(s, sp, null, d); } // somebody who touched one with their own body in the step before
     for (const sp of L) {
       if (!this.lineUp(sp)) { sp.side = null; continue; } const a = sp.a, b = sp.b, ax = Math.min(a.x, b.x), bx = Math.max(a.x, b.x), az = Math.min(a.z, b.z), bz = Math.max(a.z, b.z), lo = Math.min(a.y, b.y) - sp.slack, hi = Math.max(a.y, b.y);
       for (const d of s.dolls) { const c = d.f.c; if (c.x < ax - 1.4 || c.x > bx + 1.4 || c.z < az - 1.4 || c.z > bz + 1.4 || c.y < lo - 1.4 || c.y > hi + 1.4 || d.inside || (d.own ? d.mode !== 'free' && d.mode !== 'off' && d.mode !== 'held' && d.mode !== 'dead' : d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving' || d.state === 'safe')) continue; (near || (near = [])).push([d, sp]); }
@@ -187,7 +187,7 @@ class Town {
       const pc = sag(a, b, sp.slack, u, l_a), len = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / len, nz = (b.x - a.x) / len, side = (wx - pc.x) * nx + (wz - pc.z) * nz >= 0 ? 1 : -1, through = k.y < pc.y - .05 && top.y > pc.y + .05 && u > .004 && u < .996 && best < 2.5, was = sp.side; sp.side = through ? side : null;
       if (!s.lineCatch && (best < LINE.touch || was && sp.side && was !== sp.side)) { const lead = (top.x - k.x) * nx + (top.z - k.z) * nz; this.lineStrike(s, sp, u, null, Math.abs(lead) > .05 ? Math.sign(lead) : was ? -was : -side); } /* which way the wire was going: the winch leads and the hook trails */
     }
-    s.lineNear = near;
+    s.cableNear = near;
     const c = s.lineCatch; if (c) { // caught, it stays caught however the hook swings under the cable. It comes off one way: the helicopter goes back over the cable to the side the wire came from, half a metre and more, and the wire lifts off the way it went on
       const p = c.p, on = (top.x - p.x) * c.n.x + (top.z - p.z) * c.n.z > -.5; c.free = on ? 0 : c.free + DT;
       if (s.wireOff || !this.lineUp(c.sp) || c.free > .3) { s.lineCatch = null; for (const sp of L) sp.side = null; }
@@ -290,9 +290,9 @@ Object.assign(Rescue.Sim.prototype, {
     if (bi && a.w) { a.x += x * (1 - bt); a.y += y * (1 - bt); a.z += z * (1 - bt); } if (b.w) { const f = bi && a.w ? bt : 1; b.x += x * f; b.y += y * f; b.z += z * f; }
     const k = this.hook; if (k.w && Math.hypot(k.x - p.x, k.y - p.y, k.z - p.z) < .45) { k.x = p.x; k.z = p.z; k.y = Math.min(k.y, p.y - .15); } // the hook does not go over: wound right in, or dragged right up, it jams under the cable
   },
-  // A cable is solid to a body: no part of anyone goes through one. Whoever it stopped is remembered (d.lineHit) for Town.lines
+  // A cable is solid to a body: no part of anyone goes through one. Whoever it stopped is remembered (d.cableHit) for Town.lines
   lineBodies() {
-    for (const [d, sp] of this.lineNear) { const a = sp.a, b = sp.b, X = b.x - a.x, Z = b.z - a.z, l2 = X * X + Z * Z || 1; for (const q of d.all) { if (!q.w) continue; const u = clamp(((q.x - a.x) * X + (q.z - a.z) * Z) / l2, 0, 1), c = sag(a, b, sp.slack, u, l_b); let x = q.x - c.x, y = q.y - c.y, z = q.z - c.z, n = Math.hypot(x, y, z); const w = (q.r || .1) + LINE.r; if (n >= w) continue; if (n < 1e-4) { x = 0; y = -1; z = 0; n = 1; } const k = (w - n) / n; q.x += x * k; q.y += y * k; q.z += z * k; d.lineHit = sp; } }
+    for (const [d, sp] of this.cableNear) { const a = sp.a, b = sp.b, X = b.x - a.x, Z = b.z - a.z, l2 = X * X + Z * Z || 1; for (const q of d.all) { if (!q.w) continue; const u = clamp(((q.x - a.x) * X + (q.z - a.z) * Z) / l2, 0, 1), c = sag(a, b, sp.slack, u, l_b); let x = q.x - c.x, y = q.y - c.y, z = q.z - c.z, n = Math.hypot(x, y, z); const w = (q.r || .1) + LINE.r; if (n >= w) continue; if (n < 1e-4) { x = 0; y = -1; z = 0; n = 1; } const k = (w - n) / n; q.x += x * k; q.y += y * k; q.z += z * k; d.cableHit = sp; } }
   }
 });
 Object.assign(Rescue, { Town, Roof, Hill, FLOOD, valley, LINE, sag });
