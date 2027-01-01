@@ -4,7 +4,7 @@
 // Exit 0 when every test passes, or fails only on lines that test/known-red.json excuses. An excused line is printed every time. A test that crashed, was stopped or failed without a FAIL line is never excused.
 // Nothing here shares a port, a file or a browser profile: the tests read the tree and print, and each browser is its own. So leave the tree alone while it runs.
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process'), root = path.join(__dirname, '..');
-const SET = ['swimmers', 'seats', 'smoke', 'hoist', 'same-flood-solo', 'dive-stays', 'strop', 'needs-basket', 'basket', 'ai-lands', 'powerlines', 'town-table', 'skid', 'same-trawler']; // the longest first, so that none of them is left to run on alone at the end
+const SET = ['swimmers', 'seats', 'smoke', 'hoist', 'same-flood-solo', 'dive-stays', 'strop', 'needs-basket', 'basket', 'ai-lands', 'powerlines', 'town-table', 'town-solids', 'skid', 'same-trawler']; // the longest first, so that none of them is left to run on alone at the end
 let out = null, atOnce = 4, minutes = 40, only = false; const more = [], a = process.argv.slice(2), bye = t => { console.error(t); process.exit(2); };
 for (let i = 0; i < a.length; i++) { const w = a[i]; if (w === '--out') out = a[++i]; else if (w === '--at-once') atOnce = +a[++i]; else if (w === '--minutes') minutes = +a[++i]; else if (w === '--only') only = true; else if (w.startsWith('--')) bye('no option ' + w); else more.push(w); }
 if (!(atOnce >= 1) || !(minutes > 0)) bye('--at-once and --minutes want a number'); if (only && !more.length) bye('--only wants the names of tests');
