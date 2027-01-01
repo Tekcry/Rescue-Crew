@@ -1,6 +1,6 @@
 {
- "name": "PREVIEW helmet-1 - Rescue Crew",
- "short_name": "PV helmet-1",
+ "name": "PREVIEW winch - Rescue Crew",
+ "short_name": "PV winch",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
