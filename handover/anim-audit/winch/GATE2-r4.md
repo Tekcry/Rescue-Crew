@@ -61,7 +61,21 @@ Not pictured: the wire closed in a fist. No live pose shows a fist on the bare w
 
 ## Tests
 
-TESTS
+Run one at a time on the build (logs in `winch/r4/logs/`):
+
+| Test | Result |
+|---|---|
+| line | 24 ok, 1 FAIL - "squall, wire clear ... hook never more than 3.9 m away". Same line fails on plain main. |
+| skid | 52 ok, 0 FAIL |
+| seats | 38 ok, 0 FAIL |
+| seat-lock | 85 ok, 0 FAIL |
+| swimmers | 28 ok, 0 FAIL |
+| hoist | 15 ok, 0 FAIL |
+| strop | 25 ok, 0 FAIL |
+| same.js trawler storm 90 | identical for 90 s, crew and solo |
+| smoke | 15 ok, 1 FAIL - menu longest frame 311 ms of 200 allowed, run alone. Plain main 672c19dd run alone straight after: same line FAIL, 274 ms (one round 621). The machine was loaded by other sessions; not from this branch. Not re-run on a quiet machine. |
+
+Kit: scenes above plus line-door FAIL 4 pairs 24.4 cm, rope-anchor FAIL 237 pairs 37.4 cm (old slide-rope poses, as r3: 254), winch-look FAIL 10 pairs (the hang alone). Kit out folder: handover/kit-out/r4 (not committed).
 
 ## Known, listed
 
@@ -73,4 +87,4 @@ TESTS
 
 ## Hours
 
-HOURS
+2.7 h agent time for r4 (estimate 1.5; the tests ran about three times slower than usual on the loaded machine).
