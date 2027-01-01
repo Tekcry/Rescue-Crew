@@ -1,0 +1,10 @@
+roof BEFORE (clamp off): steps on the surface 270 of 270; BOOT SUNK worst 19.2 cm, steps over 2 cm 245; FIN SUNK worst 36.8 cm, steps over 2 cm 270; HOVER (planted) worst 8.4 cm, steps over 2 cm 39; CROSSED steps 26
+roof AFTER: steps on the surface 270 of 270; BOOT SUNK worst 0.0 cm, steps over 2 cm 0; FIN SUNK worst 139.6 cm, steps over 2 cm 2; HOVER (planted) worst 7.7 cm, steps over 2 cm 74; CROSSED steps 25
+stairs BEFORE (clamp off): steps on the surface 440 of 440; BOOT SUNK worst 28.0 cm, steps over 2 cm 352; FIN SUNK worst 57.0 cm, steps over 2 cm 364; HOVER (planted) worst 17.1 cm, steps over 2 cm 46; CROSSED steps 0
+stairs AFTER: steps on the surface 440 of 440; BOOT SUNK worst 17.8 cm, steps over 2 cm 254; FIN SUNK worst 48.2 cm, steps over 2 cm 361; HOVER (planted) worst 22.4 cm, steps over 2 cm 102; CROSSED steps 0
+deck BEFORE (clamp off): steps on the surface 300 of 300; BOOT SUNK worst 0.0 cm, steps over 2 cm 0; FIN SUNK worst 0.1 cm, steps over 2 cm 0; HOVER (planted) worst 21.6 cm, steps over 2 cm 139; CROSSED steps 17
+deck AFTER: steps on the surface 300 of 300; BOOT SUNK worst 0.0 cm, steps over 2 cm 0; FIN SUNK worst 0.1 cm, steps over 2 cm 0; HOVER (planted) worst 21.6 cm, steps over 2 cm 139; CROSSED steps 17
+
+Drawn surface above the sim's floor (ground-skin.js, 1 Jan, v0.5.41): pitched house roof 12.1 cm (81 places, 11.2 to 13.0); flat roof 3.0 cm; tender deck 3.0 cm; tanker deck 0.5 cm; rig decks 0.0 cm; rig stairs -0.5 cm.
+
+On v0.5.42 (walking 3 m/s), ground-clamp-rc2: roof AFTER boot sunk over 2 cm in 16 of 270 steps (6 to 9 cm, fin 22 to 29 cm): one quarter-second stretch mid-slope just after the turn, cause not found. Crossed steps 0.
