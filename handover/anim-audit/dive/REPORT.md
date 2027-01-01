@@ -69,3 +69,23 @@ All run BEFORE the merge of main eedc9002; after the merge only a syntax check. 
 ## Hours
 
 About 1.6 h agent time (the tests ran two to three times slower than usual).
+
+## dive-skid-a: the dive from the skid is A held (owner, 1 Jan: "A held there too")
+
+Tag `dive-skid-a`, branch dive-feet (rc-dive), on dive-feet-first-rc1 + main eedc9002 (v0.5.35).
+
+- ON THE SKID: A held 0.6 s dives (same fill on the prompt as the doorway). A tap (0.3 s or less) climbs in, as today, now on letting go of the button. Let go between 0.3 and 0.6 s: nothing. X no longer dives anywhere.
+- A press made in the half second after stepping out, while the button is locked, is kept as long as it stays held. Without this, pressing A early and holding did nothing (found in the kit scene, which runs the real game loop). The same early press in the doorway seat is NOT kept - listed, not fixed.
+- DIVE HAND: the right hand is out of the face (kit: head pairs gone, were 7.6 cm). In the picture it is held about a hand's width in front of the mask, not on it. Toes: not changed (fins lead flat, as rc1).
+- Files: js/storm/sim.js, js/storm/ships.js (skid prompt).
+
+Tests changed (all for the new button, no check weakened):
+- test/skid.js: three skid-dive inputs from `clipHold` to A pressed and held; the "let go too soon" hold is 24 steps (was 15) so it is past a tap; the last hold 12 steps (was 10).
+- test/swimmers.js: six dive inputs from `clipHold` to A pressed and held.
+- test/dive-stays.js: the dive input from `clipHold` to A held, pressed again every 40 steps; the harness passes `up` through.
+- handover/tools/anim-audit-scenes.js scene 'dive': holds A from step 20 (was X from step 5).
+
+Results (logs in `logs-skid-a/`): skid 52 ok, swimmers 28 ok, seats 38 ok, 0 FAIL; same.js trawler storm 90 identical; dive-stays 5 ok 1 FAIL (storm seed 7 bobs 1.5 m, 1.2 allowed - as rc1). Seats ran before the last two hand moves. Smoke not run.
+Kit dive: FAIL 8 pairs, deepest 8.9 cm: feet on the skid step 5.9 and 5.3 (as main), left forearm in the vest 8.9, right hand on own upper arm 4.4, left hand on upper arm 3.5, upper arm on thigh 4.5 x2, upper arm on door frame 2.8 x2.
+Picture `strip-skid-a.jpg` (opened by me): wind-up on the skid, three frames of the fall, one from the front. Hold fill on the prompt not seen in a picture.
+Time: 1 h 40 (30 quoted): most of it waiting on runs on the loaded machine, plus three tries at the hand.

@@ -9,7 +9,7 @@ function game(M, W, solo, seed) { // what main.js does with one person as the sw
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 for (const [W, seed] of [['squall', 3], ['storm', 7]]) {
   const g = game('trawler', W, true, seed), s = g.s, d = s.swimmer, high = () => d.f.hip.y - s.sea.at(d.f.c.x, d.f.c.z, s.t, {}).h; g.run(2); let n = 0; while (d.mode !== 'skid' && n++ < 60) g.run(.1, { grab: true });
-  const t = s.target(), far = t ? flat(t.d.f.c, s.heli.pos) : 0; n = 0; while (!d.own.dive && d.mode === 'skid' && n++ < 200) g.run(1 / 60, { grab: n === 1, up: true }) /* the dive is the go-out button held (owner, 1 Jan): was clipHold */; const dived = !!d.own.dive, from = high(), tied = s.lead === d || d.mode === 'off';
+  const t = s.target(), far = t ? flat(t.d.f.c, s.heli.pos) : 0; n = 0; while (!d.own.dive && d.mode === 'skid' && n++ < 200) g.run(1 / 60, { grab: n % 40 === 1, up: true }) /* the dive is the go-out button held (owner, 1 Jan): was clipHold. Pressed again every 40 steps, because the first press lands inside the half second after stepping out when the button is locked */; const dived = !!d.own.dive, from = high(), tied = s.lead === d || d.mode === 'off';
   if (!(dived && far > 18 && tied)) { say(false, `${W} seed ${seed}: a dive from the step, tied on, over 18 m from the casualty, to try it with (dived ${dived}, ${far.toFixed(1)} m, mode ${d.mode})`); continue; }
   n = 0; while (d.wet < .3 && d.mode !== 'dead' && n++ < 600) g.run(1 / 60); const inT = s.t, L0 = s.L; let top = -9, wound = 0, ups = 0, lowL = L0;
   for (let i = 0; i < 480 && d.mode !== 'dead'; i++) { g.run(1 / 60); if (g.w < -.2 && d.wet > .3) ups++; top = Math.max(top, high()); lowL = Math.min(lowL, s.L); } wound = L0 - lowL;
