@@ -40,7 +40,7 @@ const NOSE = []; { const s0 = make('flood'); for (const v of s0.decks.filter(o =
   s.fresh(); ok('a new helicopter is whole', s.cabinHp === 1 && s.engineHp === 1 && s.skidHp === 1 && !s.fireT && !s.heliBlown && s.blades === 1);
 }
 // Coming down on a flat roof at a given speed
-const land = (vy, prep) => { const s = make('flood'), v = s.decks.filter(o => o.type === 'flat').sort((a, b) => b.hw * b.half - a.hw * a.half)[0], h = s.heli; put(s, V(v.pos.x, v.pos.y + 2.62 + 2, v.pos.z)); if (prep) prep(s); let t = 0; while (!s.landed && t < 4) { h.v.set(0, vy, 0); h.w.set(0, 0, 0); s.step(inp({ up: -1 })); t += 1 / 60; } for (let i = 0; i < 90; i++) s.step(inp({ up: -1 })); return s; };
+const land = (vy, prep) => { const s = make('flood'), v = s.decks.filter(o => o.type === 'flat' && !o.pitch).sort((a, b) => b.hw * b.half - a.hw * a.half)[0], h = s.heli; put(s, V(v.pos.x, v.pos.y + 2.62 + 2, v.pos.z)); if (prep) prep(s); let t = 0; while (!s.landed && t < 4) { h.v.set(0, vy, 0); h.w.set(0, 0, 0); s.step(inp({ up: -1 })); t += 1 / 60; } for (let i = 0; i < 90; i++) s.step(inp({ up: -1 })); return s; };
 { const a = land(-2), b = land(-5), c = land(-8.5), e = land(-16);
   ok('set down firmly nothing breaks', a.skidHp === 1 && a.cabinHp === 1 && a.hull > .95, `skids ${a.skidHp.toFixed(2)}, airframe ${a.hull.toFixed(2)}`);
   ok('a heavy landing bends the skids', b.skidHp < .85 && b.skidHp > 0 && b.cabinHp === 1 && b.blades === 1, `skids ${b.skidHp.toFixed(2)}, airframe ${b.hull.toFixed(2)}`);

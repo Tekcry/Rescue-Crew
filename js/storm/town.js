@@ -67,9 +67,9 @@ const P90 = Math.PI / 2, chimney = (x, z, h) => box(x - .45, x + .45, 0, h, z - 
 // A narrow roof along one side of a building, to stand on: an awning over the footpath, a verandah. face: the side it is on. deep: how far out it reaches. a0, a1: from where to where along that side. yIn, yOut: its height at the wall and at its outer edge.
 // posts: how far apart its posts stand at the outer edge, down to the street (none: it hangs from the wall). It slopes, and is solid as a few level strips, each step 7 cm or less
 const ledge = (id, face, deep, a0, a1, yIn, yOut, o = {}) => ({ id, face, deep, a0, a1, yIn, yOut, ...o });
-// Solid parts that are ready here but not drawn yet, so they are not in the game: nobody stands on air. Turn one on in the same change that draws it (townart.js). A test turns them on with globalThis.TOWNREADY
+// Solid parts that had to wait until they were drawn (townart.js, ledges and pitched). All are on: the drawing reads the same entries
 // verandahs: on x2, x5, w2 and m2 (with its floor below). depot: the low gable, 11 degrees, in place of a flat roof with units and a hut on it. awnings: the shops' at 2 m deep and 8 degrees; until then they are solid as they are drawn, 1.4 m deep and 17 degrees
-const READY = { verandahs: false, depot: false, awnings: false, ...globalThis.TOWNREADY }, awning = (face, a) => READY.awnings ? ledge('awning', face, 2, -a, a, -1.32, -1.6) : ledge('awning', face, 1.42, -a, a, -1.28, -1.72);
+const READY = { verandahs: true, depot: true, awnings: true, ...globalThis.TOWNREADY }, awning = (face, a) => READY.awnings ? ledge('awning', face, 2, -a, a, -1.32, -1.6) : ledge('awning', face, 1.42, -a, a, -1.28, -1.72);
 const PLAN = [
   ['bus', 'bus', 1.5, 22, .22, 1.3, 5.7, 1.15, { deep: 2.5, col: 0xe0b23b }],
   ['garage', 'flat', -16, -52, 0, 3.2, 3.8, .75, { col: 0xb9b2a2, door: 1 }],
