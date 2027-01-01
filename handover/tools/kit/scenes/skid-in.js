@@ -1,2 +1,2 @@
 // The animation audit's own scene 'skid-in', run through the kit: set-up, crew, clip and planted limbs are read from the checked worktree's handover/tools/anim-audit-scenes.js (see _audit.js). Folded in, nothing copied.
-module.exports = require('./_audit.js')('skid-in', { name: 'skid-in', area: 'heli' });
+module.exports = require('./_audit.js')('skid-in', { name: 'skid-in', area: 'heli', views: { back: { level: [0, .25, -4.2], hide: 'heli', clear: false /* the helicopter is not drawn, so the camera is not brought in to clear it */ } }, viewNotes: { back: 'from behind the body with the HELICOPTER NOT DRAWN in this one view (its hull hid the body): judge contact with the helicopter in the other three views' } });

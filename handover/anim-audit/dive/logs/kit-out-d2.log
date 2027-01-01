@@ -1,0 +1,36 @@
+dive ... FAIL 234 s
+door-sit ... pass 69.6 s
+
+KIT CHECK  C:/Users/Micha/RescueCrew/rc-dive  dive-feet cfcd8d5b +uncommitted  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+dive                  FAIL      145          9        8.7           7        0      0  yes             234
+door-sit              pass      211          0          0           0        0      0  -              69.6
+
+dive:
+  CLIP  Rescuer: torso in Rescuer: left forearm 8.7 cm at step 71 (77 steps, 68-144)
+  CLIP  Rescuer: head in Rescuer: right hand 7.6 cm at step 119 (58 steps, 87-144)
+  CLIP  Rescuer: right foot in helicopter skid step 5.8 cm at step 45 (59 steps, 0-58)
+  CLIP  Rescuer: left foot in helicopter skid step 5.3 cm at step 50 (58 steps, 0-57)
+  CLIP  Rescuer: left upper arm in Rescuer: left thigh 4.3 cm at step 70 (2 steps, 69-70)
+  CLIP  Rescuer: right upper arm in Rescuer: right hand 4 cm at step 37 (9 steps, 18-60)
+  ... 3 more pairs in run.json
+  JOINT Rescuer right elbow bent backwards 111.8 deg (limit 5) at step 14 (17 steps)
+  JOINT Rescuer right shoulder twisted outwards (the forearm folds 148 deg round from the front of the arm), past range by 57.8 deg (limit 0) at step 17 (19 steps)
+  JOINT Rescuer left hand jumped in one step by 11.5 cm (limit 8) at step 31 (11 steps)
+  JOINT Rescuer right hand jumped in one step by 10.3 cm (limit 8) at step 67 (5 steps)
+  JOINT Rescuer left elbow jumped in one step by 8.9 cm (limit 8) at step 30 (2 steps)
+  JOINT Rescuer right elbow jumped in one step by 8.4 cm (limit 8) at step 68 (2 steps)
+  ... 1 more joint lines in run.json
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  look at: step 14, step 17, step 31, step 45, step 50, step 71, step 119 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/RescueCrew/rc-dive/handover/kit-out/d2/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 338 s
+
+REVIEW SHEET (121 s): open C:/Users/Micha/RescueCrew/rc-dive/handover/kit-out/d2/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 21 of 28 pictured steps = 84 of 112 step pictures
+  tier 1 (measured fault): 11 steps, 44 pictures; tier 2 (worth a look): 6 steps, 24 pictures; tier 3 (key pose): 4 steps, 16 pictures
+  by rule (steps): CAMERA 4, KEY 7, PHASE 9, JOINT 5, KIT 7, CLIP 6, DEEP 1, MOTION 7
+  review-1.png to review-23.png: 1 first page, 21 enlarged pages, the rest index and lists
