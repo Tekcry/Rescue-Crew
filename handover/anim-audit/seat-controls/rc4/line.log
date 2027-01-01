@@ -1,0 +1,25 @@
+ok   pulls the hook in with the right hand from 8.9 m to 1.1 m in 3 s
+ok   hands off, the line stays round the waist and the hook stays in reach hook 1.2 m away after 4 s, grip 1.00 to 1.00
+ok   both hands take hold of the casualty with the line still held holding Captain, hook 2.8 m away
+ok   and fits the strop and hooks them on without letting the line go first strop 1.00, on the hook: true
+ok   B lets the line go 
+ok   knocked off their feet, the line is lost 
+ok   the strop can be fitted before the hook arrives hook 9.3 m away, strop 1.00
+ok   squall: an AI rescuer on the hull takes the guide line that comes down beside it in hand after 0.1 s
+ok   squall, wire round the skid: and with it keeps the hook in reach when the helicopter is carried 7 m off, without going after it hook never more than 2.5 m away, 2.4 m at the end; moved 0.6 m
+ok   squall: with a person's buttons only calm handR
+ok   squall: an AI rescuer on the hull takes the guide line that comes down beside it in hand after 0.1 s
+ok   squall, wire clear: and with it keeps the hook in reach when the helicopter is carried 7 m off, without going after it hook never more than 2.2 m away, 1.9 m at the end; moved 0.5 m
+ok   squall: with a person's buttons only calm handR
+ok   storm: an AI rescuer on the hull takes the guide line that comes down beside it in hand after 2.2 s
+ok   storm, wire round the skid: and with it keeps the hook in reach when the helicopter is carried 7 m off, without going after it hook never more than 3.2 m away, 2.6 m at the end; moved 1.4 m
+ok   storm: with a person's buttons only calm handR
+ok   storm: an AI rescuer on the hull takes the guide line that comes down beside it in hand after 2.2 s
+ok   storm, wire clear: and with it keeps the hook in reach when the helicopter is carried 7 m off, without going after it hook never more than 2.5 m away, 2.1 m at the end; moved 1.4 m
+ok   storm: with a person's buttons only calm handR
+ok   squall: an AI rescuer in the sea goes for a guide line let down out of its reach hook 9.2 m off, line in hand after 3.2 s
+ok   squall: hauls the hook to itself with the right hand and clips on hauled for 0.4 s, on the hook after 3.6 s
+ok   squall: with a person's buttons only calm handR clip
+ok   storm: an AI rescuer in the sea goes for a guide line let down out of its reach hook 7.4 m off, line in hand after 3.1 s
+ok   storm: hauls the hook to itself with the right hand and clips on hauled for 0.8 s, on the hook after 4.0 s
+ok   storm: with a person's buttons only calm handR clip

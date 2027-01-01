@@ -357,7 +357,7 @@ class Town {
     for (const d of s.people) { if (d.state !== 'water') continue; const c = d.f.c;
       if (c.z > EDGE + 40 || Math.abs(c.x) > 150) { d.state = 'lost'; s.emit('lost', c, 1); } // the river takes them under the bridge and away
     }
-    for (const d of s.swimmers) { const c = d.f.c; if (d.mode === 'free' && d.wet > .3 && !d.g && (c.z > EDGE + 40 || Math.abs(c.x) > 150)) { s.die(d); d.state = 'lost'; s.emit('lost', c, 1); } // and a rescuer with them
+    for (const d of s.swimmers) { const c = d.f.c; if (d.mode === 'free' && d.wet > .3 && !d.g && (c.z > EDGE + 40 || Math.abs(c.x) > 150) && Math.hypot(c.x - s.heli.pos.x, c.z - s.heli.pos.z) > 60 /* not while the helicopter is over them (owner, 2 Jan: a dive from the seat near the base pad was a death the moment they were wet) */) { s.die(d); d.state = 'lost'; s.emit('lost', c, 1); } // and a rescuer with them
     }
   }
 }

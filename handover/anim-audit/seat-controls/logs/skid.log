@@ -1,0 +1,47 @@
+ok   squall: a tap takes the hook, and they stay sat in the doorway skid
+ok   squall: and they sit there with it, clipped on, until the winch pays out 300 of 300 frames seated
+ok   squall: one line on the button: put it back, or held, dive Put hook back / hold to dive,Slide down
+ok   squall: the wire runs from the moment the winch is pressed wire moving after 0.30 s, on the wire after 0.78 s
+ok   squall: the winch takes them out and down 11.1 m out
+ok   squall: no hard jolt as their weight comes onto the wire 1.96 times their weight at most, 39 m/s2, 5.6 m/s
+ok   squall: wound up again they are seated, with no button pressed 
+ok   squall: in their seat, the hook in their lap 
+ok   squall: it rests their arms 
+ok   storm: a tap takes the hook, and they stay sat in the doorway skid
+ok   storm: and they sit there with it, clipped on, until the winch pays out 300 of 300 frames seated
+ok   storm: one line on the button: put it back, or held, dive Put hook back / hold to dive,Slide down
+ok   storm: the wire runs from the moment the winch is pressed wire moving after 0.30 s, on the wire after 0.78 s
+ok   storm: the winch takes them out and down 11.1 m out
+ok   storm: no hard jolt as their weight comes onto the wire 1.99 times their weight at most, 42 m/s2, 5.6 m/s
+ok   storm: wound up again they are seated, with no button pressed 
+ok   storm: in their seat, the hook in their lap 
+ok   storm: it rests their arms 
+ok   monster: a tap takes the hook, and they stay sat in the doorway skid
+ok   monster: and they sit there with it, clipped on, until the winch pays out 300 of 300 frames seated
+ok   monster: one line on the button: put it back, or held, dive Put hook back / hold to dive,Slide down
+ok   monster: the wire runs from the moment the winch is pressed wire moving after 0.30 s, on the wire after 0.78 s
+ok   monster: the winch takes them out and down 11.1 m out
+ok   monster: no hard jolt as their weight comes onto the wire 1.90 times their weight at most, 45 m/s2, 5.6 m/s
+ok   monster: wound up again they are seated, with no button pressed 
+ok   monster: in their seat, the hook in their lap 
+ok   monster: it rests their arms 
+ok   with a casualty on the hook they go straight up to the door, and the casualty goes in first 6.9 s
+ok   then the rescuer is seated after them, with no button pressed 
+ok   in their seat 
+ok   rescuer 1 has the hook in their hand, and the next who presses stays as they are 
+ok   and nobody is sat in a neighbour 0.10 m clear
+ok   a tap puts it back 
+ok   rescuer 2 has the hook in their hand, and the next who presses stays as they are 
+ok   and nobody is sat in a neighbour 0.11 m clear
+ok   a tap puts it back 
+ok   rescuer 3 has the hook in their hand, and the next who presses stays as they are 
+ok   and nobody is sat in a neighbour 0.20 m clear
+ok   a tap puts it back 
+ok   each has a place of their own -0.02 -1.04 1.10
+ok   holding the button in the seat, they dive straight from it, without the hook free
+ok   with the hook in their hand the other button does nothing 
+ok   the button let go too late for a tap and too soon for the dive: they stay as they are 
+ok   held on with the hook in their hand, they dive on the wire 
+ok   into the water, on the wire 
+ok   with the basket fitted they sit into it from the door, with no stop on the skid 
+ok   if the helicopter goes down with someone in the doorway with the hook, they go down with it, and are killed when it hits 
