@@ -211,16 +211,18 @@ class Town {
         const n = ex < ez ? t2.set(Math.sign(l.x), 0, 0) : t2.set(0, 0, Math.sign(l.z)); n.applyQuaternion(d.q); const e = Math.min(ex, ez), vn = j.v.dot(n); j.pos.addScaledVector(n, Math.min(e, .2)); if (vn < 0) j.v.addScaledVector(n, -vn * 1.2); }
     }
   }
+  // Muscles lift a body with about 1.2 times its weight at most and no faster than about 1 m/s. The push goes in at the trunk, which carries the head and limbs too: lift() is what holds the whole of them up
+  lift(d) { if (!d.coreM) d.coreM = d.core.reduce((a, q) => a + q.m, 0); return G * d.mass / d.coreM; }
   // What muscles do, once the water has had its say: pulling yourself out on to a roof, and holding on at the bridge
   pull(s, t) {
     for (const d of s.dolls) { const m = d.haul; if (!m) continue; if (t > m.end || m.d.gone || d.mode === 'dead' || d.down > 0 || d.own && d.mode !== 'free' && d.mode !== 'off') { d.haul = null; continue; } if (t < m.from) continue; // pulling themselves out on to a roof
       if (m.pipe) { // hand over hand up the pipe, face to the wall, and in over the gutter at the top. It takes it out of the arms, and they fall if those give out
-        const r = m.d, top = r.pos.y + d.tall * .75, c = d.f.hip; m.y = Math.min(top + .2, Math.max(m.y, c.y - .15) + DT * (1 + .35 * Math.sin(t * 7))); s.as(d, () => { s.grip = Math.max(0, s.grip - DT * .1); if (!s.grip) d.haul = null; }); if (!d.haul) { s.emit('slip', d.f.c, 1); continue; }
-        if (c.y < top) { const at = r.world(m.pipe.x + Math.sign(m.pipe.x) * .52, 0, m.pipe.z, t1), v = r.velAt(at, t2), x = at.x - c.x, y = m.y - c.y, z = at.z - c.z; for (const q of d.core) { q.ax += clamp(x * 46 - (q.vx - v.x) * 10, -34, 34); q.ay += clamp(y * 60 - (q.vy - 1) * 12 + G, -12, 50); q.az += clamp(z * 46 - (q.vz - v.z) * 10, -34, 34); } continue; }
-        m.pipe = null; m.end = t + 2.2;
+        const r = m.d, top = r.pos.y + d.tall * .75, c = d.f.hip; m.y = Math.min(top + .2, Math.max(m.y, c.y - .15) + DT * .9); /* a steady 0.9 m/s, hand over hand */ s.as(d, () => { s.grip = Math.max(0, s.grip - DT * .1); if (!s.grip) d.haul = null; }); if (!d.haul) { s.emit('slip', d.f.c, 1); continue; }
+        if (c.y < top) { const at = r.world(m.pipe.x + Math.sign(m.pipe.x) * .52, 0, m.pipe.z, t1), v = r.velAt(at, t2), x = at.x - c.x, y = m.y - c.y, z = at.z - c.z; const up = this.lift(d); for (const q of d.core) { q.ax += clamp(x * 46 - (q.vx - v.x) * 10, -6, 6); q.ay += clamp(clamp(y * 60, -12, 2) - (q.vy - .9) * 12 + up, -12, up * 1.2); q.az += clamp(z * 46 - (q.vz - v.z) * 10, -6, 6); } continue; }
+        m.pipe = null; m.end = t + 5;
       }
       const r = m.d, to = r.world(m.x, r.level(m.x) + d.tall * .85, m.z, t1), c = d.f.hip, x = to.x - c.x, y = to.y - c.y, z = to.z - c.z; if (Math.hypot(x, z) < .3 && y < .25) { d.haul = null; continue; }
-      const over = y < d.tall * .6; for (const q of d.core) q.ay += clamp(y * 34 - q.vy * 9, -10, 46); for (const q of over ? d.all : d.core) { const k = over ? 1 : .3; q.ax += clamp(x * 30 * k - q.vx * 8, -40, 40); q.az += clamp(z * 30 * k - q.vz * 8, -40, 40); } } // up first, then the whole of them in over the edge
+      if (!m.slow) { m.slow = true; m.end += 4; } /* it takes as long as a person takes */ const over = y < d.tall * .6, up = this.lift(d), n = Math.hypot(x, z) || 1, go = Math.min(1, n * 2.5) * (over ? 1 : .3) / n; for (const q of d.core) q.ay += clamp(up + (clamp(y * 2.5, -1, 1) - q.vy) * 10, -10, up * 1.2); for (const q of over ? d.all : d.core) { q.ax += clamp((x * go - q.vx) * 8, -12, 12); q.az += clamp((z * go - q.vz) * 8, -12, 12); } } // up first, then the whole of them in over the edge
     for (const d of s.people) { if (d.state !== 'water') continue; const c = d.f.c;
       if (c.z > EDGE + 40 || Math.abs(c.x) > 150) { d.state = 'lost'; s.emit('lost', c, 1); } // the river takes them under the bridge and away
     }
