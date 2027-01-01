@@ -113,7 +113,7 @@ class Field extends Ship {
   constructor(x, z) { super({ kind: 'field', x, z, half: 60, hw: 60, deep: 30, taper: 0, free: 0, house: null, ramp: null, pipes: null, rails: false, solid: [], side: 1 }); this.pos.set(x, 0, z); this.span = 85; this.done(); }
   move() { this.pp.copy(this.pos); this.pq.copy(this.q); }
   width() { return this.hw; } level(x, z) { return valley(this.pos.x + x, this.pos.z + (z || 0)); } slope() { return 0; }
-  floor(x, y, z) { if (Math.abs(x) > this.hw || Math.abs(z) > this.half) return -99; const h = this.level(x, z); return h < -5 || y < h - 1.5 ? -99 : h; }
+  floor(x, y, z) { if (Math.abs(x) > this.hw || Math.abs(z) > this.half) return -99; const h = this.level(x, z); return h < -5 ? -99 : h; } /* the hill is solid all the way down: nothing is under it, so somebody found below the ground is stood back on it (owner, 2 Jan: "I fell through the surrounding hill ... it's hollow") */
   out(p, r, n) { this.hitBy = null; const f = this.floor(p.x, Math.max(p.y, -4), p.z), up = f < -50 ? 0 : f + r - p.y; if (up <= 0) return 0; n.set(0, 1, 0); return up; }
   railed() { return false; } lee() { return false; } covered() { return false; } top() { return -99; } close() { return []; } open(l, o) { return o.copy(l); } route(a, b, o) { return o.copy(b); } edge() { return null; }
 }
@@ -198,8 +198,11 @@ class Town {
     { const l = this.decks.filter(d => d.type === 'pole'), d = l[Dice.roll() * l.length | 0]; d.trafo = true; this.live = { d, e: V(d.home.x + 2.6, 0, d.home.z + 3.4), next: 2, k: 0 }; } // the pole that has been hit
     this.fates(s); for (const d of s.people) { d.roam = 1e9; d.dry = 1; }
   }
+  ground(s, d) { const c = d.f.c; if (upSide(c.x, c.z) < -45) return; const h = valley(c.x, c.z); if (h < -5 || c.y - h > 3) return; { let deep = 0; for (const q of d.all) { const e = valley(q.x, q.z) - q.y; if (e > deep) deep = e; } if (deep > .25) for (const q of d.all) { q.y += deep; q.py += deep; } } /* found IN the ground (fell through it before it was solid, or let down into it): the whole body is stood back on the surface at once, carrying no speed from it, rather than thrown out by the floor */ for (const f of s.decks) if (f.kind === 'field' && Math.abs(f.pos.x - c.x) < 50 && Math.abs(f.pos.z - c.z) < 50) return; s.decks.push(new Field(Math.round(c.x / 40) * 40, Math.round(c.z / 40) * 40)); }
   field(s) { const p = s.heli.pos; let f = s.decks.find(d => d.kind === 'field' && Math.abs(d.pos.x - p.x) + Math.abs(d.pos.z - p.z) < 40); if (!f) s.decks.push(f = new Field(Math.round(p.x), Math.round(p.z))); return f; }
   step(s, t) {
+    // THE VALLEY SIDES ARE GROUND FOR PEOPLE TOO, everywhere, not only where the helicopter has landed: a patch of hillside is laid under anybody who comes within 3 m of the slope (walking up out of the flood, swimming at it, let down on it)
+    for (const d of s.swimmers) this.ground(s, d); for (const d of s.people) if (d.state !== 'lost' && d.state !== 'safe' && d.state !== 'aboard') this.ground(s, d);
     { const h = s.heli; if (!s.parked && upSide(h.pos.x, h.pos.z) > -20) { // the valley sides are solid: skids and tail come down on them, and hard is expensive
       let deep = 0, hit = 0; for (const l of SKIDS) { const p = h.point(l, t1), d = valley(p.x, p.z) - p.y; if (d > deep) { deep = d; hit = Math.max(0, -h.velAt(p, t2).y); } }
       if (deep > 0) { const x = h.pos.x, z = h.pos.z, nx = -(valley(x + 2, z) - valley(x - 2, z)) / 4, nz = -(valley(x, z + 2) - valley(x, z - 2)) / 4, l = 1 / Math.sqrt(nx * nx + nz * nz + 1), into = -(h.v.x * nx + h.v.y + h.v.z * nz) * l; h.pos.y += Math.min(deep, .6); if (into > 0) { h.v.x += nx * l * into; h.v.y += l * into; h.v.z += nz * l * into; } h.v.x *= .94; h.v.z *= .94; h.w.multiplyScalar(.94); const v = Math.max(into, hit); if (v > 1.6 && s.downT === null && !s.over) { s.damage(v * .05, 'hit'); s.emit('strike', h.pos, v); } else s.hillside = this.field(s); } } }
