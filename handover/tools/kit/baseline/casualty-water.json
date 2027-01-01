@@ -1,0 +1,13 @@
+{
+ "scene": "casualty-water",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 361,
+ "pairs": {
+  "Casualty: head | Casualty: left hand": 9.3,
+  "Casualty: head | Casualty: right forearm": 10.2,
+  "Casualty: head | Casualty: right hand": 10.7,
+  "Casualty: left forearm | Casualty: torso": 4.3,
+  "Casualty: right forearm | Casualty: torso": 2.4
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "scene": "hull-feet",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 361,
+ "pairs": {
+  "Rescuer: left foot | Rescuer: right foot": 23.5,
+  "Rescuer: left foot | Rescuer: right shin": 9.5,
+  "Rescuer: left shin | Rescuer: right foot": 19.7,
+  "Rescuer: left shin | Rescuer: right shin": 6.9,
+  "Rescuer: left thigh | Rescuer: right shin": 3.4,
+  "Rescuer: right foot | Rescuer: right thigh": 8.2,
+  "Rescuer: right foot | hull fitting": 18,
+  "Rescuer: right hand | Rescuer: right upper arm": 2.1,
+  "Rescuer: right hand | hull fitting": 16,
+  "Rescuer: right shin | hull fitting": 11.1,
+  "Rescuer: right thigh | hull fitting": 12.2
+ }
+}

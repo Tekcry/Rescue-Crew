@@ -1,0 +1,29 @@
+{
+ "scene": "deck-walk",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 385,
+ "pairs": {
+  "Rescuer: left foot | Rescuer: right foot": 6.5,
+  "Rescuer: left foot | Rescuer: right shin": 10.7,
+  "Rescuer: left foot | Rescuer: right thigh": 6.4,
+  "Rescuer: left foot | deck and fittings": 3.3,
+  "Rescuer: left forearm | Rescuer: left shin": 2.4,
+  "Rescuer: left forearm | Rescuer: left thigh": 4.9,
+  "Rescuer: left forearm | Rescuer: torso": 2.9,
+  "Rescuer: left hand | Rescuer: left shin": 5.1,
+  "Rescuer: left hand | Rescuer: left thigh": 10.8,
+  "Rescuer: left shin | Rescuer: right foot": 10.6,
+  "Rescuer: left shin | deck and fittings": 2.1,
+  "Rescuer: left thigh | Rescuer: left upper arm": 3.8,
+  "Rescuer: left thigh | Rescuer: right foot": 7.3,
+  "Rescuer: right foot | deck and fittings": 3.5,
+  "Rescuer: right forearm | Rescuer: right thigh": 6.1,
+  "Rescuer: right forearm | Rescuer: torso": 12.9,
+  "Rescuer: right hand | Rescuer: right shin": 11.5,
+  "Rescuer: right hand | Rescuer: right thigh": 13.1,
+  "Rescuer: right hand | Rescuer: right upper arm": 2.5,
+  "Rescuer: right hand | Rescuer: torso": 9.5,
+  "Rescuer: right thigh | Rescuer: right upper arm": 2.6
+ }
+}

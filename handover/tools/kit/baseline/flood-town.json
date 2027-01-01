@@ -1,0 +1,23 @@
+{
+ "scene": "flood-town",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 121,
+ "pairs": {
+  "Rescuer: left foot | Rescuer: left hand": 6.6,
+  "Rescuer: left foot | Rescuer: right foot": 5.4,
+  "Rescuer: left forearm | Rescuer: left thigh": 16.7,
+  "Rescuer: left forearm | Rescuer: torso": 5.1,
+  "Rescuer: left hand | Rescuer: left shin": 4.3,
+  "Rescuer: left hand | Rescuer: left thigh": 14.3,
+  "Rescuer: left hand | Rescuer: torso": 5.2,
+  "Rescuer: left thigh | Rescuer: left upper arm": 5.6,
+  "Rescuer: right foot | Rescuer: right hand": 6.6,
+  "Rescuer: right forearm | Rescuer: right thigh": 16.7,
+  "Rescuer: right forearm | Rescuer: torso": 11.2,
+  "Rescuer: right hand | Rescuer: right shin": 4.4,
+  "Rescuer: right hand | Rescuer: right thigh": 14.3,
+  "Rescuer: right hand | Rescuer: torso": 5.2,
+  "Rescuer: right thigh | Rescuer: right upper arm": 5
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "scene": "bench-rest",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 121,
+ "pairs": {
+  "Casualty: head | helicopter winch operator seat and cabin fittings": 14.3,
+  "Casualty: left foot | helicopter cabin floor": 4.2,
+  "Casualty: left forearm | Casualty: left shin": 3.4,
+  "Casualty: left forearm | Casualty: left thigh": 5.5,
+  "Casualty: left forearm | Casualty: torso": 2.7,
+  "Casualty: left hand | Casualty: left shin": 4.5,
+  "Casualty: left hand | Casualty: left thigh": 6.5,
+  "Casualty: left shin | helicopter winch operator seat and cabin fittings": 2.3,
+  "Casualty: left thigh | helicopter winch operator seat and cabin fittings": 2.8,
+  "Casualty: right foot | helicopter cabin floor": 3.7,
+  "Casualty: right forearm | Casualty: right thigh": 4.5,
+  "Casualty: right hand | Casualty: right shin": 4.5,
+  "Casualty: right hand | Casualty: right thigh": 6.5,
+  "Casualty: right shin | helicopter winch operator seat and cabin fittings": 2.4,
+  "Casualty: right thigh | helicopter winch operator seat and cabin fittings": 3.5,
+  "Casualty: torso | helicopter winch operator seat and cabin fittings": 2.1
+ }
+}

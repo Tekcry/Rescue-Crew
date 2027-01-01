@@ -1,0 +1,13 @@
+{
+ "scene": "line-door",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 181,
+ "pairs": {
+  "Rescuer: head | Rescuer: right forearm": 23.8,
+  "Rescuer: head | Rescuer: right hand": 24.7,
+  "Rescuer: head | Rescuer: right upper arm": 11.9,
+  "Rescuer: left foot | Rescuer: right foot": 4.9,
+  "Rescuer: right hand | Rescuer: right upper arm": 5.9
+ }
+}
