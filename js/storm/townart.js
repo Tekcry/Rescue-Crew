@@ -169,8 +169,8 @@ function hill(d) {
 // The town lies on the floor of a mountain valley, with the river running down it. Everything from here on is drawn only: the physics knows the valley floor as open water.
 // One mesh carries the ground, its fields and hedges, the roads, the railway's banks and cuttings and every building outside the town; trees are one shape drawn many times.
 const clamp = Rescue.clamp, DECK = 4.9, RZ = 126, h2 = (i, j) => rnd(i * 12.9898 + j * 78.233 + 1.7);
-const axis = z => { const e = Math.max(0, Math.abs(z) - 215); return 8 + 14 * Math.sin(z * .006 + .5) + Math.sign(z) * e * e * .0052; }, halfW = z => 188 + 12 * Math.sin(z * .0045 + 2), out = (x, z) => Math.abs(x - axis(z)) - halfW(z); // how far up the valley side a place is; below 0 is the flooded floor. The river bends out of sight at each end
-const rawH = (x, z) => { const s = out(x, z); if (s <= 0) return -6; const k = Math.min(1, s / 110); return -3.2 + s * .14 + s * s * .0011 + k * (9 * Math.sin(x * .021 + z * .013) * Math.sin(z * .017 - x * .008) + 5 * Math.sin(x * .05 - z * .031 + 2)); };
+const NET = Rescue.valleyNet /* the valley's ground: ONE source, in town.js, that the sim stands people on and this file draws */, axis = NET.axis, halfW = NET.halfW, out = NET.out; // how far up the valley side a place is; below 0 is the flooded floor. The river bends out of sight at each end
+const rawH = NET.rawH;
 // Flat-faced shapes gathered into one mesh, each face with its own colour
 function Shapes() {
   const p = [], c = [], k = new T.Color();
@@ -208,14 +208,14 @@ vec3 c=mix(vc*l,vec3(.006,.009,.016)+vc*.02,nt);float e=fogDensity*length(wp-cam
 #include <colorspace_fragment>
 gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp(f,0.,1.));}` });
 function * valleySteps() {
-  const g = new T.Group(), B = Shapes(), xs = [], zs = [], shoreE = axis(RZ) + halfW(RZ), shoreW = axis(RZ) - halfW(RZ); yield;
+  const g = new T.Group(), B = Shapes(), xs = NET.xs, zs = NET.zs, shoreE = axis(RZ) + halfW(RZ), shoreW = axis(RZ) - halfW(RZ); yield;
   // where the railway goes into the hill at each end: far enough up the valley side for a tunnel mouth
-  const portal = s => { let x = s > 0 ? shoreE : shoreW; while (rawH(x, RZ) < DECK + 7.8) x += s * 2; return Math.round(x); }, pE = portal(1), pW = portal(-1), onLine = z => z === RZ - 7 || z === RZ + 7; yield;
-  for (let v = -448; v <= 448; v += 28) { xs.push(v); yield; zs.push(v); yield; } yield; xs.push(-77, -75.4, 75.4, 77, pE - .6, pE, pW, pW + .6); yield; zs.push(RZ - 7, RZ + 7); yield; xs.sort((a, b) => a - b); yield; zs.sort((a, b) => a - b); yield;
+  const pE = NET.pE, pW = NET.pW, onLine = NET.onLine; yield;
+  yield;
   // the ground is a net of flat pieces; the two lines either side of the track are levelled to carry it, as a bank across the valley floor and a cutting into its sides
-  const H = xs.map(x => zs.map(z => onLine(z) && (x >= 77 && x < pE - .3 || x <= -77 && x > pW + .3) ? DECK - .5 : rawH(x, z))); yield;
-  const cell = (a, v) => { let i = 0; while (i < a.length - 2 && a[i + 1] <= v) i++; return i; }; yield;
-  const gh = (x, z) => { const i = cell(xs, x), j = cell(zs, z), u = clamp((x - xs[i]) / (xs[i + 1] - xs[i]), 0, 1), w = clamp((z - zs[j]) / (zs[j + 1] - zs[j]), 0, 1), a = H[i][j], b = H[i + 1][j], c = H[i][j + 1], d = H[i + 1][j + 1]; return u + w <= 1 ? a + u * (b - a) + w * (c - a) : d + (1 - u) * (c - d) + (1 - w) * (b - d); }; yield;
+  const H = NET.H; yield;
+  yield;
+  const gh = NET.height; yield;
   const FIELD = [0xc0b27a, 0xb6a86a, 0xa8a664, 0xd0be80, 0xa08a5c, 0xb2ad70, 0xc8b874, 0x9ca262], woody = (x, z) => .5 + .5 * Math.sin(x * .013 + 1) * Math.sin(z * .011 + 2) + (out(x, z) - 95) / 150 > .62; yield;
   // what each piece of ground is: -1 the railway, 0 the muddy edge, 1 woodland, 2 and up a field. Fields are two pieces long, running up the slope, and laid like bricks
   const kind = (i, j) => { if (i < 0 || j < 0 || i >= xs.length - 1 || j >= zs.length - 1) return 1; const x = (xs[i] + xs[i + 1]) / 2, z = (zs[j] + zs[j + 1]) / 2, s = out(x, z); if (zs[j] === RZ - 7 && Math.abs(x) > 76 && (x < pE && x > pW)) return -1; if (s < 6) return 0; if (s > 200 || woody(x, z)) return 1; return 2 + Math.floor(h2(Math.floor((i + (j & 1)) / 2) + (j & 1) * 71, j) * 9973); }; yield;
@@ -248,8 +248,8 @@ function * valleySteps() {
     const [bx, bz] = P(8, -6), by = y(bx, bz); keepOff.push([...P(8, -12), ...P(8, 1), 8.5], [...P(17, 5), ...P(17, 5), 5], [...P(-8, -14), ...P(4, -14), 5.5]); B.box(bx, by, bz, 10, 6, 17, yaw, i % 2 ? 0x9c6a50 : 0xa3adb0); B.gable(bx, by + 6, bz, 10, 17, 3.6, yaw, 0x5a6068, i % 2 ? 0x9c6a50 : 0xa3adb0, .7); const o = B.at(bx, by, bz, yaw), dA = o(-2, 0, 8.56), dB = o(2, 0, 8.56), dC = o(2, 4.2, 8.56), dD = o(-2, 4.2, 8.56); B.quad(dA, dB, dC, dD, 0xe8e2d0);
     const [sx, sz] = P(17, 5), sy = y(sx, sz); B.cyl(sx, sy, sz, 2.3, 10.5, 8, 0xb9c0c4, 0xb9c0c4); B.cyl(sx, sy + 10.5, sz, 2.4, 1.6, 8, 0x8a9aa8, 0x8a9aa8, .2); const [hx, hz] = P(-2, -14), hy = y(hx, hz); B.box(hx, hy, hz, 12, 3.6, 6, yaw, 0x7b858b, 0x59636e); tractor(...P(1, 6), yaw + .6 + i, i % 2 ? 0x2f7a3a : 0xc8402a);
     for (const [lx, lz] of [[-18, -6], [-16, 12], [20, -14], [14, 16]]) { const [tx, tz] = P(lx, lz); trees.push([tx, gh(tx, tz), tz, 1.3 + .4 * h2(lx, i), false]); } const [lx, lz] = P(-4, -2); lights.push([lx, gh(lx, lz) + 5.5, lz, 1.4]); }; yield;
-  [[276, -78, .4], [318, 64, -.5], [286, 196, .2], [-262, -62, 2.9], [-276, 118, -2.6], [-258, 236, 3.3], [330, -150, .9]].forEach(([x, z, yaw], i) => { farm(x, z, yaw, i); ribbon([[x, z], x > 0 ? [x - 24, z + 14] : [x + 24, z - 12]], 3, 0x7a705c, .25); }); yield;
-  [[250, -42, .3], [268, -14, 3.2], [290, -38, .2], [322, -30, 3.5], [352, -62, .6], [258, 36, 1.4], [264, 84, 1.7], [-232, 36, .1], [-246, -4, 3], [-272, 40, .2], [-300, 16, 3.3], [-306, 44, .1], [-324, 12, 3.2], [-236, -70, -1.5], [-244, -140, -1.6], [304, 156, -1.5]].forEach(([x, z, yaw], i) => home(x, z, yaw, i)); yield;
+  NET.FARMS.forEach(([x, z, yaw], i) => { farm(x, z, yaw, i); ribbon([[x, z], x > 0 ? [x - 24, z + 14] : [x + 24, z - 12]], 3, 0x7a705c, .25); }); yield;
+  NET.HOMES.forEach(([x, z, yaw], i) => home(x, z, yaw, i)); yield;
   // the railway: rails and sleepers on the bank each side of the bridge, a tunnel mouth where it meets the hill, and a station on the town's side of the valley with a train held at it
   for (const [x0, x1] of [[77, pE + 3], [pW - 3, -77]]) { const y = DECK - .5, L = x1 - x0, xm = (x0 + x1) / 2; yield; for (const s of [-1, 1]) { B.box(xm, y + .1, RZ + s * .72, L, .14, .1, 0, 0x39414e); yield; yield; } for (let x = x0 + 1; x < x1; x += 1.9) { B.quad([x - .13, y + .08, RZ - 1.25], [x - .13, y + .08, RZ + 1.25], [x + .13, y + .08, RZ + 1.25], [x + .13, y + .08, RZ - 1.25], 0x6b4a2e); yield; yield; } } yield;
   for (const [x, s] of [[pE, 1], [pW, -1]]) { B.box(x - s * .2, DECK - .5, RZ, 1.4, 8.4, 11, 0, 0x8c8a84, 0x9a968c); yield; B.box(x - s * .95, DECK - .5, RZ, .5, 6.2, 6.4, 0, 0x0c0f12); yield; B.box(x - s * .9, DECK + 5.7, RZ, .9, .7, 8, 0, 0xb0aca2); yield; } yield;
