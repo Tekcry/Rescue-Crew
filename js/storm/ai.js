@@ -16,7 +16,7 @@ class Mate {
     this.nose = null; const o = this.fly(s), h = s.heli, T = s.tip || { x: 0, y: 0 }, soft = v => v * (.45 + .55 * Math.abs(v)), K = this.quick, still = s.hold && Math.abs(o.x) + Math.abs(o.y) < .02;
     const stick = (want, now, most) => clamp(FLY.stick((now + (want - now) * Math.max(1, K / FLY.ease)) / most), -1, 1); const c = Math.cos(s.yaw), n = Math.sin(s.yaw), gk = 9.81 * (1 + FLY.push), wr = -(s.air.x * c - s.air.z * n) / gk, wp = (s.air.x * n + s.air.z * c) / gk; if (!still) { o.x = stick(soft(o.x) * .34 + wr, T.x, FLY.roll); o.y = stick(soft(o.y) * .36 + wp, T.y, FLY.pitch); } // and leans into whatever the wind is doing
     const sp = Math.hypot(h.v.x, h.v.z), out = s.swimmer.mode === 'off' || s.hung; let to = null; if (this.nose && this.nose.d > 13) to = Math.atan2(-this.nose.x, -this.nose.z); else if (this.keep === undefined) this.keep = s.yaw; if (to !== null) this.keep = to; // nose towards where it is going, and held there once it arrives
-    const e = wrap(this.keep - s.yaw); o.yaw = clamp(-e * 1.5 - (s.yawR || 0) * .35, -1, 1) * (out ? .45 : sp > 6 ? 1 : .8); if (Math.abs(e) < .05) o.yaw = clamp(-(s.yawR || 0) * .5, -.3, .3); o.winch = this.reel(s); o.line = this.guide(s); return o;
+    const e = wrap(this.keep - s.yaw); o.yaw = clamp(-e * 1.5 - (s.yawR || 0) * .35, -1, 1) * (out ? .45 : sp > 6 ? 1 : .8); if (Math.abs(e) < .05) o.yaw = clamp(-(s.yawR || 0) * .5, -.3, .3); o.winch = this.reel(s); { const b = this.basketJob(s); if (b !== null) o.winch = b; } o.line = this.guide(s); return o;
   }
   ashore(s) { return !!s.base && s.loose && s.swimmer.g === s.base && !s.tow; } // a new swimmer waiting on the pad
   // The guide line goes down when the hook will not stay near a swimmer on a deck
@@ -54,6 +54,9 @@ class Mate {
   // It holds from the dive until the helicopter has come to them once, they are back at the door, or they touch the winch themselves: after that it is as before. Their own winch buttons and the "Winch up" order still lift them
   dived(s, sw, far) { if (!this.beside || !this.beside(sw)) return false; if (sw.own.dive) this.diveT = s.t; else if (!far || sw.mode !== 'off' || (s.handT ?? -9) > this.diveT) this.diveT = null; return this.diveT != null && !s.carry; }
   // Beside a person the winch never lifts a casualty who is only held: it waits for the strop. Paying out is not held back, and the person's own winch buttons are theirs
+  // The basket, when a rescuer calls for it (s.askBasket): wind in, hang it on the hook, and the winch goes on as it would with the strop. When nobody lying hurt is left for it and it is empty, wind in and take it off again:
+  // in a big sea nobody in the water can be got into it by one rescuer. null: nothing to do with the basket, the winch is as it was
+  basketJob(s) { const free = !s.hung && !s.hung2 && !s.carry && (!s.lead || s.lead.mode === 'sill'), f = s.basketFor, want = !!f && !s.basket, off = s.basket && !f && !s.tow && !!this.basMine; if (!s.basket && !want) this.basMine = false; if (!want && !off || !free || s.over) return null; if (s.L > 2.55) return -1; if (s.t - (this.basT ?? -9) > 1.5) { this.basT = s.t; s.wantBasket = true; this.basMine = want; /* only a basket it hung itself on a call is its own to take off: one a person fitted or ordered stays (test/basket.js) */ } return 0; }
   reel(s) { const w = this.reel0(s), p = this.man || this.beside; return w < 0 && s.carry && !s.latched && p && p(s.swimmer) ? 0 : w; }
   reel0(s) {
     if (this.man) { const w = this.handsOff(s); if (w !== null) return w; }
@@ -134,7 +137,7 @@ class Mate {
       if (work) { if (act) o.clip = true; return o; } return up();
     }
     if (this.spentUp(s) || (this.deep > 4 && s.canClimb)) return up();
-    if (sw.g && !s.town && sound(sw.g) && s.people.some(d => d.state === 'deck')) { if (act) o.clip = true; return o; } // on a ship there is a deck to run about on; on a roof the rope is the way off again
+    if (sw.g && (s.town ? s.needsBasket(g.d) && g.dist < 6 : sound(sw.g) && s.people.some(d => d.state === 'deck'))) { if (act) o.clip = true; return o; } /* on a roof too when whoever is there lies hurt: the basket cannot be hung on a hook with a rescuer on it */ // on a ship there is a deck to run about on; on a roof the rope is the way off again
     if (sw.wet > .1 || sw.g || g.dist < 4) { const n = Math.hypot(g.right, g.ahead) || 1, k = Math.max(n < 1 ? 0 : 1 / n, 0) * (n < 1 ? 1 : this.ease(s, g.d, 1.15, 3.4)); o.x = g.right * k; o.y = g.ahead * k; }
     if (this.gentle(s, g.d, Math.min(g.reach, 2.1) - .1)) o.hold = !s.spent; return o;
   }

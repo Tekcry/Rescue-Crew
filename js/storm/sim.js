@@ -594,7 +594,7 @@ class Sim {
       if (sw.mode === 'sill') { if (!(sw.own.aT > 0)) { this.climbOff(); this.spent = true; } } else if ((sw.mode === 'skid' || sw.mode === 'off' && !this.carry) && this.canClimb && !(sw.mode === 'skid' && sw.own.aT > 0)) { this.climbOn(); this.spent = true; }
     }
     // reaching out: hold the button to catch someone and to keep hold of them
-    if (hold && !(this.used.L && w.L || this.used.R && w.R) && !this.carry && !this.basket && sw.mode === 'off' && this.t > (this.lockT || 0)) { const g = this.reachable(); if (g) { if (this.grip < .08) { this.spent = true; this.emit('weak', sw.f.c, 1); } else this.hookUp(g); } }
+    if (hold && !(this.used.L && w.L || this.used.R && w.R) && !this.carry && !this.basket && sw.mode === 'off' && this.t > (this.lockT || 0)) { const g = this.reachable(); if (g && this.needsBasket(g)) this.askBasket(g); /* lying hurt: not by hand off the hook either. The hold calls the basket, and the hook has to be let go of for it */ else if (g) { if (this.grip < .08) { this.spent = true; this.emit('weak', sw.f.c, 1); } else this.hookUp(g); } }
     if (this.lead !== sw || sw.mode !== 'off') return; if (this.carry && !hold && !this.latched && this.L > LMIN + .7) this.drop('release');
     if (this.C.skid && !this.basket && !this.carry && !this.tow && this.L <= OFFL + .05 && (this.reel < -.05 || !sw.own.left || this.L < LMIN + .7) && !sw.g && sw.wet < .05 && !sw.own.dive && this.downT === null && this.t > (this.lockT || 0) && this.byDoor(sw)) return this.climbOn(); /* wound up level with the skid, or whoever they brought has just gone in at the door: feet onto it */
     if (this.carry) {
@@ -607,8 +607,8 @@ class Sim {
   // Where the next one comes from: the strop hanging under the hook when that is in reach, else one of the two a swimmer has on their harness. More are in the cabin
   stropFor(d, m = this.swimmer) { const k = this.hook; if (!this.noHookStrop && !this.hung && Math.hypot(k.x - d.f.c.x, k.y - d.f.c.y, k.z - d.f.c.z) < 3.2) return -1; return m && m.own && m.own.strops > 0 ? m.n : null; }
   fit(d, inp) {
-    if (d.own || d.strop >= 1) return true; if (!inp.clipHold) return false;
-    if (!d.strop) { const from = this.stropFor(d); if (from === null) return false; if (from < 0) this.noHookStrop = true; else this.swimmers[from].own.strops--; d.stropFrom = from; this.emit('strop', d.f.c, 1); }
+    if (d.own || d.strop >= 1) return true; if (!inp.clipHold) return false; if (this.needsBasket(d)) { this.askBasket(d); return false; } /* lying hurt on a deck or a roof: no strop. The same hold calls the basket (js/storm/ships.js) */
+    if (!d.strop) { const from = this.stropFor(d); if (from === null) return false; if (from < 0) this.noHookStrop = true; else this.swimmers[from].own.strops--; d.stropFrom = from; d.wetFit = !!d.hurt; this.emit('strop', d.f.c, 1); }
     d.strop = Math.min(1, (d.strop || 0) + DT / (d.hurt ? STROP * 3 : STROP)); d.fitT = this.t; return d.strop >= 1;
   }
   hookUp(d) {
@@ -679,7 +679,7 @@ class Sim {
         if (d.snag && d.snag.hid && (d.tapT = (d.tapT || 1.5 + d.seed % 2) - DT) < 0) { d.tapT = 3.2 + d.seed % 2; this.emit(d.snag.kind === 'hull' ? 'tapHull' : 'tapRoof', d.snag.at || a, 1); } /* nobody can see them. They can be heard */
         if (d.boat.cage && (d.boat.mod.gone || d.boat.mod.bay && d.boat.mod.bay.life <= 0)) { d.snag = null; d.state = 'water'; d.wait = null; d.home = V(d.f.c.x, 0, d.f.c.z); this.emit('slip', d.f.c, 1); } /* the crane has gone over, and they have gone with it */
         else if (d.snag && d.snag.kind === 'hull') { if (this.t - (d.snag.held || -9) > .3) d.snag.left = d.snag.all; /* one breath, or start again */ if ((d.snag.air -= DT) <= 0) { d.snag = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); } }
-        else if (d.snag && (d.snag.kind === 'glass' || d.snag.kind === 'roof')) { if (d.snag.left > 0 && a.y < sea_(this, a.x, a.z).h - (d.snag.kind === 'roof' ? .6 : .45) && (d.snag.air -= DT) <= 0) { d.snag = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); } } /* shut in, with the water over their head */
+        else if (d.snag && (d.snag.kind === 'glass' || d.snag.kind === 'roof')) { if (d.snag.kind === 'glass') this.windowLoose(d); if (d.snag.left > 0 && a.y < sea_(this, a.x, a.z).h - (d.snag.kind === 'roof' ? .6 : .45) && (d.snag.air -= DT) <= 0) { d.snag = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); } } /* shut in, with the water over their head */
         else if (a.y < sea_(this, a.x, a.z).h - .5 && d.boat.k > .3) d.state = 'water';
       } else if (d.state === 'deck' || d.state === 'safe' || d.state === 'raft' || d.state === 'rib' || d.state === 'held' || d.state === 'hung') this.folk(d, t, to);
       else if (d.state === 'carried' && this.lead.g && this.lead.own.facing && d.g && !d.hurt && !d.dog && d.wet < .3) { // with something under them both they are on their feet for the strop, facing the rescuer and half a pace off, arms up out of its way. Sat down, they were drawn in through the rescuer's legs
@@ -712,7 +712,7 @@ class Sim {
         if (Dice.roll() < .12) { const q = sw.p[Dice.roll() < .5 ? 'aL' : 'aR']; if (q.sub > 0 && q.sub < 1) this.emit('splash', { x: q.x, y: q.wh, z: q.z }, .3); } }
       else { sw.orient(UP, F, 26, 8); carry ? sw.pose('carry', t, carry) : tow || hold[1] ? sw.pose('stand', t, { hold }) : sw.pose('tread', t); }
     } else if (sw.g && carry) { D2.copy(F); this.walk(sw, dir.x * mag, dir.z * mag, F); this.legs(sw, t, 0, this.latched ? { [-1]: carry.p.aR, 1: carry.p.aL } : { [-1]: carry.p.sR, 1: carry.p.sL }); // on their feet, both hands round the other to get the strop on. With the strop on and the two of them on the hook they are still on their feet, a hand on each of the other's arms, until the wire takes their weight: a slack wire holds nobody up
-    } else if (sw.g && !carry) { const v = (this.loose ? tow ? tow.hurt ? this.helped(tow) ? 1.4 : .7 : two ? 1.6 : tow.dog ? 2.4 : WALK.lead : WALK.free : WALK.hook) * mag * (sw.brace ? .5 : 1), wk = a4.set(dir.x * v, 0, dir.z * v); if (sw.g.rib) { this.inboard(sw, wk); this.settle(sw, mag < .1 && !sw.leap, hold); } this.walk(sw, wk.x, wk.z, D2); this.legs(sw, t, { [-1]: this.want.L && !this.used.L, 1: this.want.R && !this.used.R }, hold);
+    } else if (sw.g && !carry) { const v = (this.loose ? tow ? tow.hurt ? this.helped(tow) ? 2.8 : 1.2 /* dragging a dead weight: as it was before the jog was slowed (v0.5.41). Scaled down with the jog it fell under what test/basket.js asks of one rescuer */ : two ? 1.6 : tow.dog ? 2.4 : WALK.lead : WALK.free : WALK.hook) * mag * (sw.brace ? .5 : 1), wk = a4.set(dir.x * v, 0, dir.z * v); if (sw.g.rib) { this.inboard(sw, wk); this.settle(sw, mag < .1 && !sw.leap, hold); } this.walk(sw, wk.x, wk.z, D2); this.legs(sw, t, { [-1]: this.want.L && !this.used.L, 1: this.want.R && !this.used.R }, hold);
     } else if (this.loose) { sw.orient(UP, D2, 14, 6); sw.pose('tread', t);
     } else {
       if (this.L < 7) { const g = 1 - this.L / 7, v = h.velAt(sw.f.c, a3), x = this.hoistNow.x - sw.f.c.x, z = this.hoistNow.z - sw.f.c.z; for (const q of [...sw.core, ...(carry ? carry.core : [])]) { q.ax += clamp(x * 16 - (q.vx - v.x) * 5, -14, 14) * g; q.az += clamp(z * 16 - (q.vz - v.z) * 5, -14, 14) * g; } } // the crew steadies the cable by hand near the door
