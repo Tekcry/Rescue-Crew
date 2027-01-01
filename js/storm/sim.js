@@ -591,7 +591,7 @@ class Sim {
       if (sw.mode === 'sill') { if (!(sw.own.aT > 0)) { this.climbOff(); this.spent = true; } } else if ((sw.mode === 'skid' || sw.mode === 'off' && !this.carry) && this.canClimb && !(sw.mode === 'skid' && sw.own.aT > 0)) { this.climbOn(); this.spent = true; }
     }
     // reaching out: hold the button to catch someone and to keep hold of them
-    if (hold && !(this.used.L && w.L || this.used.R && w.R) && !this.carry && !this.basket && sw.mode === 'off' && this.t > (this.lockT || 0)) { const g = this.reachable(); if (g) { if (this.grip < .08) { this.spent = true; this.emit('weak', sw.f.c, 1); } else this.hookUp(g); } }
+    if (hold && !(this.used.L && w.L || this.used.R && w.R) && !this.carry && !this.basket && sw.mode === 'off' && this.t > (this.lockT || 0)) { const g = this.reachable(); if (g && this.needsBasket(g)) this.askBasket(g); /* lying hurt: not by hand off the hook either. The hold calls the basket, and the hook has to be let go of for it */ else if (g) { if (this.grip < .08) { this.spent = true; this.emit('weak', sw.f.c, 1); } else this.hookUp(g); } }
     if (this.lead !== sw || sw.mode !== 'off') return; if (this.carry && !hold && !this.latched && this.L > LMIN + .7) this.drop('release');
     if (this.C.skid && !this.basket && !this.carry && !this.tow && this.L <= OFFL + .05 && (this.reel < -.05 || !sw.own.left || this.L < LMIN + .7) && !sw.g && sw.wet < .05 && !sw.own.dive && this.downT === null && this.t > (this.lockT || 0) && this.byDoor(sw)) return this.skidOn(); /* wound up level with the skid, or whoever they brought has just gone in at the door: feet onto it */
     if (this.carry) {
@@ -604,8 +604,8 @@ class Sim {
   // Where the next one comes from: the strop hanging under the hook when that is in reach, else one of the two a swimmer has on their harness. More are in the cabin
   stropFor(d, m = this.swimmer) { const k = this.hook; if (!this.noHookStrop && !this.hung && Math.hypot(k.x - d.f.c.x, k.y - d.f.c.y, k.z - d.f.c.z) < 3.2) return -1; return m && m.own && m.own.strops > 0 ? m.n : null; }
   fit(d, inp) {
-    if (d.own || d.strop >= 1) return true; if (!inp.clipHold) return false;
-    if (!d.strop) { const from = this.stropFor(d); if (from === null) return false; if (from < 0) this.noHookStrop = true; else this.swimmers[from].own.strops--; d.stropFrom = from; this.emit('strop', d.f.c, 1); }
+    if (d.own || d.strop >= 1) return true; if (!inp.clipHold) return false; if (this.needsBasket(d)) { this.askBasket(d); return false; } /* lying hurt on a deck or a roof: no strop. The same hold calls the basket (js/storm/ships.js) */
+    if (!d.strop) { const from = this.stropFor(d); if (from === null) return false; if (from < 0) this.noHookStrop = true; else this.swimmers[from].own.strops--; d.stropFrom = from; d.wetFit = !!d.hurt; this.emit('strop', d.f.c, 1); }
     d.strop = Math.min(1, (d.strop || 0) + DT / (d.hurt ? STROP * 3 : STROP)); d.fitT = this.t; return d.strop >= 1;
   }
   hookUp(d) {
