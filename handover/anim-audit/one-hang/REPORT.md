@@ -1,53 +1,55 @@
-# One-person hang on the wire - port of piece 2 on to main
+# One-person hang, on the winch look
 
-Branch `one-hang` (worktree `rc-hang`), from main e3433d8c (v0.5.30 plus the hand preview commit). Tag `anim-audit-one-hang-r1`. Nothing pushed.
-Owner's decision: the single person goes into the game as built in piece 2 (399aaa8, "3b Hanging on the wire alone"); the two-person lift stays as live.
+Branch `one-hang` (rc-hang), on top of winch look r4 (`anim-audit-winch-r4`, which carries main 672c19dd, v0.5.31, new hands). Tag `anim-audit-one-hang-r1`.
 
 ## What it is
 
-On main the rescuer hangs with both hands up on the cable; on the new helmet those hands are inside the helmet (kit, scene wire-hang on main: 13 clipping pairs, hands 36.3 and 37.4 cm in the head, the hook 21.7 cm in the head, the strop loop 22.7 cm in the torso, on all 121 steps).
-On the build the rescuer sits back under the hook: the ring at the top of the chest, the wire going up in front of the face, one hand on the side of the ring, the other out at the hip carrying the spare strop, knees bent, legs that swing to a kick. Same scene: pass, 0 pairs, 0 joint lines.
+One rescuer alone on the wire hangs from their own chest strap: sat back, knees bent, the hook in front of the upper chest and face, the right fist closed on the hook, the left hand low with the spare strop. On live today they hang by the hands with the hook through the helmet.
 
-## What was lifted from 399aaa8, and what was not
+The two-person path is not touched: pair hang, strop hang, hook-up and carry use live code. The chest-strap hang is on only when the lead is alone on the hook, not in the basket, not diving and out of the water.
 
-Lifted, unchanged in what they do:
-- `js/storm/seats.js`: `hangBody`, `limbW`, the figures `HANGS`.
-- `js/storm/sim.js`: the sit-back rule `hangLean`, `wireClear` (hook stays in front of the chest, head back from the wire), the slow turn on the wire, a turn about the body's own middle (`orient`, new last argument), the chest-strap harness (hook rides in front of the top of the chest), the wire pulled straight by the weight.
-- `js/main.js`: the short lifting strap drawn from chest to hook, the spare strop drawn in the hand, the ring lying flat to the chest.
+## Game files changed (against winch look r4)
 
-NOT taken (stay as live): the pair hang and everything for a casualty on the hook, the step-off from the skid, the doorway elbow rule, the AI change, the old hang and swing poses' own hand figures.
+- `js/storm/seats.js`: `hangBody`, `limbW`, consts `HANGS`, `LW`.
+- `js/storm/sim.js`: `orient` (turn about the mass centre), `RECLINE`, `HOOKUP`, `wireClear`, `hangLean`, second strap set in `tie`, `hangAlone` switch in step, wire pulled straight only when hung alone.
+- `js/main.js`: the red lifting strap chest to hook, the spare strop loop carried in the left hand. The old turn of the ring flat to the chest is dropped: the hook hangs in line with the wire.
 
-## Changes I had to make to keep the rest as live (not in piece 2)
+## The hand on the hook (posed once, on the new hook and new hand)
 
-1. Piece 2 replaced the harness for everybody. Here there are two sets of harness lengths and only one holds at a time: the chest-strap set ONLY when one person is on the hook, nobody in their arms, not in the basket, not diving, not stood on anything, and lifted clear of the water. In every other case it is main's harness, untouched. The set not in use follows the body, so the change-over is gentle.
-2. Piece 2 used the chest-strap set in the water too. That moved the swimmer enough to fail `test/swimmers.js` ("a float stays out", a line that sits at its limit on main). In the water it is now main's harness; the test passes untouched.
-3. Piece 2 turned the hang close under the winch to face away from the door. Not taken: it belongs with piece 2's step-off, which is not ported. They face as on live.
-4. `orient` on main had gained its own fifth argument (trim, for the dive); piece 2's is added as a sixth.
+- Hold point moved from 29 cm beside the ring to the hook's shank, 23 cm up from the eye, between the two hooks and the rubber bumper. Closed fist, elbow out to the side level with the fist.
+- Measured at rest, 5 m out (scene label, every step the same to 1 cm):
+  - right hand to hook eye 23 cm (fist centre 4.5 cm from the shank's centre line)
+  - right hand to head centre 52 cm, left hand to head centre 105 cm. No hand touches the helmet: 0 overlaps with the head.
+  - hook eye to head centre 65 cm
+  - on main 672c19dd: both hands in the helmet, 36 and 37 cm deep, hook 21.7 cm in the head.
 
-## What the pictures show (all opened by me)
+## Kit, scene wire-hang (121 steps)
 
-- `strip-main-above-build-below.jpg`: steps 0, 40, 80, 120 - front, side, back, from above.
-- `step-100-main-above-build-below.jpg`, `build-step-100-front-side-above.jpg`.
-- Seen and not fixed (as built, no polish asked):
-  - From the front the ring sits in front of the chin and mouth and the wire runs up the middle of the face. It does not touch; it does hide the mouth.
-  - The spare strop loop hangs beside the left hip about a hand's width from the left hand with nothing joining them.
-  - The legs are sat, knees forward, fins forward. Legs and fins are as piece 2 had them; held work, not judged.
-- The hold on the ring is posed for main's hook. The winch look's hook is bigger and lands separately: this hold needs one re-check when both are on main.
-- Hands to helmet: the kit lists no pair at its 2 cm allowance on any step; I did not measure the gap itself. In the pictures the ring hand is at the collar, the other at the hip.
+| | Result | Pairs | Deepest | Joint lines | Slide |
+|---|---|---|---|---|---|
+| main 672c19dd (ring) | FAIL | 10 | 32.9 cm | 0 | 0 |
+| build before the fist went on the hook | pass | 0 | 0 | 0 | 0 |
+| build, fist on the hook | FAIL | 2 | 7.9 cm | 0 | 0 |
 
-## Kit
+The 2 pairs are the grip itself: right hand against hook 7.9 cm (the fist closed round the shank, every step) and right forearm against hook 3.3 cm (41 of 121 steps, the wrist end of the forearm beside the hooks). No scene rule was loosened to hide them.
 
-| scene | main e3433d8c | build |
-|---|---|---|
-| wire-hang (one person, 121 steps) | FAIL 13 pairs 37.4 cm | pass 0 pairs, 0 joint lines |
-KIT2-PLACEHOLDER
+## Pictures (opened by me)
 
-"pass" means the lists are clean, not that the pose is right.
+- `strip-r2-main-above-build.jpg`: front, side, back, down the wire; main above, build below.
+  - Main: CLIPPING - both hands and the hook inside the helmet.
+  - Build: no body part in another. From dead ahead the bumper covers the nose and mouth (it is 25 cm in front of the face, not in it). The fist wraps the hook: listed above. The spare strop loop hangs beside the left leg a hand's width from the left hand with nothing joining them. The red strap from chest to hook is short and mostly hidden by the hook.
 
 ## Tests
 
-TESTS-PLACEHOLDER
+TESTS
 
-Not tested: iPad, real controller, real online game, by ear.
+## Known, listed
 
-Agent time: HOURS-PLACEHOLDER
+- Fist and forearm against the hook as above (the grip).
+- Bumper in front of the face from dead ahead.
+- Spare strop loop not in the left hand.
+- line.js "squall, wire clear" and the smoke menu frame-time line fail on plain main on this machine (see winch r4).
+
+## Hours
+
+HOURS
