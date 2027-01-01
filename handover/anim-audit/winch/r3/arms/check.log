@@ -1,0 +1,32 @@
+rope-anchor ... FAIL 32.9 s
+
+KIT CHECK  C:/Users/Micha/RescueCrew/rc-winch  winch-look c79618f2 +uncommitted  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+rope-anchor           FAIL      241        254       37.4          57 none set      0  yes            32.9
+
+rope-anchor:
+  CLIP  Rescuer 2: head in helicopter door sill and frame 37.4 cm at step 27 (8 steps, 23-30)
+  CLIP  Rescuer 1: head in helicopter door sill and frame 37.4 cm at step 67 (7 steps, 64-70)
+  CLIP  Rescuer 3: head in helicopter door sill and frame 37.4 cm at step 107 (7 steps, 104-110)
+  CLIP  Rescuer 3: head in helicopter skid step 36.1 cm at step 119 (6 steps, 116-121)
+  CLIP  Rescuer 1: head in helicopter skid step 34.3 cm at step 79 (6 steps, 76-81)
+  CLIP  Rescuer 2: head in helicopter skid step 33.4 cm at step 39 (6 steps, 36-41)
+  ... 248 more pairs in run.json
+  JOINT Rescuer 1 left knee bent backwards 133.7 deg (limit 5) at step 135 (13 steps)
+  JOINT Rescuer 1 right knee bent backwards 127.3 deg (limit 5) at step 135 (11 steps)
+  JOINT Rescuer 2 right knee bent backwards 86 deg (limit 5) at step 87 (9 steps)
+  JOINT Rescuer 3 left knee bent backwards 74.7 deg (limit 5) at step 167 (10 steps)
+  JOINT Rescuer 2 left knee bent backwards 65.9 deg (limit 5) at step 87 (8 steps)
+  JOINT Rescuer 3 right knee bent backwards 64.8 deg (limit 5) at step 167 (6 steps)
+  ... 51 more joint lines in run.json
+  look at: step 27, step 67, step 87, step 107, step 119, step 135 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/RescueCrew/rc-winch/handover/kit-out/r3-rope/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 33.4 s
+
+REVIEW SHEET (9 s): open C:/Users/Micha/RescueCrew/rc-winch/handover/kit-out/r3-rope/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 16 of 19 pictured steps = 64 of 76 step pictures
+  tier 1 (measured fault): 10 steps, 40 pictures; tier 2 (worth a look): 3 steps, 12 pictures; tier 3 (key pose): 3 steps, 12 pictures
+  by rule (steps): KEY 7, PHASE 11, MOTION 3, CLIP 8, KIT 6, DEEP 1, JOINT 4
+  review-1.png to review-18.png: 1 first page, 16 enlarged pages, the rest index and lists

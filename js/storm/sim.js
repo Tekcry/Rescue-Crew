@@ -225,7 +225,7 @@ class Doll {
   // ---- Poses. s is -1 left, +1 right; numbers are body-relative positions ----
   // One function per pose (below), so that a pose can be changed without touching the others. s is -1 left, +1 right; o is half a turn for the right side; ph the body's own clock.
   pose(name, t, arg) {
-    const ph = t + this.seed; this.riding = name === 'ride'; /* for the picture: fins stand up inside the basket */ this.flatFeet = name === 'floor' || name === 'sit' && !!(arg && arg.seat); this.sole = this.flatFeet && arg && arg.up ? arg : null; /* for the picture: boots flat on the floor they are sat over */
+    const ph = t + this.seed; this.riding = name === 'ride'; /* for the picture: fins stand up inside the basket */ this.flatFeet = name === 'floor' || name === 'sit' && !!(arg && arg.seat); this.palm = !!this.D.back && this.flatFeet; this.fist = FIST.has(name); /* for the picture: the hands are on something in this pose. Until each hold is fitted to the hand, a hand that holds is a plain closed fist where the ball was */ /* palms down, on the thighs or the floor (the approved body only) */ this.sole = this.flatFeet && arg && arg.up ? arg : null; /* for the picture: boots flat on the floor they are sat over */
     for (const s of [-1, 1]) {
       const o = s > 0 ? Math.PI : 0;
       if (this.dog && name !== 'sit' && name !== 'limp' && name !== 'hug' && name !== 'trot') name = 'paddle';
@@ -274,7 +274,7 @@ class Doll {
     if (arg.wait === 'dangle') { this.hands(s, s * .2, 1.12, .04, 1); this.feet(s, s * .11 + .05 * Math.sin(ph * 1.7 + s), -.86, .05 * Math.sin(ph * 2.3 + s * 2), .35); return; } /* at arm's length under their own hands, legs working at nothing */
     if (arg.wait === 'sit') this.feet(s, s * .15, -.28, .44, .8); else if (arg.wait === 'stand') this.feet(s, s * .15, -.74, .03, 1.1); else this.feet(s, s * .24, -.4, s > 0 ? .3 : -.22, .8); }
   }
-  poseFloor(s, o, ph, arg) { const fm = this.firm; this.firm = this.kneeUp = true; /* firm: hands and boots rest where they are put, they do not sag under their own weight through the floor */ this.feet(s, s * .23, -.04, .47, .8); this.kneeUp = false; this.hands(s, s * .36, -.03, .06, .6); this.firm = fm; // on the cabin floor, knees up, boots flat, a hand on the floor either side of the hips
+  poseFloor(s, o, ph, arg) { const fm = this.firm; this.firm = this.kneeUp = true; /* firm: hands and boots rest where they are put, they do not sag under their own weight through the floor */ this.feet(s, s * .23, -.04, .47, .8); this.kneeUp = false; this.hands(s, s * .36, this.D.back ? -.09 : -.03, .06, .6); /* the hand point is the middle of a flat palm now, not of a ball: 6 cm lower puts the palm on the floor */ this.firm = fm; // on the cabin floor, knees up, boots flat, a hand on the floor either side of the hips
   }
   poseRide(s, o, ph, arg) { this.feet(s, s * .12, -.16, .32, .8); this.hands(s, s * .5, .26, .1, .7); // sat on the floor of the rescue basket: knees up, a hand on each rail
   }
@@ -282,7 +282,7 @@ class Doll {
     if (!h) { this.feet(s, s * .14, -.3, .42, .8); this.hands(s, s * .16, .12, .32, .6); }
     else { const y = -.008 - h / this.S, r = (l1 + l2) * .985, fm = this.firm; this.firm = true; /* firm: the boots rest on the floor and the hands on the thighs, they do not sag through them under their own weight */ // on a seat h above the floor: boots flat on the floor under the knees, thighs along the cushion; legs too short for it hang from the knee, since a knee below the cushion would put the thigh through it
       const put = (kind, x, yy, z, str) => { const f = this.f, S = this.S, U = arg.up || f.up, F = arg.fwd || f.fwd; this.reach(kind, s, a4.copy(f.hip).addScaledVector(f.right, x * S).addScaledVector(U, yy * S).addScaledVector(F, z * S), str); }, foot = (x, yy, z) => put('leg', x, yy, z, .8); /* measured along the seat's own up and forward when the seat gives them: a trunk that slumps must not take the boots through the floor with it */
-      if (-y > l2 + .02) foot(s * .15, -l2 * .97, l1 * .96 + .03); else foot(s * .15, y, Math.max(.3, Math.min(l1 * .98, Math.sqrt(r * r - y * y) - .01))); { const tk = !!(arg.near && arg.near[s < 0 ? 0 : 1]); this.tuck = tk; if (tk) put('arm', s * .21, .2, .47, .6); /* somebody sits on that side: the arm reaches down to the knee with the elbow in, not out into them */ else put('arm', s * .27, .18, .37, .6); this.tuck = false; } this.firm = fm; }
+      if (-y > l2 + .02) foot(s * .15, -l2 * .97, l1 * .96 + .03); else foot(s * .15, y, Math.max(.3, Math.min(l1 * .98, Math.sqrt(r * r - y * y) - .01))); { const tk = !!(arg.near && arg.near[s < 0 ? 0 : 1]); this.tuck = tk; const pd = this.D.back ? .06 : 0; /* a flat palm lies 6 cm lower than the middle of the ball did */ if (tk) put('arm', s * .21, .2 - pd, .47, .6); /* somebody sits on that side: the arm reaches down to the knee with the elbow in, not out into them */ else put('arm', s * .27, .18 - pd, .37, .6); this.tuck = false; } this.firm = fm; }
     this.kneeUp = false; } }
   posePilot(s, o, ph, arg) { if (s > 0) this.hands(s, .1 + arg.x * .11, .16, .4 + arg.y * .1, 1); else this.hands(s, -.26, .06 + arg.up * .1, .28, 1); this.feet(s, s * .13, -.26, .44 + s * (arg.yaw || 0) * .07, 1); }
   poseStand(s, o, ph, arg, name) { { // feet on a deck: a planted stance, or a run with high knees and pumping arms
@@ -293,6 +293,7 @@ class Doll {
   poseTrot(s, o, ph, arg) { { const k = .15 + arg.k * .85, a = (this.gait || 0) + o; this.reach('arm', s, this.local(s * .14, .56 + .2 * k * Math.sin(a), .34 - .12 * k * Math.max(0, Math.cos(a)), a4), 1); this.reach('leg', s, this.local(s * .12, .02 + .2 * k * Math.sin(a + 3.1), .34 - .12 * k * Math.max(0, Math.cos(a + 3.1)), a4), 1); } }
   poseCrew(s, o, ph, arg) { if (s > 0) this.hands(s, .1, .8 + .06 * Math.sin(ph * 2) + arg * .1, .46, 1); else this.hands(s, -.34, .5, .25, 1); this.feet(s, s * .16, -.42, s > 0 ? .3 : .46, .8); }
 }
+const FIST = new Set(['sill', 'skid', 'hang', 'swing', 'climb', 'jam', 'ride', 'flare', 'pilot', 'crew']);
 const POSE = (P => new Map(Object.entries({ sill: P.poseSill, skid: P.poseSkid, ready: P.poseReady, panic: P.posePanic, back: P.poseBack, swan: P.poseSwan, entry: P.poseEntry, float: P.poseFloat, hang: P.poseHang, swing: P.poseSwing, swim: P.poseSwim, tread: P.poseTread, wave: P.poseWave, flare: P.poseFlare, paddle: P.posePaddle, climb: P.poseClimb, hug: P.poseHug, carry: P.poseCarry, jam: P.poseJam, perch: P.posePerch, floor: P.poseFloor, ride: P.poseRide, sit: P.poseSit, pilot: P.posePilot, stand: P.poseStand, run: P.poseStand, trot: P.poseTrot, crew: P.poseCrew })))(Doll.prototype); // pose name -> its function
 
 // ---------- The wreck: an upturned trawler hull ----------
@@ -401,13 +402,13 @@ class Sim {
   letHook() { this.lead = null; this.freeHook(); } // leaves the hook hanging for whoever needs it
   // A deck close enough below the door to step down onto, so the whole crew can get out without waiting for the winch. Returns where their hips end up, seen from the helicopter
   ledge(d, at) { // at: some other door than the one they sit in
-    const h = this.heli, c = this.C.sills[d.bay], p = h.point(at || V(2.75, c.y, c.z), V()); for (const g of this.decks) { if (g.gone || g.raft || (g.bay && g.bay.fell)) continue; const l = g.local(p, V()), f = g.floor(l.x, l.y, l.z), n = l.y - f; if (f > -50 && n > .3 && n < 3.4) { const w = g.world(l.x, f + d.tall * .56, l.z, V()); return w.sub(h.pos).applyQuaternion(h.q.clone().conjugate()); } } return null;
+    const h = this.heli, c = this.C.sills[d.bay], p = h.point(at || V(2.75, c.y, c.z + (d.bay ? 0 : -.18) /* the middle slide rope hangs 18 cm toward the forward seat, clear of the stowed hook and its bumper: the ring in art.js ROPEAT is in the same place */), V()); for (const g of this.decks) { if (g.gone || g.raft || (g.bay && g.bay.fell)) continue; const l = g.local(p, V()), f = g.floor(l.x, l.y, l.z), n = l.y - f; if (f > -50 && n > .3 && n < 3.4) { const w = g.world(l.x, f + d.tall * .56, l.z, V()); return w.sub(h.pos).applyQuaternion(h.q.clone().conjugate()); } } return null;
   }
   onStep(s) { return s.mode === 'skid' || s.mode === 'sill'; }
   // The slide rope: a thick rope out of the door, for a deck or water too far below to step onto. Nobody needs the winch for it, so the hook is free for the next job.
   // It hangs from the helicopter, so whoever is on it goes where the helicopter goes until their feet are down
   ropeTo(d) {
-    const h = this.heli, c = this.C.sills[d.bay], p = h.point(V(2.75, c.y, c.z), V()); let top = this.sea.at(p.x, p.z, this.t, W).h - d.tall * .08, wet = true;
+    const h = this.heli, c = this.C.sills[d.bay], p = h.point(V(2.75, c.y, c.z + (d.bay ? 0 : -.18)), V()); let top = this.sea.at(p.x, p.z, this.t, W).h - d.tall * .08, wet = true;
     for (const g of this.decks) { if (g.gone || g.raft || (g.bay && g.bay.fell)) continue; const l = g.local(p, V()), f = g.floor(l.x, l.y, l.z); if (f > -50 && l.y - f > .3) { const y = g.world(l.x, f, l.z, V()).y + d.tall * .56; if (y > top) { top = y; wet = false; } } }
     const n = p.y - top; if (n < 3.4) return null; if (n > SLIDE) return { to: V(p.x, p.y - SLIDE, p.z).sub(h.pos).applyQuaternion(h.q.clone().conjugate()), n: SLIDE, wet: false, short: true }; /* the rope is only so long: off the end of it, and the rest of the way down is a fall */ return { to: V(p.x, top, p.z).sub(h.pos).applyQuaternion(h.q.clone().conjugate()), n, wet };
   }

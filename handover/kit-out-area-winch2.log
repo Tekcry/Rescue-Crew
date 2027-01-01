@@ -1,0 +1,39 @@
+area heli: 19 runs, 1 at a time, then smoke
+.........aFF..F....
+
+KIT AREA  heli  C:/Users/Micha/RescueCrew/rc-winch
+run                                                 kind       exit  seconds  result
+apart                                               test          0      3.6  ok
+hoist                                               test          0       15  ok
+wire-heli                                           test          0      7.6  ok
+winch-call                                          test          0     24.1  ok
+carry                                               test          0     13.2  ok
+strop                                               test          0       23  ok
+solo-winch                                          test          0    121.4  ok
+seats                                               test          0     34.7  ok
+skid                                                test          0       10  ok
+winch-pose                                          test          -        0  absent
+pilot-seat                                          test          1        0  FAIL
+seat-wheel                                          test          1      0.1  FAIL
+swimmers                                            test          0     27.5  ok
+dive-stays                                          test          0        6  ok
+joints door-sit seat-to-skid swim                   test          1        0  FAIL
+same sea storm 90                                   lockstep      0        8  ok
+same sea storm 90 (one person + AI)                 lockstep      0      8.3  ok
+same trawler storm 90                               lockstep      0      8.7  ok
+same trawler storm 90 (one person + AI)             lockstep      0      8.6  ok
+smoke                                               smoke         1        0  FAIL
+
+pilot-seat - FAIL:
+  Error: Cannot find module 'playwright'
+
+seat-wheel - FAIL:
+  Error: Cannot find module 'playwright'
+
+joints door-sit seat-to-skid swim - FAIL:
+  BROKE no browser to run the moves in: Cannot find module 'playwright'
+
+smoke - FAIL:
+  FAIL no browser to test in: Cannot find module 'playwright'
+
+15 ok, 0 KNOWN (fail on main too), 4 FAIL, 0 TIMEOUT, 1 absent (this worktree has no such test). 320 s. Logs: C:/Users/Micha/RescueCrew/rc-winch/handover/kit-out/area-winch2

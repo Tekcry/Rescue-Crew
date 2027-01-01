@@ -1,0 +1,41 @@
+door-sit ... pass 16.4 s
+line-door ... FAIL 24.8 s
+slide-rope ... FAIL 26 s
+
+KIT CHECK  C:/Users/Micha/RescueCrew/rc-winch  winch-look 8dc5b0dc  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+door-sit              pass      211          0          0           0        0      0  -              16.4
+line-door             FAIL      181          5       28.6           1 none set      0  yes            24.8
+slide-rope            FAIL      121         26       37.4           3 none set      0  yes              26
+
+line-door:
+  CLIP  Rescuer: head in Rescuer: right hand 28.6 cm at step 148 (71 steps, 110-180)
+  CLIP  Rescuer: head in Rescuer: right forearm 26.8 cm at step 148 (60 steps, 115-180)
+  CLIP  Rescuer: head in Rescuer: right upper arm 12.6 cm at step 155 (45 steps, 136-180)
+  CLIP  Rescuer: right upper arm in Rescuer: right hand 8.4 cm at step 108 (31 steps, 2-110)
+  CLIP  Rescuer: left upper arm in Rescuer: left hand 3.5 cm at step 56 (16 steps, 48-63)
+  JOINT Rescuer right shoulder twisted inwards (the forearm folds 103 deg round from the front of the arm), past range by 13.2 deg (limit 0) at step 116 (5 steps)
+  look at: step 108, step 116, step 148, step 155 (front/side/back/other-NNNN.png)
+
+slide-rope:
+  CLIP  Rescuer: head in Rescuer: left hand 37.4 cm at step 117 (39 steps, 82-120)
+  CLIP  Rescuer: head in Rescuer: left forearm 33.3 cm at step 120 (38 steps, 83-120)
+  CLIP  Rescuer: head in Rescuer: right hand 31.4 cm at step 120 (46 steps, 49-120)
+  CLIP  Rescuer: head in hook 26.8 cm at step 118 (25 steps, 96-120)
+  CLIP  Rescuer: head in Rescuer: right forearm 26 cm at step 120 (43 steps, 78-120)
+  CLIP  Rescuer: torso in strop loop on the hook 21.3 cm at step 112 (29 steps, 92-120)
+  ... 20 more pairs in run.json
+  JOINT Rescuer right elbow bent backwards 111.7 deg (limit 5) at step 22 (25 steps)
+  JOINT Rescuer right knee bent backwards 18.4 deg (limit 5) at step 108 (9 steps)
+  JOINT Rescuer right shoulder twisted outwards (the forearm folds 148 deg round from the front of the arm), past range by 58 deg (limit 0) at step 25 (8 steps)
+  look at: step 22, step 25, step 108, step 117, step 118, step 120 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/RescueCrew/rc-winch/handover/kit-out/r3/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 67.6 s
+
+REVIEW SHEET (19 s): open C:/Users/Micha/RescueCrew/rc-winch/handover/kit-out/r3/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 32 of 45 pictured steps = 128 of 180 step pictures
+  tier 1 (measured fault): 21 steps, 84 pictures; tier 2 (worth a look): 6 steps, 24 pictures; tier 3 (key pose): 5 steps, 20 pictures
+  by rule (steps): KEY 10, PHASE 14, MOTION 8, CLIP 8, KIT 10, JOINT 4, DEEP 2, CAMERA 11
+  review-1.png to review-34.png: 1 first page, 32 enlarged pages, the rest index and lists
