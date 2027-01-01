@@ -69,10 +69,13 @@ const P90 = Math.PI / 2, chimney = (x, z, h) => box(x - .45, x + .45, 0, h, z - 
 // A narrow roof along one side of a building, to stand on: an awning over the footpath, a verandah. face: the side it is on. deep: how far out it reaches. a0, a1: from where to where along that side. yIn, yOut: its height at the wall and at its outer edge.
 // posts: how far apart its posts stand at the outer edge, down to the street (none: it hangs from the wall). It slopes, and is solid as a few level strips, each step 7 cm or less
 const ledge = (id, face, deep, a0, a1, yIn, yOut, o = {}) => ({ id, face, deep, a0, a1, yIn, yOut, ...o });
+// Solid parts that are ready here but not drawn yet, so they are not in the game: nobody stands on air. Turn one on in the same change that draws it (townart.js). A test turns them on with globalThis.TOWNREADY
+// verandahs: on x2, x5, w2 and m2 (with its floor below). depot: the low gable, 11 degrees, in place of a flat roof with units and a hut on it
+const READY = { verandahs: false, depot: false, ...globalThis.TOWNREADY };
 const PLAN = [
   ['bus', 'bus', 1.5, 22, .22, 1.3, 5.7, 1.15, { deep: 2.5, col: 0xe0b23b }],
   ['garage', 'flat', -16, -52, 0, 3.2, 3.8, .75, { col: 0xb9b2a2, door: 1 }],
-  ['w2', 'house', -32, -50, P90, 4.6, 6.5, 1.1, { ledges: [ledge('verandah', '+z', 3, -4.6, 4.6, -.08, -.5, { posts: 3 })], pitch: .42, col: 0xe8d9b5, tile: 0x9a4a3a, solid: [chimney(1.6, -3, 2.9)] }],
+  ['w2', 'house', -32, -50, P90, 4.6, 6.5, 1.1, { ledges: READY.verandahs ? [ledge('verandah', '+z', 3, -4.6, 4.6, -.08, -.5, { posts: 3 })] : [], pitch: .42, col: 0xe8d9b5, tile: 0x9a4a3a, solid: [chimney(1.6, -3, 2.9)] }],
   ['w1', 'house', -21, -74, 0, 5, 7, 4.1, { pitch: .42, col: 0xb9cfd6, tile: 0x4a5560, floors: 2, solid: [chimney(-1.8, 3.5, 3.1)] }],
   ['shop', 'flat', -16.5, -10, 0, 7, 10, 2.5, { col: 0xc9a27a, shop: 1, sign: 'BAKERY', sign2: 'POST OFFICE', ledges: [ledge('awning', '+x', 2, -9, 9, -1.32, -1.6)], solid: [box(6.7, 7, 0, 1.2, -9, 9, { parapet: 1 }), unit(-3, -6), unit(3.5, 4)] }],
   ['flats', 'flat', -18, 15.5, 0, 7.5, 9.5, 8.2, { col: 0xb0624c, floors: 3, solid: [hut(-3.5, 4.5), unit(3, -5), unit(3, -2.6)] }],
@@ -80,10 +83,10 @@ const PLAN = [
   ['church', 'church', -24, 58, 0, 6, 12, 5.2, { pitch: .6, col: 0xd9d3c4, tile: 0x56606a, solid: [box(-2.4, 2.4, -8, 9.5, -16.8, -12, { tower: 1 }), box(-.7, .7, 9.5, 16.5, -15.1, -13.7, { spire: 1, air: 1 })] }],
   ['w8', 'house', -38, 82, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xcfe0c4, tile: 0x8a5a3c, solid: [chimney(-1.6, 2.5, 2.9)] }],
   ['canopy', 'canopy', 22, -64, 0, 8, 5.5, 3, { deep: .45, col: 0xf4f6f4, solid: [-5.5, 5.5].flatMap(x => [-3, 3].map(z => box(x - .3, x + .3, -5.6, -.45, z - .3, z + .3, { post: 1 }))) }],
-  ['m2', 'house', 31, -46, 0, 5, 7, 4.1, { ledges: [ledge('verandah', '-z', 3, -5, 5, -.08, -.5, { posts: 3 }), ledge('floor', '-z', 3, -5, 5, -3.6, -3.6, { thick: .2 })], pitch: .42, col: 0xe6c9a8, tile: 0x7a3f36, floors: 2, solid: [chimney(1.8, -3.5, 3.1)] }],
+  ['m2', 'house', 31, -46, 0, 5, 7, 4.1, { ledges: READY.verandahs ? [ledge('verandah', '-z', 3, -5, 5, -.08, -.5, { posts: 3 }), ledge('floor', '-z', 3, -5, 5, -3.6, -3.6, { thick: .2 })] : [], pitch: .42, col: 0xe6c9a8, tile: 0x7a3f36, floors: 2, solid: [chimney(1.8, -3.5, 3.1)] }],
   ['row', 'flat', 17.5, -3, 0, 7.5, 13, 2.5, { col: 0x9fb4c4, shop: 1, sign: 'HARDWARE', sign2: 'RIVER INN', ledges: [ledge('awning', '-x', 2, -12, 12, -1.32, -1.6)], solid: [box(-7.5, -7.2, 0, 1.2, -12, 12, { parapet: 1 }), unit(-3.5, -8), unit(-3.5, 2), hut(3.2, 8)] }],
   ['m4', 'house', 34, 16, P90, 5, 7, 4.1, { pitch: .42, col: 0xd9b6a2, tile: 0x4a5560, floors: 2, solid: [chimney(-1.8, -3.5, 3.1)] }],
-  ['ware', 'flat', 26, 62, 0, 11, 14, 4.4, { col: 0x8f989e, door: 1, pitch: .194 }],
+  ['ware', 'flat', 26, 62, 0, 11, 14, 4.4, { col: 0x8f989e, door: 1, ...(READY.depot ? { pitch: .194 } : { solid: [unit(-6, -8), unit(-6, -5.4), unit(6, 9), hut(6.5, -9.5)] }) }],
   ['m7', 'house', 17, 90, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe8d9b5, tile: 0x9a4a3a, solid: [chimney(1.6, 3, 2.9)] }],
   ['e1', 'house', 64, -22, 0, 5, 7, 4.1, { pitch: .42, col: 0xc4d6c9, tile: 0x7a3f36, floors: 2, solid: [chimney(-1.8, -3.5, 3.1)] }],
   ['e2', 'house', 66, 28, 0, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe0c9c9, tile: 0x56606a, solid: [chimney(1.5, -3, 2.9)] }],
@@ -97,7 +100,7 @@ const PLAN = [
 // The rest of the town: nobody is waiting on these, but they are just as solid. [x, z, turned side-on, two floors]
 const WALL = [0xe8d9b5, 0xb9cfd6, 0xd6c9e0, 0xcfe0c4, 0xe6c9a8, 0xd9b6a2, 0xc4d6c9, 0xe0c9c9], TILE = [0x9a4a3a, 0x4a5560, 0x6a4a5a, 0x8a5a3c, 0x7a3f36, 0x56606a];
 [[-35, 30, 1, 0], [30, 38, 0, 1], [-34, -24, 0, 0], [31, -22, 1, 0], [-22, 88, 1, 1], [34, 92, 0, 0], [-20, -100, 0, 1], [22, -98, 1, 0], [64, -58, 0, 0], [66, 100, 0, 1], [-70, -86, 0, 1], [-70, -56, 0, 0], [-70, -26, 0, 1], [-70, 6, 1, 0], [-70, 36, 0, 1], [-70, 66, 0, 0], [-70, 96, 0, 1]]
-  .forEach(([x, z, side, two], i) => PLAN.push(['x' + i, 'house', x, z, side ? P90 : 0, two ? 5 : 4.6, two ? 7 : 6.5, two ? 4.1 : 1.1, { ...(i === 2 || i === 5 ? { ledges: [ledge('verandah', i === 2 ? '+x' : '-x', 3, -6.5, 6.5, -.08, -.5, { posts: 3 })] } : {}), pitch: .42, col: WALL[(i * 3 + 1) % 8], tile: TILE[(i * 5 + 2) % 6], floors: two ? 2 : 1, solid: [chimney(i % 2 ? 1.7 : -1.7, i % 3 ? 3.2 : -3.2, two ? 3.1 : 2.9)] }]));
+  .forEach(([x, z, side, two], i) => PLAN.push(['x' + i, 'house', x, z, side ? P90 : 0, two ? 5 : 4.6, two ? 7 : 6.5, two ? 4.1 : 1.1, { ...(READY.verandahs && (i === 2 || i === 5) ? { ledges: [ledge('verandah', i === 2 ? '+x' : '-x', 3, -6.5, 6.5, -.08, -.5, { posts: 3 })] } : {}), pitch: .42, col: WALL[(i * 3 + 1) % 8], tile: TILE[(i * 5 + 2) % 6], floors: two ? 2 : 1, solid: [chimney(i % 2 ? 1.7 : -1.7, i % 3 ? 3.2 : -3.2, two ? 3.1 : 2.9)] }]));
 // ---- THE BUILDING TABLE: Rescue.TOWN.list (and .by[id]) ----
 // Every building, once. The sim builds its decks and their solid boxes from it (Town, below) and the drawing (townart.js) reads the same entry, as deck.plan. The rows above are where a building is written down; everything else here is worked out from them.
 //   id, kind, x, z, turn       which, what ('house', 'flat', 'church', ...), where its middle is, and its heading in radians
@@ -138,7 +141,7 @@ const LAMPS = []; // [x, z, has a traffic signal on it]: the old street lamps on
 const T = (name, look, o) => ({ name, look, warm: 1, town: 1, jacket: name === 'Mechanic' || name === 'Attendant' ? 'A' : 'none', ...o }); /* the flood: nobody has a lifejacket but the two who work by the water, and theirs are the light kind. The dog has none here */
 const CAST = [
   T('Driver', 'civ9', { roof: ['bus', -.2, -2.6] }), T('Nan', 'civ10', { perch: [-4.6, .42, -44], on: 'hull', wait: 'sit' }), T('Mechanic', 'civ12', { roof: ['garage', .4, .6], flare: 1 }),
-  T('Rider', 'civ2', { roof: ['bus', .25, 2.4], car: [.2, 13.4, .22, .55] }), T('Gran', 'civ7', { roof: ['w2', .2, 1.2], attic: .5 }), T('Biscuit', 'dog', { roof: ['w2', -.2, -.6], attic: 'Gran' }),
+  T('Rider', 'civ2', { roof: ['bus', .25, 2.4], car: [.02, 12.6, .22, .55] }), T('Gran', 'civ7', { roof: ['w2', .2, 1.2], attic: .5 }), T('Biscuit', 'dog', { roof: ['w2', -.2, -.6], attic: 'Gran' }),
   T('Paperboy', 'civ3', { perch: [9.95, 1.5, -23.5], on: 'hull', slip: [9.7, -24.42, .6] }), T('Baker', 'civ5', { roof: ['shop', 1.5, -3] }),
   T('Attendant', 'civ4', { roof: ['canopy', -2, .5] }), T('Jogger', 'civ8', { roof: ['row', -5.5, 6], slip: [8.6, 45.08, .45] }),
   T('Vicar', 'civ6', { roof: ['church', .2, 4] }), T('Florist', 'civ11', { roof: ['shop', -2.5, 5] })
