@@ -58,5 +58,7 @@ class MedArt {
       Y.copy(f).multiplyScalar(-.6).addScaledVector(X, k * (m.tuck ? 0 : .5)).addScaledVector(up, -.5); /* tuck: elbows kept in, beside somebody else's */ D.copy(Y); this.joint(a, b, .27 * S, .27 * S, P.copy(D).clone(), c); this.bar(this.uarm, n, a, c); this.bar(this.farm, n, c, b); put(this.hand, n, M4.makeTranslation(b.x, b.y, b.z)); }
   }
 }
-FireArt.MedArt = MedArt;
+// One ambulance stood waiting with its back doors open and a made-up stretcher behind it, for a scene that has no medics of its own (the flood's relief hill, js/storm/townart.js). Nothing in it moves. The middle of its back step is the origin and the back looks along +x; the stretcher's middle is BED out, its head to the van
+const BED = 2.45, waiting = () => Art.lite(() => { const g = new T.Group(), at = (m, x, y, a = 0, z = 0) => { m.position.set(x, y, z); m.rotation.y = a; g.add(m); return m; }; at(van(), 0, 0); for (const s of [-1, 1]) at(leaf(), .03, DECK + .89, -s * .2, s); at(bedTop(), BED, HIGH - .1, Math.PI); at(bedLegs(), BED, .1, Math.PI).scale.y = HIGH - .2; at(bedBase(), BED, 0, Math.PI); return g; });
+FireArt.MedArt = MedArt; FireArt.waiting = waiting; FireArt.BED = BED;
 })();
