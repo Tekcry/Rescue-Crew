@@ -135,7 +135,7 @@ const HUMAN0 = { sh: [.21, .48, 0], hp: [.12, 0, 0], nk: [0, .56, 0], hd: [0, .8
 const DOG   = { sh: [.13, .56, 0], hp: [.12, 0, 0], nk: [0, .66, -.1], hd: [0, .86, -.24], arm: [.17, .17], leg: [.18, .18], mass: .38 };
 class Doll {
   constructor(o) {
-    const D = this.D = o.look === 'dog' ? DOG : o.old ? HUMAN0 : HUMAN, S = this.S = o.scale || 1.2, M = D.mass, vest = o.vest ?? (o.look === 'dog' ? 3.3 : 3);
+    const D = this.D = o.look === 'dog' ? DOG : o.old ? HUMAN0 : HUMAN, S = this.S = o.scale || 1.2, M = D.mass, vest = o.vest ?? (o.look === 'dog' ? 2 : 1.85); /* a lifejacket lifts a person by a fifth of their weight, not twice it */
     Object.assign(this, { name: o.name, look: o.look, state: 'water', dog: D === DOG, warm: 1, seed: Dice.roll() * 9 + (o.i || 0), effort: 0, limp: 0 });
     const p = this.p = {
       hd: part(6 * M, .2 * S, 1.2), nk: part(5 * M, .1 * S, vest),
@@ -336,7 +336,7 @@ class Sim {
     this.hook = this.cable[ROPE - 1]; this.line = null; this.lines = 3; this.lineP = Array.from({ length: 12 }, () => ({ x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0 })); this.spool = false;
     const afloat = this.rib ? (o.rib || []).filter(i => i < (o.swimmers || 1)) : []; for (let i = 0; i < (o.swimmers || 1); i++) this.newSwimmer(i === o.pilot); if (this.swimmers.every(d => afloat.includes(d.n) || d.n === o.pilot)) this.newSwimmer(); /* everyone is on the boat or flying: the helicopter still carries a rescuer of its own */ this.lead = this.swimmers.find(d => !afloat.includes(d.n) && d.n !== o.pilot); // whoever is on the hook, or holding it in the doorway
     this.pilot = this.add({ name: 'Pilot', look: 'pilot', scale: 1.02 }); this.crew = this.add({ name: 'Winch', look: 'crew', scale: 1.02 });
-    this.people = (M.draw ? M.draw(o) : M.cast || CAST).slice(0, M.draw ? 99 : M.people ? M.people[weather] : wx.people).map((c, i) => { const d = this.add({ ...c, i }); d.warm = c.warm; d.cast = c; d.jacket = c.jacket || (d.dog ? 'dog' : 'E'); d.low = d.jacket === 'none' ? .18 : d.jacket === 'A' ? .07 : 0; /* no lifejacket: less of them floats. First numbers, not balanced */ d.state = c.on || (c.hull !== undefined ? 'hull' : 'water'); d.sos = (i * 7 + 3) % 5 < 3; d.no = i; d.boat = this.boats[c.hull ?? c.by ?? 0] || null; d.home = d.boat ? d.boat.home : this.site; d.roam = c.deck ? 60 : 27; return d; });
+    this.people = (M.draw ? M.draw(o) : M.cast || CAST).slice(0, M.draw ? 99 : M.people ? M.people[weather] : wx.people).map((c, i) => { const d = this.add({ ...c, i }); d.warm = c.warm; d.cast = c; d.jacket = c.jacket || (d.dog ? 'dog' : 'E'); d.low = d.jacket === 'none' ? .1 : d.jacket === 'A' ? .04 : 0; /* no lifejacket: less of them floats. First numbers, not balanced */ d.state = c.on || (c.hull !== undefined ? 'hull' : 'water'); d.sos = (i * 7 + 3) % 5 < 3; d.no = i; d.boat = this.boats[c.hull ?? c.by ?? 0] || null; d.home = d.boat ? d.boat.home : this.site; d.roam = c.deck ? 60 : 27; return d; });
     if (this.town) this.town.begin(this);
     this.reset(); if (o.pilot !== undefined) this.seatAt(this.swimmers[o.pilot], 'fly'); /* o.pilot: which of them starts at the controls. Without it the AI flies */ for (const i of afloat) this.crewBoat(this.swimmers[i]);
     if (o.saved) for (const n of o.saved) { const d = this.people.find(p => p.name === n); if (d) this.seat(d, 1); }
@@ -346,7 +346,7 @@ class Sim {
   }
   add(o) { const d = new Doll(o); this.dolls.push(d); return d; }
   // Up to three swimmers share one winch. Each has their own hands, grip, float and flare, kept in d.own. Code about "the swimmer" runs once for each, through as().
-  newSwimmer(flies, n = this.swimmers.length) { const d = this.add({ name: 'Swimmer', look: flies ? 'pilot' : ['swimmer', 'swimmer2', 'swimmer3', 'swimmer4', 'swimmer5'][n], vest: 2.3 }); d.n = n; d.bay = 0; d.mode = 'off'; d.own = { grip: 1, arm: { L: null, R: null }, armLinks: { L: [], R: [] }, used: { L: false, R: false }, want: { L: false, R: false }, rail: { L: null, R: null }, float: false, ring: 1, strops: 2, fade: null, flareT: -99, wind: 0, dive: null }; this.swimmers[n] = d; return d; }
+  newSwimmer(flies, n = this.swimmers.length) { const d = this.add({ name: 'Swimmer', look: flies ? 'pilot' : ['swimmer', 'swimmer2', 'swimmer3', 'swimmer4', 'swimmer5'][n], vest: 1.65 }); d.n = n; d.bay = 0; d.mode = 'off'; d.own = { grip: 1, arm: { L: null, R: null }, armLinks: { L: [], R: [] }, used: { L: false, R: false }, want: { L: false, R: false }, rail: { L: null, R: null }, float: false, ring: 1, strops: 2, fade: null, flareT: -99, wind: 0, dive: null }; this.swimmers[n] = d; return d; }
   // Someone joins in the middle of a rescue
   joinSwimmer(kind) { const flies = kind === 'fly', d = this.newSwimmer(flies); if (flies && this.vacant('fly', d)) this.seatAt(d, 'fly'); else this.sit(d); this.pts = this.bods = this.keep = null; return d; }
   sit(d) { this.place(d); this.pin(d, this.C.sills[d.bay], V(1, 0, 0)); d.mode = 'sill'; }
@@ -629,7 +629,7 @@ class Sim {
     const air = (q, k) => { q.ax += (this.wind.x - q.vx) * k; q.ay += -q.vy * k; q.az += (this.wind.z - q.vz) * k; };
     const float = q => {
       const w = sea_(this, q.x, q.z), sub = clamp((w.h - q.y) / (2 * q.r + .12) + .5, 0, 1), was = q.sub; q.sub = sub; q.wh = w.h;
-      if (sub > 0) { const f = 1 - Math.exp(-(q.r < .06 ? 6 : 2.6) * sub * DT); if (was === 0 && w.vy - q.vy > 3 && q.m > 9) this.emit('splash', { x: q.x, y: w.h, z: q.z }, (w.vy - q.vy) * .25); q.ay += q.b * G * sub; q.vx += (w.vx - q.vx) * f; q.vy += (w.vy - q.vy) * f; q.vz += (w.vz - q.vz) * f; }
+      if (sub > 0) { const f = 1 - Math.exp(-(q.r < .06 ? 6 : 2.6) * sub * DT), fy = q.doll ? 1 - Math.exp(-8 * sub * DT) : f; /* a body goes up and down with the water it is in: it does not bounce on it */ if (was === 0 && w.vy - q.vy > 3 && q.m > 9) this.emit('splash', { x: q.x, y: w.h, z: q.z }, (w.vy - q.vy) * .25); q.ay += q.b * G * sub; q.vx += (w.vx - q.vx) * f; q.vy += (w.vy - q.vy) * fy; q.vz += (w.vz - q.vz) * f; }
     };
     for (const c of this.cable) { c.ax = c.az = 0; c.ay = -G; float(c); air(c, (c === this.hook ? this.basket ? .3 : .05 : .08) * (1 - c.sub)); } /* steel wire and a heavy hook: the wind leans them, it does not float them */
     { // A wire under load does not ripple: each joint is carried along with its neighbours, which kills the waves in it and leaves the swing of the whole. An empty hook loses its swing to the winch it hangs from
