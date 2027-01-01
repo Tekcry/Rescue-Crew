@@ -1,0 +1,6 @@
+taken after 1.55 s; top on the hook 0.00 s after the take
+rescuer 0 m along from the door line. Line against the forward float (z -2.43): nearest 117 cm (0.70 s from the door at 2.29 -2.30 -0.55); aft float (z 2.58): nearest 169 cm (1.85 s from the hook at 2.92 -2.53 0.46); negative = through it. Inside the skid box of the simulation: deepest 4 cm 0.08 s from the door at 2.06 -1.29 -0.55. 840 steps measured.
+taken after 1.58 s; top on the hook 0.00 s after the take
+rescuer -3 m along from the door line. Line against the forward float (z -2.43): nearest 117 cm (0.87 s from the door at 2.29 -2.30 -0.55); aft float (z 2.58): nearest 222 cm (1.60 s from the hook at 2.97 -2.13 -0.13); negative = through it. Inside the skid box of the simulation: deepest 4 cm 0.08 s from the door at 2.06 -1.29 -0.55. 840 steps measured.
+taken after 1.57 s; top on the hook 0.00 s after the take
+rescuer 3.5 m along from the door line. Line against the forward float (z -2.43): nearest 117 cm (1.15 s from the door at 2.29 -2.30 -0.55); aft float (z 2.58): nearest 172 cm (1.85 s from the hook at 3.42 -2.34 0.92); negative = through it. Inside the skid box of the simulation: deepest 4 cm 0.08 s from the door at 2.06 -1.29 -0.55. 840 steps measured.

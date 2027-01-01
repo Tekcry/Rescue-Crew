@@ -397,13 +397,13 @@ class Sim {
   letHook() { this.lead = null; this.freeHook(); } // leaves the hook hanging for whoever needs it
   // A deck close enough below the door to step down onto, so the whole crew can get out without waiting for the winch. Returns where their hips end up, seen from the helicopter
   ledge(d, at) { // at: some other door than the one they sit in
-    const h = this.heli, c = this.C.sills[d.bay], p = h.point(at || V(2.75, c.y, c.z), V()); for (const g of this.decks) { if (g.gone || g.raft || (g.bay && g.bay.fell)) continue; const l = g.local(p, V()), f = g.floor(l.x, l.y, l.z), n = l.y - f; if (f > -50 && n > .3 && n < 3.4) { const w = g.world(l.x, f + d.tall * .56, l.z, V()); return w.sub(h.pos).applyQuaternion(h.q.clone().conjugate()); } } return null;
+    const h = this.heli, c = this.C.sills[d.bay], p = h.point(at || V(2.75, c.y, c.z + (d.bay ? 0 : -.18) /* the middle slide rope hangs 18 cm toward the forward seat, clear of the stowed hook and its bumper: the ring in art.js ROPEAT is in the same place */), V()); for (const g of this.decks) { if (g.gone || g.raft || (g.bay && g.bay.fell)) continue; const l = g.local(p, V()), f = g.floor(l.x, l.y, l.z), n = l.y - f; if (f > -50 && n > .3 && n < 3.4) { const w = g.world(l.x, f + d.tall * .56, l.z, V()); return w.sub(h.pos).applyQuaternion(h.q.clone().conjugate()); } } return null;
   }
   onStep(s) { return s.mode === 'skid' || s.mode === 'sill'; }
   // The slide rope: a thick rope out of the door, for a deck or water too far below to step onto. Nobody needs the winch for it, so the hook is free for the next job.
   // It hangs from the helicopter, so whoever is on it goes where the helicopter goes until their feet are down
   ropeTo(d) {
-    const h = this.heli, c = this.C.sills[d.bay], p = h.point(V(2.75, c.y, c.z), V()); let top = this.sea.at(p.x, p.z, this.t, W).h - d.tall * .08, wet = true;
+    const h = this.heli, c = this.C.sills[d.bay], p = h.point(V(2.75, c.y, c.z + (d.bay ? 0 : -.18)), V()); let top = this.sea.at(p.x, p.z, this.t, W).h - d.tall * .08, wet = true;
     for (const g of this.decks) { if (g.gone || g.raft || (g.bay && g.bay.fell)) continue; const l = g.local(p, V()), f = g.floor(l.x, l.y, l.z); if (f > -50 && l.y - f > .3) { const y = g.world(l.x, f, l.z, V()).y + d.tall * .56; if (y > top) { top = y; wet = false; } } }
     const n = p.y - top; if (n < 3.4) return null; if (n > SLIDE) return { to: V(p.x, p.y - SLIDE, p.z).sub(h.pos).applyQuaternion(h.q.clone().conjugate()), n: SLIDE, wet: false, short: true }; /* the rope is only so long: off the end of it, and the rest of the way down is a fall */ return { to: V(p.x, top, p.z).sub(h.pos).applyQuaternion(h.q.clone().conjugate()), n, wet };
   }
