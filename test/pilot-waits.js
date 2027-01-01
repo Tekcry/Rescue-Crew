@@ -17,4 +17,13 @@ for (const bid of [false, true]) {
   s.as(d, () => s.letGo()); p.state = 'lost'; st.said = false; st.leaving = 0; go(12, {}, watch);
   say(st.leaving > 0, `${name}: with nobody held any more it goes, as before (${st.said ? 'said "Cabin full"' : 'nothing said'}, leaving on ${st.leaving} steps)`);
 }
+{ // on the hook with a casualty in their arms and no strop on: the AI's winch waits. With the strop on, it lifts them. The swimmer's own stand-in gets them there, then a person's hands take over
+  Dice.seed(3); const s = new Rescue.Sim('storm', { hold: true, mission: 'flood', plights: false }), pilot = new Mate(), man = new Mate(), d = s.swimmer; pilot.led = true; pilot.man = () => true;
+  const step = c => { const p = pilot.pilot(s); s.step(JSON.parse(JSON.stringify({ solo: true, pilot: { x: p.x, y: p.y, yaw: p.yaw, up: p.up }, crew: [{ swim: { x: 0, y: 0 }, winch: 0, ...c }], swim: c.swim || { x: 0, y: 0 }, winch: p.winch || 0, line: !!p.line, raft: !!p.raft }))); s.events.length = 0; s.fuel = s.fuelMax; return p.winch || 0; };
+  for (let i = 0; i < 60 * 200 && !s.over && !(s.t > 8 && s.carry && !s.latched); i++) { const a = s.as(d, () => man.swimmer(s)); step({ ...a, swim: { x: a.x, y: a.y } }); }
+  if (!(s.carry && !s.latched && d.mode === 'off')) say(false, `a casualty in the swimmer's arms on the hook, no strop on, to try it with (swimmer ${d.mode})`); else {
+    const p = s.carry, L0 = s.L; let ups = 0, low = L0; for (let i = 0; i < 60 * 20; i++) { d.own.grip = 1; if (step({ handL: true, handR: true }) < 0) ups++; low = Math.min(low, s.L); }
+    say(s.carry === p && !s.latched && !ups && low > L0 - .5, `held on the hook with no strop on: for 20 s the AI does not wind them up (asked to wind in on ${ups} steps, wire ${L0.toFixed(1)} m to ${low.toFixed(1)} at the shortest, casualty ${p.state})`);
+    let n = 0; while (!s.latched && n++ < 400) { d.own.grip = 1; step({ handL: true, handR: true, clipHold: true }); } const L1 = s.L; ups = 0; for (let i = 0; i < 60 * 12; i++) { d.own.grip = 1; if (step({ handL: true, handR: true }) < 0) ups++; }
+    say(s.latched || p.state === 'aboard' || p.state === 'boarding' ? ups > 0 && s.L < L1 - 2 || p.state !== 'carried' : false, `with the strop on it lifts them (strop on after ${(n / 60).toFixed(1)} s, wire ${L1.toFixed(1)} m to ${s.L.toFixed(1)}, casualty ${p.state})`); } }
 process.exitCode = bad ? 1 : 0;

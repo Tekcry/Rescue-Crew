@@ -53,7 +53,9 @@ class Mate {
   // A person who has dived in on the end of the wire, with the AI flying its own plan: they chose the water, so the winch does not pull them back out of it because the helicopter is still far from whoever is next.
   // It holds from the dive until the helicopter has come to them once, they are back at the door, or they touch the winch themselves: after that it is as before. Their own winch buttons and the "Winch up" order still lift them
   dived(s, sw, far) { if (!this.beside || !this.beside(sw)) return false; if (sw.own.dive) this.diveT = s.t; else if (!far || sw.mode !== 'off' || (s.handT ?? -9) > this.diveT) this.diveT = null; return this.diveT != null && !s.carry; }
-  reel(s) {
+  // Beside a person the winch never lifts a casualty who is only held: it waits for the strop. Paying out is not held back, and the person's own winch buttons are theirs
+  reel(s) { const w = this.reel0(s), p = this.man || this.beside; return w < 0 && s.carry && !s.latched && p && p(s.swimmer) ? 0 : w; }
+  reel0(s) {
     if (this.man) { const w = this.handsOff(s); if (w !== null) return w; }
     if (this.led) { if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d) || d.own.crewed))) return -1; return this.reelLed(s); }
     if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d) || d.own.crewed))) return -1; // nobody on it: wind it in, ready for the next to go out
@@ -142,7 +144,7 @@ class Mate {
     if (away && act && s.t - own.flareT > 15 && flat(hp, sw.f.c) > 24) o.flare = true; // brings the helicopter back
     if (sw.wet > .3 && act && (own.float ? s.grip > .85 && gap < 7 || gap < 2.4 && !s.hung : own.ring && s.grip < .5 && gap > 5)) o.float = true; if (own.fade !== null) { o.clip = act; return o; } if (sw.wet > .3 && act && own.ring && !own.float && s.grip > .6 && s.wx.swim < 1.3 && s.floating()) o.float = true; // rests on the ring while there is time
     if (v && v.T && v.covered) { const l = v.local(sw.f.c, V()); if (l.y > 11.5 && v.covered(l)) { const x = (l.x < 0 ? -1 : 1) * (Rescue.ROOM.x + 3); this.way = V(x, 0, l.z); this.wayT = 15; toward(v.world(x * 1.5, l.y, l.z, V())); return o; } } // came down on the control room roof: off the side of it
-    const L = own.led, list = s.people.filter(d => d.state === 'deck' && d.g && d.ves === v && !(L && (L.idle || L.only && L.only !== d))).sort((a, b) => a.f.c.distanceTo(sw.f.c) - b.f.c.distanceTo(sw.f.c)), next = list[0], take = (d, r) => { toward(d.f.c, this.ease(s, d, 1.15, sw.g ? 5.8 : 3.4)); if (this.gentle(s, d, r)) o.hold = !s.spent; }; /* slows down, stops an arm's length off, then takes hold */
+    const L = own.led, list = s.people.filter(d => d.state === 'deck' && d.g && d.ves === v && !(L && (L.idle || L.only && L.only !== d))).sort((a, b) => a.f.c.distanceTo(sw.f.c) - b.f.c.distanceTo(sw.f.c)), next = list[0], take = (d, r) => { toward(d.f.c, this.ease(s, d, 1.15, sw.g ? 3 : 3.4)); if (this.gentle(s, d, r)) o.hold = !s.spent; }; /* slows down, stops an arm's length off, then takes hold */
     if (s.basket && !v) { // in the water with the basket down: whoever is nearest goes in it, then the next
       const full = s.hung2 || s.aboard + (s.hung ? 1 : 0) >= s.cap; if (s.tow) { if (full) { o.hold = false; return o; } toward(hook); if (gap < 2.4) { o.clipHold = true; if (act) o.clip = true; } return o; }
       if (!full && gap < 12 && !away) { let b = null, bn = 26; for (const d of s.people) if (WET[d.state] && !d.snag && !(L && (L.idle || L.only && L.only !== d))) { const n = d.f.c.distanceTo(sw.f.c); if (n < bn) { bn = n; b = d; } } if (b) { take(b, 1.9); return o; } }
