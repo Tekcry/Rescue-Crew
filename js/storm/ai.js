@@ -56,7 +56,7 @@ class Mate {
   // Beside a person the winch never lifts a casualty who is only held: it waits for the strop. Paying out is not held back, and the person's own winch buttons are theirs
   // The basket, when a rescuer calls for it (s.askBasket): wind in, hang it on the hook, and the winch goes on as it would with the strop. When nobody lying hurt is left for it and it is empty, wind in and take it off again:
   // in a big sea nobody in the water can be got into it by one rescuer. null: nothing to do with the basket, the winch is as it was
-  basketJob(s) { const free = !s.hung && !s.hung2 && !s.carry && (!s.lead || s.lead.mode === 'sill'), f = s.basketFor, want = !!f && !s.basket, off = s.basket && !f && !s.tow; if (!want && !off || !free || s.over) return null; if (s.L > 2.55) return -1; if (s.t - (this.basT ?? -9) > 1.5) { this.basT = s.t; s.wantBasket = true; } return 0; }
+  basketJob(s) { const free = !s.hung && !s.hung2 && !s.carry && (!s.lead || s.lead.mode === 'sill'), f = s.basketFor, want = !!f && !s.basket, off = s.basket && !f && !s.tow && !!this.basMine; if (!s.basket && !want) this.basMine = false; if (!want && !off || !free || s.over) return null; if (s.L > 2.55) return -1; if (s.t - (this.basT ?? -9) > 1.5) { this.basT = s.t; s.wantBasket = true; this.basMine = want; /* only a basket it hung itself on a call is its own to take off: one a person fitted or ordered stays (test/basket.js) */ } return 0; }
   reel(s) { const w = this.reel0(s), p = this.man || this.beside; return w < 0 && s.carry && !s.latched && p && p(s.swimmer) ? 0 : w; }
   reel0(s) {
     if (this.man) { const w = this.handsOff(s); if (w !== null) return w; }
