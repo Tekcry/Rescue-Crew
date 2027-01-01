@@ -393,7 +393,7 @@ const extra = {
   letGo() { for (const d of this.tows) { this.loosen(d); this.freed(d); } },
   // Clip someone to the cable on their own, for the winch to lift
   hookOn(d) {
-    const k = this.hook, p = d.p; this.loosen(d); const two = this.basket && this.hung && this.hung !== d; if (two) this.hung2 = d; else this.hung = d; d.state = 'hung'; this.boardT = 0; this.lockT = this.t + .4;
+    const k = this.hook, p = d.p; this.loosen(d); const two = this.basket && this.hung && this.hung !== d; if (two) this.hung2 = d; else this.hung = d; d.state = 'hung'; d.joinT = this.t; this.boardT = 0; this.lockT = this.t + .4;
     const l = this.basket && !d.dog ? [near(k, p.sL, .74), near(k, p.sR, .74), near(k, p.hL, 1.14), near(k, p.hR, 1.14), apart(k, p.hL, 1), apart(k, p.hR, 1), apart(k, p.hd, .34)] /* sat on the basket's floor, under the bails */ : d.dog ? [near(k, p.sL, .5), near(k, p.sR, .5), near(k, p.nk, .5), apart(k, p.hd, .26)] : [{ ...apart(k, p.hd, .36 * d.S / 1.2), c: 1e-6 }]; /* a person hangs by the strop's two straps and their own weight (sim.js hangers()): only their head is kept out of the hook */
     if (two) { const o = this.hung.p; if (!d.dog && !this.hung.dog) for (const n of ['nk', 'hL', 'hR']) l.push({ ...apart(o[n], p[n], .56), c: 0 }); /* side by side, and firmly: two people do not share a seat */ this.links2 = l; } else this.links = l; this.emit('grab', d.f.c, 1);
   },
