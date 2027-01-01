@@ -86,3 +86,14 @@ Tag `anim-audit-one-hang-r2`. One change, two numbers in js/storm/sim.js: `HOOKU
 - Seen: bumper in front of the mouth and nose from dead ahead; spare strop loop not in the left hand.
 - Tests on r2: swimmers 28 ok 0 FAIL; same.js trawler storm 90 identical. Not re-run on r2: skid, smoke, two-person scenes, heli area (the area run on r1 was stopped at 10 of 19 with no failure printed).
 - Time: 25 minutes.
+
+## r3: no jolt when the weight comes on (release check)
+
+Tag `anim-audit-one-hang-r3`. r2 failed test/skid.js "no jolt as their weight comes onto the wire" in squall and storm (2.72 and 2.63 times body weight, limit 2.2): I had not re-run skid on r2.
+
+- Cause: the new hook point and lean were applied the instant the weight came on.
+- Fix, js/storm/sim.js only: the strap starts at the r1 length and lean (`HOOK0`, `RECLINE0`) and is drawn in to the plumb point (`HOOKUP`, `RECLINE`) over 1.5 s, starting 0.5 s after they hang alone (`hangT`, `hangW`). The test is not edited.
+- skid: 52 ok, 0 FAIL. Load 1.36 / 1.35 / 1.35 times body weight (squall, storm, monster).
+- swimmers 28 ok, hoist 15 ok, strop 25 ok, 0 FAIL; same.js trawler storm 90 identical.
+- Kit wire-hang at rest: same as r2 (3 pairs: fist 6.1 cm, forearm 7.5 cm, helmet on the bumper 3.3 cm for 16 of 121 steps). Strip `strip-r3-main-above-build.jpg` opened by me: wire, hook and chest ring in one line from front and side, as r2.
+- Not run on r3: smoke, two-person scenes, heli area.
