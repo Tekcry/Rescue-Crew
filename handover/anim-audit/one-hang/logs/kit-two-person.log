@@ -1,0 +1,88 @@
+winch-look ... FAIL 24.1 s
+two-up ... FAIL 78.6 s
+strop-hang ... FAIL 95.7 s
+hook-up ... FAIL 69 s
+skid-off ... FAIL 58.1 s
+
+KIT CHECK  C:/Users/Micha/RescueCrew/rc-hang  one-hang 08dea9f5  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+winch-look            FAIL       61          1        7.9           0 none set      0  -              24.1
+two-up                FAIL      241         61       29.5           6     23.2      0  yes            78.6
+strop-hang            FAIL      361         58       37.8           5 none set      0  yes            95.7
+hook-up               FAIL      217         63       30.8           3    189.4      0  yes              69
+skid-off              FAIL      121         32       29.7           0        0      0  yes            58.1
+
+winch-look:
+  CLIP  Rescuer: right hand in hook 7.9 cm at step 0 (61 steps, 0-60)
+  look at: step 0 (front/side/back/other-NNNN.png)
+
+two-up:
+  CLIP  Rescuer: left thigh in Casualty: right thigh 29.5 cm at step 57 (238 steps, 0-240)
+  CLIP  Rescuer: right thigh in Casualty: left thigh 29.2 cm at step 75 (241 steps, 0-240)
+  CLIP  Rescuer: right forearm in Casualty: torso 29.1 cm at step 216 (241 steps, 0-240)
+  CLIP  Rescuer: head in hook 28.8 cm at step 45 (147 steps, 36-233)
+  CLIP  Rescuer: head in Rescuer: left hand 27.1 cm at step 1 (48 steps, 0-47)
+  CLIP  Rescuer: head in Rescuer: left forearm 26.5 cm at step 22 (48 steps, 0-47)
+  ... 55 more pairs in run.json
+  JOINT Rescuer right hip twisted (the shin folds 103 deg round from the back of the thigh), past range by 58.5 deg (limit 0) at step 107 (166 steps)
+  JOINT Rescuer neck head bent back 55 deg (limit 45) at step 52 (31 steps)
+  JOINT Casualty neck head bent back 54.8 deg (limit 45) at step 53 (53 steps)
+  JOINT Rescuer head jumped in one step by 9.7 cm (limit 8) at step 46 (3 steps)
+  JOINT Rescuer left hip twisted (the shin folds 63 deg round from the back of the thigh), past range by 18.4 deg (limit 0) at step 122 (177 steps)
+  JOINT Rescuer right hip thigh out to the side 45.1 deg (limit 45) at step 138 (7 steps)
+  SLIDE Rescuer left hand on the casualty 18.6 cm at step 157
+  SLIDE Rescuer right hand on the casualty 23.2 cm at step 133
+  look at: step 45, step 52, step 53, step 57, step 75, step 107, step 157, step 216 (front/side/back/other-NNNN.png)
+
+strop-hang:
+  CLIP  Rescuer: torso in Casualty: torso 37.8 cm at step 233 (361 steps, 0-360)
+  CLIP  Rescuer: right forearm in Casualty: torso 34.8 cm at step 216 (361 steps, 0-360)
+  CLIP  Rescuer: right hand in Casualty: torso 28.6 cm at step 201 (361 steps, 0-360)
+  CLIP  Rescuer: head in hook 27.2 cm at step 215 (139 steps, 0-360)
+  CLIP  Rescuer: right upper arm in Casualty: torso 26 cm at step 243 (361 steps, 0-360)
+  CLIP  Rescuer: left thigh in Casualty: torso 23.6 cm at step 256 (361 steps, 0-360)
+  ... 52 more pairs in run.json
+  JOINT Rescuer right hip twisted (the shin folds 91 deg round from the back of the thigh), past range by 45.5 deg (limit 0) at step 143 (182 steps)
+  JOINT Rescuer left hip twisted (the shin folds 63 deg round from the back of the thigh), past range by 18.1 deg (limit 0) at step 199 (214 steps)
+  JOINT Rescuer neck head bent back 50.2 deg (limit 45) at step 139 (11 steps)
+  JOINT Casualty neck head bent back 47.3 deg (limit 45) at step 214 (6 steps)
+  JOINT Rescuer left shoulder upper arm across the chest 45.2 deg (limit 45) at step 141 (2 steps)
+  look at: step 139, step 143, step 199, step 201, step 215, step 216, step 233 (front/side/back/other-NNNN.png)
+
+hook-up:
+  CLIP  Rescuer: head in Rescuer: left hand 30.8 cm at step 55 (192 steps, 25-216)
+  CLIP  Rescuer: head in Rescuer: left forearm 30.3 cm at step 104 (187 steps, 30-216)
+  CLIP  Rescuer: left thigh in Casualty: right shin 25.7 cm at step 82 (159 steps, 57-216)
+  CLIP  Rescuer: right hand in Casualty: torso 24.7 cm at step 80 (192 steps, 25-216)
+  CLIP  Rescuer: right forearm in Casualty: torso 23.2 cm at step 57 (185 steps, 32-216)
+  CLIP  Rescuer: torso in Casualty: right hand 22.5 cm at step 119 (172 steps, 45-216)
+  ... 57 more pairs in run.json
+  JOINT Rescuer right hip twisted (the shin folds 60 deg round from the back of the thigh), past range by 15.2 deg (limit 0) at step 108 (59 steps)
+  JOINT Rescuer left hip thigh out to the side 49.4 deg (limit 45) at step 73 (39 steps)
+  JOINT Rescuer left hip twisted (the shin folds 48 deg round from the back of the thigh), past range by 3.1 deg (limit 0) at step 75 (21 steps)
+  SLIDE Rescuer left hand on the casualty's shoulder 189.4 cm at step 147
+  SLIDE Rescuer right hand on the casualty's shoulder 99.6 cm at step 197
+  look at: step 55, step 73, step 75, step 80, step 82, step 104, step 108, step 147 (front/side/back/other-NNNN.png)
+
+skid-off:
+  CLIP  Rescuer: head in hook 29.7 cm at step 47 (61 steps, 32-120)
+  CLIP  Rescuer: head in Rescuer: left hand 29 cm at step 54 (43 steps, 21-63)
+  CLIP  Rescuer: head in Rescuer: left forearm 26.2 cm at step 54 (42 steps, 20-61)
+  CLIP  Rescuer: head in Rescuer: right forearm 25.4 cm at step 54 (63 steps, 17-90)
+  CLIP  Rescuer: head in Rescuer: right hand 24.1 cm at step 53 (75 steps, 14-90)
+  CLIP  Rescuer: head in strop loop on the hook 23.8 cm at step 53 (26 steps, 36-61)
+  ... 26 more pairs in run.json
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  slide Rescuer left hand on the hook 0 cm at step 0
+  look at: step 47, step 54 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/h4/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 327.5 s
+
+REVIEW SHEET (136 s): open C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/h4/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 56 of 76 pictured steps = 224 of 304 step pictures
+  tier 1 (measured fault): 38 steps, 152 pictures; tier 2 (worth a look): 9 steps, 36 pictures; tier 3 (key pose): 9 steps, 36 pictures
+  by rule (steps): KEY 14, PHASE 16, CLIP 25, MOTION 15, KIT 26, DEEP 5, JOINT 13, PLANT 4
+  review-1.png to review-59.png: 1 first page, 56 enlarged pages, the rest index and lists

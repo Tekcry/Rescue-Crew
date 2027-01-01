@@ -1,0 +1,20 @@
+wire-hang ... FAIL 65.7 s
+
+KIT CHECK  C:/Users/Micha/RescueCrew/rc-hang  one-hang e22a028b +uncommitted  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+wire-hang             FAIL      121          2        7.9           0        0      0  yes            65.7
+
+wire-hang:
+  CLIP  Rescuer: right hand in hook 7.9 cm at step 0 (121 steps, 0-120)
+  CLIP  Rescuer: right forearm in hook 3.3 cm at step 92 (41 steps, 72-112)
+  look at: step 0, step 92 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/h3/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 91.1 s
+
+REVIEW SHEET (75 s): open C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/h3/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 7 of 12 pictured steps = 28 of 48 step pictures
+  tier 1 (measured fault): 4 steps, 16 pictures; tier 2 (worth a look): 2 steps, 8 pictures; tier 3 (key pose): 1 steps, 4 pictures
+  by rule (steps): CLIP 4, KIT 4, KEY 4, PHASE 4, MOTION 2, DEEP 2
+  review-1.png to review-9.png: 1 first page, 7 enlarged pages, the rest index and lists
