@@ -1,6 +1,6 @@
 // What of the flooded town is solid and what can be stood on: awnings, verandahs, parapets, tanks, wet pitched roofs, and the hillside under the winch wire. node test/town-solids.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..', 'js'); console.warn = () => {}; require(path.join(js, 'math.js')); require(path.join(js, 'water.js')); globalThis.THREE = require(path.join(__dirname, '..', 'vendor/three.min.js'));
-globalThis.TOWNREADY = { verandahs: true, depot: true }; // those not drawn yet too
+globalThis.TOWNREADY = { verandahs: true, depot: true, awnings: true }; // those not drawn yet too
 for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
 let bad = 0; const say = (ok, t, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t + (x !== '' ? ' (' + x + ')' : '')); }, V = (x, y, z) => new THREE.Vector3(x, y, z), f2 = v => v.toFixed(2), T = Rescue.TOWN;
 const make = () => { Dice.seed(3); const s = new Rescue.Sim('squall', { hold: true, mission: 'flood', plights: false }); s.town.weak.forEach(d => { d.fate = null; }); s.town.weak = []; return s; };
