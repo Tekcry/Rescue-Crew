@@ -16,7 +16,7 @@ class Mate {
     this.nose = null; const o = this.fly(s), h = s.heli, T = s.tip || { x: 0, y: 0 }, soft = v => v * (.45 + .55 * Math.abs(v)), K = this.quick, still = s.hold && Math.abs(o.x) + Math.abs(o.y) < .02;
     const stick = (want, now, most) => clamp(FLY.stick((now + (want - now) * Math.max(1, K / FLY.ease)) / most), -1, 1); const c = Math.cos(s.yaw), n = Math.sin(s.yaw), gk = 9.81 * (1 + FLY.push), wr = -(s.air.x * c - s.air.z * n) / gk, wp = (s.air.x * n + s.air.z * c) / gk; if (!still) { o.x = stick(soft(o.x) * .34 + wr, T.x, FLY.roll); o.y = stick(soft(o.y) * .36 + wp, T.y, FLY.pitch); } // and leans into whatever the wind is doing
     const sp = Math.hypot(h.v.x, h.v.z), out = s.swimmer.mode === 'off' || s.hung; let to = null; if (this.nose && this.nose.d > 13) to = Math.atan2(-this.nose.x, -this.nose.z); else if (this.keep === undefined) this.keep = s.yaw; if (to !== null) this.keep = to; // nose towards where it is going, and held there once it arrives
-    const e = wrap(this.keep - s.yaw); o.yaw = clamp(-e * 1.5 - (s.yawR || 0) * .35, -1, 1) * (out ? .45 : sp > 6 ? 1 : .8); if (Math.abs(e) < .05) o.yaw = clamp(-(s.yawR || 0) * .5, -.3, .3); o.winch = this.reel(s); { const b = this.basketJob(s); if (b !== null) o.winch = b; } o.line = this.guide(s); return o;
+    const e = wrap(this.keep - s.yaw); o.yaw = clamp(-e * 1.5 - (s.yawR || 0) * .35, -1, 1) * (out ? .45 : sp > 6 ? 1 : .8); if (Math.abs(e) < .05) o.yaw = clamp(-(s.yawR || 0) * .5, -.3, .3); if (s.parked && s.parked.v === s.base && o.up > 0 && s.padBusy()) o.up = 0; /* landed at the drop-off: it stays down until whoever got out is clear of it */ o.winch = this.reel(s); { const b = this.basketJob(s); if (b !== null) o.winch = b; } o.line = this.guide(s); return o;
   }
   ashore(s) { return !!s.base && s.loose && s.swimmer.g === s.base && !s.tow; } // a new swimmer waiting on the pad
   // The guide line goes down when the hook will not stay near a swimmer on a deck
@@ -93,7 +93,7 @@ class Mate {
       if (s.fuel < flat(h.pos, s.base.pos) / 9 + 50) this.thirst = true; else if (s.fuel > s.fuelMax * .9) this.thirst = false; const dry = this.thirst && (!hanging && !held || s.hung || s.fuel < flat(h.pos, s.base.pos) / 9 + 25); // enough left to get back to the pad, and no more
       if (need && !cold && (!hanging || s.hung || this.late > 900) || dry) this.ferry = true; if (!dry && (!aboard && !coming || held || cold && !s.onPad && flat(h.pos, s.base.pos) > 30)) this.ferry = false;
       if (this.ferry) {
-        const b = s.base, p = b.world(0, 0, b.pad, V()), far = go(p.x, p.z, 0, 0, 0, .3), gap = h.pos.y - p.y; if (far < 4 || (gap < 11 && far < 7)) o.up = clamp((4.4 - gap) * .22 - h.v.y * .05, -.5, 1); else height(Math.max(want, p.y + (far < 45 ? 14 : 8))); return o;
+        const b = s.base, p = b.world(0, 0, b.pad, V()), far = go(p.x, p.z, 0, 0, 0, .3), gap = h.pos.y - p.y; if (far < 4 || (gap < 11 && far < 7)) o.up = clamp((s.padGap() - gap) * .22 - h.v.y * .05, -.5, 1); /* down on to the pad (s.padGap, js/storm/ships.js) */ else height(Math.max(want, p.y + (far < 45 ? 14 : 8))); return o;
       }
       if (h.pos.y - s.base.pos.y < 9 && flat(h.pos, s.base.pos) < 26) { o.up = 1; return o; } // straight up off the pad first
     }

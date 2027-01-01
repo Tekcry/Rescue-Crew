@@ -20,7 +20,7 @@ Object.assign(Mate.prototype, {
     if (O.kind === 'base') {
       if (!b) { this.ferry = false; this.done(s, 'Nowhere to land', { kind: 'over' }); return o; } const p = b.world(0, 0, b.pad, V()), far = flat(h.pos, p), gap = h.pos.y - p.y; if (s.carry || held || s.hung && s.aboard < s.cap) { this.hang(s, o, f); return o; } /* with room, whoever is on the hook comes in first; a swimmer on it is never dragged off */
       if (s.onPad && !s.aboard && !s.people.some(d => d.state === 'leaving') && s.fuel > s.fuelMax * .97 && !(R && s.tank < .97)) { this.done(s, 'Ready', s.loose ? { kind: 'over' } : { kind: 'hold', up: true }); return o; }
-      if (far < 4 || gap < 11 && far < 7) { f.go(p.x, p.z, 0, .3); o.up = clamp((4.4 - gap) * .22 + ((b.v ? b.v.y : 0) - h.v.y) * .06, -.5, 1); } else f.travel(p, p.y + (far < 45 ? 13 : 18)); return o;
+      if (far < 4 || gap < 11 && far < 7) { f.go(p.x, p.z, 0, .3); o.up = clamp((s.padGap() - gap) * .22 + ((b.v ? b.v.y : 0) - h.v.y) * .06, -.5, 1); } else f.travel(p, p.y + (far < 45 ? 13 : 18)); return o;
     }
     if (b && h.pos.y - b.pos.y < 11 && flat(h.pos, b.pos) < 30) { o.up = 1; this.keepAt = null; return o; } // straight up off the pad first
     if (O.kind === 'jet') return this.douse(s, o, f);

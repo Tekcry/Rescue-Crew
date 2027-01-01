@@ -89,7 +89,7 @@ function car_(kind, col, o = {}) {
     const a = cx - cl / 2 + .12, b = cx + cl / 2 - .1, m = (a + b) / 2, L = b - a, two = cl > 2 /* a second row of seats and a second pair of side windows */, no = { line: false }, at = two ? m : a + .36;
     if (l / 2 - b > .1) add(rbox(l / 2 - b, h, w, Math.min(.17, (l / 2 - b) * .45), 2), col, [(l / 2 + b) / 2, y0 + h / 2, 0]); add(rbox(a + l / 2, h, w, .17, 2), col, [(a - l / 2) / 2, y0 + h / 2, 0]);
     for (const z of [-1, 1]) { add(rbox(L + .3, h, .1, .04), col, [m, y0 + h / 2, z * (w / 2 - .05)]); add(rbox(L, h - .1, .04, .01), IN.lining, [m, y0 + h / 2 - .03, z * (w / 2 - .115)], no); add(rbox(.34, .05, .07, .02), 0x161a20, [at + .2, top - .2, z * (w / 2 - .16)], no); }
-    for (const x of [a - .015, b + .015]) add(rbox(.05, h - .1, w - .22, .01), IN.lining, [x, y0 + h / 2, 0], no); inside.floor(add, m, y0 + .1, L + .1, w - .2); inside.dash(add, b - .15, top - .07, w - .24); inside.wheel(add, b - .42, top - .02, -.4);
+    for (const x of [a - .015, b + .015]) add(rbox(.05, h - .1, w - .22, .01), IN.lining, [x, y0 + h / 2, 0], no); inside.floor(add, m, y0 + .1, L + .1, w - .2); inside.dash(add, b - .15, top - .07, w - .24); inside.wheel(add, b - .42, top - .02, .4);
     inside.seat(add, at, y0 + .22, 0, w - .3, [-.42, .42]); if (two) inside.seat(add, a + .33, y0 + .24, 0, w - .36, []); /* one long seat in front: whoever is shut in sits in the middle of it */
     add(rbox(cl - .5, .09, w - .24, .04), col, [cx, top + ch - .06, 0], { line: false }); const F = cx + cl / 2 - .28, B = cx - cl * .08, E = cx - cl / 2 + .2, mid = top + ch / 2 - .05, tall = ch - .12, zp = w / 2 - .14; for (const x of two ? [B, F, E] : [F, E]) for (const z of [-1, 1]) add(rbox(.1, tall, .09, .03), col, [x, mid, z * zp], no);
     const P = [['windscreen', [F + .03, mid, 0], [.03, tall, w - .36]], ['rear', [E - .03, mid, 0], [.03, tall, w - .36]]]; for (const [z, n] of [[-1, 'left'], [1, 'right']]) two ? P.push(['front-' + n, [(B + F) / 2, mid, z * zp], [F - B - .1, tall, .03]], ['back-' + n, [(B + E) / 2, mid, z * zp], [B - E - .1, tall, .03]]) : P.push(['front-' + n, [(F + E) / 2, mid, z * zp], [F - E - .1, tall, .03]]); panes(g, P, o.panes); }
@@ -108,7 +108,10 @@ function car_(kind, col, o = {}) {
 // ---------- Trees and street furniture ----------
 function tree(kind, k, leaf) { return lite(() => tree_(kind, k, leaf)); }
 function tree_(kind = 'round', k = 1, leaf = 0x4f8f4a) {
-  const t = new T.Group(); t.add(mesh(rod(.18, 2.4, .13), 0x6b4a2e, { at: [0, 1.2, 0] }));
+  const t = new T.Group(); if (kind === 'gum') { // pale bark, a low fork, flat plates of leaves
+    const limb = (a, b, r0, r1) => { const A = new T.Vector3(...a), D = new T.Vector3(...b).sub(A), n = D.length(), m = mesh(rod(r0, n, r1), 0xd6cab4); m.position.copy(A).addScaledVector(D, .5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), D.divideScalar(n)); t.add(m); }; limb([0, 0, 0], [.1, 1.9, 0], .2, .14);
+    for (const [x, y, z, r] of [[.95, 3.3, .25, 1.05], [-.95, 3.5, -.3, 1], [.1, 4.2, -.2, .95], [-.15, 3.05, .95, .8]]) { limb([.1, 1.8, 0], [x * .8, y - .1, z * .8], .11, .05); t.add(mesh(new T.IcosahedronGeometry(r, 1), leaf, { at: [x, y, z], size: [1, .58, 1] })); } t.scale.setScalar(k); return t; }
+  t.add(mesh(rod(.18, 2.4, .13), 0x6b4a2e, { at: [0, 1.2, 0] }));
   if (kind === 'pine') { for (const [y, r, h] of [[2.6, 1.5, 2], [3.8, 1.15, 1.8], [4.9, .8, 1.7]]) t.add(mesh(new T.ConeGeometry(r, h, 9), 0x2f6a4a, { at: [0, y, 0] })); }
   else if (kind === 'tall') { t.add(mesh(new T.IcosahedronGeometry(1, 1), leaf, { at: [0, 3.6, 0], size: [.9, 2, .9] })); t.add(mesh(new T.IcosahedronGeometry(.7, 1), leaf, { at: [.3, 2.5, .2], size: [1, 1.3, 1] })); }
   else for (const [a, b, c, r] of [[0, 3.1, 0, 1.2], [.75, 2.6, .3, .85], [-.75, 2.7, -.2, .9], [.1, 3.95, .1, .8], [-.2, 3, .8, .7]]) t.add(mesh(new T.IcosahedronGeometry(r, 1), leaf, { at: [a, b, c] }));
