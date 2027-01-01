@@ -61,3 +61,10 @@ About 5 h, the cap. Well over half of it waiting for tests on the loaded machine
 - basket FAIL 1, mine: "nor can it be put on under someone climbing out on the plain hook" expected the old move out to the step. test/basket.js: one line changed (they are seated with the hook in hand; the basket is still refused).
 - basket FAIL 2, NOT mine: "one rescuer can only drag them 0.7 m in 4 s" fails the same way on main v0.5.46 without this change.
 - On the merge with v0.5.46: skid 47, solo-winch 27 (whole file, with its one-line change), seats 38, 0 FAIL; basket 54 ok 1 FAIL (the one that is on main); same.js trawler storm 90 identical. The other tests were not run again on v0.5.46. The strip of stills is from the v0.5.43 merge.
+
+## rc1b (on main a08ad4d9 v0.5.46): the line.js failure
+- test/line.js "squall, wire clear ... keeps the hook in reach" failed on the merge (hook 4.4 m away, limit 3.6).
+- CAUSE: at the end of the move out of the door the hook was given the turning body's own speed, which sent it off sideways; they went down swinging and landed 0.7 m from where they land on main, 1.6 m from the hook instead of 0.4. Not the renamed state and not the AI wait.
+- FIX (sim.js skidOff, one line): body and hook leave the door going straight down with the wire. Landing now 2.3 m at most from the hook, as on main.
+- Rerun, 0 FAIL: line 25, skid 47, solo-winch 27, seats 38, hoist 15, dive-stays 6.
+- Camera answer for the owner: `strip-solo-and-two.jpg`; there is no separate solo-pilot view, the pictures are the same as for two players.
