@@ -9,7 +9,7 @@ const part = (kind, name, o, flags) => { const p = { kind, name, blocks: 'all', 
 // clip (goes in the clipping tool's list); under (a ball below its middle may be pushed out downwards: a slab, or a box that starts above the deck)
 const box = (name, x0, x1, y0, y1, z0, z1, flags) => part('box', name, { x0, x1, y0, y1, z0, z1 }, flags);
 // The top you walk on: flat, or with pitch a ridge along Z that climbs pitch metres a metre from each eave. y = 0 is the eaves. It pushes up only. sink: how far under it a ball is still brought back up
-const deck = (name, hw, half, o = {}) => part('deck', name, { hw, half, pitch: o.pitch || 0, sink: o.sink ?? 1.1 }, o.flags);
+const deck = (name, hw, half, o = {}) => part('deck', name, { hw, half, pitch: o.pitch || 0, hip: !!o.hip, sink: o.sink ?? 1.1 }, o.flags);
 // A standing round thing: a post, a tank, a mast. Not used by any thing yet (see SOLID.md)
 const cyl = (name, x, z, r, y0, y1, flags) => part('cyl', name, { x, z, r, y0, y1 }, flags);
 const thing = (name, parts) => { const T = { name, parts, boxes: parts.filter(p => p.kind === 'box'), cyls: parts.filter(p => p.kind === 'cyl'), deck: parts.find(p => p.kind === 'deck') || null }; return T; };
@@ -17,18 +17,18 @@ const thing = (name, parts) => { const T = { name, parts, boxes: parts.filter(p 
 // A building as town.js makes one: walls from the eaves down, the roof to stand on unless it is bare, and what stands on the roof
 function building(name, o) {
   const parts = [box('walls', -o.hw, o.hw, -o.deep, -.02, -o.half, o.half, { stand: false, under: o.deep < 2 })];
-  if (!o.bare) parts.push(deck('roof', o.hw, o.half, { pitch: o.pitch, sink: Math.min(1.1, o.deep * .5) }));
+  if (!o.bare) parts.push(deck('roof', o.hw, o.half, { pitch: o.pitch, hip: o.hip, sink: Math.min(1.1, o.deep * .5) }));
   for (const p of o.on || []) parts.push(o.bare && p.stand ? { ...p, stand: false } : p);
   return thing(name, parts);
 }
 // The declaration of a live Roof (js/storm/town.js), read from the fields its own collision uses
 function fromDeck(d) {
   const kind = b => Object.keys(b).find(k => !/^[xyz][01]$/.test(k) && k !== 'air' && k !== 'slab' && b[k] === 1) || 'box';
-  return building(d.id || d.type || 'roof', { hw: d.hw, half: d.half, deep: d.deep, pitch: d.pitch, bare: d.bare, on: d.solid.filter(b => !b.body).map((b, i) => box(kind(b) + ' ' + (i + 1), b.x0, b.x1, b.y0, b.y1, b.z0, b.z1, { blocks: b.air ? 'air' : 'all', stand: !d.bare && !b.air, under: b.y0 > 0 || !!b.slab })) });
+  return building(d.id || d.type || 'roof', { hw: d.hw, half: d.half, deep: d.deep, pitch: d.pitch, hip: !!(d.plan && d.plan.roof.shape === 'hip'), bare: d.bare, on: d.solid.filter(b => !b.body).map((b, i) => box(kind(b) + ' ' + (i + 1), b.x0, b.x1, b.y0, b.y1, b.z0, b.z1, { blocks: b.air ? 'air' : 'all', stand: !d.bare && !b.air, under: b.y0 > 0 || !!b.slab })) });
 }
 
-// How high the deck is at x. caved: how deep a hollow it has become (Roof.cavedIn)
-const level = (D, x, caved) => caved ? -caved : D.pitch ? Math.max(0, D.hw - Math.abs(x)) * D.pitch : 0;
+// How high the deck is at x (and z, when the roof is hipped: it falls to the ends as well). caved: how deep a hollow it has become (Roof.cavedIn)
+const level = (D, x, caved, z = 0) => caved ? -caved : D.pitch ? Math.max(0, D.hip ? Math.min(D.hw - Math.abs(x), D.half - Math.abs(z)) : D.hw - Math.abs(x)) * D.pitch : 0;
 // One box against a ball of radius r at p: 0 if clear, else how far out, with the way out in n. The sum every box-faced thing repeats (Ship, Roof, Mod, Tower, Lift): kept in this one place
 function boxOut(b, p, r, n, under) {
   if (p.x <= b.x0 - r || p.x >= b.x1 + r || p.y <= b.y0 - r || p.y >= b.y1 + r || p.z <= b.z0 - r || p.z >= b.z1 + r) return 0;
@@ -47,11 +47,11 @@ function out(T, p, r, n, opt) {
   for (const b of T.boxes) { if (!b.blocks || b.blocks === 'air' && !air) continue; const m = boxOut(b, p, r, n, b.under); if (m) return m; }
   for (const c of T.cyls) { if (!c.blocks || c.blocks === 'air' && !air) continue; const m = cylOut(c, p, r, n); if (m) return m; }
   const D = T.deck; if (!D || !D.blocks || Math.abs(p.x) > D.hw || Math.abs(p.z) > D.half || p.y < -D.sink) return 0;
-  const up = level(D, p.x, opt && opt.caved) + r - p.y; if (up <= 0) return 0; n.set(0, 1, 0); return up;
+  const up = level(D, p.x, opt && opt.caved, p.z) + r - p.y; if (up <= 0) return 0; n.set(0, 1, 0); return up;
 }
 // The height to stand at under (x, y, z): the deck, or the top of anything on it that is no more than .9 above y. -99: nothing to stand on here
 function floor(T, x, y, z, opt) {
-  const D = T.deck; let f = D && D.stand && Math.abs(x) <= D.hw && Math.abs(z) <= D.half ? level(D, x, opt && opt.caved) : -99;
+  const D = T.deck; let f = D && D.stand && Math.abs(x) <= D.hw && Math.abs(z) <= D.half ? level(D, x, opt && opt.caved, z) : -99;
   for (const b of T.boxes) if (b.stand && b.y1 > f && y > b.y1 - .9 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) f = b.y1;
   for (const c of T.cyls) if (c.stand && c.y1 > f && y > c.y1 - .9 && (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < c.r * c.r) f = c.y1;
   return f;

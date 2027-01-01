@@ -9,7 +9,7 @@ function land(s, v, x, z) {
   while (!s.parked && n++ < 60 * 40) go(s, 1, () => { const q = at(), dx = q.x - h.pos.x, dz = q.z - h.pos.z, c = Math.cos(s.yaw), k = Math.sin(s.yaw), ax = clamp(dx * .3, -2, 2) - h.v.x, az = clamp(dz * .3, -2, 2) - h.v.z, gap = h.pos.y - q.y - 2.6, vy = h.v.y - (v.v ? v.v.y : 0); return { x: clamp((ax * c - az * k) * .3, -1, 1), y: clamp(-(ax * k + az * c) * .3, -1, 1), up: gap < .12 ? 0 : clamp((-.6 - gap * .25 - vy) * .4, -.6, .3) }; }); return n / 60;
 }
 const only = process.argv[2], PLACES = [
-  ['the lighthouse pad', 'tanker', s => [s.base, 0, s.base.pad]], ['the relief hill, on the grass', 'flood', s => [s.base, 7, 9]] /* well clear of the hall: at z 2 a hand-flown landing in a monster storm drifted its blades into the wall, which is now the end of the helicopter (js/storm/harm.js) */, ['a field on the valley side', 'flood', s => { s.heli.pos.set(288, 40, 40); return [s.town.field(s), 2, 3]; }], ['a flat roof in the flood', 'flood', s => [s.town.by.flats, 2, 1]],
+  ['the lighthouse pad', 'tanker', s => [s.base, 0, s.base.pad]], ['the relief hill, on the grass', 'flood', s => [s.base, 7, 9]] /* well clear of the hall: at z 2 a hand-flown landing in a monster storm drifted its blades into the wall, which is now the end of the helicopter (js/storm/harm.js) */, ['a field on the valley side', 'flood', s => { s.heli.pos.set(288, 40, 40); return [s.town.field(s), 2, 3]; }], ['a flat roof in the flood', 'flood', s => [(s.town.by.flats || s.town.by.school), 2, 1]],
   ['the deck of the rolling tanker', 'tanker', s => [s.tanker, 0, -14]], ['the supply ship', 'rig', s => [s.base, 0, s.base.pad]]
 ];
 for (const [name, mission, where] of PLACES.filter(p => !only || p[0].includes(only))) for (const hold of [true, false]) {
