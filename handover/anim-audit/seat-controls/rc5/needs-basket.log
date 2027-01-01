@@ -1,0 +1,32 @@
+ok   flood storm, a person's stand-in with the AI pilot: no strop goes on somebody lying hurt on a roof 11.4 m by 2.6 m (strop got to 0%)
+ok   flood storm, a person's stand-in with the AI pilot: holding the strop button beside them calls the basket, and the AI pilot fits it (called at 32 s, fitted 4 s later)
+ok   flood storm, a person's stand-in with the AI pilot: they go up in the basket and are got aboard (in it at 46 s, aboard at 54 s)
+ok   flood storm, a person's stand-in with the AI pilot: the pilot takes the basket off again when nobody hurt is left (off)
+ok   flood storm, a person's stand-in with the AI pilot: the rescuer is shown "Needs basket", never "Hold to fit strop" (Needs basket, Basket called, Basket swinging)
+ok   flood squall, the AI rescuer with the AI pilot: no strop goes on somebody lying hurt on a roof 11.4 m by 2.6 m (strop got to 0%)
+ok   flood squall, the AI rescuer with the AI pilot: holding the strop button beside them calls the basket, and the AI pilot fits it (called at 32 s, fitted 4 s later)
+ok   flood squall, the AI rescuer with the AI pilot: they go up in the basket and are got aboard (in it at 44 s, aboard at 51 s)
+ok   flood squall, the AI rescuer with the AI pilot: the pilot takes the basket off again when nobody hurt is left (off)
+ok   flood squall, the AI rescuer with the AI pilot: the rescuer is shown "Needs basket", never "Hold to fit strop" (Needs basket, Basket called, Into the basket)
+ok   tanker storm, a person's stand-in with the AI pilot: no strop goes on somebody lying hurt on a tanker 190.0 m by 30.0 m (strop got to 0%)
+ok   tanker storm, a person's stand-in with the AI pilot: holding the strop button beside them calls the basket, and the AI pilot fits it (called at 40 s, fitted 4 s later)
+ok   tanker storm, a person's stand-in with the AI pilot: they go up in the basket and are got aboard (in it at 51 s, aboard at 58 s)
+ok   tanker storm, a person's stand-in with the AI pilot: the pilot takes the basket off again when nobody hurt is left (off)
+ok   tanker storm, a person's stand-in with the AI pilot: the rescuer is shown "Needs basket", never "Hold to fit strop" (Basket called, Into the basket)
+ok   tanker squall, the AI rescuer with the AI pilot: no strop goes on somebody lying hurt on a tanker 190.0 m by 30.0 m (strop got to 0%)
+ok   tanker squall, the AI rescuer with the AI pilot: holding the strop button beside them calls the basket, and the AI pilot fits it (called at 38 s, fitted 4 s later)
+ok   tanker squall, the AI rescuer with the AI pilot: they go up in the basket and are got aboard (in it at 49 s, aboard at 57 s)
+ok   tanker squall, the AI rescuer with the AI pilot: the pilot takes the basket off again when nobody hurt is left (off)
+ok   tanker squall, the AI rescuer with the AI pilot: the rescuer is shown "Needs basket", never "Hold to fit strop" (Basket called, Into the basket)
+ok   rig storm, a person's stand-in with the AI pilot: no strop goes on somebody lying hurt on a mod 20.0 m by 20.0 m (strop got to 0%)
+ok   rig storm, a person's stand-in with the AI pilot: holding the strop button beside them calls the basket, and the AI pilot fits it (called at 42 s, fitted 2 s later)
+ok   rig storm, a person's stand-in with the AI pilot: they go up in the basket and are got aboard (in it at 48 s, aboard at 53 s)
+ok   rig storm, a person's stand-in with the AI pilot: the pilot takes the basket off again when nobody hurt is left (off)
+ok   rig storm, a person's stand-in with the AI pilot: the rescuer is shown "Needs basket", never "Hold to fit strop" (Needs basket, Basket called, Into the basket)
+ok   hurt and dry on a deck: needs the basket
+ok   hurt in the water: may take the strop
+ok   hurt on an upturned hull: may take the strop
+ok   not hurt: may take the strop
+ok   with the basket on the hook there is nothing to ask for
+ok   the call stands for them until the basket is on
+ok   and is over once they are aboard

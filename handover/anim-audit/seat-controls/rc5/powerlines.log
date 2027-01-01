@@ -1,0 +1,37 @@
+ok   fifteen cables, pole to pole, all up (15)
+ok   the curve the sim collides with is the curve that is drawn (0.0e+0 m apart at most)
+ok   it hangs 0.7 m in the middle, and the box the helicopter meets is there too (0.70 m)
+ok   the wire half a metre clear of a cable: nothing
+ok   the wire on a cable: it is caught, at a place on the curve (u 0.500)
+ok   and the drawing is told: an event "line" with the place and the way it was pushed, a small one (one spark), nobody named
+ok   a wire that goes from one side of a cable to the other in one step is caught all the same, and it knows which way it was going
+ok   a hook carried over the top of a cable, clear of it: nothing
+ok   an insulated cable (kind abc) catches the wire and hurts nobody: no flash
+ok   and so does a bare one with no power on it
+ok   the street cables are bare low voltage, live
+ok   somebody hanging free on a wire that lies on ONE live cable: caught, and alive (Driver deck)
+ok   the wire paid out until the hook is in the water: dead. A flash at the cable, and the drawing is told where the earth was and who (Driver lost, earth)
+ok   a rescuer and a casualty on the hook, the wire on one cable: both alive
+ok   the casualty on the hook has a roof under their feet: both dead (Nan lost, rescuer dead)
+ok   the wire across two cables of different phase, nobody earthed: everybody on the wire is dead (phases C and B, Mechanic lost)
+ok   the wire on a cable and on the steel arm of a street light: earthed, a flash (and death for anybody on it) (earth)
+ok   the arm the sim has ends at the lantern that is drawn (0.31 m from the glass)
+ok   the wire half a metre clear of a cable, its hook in the water: nothing
+ok   the cabin or a skid on a cable: that cable parts where it was struck, the other two stay up, and both its ends are live in the water (cut at 0.30, live ends 2)
+ok   the main rotor on a cable is a rotor strike like any other (struck pole)
+ok   and so is the main rotor on the arm of a street light (struck pole)
+C:\Users\Micha\RescueCrew\rc-hang\test\powerlines.js:49
+    else if (ph === 'back') { const w = s.lineCatch ? (s.L > r.hit.L ? -1 : 0) : low(); step(fly(mid.x - 6, .2), idle, w); if (!s.lineCatch && r.hit && !r.freed) r.freed = { x: rel() - (r.hit.p.x - mid.x), cut: T.spans.some(x => x.cut) }; if (r.freed && !w && rel() < -5 || dt > 45) to('again'); }
+                                                                   ^
+
+TypeError: Cannot read properties of undefined (reading 'L')
+    at Object.<anonymous> (C:\Users\Micha\RescueCrew\rc-hang\test\powerlines.js:49:68)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.23.4
