@@ -9,7 +9,7 @@ From the root of YOUR worktree (Git Bash). `<kit>` is `handover/tools/kit`: the 
 ```
 node <kit>/check.js --list                      # the scenes and areas
 node <kit>/check.js changed                     # the scenes your branch's changed files call for
-node <kit>/check.js skid-out skid-off           # or name scenes
+node <kit>/check.js seat-hook seat-out           # or name scenes
 node <kit>/check.js heli                        # or a whole area: heli trawler rest water deck fire space
 node <kit>/area.js changed --jobs 1             # the area's tests + lockstep (full crew, and one person + AI) + smoke
 ```

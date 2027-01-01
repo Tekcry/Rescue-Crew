@@ -1,0 +1,89 @@
+-- solo-swimmer: swimmer + AI
+ok   everybody starts in the seat they chose (sill; all bodies: sill)
+ok   nobody is offered "Change seat" from the seat they start in
+ok   somebody in the doorway is offered the camera
+ok   a swimmer holds the seat button with the stick pushed at where the pilot's seat was on the wheel: not at the controls, and no wheel came up (gun)
+ok   and is back in the doorway (sill)
+ok   one press from the doorway: at the camera, and its picture is up (seat gun, picture wanted, on; 32 pictures through it so far)
+ok   there the button says "Exit camera", not "Change seat"
+ok   "Look up" leaves the picture and they stay sat at it (seat gun)
+ok   and the camera button opens it again
+ok   and the pilot still cannot leave their seat with the camera seat taken
+ok   one press from the camera: back in the doorway, the picture gone (seat sill)
+ok   pressed six times in two seconds: doorway or camera, never the pilot's seat (sill)
+ok   the pilot's seat shows who is really in it in every picture of the helicopter (a pilot in flight): 201 pictures, 0 wrong (50 more through the camera under the nose, which shows no helicopter)
+ok   "Change seat" was never on the screen, and the wheel of seats never came up (Camera, Exit camera, Look up, Step out were)
+ok   touch buttons as built: the pilot's "Step out" carries the class that style.css shows only while the pane is marked parked (not pressed on a touch screen)
+ok   touch buttons as built: no "Seat" button, and none for the pilot that asks for a seat (not pressed on a touch screen)
+ok   no error on the page
+-- solo-pilot: pilot + AI
+ok   everybody starts in the seat they chose (fly; all bodies: sill fly)
+ok   the pilot presses the seat button, and holds it with the stick pushed each way: still at the controls (sill fly)
+ok   in flight the pilot is not offered "Step out", and pressing its button four times with the stick pushed leaves them at the controls (sill fly)
+ok   nobody is offered "Change seat" from the seat they start in
+ok   parked (sim.parked, the same test the doors on the ground use), the pilot is offered "Step out"
+ok   parked on the pad, the pilot steps out (free): the pilot's seat is drawn empty for 10 s (0 pictures with somebody in it)
+ok   and the pilot is on foot in the pilot's outfit (look pilot, drawn, 2.4 m from the seat)
+ok   the helicopter stays parked with nobody in it (parked, moved 0.00 m in 5 s; the others: sill free)
+ok   solo, the pilot out: the Orders wheel has no order for the pilot, only the AI rescuer's (to 0: Come back, Get nearest, Bring everyone, Go down, Stay there, Flare, Into the raft)
+ok   solo, the pilot out: ordered away three times (there, over, base; the AI was told: nothing) it stays parked with the seat empty (parked, moved 0.00 m in 12 s)
+ok   the pilot gets back in (fly) and lifts off (23 m up)
+ok   back at the controls it is not held, and the pilot's orders go to the AI rescuer as before (to 0)
+ok   with a person for a pilot the stand-in pilot figure is never drawn (0 pictures)
+ok   the pilot's seat shows who is really in it in every picture of the helicopter (a pilot in flight): 827 pictures, 0 wrong (2 more through the camera under the nose, which shows no helicopter)
+ok   "Change seat" was never on the screen, and the wheel of seats never came up (Step out were)
+ok   touch buttons as built: the pilot's "Step out" carries the class that style.css shows only while the pane is marked parked (not pressed on a touch screen)
+ok   touch buttons as built: no "Seat" button, and none for the pilot that asks for a seat (not pressed on a touch screen)
+ok   no error on the page
+-- two: pilot + swimmer
+ok   everybody starts in the seat they chose (fly sill; all bodies: sill fly)
+ok   the pilot presses the seat button, and holds it with the stick pushed each way: still at the controls (sill fly)
+ok   in flight the pilot is not offered "Step out", and pressing its button four times with the stick pushed leaves them at the controls (sill fly)
+ok   nobody is offered "Change seat" from the seat they start in
+ok   somebody in the doorway is offered the camera
+ok   a swimmer holds the seat button with the stick pushed at where the pilot's seat was on the wheel: not at the controls, and no wheel came up (gun fly)
+ok   and is back in the doorway (sill fly)
+ok   one press from the doorway: at the camera, and its picture is up (seat gun, picture wanted, on; 32 pictures through it so far)
+ok   there the button says "Exit camera", not "Change seat"
+ok   "Look up" leaves the picture and they stay sat at it (seat gun)
+ok   and the camera button opens it again
+ok   and the pilot still cannot leave their seat with the camera seat taken
+ok   one press from the camera: back in the doorway, the picture gone (seat sill)
+ok   pressed six times in two seconds: doorway or camera, never the pilot's seat (sill fly)
+ok   two people: the swimmer takes the hook and stands on the skid (skid), the pilot lets them down 12 m (off) and winds them back up: in their own seat again (sill fly)
+ok   parked (sim.parked, the same test the doors on the ground use), the pilot is offered "Step out"
+ok   parked on the pad, the pilot steps out (free): the pilot's seat is drawn empty for 10 s (0 pictures with somebody in it)
+ok   and the pilot is on foot in the pilot's outfit (look pilot, drawn, 2.4 m from the seat)
+ok   the helicopter stays parked with nobody in it (parked, moved 0.00 m in 5 s; the others: sill free)
+ok   the swimmer gets out (free), and in at the pilot's door: at the controls in their own outfit (fly, look swimmer), the pilot still on foot (0 pictures wrong)
+ok   parked, the pilot gets in at the cabin door (sill); the swimmer at the controls lifts off (13 m up; fly sill)
+ok   in flight the swimmer at the controls is not offered "Step out" either, and four presses leave them there (fly sill)
+ok   the pilot, in the back, takes the hook (skid), is let down 12 m by the swimmer flying (off) and wound back up to the doorway, in the pilot's outfit throughout (look pilot, drawn, 2 strops; 0 pictures with the wrong figure at the controls)
+ok   with a person for a pilot the stand-in pilot figure is never drawn (0 pictures)
+ok   the pilot's seat shows who is really in it in every picture of the helicopter (a pilot in flight): 1385 pictures, 0 wrong (68 more through the camera under the nose, which shows no helicopter)
+ok   "Change seat" was never on the screen, and the wheel of seats never came up (Camera, Exit camera, Look up, Step out were)
+ok   touch buttons as built: the pilot's "Step out" carries the class that style.css shows only while the pane is marked parked (not pressed on a touch screen)
+ok   touch buttons as built: no "Seat" button, and none for the pilot that asks for a seat (not pressed on a touch screen)
+ok   no error on the page
+-- four: pilot + swimmer + swimmer + swimmer
+ok   everybody starts in the seat they chose (fly sill sill sill; all bodies: sill sill sill fly)
+ok   the pilot presses the seat button, and holds it with the stick pushed each way: still at the controls (sill sill sill fly)
+ok   in flight the pilot is not offered "Step out", and pressing its button four times with the stick pushed leaves them at the controls (sill sill sill fly)
+ok   nobody is offered "Change seat" from the seat they start in
+ok   somebody in the doorway is offered the camera
+ok   a swimmer holds the seat button with the stick pushed at where the pilot's seat was on the wheel: not at the controls, and no wheel came up (gun sill sill fly)
+ok   and is back in the doorway (sill sill sill fly)
+ok   one press from the doorway: at the camera, and its picture is up (seat gun, picture wanted, on; 32 pictures through it so far)
+ok   there the button says "Exit camera", not "Change seat"
+ok   "Look up" leaves the picture and they stay sat at it (seat gun)
+ok   and the camera button opens it again
+ok   with the camera taken, somebody else in the doorway presses and stays where they are (gun sill sill fly)
+ok   and the pilot still cannot leave their seat with the camera seat taken
+ok   one press from the camera: back in the doorway, the picture gone (seat sill)
+ok   pressed six times in two seconds: doorway or camera, never the pilot's seat (sill sill sill fly)
+ok   with a person for a pilot the stand-in pilot figure is never drawn (0 pictures)
+ok   the pilot's seat shows who is really in it in every picture of the helicopter (a pilot in flight): 520 pictures, 0 wrong (118 more through the camera under the nose, which shows no helicopter)
+ok   "Change seat" was never on the screen, and the wheel of seats never came up (Camera, Exit camera, Look up, Step out were)
+ok   touch buttons as built: the pilot's "Step out" carries the class that style.css shows only while the pane is marked parked (not pressed on a touch screen)
+ok   touch buttons as built: no "Seat" button, and none for the pilot that asks for a seat (not pressed on a touch screen)
+ok   no error on the page
