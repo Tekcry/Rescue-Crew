@@ -21,6 +21,9 @@ class Mate {
   ashore(s) { return !!s.base && s.loose && s.swimmer.g === s.base && !s.tow; } // a new swimmer waiting on the pad
   // The guide line goes down when the hook will not stay near a swimmer on a deck
   guide(s) { if (this.beside) return false; /* flying its own plan beside a person: pilot() asks again, as itself */ const me = this.led && !!this.man && this.man(s.swimmer); /* a person out there with nobody to ask in the pilot's seat: the line comes down to them unasked when the hook has hung out of their reach for a while */ if (this.led) { const w = !!this.wantLine; this.wantLine = false; if (w || !me) return w; } if (s.rig) return false; const v = s.swimmer.g; if (s.line || !s.lines || !s.loose || !(me ? s.swimmer.mode === 'free' : v && v.T) || s.hung || s.lead) { this.far = 0; return false; } const gap = s.hookGap(), y = s.hook.y - s.swimmer.f.c.y; this.far = gap > 3.2 && gap < (me ? 30 : 14) && y > (me ? -8 : -2) ? (this.far || 0) + 1 : me ? Math.max(0, (this.far || 0) - 1) : 0; /* for somebody in a sea the hook is under a wave one moment and well off the next: it is the time out of reach that counts */ if (this.far < (me ? 300 : 420)) return false; this.far = 0; return true; }
+  // Somebody has hold of a casualty who is not made safe yet (no strop clipped on, not on the hook, not aboard), or is within arm's reach of one and still out there: the helicopter stays where it is, full or not.
+  // Within reach counts for 20 s, so that somebody who only stands beside a casualty cannot keep a full cabin waiting for ever; a hold counts for as long as it lasts. Only a helicopter still close by waits: one that has gone is not called back by it
+  handsFull(s) { const O = Rescue.OUT, h = s.heli.pos; let hold = false, reach = false; for (const d of s.swimmers) { if (d.mode === 'dead' || s.seated(d) || flat(d.f.c, h) > 45) continue; s.as(d, () => { if (s.tow || s.carry && !s.latched && (d.mode === 'off' || d.mode === 'free')) hold = true; else if ((d.mode === 'free' || d.mode === 'off') && s.people.some(q => O[q.state] && !q.snag && q.f.c.distanceTo(d.f.c) < 3.2)) reach = true; }); } this.reachT = reach ? this.reachT ?? s.t : null; return hold || reach && s.t - this.reachT < 20; }
   // A full cabin stops a crew that is left to itself. Under a person's orders it stops nobody: whether to overload it is theirs to risk
   noRoom(s) { return !this.led && !s.room; }
   // Is it time to come up? Out of strength for another go, or nobody left to get
@@ -80,10 +83,10 @@ class Mate {
     // Time to drop people off?
     const aboard = s.aboard, coming = s.people.some(d => d.state === 'boarding' || d.state === 'leaving'), out = s.outside, hanging = s.carry || s.hung || (sw.mode !== 'sill' && !loose);
     if (s.base) {
-      const need = aboard > 0 && !coming && (aboard >= s.cap || !out && !loose); this.late = need && hanging && !s.hung ? this.late + 1 : 0;
+      const held = this.handsFull(s), need = aboard > 0 && !coming && !held && (aboard >= s.cap || !out && !loose); /* never with somebody held who is not made safe: it would pull them out of the rescuer's arms */ this.late = need && hanging && !s.hung ? this.late + 1 : 0;
       const cold = s.wx.swim > 1.3 && loose && !(s.hung && aboard >= s.cap) && (sw.wet > .2 || sw.g && sw.g.T && sw.g.k > .62); // nobody lasts long in this water: the swimmer comes first
-      if (s.fuel < flat(h.pos, s.base.pos) / 9 + 50) this.thirst = true; else if (s.fuel > s.fuelMax * .9) this.thirst = false; const dry = this.thirst && (!hanging || s.hung || s.fuel < flat(h.pos, s.base.pos) / 9 + 25); // enough left to get back to the pad, and no more
-      if (need && !cold && (!hanging || s.hung || this.late > 900) || dry) this.ferry = true; if (!dry && (!aboard && !coming || cold && !s.onPad && flat(h.pos, s.base.pos) > 30)) this.ferry = false;
+      if (s.fuel < flat(h.pos, s.base.pos) / 9 + 50) this.thirst = true; else if (s.fuel > s.fuelMax * .9) this.thirst = false; const dry = this.thirst && (!hanging && !held || s.hung || s.fuel < flat(h.pos, s.base.pos) / 9 + 25); // enough left to get back to the pad, and no more
+      if (need && !cold && (!hanging || s.hung || this.late > 900) || dry) this.ferry = true; if (!dry && (!aboard && !coming || held || cold && !s.onPad && flat(h.pos, s.base.pos) > 30)) this.ferry = false;
       if (this.ferry) {
         const b = s.base, p = b.world(0, 0, b.pad, V()), far = go(p.x, p.z, 0, 0, 0, .3), gap = h.pos.y - p.y; if (far < 4 || (gap < 11 && far < 7)) o.up = clamp((4.4 - gap) * .22 - h.v.y * .05, -.5, 1); else height(Math.max(want, p.y + (far < 45 ? 14 : 8))); return o;
       }
