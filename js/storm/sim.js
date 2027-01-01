@@ -312,7 +312,7 @@ const SEATS = [V(-1.36, -.48, 1.06), V(-.65, -.48, 1.06), V(.06, -.48, 1.06), V(
 
 const GUNSEAT = V(-.55, -.72, -3.1), GUNEYE = V(-.4, .12, -3.35); // the empty seat beside the pilot, and where its eyes are
 const HELI = { kind: 'heli', hoist: HOIST, hold: HOLD, sills: SILLS, off: OFF, skid: SKID, seats: SEATS, face: FACE, bench: [-.6, -1.008] /* top of the bench cushions, and the floor under them */, pilot: V(.5, -.72, -3.1), crew: V(.95, -.86, -.8), home: 1.3, reeled: LMIN, near: 8 };
-const RECLINE = .16, HOOKUP = V(0, .26, .385); /* hung alone on the wire: how far they sit back from it, and where the hook rides on them, from the middle of the chest: metres up and forward */
+const RECLINE = .4, HOOKUP = V(0, .4, .24); /* owner, 1 Jan: the chest ring hangs plumb under the wire - the hook eye is straight above the ring (which is .24 up, .2 forward), not out in front of the face */ /* hung alone on the wire: how far they sit back from it, and where the hook rides on them, from the middle of the chest: metres up and forward */
 class Sim {
   constructor(weather = 'storm', o = {}) {
     const wx = this.wx = WEATHER[weather], M0 = Rescue.MISSIONS[o.mission] || Rescue.MISSIONS.trawler, M = this.M = M0.by && M0.by[weather] ? { ...M0, ...M0.by[weather] } : M0; this.allScan = !!o.scanner; this.weather = weather; this.C = HELI; this.hold = o.hold ?? true; this.demo = !!o.demo; this.plain = o.plights === false;
