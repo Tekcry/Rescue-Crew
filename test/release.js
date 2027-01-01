@@ -1,5 +1,5 @@
 // The release checks, side by side: one log a test, exits.txt ("<name> exit <code>" as each ends, then "done") and a summary.
-// node test/release.js [--out folder] [--at-once 4] [--minutes 40] [more tests ...]     the nine below and any named after them: carry pilot-seat outfit stranded fire same-tanker same-rig-solo ...
+// node test/release.js [--out folder] [--at-once 4] [--minutes 40] [more tests ...]     the nine below and any named after them: play (the game itself in a browser, a rescue in each) carry pilot-seat outfit stranded fire same-tanker same-rig-solo ...
 // node test/release.js --only seats smoke                                               those alone
 // Exit 0 when every test passes, or fails only on lines that test/known-red.json excuses. An excused line is printed every time. A test that crashed, was stopped or failed without a FAIL line is never excused.
 // Nothing here shares a port, a file or a browser profile: the tests read the tree and print, and each browser is its own. So leave the tree alone while it runs.
