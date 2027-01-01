@@ -50,9 +50,12 @@ Kit.sample = () => {
   const s = S(), h = s.heli || null, qi = h && h.q ? new T.Quaternion().copy(h.q).conjugate() : null, v = new T.Vector3(), row = { t: r4(s.t || 0), d: [], hook: s.hook && s.hook.x !== undefined ? [r4(s.hook.x), r4(s.hook.y), r4(s.hook.z)] : null };
   for (const d of Kit.people()) { const w = [], hl = qi ? [] : null; for (const j of J) { const q = d.p[j]; w.push(r4(q.x), r4(q.y), r4(q.z)); if (hl) { v.set(q.x, q.y, q.z).sub(h.pos).applyQuaternion(qi); hl.push(r4(v.x), r4(v.y), r4(v.z)); } }
     let ring = null; try { if (typeof d.local === 'function') { d.local(0, .4, .17, v); ring = [r4(v.x), r4(v.y), r4(v.z)]; } } catch (e) { ring = null; } /* the chest ring, where js/main.js starts the strap it draws up to the hook */
-    row.d.push({ w, hl, ring, rad: { aL: d.p.aL && d.p.aL.r || null, aR: d.p.aR && d.p.aR.r || null }, mode: d.mode || d.state || '', pin: d.own && d.own.pins ? Object.keys(d.own.pins).filter(j => d.own.pins[j]).join(' ') : '' }); }
+    row.d.push({ w, hl, ring, wire: Kit.wireTo(d), rad: { aL: d.p.aL && d.p.aL.r || null, aR: d.p.aR && d.p.aR.r || null }, mode: d.mode || d.state || '', pin: d.own && d.own.pins ? Object.keys(d.own.pins).filter(j => d.own.pins[j]).join(' ') : '' }); }
   return row;
 };
+
+// how near the winch wire comes to the middle of a watched rescuer's head at this step, m (the animation audit's own measure, AA.wire, taken here at every step so that the record has the step too). null where there is no wire or the body is not a player's.
+Kit.wireTo = d => { try { const s = S(); if (!Kit.sea || !d.own || !s.cable || !s.hoistNow) return null; const pts = [s.hoistNow, ...s.cable], q = d.p.hd; let m = 9; for (let j = 1; j < pts.length; j++) { const a = pts[j - 1], b = pts[j], ax = b.x - a.x, ay = b.y - a.y, az = b.z - a.z, l = ax * ax + ay * ay + az * az || 1, u = Math.max(0, Math.min(1, ((q.x - a.x) * ax + (q.y - a.y) * ay + (q.z - a.z) * az) / l)); m = Math.min(m, Math.hypot(a.x + ax * u - q.x, a.y + ay * u - q.y, a.z + az * u - q.z)); } return m < 9 ? r4(m) : null; } catch (e) { return null; } };
 
 // ----- the run: steps from..to (a step is one 1/60 s of the game), every one measured. Step 0 is the moment the setup left, before anything moves -----
 Kit.begin = (clipSpec, everybody) => { Kit.spec = clipSpec; Kit.everybody = !!everybody; Kit.i = 0; Kit.ended = false; Kit.JW = globalThis.Joints ? Joints.watch() : null; if (Kit.sea && !AA.stub) { AA.on = true; AA.i = 0; AA.rec.length = 0; } Kit.rec = []; Kit.partNames = new Set(); };

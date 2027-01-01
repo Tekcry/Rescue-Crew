@@ -46,6 +46,8 @@ Pictures are taken at every strip frame and at every flagged step (the deepest s
 - `joint lines`: lines from the joint-limit tool (`handover/tools/JOINTS.md`), one per body, joint and fault.
 - `slide cm`: the furthest a hand or foot the scene calls planted moved from where it was put, in the frame of what it is on. Over 2 cm fails. `none set` = the scene names no planted limb.
 - `sole` lines (only scenes that set `Kit.soles = true`: deck-feet, hull-feet, rib-feet): every drawn point of each boot and its fin against the surface the body stands on, in that vessel's own frame. `deepest cm under the surface` and for how many steps it was over 2 cm; `lowest point on average` (the mean over the run of the lowest drawn point's height above the surface: about 0 for a foot that stands on it, a steady figure well off 0 means the foot rides above or under it the whole time); `widest gap under a planted foot`. The surface is the game's own `floor()` (a deck) or `skin()` (the upturned hull; there the distance is taken square to the steel). Hidden parts of a foot are left out. Each line ends with the measure's check of itself: `the surface function against the DRAWN surface under the foot: x cm` (a ray straight down under the foot joint every 10th step on to what is drawn; about 0 = the figures are against the picture; a steady offset = the figures are off by that much; `NOT checked` = read the sole figures as n/m). On main bb3e958: tanker 0.5 cm, hull -0.3 cm, rescue boat 0 cm. Sole lines do NOT change pass/fail.
+- `motion` lines (at sea, where the worktree's `anim-audit.js` has its `measure()`): the old animation audit's numbers for every watched body - the largest move of one joint in one step, the pop (the largest change of that from step to step), the torso's largest turn in a step, how far the body travels in the frame of what carries it and how much of that with no hand or foot held still (a glide), the body's kick. Printed, in `run.json` as `motion`; they do NOT change pass/fail: no limit has been set for them.
+- `wire` lines (at sea): how near the winch wire comes to the middle of each watched player's head, at every step. `WIRE` in capitals = under 35 cm on some step; the review sheet then flags that step (rule WIRE). In `run.json` as `wire`. Not part of pass.
 - `same twice`: flagged pictures come from a second run. `yes` = the second run had every joint where the first had it. `NO` = the scene is not repeatable; say so in any report.
 - `n/m`: not measured (said in a note). A scene with clipping not measured cannot pass.
 - `pass`: all of the above clean and no page error. `BROKE`: the scene did not run; the error is printed.
@@ -102,4 +104,28 @@ await g.page.screenshot({ path: 'x.png' }); await g.close(); await b.close();
 - Default views in a tight room (space) are brought in until no wall is in the way and the lens widened; a hand-set view per scene is better.
 - The second run doubles the time of a scene that has something flagged.
 - `area.js` knows the "fails on main too" list as of 31 Dec (top of `area.js`). Remove a line when its fix lands.
+- A scene made through `_audit.js` whose entry the checked worktree's list does not have is left out of an area, `all` and `changed` run, with a line saying so; named outright it runs and prints BROKE.
 - The old tools are untouched. Folded in so far as NEW scenes only (31 Dec): the sea one-offs `sea/slack.js`, `strop.js`, `fall.js`, `wash.js`, `swing.js`, `ailift.js` (hull-slack, hull-strop, wire-unclip, deck-wash, swing-in, ai-lift) and ten entries of the audit list through `_audit.js`. `sea/cut.js` has no scene: the game's `partWire()` does nothing now. The old files themselves go only after anim-audit, body-fit and space-move have merged, and on the orchestrator's word.
+
+## The old tools and what does their job now
+
+Nothing below has been deleted or edited. `stays` = still needed as it is. `kit` = the kit does the same job; the old file can go once the orchestrator says (after anim-audit, body-fit and space-move are on main).
+
+| old tool | does | now |
+|---|---|---|
+| `anim-audit.js <scene>` | strip, clipping every step, motion numbers, wire to head | kit: `check.js <scene>` (every entry of its list is a kit scene; motion and wire lines in the table). STAYS as a file: the kit loads its page part and `measure()` from the checked worktree's copy |
+| `anim-audit-scenes.js` | the audit's set-ups | stays: `scenes/_audit.js` reads it; twelve kit scenes are made from it |
+| `anim-audit-numbers.js` | prints the motion numbers of a folder | kit: the `motion` lines of `table.txt`, `run.json` `motion` |
+| `anim-audit-list.js` | writes clipping.txt from audit records | kit: the CLIP lines of `table.txt`, `run.json` `worst.clip` (every pair, steps, first to last) and `wire` |
+| `anim-audit-worst.js`, `contact.js`, `grid.js`, `sheet.js` | pictures side by side on one sheet | kit: the review sheet; for any folder of pictures `node handover/tools/flags/sheet.js <folder>` |
+| `joints-pics.js` | four views at the worst joint steps | kit: flagged steps of `check.js` |
+| `joints-moves.js` | the joint tool's moves | stays (test/joints.js requires it); its moves that are kit scenes: fire-walk, dead-hand-over-hand, space-hand-over-hand |
+| `sea/hullclimb.js`, `sea/slack.js`, `strop.js`, `fall.js`, `wash.js`, `swing.js`, `ailift.js`, `raftdeck.js` | one sea moment each | kit scenes hull-climb, hull-slack, hull-strop, wire-unclip, deck-wash, swing-in, ai-lift, raft-deck |
+| `sea/cut.js`, `sea/hookblow.js` | the wire parting, the hook blown | no scene: on main neither shows anything (`partWire()` returns at once) |
+| `fire-pics.js` part solo | hose poses | kit scene fire-hose |
+| `lift-pics.js` | the AI at the ladder truck going to a window | kit scene fire-lift-ai |
+| `sea/ailine.js`, `hold.js` | AI rescuer and the guide line; holding a panicking casualty | kit scenes ai-line, water-hold |
+| `space-drive.js`, `solid-pic.js` | space travel, solid picture | kit scene space-hand-over-hand; already on the kit's boot |
+| `clipping.js`, `joints.js`, `flags.js`, `sea-shot.js`, `sea/hullclip.js`, `fire-run.js`, `preview*.js/.sh`, `release.sh`, `mergeidx.py`, the node measures and reports, the menu checks, the whole playthroughs | - | stay |
+| `lift-pair-pic.js`, the ambulance parts of `boom2-pics.js` | the ambulance pair at the basket | stay: the ambulance people are not jointed bodies (js/fire/medic.js keeps them as x, z, yaw), so the kit has no joints or parts of theirs to measure |
+| the other fire, space and HUD picture one-offs | stills of one moment | not folded yet |
