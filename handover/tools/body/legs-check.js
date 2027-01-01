@@ -1,0 +1,10 @@
+// Do the feet cross? node handover/tools/body/legs-check.js TREE [tanker|flood]   No pictures: the sim's own foot points, every step.
+// Walks: "reverse" (stick flipped every half second), "circle" (stick turning steadily), "weave" (left-right every 0.4 s), "stop-go". CROSSED = steps with the left foot on the right of the right foot
+// (measured across the body); CLOSE = feet nearer than 6 cm across the body but not crossed; of = steps walked on a floor.
+const path = require('path'), TREE = path.resolve(process.argv[2]), M = process.argv[3] || 'tanker', Boot = require(path.join(TREE, 'handover', 'tools', 'kit', 'boot.js'));
+(async () => { const b = await Boot.launch(); try { const g = await Boot.open(b, { root: TREE, mission: M, weather: 'squall', seed: 3, crew: ['swimmer'] }); g.page.on('pageerror', e => console.log('ERR', e.message));
+    console.log(M + ': ' + await g.page.evaluate(M => { const s = S(), d = s.swimmer, out = []; let place;
+      if (M === 'flood') { const v = s.town.decks.find(v => v.pitch && !v.gone && v.hw > 2.5), x = v.hw * .45; place = () => { const W = v.world(x, v.floor(x, 60, 0) + 1, 0, V3()); putFree(d, W, v.world(x, 0, 1, V3()).sub(v.world(x, 0, 0, V3())).normalize()); }; } else place = () => onDeck(d, 6, -24, V3(0, 0, 1).applyQuaternion(s.tanker.q));
+      const walks = { reverse: i => [0, (i / 30 | 0) % 2 ? .8 : -.8], circle: i => [Math.sin(i / 14) * .8, -Math.cos(i / 14) * .8], weave: i => [(i / 24 | 0) % 2 ? .7 : -.7, -.5], 'stop-go': i => (i / 40 | 0) % 2 ? [0, 0] : [Math.sin(i / 40 | 0) * .8, -Math.cos(i / 40 | 0) * .8] };
+      for (const [name, fn] of Object.entries(walks)) { stick(0, 0); place(); go(30); place(); let cross = 0, close = 0, on = 0; for (let i = 0; i < 240; i++) { const [x, y] = fn(i); stick(x, y); go(1); if (!d.g || !d.planted) continue; on++; const L = d.p.fL, R = d.p.fR, f = d.f, w = (R.x - L.x) * f.right.x + (R.y - L.y) * f.right.y + (R.z - L.z) * f.right.z; if (w < 0) cross++; else if (w < .06) close++; } out.push(`${name} CROSSED ${cross} CLOSE ${close} of ${on}`); } stick(0, 0); return out.join('; '); }, M));
+    await g.close(); } finally { await b.close(); } })();
