@@ -93,7 +93,7 @@ const harm = {
     if (!v || v.gone) return; if (v.rig) { if (v.bay && this.rig && j > 8000) { v.jolt = j * 3; v.hurtAt = at.clone(); v.by = { tag: 'heli' }; this.rig.fall.strike(v); v.jolt = 0; } return; } if (v.kind !== 'roof') return;
     const cut = keep => { v.solid = v.solid.filter(keep); v.harmN = (v.harmN || 0) + 1; };
     if (b && b.chimney) { if (j > 6000) { cut(x => x !== b); this.emit('debris', at, 1); } }
-    else if (b && b.wire) { cut(x => x !== b); this.emit('snap', at, .4); this.arc(at); }
+    else if (b && b.wire) { const sp = this.town && this.town.spans.find(x => x.from === +v.id.slice(4) && x.wire === b.n); if (sp) { this.town.part(this, sp, ((at.x - sp.a.x) * (sp.b.x - sp.a.x) + (at.z - sp.a.z) * (sp.b.z - sp.a.z)) / ((sp.b.x - sp.a.x) ** 2 + (sp.b.z - sp.a.z) ** 2)); v.harmN = (v.harmN || 0) + 1; } else cut(x => x !== b); this.emit('snap', at, .4); this.arc(at); } /* the whole cable comes down, parted where it was struck (js/storm/town.js) */
     else if (b && b.arm) { cut(x => !x.wire && !x.arm); this.emit('snap', at, .7); this.arc(at); }
     else if (v.type === 'pole' && j > 40000 && !v.trafo || v.type === 'tree' && j > 60000) { v.gone = true; v.felled = { t: this.t, x: n.x, z: n.z }; this.emit('snap', at, 1); if (v.type === 'pole') { /* and the wires that ran to it from the one before come down with it */ const p = this.decks.find(o => o.type === 'pole' && o.id === 'pole' + (+v.id.slice(4) - 1)); if (p && !p.gone && p.solid.some(x => x.wire)) { p.solid = p.solid.filter(x => !x.wire); p.harmN = (p.harmN || 0) + 1; } } }
   },

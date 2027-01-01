@@ -215,7 +215,7 @@ const town = {
   },
   flood(s, o) {
     const sw = s.swimmer, own = sw.own, roofs = s.town.roofs, wet = !sw.g && sw.wet > .25, act = this.n % 24 === 0; if (sw.haul) { o.x = o.y = 0; o.grab = false; return o; } if (own.fade !== null || sw.down > 0 || s.basket || s.carry || sw.g === s.base && s.base) return null;
-    if (wet && s.town.live) { const E = s.town.live.e, c = sw.f.c, n = flat(c, E); if (n < 6.6) { this.steer(s, o, V(c.x + (c.x - E.x) / (n || 1) * 6, 0, c.z + (c.z - E.z) / (n || 1) * 6 + 1)); if (!s.tow) o.hold = false; o.grab = false; if (sw.mode === 'off') o.up = true; return o; } } // away from the live wire before anything else
+    if (wet && s.town.live) { const c = sw.f.c, E = [s.town.live, ...(s.town.downed || [])].map(l => l.e).sort((a, b) => flat(c, a) - flat(c, b))[0] /* the nearest live end: the wrecked transformer's, or a cable that has come down since */, n = flat(c, E); if (n < 6.6) { this.steer(s, o, V(c.x + (c.x - E.x) / (n || 1) * 6, 0, c.z + (c.z - E.z) / (n || 1) * 6 + 1)); if (!s.tow) o.hold = false; o.grab = false; if (sw.mode === 'off') o.up = true; return o; } } // away from the live wire before anything else
     // not getting anywhere for four seconds: go the other way round
     { const m = this.spot || (this.spot = { t: s.t, p: sw.f.c.clone() }); if (flat(m.p, sw.f.c) > 1.6 || !(o.x || o.y) && !this.going) { m.t = s.t; m.p.copy(sw.f.c); } else if (s.t - m.t > 4) { this.turn = this.turn > 0 ? -1 : 1; this.turnT = s.t + 7; m.t = s.t; m.p.copy(sw.f.c); this.quest = null; } } this.going = false;
     if (sw.mode === 'off') { const g = s.target(); if (!wet || !g || g.d.state !== 'deck' || !g.d.ves || !roofs.includes(g.d.ves)) return null; if (!this.board(s, o, g.d.ves, act)) return null; o.hold = false; this.going = true; return o; } // on the wire, but in the water under the wall of the building they are on
@@ -247,3 +247,15 @@ const swim = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) {
   const e = L.end, c = sw.f.c, n = Math.hypot(e.x - c.x, e.z - c.z), v = sw.g; if (n > (v ? 18 : 12) || e.y - c.y > (n < 3 ? 1.8 : 5) || c.y - e.y > 2.6) return o; let to = e; if (v) { const l = v.local(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3()); if (v.floor(l.x, Math.max(l.y, 0) + 1, l.z) < -50) return o; if (v.T && n > 2) { const q = v.route(v.local(c, new THREE.Vector3()), l, new THREE.Vector3()); to = v.world(q.x, v.level(q.x, q.z) + 1, q.z, new THREE.Vector3()); } } /* hanging out over the side */
   this.steer(s, o, to); o.hold = false; return o;
 }; }
+
+// ---- The power lines of the town (js/storm/town.js) ----
+// The winch wire on a live cable kills whoever is on it. So with wire out and the hook lower than a cable, the pilot does not go within LINES.keep metres (3.5) of that cable, measured flat: it stops short, winds in if nothing stands in the way of that, and crosses once the hook is up above the cables. Nothing else about its flying changes
+{ const LINES = { keep: 3.5, wire: 3, over: 1 }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), drive0 = Mate.prototype.drive; Object.assign(Mate.prototype, {
+  drive(s) { return this.lineWise(s, drive0.call(this, s)); },
+  lineWise(s, o) {
+    const T = s.town; if (!o || !T || !T.spans || s.wireOff || s.lineCatch || s.L < LINES.wire || s.downT !== null || s.parked) return o; const h = s.heli, top = s.hoistNow, k = s.hook, l = s.lead, hangs = l && l.mode === 'off' || s.hung || s.carry, low = k.y - (hangs ? 1.3 : .3); let best = null;
+    for (const sp of T.spans) { if (!T.lineUp(sp) || low > Math.max(sp.a.y, sp.b.y) + LINES.over) continue; const X = sp.b.x - sp.a.x, Z = sp.b.z - sp.a.z, len = Math.hypot(X, Z) || 1, u = ((top.x - sp.a.x) * X + (top.z - sp.a.z) * Z) / (len * len); if (u < -.1 || u > 1.1) continue; const nx = -Z / len, nz = X / len, d = (top.x - sp.a.x) * nx + (top.z - sp.a.z) * nz, dk = (k.x - sp.a.x) * nx + (k.z - sp.a.z) * nz, vn = (h.v.x * nx + h.v.z * nz) * Math.sign(d || 1), near = Math.abs(d) - Math.max(0, -vn) * 2; /* where it will be in two seconds, going as it is */ if (d * dk < 0 || near > LINES.keep) continue; /* across it already (nothing to be done from here), or far enough off */ if (!best || near < best.near) best = { near, nx: nx * Math.sign(d || 1), nz: nz * Math.sign(d || 1) }; }
+    if (!best) return o; const c = Math.cos(s.yaw), n = Math.sin(s.yaw), ax = best.nx * (LINES.keep - best.near) * 1.5 - h.v.x * 1.15, az = best.nz * (LINES.keep - best.near) * 1.5 - h.v.z * 1.15; o.x = clamp((ax * c - az * n) * .5, -1, 1); o.y = clamp(-(ax * n + az * c) * .5, -1, 1); this.lineHeld = s.t;
+    if (!(l && l.mode === 'off' && (l.g || l.wet > .3)) && !(s.hung && s.hung.g) && !(s.tow)) o.winch = -1; /* wind in, unless somebody on the hook is stood on something or in the water with work to do */ return o;
+  }
+}); }
