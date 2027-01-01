@@ -135,13 +135,27 @@ class Field extends Ship {
   railed() { return false; } lee() { return false; } covered() { return false; } top() { return -99; } close() { return []; } open(l, o) { return o.copy(l); } route(a, b, o) { return o.copy(b); } edge() { return null; }
 }
 const SKIDS = [V(-1.8, -2.7, -2.6), V(1.8, -2.7, -2.6), V(-1.8, -2.7, 2.6), V(1.8, -2.7, 2.6), V(0, .4, 9.6), V(0, -.9, -4.9)];
+// ---- The power lines: the curve a cable hangs in. The same sum as sag() in js/storm/linesart.js, which draws them (test/powerlines.js holds the two to each other) ----
+const sag = (a, b, slack, t, out = {}) => { out.x = a.x + (b.x - a.x) * t; out.y = a.y + (b.y - a.y) * t - 4 * slack * t * (1 - t); out.z = a.z + (b.z - a.z) * t; return out; }, TIES = [[-1, -.15], [0, .5], [1, -.15]], SLACK = .7;
+// r: half as thick as a cable. boxes: how many short boxes stand for one against the helicopter. cut: how many straight pieces against the winch wire. touch: how near the wire counts as on it. strain: how much pulling (metres too short, times seconds) parts the cable
+const LINE = { r: .045, boxes: 6, cut: 12, touch: .09, strain: 1.5 }, l_a = {}, l_b = {}, l_w = {}, l_o = { d: 0, s: 0, t: 0 };
+// The street light on every pole, in the pole deck's own metres [across, up]: the steel arm as three points of a curve (start, pull, end), how thick, and the lantern's middle and size. The same numbers as ARM in js/storm/townart.js, which draws it
+const LIGHT = { arm: [[.12, -2.45], [2.6, -.7], [4.5, -.45]], r: .04, lamp: [4.78, -.43], size: [.78, .17, .32], cut: 8 }, armAt = t => { const [a, b, c] = LIGHT.arm, u = 1 - t; return [u * u * a[0] + 2 * u * t * b[0] + t * t * c[0], u * u * a[1] + 2 * u * t * b[1] + t * t * c[1]]; };
+// The nearest points of two straight stretches, p1 to q1 and p2 to q2: o.d how far apart, o.s and o.t how far along each
+function between(p1, q1, p2, q2, o) {
+  const ax = q1.x - p1.x, ay = q1.y - p1.y, az = q1.z - p1.z, bx = q2.x - p2.x, by = q2.y - p2.y, bz = q2.z - p2.z, rx = p1.x - p2.x, ry = p1.y - p2.y, rz = p1.z - p2.z, a = ax * ax + ay * ay + az * az, e = bx * bx + by * by + bz * bz, f = bx * rx + by * ry + bz * rz; let s = 0, t = 0;
+  if (a > 1e-9 || e > 1e-9) { if (a <= 1e-9) t = clamp(f / e, 0, 1); else { const c = ax * rx + ay * ry + az * rz; if (e <= 1e-9) s = clamp(-c / a, 0, 1); else { const b = ax * bx + ay * by + az * bz, den = a * e - b * b; s = den > 1e-9 ? clamp((b * f - c * e) / den, 0, 1) : 0; t = (b * s + f) / e; if (t < 0) { t = 0; s = clamp(-c / a, 0, 1); } else if (t > 1) { t = 1; s = clamp((b - c) / a, 0, 1); } } } }
+  o.s = s; o.t = t; o.d = Math.hypot(rx + ax * s - bx * t, ry + ay * s - by * t, rz + az * s - bz * t); return o;
+}
 class Town {
   constructor(s) {
     const f = this.f = FLOOD[s.weather]; this.decks = []; this.by = {};
     for (const [id, type, x, z, yaw, hw, half, h, o] of PLAN) { const d = new Roof({ id, type, x, z, yaw, hw, half, h, ...o }); this.by[id] = d; this.decks.push(d); }
     // each pole carries the wires on to the next one
-    POLES.forEach(([x, z, h], i) => { const n = POLES[i + 1], solid = [box(-1.1, 1.1, -.5, -.3, -.12, .12, { arm: 1, air: 1 })]; if (n) for (const w of [-1, 0, 1]) solid.push(box(w - .06, w + .06, -.62, -.42, 0, n[1] - z, { wire: 1, air: 1 })); this.decks.push(new Roof({ id: 'pole' + i, type: 'pole', x, z, yaw: 0, hw: .16, half: .16, h, bare: true, solid })); });
+    POLES.forEach(([x, z, h], i) => { const n = POLES[i + 1], solid = [box(-1.1, 1.1, -.5, -.3, -.12, .12, { arm: 1, air: 1 })]; if (n) TIES.forEach(([w, up], k) => { for (let j = 0; j < LINE.boxes; j++) { const t0 = j / LINE.boxes, t1 = (j + 1) / LINE.boxes, y0 = up - 4 * SLACK * t0 * (1 - t0), y1 = up - 4 * SLACK * t1 * (1 - t1); solid.push(box(w - .06, w + .06, Math.min(y0, y1) - .06, Math.max(y0, y1) + .06, t0 * (n[1] - z), t1 * (n[1] - z), { wire: 1, air: 1, n: k })); } }); /* each cable, in short boxes along the curve it hangs in: what the helicopter meets is what is drawn */ for (let j = 0; j < LIGHT.cut; j++) { const p = armAt(j / LIGHT.cut), q = armAt((j + 1) / LIGHT.cut); solid.push(box(Math.min(p[0], q[0]), Math.max(p[0], q[0]), Math.min(p[1], q[1]) - LIGHT.r, Math.max(p[1], q[1]) + LIGHT.r, -LIGHT.r, LIGHT.r, { lamp: 1 })); } solid.push(box(LIGHT.lamp[0] - LIGHT.size[0] / 2, LIGHT.lamp[0] + LIGHT.size[0] / 2, LIGHT.lamp[1] - LIGHT.size[1] / 2, LIGHT.lamp[1] + LIGHT.size[1] / 2, -LIGHT.size[2] / 2, LIGHT.size[2] / 2, { lamp: 1 })); /* the street light: solid to the rotor, the hull, the wire, the hook and a body */
+      const o = new Roof({ id: 'pole' + i, type: 'pole', x, z, yaw: 0, hw: .16, half: .16, h, bare: true, solid }); o.arm = Array.from({ length: LIGHT.cut + 1 }, (_, j) => { const p = armAt(j / LIGHT.cut); return { x: x + p[0], y: h + p[1], z }; }); o.arm.push({ x: x + LIGHT.lamp[0] + LIGHT.size[0] / 2, y: h + LIGHT.lamp[1], z }); this.decks.push(o); });
     TREES.forEach(([x, z, h], i) => this.decks.push(new Roof({ id: 'tree' + i, type: 'tree', x, z, yaw: i * 1.3, hw: .28, half: .28, h: h - 2.6, bare: true, solid: [box(-2.3, 2.3, -.6, 2.6, -2.3, 2.3, { leaves: 1, air: 1 })] })));
+    this.poles = this.decks.filter(d => d.type === 'pole'); this.spans = []; this.downed = []; POLES.forEach(([x, z, h], i) => { const n = POLES[i + 1]; if (n) TIES.forEach(([w, up], wire) => this.spans.push({ a: { x: x + w, y: h + up, z }, b: { x: n[0] + w, y: n[2] + up, z: n[1] }, slack: SLACK, from: i, wire, cut: false, kind: 'lv', live: true, phase: 'ABC'[wire] })); /* kind: 'lv' bare low voltage (these), 'hv' bare high voltage, 'abc' insulated. live: is there power on it. phase: 'A', 'B', 'C' or 'N'. A bare live one can kill (Town.circuit); insulated, or dead, only catches the wire */ }); // every cable, pole to pole: the drawing (js/storm/linesart.js) is made from this list
     this.roofs = this.decks.filter(d => !d.bare && d.type !== 'bridge'); this.bridge = this.by.bridge; this.stuck = STUCK; this.lamps = LAMPS; this.bed = -BED;
     s.sea.more = (x, z, t, o) => { o.h += this.level(t); flow(x, z, t, f.run, F); o.vx += F.x; o.vz += F.z; };
   }
@@ -166,13 +180,74 @@ class Town {
   // and each time the water round the end of it is live: strongest at the wire, gone five metres off. A jolt locks the muscles and takes strength out of whoever is in the
   // water there. Two or three in a row, or arms with nothing left in them, or touching the wire itself, is the end. On a roof, a boat or the winch clear of the water nothing happens.
   shock(s, t) {
-    const L = this.live, E = L.e, d = L.d; E.x = d.home.x + 2.6 + Math.sin(t * .7) * .7; E.z = d.home.z + 3.4 + Math.sin(t * .43) * 1; E.y = s.sea.at(E.x, E.z, t, {}).h; L.k = Math.max(0, L.k - DT * 5);
+    const L = this.live, E = L.e, d = L.d; E.x = d.home.x + 2.6 + Math.sin(t * .7) * .7; E.z = d.home.z + 3.4 + Math.sin(t * .43) * 1; this.zaps(s, t, L); for (const D of this.downed) this.zaps(s, t, D); /* and the ends of any cable that has come down since */
+  }
+  zaps(s, t, L) {
+    const E = L.e; E.y = s.sea.at(E.x, E.z, t, {}).h; L.k = Math.max(0, L.k - DT * 5);
     const wetIn = q => q.wet > .15 && !q.g && !q.raft && q.p.hL.w !== 0, far = q => Math.hypot(q.f.c.x - E.x, q.f.c.z - E.z);
     for (const q of s.swimmers) if (q.mode !== 'dead' && wetIn(q) && far(q) < .75) { s.emit('zap', q.f.c, 1.4); s.die(q); }
     if (t < L.next) return; L.next = t + .7 + Dice.roll() * 1.1; L.k = 1; s.emit('arc', E, 1);
     for (const q of s.dolls) { if (q.mode === 'dead' || q.state === 'lost' || q.state === 'safe' || !wetIn(q)) continue; const n = far(q); if (n > 5) continue; const k = 1 - n / 5; s.emit('zap', q.f.c, k);
       q.down = Math.max(q.down || 0, .35 + k * .9); q.rise = 0; q.shockT = t; for (const p of q.all) { p.vx += (Dice.roll() - .5) * 3 * k; p.vy += Dice.roll() * 1.4 * k; p.vz += (Dice.roll() - .5) * 3 * k; }
       if (q.own) s.as(q, () => { if (k > .3) s.letGo(); s.rail.L = s.rail.R = null; q.haul = null; s.grip = Math.max(0, s.grip - .1 - .34 * k); if (s.grip <= .01) s.die(q); }); else q.warm = Math.max(.02, q.warm - .05 - .16 * k); }
+  }
+  // ---- The power lines ----
+  // Is this cable still up?
+  lineUp(sp) { if (sp.cut) return false; const a = this.poles[sp.from], b = this.poles[sp.from + 1]; return !a || !b || !a.gone && !b.gone && a.solid.some(x => x.wire && x.n === sp.wire); }
+  // Once a step. The helicopter, its winch wire, the hook and whoever is on it are one piece of metal that is earthed nowhere. On ONE live bare cable nothing happens to them: the wire is caught there (lineStrike) and that is all.
+  // They die when a circuit is made (circuit): the wire or their bodies on two cables of different phase at once, or on one while any of it is earthed - in the water, on a roof, the ground, a vehicle, a street-light arm. Nobody is warned.
+  // A touch of the wire counts, and so does having gone from one side of a cable to the other since the last step, so a wire moving fast cannot skip through
+  lines(s, t) {
+    const L = this.spans; if (!L.length) return; const C = s.cable, n = C.length, top = s.hoistNow, k = s.hook, wire = !s.wireOff && s.L > 2.6, on = [], hits = []; let near = null, x0 = top.x, x1 = top.x, z0 = top.z, z1 = top.z, y0 = top.y; for (const q of C) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); y0 = Math.min(y0, q.y); }
+    for (const d of s.dolls) if (d.cableHit) { hits.push([d, d.cableHit]); d.cableHit = null; } // whoever touched one with their own body in the step before
+    for (const sp of L) {
+      if (!this.lineUp(sp)) { sp.side = null; continue; } const a = sp.a, b = sp.b, ax = Math.min(a.x, b.x), bx = Math.max(a.x, b.x), az = Math.min(a.z, b.z), bz = Math.max(a.z, b.z), lo = Math.min(a.y, b.y) - sp.slack, hi = Math.max(a.y, b.y);
+      for (const d of s.dolls) { const c = d.f.c; if (c.x < ax - 1.4 || c.x > bx + 1.4 || c.z < az - 1.4 || c.z > bz + 1.4 || c.y < lo - 1.4 || c.y > hi + 1.4 || d.inside || (d.own ? d.mode !== 'free' && d.mode !== 'off' && d.mode !== 'held' && d.mode !== 'dead' : d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving' || d.state === 'safe')) continue; (near || (near = [])).push([d, sp]); }
+      if (!wire || x1 < ax - 1.6 || x0 > bx + 1.6 || z1 < az - 1.6 || z0 > bz + 1.6 || y0 > hi + 1.6 || top.y < lo - 1.6) { sp.side = null; continue; }
+      let best = 9, u = 0, wx = 0, wz = 0; for (let j = 0; j < LINE.cut; j++) { sag(a, b, sp.slack, j / LINE.cut, l_a); sag(a, b, sp.slack, (j + 1) / LINE.cut, l_b); for (let i = 0; i < n; i++) { const p = i ? C[i - 1] : top, q = C[i]; between(p, q, l_a, l_b, l_o); if (l_o.d < best) { best = l_o.d; u = (j + l_o.t) / LINE.cut; wx = p.x + (q.x - p.x) * l_o.s; wz = p.z + (q.z - p.z) * l_o.s; } } }
+      const pc = sag(a, b, sp.slack, u, l_a), len = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / len, nz = (b.x - a.x) / len, side = (wx - pc.x) * nx + (wz - pc.z) * nz >= 0 ? 1 : -1, through = k.y < pc.y - .05 && top.y > pc.y + .05 && u > .004 && u < .996 && best < 2.5, was = sp.side; sp.side = through ? side : null;
+      if (best < LINE.touch || was && sp.side && was !== sp.side) { on.push({ sp, p: { x: pc.x, y: pc.y, z: pc.z } }); if (!s.lineCatch) { const lead = (top.x - k.x) * nx + (top.z - k.z) * nz; this.lineStrike(s, sp, u, Math.abs(lead) > .05 ? Math.sign(lead) : was ? -was : -side); } /* which way the wire was going: the winch leads and the hook trails */ }
+    }
+    s.cableNear = near; { const c = s.lineCatch; if (c && this.lineUp(c.sp) && !on.some(o => o.sp === c.sp)) on.push({ sp: c.sp, p: c.p }); } /* caught over one, it lies on it */ this.circuit(s, on, hits);
+    const c = s.lineCatch; if (c) { // caught, it stays caught however the hook swings under the cable. It comes off one way: the helicopter goes back over the cable to the side the wire came from, half a metre and more, and the wire lifts off the way it went on
+      const p = c.p, free = (top.x - p.x) * c.n.x + (top.z - p.z) * c.n.z > -.5; c.free = free ? 0 : c.free + DT;
+      if (s.wireOff || !this.lineUp(c.sp) || c.free > .3) { s.lineCatch = null; for (const sp of L) sp.side = null; }
+      else { const e = Math.hypot(top.x - p.x, top.y - p.y, top.z - p.z) + Math.hypot(k.x - p.x, k.y - p.y, k.z - p.z) - s.L; c.pull = e; c.strain = e > .25 ? c.strain + DT * Math.min(e, 3) : Math.max(0, c.strain - DT * .5); if (c.strain > LINE.strain) { this.part(s, c.sp, c.u); s.lineCatch = null; for (const sp of L) sp.side = null; } } // pulled on hard enough, for long enough, it is the power cable that parts. Nothing else ever damages one
+    }
+  }
+  // The winch wire has met a cable at u along it: it is caught over it there. Bare and live, there is one small spark as the wire takes the cable's voltage; nothing is marked or damaged
+  lineStrike(s, sp, u, push = 1) {
+    const a = sp.a, b = sp.b, len = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / len, nz = (b.x - a.x) / len, p = sag(a, b, sp.slack, u, {}); s.lineHits = (s.lineHits || 0) + 1;
+    if (this.bare(sp) && s.events.length < 60) s.events.push({ type: 'line', x: p.x, y: p.y, z: p.z, s: .3, to: [], dir: { x: nx * push, z: nz * push }, k: .3 });
+    s.lineCatch = { p, sp, u, n: { x: nx * push, z: nz * push } /* the way the wire was going when it met the cable */, t: s.t, strain: 0, free: 0, pull: 0 };
+  }
+  // Does a touch of this cable put its voltage on what touches it? Not an insulated one, and not one with no power on it
+  bare(sp) { return sp.live !== false && sp.kind !== 'abc'; }
+  // Everybody who is one piece of metal with the winch wire: on the hook, clipped to it, carried, in the basket, with the hook in their hands out of the helicopter, or held by one of those
+  onWire(s) {
+    const k = s.hook, l = s.lead, W = []; for (const q of [l && l.mode === 'off' ? l : null, s.carry, s.hung, s.hung2, ...s.swimmers.filter(q => !k.w && q.mode === 'free' && Math.min(Math.hypot(q.p.hL.x - k.x, q.p.hL.y - k.y, q.p.hL.z - k.z), Math.hypot(q.p.hR.x - k.x, q.p.hR.y - k.y, q.p.hR.z - k.z)) < .3)]) if (q && !W.includes(q) && (q.own ? q.mode !== 'dead' : q.state !== 'lost')) W.push(q);
+    for (const d of s.people) if (d.state === 'held' && d.by && W.includes(d.by) && !W.includes(d)) W.push(d); return W;
+  }
+  // Where the wire and those on it are earthed, or null: one of them in the water or stood on anything; the wire or the hook in the water; the hook lying on a roof or the ground; the wire on the steel arm of a street light
+  earthed(s, W) {
+    for (const d of W) if (d.g || d.wet > .15) return d.f.c; const C = s.cable, k = s.hook, top = s.hoistNow; if (s.wireOff || s.L < 2.6) return null;
+    for (const q of C) if (q.y < s.sea.at(q.x, q.z, s.t, l_w).h) return q;
+    for (const v of s.decks) { if (v.gone || !v.floor || Math.abs(k.x - v.pos.x) + Math.abs(k.z - v.pos.z) > (v.span || v.half * 2) + 2) continue; const l = v.local(k, t1), f = v.floor(l.x, l.y + .6, l.z); if (f > -50 && l.y - f < .25 && l.y - f > -.6) return k; }
+    for (const o of this.poles) { if (o.gone || !o.arm || Math.abs(top.x - o.pos.x) > 14 && Math.abs(k.x - o.pos.x) > 14 || Math.min(Math.abs(top.z - o.pos.z), Math.abs(k.z - o.pos.z)) > 14) continue; for (let j = 0; j < o.arm.length - 1; j++) for (let i = 0; i < C.length; i++) { between(i ? C[i - 1] : top, C[i], o.arm[j], o.arm[j + 1], l_o); if (l_o.d < LINE.touch + .06) { const a = o.arm[j], b = o.arm[j + 1]; return { x: a.x + (b.x - a.x) * l_o.t, y: a.y + (b.y - a.y) * l_o.t, z: a.z + (b.z - a.z) * l_o.t }; } } }
+    return null;
+  }
+  // on: the cables the wire lies on or touches now [{ sp, p }]. hits: bodies that touched a cable in the last step [[d, sp]]. Is a circuit made? Then everybody on the wire is dead, at once
+  circuit(s, on, hits) {
+    const W = this.onWire(s), chest = d => ({ x: d.f.c.x, y: d.f.c.y, z: d.f.c.z }), kill = d => { s.emit('zap', d.f.c, 1.4); d.shockT = d.byLine = s.t; s.shocked = (s.shocked || 0) + 1; if (d.own) s.die(d); else s.slay(d); }, flash = (p, to) => { if (s.events.length < 60) s.events.push({ type: 'line', x: p.x, y: p.y, z: p.z, s: 1, to, k: 1 }); s.emit('arc', p, 1); };
+    for (const [d, sp] of hits) if (W.includes(d)) on.push({ sp, p: chest(d) }); // the body of somebody on the wire is the wire
+    const live = on.filter(o => this.bare(o.sp)), other = live.find(o => o.sp.phase !== live[0].sp.phase), earth = live.length && !other ? this.earthed(s, W) : null, made = !!(other || earth);
+    if (made && (W.length || !s.lineLive)) { const to = [other ? other.p : { x: earth.x, y: earth.y, z: earth.z }, ...W.map(chest)]; for (const d of W) kill(d); flash(live[0].p, to); s.lineKind = other ? 'phases' : 'earth'; } s.lineLive = made;
+    for (const [d, sp] of hits) { if (W.includes(d) || !this.bare(sp) || !(d.own ? d.mode !== 'dead' : d.state !== 'lost') || !(d.g || d.wet > .15)) continue; const c = chest(d), to = [{ x: d.f.hip.x, y: d.f.hip.y - .9, z: d.f.hip.z }, c]; kill(d); flash(c, to); } // and somebody not on the wire who touches one while stood on something or in the water
+  }
+  // A cable parts at u along it: its boxes go from the pole, and where each half hangs into the water the water is live, as at the pole with the wrecked transformer
+  part(s, sp, u = .5) {
+    if (sp.cut) return; sp.cut = clamp(u, .1, .9); const o = this.poles[sp.from]; if (o) { o.solid = o.solid.filter(x => !(x.wire && x.n === sp.wire)); o.harmN = (o.harmN || 0) + 1; } const a = sp.a, b = sp.b, len = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / len, uz = (b.z - a.z) / len, p = sag(a, b, sp.slack, sp.cut, {}); s.emit('snap', p, .6);
+    for (const [e, g, l] of [[a, 1, len * sp.cut], [b, -1, len * (1 - sp.cut)]]) { const drop = e.y - s.sea.at(e.x, e.z, s.t, {}).h; if (l > drop * 1.08) this.downed.push({ e: V(e.x + g * ux * drop * .4, 0, e.z + g * uz * drop * .4), next: s.t + .6, k: 0 }); }
   }
   // One house, for one step
   go(s, d, t) {
@@ -225,7 +300,7 @@ class Town {
     { const h = s.heli; if (!s.parked && upSide(h.pos.x, h.pos.z) > -20) { // the valley sides are solid: skids and tail come down on them, and hard is expensive
       let deep = 0, hit = 0; for (const l of SKIDS) { const p = h.point(l, t1), d = valley(p.x, p.z) - p.y; if (d > deep) { deep = d; hit = Math.max(0, -h.velAt(p, t2).y); } }
       if (deep > 0) { const x = h.pos.x, z = h.pos.z, nx = -(valley(x + 2, z) - valley(x - 2, z)) / 4, nz = -(valley(x, z + 2) - valley(x, z - 2)) / 4, l = 1 / Math.sqrt(nx * nx + nz * nz + 1), into = -(h.v.x * nx + h.v.y + h.v.z * nz) * l; h.pos.y += Math.min(deep, .6); if (into > 0) { h.v.x += nx * l * into; h.v.y += l * into; h.v.z += nz * l * into; } h.v.x *= .94; h.v.z *= .94; h.w.multiplyScalar(.94); const v = Math.max(into, hit); if (v > 1.6 && s.downT === null && !s.over) { s.damage(v * .05, 'hit'); s.emit('strike', h.pos, v); } else s.hillside = this.field(s); } } }
-    const lv = this.level(t); for (let i = 0; i < this.weak.length; i++) this.go(s, this.weak[i], t); this.shock(s, t);
+    const lv = this.level(t); for (let i = 0; i < this.weak.length; i++) this.go(s, this.weak[i], t); this.shock(s, t); this.lines(s, t);
     for (const j of s.junk) { if (!j.adrift || j.stowed || j.on) continue;
       if (j.pos.z > CATCH - 1.5 && (j.kind === 'car' || j.kind === 'log')) { j.v.multiplyScalar(.9); if ((j.jam = (j.jam || 0) + DT) > 25) { j.jam = 0; j.lap++; j.pos.set(this.lane(j.i, j.lap), lv - .2, -138); j.v.set(0, 0, 0); } } // held against the bridge for a while, then another comes down
       else if (j.pos.z > EDGE || Math.abs(j.pos.x) > 140) { if (j.stock) { j.stowed = true; j.pos.y = -900; continue; } j.lap++; j.pos.set(this.lane(j.i, j.lap), lv - .2, -138); j.v.set(0, 0, 0); }
@@ -252,5 +327,18 @@ class Town {
     }
   }
 }
-Object.assign(Rescue, { Town, Roof, Hill, FLOOD, valley });
+// Inside the solver. Caught over a cable, the winch wire is held to the place: the stretch of it nearest is brought back on to it, so the wire runs over the cable as a rope runs over a rail. Wound in, the hook comes up to the cable and stops there; flown on, the wire comes tight and the helicopter has the pull of it
+Object.assign(Rescue.Sim.prototype, {
+  linePin(top) {
+    const p = this.lineCatch.p, C = this.cable; let best = 1e9, bi = 0, bt = 0; for (let i = 0; i < C.length; i++) { const a = i ? C[i - 1] : top, b = C[i], x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, t = clamp(((p.x - a.x) * x + (p.y - a.y) * y + (p.z - a.z) * z) / (x * x + y * y + z * z || 1e-9), 0, 1), d = (a.x + x * t - p.x) ** 2 + (a.y + y * t - p.y) ** 2 + (a.z + z * t - p.z) ** 2; if (d < best) { best = d; bi = i; bt = t; } }
+    const a = bi ? C[bi - 1] : top, b = C[bi]; let x = p.x - (a.x + (b.x - a.x) * bt), y = p.y - (a.y + (b.y - a.y) * bt), z = p.z - (a.z + (b.z - a.z) * bt); const d = Math.hypot(x, y, z); if (d < 1e-4) return; const m = Math.min(1, .2 / d); x *= m; y *= m; z *= m;
+    if (bi && a.w) { a.x += x * (1 - bt); a.y += y * (1 - bt); a.z += z * (1 - bt); } if (b.w) { const f = bi && a.w ? bt : 1; b.x += x * f; b.y += y * f; b.z += z * f; }
+    const k = this.hook; if (k.w && Math.hypot(k.x - p.x, k.y - p.y, k.z - p.z) < .45) { k.x = p.x; k.z = p.z; k.y = Math.min(k.y, p.y - .15); } // the hook does not go over: wound right in, or dragged right up, it jams under the cable
+  },
+  // A cable is solid to a body: no part of anyone goes through one. Whoever it stopped is remembered (d.cableHit) for Town.lines
+  lineBodies() {
+    for (const [d, sp] of this.cableNear) { const a = sp.a, b = sp.b, X = b.x - a.x, Z = b.z - a.z, l2 = X * X + Z * Z || 1; for (const q of d.all) { if (!q.w) continue; const u = clamp(((q.x - a.x) * X + (q.z - a.z) * Z) / l2, 0, 1), c = sag(a, b, sp.slack, u, l_b); let x = q.x - c.x, y = q.y - c.y, z = q.z - c.z, n = Math.hypot(x, y, z); const w = (q.r || .1) + LINE.r; if (n >= w) continue; if (n < 1e-4) { x = 0; y = -1; z = 0; n = 1; } const k = (w - n) / n; q.x += x * k; q.y += y * k; q.z += z * k; d.cableHit = sp; } }
+  }
+});
+Object.assign(Rescue, { Town, Roof, Hill, FLOOD, valley, LINE, LIGHT, sag });
 })();
