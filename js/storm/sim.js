@@ -301,7 +301,7 @@ const BIG = 1.75, HULL = { half: 7.2 * BIG, beam: 2.1 * BIG, deep: 1.3 * BIG, cy
 const qRoll = Q().setFromAxisAngle(V(0, 0, 1), HULL.roll), qRollI = qRoll.clone().conjugate();
 
 const MASS = 8000, INERTIA = V(32000, 47000, 21000); // a rescue helicopter about 15 m across the rotor, but quick on the controls
-const WALK = { free: 3, lead: 2, hook: 2.2 }; // metres a second on a deck or a roof: a jog with nothing in hand, a walk leading somebody by the hand, and clipped to the hook. Feet are drawn to keep up with these
+const WALK = { free: 3, bare: 3.5, lead: 2, hook: 2.2 }; /* bare: with the fins off (owner, 1 Jan: "The player should move quicker without the fins"; fins on stays at free) */ // metres a second on a deck or a roof: a jog with nothing in hand, a walk leading somebody by the hand, and clipped to the hook. Feet are drawn to keep up with these
 const FLY = { pitch: .36, roll: .36, ease: 3.8, loose: 2.4, push: .8, curve: v => v * (.45 + .55 * Math.abs(v)), stick: a => Math.sign(a) * (Math.sqrt(.2025 + 2.2 * Math.abs(a)) - .45) / 1.1 }; // furthest lean in radians, how quickly it gets there, how much harder than life a lean pulls it along, and how the stick maps onto it
 const HOLD = V(2.06, -.52, -.12); // where a seated swimmer holds the hook: in the lap, so the wire runs up clear of the face
 const SILL = V(1.66, -.88, .62) /* the doorway, for whoever flies to it, walks to it or is judged near it: not moved */, SILLS = [V(1.68, -.84, -.02), V(1.73, -.84, -1.04), V(1.68, -.84, 1.1), V(.95, -.86, .55), V(.3, -.86, .35)], OFF = V(2.92, -.5, .15); // where the swimmer sits, and where they hang after climbing off
@@ -687,7 +687,13 @@ class Sim {
   }
 
   // One swimmer's muscles: swimming, running, hanging, sitting
-  swimBody(t, inp) {
+  // FINS ON OR OFF is the sim's, because it sets the walking speed and both computers must agree (d.finsOff; the drawing of it is js/storm/finsoff.js).
+  // OFF after 3 s in all on their own feet on something solid and dry (a deck, a roof, the rig: not an upturned hull, not the helicopter). They then STAY off - on the hook, the wire, a climb, in the door, through spray or a wave
+  // over the deck - until the body is IN the water: on no deck at all and the hips 10 cm or more under the surface for 0.3 s. (Owner, 1 Jan: "they should stay off until going into water again"; "submerged ... so being knocked
+  // over by splashes or waves on the tanker doesn't trigger it".)
+  finState(d) { if (d.dog || d.mode === 'dead') return; if (d.g && !d.g.keel && d.mode === 'free' && !(d.wet > .25) && !d.riding) d.landT = (d.landT || 0) + DT; if (!d.finsOff && d.landT > 3) d.finsOff = true;
+    const under = !d.g && d.f.hip.y < sea_(this, d.f.hip.x, d.f.hip.z).h - .1; d.subT = under ? (d.subT || 0) + DT : 0; if (d.subT > .3) { d.finsOff = false; d.landT = 0; } }
+  swimBody(t, inp) { this.finState(this.swimmer);
     { const d = this.swimmer; if (d.mode === 'dead') { for (const q of d.all) q.ay -= q.sub * q.b * G * .62; if (d.f.c.y < sea_(this, d.f.c.x, d.f.c.z).h - 5) d.state = 'lost'; return; } if (d.own.fade !== null && d.mode === 'free') { d.orient(a5.set(Math.sin(t) * .3, 1, .5).normalize(), null, 5, 4); return; } } // gone, or limp in the water
     if (this.swimmer.own.helm) return this.helming(this.swimmer, t);
     const h = this.heli, cy = Math.cos(this.camYaw), sy = Math.sin(this.camYaw), sw = this.swimmer, own = sw.own, carry = this.lead === sw && sw.mode === 'off' ? this.carry : null, sx = inp.swim.x, sz = inp.swim.y, mag = Math.min(1, Math.hypot(sx, sz)), dir = this.dir || (this.dir = V()); dir.set(sx * cy - sz * sy, 0, -sx * sy - sz * cy); if (mag) dir.normalize();
@@ -709,7 +715,7 @@ class Sim {
         if (Dice.roll() < .12) { const q = sw.p[Dice.roll() < .5 ? 'aL' : 'aR']; if (q.sub > 0 && q.sub < 1) this.emit('splash', { x: q.x, y: q.wh, z: q.z }, .3); } }
       else { sw.orient(UP, F, 26, 8); carry ? sw.pose('carry', t, carry) : tow || hold[1] ? sw.pose('stand', t, { hold }) : sw.pose('tread', t); }
     } else if (sw.g && carry) { D2.copy(F); this.walk(sw, dir.x * mag, dir.z * mag, F); this.legs(sw, t, 0, this.latched ? { [-1]: carry.p.aR, 1: carry.p.aL } : { [-1]: carry.p.sR, 1: carry.p.sL }); // on their feet, both hands round the other to get the strop on. With the strop on and the two of them on the hook they are still on their feet, a hand on each of the other's arms, until the wire takes their weight: a slack wire holds nobody up
-    } else if (sw.g && !carry) { const v = (this.loose ? tow ? tow.hurt ? this.helped(tow) ? 2.8 : 1.2 /* dragging a dead weight: as it was before the jog was slowed (v0.5.41). Scaled down with the jog it fell under what test/basket.js asks of one rescuer */ : two ? 1.6 : tow.dog ? 2.4 : WALK.lead : WALK.free : WALK.hook) * mag * (sw.brace ? .5 : 1), wk = a4.set(dir.x * v, 0, dir.z * v); if (sw.g.rib) { this.inboard(sw, wk); this.settle(sw, mag < .1 && !sw.leap, hold); } this.walk(sw, wk.x, wk.z, D2); this.legs(sw, t, { [-1]: this.want.L && !this.used.L, 1: this.want.R && !this.used.R }, hold);
+    } else if (sw.g && !carry) { const v = (this.loose ? tow ? tow.hurt ? this.helped(tow) ? 2.8 : 1.2 /* dragging a dead weight: as it was before the jog was slowed (v0.5.41). Scaled down with the jog it fell under what test/basket.js asks of one rescuer */ : two ? 1.6 : tow.dog ? 2.4 : WALK.lead : sw.finsOff ? WALK.bare : WALK.free : WALK.hook) * mag * (sw.brace ? .5 : 1), wk = a4.set(dir.x * v, 0, dir.z * v); if (sw.g.rib) { this.inboard(sw, wk); this.settle(sw, mag < .1 && !sw.leap, hold); } this.walk(sw, wk.x, wk.z, D2); this.legs(sw, t, { [-1]: this.want.L && !this.used.L, 1: this.want.R && !this.used.R }, hold);
     } else if (this.loose) { sw.orient(UP, D2, 14, 6); sw.pose('tread', t);
     } else {
       if (this.L < 7) { const g = 1 - this.L / 7, v = h.velAt(sw.f.c, a3), x = this.hoistNow.x - sw.f.c.x, z = this.hoistNow.z - sw.f.c.z; for (const q of [...sw.core, ...(carry ? carry.core : [])]) { q.ax += clamp(x * 16 - (q.vx - v.x) * 5, -14, 14) * g; q.az += clamp(z * 16 - (q.vz - v.z) * 5, -14, 14) * g; } } // the crew steadies the cable by hand near the door
