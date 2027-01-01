@@ -72,8 +72,8 @@ const TORSO = {
   harness: [...two(s => ['rbox', [.055, .42, .3, .02], 'strap', [s * .12, .36, 0], nl]), ['rbox', [.44, .06, .3, .025], 'strap', [0, .27, 0], nl], ['torus', [.035, .012, 6, 12], PALE, [0, .42, -.16], nl],
     ['rbox', [.085, .11, .055, .018], INK, [-.125, .46, -.155], nl], ['pill', [.008, .09], INK, [-.15, .56, -.15], nl], ['ball', [.016, 8, 6], 0xff4a3a, [-.105, .5, -.185], { line: false, mat: { basic: true } }],
     ['rbox', [.11, .1, .05, .015], 'strap', [.12, .14, -.14], nl], ['rbox', [.3, .16, .05, .02], INK, [0, .1, .15], nl]],
-  // what a swimmer carries: two spare strops (js/strop.js) hung from the belt at the left hip, the flare pistol in its holster at the right, a rescue knife handle down on the chest strap
-  swimmerKit: [...[-.075, .045].map(z => ['strop', [], null, [-.25, .2, z]]),
+  // what a swimmer carries: two spare strops (js/strop.js) hung from the belt at the back, the flare pistol in its holster at the right, a rescue knife handle down on the chest strap
+  swimmerKit: [...[-.06, .06].map(x => ['strop', [], null, [x, .2, .165]]),
     ['rbox', [.045, .13, .11, .015], INK, [.232, .1, 0], nl], ['rbox', [.034, .05, .15, .01], ORANGE, [.24, .185, -.015], { line: false, as: 'pistol', keep: true }],
     ['rbox', [.034, .13, .026, .008], INK, [-.1, .43, -.165], nl], ['rbox', [.03, .055, .03, .008], 0xf2c230, [-.1, .52, -.165], nl]],
   crashAxe: [['rbox', [.03, .32, .034, .012], 0x8a5a2b, [.255, -.02, .1], nl], ['rbox', [.034, .09, .11, .008], 0xd6332a, [.255, .12, .13], nl], ['rbox', [.03, .09, .02, .004], 0xc9ced3, [.255, .12, .19], nl]], // in a loop behind the right hip, head up
@@ -110,7 +110,7 @@ const HATS = {
   cadet: { rows: [['rod', [.25, .09, .22, 18], 0xffffff, [0, .19, .02]], ['ball', [.1], 0xe0872f, [0, .02, .24]], ...two(s => ['ball', [.085], 0xe0872f, [s * .2, .02, .08], nl])] },
   stoker: { rows: [['rbox', [.36, .16, .18, .07], 0x6b3f22, [0, -.17, -.1]], ['dome', [.25, 18, 10, 0, 6.3, 0, 1.4], 0x6d7680, [0, .07, .02]], ['rbox', [.26, .03, .16, .013], 0x59636e, [0, .13, -.22], { rot: [.2, 0, 0] }]] }, // beard and flat cap
   mate: { rows: [['ball', [.245], 0x3a2418, [0, .07, .05], { size: [1.04, .92, 1] }], ['ball', [.12], 0x3a2418, [0, .3, .1]]] }, // hair in a bun
-  medic: { rows: [['ball', [.245], 0xd9d3c4, [0, .07, .05], { size: [1.03, .9, 1] }], ...two(s => ['torus', [.065, .012, 6, 16], INK, [s * .085, .03, -.235], nl])] }, // grey hair and glasses
+  medic: { rows: [['ball', [.245], 0xd9d3c4, [0, .07, .05], { size: [1.03, .9, 1] }], ...two(s => ['torus', [.0755, .0055, 6, 20], INK, [s * .085, .03, -.222], nl])] }, // grey hair and glasses
   cook: { rows: [['rod', [.2, .14, .22, 18], 0xffffff, [0, .25, .03]], ['ball', [.25], 0xffffff, [0, .36, .03], { size: [1, .5, 1] }], ...two(s => ['ball', [.07], 0x3b2a20, [s * .22, -.02, .06], nl])] }, // chef's hat
   short: { rows: [['dome', [.25, 18, 10, 0, 6.3, 0, 1.35], 'hair', [0, .05, .03], { rot: [.25, 0, 0] }]] },
   long: { rows: [['ball', [.25], 'hair', [0, .06, .06], { size: [1.04, .95, 1] }], ['rbox', [.4, .34, .14, .06], 'hair', [0, -.14, .17]]] },
@@ -184,7 +184,7 @@ function build(d, o = {}) {
   const stuff = (c, m) => !m ? colour(c) : m.back ? A.toon(colour(c), { side: T.BackSide }) : m.basic ? new T.MeshBasicMaterial({ color: colour(c) }) : m.glass ? new T.MeshToonMaterial({ color: colour(c), transparent: true, opacity: m.glass, gradientMap: A.steps, ...(m.double ? { side: T.DoubleSide } : null), ...(m.noDepth ? { depthWrite: false } : null) }) : A.toon(colour(c), { side: T.DoubleSide });
   // one row, fixed to p. side: 1 on the left hand, -1 on the right
   const put = (p, [k, v, c, at, more = {}], side = 1) => {
-    if (k === 'strop') { const q = globalThis.Strop.make('belt', S); q.position.set(...at.map(x => x * S)); q.userData.keep = true; p.add(q); (out.spare || (out.spare = [])).push(q); return q; }
+    if (k === 'strop') { const q = new T.Group(), m = globalThis.Strop.make('belt', S); m.rotation.y = Math.PI / 2; q.add(m); q.position.set(...at.map(x => x * S)); q.userData.keep = true; p.add(q); (out.spare || (out.spare = [])).push(q); return q; }
     if (k === 'vest') return globalThis.Vest.on(p, S); if (k === 'jacket') return globalThis.Jacket.on(v, p, S);
     if (k === 'finA') { const fa = globalThis.Fin.make(S, colour(c)); p.add(fa); p.userData.fa = fa; return p; }
     if (k === 'boot1') { A.boot1(p, S, side, colour(c), !!v[0]); return p; } // side: -1 the left foot, 1 the right
@@ -215,8 +215,8 @@ function build(d, o = {}) {
 }
 // Eyes, nose, ears, brows and mouth: the same on everyone, so they are not rows
 function face(out, h, d, L, W, S, put, T, A) {
-  const eyeW = A.toon(0xffffff), black = new T.MeshBasicMaterial({ color: 0x14161c }), dog = W.body === 'dog', H = HATS[W.hat] || {};
-  out.eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .085 * S, .03 * S, -(dog ? .165 : .195) * S); h.add(e); e.add(A.mesh(ball2(T, .056 * S, 12, 10, A), eyeW, { line: false })); const p = A.mesh(ball2(T, .03 * S, 10, 8, A), black, { line: false, at: [0, 0, -.036 * S] }); e.add(p); e.pupil = p; p.add(A.mesh(ball2(T, .0095 * S, 6, 5, A), eyeW, { line: false, cast: false, at: [.011 * S, .012 * S, -.024 * S] })); e.userData.keep = true; return e; });
+  const eyeW = new T.MeshToonMaterial({ color: 0xffffff, emissive: 0x4a4e52, gradientMap: A.steps }), black = new T.MeshBasicMaterial({ color: 0x14161c }), dog = W.body === 'dog', H = HATS[W.hat] || {};
+  out.eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .085 * S, .03 * S, -(dog ? .165 : .195) * S); h.add(e); const w = A.mesh(ball2(T, .056 * S, 12, 10, A), eyeW, { line: false }); w.receiveShadow = false; e.add(w); const p = A.mesh(ball2(T, .03 * S, 10, 8, A), black, { line: false, at: [0, 0, -.036 * S] }); e.add(p); e.pupil = p; p.add(A.mesh(ball2(T, .0095 * S, 6, 5, A), eyeW, { line: false, cast: false, at: [.011 * S, .012 * S, -.024 * S] })); e.userData.keep = true; return e; });
   if (dog) return;
   put(h, ['ball', [.036], 'skin', [0, -.03, -.235], nl]); if (W.ears) for (const s of [-1, 1]) put(h, ['ball', [.058, 10, 8], 'skin', [s * .228, -.012, .015], { size: [.55, 1, .8] }]);
   if (H.lamp) h.userData.lamp = new T.Vector3(...H.lamp.map(x => x * S));
