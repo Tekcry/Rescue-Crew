@@ -82,3 +82,31 @@ KIT CHECK - DOES NOT PASS. handover/tools/kit/check.js, new scenes seat-hook, se
 - I stopped here at the time cap. Getting these three to pass needs the move designed step by step (lean back before the wire comes up the face, hips lifted over the sill's edge, a turn on the way in), not more numbers.
 TESTS, 0 FAIL: skid 47, line 25, solo-winch 27, seats 38, hoist 15, dive-stays 6, swimmers 29; same.js trawler storm 90 identical.
 PILOT WITH THE AI SWIMMER, run once in the real game (the solo row of `strip-solo-and-two.jpg`): the AI swimmer took the hook by itself in the seat, the pilot's winch took it out and down to the water, 18.4 m of wire. Not run: it coming back up and being seated.
+
+## rc4 (2 Jan) - on main 68c19923 (v0.5.51) + rc3, without the hang work
+
+Four failing lines (strop.js 2, basket.js 2) and the owner's two dive reports.
+
+### The four lines
+- basket.js (2): passed as soon as main 68c19923 was merged by me (55 ok). They came from the hand merge of `asks()` in ships.js; my merge keeps my rows and main's 'Basket wanted' row.
+- strop.js (2, "does not knock the rescuer down", "lifts the two off the hull"): mine. Cause: the exit let them go facing OUT with the hook 8-24 cm in front of an upright body (in the neck until they lie back). The body then turned to the nose by itself, the hook came out behind the head, and `wireClear` pushed the body off the wire for the whole descent: 1.6-1.7 m off plumb at 10 m of wire (main: 0.3 m), landing on the hull at 2.4 m/s sideways. Fix (sim.js skidOff): the exit ends with a quarter turn to the nose, as they hang, and the hook 26 cm in front. Now 0.55-0.65 m off plumb at 10 m, squall and storm. strop.js 25 ok.
+
+### Owner: "Player dies immediately if diving directly from the seat"
+Three causes found, all on v0.5.49/v0.5.51 and on rc3. Real game (index.html, fake pads, swimmer holds A 0.8 s), v0.5.51 -> rc4, logs rc4/real-main.txt and rc4/real-mine.txt:
+1. Helicopter FLYING (9 m/s, 15 m): dead 0.0 s after the hold, "struck" -> alive in the water. The dive goes straight down and no longer carries the helicopter's speed (1 Jan, "always dive vertically"), so above 5 m/s the cabin they had just left counted as striking them (harm.js). Fix: not struck by their own helicopter for 1.2 s after the dive starts.
+2. Over the river by the base pad (12 m): dead the moment they are wet -> alive. town.js "the river takes them" for a free rescuer outside the town, and sim.js "lost" over 280 m from the scene. Fix in both: not while the helicopter is within 60 m; left behind there, still lost.
+3. Over the base pad itself, 12 m above it: dead on the concrete, both builds. NOT changed: the fall rule. Line measured: hips falling 8.2 m = knocked out, 10.9 m = dead (6 m above the pad: unhurt). Into water: unhurt from 5, 12, 15, 25 and 40 m.
+In the flooded town itself at a hover (5 and 12 m) the seat dive was already safe on v0.5.51.
+
+### Owner: "Player also takes the winch when standing on the skid then diving"
+On v0.5.49 the only way on to the skid is with the hook, and a dive from there went on the wire (by design, test-defended). Now: a dive NEVER takes the hook. From the seat without the hook: as before, the tap action does not fire on a hold. With the hook in hand (after a tap): the hook is let go and hangs where it was (wire 2.2 -> 2.2 m), they go in free. One condition in sim.js dive() (`seated` now includes mode 'skid'); taking it out restores the dive on the wire.
+
+### Tests changed (none retired without a replacement) - LIST
+- test/swimmers.js, 3 lines "jumps in feet first from 12/20/32 m, still on the hook" -> "... and the hook stays behind": mode 'free' and not lead (was 'off' and lead), the cable pull limit 2.5 dropped (no cable).
+- test/dive-stays.js: setup now wants a dive with the hook left behind (was tied on); "stayed in the water" now checks free and not on the hook (was wire wound in under 3 m and the AI not winding); "their own winch up still lifts them" REPLACED by "the hook is not on them: winch up does not lift them".
+- test/skid.js: "held on with the hook in their hand, they dive on the wire" and "into the water, on the wire" REPLACED by "...they dive WITHOUT it" and "into the water unhurt and free, and the hook hangs where it was". NEW: "from the hover over water that dive does not hurt them"; "dived from the seat with the helicopter flying at 9 m/s, the cabin they left does not strike them dead".
+
+### Checks (rc4)
+0 FAIL: strop 25, basket 55, skid 49, swimmers 29, seats 38, solo-winch 27, line 25, hoist 15, dive-stays 6; same.js trawler storm 90 and flood squall 60 identical. (The river change in town.js was made after these; only same.js flood was run after it.)
+Kit, still failing as listed for rc3: seat-hook 3 pairs 5 cm; seat-out 18 pairs 29.6 cm, 6 joint lines (rc3: 16, 37.4, 7); door-in 46 pairs 34.2 cm, 13 joint lines (rc3: 41, 36.7, 18). Only the seat-out strip was opened by me (rc4/seat-out-strip.jpg): quarter turn to the nose on the way out, hook in front of the face from 0.5 s (listed fault).
+Not done: nothing by ear, on a controller or online. Time: about 4 h (cap 1.5 h) - the strop.js cause took most of it.

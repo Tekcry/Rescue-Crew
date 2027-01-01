@@ -1,0 +1,38 @@
+ok   a pilot and three swimmers start in their own seats sill sill sill fly
+ok   a swimmer goes from the door to the camera seat gun sill sill fly
+ok   nobody else can have it, or the pilot's seat, while they are taken gun sill sill fly
+ok   nor by asking for them by name gun sill sill fly
+ok   from the camera with the pilot's seat taken, back to the door sill sill sill fly
+ok   the pilot takes the camera: the door is full sill sill sill gun
+ok   and a swimmer takes the controls sill sill fly gun
+ok   then there is room in the door sill sill fly sill
+ok   three in the door are enough sill sill gun sill
+ok   two after the same seat at once: one gets it fly sill gun sill
+ok   picked from the wheel, a taken seat stays whose it is fly sill gun sill
+ok   and a free one is gone to straight, not the next one round sill sill gun sill
+ok   and back fly sill gun sill
+ok   sat where the pilot's seat is 
+ok   sat where the camera seat is 
+ok   the body moves through the cabin 0.78 s, never more than 8.8 m/s, inside the walls
+ok   squall: the pilot gets up and the AI holds the hover within 0.7 m for 30 s, the push on it never changes by more than 0.01 m/s2 at once
+ok   squall: and hands it back 0.00 m/s2
+ok   storm: the pilot gets up and the AI holds the hover within 1.9 m for 30 s, the push on it never changes by more than 0.03 m/s2 at once
+ok   storm: and hands it back 0.01 m/s2
+ok   monster: the pilot gets up and the AI holds the hover within 2.2 m for 30 s, the push on it never changes by more than 0.07 m/s2 at once
+ok   monster: and hands it back 0.04 m/s2
+ok   let go of at speed it is brought to a stop smoothly from 25 m/s to 0.6, 0.28 m/s2 at most
+ok   in the air the button says Step out, as it does on the ground 
+ok   and pressing it there is taken at its word: out of the seat, in the air free
+ok   down on the pad 
+ok   now the button is there 
+ok   pilot and swimmers are standing on the pad free on it, free on it, free on it
+ok   the AI leaves a parked helicopter alone 
+ok   the pilot walks about like anyone else 9 m off
+ok   a swimmer gets in at the pilot's door fly free free
+ok   the pilot walks round the nose to the camera seat fly free gun
+ok   the last one gets in at the door fly sill gun
+ok   and away 
+ok   after a crash that killed everyone aboard, the relief helicopter has a crew in the seats they had free sill fly
+ok   alone and at the controls: a rescuer comes along fly sill
+ok   somebody new sits down in the door 
+ok   or at the controls when nobody has them gun sill sill fly

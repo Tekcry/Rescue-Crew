@@ -1,0 +1,15 @@
+ok   storm: wound right in, the hook stays put 2.9 degrees at most
+ok   storm: 1 m out, no snatching 1.9
+ok   storm: 3 m out, the wire leaves the winch downwards 58 degrees at the winch, hook 48
+ok   storm: 12 m out, the wire leaves the winch downwards 63 degrees at the winch, hook 104
+ok   monster: wound right in, the hook stays put 2.9 degrees at most
+ok   monster: 1 m out, no snatching 1.9
+ok   monster: 3 m out, the wire leaves the winch downwards 59 degrees at the winch, hook 59
+ok   monster: 12 m out, the wire leaves the winch downwards 65 degrees at the winch, hook 128
+ok   sat in the door with the hook, the wire is straight 1.026
+ok   and stood on the step 1.026
+ok   let go of, it swings in and does not jump 3.7 m/s
+ok   a rescuer, helicopter thrown 3 m aside, wound in from 15 m: little swing left in the last metres 0.39 m to one side between 4 and 2.2 m of wire, up in 4.3 s
+ok   a rescuer, helicopter thrown 6 m aside, wound in from 15 m: little swing left in the last metres 0.62 m to one side between 4 and 2.2 m of wire, up in 4.6 s
+ok   two on the hook, helicopter thrown 3 m aside, wound in from 15 m: little swing left in the last metres 0.43 m to one side between 4 and 2.2 m of wire, up in 4.8 s
+ok   two on the hook, helicopter thrown 6 m aside, wound in from 15 m: little swing left in the last metres 0.72 m to one side between 4 and 2.2 m of wire, up in 5.0 s
