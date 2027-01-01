@@ -40,7 +40,7 @@ const OPEN = [[-78, 0], [-46, 0], [-14, 0], [20, 0], [51, 0], [65, 8], [90.4, 0]
 
 // A jump off an edge: out from it and up, in metres a second, and how much of the speed they were running at is kept. test/town-check.js reads it
 const LEAP = Rescue.LEAP = { out: 4.6, up: 4.4, keep: .3 };
-const WETROOF = Rescue.WETROOF = { pace: { sit: 1.4, ridge: 1 }, ridge: .9, rub: .25 }, FOOT = { hold: '', far: 0, dx: 0, dz: 0, deg: 0, k: 1 }; // pace: the fastest anybody goes on one, m/s. rub: wet cloth on wet iron
+const WETROOF = Rescue.WETROOF = { pace: { sit: 1.4, ridge: 1 }, ridge: .9, rub: .25 }, ROOFAT = { hold: '', far: 0, dx: 0, dz: 0, deg: 0, k: 1 }; // pace: the fastest anybody goes on one, m/s. rub: wet cloth on wet iron
 class Ship {
   constructor(o) {
     Object.assign(this, { half: 95, hw: 15, deep: 19, free: 10, taper: 34, house: HOUSE, ramp: RAMP, solid: WALLS, pipes: [1.1, -70, 38, .3], rails: true, T: 0, yaw: 0, cargo: [], jx: 0, jv: 0, quake: 0 }, o);
@@ -283,13 +283,13 @@ const extra = {
   // A wet iron roof (the flood town's pitched ones: Roof.footing in town.js). Up to 12 degrees it is a floor. Steeper than that they go at a creep, near enough on hands and feet, and anybody who goes down on it slides.
   // Steeper than 26 only the ridge can be held: more than WETROOF.ridge metres down from it boots do not hold at all, unless the winch has their weight. Nobody is warned
   roofFoot(d, vx, vz) {
-    const v = d.g, l = v.local(d.f.hip, l5), F = v.footing(l.x, l.z, FOOT); if (F.hold === 'stand') return null; const roped = d.own && d.mode === 'off' || d === this.hung || d === this.hung2 || d === this.carry;
+    const v = d.g, l = v.local(d.f.hip, l5), F = v.footing(l.x, l.z, ROOFAT); if (F.hold === 'stand') return null; const roped = d.own && d.mode === 'off' || d === this.hung || d === this.hung2 || d === this.carry;
     if (F.hold === 'ridge' && F.far > WETROOF.ridge && !roped && d.rise >= 1) { this.knock(d, l6.set(F.dx, 0, F.dz).applyQuaternion(v.q).multiplyScalar(.6), .8); return null; }
-    const n = Math.hypot(vx, vz), m = WETROOF.pace[F.hold]; FOOT.k = n > m ? m / n : 1; return FOOT;
+    const n = Math.hypot(vx, vz), m = WETROOF.pace[F.hold]; ROOFAT.k = n > m ? m / n : 1; return ROOFAT;
   },
   // Down on it: off it goes, as fast as the slope beats wet cloth on iron, until they get a hold again or go over the edge. On one too steep to stand on they get no hold
   roofSlide(d) {
-    const v = d.g; if (!v || !v.footing || d.snag) return; const l = v.local(d.f.hip, l5), F = v.footing(l.x, l.z, FOOT); if (F.hold === 'stand') return; const a = F.deg * Math.PI / 180, g = G * (Math.sin(a) - WETROOF.rub * Math.cos(a)); if (g <= 0 || F.far < .35) return;
+    const v = d.g; if (!v || !v.footing || d.snag) return; const l = v.local(d.f.hip, l5), F = v.footing(l.x, l.z, ROOFAT); if (F.hold === 'stand') return; const a = F.deg * Math.PI / 180, g = G * (Math.sin(a) - WETROOF.rub * Math.cos(a)); if (g <= 0 || F.far < .35) return;
     const w = l6.set(F.dx * Math.cos(a), -Math.sin(a), F.dz * Math.cos(a)).applyQuaternion(v.q), u = v.velAt(d.f.hip, l4), sp = (d.f.v.x - u.x) * w.x + (d.f.v.y - u.y) * w.y + (d.f.v.z - u.z) * w.z; d.slideV = Math.min(6, Math.max(d.slideT > this.t - .1 ? d.slideV : 0, sp, 0) + g * DT); d.slideT = this.t; const k = clamp((d.slideV - sp) / DT, 0, 40); for (const q of d.all) { q.ax += w.x * k; q.ay += w.y * k; q.az += w.z * k; } if (F.hold === 'ridge' && F.far > WETROOF.ridge) d.down = Math.max(d.down, .3);
   },
   walk(d, vx, vz, fwd, grip) {
