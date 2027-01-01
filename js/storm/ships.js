@@ -7,11 +7,11 @@ const l1 = V(), l2 = V(), l3 = V(), l4 = V(), l5 = V(), l6 = V(), W = {}, LINES 
 // Getting somebody out of a car through its side window: ONE hold of WINDOW.all seconds, in four stages that drawings read off the snag (d.snag, kind 'glass'):
 //   snag.e      seconds of the hold done, 0 to WINDOW.all          snag.stage  'punch' | 'pane' | 'belt' | 'out' (WINDOW.stages: when each starts)          snag.u  0 to 1 through that stage
 //   snag.by     the swimmer (its number, d.n) whose hand is on the glass, or null: the first hand owns the window, nobody else's hold counts until they let go
-//   snag.side   1 the car's right-hand window, -1 its left: the side whoever owns it came to          snag.out  { x, z } a unit vector out through that window          snag.broken  the pane has gone (stays gone)
-//   snag.sill   { x, y, z } the middle of that window's sill, WINDOW.half out from the middle of the car
+//   snag.side   1 or -1, the two front windows (1 is the left one from the driver's seat, 'front-left' in js/scenery.js): the side whoever owns it came to          snag.out  { x, z } a unit vector out through that window          snag.broken  the pane has gone (stays gone)
+//   snag.sill   { x, y, z } the middle of that window's sill, the top of the door: WINDOW.half out from the middle of the car, WINDOW.ahead in front of the seat, WINDOW.sill above it
 // punch: the spring punch to the low corner. pane: it drops, they turn their face away, a sweep of the forearm. belt: cut, both arms in. out: pulled out over the sill, head and shoulders first, into the rescuer's hands.
 // Let go before the end and the glass stays broken and they stay in: the hold goes on from 'belt'. The sim moves the body out along snag.out during 'out' (up to WINDOW.reach from the seat, WINDOW.lift up over the sill)
-const WINDOW = { all: 2, stages: { punch: 0, pane: .4, belt: .8, out: 1.2 }, half: 1.05, reach: 1.45, lift: .3 };
+const WINDOW = { all: 2, stages: { punch: 0, pane: .4, belt: .8, out: 1.2 }, half: 1.17, sill: .54, ahead: .46, reach: 1.45, lift: .3 };
 const STILL = 1.9; // with the hook this close above a deck, in metres, the basket under it is sitting on the deck
 
 // Where people are, in metres from their own boat: [across, along]
@@ -201,7 +201,7 @@ const extra = {
   snagNear() { const s = this.swimmer; let b = null, bd = 1e9; for (const d of this.people) if (d.snag && d.snag.left > 0 && OUT[d.state]) { const n = d.f.c.distanceTo(s.f.c); if (n < bd && n < (d.snag.reach || 2.4)) { bd = n; b = d; } } return b; },
   // Where the hold on a car window has got to, for the drawings, and the body's way out through it (see WINDOW)
   windowAt(d) { const g = d.snag, W = WINDOW, S = W.stages, e = g.e = clamp(g.all - g.left, 0, g.all), name = e >= S.out ? 'out' : e >= S.belt ? 'belt' : e >= S.pane ? 'pane' : 'punch', t0 = S[name], t1 = name === 'out' ? W.all : name === 'belt' ? S.out : name === 'pane' ? S.belt : S.pane; g.stage = name; g.u = clamp((e - t0) / (t1 - t0), 0, 1); if (e >= S.belt) g.broken = true;
-    if (d.car && g.out) { const b = d.boat, u = name === 'out' ? g.u * g.u * (3 - 2 * g.u) : 0, sh = b.shift || (b.shift = V()); sh.set(g.out.x * W.reach * u, W.lift * Math.sin(Math.PI * Math.min(1, g.u * 1.25)) * (name === 'out' ? 1 : 0), g.out.z * W.reach * u); const y = this.town ? this.town.level(this.t) : 0; g.sill = { x: d.car[0] + g.out.x * W.half, y: y + .55, z: d.car[1] + g.out.z * W.half }; } },
+    if (d.car && g.out) { const b = d.boat, u = name === 'out' ? g.u * g.u * (3 - 2 * g.u) : 0, sh = b.shift || (b.shift = V()); sh.set(g.out.x * W.reach * u, W.lift * Math.sin(Math.PI * Math.min(1, g.u * 1.25)) * (name === 'out' ? 1 : 0), g.out.z * W.reach * u); const p = b.point(d.anchor, l1), h = d.car[2]; /* measured on the drawn car (handover/tools/window-art.js): the top of the door, which goes down with the car */ g.sill = { x: d.car[0] + g.out.x * W.half + Math.sin(h) * W.ahead, y: p.y - sh.y + W.sill, z: d.car[1] + g.out.z * W.half + Math.cos(h) * W.ahead }; } },
   // The hand has come off the glass: the window is anybody's again. Part way out, they slip back into the seat; the pane stays broken
   windowLoose(d) { const g = d.snag; if (!g || g.kind !== 'glass' || g.by == null || this.t - g.heldT < .15) return; g.by = null; if (g.all - g.left > WINDOW.stages.belt) g.left = g.all - WINDOW.stages.belt; this.windowAt(d); },
   snagStep(inp) {
