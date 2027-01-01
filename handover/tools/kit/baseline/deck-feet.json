@@ -1,0 +1,21 @@
+{
+ "scene": "deck-feet",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 421,
+ "pairs": {
+  "Rescuer: left foot | deck and fittings": 2.9,
+  "Rescuer: left forearm | Rescuer: left thigh": 5.2,
+  "Rescuer: left hand | Rescuer: left thigh": 5,
+  "Rescuer: left shin | deck and fittings": 2.1,
+  "Rescuer: left thigh | Rescuer: left upper arm": 3.4,
+  "Rescuer: right foot | deck and fittings": 3,
+  "Rescuer: right forearm | Rescuer: right thigh": 7.1,
+  "Rescuer: right forearm | Rescuer: torso": 11.2,
+  "Rescuer: right hand | Rescuer: right shin": 10.9,
+  "Rescuer: right hand | Rescuer: right thigh": 14.3,
+  "Rescuer: right hand | Rescuer: torso": 5.8,
+  "Rescuer: right shin | deck and fittings": 2.2,
+  "Rescuer: right thigh | Rescuer: right upper arm": 4
+ }
+}
