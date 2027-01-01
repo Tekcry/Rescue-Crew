@@ -133,7 +133,8 @@ class Mate {
     if (s.carry) { if (!s.latched) { o.clipHold = true; if (act) o.clip = true; } return up(); } // clipped to the hook, so tired arms cannot lose them
     if (s.basket) { // sat in the basket: out of it wherever it can be loaded, and otherwise it is the way home
       const L = sw.own.led, mine = d => !(L && (L.idle || L.only && L.only !== d)), v = sw.g; o.hold = false; if (!v && sw.wet <= .1 && !(s.sat > .6)) return this.deep > 4 || this.spentUp(s) ? up() : o; /* on the way down, or up: in at the door when it gets there */
-      const work = !this.spentUp(s) && (v ? v !== s.base && !v.raft && s.people.some(d => d.state === 'deck' && d.ves === v && mine(d)) : s.steady(sw) && s.people.some(d => WET[d.state] && !d.snag && mine(d) && d.f.c.distanceTo(sw.f.c) < 8));
+      if (v || !(sw.wet > .1)) this.soak = null; else if (this.soak == null) this.soak = s.t; const far = this.soak != null && s.t - this.soak > 10 ? 40 : 8; /* sat in the sea with nobody close: the pilot waits for them and they for the pilot, so after ten seconds they get out and swim */
+      const work = !this.spentUp(s) && (v ? v !== s.base && !v.raft && s.people.some(d => d.state === 'deck' && d.ves === v && mine(d)) : s.steady(sw) && s.people.some(d => WET[d.state] && !d.snag && mine(d) && d.f.c.distanceTo(sw.f.c) < far));
       if (work) { if (act) o.clip = true; return o; } return up();
     }
     if (this.spentUp(s) || (this.deep > 4 && s.canClimb)) return up();

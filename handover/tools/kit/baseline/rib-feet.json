@@ -1,0 +1,32 @@
+{
+ "scene": "rib-feet",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 361,
+ "pairs": {
+  "Bow crew: left foot | Bow crew: left hand": 6.2,
+  "Bow crew: left foot | Bow crew: right foot": 19.9,
+  "Bow crew: left foot | Bow crew: right shin": 11.9,
+  "Bow crew: left foot | deck and fittings": 51.4,
+  "Bow crew: left forearm | Bow crew: left thigh": 15.4,
+  "Bow crew: left forearm | Bow crew: torso": 2.1,
+  "Bow crew: left hand | Bow crew: left shin": 5.9,
+  "Bow crew: left hand | Bow crew: left thigh": 12.9,
+  "Bow crew: left hand | Bow crew: left upper arm": 2.3,
+  "Bow crew: left hand | Bow crew: torso": 5.2,
+  "Bow crew: left shin | Bow crew: right foot": 21.1,
+  "Bow crew: left shin | deck and fittings": 47.9,
+  "Bow crew: left thigh | deck and fittings": 20.7,
+  "Bow crew: right foot | Bow crew: right hand": 6.7,
+  "Bow crew: right foot | deck and fittings": 51.5,
+  "Bow crew: right forearm | Bow crew: right thigh": 16.6,
+  "Bow crew: right forearm | Bow crew: torso": 10.6,
+  "Bow crew: right hand | Bow crew: right shin": 4.5,
+  "Bow crew: right hand | Bow crew: right thigh": 13.7,
+  "Bow crew: right hand | Bow crew: right upper arm": 2.8,
+  "Bow crew: right hand | Bow crew: torso": 5.2,
+  "Bow crew: right shin | deck and fittings": 48,
+  "Bow crew: right thigh | deck and fittings": 20.5,
+  "Bow crew: torso | deck and fittings": 23.3
+ }
+}
