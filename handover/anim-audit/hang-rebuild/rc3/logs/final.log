@@ -1,0 +1,70 @@
+wire-hang ... pass 22.5 s
+strop-alone ... pass 17.5 s
+strop-hang ... FAIL 39.9 s
+two-up ... FAIL 37 s
+
+KIT CHECK  C:/Users/Micha/RescueCrew/rc-hang  hang-rebuild d4a61e82  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+wire-hang             pass      121          0          0           0        0      0  -              22.5
+strop-alone           pass      121          0          0           0 none set      0  -              17.5
+strop-hang            FAIL      361         18       17.6          14 none set      0  yes            39.9
+two-up                FAIL      241         43       29.3          11     42.9      0  yes              37
+
+wire-hang:
+  wire Rescuer: the winch wire comes to 49.2 cm from the middle of the head at step 55 (never under 35 cm); not part of pass
+  motion Rescuer (2.02 s, frame hl): one joint moves at most 3 cm in a step (right knee at 1.50 s), pop 6 cm (right knee at 1.50 s), torso turns at most 0.4 deg in a step, body travels 33.8 cm, 0 cm of it with no hand or foot held still, body kick 0.5 cm per step
+
+strop-alone:
+  motion Casualty (2.02 s, frame hl): one joint moves at most 0 cm in a step (left foot at 0.50 s), pop 0 cm (left foot at 0.52 s), torso turns at most 0 deg in a step, body travels 24.3 cm, 3.8 cm of it with no hand or foot held still, body kick 0 cm per step
+
+strop-hang:
+  CLIP  Rescuer: head in hook 17.6 cm at step 136 (14 steps, 132-145)
+  CLIP  Rescuer: right foot in Casualty: left upper arm 16.2 cm at step 153 (30 steps, 144-205)
+  CLIP  Rescuer: left foot in Casualty: right upper arm 16.2 cm at step 156 (32 steps, 146-205)
+  CLIP  Casualty: head in hook 15.1 cm at step 160 (9 steps, 158-166)
+  CLIP  Rescuer: right foot in Casualty: left forearm 10.8 cm at step 163 (18 steps, 152-202)
+  CLIP  Rescuer: left hand in Casualty: torso 9.9 cm at step 162 (6 steps, 159-164)
+  ... 12 more pairs in run.json
+  JOINT Rescuer left knee bent backwards 83.3 deg (limit 5) at step 188 (21 steps)
+  JOINT Rescuer right knee bent backwards 81 deg (limit 5) at step 188 (26 steps)
+  JOINT Rescuer left hip twisted (the shin folds 150 deg round from the back of the thigh), past range by 104.6 deg (limit 0) at step 169 (312 steps)
+  JOINT Rescuer right hip twisted (the shin folds 147 deg round from the back of the thigh), past range by 102 deg (limit 0) at step 192 (314 steps)
+  JOINT Casualty left knee bent backwards 10.1 deg (limit 5) at step 165 (8 steps)
+  JOINT Casualty head jumped in one step by 14.8 cm (limit 8) at step 144 (3 steps)
+  ... 8 more joint lines in run.json
+  WIRE Rescuer: the winch wire comes to 24.8 cm from the middle of the head at step 135 (under 35 cm on 16 of 361 steps); not part of pass
+  motion Rescuer (6.02 s, frame hl): one joint moves at most 9 cm in a step (head at 3.12 s), pop 8.1 cm (head at 3.15 s), torso turns at most 5.4 deg in a step, body travels 1217.9 cm, 1201.5 cm of it with no hand or foot held still, body kick 12 cm per step
+  motion Casualty (6.02 s, frame hl): one joint moves at most 14.8 cm in a step (head at 2.40 s), pop 8.9 cm (head at 2.45 s), torso turns at most 4.3 deg in a step, body travels 1357 cm, 1341.1 cm of it with no hand or foot held still, body kick 12 cm per step
+  look at: step 136, step 153, step 156, step 160, step 169, step 188 (front/side/back/other-NNNN.png)
+
+two-up:
+  CLIP  Rescuer: right shin in Casualty: torso 29.3 cm at step 0 (39 steps, 0-38)
+  CLIP  Rescuer: torso in Casualty: right hand 23.5 cm at step 0 (67 steps, 0-66)
+  CLIP  Rescuer: right thigh in Casualty: torso 20.7 cm at step 36 (42 steps, 0-41)
+  CLIP  Rescuer: head in Rescuer: left forearm 20.6 cm at step 0 (37 steps, 0-36)
+  CLIP  Rescuer: right shin in Casualty: left thigh 20.5 cm at step 3 (36 steps, 0-35)
+  CLIP  Rescuer: head in Rescuer: left hand 19.3 cm at step 0 (37 steps, 0-36)
+  ... 37 more pairs in run.json
+  JOINT Rescuer right foot jumped in one step by 28.5 cm (limit 8) at step 36 (2 steps)
+  JOINT Rescuer right knee jumped in one step by 15.2 cm (limit 8) at step 36 (2 steps)
+  JOINT Casualty head jumped in one step by 14.2 cm (limit 8) at step 181 (2 steps)
+  JOINT Rescuer left hip thigh out to the side 71.9 deg (limit 45) at step 43 (150 steps)
+  JOINT Rescuer right hip thigh out to the side 72 deg (limit 45) at step 45 (165 steps)
+  JOINT Rescuer left hip twisted (the shin folds 95 deg round from the back of the thigh), past range by 49.8 deg (limit 0) at step 138 (205 steps)
+  ... 5 more joint lines in run.json
+  SLIDE Rescuer left hand on the casualty 30.3 cm at step 180
+  SLIDE Rescuer right hand on the casualty 42.9 cm at step 180
+  wire Rescuer: the winch wire comes to 48 cm from the middle of the head at step 22 (never under 35 cm); not part of pass
+  motion Rescuer (4.02 s, frame hl): one joint moves at most 28.5 cm in a step (right foot at 0.60 s), pop 28.7 cm (right foot at 0.62 s), torso turns at most 3 deg in a step, body travels 1284.3 cm, 1277.6 cm of it with no hand or foot held still, body kick 1.3 cm per step
+  motion Casualty (4.02 s, frame hl): one joint moves at most 14.2 cm in a step (head at 3.02 s), pop 15.3 cm (head at 3.05 s), torso turns at most 2.6 deg in a step, body travels 1245.8 cm, 1239.7 cm of it with no hand or foot held still, body kick 3 cm per step
+  look at: step 0, step 36, step 180, step 181 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/h3/final/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 117.7 s
+
+REVIEW SHEET (24 s): open C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/h3/final/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 27 of 47 pictured steps = 108 of 188 step pictures
+  tier 1 (measured fault): 13 steps, 52 pictures; tier 2 (worth a look): 7 steps, 28 pictures; tier 3 (key pose): 7 steps, 28 pictures
+  by rule (steps): KEY 8, PHASE 8, MOTION 10, CLIP 6, WIRE 1, KIT 10, DEEP 2, JOINT 7, PLANT 1
+  review-1.png to review-30.png: 1 first page, 27 enlarged pages, the rest index and lists
