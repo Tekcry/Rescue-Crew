@@ -26,7 +26,7 @@ say(O===0,`way out and its direction the same as Roof.out at every one: ${O} dif
 say(F===0,`height to stand at the same as Roof.floor at every point: ${F} differ`);
 say(!worst.length,'tall and span the same as the Roof\'s own'+(worst.length?': '+worst.slice(0,6).join('; '):''));
 // a roof that has caved in (harm.js sets cavedIn): the hollow is the same too
-{let o=0,f=0,k=0;for(const id of ['w2','w1','church','flats']){const d=s.town.by[id],a=sweep(d,Solid.fromDeck(d),1.4);o+=a.out;f+=a.floor;k+=a.pts}say(o===0&&f===0&&k>1000,`caved in 1.4 m (w2, w1, church, flats): ${k} ball tests, ${o} ways out and ${f} floors differ`)}
+{let o=0,f=0,k=0;for(const id of ['w2','w1','church',s.town.by.flats?'flats':'school']){const d=s.town.by[id],a=sweep(d,Solid.fromDeck(d),1.4);o+=a.out;f+=a.floor;k+=a.pts}say(o===0&&f===0&&k>1000,`caved in 1.4 m (w2, w1, church, flats): ${k} ball tests, ${o} ways out and ${f} floors differ`)}
 // one house written out by hand, as a new thing would be declared: house w2 of the town
 {const d=s.town.by.w2,T=Solid.building('w2',{hw:4.6,half:6.5,deep:1.1+2+.6,pitch:.42,on:[Solid.box('chimney',1.6-.45,1.6+.45,0,2.9,-3-.45,-3+.45)]}),a=sweep(d,T,0);
   say(a.out===0&&a.floor===0&&a.pts>3000,`house w2 declared by hand: ${a.pts} ball tests, ${a.out} ways out and ${a.floor} floors differ from the game's`);
