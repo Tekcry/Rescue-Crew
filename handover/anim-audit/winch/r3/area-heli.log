@@ -1,0 +1,30 @@
+area heli: 19 runs, 1 at a time, then smoke
+.........a.........
+
+KIT AREA  heli  C:/Users/Micha/RescueCrew/rc-winch
+run                                                 kind       exit  seconds  result
+apart                                               test          0      4.1  ok
+hoist                                               test          0     17.1  ok
+wire-heli                                           test          0      8.7  ok
+winch-call                                          test          0     20.8  ok
+carry                                               test          0      5.6  ok
+strop                                               test          0       10  ok
+solo-winch                                          test          0    108.4  ok
+seats                                               test          0     37.3  ok
+skid                                                test          0     29.7  ok
+winch-pose                                          test          -        0  absent
+pilot-seat                                          test          0    280.7  ok
+seat-wheel                                          test          0     10.3  ok
+swimmers                                            test          0    201.9  ok
+dive-stays                                          test          0     56.6  ok
+joints door-sit seat-to-skid swim                   test          0       52  ok
+same sea storm 90                                   lockstep      0     82.1  ok
+same sea storm 90 (one person + AI)                 lockstep      0     88.2  ok
+same trawler storm 90                               lockstep      0       73  ok
+same trawler storm 90 (one person + AI)             lockstep      0     77.6  ok
+smoke                                               smoke         1    307.9  FAIL
+
+smoke - FAIL:
+  FAIL menu     every rescue turned to twice: the longest frame 256 ms, turning to fire (200 allowed; rounds: 218, 275, 256)
+
+18 ok, 0 KNOWN (fail on main too), 1 FAIL, 0 TIMEOUT, 1 absent (this worktree has no such test). 1472 s. Logs: C:/Users/Micha/RescueCrew/rc-winch/handover/kit-out/area-r3
