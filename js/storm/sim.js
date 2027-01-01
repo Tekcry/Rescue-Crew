@@ -842,20 +842,20 @@ class Sim {
     if (this.swimmers.every(d => this.seated(d) || d.mode === 'dead' || this.parked && d.g === this.base && d.mode === 'free' || !!this.rib && this.afloat(d)) && this.people.every(d => d.state === (this.base ? 'safe' : 'aboard') || d.state === 'lost')) this.end('done');
     else if (this.downT !== null && this.swimmers.every(d => d.mode === 'dead')) this.end('crew'); // nobody left to carry on
   }
-  // What tires a swimmer: holding someone who is not clipped on, swimming, hauling the guide line, and being knocked about. Hanging on the hook costs nothing.
+  // What tires a swimmer is load: holding someone who is not clipped on in the water or on the wire, swimming free, hauling the guide line, and being hit. Hanging on the hook in the harness costs nothing, in the air or in the water,
+  // and nor does walking hand in hand with somebody who is on their own feet on a deck or a roof.
   // Strength comes back sitting down, slowly on the float, and slower still standing on a deck.
   gripStep(live) {
-    const sw = this.swimmer, g0 = this.grip, T = this.wx.tire, n = this.tows.length; if (sw.mode === 'dead') return; if (this.seated(sw)) { this.grip = Math.min(1, this.grip + DT / 2.4); sw.own.fade = null; sw.own.ring = 1; sw.own.strops = 2; /* a fresh ring and two strops from the rack by the door */ return; } if (sw.mode === 'skid') { this.grip = Math.min(1, this.grip + DT / 4.8); return; } /* standing on the skid rests the arms too, at half the pace */ if (!live) return; if (sw.own.fade !== null) return this.fading(sw);
+    const sw = this.swimmer, g0 = this.grip, T = this.wx.tire, n = this.tows.length, walks = d => !!d.g && d.wet < .3 && !d.hurt && !(d.down > 0); if (sw.mode === 'dead') return; if (this.seated(sw)) { this.grip = Math.min(1, this.grip + DT / 2.4); sw.own.fade = null; sw.own.ring = 1; sw.own.strops = 2; /* a fresh ring and two strops from the rack by the door */ return; } if (sw.mode === 'skid') { this.grip = Math.min(1, this.grip + DT / 4.8); return; } /* standing on the skid rests the arms too, at half the pace */ if (!live) return; if (sw.own.fade !== null) return this.fading(sw);
     if (this.loose) {
       if (sw.wet > .3 || (this.swimming && !sw.g)) { if (sw.own.float) this.grip = Math.min(1, this.grip + DT / (n ? 14 : 6) / this.wx.swim); else this.grip = Math.max(0, this.grip - DT / T * (this.wx.swim * (n ? n > 1 ? 1.6 : this.arm.L === this.arm.R ? .6 : 1 : .12 + .6 * Math.min(1, sw.effort)) + this.tossed(sw))); }
-      else if (n) this.grip = Math.max(0, this.grip - DT / T * (n > 1 ? 1.5 : this.arm.L === this.arm.R ? .5 : .9)); else if (!(sw.down > 0) && !sw.own.pull) this.grip = Math.min(1, this.grip + DT / (sw.brace ? 16 : 9) * (sw.pace > .8 ? .4 : 1)); if (this.hauling) this.grip = Math.max(0, this.grip - DT / T * (.35 + this.line.F / 260));
+      else if (n) { if (!this.tows.every(walks)) this.grip = Math.max(0, this.grip - DT / T * (n > 1 ? 1.5 : this.arm.L === this.arm.R ? .5 : .9)); /* led by the hand they cost nothing; hauled out of the water, off an edge or unable to walk, they do */ } else if (!(sw.down > 0) && !sw.own.pull) this.grip = Math.min(1, this.grip + DT / (sw.brace ? 16 : 9) * (sw.pace > .8 ? .4 : 1)); if (this.hauling) this.grip = Math.max(0, this.grip - DT / T * (.35 + this.line.F / 260));
       if (!this.grip && n) { this.emit('slip', this.tow.f.c, 1); this.letGo(); }
       if (!this.grip && sw.wet > .3 && !sw.g && !sw.own.float) { sw.own.fade = 15; sw.own.airT = 0; this.emit('fade', sw.f.c, 1); }
-    } else if (sw.mode === 'held') this.grip = Math.max(0, this.grip - DT / T * .5);
+    } else if (sw.mode === 'held') { if (!walks(sw)) this.grip = Math.max(0, this.grip - DT / T * .5); }
     else if (sw.mode === 'off' && (this.carry || !sw.g)) {
-      const c = this.carry, both = c && c.own && (c.own.want.L || c.own.want.R), wet = sw.wet > .3 && !sw.own.dive; this.grip -= DT / T * ((c && !this.latched ? both ? 1.1 : (this.want.L && this.want.R ? 1.5 : 2) * (!c.g && c.wet < .1 ? 1.5 : 1) : 0) + (wet && !sw.own.float ? .5 * Math.min(1, sw.effort) * this.wx.swim + this.tossed(sw) : 0)); // two swimmers holding each other share the load
+      const c = this.carry, both = c && c.own && (c.own.want.L || c.own.want.R), wet = sw.wet > .3 && !sw.own.dive; this.grip -= DT / T * (c && !this.latched && !(sw.g && walks(c)) ? both ? 1.1 : (this.want.L && this.want.R ? 1.5 : 2) * (!c.g && c.wet < .1 ? 1.5 : 1) : 0); // two swimmers holding each other share the load. The harness carries the swimmer's own weight: in the water on the wire costs nothing by itself
       if (wet && sw.own.float) this.grip = Math.min(1, this.grip + DT / 6 / this.wx.swim);
-      if (this.load > 3.2 && this.t > .5 && !sw.own.dive && !wet) this.grip -= Math.min(.004, (this.load - 3.2) * .0012); // thrown about on the end of the cable
       if (c && !this.latched && this.boardT === 0 && this.load > 2.3) this.grip -= Math.min(.02, (this.load - 2.3) * .006); // a snatched cable jolts it loose
       if (this.grip <= 0) { this.grip = 0; if (c && !this.latched) this.drop('slip'); else if (g0 > 0) this.emit('weak', sw.f.c, 1); if (!sw.g && sw.wet < .3 && !sw.own.dive && sw.mode === 'off') this.unclip(); /* nothing left to hang on with: off the hook they come, whatever is under them */ }
     }
