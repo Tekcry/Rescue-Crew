@@ -89,3 +89,6 @@ Results (logs in `logs-skid-a/`): skid 52 ok, swimmers 28 ok, seats 38 ok, 0 FAI
 Kit dive: FAIL 8 pairs, deepest 8.9 cm: feet on the skid step 5.9 and 5.3 (as main), left forearm in the vest 8.9, right hand on own upper arm 4.4, left hand on upper arm 3.5, upper arm on thigh 4.5 x2, upper arm on door frame 2.8 x2.
 Picture `strip-skid-a.jpg` (opened by me): wind-up on the skid, three frames of the fall, one from the front. Hold fill on the prompt not seen in a picture.
 Time: 1 h 40 (30 quoted): most of it waiting on runs on the loaded machine, plus three tries at the hand.
+
+## dive-skid-a-rc2
+dive-skid-a merged with main 06e7bad2 (v0.5.37), no conflicts. Added: the early A press is kept in the doorway seat too (same lines as on the skid). On the merge: skid 52 ok, swimmers 28 ok, seats 38 ok, 0 FAIL; same.js trawler storm 90 identical. Logs `logs-skid-a-rc2/`. No kit scene or picture on the merge.
