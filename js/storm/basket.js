@@ -1,0 +1,27 @@
+// Somebody hurt dragged to the rescue basket and lifted in: the rescuer's back and both hands, and the casualty's shoulders off the deck.
+// DRAWING ONLY (as window.js, ground.js, finsoff.js): the sim's joint points are moved for the one draw and put back. Who holds whom, where they are and when they are in the basket is the sim's
+// (d.state 'held' with d.hurt while towed on a deck; on the press d.state 'hung' with sim.basket, ships.js hang()).
+// TECHNIQUE: a two-handed drag from behind the head, a hand under each armpit, the rescuer bent at the hips and knees with the weight low, the casualty's hips and heels trailing on the deck;
+// at the basket the same two hands lift the shoulders in over its side and let go once the body is down inside (0.7 s).
+(function () {
+const T = THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const LIFT = .7, LEAN = .8, REACH = 1.5, UP = .3, saved = [], framed = [], a = V(), pole = V(), tg = V(), q0 = V(), rr = V(), ST = new WeakMap();
+const keep = q => { saved.push(q, q.x, q.y, q.z); };
+function ik(R, M, E, l1, l2, Tg, pl, w) { keep(M); keep(E); a.set(Tg.x - R.x, Tg.y - R.y, Tg.z - R.z); let n = a.length() || .01; a.divideScalar(n); n = clamp(n, (l1 + l2) * .3, (l1 + l2) * .99); const m = (l1 * l1 - l2 * l2 + n * n) / (2 * n), h = Math.sqrt(Math.max(0, l1 * l1 - m * m)); pole.copy(pl).addScaledVector(a, -pl.dot(a)).normalize();
+  M.x += (R.x + a.x * m + pole.x * h - M.x) * w; M.y += (R.y + a.y * m + pole.y * h - M.y) * w; M.z += (R.z + a.z * m + pole.z * h - M.z) * w; E.x += (R.x + a.x * n - E.x) * w; E.y += (R.y + a.y * n - E.y) * w; E.z += (R.z + a.z * n - E.z) * w; }
+function pose(sim, dt) { saved.length = 0; framed.length = 0; for (const d of sim.people) { if (d.dog || !d.hurt && !ST.has(d)) continue; const st = ST.get(d) || (ST.set(d, { was: '', t0: -9, by: null, k: 0 }), ST.get(d)), p = d.p, f = d.f;
+    dt = clamp(sim.t - (st.tl === undefined ? sim.t : st.tl), 0, .5); st.tl = sim.t; /* eased on the sim's clock, so a paused picture does not creep */ if (d.state === 'hung' && st.was === 'held' && sim.basket) st.t0 = sim.t; /* the press */ const drag = d.state === 'held' && d.hurt, lift = d.state === 'hung' && sim.t - st.t0 < LIFT; st.was = d.state;
+    if (drag) { let R = null, best = REACH; for (const r of sim.swimmers) { const n = r.f.c.distanceTo(f.c); if (r.g && r.mode === 'free' && n < best) { best = n; R = r; } } st.by = R; } const R = st.by; if (!R || !(drag || lift) || !R.g) { st.k += (0 - st.k) * Math.min(1, dt * 10); if (!drag && !lift) st.by = st.k > .02 ? st.by : null; if (!(st.k > .02) || !R) continue; } else st.k += (1 - st.k) * Math.min(1, dt * 8);
+    const gap = R.f.c.distanceTo(f.c), w = st.k * (1 - sm((gap - 1.15) / .5)) * (lift ? 1 - sm((sim.t - st.t0 - LIFT + .25) / .25) : 1); if (!(w > .01)) continue; const rp = R.p, RS = R.S;
+    // the casualty's shoulders come up off the deck in the two hands; hips and heels stay where the sim has them
+    if (drag) { const sy = (p.sL.y + p.sR.y) / 2, up = clamp(f.hip.y + UP * d.S / 1.2 - sy, 0, .4) * w; if (up > .005) { for (const [nm, m] of [['sL', 1], ['sR', 1], ['nk', 1.05], ['hd', 1.1], ['eL', .6], ['eR', .6], ['aL', .15], ['aR', .15]]) { const q = p[nm]; keep(q); q.y += up * m; } d.frame(); framed.push(d); } }
+    // the rescuer bends down to them: chest toward a point over the casualty's shoulders, hips following less, knees a little, feet where the sim has them
+    { const cx = (p.sL.x + p.sR.x) / 2, cy = (p.sL.y + p.sR.y) / 2, cz = (p.sL.z + p.sR.z) / 2, mx = (rp.sL.x + rp.sR.x) / 2, my = (rp.sL.y + rp.sR.y) / 2, mz = (rp.sL.z + rp.sR.z) / 2; let ax = mx - cx, az = mz - cz; const an = Math.hypot(ax, az) || 1; ax /= an; az /= an; let dx = cx + ax * .5 - mx, dy = cy + .46 * RS / 1.2 - my, dz = cz + az * .3 - mz; const n = Math.hypot(dx, dy, dz), facing = -(ax * R.f.fwd.x + az * R.f.fwd.z), k = (n > LEAN ? LEAN / n : 1) * w * sm((facing + .2) / .6) /* bends over them only while facing them: once turned away to step clear, the back comes up and only the hands stay */; dx *= k; dy *= k; dz *= k;
+      for (const [nm, m, b] of [['sL', 1, 0], ['sR', 1, 0], ['nk', 1, 0], ['hd', 1, -.06], ['eL', 1, 0], ['eR', 1, 0], ['aL', 1, 0], ['aR', 1, 0], ['hL', .5, .4], ['hR', .5, .4], ['kL', .22, -.1], ['kR', .22, -.1]]) { const q = rp[nm]; keep(q); q.x += dx * m + ax * b * k; q.y += dy * m; q.z += dz * m + az * b * k; } } /* hips back and down, knees forward: a hinge at the hips, not a stoop from the shoulders */
+    // a hand under each armpit: the rescuer's right hand takes whichever shoulder is on its own side
+    rr.set(rp.sR.x - rp.sL.x, rp.sR.y - rp.sL.y, rp.sR.z - rp.sL.z).normalize(); const A = p.sL, B = p.sR, ra = (A.x - B.x) * rr.x + (A.y - B.y) * rr.y + (A.z - B.z) * rr.z > 0, ua = R.D.arm[0] * RS, fa = R.D.arm[1] * RS;
+    for (const K of ['R', 'L']) { const s = (K === 'R') === ra ? A : B; tg.set(s.x, s.y - .06, s.z); q0.set(0, -.4, 0).addScaledVector(rr, K === 'R' ? 1 : -1); ik(rp['s' + K], rp['e' + K], rp['a' + K], ua, fa, tg, q0, w); }
+    R.frame(); framed.push(R); } }
+function restore() { for (let i = saved.length - 4; i >= 0; i -= 4) { const q = saved[i]; q.x = saved[i + 1]; q.y = saved[i + 2]; q.z = saved[i + 3]; } saved.length = 0; for (const d of framed) d.frame(); framed.length = 0; }
+globalThis.BasketLoad = { pose, restore, LIFT, LEAN, peek: d => ST.get(d) };
+})();
