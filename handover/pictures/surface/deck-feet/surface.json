@@ -4,12 +4,12 @@
  "root": "C:/Users/Micha/AppData/Local/Temp/claude/s/811385099004/scratchpad/fin",
  "samples": 12,
  "minCm": 1,
- "seconds": 145.8,
+ "seconds": 48.5,
  "faults": [
   {
    "a": "Rescuer: right hand",
    "b": "Rescuer: right thigh",
-   "cm": 9.9,
+   "cm": 9.3,
    "steps": 3,
    "step": 344,
    "join": false
@@ -17,23 +17,55 @@
   {
    "a": "Rescuer: gear in hand or on the belt",
    "b": "Rescuer: right upper arm",
-   "cm": 7.1,
+   "cm": 6.9,
    "steps": 12,
    "step": 38,
    "join": false
   },
   {
-   "a": "Rescuer: gear in hand or on the belt",
-   "b": "Rescuer: left upper arm",
-   "cm": 5.6,
-   "steps": 12,
-   "step": 0,
+   "a": "Rescuer: right fin",
+   "b": "Rescuer: left fin",
+   "cm": 5.9,
+   "steps": 2,
+   "step": 267,
    "join": false
   },
   {
-   "a": "Rescuer: right hand",
-   "b": "Rescuer: right shin",
-   "cm": 5.6,
+   "a": "Rescuer: gear in hand or on the belt",
+   "b": "Rescuer: left upper arm",
+   "cm": 5.5,
+   "steps": 12,
+   "step": 267,
+   "join": false
+  },
+  {
+   "a": "Rescuer: right leg loop",
+   "b": "Rescuer: right hand",
+   "cm": 4.1,
+   "steps": 1,
+   "step": 344,
+   "join": false
+  },
+  {
+   "a": "Rescuer: trunk and vest",
+   "b": "Rescuer: right forearm",
+   "cm": 3.7,
+   "steps": 11,
+   "step": 76,
+   "join": false
+  },
+  {
+   "a": "Rescuer: gear in hand or on the belt",
+   "b": "Rescuer: left forearm",
+   "cm": 3.4,
+   "steps": 11,
+   "step": 267,
+   "join": false
+  },
+  {
+   "a": "Rescuer: right leg loop",
+   "b": "Rescuer: right forearm",
+   "cm": 3.3,
    "steps": 1,
    "step": 344,
    "join": false
@@ -41,121 +73,89 @@
   {
    "a": "Rescuer: left fin",
    "b": "Rescuer: right fin",
-   "cm": 5.3,
-   "steps": 1,
-   "step": 229,
-   "join": false
-  },
-  {
-   "a": "Rescuer: trunk and vest",
-   "b": "Rescuer: right forearm",
-   "cm": 3.8,
-   "steps": 10,
-   "step": 38,
-   "join": false
-  },
-  {
-   "a": "Rescuer: gear in hand or on the belt",
-   "b": "Rescuer: left forearm",
-   "cm": 3.7,
-   "steps": 10,
-   "step": 0,
-   "join": false
-  },
-  {
-   "a": "Rescuer: right fin",
-   "b": "tanker",
-   "cm": 3.7,
-   "steps": 3,
-   "step": 153,
+   "cm": 3.2,
+   "steps": 2,
+   "step": 267,
    "join": false
   },
   {
    "a": "Rescuer: right forearm",
    "b": "Rescuer: trunk and vest",
+   "cm": 2.7,
+   "steps": 11,
+   "step": 0,
+   "join": false
+  },
+  {
+   "a": "Rescuer: left boot",
+   "b": "Rescuer: right fin",
    "cm": 2.6,
+   "steps": 1,
+   "step": 267,
+   "join": false
+  },
+  {
+   "a": "Rescuer: right forearm",
+   "b": "Rescuer: right thigh",
+   "cm": 2.4,
+   "steps": 1,
+   "step": 344,
+   "join": false
+  },
+  {
+   "a": "Rescuer: right hand",
+   "b": "Rescuer: right shin",
+   "cm": 2,
+   "steps": 1,
+   "step": 344,
+   "join": false
+  },
+  {
+   "a": "Rescuer: right forearm",
+   "b": "Rescuer: gear in hand or on the belt",
+   "cm": 1.9,
    "steps": 9,
    "step": 76,
    "join": false
   },
   {
    "a": "Rescuer: gear in hand or on the belt",
-   "b": "Rescuer: left hand",
-   "cm": 1.9,
-   "steps": 4,
-   "step": 0,
+   "b": "Rescuer: right forearm",
+   "cm": 1.8,
+   "steps": 11,
+   "step": 344,
    "join": false
   },
   {
    "a": "Rescuer: gear in hand or on the belt",
-   "b": "Rescuer: right forearm",
+   "b": "Rescuer: left hand",
    "cm": 1.8,
-   "steps": 10,
-   "step": 344,
+   "steps": 4,
+   "step": 267,
    "join": false
   },
   {
-   "a": "Rescuer: right forearm",
+   "a": "Rescuer: left upper arm",
    "b": "Rescuer: gear in hand or on the belt",
-   "cm": 1.8,
+   "cm": 1.4,
    "steps": 7,
-   "step": 344,
+   "step": 0,
    "join": false
   },
   {
    "a": "Rescuer: left hand",
    "b": "Rescuer: gear in hand or on the belt",
-   "cm": 1.5,
-   "steps": 4,
-   "step": 420,
-   "join": false
-  },
-  {
-   "a": "Rescuer: left fin",
-   "b": "tanker",
    "cm": 1.4,
-   "steps": 3,
-   "step": 305,
+   "steps": 4,
+   "step": 267,
    "join": false
   },
   {
    "a": "Rescuer: left forearm",
    "b": "Rescuer: gear in hand or on the belt",
    "cm": 1.3,
-   "steps": 8,
-   "step": 76,
-   "join": false
-  },
-  {
-   "a": "Rescuer: left upper arm",
-   "b": "Rescuer: gear in hand or on the belt",
-   "cm": 1.3,
-   "steps": 8,
-   "step": 229,
-   "join": false
-  },
-  {
-   "a": "Rescuer: right fin",
-   "b": "Rescuer: left fin",
-   "cm": 1.3,
-   "steps": 1,
-   "step": 229,
-   "join": false
-  },
-  {
-   "a": "Rescuer: right boot",
-   "b": "Rescuer: left fin",
-   "cm": 1.1,
-   "steps": 1,
-   "step": 229,
-   "join": false
-  },
-  {
-   "a": "Rescuer: left hand",
-   "b": "Rescuer: left thigh",
-   "cm": 1,
-   "steps": 1,
-   "step": 305,
+   "steps": 5,
+   "step": 0,
    "join": false
   }
  ],
@@ -163,25 +163,17 @@
   {
    "a": "Rescuer: left thigh",
    "b": "Rescuer: trunk and vest",
-   "cm": 14.3,
+   "cm": 14.2,
    "steps": 12,
-   "step": 420,
+   "step": 0,
    "join": true
   },
   {
    "a": "Rescuer: right thigh",
    "b": "Rescuer: trunk and vest",
-   "cm": 14.2,
+   "cm": 14.1,
    "steps": 12,
    "step": 229,
-   "join": true
-  },
-  {
-   "a": "Rescuer: right shin",
-   "b": "Rescuer: right thigh",
-   "cm": 10.1,
-   "steps": 12,
-   "step": 0,
    "join": true
   },
   {
@@ -189,7 +181,15 @@
    "b": "Rescuer: left thigh",
    "cm": 10.1,
    "steps": 12,
-   "step": 38,
+   "step": 0,
+   "join": true
+  },
+  {
+   "a": "Rescuer: right shin",
+   "b": "Rescuer: right thigh",
+   "cm": 9.9,
+   "steps": 12,
+   "step": 115,
    "join": true
   },
   {
@@ -203,9 +203,9 @@
   {
    "a": "Rescuer: trunk and vest",
    "b": "Rescuer: right thigh",
-   "cm": 9.6,
+   "cm": 9.5,
    "steps": 12,
-   "step": 229,
+   "step": 191,
    "join": true
   },
   {
@@ -217,6 +217,14 @@
    "join": true
   },
   {
+   "a": "Rescuer: right thigh",
+   "b": "Rescuer: right shin",
+   "cm": 8.3,
+   "steps": 12,
+   "step": 191,
+   "join": true
+  },
+  {
    "a": "Rescuer: right knee pad",
    "b": "Rescuer: right thigh",
    "cm": 8.2,
@@ -225,7 +233,7 @@
    "join": true
   },
   {
-   "a": "Rescuer: left thigh",
+   "a": "Rescuer: left boot",
    "b": "Rescuer: left shin",
    "cm": 8.2,
    "steps": 12,
@@ -235,25 +243,17 @@
   {
    "a": "Rescuer: left knee pad",
    "b": "Rescuer: left thigh",
-   "cm": 8.2,
+   "cm": 8.1,
    "steps": 12,
-   "step": 153,
+   "step": 0,
    "join": true
   },
   {
-   "a": "Rescuer: left boot",
+   "a": "Rescuer: left thigh",
    "b": "Rescuer: left shin",
-   "cm": 8.2,
+   "cm": 8.1,
    "steps": 12,
-   "step": 191,
-   "join": true
-  },
-  {
-   "a": "Rescuer: right thigh",
-   "b": "Rescuer: right shin",
-   "cm": 8.2,
-   "steps": 12,
-   "step": 76,
+   "step": 344,
    "join": true
   },
   {
@@ -277,23 +277,23 @@
    "b": "Rescuer: left shin",
    "cm": 6.4,
    "steps": 12,
-   "step": 382,
+   "step": 38,
    "join": true
   },
   {
    "a": "Rescuer: right knee pad",
    "b": "Rescuer: right shin",
-   "cm": 6.3,
+   "cm": 6.4,
    "steps": 12,
-   "step": 38,
+   "step": 305,
    "join": true
   },
   {
-   "a": "Rescuer: trunk and vest",
-   "b": "Rescuer: right upper arm",
-   "cm": 6.2,
+   "a": "Rescuer: right upper arm",
+   "b": "Rescuer: trunk and vest",
+   "cm": 6.1,
    "steps": 12,
-   "step": 38,
+   "step": 115,
    "join": true
   },
   {
@@ -301,23 +301,31 @@
    "b": "Rescuer: trunk and vest",
    "cm": 6.1,
    "steps": 12,
-   "step": 0,
-   "join": true
-  },
-  {
-   "a": "Rescuer: right upper arm",
-   "b": "Rescuer: trunk and vest",
-   "cm": 6.1,
-   "steps": 12,
-   "step": 153,
+   "step": 38,
    "join": true
   },
   {
    "a": "Rescuer: right upper arm",
    "b": "Rescuer: right forearm",
+   "cm": 5.9,
+   "steps": 12,
+   "step": 229,
+   "join": true
+  },
+  {
+   "a": "Rescuer: left upper arm",
+   "b": "Rescuer: left forearm",
    "cm": 5.8,
    "steps": 12,
-   "step": 153,
+   "step": 267,
+   "join": true
+  },
+  {
+   "a": "Rescuer: trunk and vest",
+   "b": "Rescuer: right upper arm",
+   "cm": 5.8,
+   "steps": 12,
+   "step": 38,
    "join": true
   },
   {
@@ -326,14 +334,6 @@
    "cm": 5.7,
    "steps": 12,
    "step": 76,
-   "join": true
-  },
-  {
-   "a": "Rescuer: left upper arm",
-   "b": "Rescuer: left forearm",
-   "cm": 5.7,
-   "steps": 12,
-   "step": 344,
    "join": true
   },
   {
@@ -387,7 +387,7 @@
   {
    "a": "Rescuer: head and helmet",
    "b": "Rescuer: trunk and vest",
-   "cm": 3.9,
+   "cm": 4,
    "steps": 12,
    "step": 382,
    "join": true
@@ -405,7 +405,15 @@
    "b": "Rescuer: right knee pad",
    "cm": 2.9,
    "steps": 12,
-   "step": 38,
+   "step": 305,
+   "join": true
+  },
+  {
+   "a": "Rescuer: right shin",
+   "b": "Rescuer: right fin",
+   "cm": 2.7,
+   "steps": 2,
+   "step": 153,
    "join": true
   },
   {
@@ -425,9 +433,25 @@
    "join": true
   },
   {
-   "a": "Rescuer: right leg loop",
-   "b": "Rescuer: trunk and vest",
-   "cm": 1.3,
+   "a": "Rescuer: right fin",
+   "b": "Rescuer: right shin",
+   "cm": 2.3,
+   "steps": 2,
+   "step": 153,
+   "join": true
+  },
+  {
+   "a": "Rescuer: left shin",
+   "b": "Rescuer: left fin",
+   "cm": 1.2,
+   "steps": 1,
+   "step": 344,
+   "join": true
+  },
+  {
+   "a": "Rescuer: left fin",
+   "b": "Rescuer: left shin",
+   "cm": 1,
    "steps": 1,
    "step": 344,
    "join": true
@@ -437,10 +461,10 @@
   "Rescuer: head and helmet",
   "Rescuer: left leg loop",
   "Rescuer: right leg loop",
-  "Rescuer: left hand",
   "Rescuer: right hand",
   "scenery 2 (5 meshes, about 0.6 m)",
   "tanker",
+  "Rescuer: left hand",
   "Rescuer: left knee pad",
   "Rescuer: left fin",
   "Rescuer: left boot",
@@ -476,7 +500,7 @@
  ],
  "notes": [],
  "worst": {
-  "cm": 9.9,
+  "cm": 9.3,
   "step": 344,
   "pics": [
    "overlap-side-0344.png",
@@ -489,680 +513,73 @@
    "label": "standing 0.0 m/s, deck tilted 1.7 deg",
    "list": [
     {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 14,
-     "points": 150,
-     "join": true
-    },
-    {
      "a": "Rescuer: left thigh",
      "b": "Rescuer: trunk and vest",
-     "cm": 13.6,
-     "points": 152,
+     "cm": 14.2,
+     "points": 148,
      "join": true
     },
     {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right thigh",
-     "cm": 10.1,
-     "points": 197,
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.5,
+     "points": 153,
      "join": true
     },
     {
      "a": "Rescuer: left shin",
      "b": "Rescuer: left thigh",
-     "cm": 10,
+     "cm": 10.1,
      "points": 197,
      "join": true
     },
     {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: left thigh",
-     "cm": 9.3,
+     "cm": 9.6,
      "points": 48,
      "join": true
     },
     {
-     "a": "Rescuer: trunk and vest",
+     "a": "Rescuer: right shin",
      "b": "Rescuer: right thigh",
-     "cm": 9.2,
-     "points": 47,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right thigh",
-     "cm": 8.1,
-     "points": 593,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left shin",
-     "cm": 8,
-     "points": 120,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8,
-     "points": 621,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left shin",
-     "cm": 7.9,
-     "points": 385,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right shin",
-     "cm": 7.7,
-     "points": 112,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right shin",
-     "cm": 7.6,
-     "points": 417,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right upper arm",
-     "cm": 6.7,
-     "points": 175,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left shin",
-     "cm": 6.3,
-     "points": 341,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right shin",
-     "cm": 6.2,
-     "points": 309,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6.1,
-     "points": 72,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 5.9,
-     "points": 115,
+     "cm": 9.6,
+     "points": 197,
      "join": true
     },
     {
      "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.6,
+     "b": "Rescuer: right thigh",
+     "cm": 9,
      "points": 45,
      "join": true
     },
     {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.6,
-     "points": 113,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: left forearm",
-     "cm": 5.6,
-     "points": 111,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.5,
-     "points": 136,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: right forearm",
-     "cm": 5.5,
-     "points": 112,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: left forearm",
-     "cm": 5.4,
-     "points": 247,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 245,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left fin",
-     "cm": 4.5,
-     "points": 2044,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left knee pad",
-     "cm": 4.4,
-     "points": 89,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right knee pad",
-     "cm": 4.3,
-     "points": 88,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right fin",
-     "cm": 4.3,
-     "points": 2051,
-     "join": true
-    },
-    {
-     "a": "Rescuer: head and helmet",
-     "b": "Rescuer: trunk and vest",
-     "cm": 3.8,
-     "points": 259,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left forearm",
-     "cm": 3.7,
-     "points": 133,
-     "join": false
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right forearm",
-     "cm": 3.5,
-     "points": 76,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left knee pad",
-     "cm": 2.9,
-     "points": 68,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right knee pad",
-     "cm": 2.7,
-     "points": 75,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left hand",
-     "cm": 2.3,
-     "points": 38,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 2.3,
-     "points": 9,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right hand",
-     "cm": 2.3,
-     "points": 42,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left hand",
-     "cm": 1.9,
-     "points": 14,
-     "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right forearm",
-     "cm": 1.4,
-     "points": 12,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.4,
-     "points": 35,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1,
-     "points": 8,
-     "join": false
-    }
-   ]
-  },
-  {
-   "step": 38,
-   "label": "standing 0.0 m/s, deck tilted 1.6 deg",
-   "list": [
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 14.1,
-     "points": 145,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 13,
-     "points": 151,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
+     "a": "Rescuer: left knee pad",
      "b": "Rescuer: left thigh",
-     "cm": 10.1,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right thigh",
-     "cm": 10,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right thigh",
-     "cm": 9.4,
-     "points": 48,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left thigh",
-     "cm": 8.9,
-     "points": 44,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left shin",
      "cm": 8.1,
-     "points": 118,
+     "points": 616,
      "join": true
     },
     {
      "a": "Rescuer: right thigh",
      "b": "Rescuer: right shin",
-     "cm": 8.1,
-     "points": 118,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right thigh",
-     "cm": 8.1,
-     "points": 614,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left shin",
-     "cm": 8.1,
-     "points": 370,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8,
-     "points": 624,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left upper arm",
      "cm": 7.9,
-     "points": 50,
+     "points": 117,
      "join": true
     },
     {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right upper arm",
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right thigh",
      "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right shin",
-     "cm": 7.5,
-     "points": 411,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right upper arm",
-     "cm": 7.1,
-     "points": 189,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left shin",
-     "cm": 6.3,
-     "points": 382,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right shin",
-     "cm": 6.3,
-     "points": 339,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right upper arm",
-     "cm": 6.2,
-     "points": 172,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6.1,
-     "points": 74,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 5.7,
-     "points": 122,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.6,
-     "points": 38,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: left forearm",
-     "cm": 5.6,
-     "points": 110,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: right forearm",
-     "cm": 5.5,
-     "points": 110,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: left forearm",
-     "cm": 5.4,
-     "points": 247,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 243,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 5,
-     "points": 106,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left fin",
-     "cm": 4.5,
-     "points": 2044,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left knee pad",
-     "cm": 4.4,
-     "points": 86,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right knee pad",
-     "cm": 4.4,
-     "points": 78,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right fin",
-     "cm": 4.3,
-     "points": 2051,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right forearm",
-     "cm": 3.8,
-     "points": 96,
-     "join": false
-    },
-    {
-     "a": "Rescuer: head and helmet",
-     "b": "Rescuer: trunk and vest",
-     "cm": 3.8,
-     "points": 261,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left forearm",
-     "cm": 3.1,
-     "points": 109,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left knee pad",
-     "cm": 2.9,
-     "points": 66,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right knee pad",
-     "cm": 2.9,
-     "points": 67,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left hand",
-     "cm": 2.3,
-     "points": 42,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right hand",
-     "cm": 2.3,
-     "points": 42,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 1.7,
-     "points": 11,
-     "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right forearm",
-     "cm": 1.3,
-     "points": 14,
-     "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left hand",
-     "cm": 1.2,
-     "points": 8,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.2,
-     "points": 7,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.2,
-     "points": 6,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.1,
-     "points": 21,
-     "join": false
-    }
-   ]
-  },
-  {
-   "step": 76,
-   "label": "standing 0.0 m/s, deck tilted 1.8 deg",
-   "list": [
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 14,
-     "points": 155,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 14,
-     "points": 144,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left thigh",
-     "cm": 9.9,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right thigh",
-     "cm": 9.9,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right thigh",
-     "cm": 9.5,
-     "points": 47,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left thigh",
-     "cm": 8.5,
-     "points": 49,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right shin",
-     "cm": 8.2,
-     "points": 118,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8.1,
-     "points": 618,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right thigh",
-     "cm": 8.1,
-     "points": 618,
+     "points": 582,
      "join": true
     },
     {
      "a": "Rescuer: left boot",
      "b": "Rescuer: left shin",
-     "cm": 8.1,
-     "points": 365,
+     "cm": 7.9,
+     "points": 397,
      "join": true
     },
     {
@@ -1183,68 +600,68 @@
      "a": "Rescuer: left thigh",
      "b": "Rescuer: left shin",
      "cm": 7.8,
-     "points": 119,
+     "points": 121,
      "join": true
     },
     {
      "a": "Rescuer: right boot",
      "b": "Rescuer: right shin",
      "cm": 7.6,
-     "points": 412,
+     "points": 420,
      "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right upper arm",
+     "cm": 6.4,
+     "points": 152,
+     "join": false
     },
     {
      "a": "Rescuer: left knee pad",
      "b": "Rescuer: left shin",
      "cm": 6.3,
-     "points": 372,
+     "points": 334,
      "join": true
     },
     {
      "a": "Rescuer: right knee pad",
      "b": "Rescuer: right shin",
      "cm": 6.3,
-     "points": 339,
+     "points": 305,
      "join": true
     },
     {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right upper arm",
-     "cm": 6.2,
-     "points": 149,
-     "join": false
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6,
+     "points": 120,
+     "join": true
     },
     {
      "a": "Rescuer: left upper arm",
      "b": "Rescuer: trunk and vest",
-     "cm": 5.8,
-     "points": 74,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
      "cm": 5.7,
-     "points": 33,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 5.7,
-     "points": 112,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: right forearm",
-     "cm": 5.6,
-     "points": 112,
+     "points": 72,
      "join": true
     },
     {
      "a": "Rescuer: left upper arm",
      "b": "Rescuer: left forearm",
+     "cm": 5.7,
+     "points": 110,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.6,
+     "points": 31,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: right forearm",
      "cm": 5.5,
      "points": 110,
      "join": true
@@ -1253,29 +670,329 @@
      "a": "Rescuer: left hand",
      "b": "Rescuer: left forearm",
      "cm": 5.4,
-     "points": 251,
+     "points": 247,
      "join": true
     },
     {
      "a": "Rescuer: right hand",
      "b": "Rescuer: right forearm",
      "cm": 5.4,
-     "points": 249,
+     "points": 247,
      "join": true
     },
     {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: right upper arm",
      "cm": 5.3,
-     "points": 125,
+     "points": 123,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left fin",
+     "cm": 4.5,
+     "points": 2044,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left knee pad",
+     "cm": 4.4,
+     "points": 90,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right knee pad",
+     "cm": 4.4,
+     "points": 90,
      "join": true
     },
     {
      "a": "Rescuer: gear in hand or on the belt",
      "b": "Rescuer: left upper arm",
-     "cm": 4.5,
-     "points": 93,
+     "cm": 4.3,
+     "points": 89,
      "join": false
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right fin",
+     "cm": 4.3,
+     "points": 2051,
+     "join": true
+    },
+    {
+     "a": "Rescuer: head and helmet",
+     "b": "Rescuer: trunk and vest",
+     "cm": 3.8,
+     "points": 258,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right forearm",
+     "cm": 3.5,
+     "points": 66,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left knee pad",
+     "cm": 2.9,
+     "points": 68,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right knee pad",
+     "cm": 2.8,
+     "points": 78,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 2.7,
+     "points": 11,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left forearm",
+     "cm": 2.3,
+     "points": 58,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.5,
+     "points": 6,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right forearm",
+     "cm": 1.4,
+     "points": 11,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.4,
+     "points": 9,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.3,
+     "points": 9,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right thigh",
+     "cm": 1,
+     "points": 30,
+     "join": false
+    }
+   ]
+  },
+  {
+   "step": 38,
+   "label": "standing 0.0 m/s, deck tilted 1.6 deg",
+   "list": [
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.9,
+     "points": 154,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.5,
+     "points": 150,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left thigh",
+     "cm": 9.8,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right thigh",
+     "cm": 9.7,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right thigh",
+     "cm": 9.3,
+     "points": 46,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left thigh",
+     "cm": 9,
+     "points": 47,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right shin",
+     "cm": 8.1,
+     "points": 120,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left thigh",
+     "cm": 8,
+     "points": 623,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right thigh",
+     "cm": 8,
+     "points": 616,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left shin",
+     "cm": 7.9,
+     "points": 399,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left shin",
+     "cm": 7.8,
+     "points": 120,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right shin",
+     "cm": 7.6,
+     "points": 406,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right upper arm",
+     "cm": 6.9,
+     "points": 174,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left shin",
+     "cm": 6.4,
+     "points": 382,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right shin",
+     "cm": 6.3,
+     "points": 368,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6.1,
+     "points": 70,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.8,
+     "points": 146,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 5.7,
+     "points": 110,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.6,
+     "points": 29,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: left forearm",
+     "cm": 5.5,
+     "points": 109,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: right forearm",
+     "cm": 5.5,
+     "points": 111,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: left forearm",
+     "cm": 5.4,
+     "points": 247,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right forearm",
+     "cm": 5.4,
+     "points": 247,
+     "join": true
     },
     {
      "a": "Rescuer: left boot",
@@ -1294,8 +1011,301 @@
     {
      "a": "Rescuer: right shin",
      "b": "Rescuer: right knee pad",
+     "cm": 4.3,
+     "points": 80,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right fin",
+     "cm": 4.3,
+     "points": 2051,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 3.8,
+     "points": 78,
+     "join": false
+    },
+    {
+     "a": "Rescuer: head and helmet",
+     "b": "Rescuer: trunk and vest",
+     "cm": 3.8,
+     "points": 262,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right forearm",
+     "cm": 3.5,
+     "points": 84,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left knee pad",
+     "cm": 2.9,
+     "points": 68,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right knee pad",
+     "cm": 2.8,
+     "points": 66,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 2,
+     "points": 10,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left forearm",
+     "cm": 1.8,
+     "points": 46,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.8,
+     "points": 4,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right forearm",
+     "cm": 1.4,
+     "points": 12,
+     "join": false
+    }
+   ]
+  },
+  {
+   "step": 76,
+   "label": "standing 0.0 m/s, deck tilted 1.8 deg",
+   "list": [
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.8,
+     "points": 144,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.3,
+     "points": 154,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left thigh",
+     "cm": 9.9,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right thigh",
+     "cm": 9.8,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right thigh",
+     "cm": 9.3,
+     "points": 46,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left thigh",
+     "cm": 8.6,
+     "points": 46,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right thigh",
+     "cm": 8.1,
+     "points": 610,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left shin",
+     "cm": 8,
+     "points": 119,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left thigh",
+     "cm": 8,
+     "points": 620,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right shin",
+     "cm": 7.9,
+     "points": 118,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left shin",
+     "cm": 7.9,
+     "points": 388,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right shin",
+     "cm": 7.4,
+     "points": 426,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right upper arm",
+     "cm": 6.8,
+     "points": 166,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left shin",
+     "cm": 6.4,
+     "points": 340,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right shin",
+     "cm": 6.3,
+     "points": 333,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 5.9,
+     "points": 74,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 5.9,
+     "points": 111,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.8,
+     "points": 157,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.7,
+     "points": 34,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: left forearm",
+     "cm": 5.5,
+     "points": 109,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: right forearm",
+     "cm": 5.5,
+     "points": 109,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: left forearm",
+     "cm": 5.4,
+     "points": 247,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right forearm",
+     "cm": 5.4,
+     "points": 247,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 4.7,
+     "points": 99,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left fin",
+     "cm": 4.5,
+     "points": 2044,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left knee pad",
      "cm": 4.4,
-     "points": 81,
+     "points": 91,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right knee pad",
+     "cm": 4.4,
+     "points": 79,
      "join": true
     },
     {
@@ -1315,36 +1325,29 @@
     {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: right forearm",
-     "cm": 3.5,
-     "points": 65,
+     "cm": 3.7,
+     "points": 84,
      "join": false
     },
     {
      "a": "Rescuer: left thigh",
      "b": "Rescuer: left knee pad",
      "cm": 2.9,
-     "points": 69,
+     "points": 68,
      "join": true
     },
     {
      "a": "Rescuer: right thigh",
      "b": "Rescuer: right knee pad",
      "cm": 2.8,
-     "points": 67,
+     "points": 69,
      "join": true
     },
     {
      "a": "Rescuer: gear in hand or on the belt",
      "b": "Rescuer: left forearm",
-     "cm": 2.6,
-     "points": 67,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 2.6,
-     "points": 9,
+     "cm": 2.7,
+     "points": 77,
      "join": false
     },
     {
@@ -1358,35 +1361,35 @@
      "a": "Rescuer: right forearm",
      "b": "Rescuer: right hand",
      "cm": 2.3,
-     "points": 40,
+     "points": 42,
      "join": true
     },
     {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right forearm",
-     "cm": 1.3,
-     "points": 11,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.3,
-     "points": 9,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.1,
-     "points": 9,
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 2.2,
+     "points": 10,
      "join": false
     },
     {
      "a": "Rescuer: right forearm",
      "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.9,
+     "points": 4,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right forearm",
+     "cm": 1.3,
+     "points": 13,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: gear in hand or on the belt",
      "cm": 1.1,
-     "points": 5,
+     "points": 8,
      "join": false
     }
    ]
@@ -1405,21 +1408,21 @@
     {
      "a": "Rescuer: right thigh",
      "b": "Rescuer: trunk and vest",
-     "cm": 13.9,
-     "points": 144,
+     "cm": 13.4,
+     "points": 148,
      "join": true
     },
     {
      "a": "Rescuer: left shin",
      "b": "Rescuer: left thigh",
-     "cm": 9.8,
+     "cm": 9.9,
      "points": 197,
      "join": true
     },
     {
      "a": "Rescuer: right shin",
      "b": "Rescuer: right thigh",
-     "cm": 9.8,
+     "cm": 9.9,
      "points": 197,
      "join": true
     },
@@ -1427,28 +1430,21 @@
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: right thigh",
      "cm": 9.3,
-     "points": 46,
+     "points": 47,
      "join": true
     },
     {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: left thigh",
      "cm": 8.7,
-     "points": 47,
+     "points": 46,
      "join": true
     },
     {
      "a": "Rescuer: right knee pad",
      "b": "Rescuer: right thigh",
      "cm": 8.2,
-     "points": 615,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8.1,
-     "points": 623,
+     "points": 612,
      "join": true
     },
     {
@@ -1459,17 +1455,24 @@
      "join": true
     },
     {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left thigh",
+     "cm": 8,
+     "points": 618,
+     "join": true
+    },
+    {
      "a": "Rescuer: left boot",
      "b": "Rescuer: left shin",
-     "cm": 8.1,
-     "points": 381,
+     "cm": 8,
+     "points": 401,
      "join": true
     },
     {
      "a": "Rescuer: left thigh",
      "b": "Rescuer: left shin",
      "cm": 7.9,
-     "points": 120,
+     "points": 119,
      "join": true
     },
     {
@@ -1490,21 +1493,21 @@
      "a": "Rescuer: right boot",
      "b": "Rescuer: right shin",
      "cm": 7.7,
-     "points": 410,
+     "points": 415,
      "join": true
     },
     {
      "a": "Rescuer: gear in hand or on the belt",
      "b": "Rescuer: right upper arm",
-     "cm": 6.7,
-     "points": 170,
+     "cm": 6.6,
+     "points": 167,
      "join": false
     },
     {
      "a": "Rescuer: left knee pad",
      "b": "Rescuer: left shin",
-     "cm": 6.3,
-     "points": 381,
+     "cm": 6.4,
+     "points": 359,
      "join": true
     },
     {
@@ -1517,58 +1520,65 @@
     {
      "a": "Rescuer: right upper arm",
      "b": "Rescuer: trunk and vest",
-     "cm": 6,
-     "points": 109,
+     "cm": 6.1,
+     "points": 106,
      "join": true
     },
     {
      "a": "Rescuer: left upper arm",
      "b": "Rescuer: trunk and vest",
-     "cm": 5.9,
-     "points": 74,
+     "cm": 6,
+     "points": 70,
      "join": true
     },
     {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: left upper arm",
-     "cm": 5.7,
-     "points": 28,
+     "cm": 5.6,
+     "points": 40,
      "join": true
     },
     {
      "a": "Rescuer: right upper arm",
      "b": "Rescuer: right forearm",
-     "cm": 5.7,
-     "points": 108,
+     "cm": 5.6,
+     "points": 111,
      "join": true
     },
     {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: right upper arm",
-     "cm": 5.6,
-     "points": 148,
+     "cm": 5.5,
+     "points": 142,
      "join": true
     },
     {
      "a": "Rescuer: left upper arm",
      "b": "Rescuer: left forearm",
-     "cm": 5.6,
-     "points": 110,
+     "cm": 5.5,
+     "points": 109,
      "join": true
     },
     {
      "a": "Rescuer: left hand",
      "b": "Rescuer: left forearm",
      "cm": 5.4,
-     "points": 247,
+     "points": 249,
      "join": true
     },
     {
      "a": "Rescuer: right hand",
      "b": "Rescuer: right forearm",
      "cm": 5.4,
-     "points": 245,
+     "points": 247,
      "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 4.6,
+     "points": 98,
+     "join": false
     },
     {
      "a": "Rescuer: left boot",
@@ -1581,14 +1591,14 @@
      "a": "Rescuer: left shin",
      "b": "Rescuer: left knee pad",
      "cm": 4.4,
-     "points": 75,
+     "points": 78,
      "join": true
     },
     {
      "a": "Rescuer: right shin",
      "b": "Rescuer: right knee pad",
      "cm": 4.4,
-     "points": 87,
+     "points": 83,
      "join": true
     },
     {
@@ -1602,36 +1612,43 @@
      "a": "Rescuer: head and helmet",
      "b": "Rescuer: trunk and vest",
      "cm": 3.8,
-     "points": 266,
+     "points": 267,
      "join": true
     },
     {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: right forearm",
      "cm": 3.5,
-     "points": 83,
+     "points": 81,
      "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 3.2,
-     "points": 61,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right knee pad",
-     "cm": 2.9,
-     "points": 67,
-     "join": true
     },
     {
      "a": "Rescuer: left thigh",
      "b": "Rescuer: left knee pad",
      "cm": 2.8,
+     "points": 68,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right knee pad",
+     "cm": 2.8,
      "points": 67,
      "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left forearm",
+     "cm": 2.6,
+     "points": 76,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 2.4,
+     "points": 15,
+     "join": false
     },
     {
      "a": "Rescuer: left forearm",
@@ -1642,13 +1659,6 @@
     },
     {
      "a": "Rescuer: right forearm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 2.3,
-     "points": 11,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
      "b": "Rescuer: right hand",
      "cm": 2.3,
      "points": 40,
@@ -1656,120 +1666,92 @@
     },
     {
      "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left forearm",
-     "cm": 1.3,
-     "points": 23,
-     "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
      "b": "Rescuer: right forearm",
      "cm": 1.3,
-     "points": 14,
+     "points": 12,
      "join": false
     },
     {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right thigh",
-     "cm": 1.1,
-     "points": 39,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right fin",
-     "b": "tanker",
-     "cm": 1.1,
-     "points": 1189,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left forearm",
+     "a": "Rescuer: left upper arm",
      "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.1,
+     "cm": 1.3,
      "points": 6,
      "join": false
     },
     {
-     "a": "Rescuer: left fin",
-     "b": "tanker",
-     "cm": 1,
-     "points": 1489,
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.2,
+     "points": 5,
      "join": false
     }
    ]
   },
   {
    "step": 153,
-   "label": "walking 1.8 m/s, deck tilted 2.4 deg",
+   "label": "walking 1.9 m/s, deck tilted 2.4 deg",
    "list": [
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 13.6,
-     "points": 145,
-     "join": true
-    },
     {
      "a": "Rescuer: left thigh",
      "b": "Rescuer: trunk and vest",
-     "cm": 13.3,
-     "points": 149,
+     "cm": 13.9,
+     "points": 150,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.7,
+     "points": 146,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left thigh",
+     "cm": 10,
+     "points": 197,
      "join": true
     },
     {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: left thigh",
      "cm": 9.8,
-     "points": 46,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left thigh",
-     "cm": 9.7,
-     "points": 197,
+     "points": 47,
      "join": true
     },
     {
      "a": "Rescuer: right shin",
      "b": "Rescuer: right thigh",
-     "cm": 9.6,
+     "cm": 9.5,
      "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left shin",
-     "cm": 8.2,
-     "points": 120,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8.2,
-     "points": 622,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right thigh",
-     "cm": 8.2,
-     "points": 469,
      "join": true
     },
     {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: right thigh",
-     "cm": 8.1,
+     "cm": 8.3,
      "points": 44,
      "join": true
     },
     {
      "a": "Rescuer: left boot",
      "b": "Rescuer: left shin",
+     "cm": 8.2,
+     "points": 413,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left thigh",
      "cm": 8.1,
-     "points": 424,
+     "points": 617,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right thigh",
+     "cm": 8,
+     "points": 469,
      "join": true
     },
     {
@@ -1787,24 +1769,31 @@
      "join": true
     },
     {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right shin",
-     "cm": 7.7,
-     "points": 403,
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left shin",
+     "cm": 7.6,
+     "points": 119,
      "join": true
     },
     {
      "a": "Rescuer: right thigh",
      "b": "Rescuer: right shin",
-     "cm": 7.5,
+     "cm": 7.4,
      "points": 71,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right shin",
+     "cm": 7.1,
+     "points": 583,
      "join": true
     },
     {
      "a": "Rescuer: left knee pad",
      "b": "Rescuer: left shin",
      "cm": 6.3,
-     "points": 370,
+     "points": 376,
      "join": true
     },
     {
@@ -1815,31 +1804,38 @@
      "join": true
     },
     {
-     "a": "Rescuer: left upper arm",
+     "a": "Rescuer: right upper arm",
      "b": "Rescuer: trunk and vest",
-     "cm": 6.1,
-     "points": 71,
+     "cm": 6,
+     "points": 99,
      "join": true
     },
     {
-     "a": "Rescuer: right upper arm",
+     "a": "Rescuer: left upper arm",
      "b": "Rescuer: trunk and vest",
-     "cm": 6.1,
-     "points": 93,
+     "cm": 5.9,
+     "points": 72,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.8,
+     "points": 190,
+     "join": false
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.7,
+     "points": 79,
      "join": true
     },
     {
      "a": "Rescuer: right upper arm",
      "b": "Rescuer: right forearm",
-     "cm": 5.8,
-     "points": 112,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
      "cm": 5.6,
-     "points": 33,
+     "points": 111,
      "join": true
     },
     {
@@ -1853,21 +1849,14 @@
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: right upper arm",
      "cm": 5.4,
-     "points": 83,
+     "points": 97,
      "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.4,
-     "points": 187,
-     "join": false
     },
     {
      "a": "Rescuer: left hand",
      "b": "Rescuer: left forearm",
      "cm": 5.4,
-     "points": 251,
+     "points": 247,
      "join": true
     },
     {
@@ -1878,6 +1867,13 @@
      "join": true
     },
     {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 4.6,
+     "points": 95,
+     "join": false
+    },
+    {
      "a": "Rescuer: left boot",
      "b": "Rescuer: left fin",
      "cm": 4.5,
@@ -1885,17 +1881,17 @@
      "join": true
     },
     {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right knee pad",
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left knee pad",
      "cm": 4.4,
-     "points": 144,
+     "points": 78,
      "join": true
     },
     {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left knee pad",
-     "cm": 4.3,
-     "points": 80,
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right knee pad",
+     "cm": 4.4,
+     "points": 141,
      "join": true
     },
     {
@@ -1909,29 +1905,957 @@
      "a": "Rescuer: head and helmet",
      "b": "Rescuer: trunk and vest",
      "cm": 3.8,
+     "points": 254,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left knee pad",
+     "cm": 2.9,
+     "points": 70,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right forearm",
+     "cm": 2.8,
+     "points": 37,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right knee pad",
+     "cm": 2.7,
+     "points": 111,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right fin",
+     "cm": 2.7,
+     "points": 63,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left forearm",
+     "cm": 2.4,
+     "points": 42,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 2.4,
+     "points": 10,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right fin",
+     "b": "Rescuer: right shin",
+     "cm": 2.3,
+     "points": 157,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.8,
+     "points": 6,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right forearm",
+     "cm": 1.4,
+     "points": 10,
+     "join": false
+    }
+   ]
+  },
+  {
+   "step": 191,
+   "label": "walking 1.9 m/s, deck tilted 2.3 deg",
+   "list": [
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.7,
+     "points": 155,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.2,
+     "points": 147,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left thigh",
+     "cm": 9.7,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right thigh",
+     "cm": 9.5,
+     "points": 46,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right thigh",
+     "cm": 9.5,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left thigh",
+     "cm": 9.3,
+     "points": 52,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right shin",
+     "cm": 8.3,
+     "points": 106,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left shin",
+     "cm": 8.2,
+     "points": 369,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left shin",
+     "cm": 8,
+     "points": 122,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left thigh",
+     "cm": 8,
+     "points": 625,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right thigh",
+     "cm": 7.9,
+     "points": 534,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right shin",
+     "cm": 7.7,
+     "points": 502,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left shin",
+     "cm": 6.3,
+     "points": 382,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right shin",
+     "cm": 6.3,
+     "points": 265,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6.1,
+     "points": 68,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6.1,
+     "points": 70,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: right forearm",
+     "cm": 5.7,
+     "points": 105,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.6,
+     "points": 18,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: left forearm",
+     "cm": 5.5,
+     "points": 110,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.4,
+     "points": 183,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: left forearm",
+     "cm": 5.4,
      "points": 247,
      "join": true
     },
     {
-     "a": "Rescuer: right fin",
-     "b": "tanker",
-     "cm": 3.7,
-     "points": 656,
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right forearm",
+     "cm": 5.4,
+     "points": 246,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right knee pad",
+     "cm": 4.5,
+     "points": 104,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left fin",
+     "cm": 4.5,
+     "points": 2044,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right upper arm",
+     "cm": 4.4,
+     "points": 131,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left knee pad",
+     "cm": 4.4,
+     "points": 75,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right fin",
+     "cm": 4.3,
+     "points": 2051,
+     "join": true
+    },
+    {
+     "a": "Rescuer: head and helmet",
+     "b": "Rescuer: trunk and vest",
+     "cm": 3.8,
+     "points": 253,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 2.9,
+     "points": 31,
      "join": false
     },
     {
      "a": "Rescuer: left thigh",
      "b": "Rescuer: left knee pad",
      "cm": 2.9,
-     "points": 65,
+     "points": 66,
      "join": true
     },
     {
      "a": "Rescuer: right thigh",
      "b": "Rescuer: right knee pad",
+     "cm": 2.6,
+     "points": 97,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left hand",
+     "cm": 2.3,
+     "points": 40,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left forearm",
+     "cm": 1.4,
+     "points": 18,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.3,
+     "points": 5,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right fin",
+     "b": "Rescuer: right shin",
+     "cm": 1.3,
+     "points": 71,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.1,
+     "points": 3,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right fin",
+     "cm": 1,
+     "points": 4,
+     "join": true
+    }
+   ]
+  },
+  {
+   "step": 229,
+   "label": "walking 1.9 m/s, deck tilted 2.0 deg",
+   "list": [
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 14.1,
+     "points": 145,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.3,
+     "points": 157,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left thigh",
+     "cm": 9.6,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right thigh",
+     "cm": 9.5,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right thigh",
+     "cm": 9.4,
+     "points": 45,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left thigh",
+     "cm": 9.3,
+     "points": 48,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right thigh",
+     "cm": 8.1,
+     "points": 576,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left thigh",
+     "cm": 8,
+     "points": 461,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right shin",
+     "cm": 7.7,
+     "points": 112,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left shin",
+     "cm": 7.4,
+     "points": 57,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left shin",
+     "cm": 7.4,
+     "points": 486,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right shin",
+     "cm": 7.2,
+     "points": 476,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left shin",
+     "cm": 6.4,
+     "points": 231,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right shin",
+     "cm": 6.3,
+     "points": 302,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6.1,
+     "points": 98,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6,
+     "points": 74,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: right forearm",
+     "cm": 5.9,
+     "points": 109,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.7,
+     "points": 77,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.7,
+     "points": 190,
+     "join": false
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.4,
+     "points": 85,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: left forearm",
+     "cm": 5.4,
+     "points": 109,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: left forearm",
+     "cm": 5.4,
+     "points": 247,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right forearm",
+     "cm": 5.4,
+     "points": 247,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 4.6,
+     "points": 104,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left knee pad",
+     "cm": 4.5,
+     "points": 155,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left fin",
+     "cm": 4.5,
+     "points": 2044,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right knee pad",
+     "cm": 4.4,
+     "points": 89,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right fin",
+     "cm": 4.3,
+     "points": 2051,
+     "join": true
+    },
+    {
+     "a": "Rescuer: head and helmet",
+     "b": "Rescuer: trunk and vest",
+     "cm": 3.8,
+     "points": 250,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left forearm",
+     "cm": 2.9,
+     "points": 64,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right knee pad",
      "cm": 2.8,
+     "points": 78,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left knee pad",
+     "cm": 2.7,
+     "points": 137,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left fin",
+     "b": "Rescuer: right fin",
+     "cm": 2.6,
+     "points": 153,
+     "join": false
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right forearm",
+     "cm": 2.3,
+     "points": 28,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 2.1,
+     "points": 9,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.7,
+     "points": 4,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right forearm",
+     "cm": 1.5,
+     "points": 10,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left hand",
+     "cm": 1.3,
+     "points": 7,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.2,
+     "points": 20,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right fin",
+     "b": "Rescuer: left fin",
+     "cm": 1.2,
+     "points": 120,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.1,
+     "points": 9,
+     "join": false
+    }
+   ]
+  },
+  {
+   "step": 267,
+   "label": "standing 0.3 m/s, deck tilted 1.8 deg",
+   "list": [
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 14.1,
+     "points": 152,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.2,
+     "points": 156,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right thigh",
+     "cm": 9.7,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left thigh",
+     "cm": 9.3,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left thigh",
+     "cm": 9.2,
+     "points": 45,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right thigh",
+     "cm": 9,
+     "points": 46,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right thigh",
+     "cm": 8.2,
+     "points": 456,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left thigh",
+     "cm": 8,
+     "points": 559,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right shin",
+     "cm": 7.9,
+     "points": 58,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left shin",
+     "cm": 7.6,
+     "points": 472,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left shin",
+     "cm": 7.4,
+     "points": 112,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right shin",
+     "cm": 6.7,
+     "points": 489,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left shin",
+     "cm": 6.3,
+     "points": 285,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right shin",
+     "cm": 6.3,
+     "points": 237,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6,
+     "points": 73,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6,
+     "points": 108,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right fin",
+     "b": "Rescuer: left fin",
+     "cm": 5.9,
+     "points": 460,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: left forearm",
+     "cm": 5.8,
+     "points": 109,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: right forearm",
+     "cm": 5.8,
      "points": 111,
      "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.6,
+     "points": 37,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.5,
+     "points": 107,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: left forearm",
+     "cm": 5.4,
+     "points": 251,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right forearm",
+     "cm": 5.4,
+     "points": 244,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.3,
+     "points": 86,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.2,
+     "points": 96,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left fin",
+     "cm": 4.5,
+     "points": 2044,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left knee pad",
+     "cm": 4.3,
+     "points": 97,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right knee pad",
+     "cm": 4.3,
+     "points": 152,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right fin",
+     "cm": 4.3,
+     "points": 2051,
+     "join": true
+    },
+    {
+     "a": "Rescuer: head and helmet",
+     "b": "Rescuer: trunk and vest",
+     "cm": 3.8,
+     "points": 255,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left forearm",
+     "cm": 3.4,
+     "points": 121,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left fin",
+     "b": "Rescuer: right fin",
+     "cm": 3.2,
+     "points": 167,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left knee pad",
+     "cm": 2.7,
+     "points": 82,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right knee pad",
+     "cm": 2.7,
+     "points": 136,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: right fin",
+     "cm": 2.6,
+     "points": 170,
+     "join": false
     },
     {
      "a": "Rescuer: left forearm",
@@ -1948,31 +2872,52 @@
      "join": true
     },
     {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 2.2,
-     "points": 36,
-     "join": false
-    },
-    {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: right forearm",
      "cm": 2.1,
-     "points": 28,
+     "points": 35,
      "join": false
     },
     {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 1.6,
-     "points": 8,
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left hand",
+     "cm": 1.8,
+     "points": 10,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.4,
+     "points": 36,
      "join": false
     },
     {
      "a": "Rescuer: gear in hand or on the belt",
      "b": "Rescuer: right forearm",
      "cm": 1.2,
-     "points": 9,
+     "points": 7,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 1.2,
+     "points": 6,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.1,
+     "points": 10,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.1,
+     "points": 5,
      "join": false
     },
     {
@@ -1985,579 +2930,21 @@
    ]
   },
   {
-   "step": 191,
-   "label": "walking 1.9 m/s, deck tilted 2.3 deg",
-   "list": [
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 13.6,
-     "points": 156,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 13.1,
-     "points": 147,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left thigh",
-     "cm": 9.8,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right thigh",
-     "cm": 9.7,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left thigh",
-     "cm": 9.5,
-     "points": 52,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right thigh",
-     "cm": 9.3,
-     "points": 48,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left shin",
-     "cm": 8.2,
-     "points": 369,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right thigh",
-     "cm": 8.1,
-     "points": 514,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8,
-     "points": 626,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right shin",
-     "cm": 8,
-     "points": 490,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left shin",
-     "cm": 7.9,
-     "points": 122,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right shin",
-     "cm": 7.3,
-     "points": 99,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left shin",
-     "cm": 6.3,
-     "points": 382,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right shin",
-     "cm": 6.3,
-     "points": 260,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6,
-     "points": 74,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 5.9,
-     "points": 68,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.7,
-     "points": 17,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.5,
-     "points": 172,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: left forearm",
-     "cm": 5.4,
-     "points": 109,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: left forearm",
-     "cm": 5.4,
-     "points": 247,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 247,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: right forearm",
-     "cm": 5.3,
-     "points": 104,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right knee pad",
-     "cm": 4.5,
-     "points": 108,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left fin",
-     "cm": 4.5,
-     "points": 2044,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left knee pad",
-     "cm": 4.4,
-     "points": 74,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right fin",
-     "cm": 4.3,
-     "points": 2051,
-     "join": true
-    },
-    {
-     "a": "Rescuer: head and helmet",
-     "b": "Rescuer: trunk and vest",
-     "cm": 3.8,
-     "points": 250,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right upper arm",
-     "cm": 3.4,
-     "points": 104,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left knee pad",
-     "cm": 2.9,
-     "points": 66,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right knee pad",
-     "cm": 2.8,
-     "points": 104,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left hand",
-     "cm": 2.3,
-     "points": 40,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right hand",
-     "cm": 2.3,
-     "points": 42,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right fin",
-     "b": "tanker",
-     "cm": 1.7,
-     "points": 148,
-     "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 1.5,
-     "points": 14,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.2,
-     "points": 3,
-     "join": false
-    }
-   ]
-  },
-  {
-   "step": 229,
-   "label": "walking 1.8 m/s, deck tilted 2.0 deg",
-   "list": [
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 14.2,
-     "points": 144,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 14,
-     "points": 159,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right thigh",
-     "cm": 9.6,
-     "points": 45,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right thigh",
-     "cm": 9.5,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left thigh",
-     "cm": 9.3,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left thigh",
-     "cm": 8.5,
-     "points": 44,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8.2,
-     "points": 465,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right thigh",
-     "cm": 8.1,
-     "points": 582,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left shin",
-     "cm": 7.8,
-     "points": 61,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right shin",
-     "cm": 7.6,
-     "points": 115,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left shin",
-     "cm": 7.6,
-     "points": 478,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right shin",
-     "cm": 7.3,
-     "points": 447,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left shin",
-     "cm": 6.3,
-     "points": 233,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right shin",
-     "cm": 6.3,
-     "points": 315,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6.1,
-     "points": 82,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6,
-     "points": 74,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: right forearm",
-     "cm": 5.7,
-     "points": 109,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.6,
-     "points": 69,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: left forearm",
-     "cm": 5.5,
-     "points": 107,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.4,
-     "points": 55,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: left forearm",
-     "cm": 5.4,
-     "points": 247,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 249,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left fin",
-     "b": "Rescuer: right fin",
-     "cm": 5.3,
-     "points": 366,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left knee pad",
-     "cm": 4.5,
-     "points": 147,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left fin",
-     "cm": 4.5,
-     "points": 2044,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right knee pad",
-     "cm": 4.4,
-     "points": 87,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right fin",
-     "cm": 4.3,
-     "points": 2051,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right upper arm",
-     "cm": 4,
-     "points": 127,
-     "join": false
-    },
-    {
-     "a": "Rescuer: head and helmet",
-     "b": "Rescuer: trunk and vest",
-     "cm": 3.8,
-     "points": 250,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 3.2,
-     "points": 62,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right knee pad",
-     "cm": 2.8,
-     "points": 75,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left knee pad",
-     "cm": 2.7,
-     "points": 135,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left hand",
-     "cm": 2.3,
-     "points": 42,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right hand",
-     "cm": 2.3,
-     "points": 40,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left forearm",
-     "cm": 1.5,
-     "points": 18,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.3,
-     "points": 11,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right fin",
-     "b": "Rescuer: left fin",
-     "cm": 1.3,
-     "points": 87,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: left fin",
-     "cm": 1.1,
-     "points": 75,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.1,
-     "points": 8,
-     "join": false
-    }
-   ]
-  },
-  {
-   "step": 267,
-   "label": "standing 0.3 m/s, deck tilted 1.8 deg",
+   "step": 305,
+   "label": "standing 0.1 m/s, deck tilted 1.8 deg",
    "list": [
     {
      "a": "Rescuer: left thigh",
      "b": "Rescuer: trunk and vest",
-     "cm": 13.9,
-     "points": 153,
+     "cm": 14.1,
+     "points": 151,
      "join": true
     },
     {
      "a": "Rescuer: right thigh",
      "b": "Rescuer: trunk and vest",
      "cm": 13.7,
-     "points": 149,
+     "points": 143,
      "join": true
     },
     {
@@ -2570,322 +2957,22 @@
     {
      "a": "Rescuer: left shin",
      "b": "Rescuer: left thigh",
+     "cm": 9.8,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right thigh",
      "cm": 9.4,
-     "points": 197,
+     "points": 48,
      "join": true
     },
     {
      "a": "Rescuer: trunk and vest",
      "b": "Rescuer: left thigh",
-     "cm": 9.3,
-     "points": 45,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right thigh",
      "cm": 8.9,
-     "points": 46,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right thigh",
-     "cm": 8.1,
-     "points": 626,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8,
-     "points": 563,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right shin",
-     "cm": 7.9,
-     "points": 118,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right shin",
-     "cm": 7.8,
-     "points": 476,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left shin",
-     "cm": 7.7,
-     "points": 461,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left shin",
-     "cm": 7.4,
-     "points": 114,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left shin",
-     "cm": 6.3,
-     "points": 287,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right shin",
-     "cm": 6.3,
-     "points": 385,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6.1,
-     "points": 71,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6.1,
-     "points": 107,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.6,
-     "points": 27,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.4,
-     "points": 83,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.4,
-     "points": 125,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 111,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: left forearm",
-     "cm": 5.4,
-     "points": 243,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 249,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: left forearm",
-     "cm": 5.3,
-     "points": 109,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left fin",
-     "cm": 4.5,
-     "points": 2044,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left knee pad",
-     "cm": 4.3,
-     "points": 93,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right knee pad",
-     "cm": 4.3,
-     "points": 76,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right fin",
-     "cm": 4.3,
-     "points": 2051,
-     "join": true
-    },
-    {
-     "a": "Rescuer: head and helmet",
-     "b": "Rescuer: trunk and vest",
-     "cm": 3.8,
-     "points": 251,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 3.5,
-     "points": 70,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right knee pad",
-     "cm": 2.9,
-     "points": 65,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left knee pad",
-     "cm": 2.7,
-     "points": 82,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left hand",
-     "cm": 2.3,
-     "points": 42,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right hand",
-     "cm": 2.3,
-     "points": 42,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right forearm",
-     "cm": 2.2,
-     "points": 25,
-     "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left forearm",
-     "cm": 1.7,
-     "points": 36,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 1.4,
-     "points": 6,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.3,
-     "points": 9,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.3,
-     "points": 6,
-     "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right forearm",
-     "cm": 1.1,
-     "points": 8,
-     "join": false
-    }
-   ]
-  },
-  {
-   "step": 305,
-   "label": "standing 0.1 m/s, deck tilted 1.8 deg",
-   "list": [
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 13.7,
-     "points": 153,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 13.7,
-     "points": 144,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left thigh",
-     "cm": 9.8,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right thigh",
-     "cm": 9.8,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right thigh",
-     "cm": 9.3,
      "points": 47,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left thigh",
-     "cm": 8.8,
-     "points": 47,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left shin",
-     "cm": 8.2,
-     "points": 378,
      "join": true
     },
     {
@@ -2899,7 +2986,21 @@
      "a": "Rescuer: right knee pad",
      "b": "Rescuer: right thigh",
      "cm": 8.1,
-     "points": 581,
+     "points": 621,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left shin",
+     "cm": 8.1,
+     "points": 416,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left shin",
+     "cm": 7.9,
+     "points": 117,
      "join": true
     },
     {
@@ -2917,94 +3018,73 @@
      "join": true
     },
     {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left shin",
-     "cm": 7.8,
-     "points": 120,
-     "join": true
-    },
-    {
      "a": "Rescuer: right thigh",
      "b": "Rescuer: right shin",
-     "cm": 7.7,
-     "points": 114,
+     "cm": 7.8,
+     "points": 118,
      "join": true
     },
     {
      "a": "Rescuer: right boot",
      "b": "Rescuer: right shin",
-     "cm": 7.3,
-     "points": 418,
+     "cm": 7.6,
+     "points": 417,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right shin",
+     "cm": 6.4,
+     "points": 387,
      "join": true
     },
     {
      "a": "Rescuer: left knee pad",
      "b": "Rescuer: left shin",
      "cm": 6.3,
-     "points": 379,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right shin",
-     "cm": 6.3,
-     "points": 306,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6,
-     "points": 103,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.7,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 5.7,
-     "points": 76,
+     "points": 380,
      "join": true
     },
     {
      "a": "Rescuer: gear in hand or on the belt",
      "b": "Rescuer: right upper arm",
-     "cm": 5.6,
-     "points": 131,
+     "cm": 6,
+     "points": 139,
      "join": false
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6,
+     "points": 69,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 5.7,
+     "points": 110,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.6,
+     "points": 46,
+     "join": true
     },
     {
      "a": "Rescuer: left upper arm",
      "b": "Rescuer: left forearm",
      "cm": 5.6,
-     "points": 108,
+     "points": 109,
      "join": true
     },
     {
      "a": "Rescuer: right upper arm",
      "b": "Rescuer: right forearm",
      "cm": 5.6,
-     "points": 113,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.5,
-     "points": 109,
-     "join": false
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.4,
-     "points": 98,
+     "points": 108,
      "join": true
     },
     {
@@ -3018,8 +3098,22 @@
      "a": "Rescuer: right hand",
      "b": "Rescuer: right forearm",
      "cm": 5.4,
-     "points": 247,
+     "points": 249,
      "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.3,
+     "points": 115,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.2,
+     "points": 106,
+     "join": false
     },
     {
      "a": "Rescuer: left boot",
@@ -3029,17 +3123,17 @@
      "join": true
     },
     {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right knee pad",
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left knee pad",
      "cm": 4.4,
-     "points": 90,
+     "points": 76,
      "join": true
     },
     {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left knee pad",
-     "cm": 4.3,
-     "points": 76,
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right knee pad",
+     "cm": 4.4,
+     "points": 82,
      "join": true
     },
     {
@@ -3057,31 +3151,966 @@
      "join": true
     },
     {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right forearm",
+     "cm": 3.2,
+     "points": 59,
+     "join": false
+    },
+    {
      "a": "Rescuer: gear in hand or on the belt",
      "b": "Rescuer: left forearm",
-     "cm": 3.5,
-     "points": 119,
+     "cm": 3.2,
+     "points": 113,
      "join": false
     },
     {
      "a": "Rescuer: left thigh",
      "b": "Rescuer: left knee pad",
      "cm": 2.9,
+     "points": 67,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right knee pad",
+     "cm": 2.9,
      "points": 66,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 2.3,
+     "points": 11,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right hand",
+     "cm": 2.3,
+     "points": 36,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left hand",
+     "cm": 1.4,
+     "points": 9,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right forearm",
+     "cm": 1.4,
+     "points": 11,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.4,
+     "points": 30,
+     "join": false
+    }
+   ]
+  },
+  {
+   "step": 344,
+   "label": "turning 2.6 m/s, deck tilted 2.1 deg",
+   "list": [
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.9,
+     "points": 156,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.2,
+     "points": 155,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left thigh",
+     "cm": 10.1,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right thigh",
+     "cm": 9.7,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right thigh",
+     "cm": 9.3,
+     "points": 978,
+     "join": false
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left thigh",
+     "cm": 8.8,
+     "points": 43,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right thigh",
+     "cm": 8.4,
+     "points": 69,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right shin",
+     "cm": 8.4,
+     "points": 381,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right shin",
+     "cm": 8.3,
+     "points": 109,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left shin",
+     "cm": 8.1,
+     "points": 118,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right thigh",
+     "cm": 8.1,
+     "points": 518,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left thigh",
+     "cm": 8,
+     "points": 635,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left shin",
+     "cm": 7.7,
+     "points": 554,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left shin",
+     "cm": 6.3,
+     "points": 389,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right shin",
+     "cm": 6.3,
+     "points": 263,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6.1,
+     "points": 69,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6.1,
+     "points": 96,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.6,
+     "points": 21,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.4,
+     "points": 79,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: left forearm",
+     "cm": 5.4,
+     "points": 245,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right forearm",
+     "cm": 5.4,
+     "points": 247,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.2,
+     "points": 120,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: left forearm",
+     "cm": 5.1,
+     "points": 93,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: right forearm",
+     "cm": 5.1,
+     "points": 97,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left fin",
+     "cm": 4.5,
+     "points": 2044,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left knee pad",
+     "cm": 4.4,
+     "points": 75,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right knee pad",
+     "cm": 4.4,
+     "points": 106,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right fin",
+     "cm": 4.3,
+     "points": 2051,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right leg loop",
+     "b": "Rescuer: right hand",
+     "cm": 4.1,
+     "points": 310,
+     "join": false
+    },
+    {
+     "a": "Rescuer: head and helmet",
+     "b": "Rescuer: trunk and vest",
+     "cm": 3.8,
+     "points": 248,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 3.5,
+     "points": 53,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right leg loop",
+     "b": "Rescuer: right forearm",
+     "cm": 3.3,
+     "points": 244,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right knee pad",
+     "cm": 2.8,
+     "points": 93,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left knee pad",
+     "cm": 2.6,
+     "points": 73,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right thigh",
+     "cm": 2.4,
+     "points": 10,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right hand",
+     "cm": 2.3,
+     "points": 42,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right forearm",
+     "cm": 2.1,
+     "points": 35,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right shin",
+     "cm": 2,
+     "points": 35,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right forearm",
+     "cm": 1.8,
+     "points": 12,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 1.8,
+     "points": 4,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.6,
+     "points": 5,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left fin",
+     "cm": 1.2,
+     "points": 58,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left fin",
+     "b": "Rescuer: left shin",
+     "cm": 1,
+     "points": 29,
+     "join": true
+    }
+   ]
+  },
+  {
+   "step": 382,
+   "label": "turning 0.7 m/s, deck tilted 2.4 deg",
+   "list": [
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.7,
+     "points": 154,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 13.4,
+     "points": 153,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right thigh",
+     "cm": 9.9,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left thigh",
+     "cm": 9.8,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left thigh",
+     "cm": 9.6,
+     "points": 45,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right thigh",
+     "cm": 9.2,
+     "points": 46,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right shin",
+     "cm": 8.3,
+     "points": 380,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left thigh",
+     "cm": 8.1,
+     "points": 629,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left shin",
+     "cm": 8,
+     "points": 117,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right shin",
+     "cm": 8,
+     "points": 119,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right thigh",
+     "cm": 8,
+     "points": 633,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left shin",
+     "cm": 7.9,
+     "points": 469,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right upper arm",
+     "cm": 6.6,
+     "points": 88,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right shin",
+     "cm": 6.4,
+     "points": 399,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left shin",
+     "cm": 6.3,
+     "points": 393,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6,
+     "points": 80,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 5.9,
+     "points": 115,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: left forearm",
+     "cm": 5.8,
+     "points": 110,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.6,
+     "points": 29,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.5,
+     "points": 100,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: right forearm",
+     "cm": 5.5,
+     "points": 110,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.4,
+     "points": 142,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: left forearm",
+     "cm": 5.4,
+     "points": 251,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right forearm",
+     "cm": 5.4,
+     "points": 251,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left fin",
+     "cm": 4.5,
+     "points": 2044,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left knee pad",
+     "cm": 4.4,
+     "points": 75,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right knee pad",
+     "cm": 4.4,
+     "points": 74,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right fin",
+     "cm": 4.3,
+     "points": 2051,
+     "join": true
+    },
+    {
+     "a": "Rescuer: head and helmet",
+     "b": "Rescuer: trunk and vest",
+     "cm": 4,
+     "points": 337,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left forearm",
+     "cm": 3.1,
+     "points": 112,
+     "join": false
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right forearm",
+     "cm": 3,
+     "points": 66,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right knee pad",
+     "cm": 2.9,
+     "points": 63,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left knee pad",
+     "cm": 2.6,
+     "points": 68,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left hand",
+     "cm": 2.3,
+     "points": 36,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right hand",
+     "cm": 2.3,
+     "points": 36,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 1.7,
+     "points": 10,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right forearm",
+     "cm": 1.5,
+     "points": 16,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.4,
+     "points": 33,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left hand",
+     "cm": 1.3,
+     "points": 9,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.1,
+     "points": 15,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.1,
+     "points": 7,
+     "join": false
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: gear in hand or on the belt",
+     "cm": 1.1,
+     "points": 7,
+     "join": false
+    }
+   ]
+  },
+  {
+   "step": 420,
+   "label": "turning 0.3 m/s, deck tilted 2.4 deg",
+   "list": [
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 14.1,
+     "points": 153,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: trunk and vest",
+     "cm": 14.1,
+     "points": 151,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right thigh",
+     "cm": 9.9,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left thigh",
+     "cm": 9.8,
+     "points": 197,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right thigh",
+     "cm": 9.3,
+     "points": 48,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left thigh",
+     "cm": 9.2,
+     "points": 46,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right shin",
+     "cm": 8.4,
+     "points": 384,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right thigh",
+     "b": "Rescuer: right shin",
+     "cm": 8.2,
+     "points": 118,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right thigh",
+     "cm": 8.2,
+     "points": 611,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left thigh",
+     "cm": 8,
+     "points": 566,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left forearm",
+     "b": "Rescuer: left upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: right upper arm",
+     "cm": 7.9,
+     "points": 50,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left shin",
+     "cm": 7.6,
+     "points": 118,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left shin",
+     "cm": 7.3,
+     "points": 471,
+     "join": true
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: right upper arm",
+     "cm": 6.8,
+     "points": 181,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left knee pad",
+     "b": "Rescuer: left shin",
+     "cm": 6.3,
+     "points": 294,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right knee pad",
+     "b": "Rescuer: right shin",
+     "cm": 6.3,
+     "points": 365,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6.1,
+     "points": 74,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 6,
+     "points": 111,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: left upper arm",
+     "cm": 5.6,
+     "points": 28,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right upper arm",
+     "cm": 5.4,
+     "points": 129,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right upper arm",
+     "b": "Rescuer: right forearm",
+     "cm": 5.4,
+     "points": 109,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left hand",
+     "b": "Rescuer: left forearm",
+     "cm": 5.4,
+     "points": 251,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right hand",
+     "b": "Rescuer: right forearm",
+     "cm": 5.4,
+     "points": 249,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left upper arm",
+     "b": "Rescuer: left forearm",
+     "cm": 5.3,
+     "points": 114,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left boot",
+     "b": "Rescuer: left fin",
+     "cm": 4.5,
+     "points": 2044,
+     "join": true
+    },
+    {
+     "a": "Rescuer: left shin",
+     "b": "Rescuer: left knee pad",
+     "cm": 4.4,
+     "points": 93,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right shin",
+     "b": "Rescuer: right knee pad",
+     "cm": 4.3,
+     "points": 84,
+     "join": true
+    },
+    {
+     "a": "Rescuer: right boot",
+     "b": "Rescuer: right fin",
+     "cm": 4.3,
+     "points": 2051,
+     "join": true
+    },
+    {
+     "a": "Rescuer: head and helmet",
+     "b": "Rescuer: trunk and vest",
+     "cm": 4,
+     "points": 344,
+     "join": true
+    },
+    {
+     "a": "Rescuer: trunk and vest",
+     "b": "Rescuer: right forearm",
+     "cm": 3.7,
+     "points": 71,
+     "join": false
+    },
+    {
+     "a": "Rescuer: gear in hand or on the belt",
+     "b": "Rescuer: left upper arm",
+     "cm": 3.6,
+     "points": 73,
+     "join": false
+    },
+    {
+     "a": "Rescuer: left thigh",
+     "b": "Rescuer: left knee pad",
+     "cm": 2.8,
+     "points": 82,
      "join": true
     },
     {
      "a": "Rescuer: right thigh",
      "b": "Rescuer: right knee pad",
      "cm": 2.8,
-     "points": 73,
+     "points": 67,
      "join": true
     },
     {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right forearm",
-     "cm": 2.6,
-     "points": 35,
+     "a": "Rescuer: right forearm",
+     "b": "Rescuer: trunk and vest",
+     "cm": 2.5,
+     "points": 12,
      "join": false
     },
     {
@@ -3095,998 +4124,35 @@
      "a": "Rescuer: right forearm",
      "b": "Rescuer: right hand",
      "cm": 2.3,
-     "points": 42,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left hand",
-     "cm": 1.6,
-     "points": 12,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 1.5,
-     "points": 8,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.4,
-     "points": 35,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left fin",
-     "b": "tanker",
-     "cm": 1.4,
-     "points": 559,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.3,
-     "points": 7,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.2,
-     "points": 9,
-     "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right forearm",
-     "cm": 1.1,
-     "points": 9,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.1,
-     "points": 7,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: left thigh",
-     "cm": 1,
-     "points": 21,
-     "join": false
-    }
-   ]
-  },
-  {
-   "step": 344,
-   "label": "turning 2.6 m/s, deck tilted 2.1 deg",
-   "list": [
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 13.5,
-     "points": 151,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 13.4,
-     "points": 153,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left thigh",
-     "cm": 9.9,
-     "points": 197,
+     "points": 40,
      "join": true
     },
     {
      "a": "Rescuer: right hand",
      "b": "Rescuer: right thigh",
-     "cm": 9.9,
-     "points": 732,
-     "join": false
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right thigh",
-     "cm": 9.4,
-     "points": 58,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right thigh",
-     "cm": 9.4,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left thigh",
-     "cm": 9.1,
-     "points": 44,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right shin",
-     "cm": 8.4,
-     "points": 384,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right thigh",
-     "cm": 8.2,
-     "points": 472,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8.1,
-     "points": 637,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left shin",
-     "cm": 8,
-     "points": 116,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right shin",
-     "cm": 7.8,
-     "points": 90,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left shin",
-     "cm": 7.6,
-     "points": 458,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left shin",
-     "cm": 6.3,
-     "points": 399,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right shin",
-     "cm": 6.3,
-     "points": 238,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6.1,
-     "points": 68,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6,
-     "points": 83,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: left forearm",
-     "cm": 5.7,
-     "points": 98,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.6,
-     "points": 20,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right shin",
-     "cm": 5.6,
-     "points": 269,
-     "join": false
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.5,
-     "points": 81,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: left forearm",
-     "cm": 5.4,
-     "points": 247,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 247,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: right forearm",
-     "cm": 5.2,
-     "points": 99,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right upper arm",
-     "cm": 4.6,
-     "points": 61,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right knee pad",
-     "cm": 4.5,
-     "points": 148,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left fin",
-     "cm": 4.5,
-     "points": 2044,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 4.4,
-     "points": 65,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left knee pad",
-     "cm": 4.4,
-     "points": 72,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right fin",
-     "cm": 4.3,
-     "points": 2051,
-     "join": true
-    },
-    {
-     "a": "Rescuer: head and helmet",
-     "b": "Rescuer: trunk and vest",
-     "cm": 3.8,
-     "points": 243,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left knee pad",
-     "cm": 2.7,
-     "points": 64,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right knee pad",
-     "cm": 2.7,
-     "points": 111,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left hand",
-     "cm": 2.3,
-     "points": 42,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right hand",
-     "cm": 2.3,
-     "points": 40,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right forearm",
-     "cm": 1.8,
-     "points": 13,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.8,
-     "points": 4,
-     "join": false
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right forearm",
-     "cm": 1.5,
-     "points": 26,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right leg loop",
-     "b": "Rescuer: trunk and vest",
-     "cm": 1.3,
-     "points": 14,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left fin",
-     "b": "tanker",
-     "cm": 1.2,
-     "points": 571,
-     "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left forearm",
-     "cm": 1.1,
-     "points": 19,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.1,
-     "points": 10,
-     "join": false
-    }
-   ]
-  },
-  {
-   "step": 382,
-   "label": "turning 0.7 m/s, deck tilted 2.4 deg",
-   "list": [
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 14.1,
-     "points": 151,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 13.9,
-     "points": 147,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right thigh",
-     "cm": 9.9,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left thigh",
-     "cm": 9.8,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right thigh",
-     "cm": 9.4,
-     "points": 48,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left thigh",
-     "cm": 9.2,
-     "points": 49,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right thigh",
-     "cm": 8.2,
-     "points": 637,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right shin",
-     "cm": 8.2,
-     "points": 373,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right shin",
-     "cm": 8.1,
-     "points": 120,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left shin",
-     "cm": 8,
-     "points": 119,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8,
-     "points": 633,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left shin",
-     "cm": 7.8,
-     "points": 475,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left shin",
-     "cm": 6.4,
-     "points": 390,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right shin",
-     "cm": 6.3,
-     "points": 400,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6,
-     "points": 79,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.9,
-     "points": 95,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: left forearm",
-     "cm": 5.7,
-     "points": 112,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 5.7,
-     "points": 113,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.6,
-     "points": 25,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.4,
-     "points": 111,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 109,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: left forearm",
-     "cm": 5.4,
-     "points": 247,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 251,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 4.5,
-     "points": 83,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left fin",
-     "cm": 4.5,
-     "points": 2044,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left knee pad",
-     "cm": 4.4,
-     "points": 74,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right knee pad",
-     "cm": 4.4,
-     "points": 75,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right fin",
-     "cm": 4.3,
-     "points": 2051,
-     "join": true
-    },
-    {
-     "a": "Rescuer: head and helmet",
-     "b": "Rescuer: trunk and vest",
-     "cm": 3.9,
-     "points": 266,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left knee pad",
-     "cm": 2.9,
-     "points": 64,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right knee pad",
-     "cm": 2.9,
-     "points": 64,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right forearm",
-     "cm": 2.8,
-     "points": 54,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left hand",
-     "cm": 2.3,
-     "points": 40,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right hand",
-     "cm": 2.3,
-     "points": 40,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left forearm",
-     "cm": 2.2,
-     "points": 57,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 2.1,
-     "points": 11,
-     "join": false
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right forearm",
-     "cm": 1.6,
-     "points": 14,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.1,
-     "points": 12,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1,
-     "points": 7,
-     "join": false
-    }
-   ]
-  },
-  {
-   "step": 420,
-   "label": "turning 0.3 m/s, deck tilted 2.4 deg",
-   "list": [
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 14.3,
-     "points": 155,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: trunk and vest",
-     "cm": 14,
-     "points": 151,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right thigh",
-     "cm": 9.8,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left thigh",
-     "cm": 9.7,
-     "points": 197,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left thigh",
-     "cm": 9,
-     "points": 45,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right thigh",
-     "cm": 9,
-     "points": 48,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left thigh",
-     "cm": 8.1,
-     "points": 561,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right thigh",
-     "cm": 8,
-     "points": 509,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right shin",
-     "cm": 8,
-     "points": 376,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right upper arm",
-     "cm": 7.9,
-     "points": 50,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left shin",
-     "cm": 7.5,
-     "points": 116,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right shin",
-     "cm": 7.4,
-     "points": 109,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left shin",
-     "cm": 7.2,
-     "points": 458,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left knee pad",
-     "b": "Rescuer: left shin",
-     "cm": 6.3,
-     "points": 287,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right knee pad",
-     "b": "Rescuer: right shin",
-     "cm": 6.3,
-     "points": 255,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 6.1,
-     "points": 103,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: right upper arm",
-     "cm": 6,
-     "points": 153,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: trunk and vest",
-     "cm": 5.7,
-     "points": 72,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left upper arm",
-     "b": "Rescuer: left forearm",
-     "cm": 5.7,
-     "points": 109,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.6,
-     "points": 41,
-     "join": true
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right upper arm",
-     "cm": 5.4,
-     "points": 105,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left upper arm",
-     "cm": 5.4,
-     "points": 110,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right upper arm",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 112,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: left forearm",
-     "cm": 5.4,
-     "points": 247,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right forearm",
-     "cm": 5.4,
-     "points": 247,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left boot",
-     "b": "Rescuer: left fin",
-     "cm": 4.5,
-     "points": 2044,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left shin",
-     "b": "Rescuer: left knee pad",
-     "cm": 4.4,
-     "points": 95,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right shin",
-     "b": "Rescuer: right knee pad",
-     "cm": 4.4,
-     "points": 122,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right boot",
-     "b": "Rescuer: right fin",
-     "cm": 4.3,
-     "points": 2051,
-     "join": true
-    },
-    {
-     "a": "Rescuer: head and helmet",
-     "b": "Rescuer: trunk and vest",
-     "cm": 3.8,
-     "points": 248,
-     "join": true
-    },
-    {
-     "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left forearm",
-     "cm": 3.3,
-     "points": 115,
-     "join": false
-    },
-    {
-     "a": "Rescuer: trunk and vest",
-     "b": "Rescuer: right forearm",
-     "cm": 2.9,
-     "points": 47,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left thigh",
-     "b": "Rescuer: left knee pad",
-     "cm": 2.7,
-     "points": 81,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right thigh",
-     "b": "Rescuer: right knee pad",
-     "cm": 2.7,
-     "points": 98,
-     "join": true
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: left hand",
-     "cm": 2.3,
-     "points": 40,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: right hand",
-     "cm": 2.3,
-     "points": 40,
-     "join": true
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: trunk and vest",
      "cm": 2,
-     "points": 10,
+     "points": 44,
      "join": false
     },
     {
      "a": "Rescuer: gear in hand or on the belt",
-     "b": "Rescuer: left hand",
-     "cm": 1.6,
-     "points": 12,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left hand",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.5,
-     "points": 32,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right hand",
-     "b": "Rescuer: right thigh",
-     "cm": 1.4,
-     "points": 33,
-     "join": false
-    },
-    {
-     "a": "Rescuer: left forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.3,
-     "points": 5,
+     "b": "Rescuer: left forearm",
+     "cm": 1.7,
+     "points": 42,
      "join": false
     },
     {
      "a": "Rescuer: gear in hand or on the belt",
      "b": "Rescuer: right forearm",
-     "cm": 1.1,
-     "points": 10,
+     "cm": 1.3,
+     "points": 14,
      "join": false
     },
     {
      "a": "Rescuer: left upper arm",
      "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.1,
+     "cm": 1.2,
      "points": 9,
-     "join": false
-    },
-    {
-     "a": "Rescuer: right forearm",
-     "b": "Rescuer: gear in hand or on the belt",
-     "cm": 1.1,
-     "points": 6,
      "join": false
     }
    ]

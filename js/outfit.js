@@ -66,16 +66,14 @@ const TORSO = {
   // a shirt: waistband, collar, buttons and a pocket
   shirt: [['rbox', [.44, .05, .285, .02], 'leg', [0, .24, 0], nl], ...two(s => ['rbox', [.11, .05, .07, .018], ['shade', 'suit', 1.25, .85], [s * .075, .545, -.105], { line: false, rot: [0, 0, s * -.45] }]),
     ...[.31, .39, .47].map(y => ['ball', [.017, 8, 6], ['shade', 'suit', .6], [0, y, -.137], nl]), ['rbox', [.1, .09, .016, .006], ['shade', 'suit', .86], [.115, .43, -.134], nl]],
-  // a lifejacket: zip, reflective tape, collar, patches, chest strap and buckle, a whistle on its cord, and a strip across the back
-  lifejacket: [['rbox', [.47, .38, .36, .11], ORANGE, [0, .37, -.01]], ['rbox', [.035, .3, .02, .008], INK, [0, .37, -.195], nl], ['rbox', [.48, .055, .37, .02], 0xffffff, [0, .29, -.01], nl], ['torus', [.15, .055, 8, 18], ORANGE, [0, .58, 0], { rot: [PI / 2, 0, 0], raw: [null, null, -.01] }],
-    ...two(s => ['rbox', [.1, .065, .02, .006], PALE, [s * .125, .475, -.186], nl]), ['rbox', [.48, .035, .37, .014], INK, [0, .395, -.01], nl], ['rbox', [.075, .06, .03, .01], 0x59636e, [.1, .395, -.195], nl],
-    ['pill', [.014, .05], GOLD, [-.15, .33, -.2], { rot: [0, 0, .3], line: false }], ['rbox', [.42, .05, .1, .02], PALE, [0, .5, .16], nl]],
+  // the lifejackets (js/jacket.js): a ship's passenger jacket, and the cheap foam block a few ashore put on over their shirt
+  lifejacket: [['jacket', 'E']], foamBlock: [['jacket', 'A']],
   // a rescue harness: shoulder straps, waist strap, lifting ring, radio with its aerial and lamp, a pouch at the hip and a pack on the back of the belt
   harness: [...two(s => ['rbox', [.055, .42, .3, .02], 'strap', [s * .12, .36, 0], nl]), ['rbox', [.44, .06, .3, .025], 'strap', [0, .27, 0], nl], ['torus', [.035, .012, 6, 12], PALE, [0, .42, -.16], nl],
     ['rbox', [.085, .11, .055, .018], INK, [-.125, .46, -.155], nl], ['pill', [.008, .09], INK, [-.15, .56, -.15], nl], ['ball', [.016, 8, 6], 0xff4a3a, [-.105, .5, -.185], { line: false, mat: { basic: true } }],
     ['rbox', [.11, .1, .05, .015], 'strap', [.12, .14, -.14], nl], ['rbox', [.3, .16, .05, .02], INK, [0, .1, .15], nl]],
-  // what a swimmer carries: two spare strops coiled at the left hip, the flare pistol in its holster at the right, a rescue knife handle down on the chest strap
-  swimmerKit: [...[-.075, .045].map(z => ['torus', [.062, .014, 6, 14], GOLD, [-.235, .085, z], { rot: [0, 1.57, 0], size: [1, 1.55, 1], line: false, as: 'spare', keep: true }]),
+  // what a swimmer carries: two spare strops (js/strop.js) hung from the belt at the left hip, the flare pistol in its holster at the right, a rescue knife handle down on the chest strap
+  swimmerKit: [...[-.075, .045].map(z => ['strop', [], null, [-.25, .2, z]]),
     ['rbox', [.045, .13, .11, .015], INK, [.232, .1, 0], nl], ['rbox', [.034, .05, .15, .01], ORANGE, [.24, .185, -.015], { line: false, as: 'pistol', keep: true }],
     ['rbox', [.034, .13, .026, .008], INK, [-.1, .43, -.165], nl], ['rbox', [.03, .055, .03, .008], 0xf2c230, [-.1, .52, -.165], nl]],
   crashAxe: [['rbox', [.03, .32, .034, .012], 0x8a5a2b, [.255, -.02, .1], nl], ['rbox', [.034, .09, .11, .008], 0xd6332a, [.255, .12, .13], nl], ['rbox', [.03, .09, .02, .004], 0xc9ced3, [.255, .12, .19], nl]], // in a loop behind the right hip, head up
@@ -168,7 +166,7 @@ function wear(d, o = {}) {
   const top = fire ? 'turnout' : suit ? 'pressure' : d.dry ? 'shirt' : L.kit === 'survivor' ? 'lifejacket' : L.kit === 'rescue' ? 'vest' : 'harness';
   return { name: (fire ? 'firefighter' : suit ? 'pressure suit' + (d.nohat ? ', helmet off' : '') : (crew ? (hat === 'flightHelmet' ? 'flight crew' : 'rescue swimmer') + ', ' : '') + top) + (gear ? ' + swimmer\'s gear' + (d.axe ? ' + axe' : '') : ''),
     body: 'human', fat: suit ? 1.27 : 1, bands: fire ? [was ? 'turnout0' : 'turnout'] : suit ? ['suitRings'] : crew ? ['rescue', L.kit === 'rescue' ? 'vestLoops' : 'loops', 'kneePads'] : space || was ? ['suitHems'] : ['hems'], hands: d.D.back ? 'hand1' : 'hand', /* hand1: the one hand (js/hand.js), made by Art.hand1 as class Figure makes it, on the approved body. Where that makes none the rows of `hand` stand in */ feet: crew ? [was ? 'fins0' : 'fins', was ? 'swimBoots0' : 'swimBoots'] : fire ? (was ? 'fireBoots0' : 'fireBoots') : space || was ? 'suitBoots' : 'boots',
-    torso: [...(top === 'vest' ? ['vestTrunk', 'vest'] : ['trunk', top, 'buckle']), ...(gear ? ['swimmerKit'] : []), ...(gear && d.axe ? ['crashAxe'] : [])], inHand: gear, head: ['skull', ...(d.hurt ? ['dressing'] : [])], hat: HATS[hat] ? hat : null, ears: H.ears !== false,
+    torso: [...(top === 'vest' ? ['vestTrunk', 'vest'] : ['trunk', top, ...(top === 'shirt' && !space && globalThis.Jacket.of(d) ? ['foamBlock'] : []), 'buckle']), ...(gear ? ['swimmerKit'] : []), ...(gear && d.axe ? ['crashAxe'] : [])], inHand: gear, head: ['skull', ...(d.hurt ? ['dressing'] : [])], hat: HATS[hat] ? hat : null, ears: H.ears !== false,
     col: { cuff: fire ? L.suit : suit ? L.band : crew ? INK : ['shade', 'suit', 1.22, .82], strap: RED }, ...o.wear };
 }
 
@@ -186,7 +184,8 @@ function build(d, o = {}) {
   const stuff = (c, m) => !m ? colour(c) : m.back ? A.toon(colour(c), { side: T.BackSide }) : m.basic ? new T.MeshBasicMaterial({ color: colour(c) }) : m.glass ? new T.MeshToonMaterial({ color: colour(c), transparent: true, opacity: m.glass, gradientMap: A.steps, ...(m.double ? { side: T.DoubleSide } : null), ...(m.noDepth ? { depthWrite: false } : null) }) : A.toon(colour(c), { side: T.DoubleSide });
   // one row, fixed to p. side: 1 on the left hand, -1 on the right
   const put = (p, [k, v, c, at, more = {}], side = 1) => {
-    if (k === 'vest') return globalThis.Vest.on(p, S);
+    if (k === 'strop') { const q = globalThis.Strop.make('belt', S); q.position.set(...at.map(x => x * S)); q.userData.keep = true; p.add(q); (out.spare || (out.spare = [])).push(q); return q; }
+    if (k === 'vest') return globalThis.Vest.on(p, S); if (k === 'jacket') return globalThis.Jacket.on(v, p, S);
     if (k === 'finA') { const fa = globalThis.Fin.make(S, colour(c)); p.add(fa); p.userData.fa = fa; return p; }
     if (k === 'boot1') { A.boot1(p, S, side, colour(c), !!v[0]); return p; } // side: -1 the left foot, 1 the right
     const q = { line: more.line, cast: more.cast, rot: more.rot, size: more.size }; for (const n in q) if (q[n] === undefined) delete q[n];
