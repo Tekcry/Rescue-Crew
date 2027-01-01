@@ -59,3 +59,11 @@ Rules for that block:
 ## 4. If your move has no scene
 
 Add one file in `<kit>/scenes/` (copy the nearest; `KIT.md` "Add a scene", about ten lines) on YOUR branch, and say so in the report. Scenes are new files, so they merge cleanly.
+
+## The check as a gate: --baseline
+
+`node handover/tools/kit/check.js all --baseline` (or scenes, an area, changed) exits 0 unless something got WORSE than handover/tools/kit/baseline/: a pair that is not in it, or one more than 1 cm deeper. It prints what improved. All 50 scenes take about 5 minutes, three at a time, with no pictures. A failing scene is run a second time and fails only on what fails both times.
+
+A pass is not a clean scene: known overlaps stay known. Joint limits and slides are not judged, and the two space scenes cannot be measured.
+
+To accept a change on purpose, or after an improvement: `node handover/tools/kit/check.js <scene ...> --rebaseline`, then commit the files with the reason.

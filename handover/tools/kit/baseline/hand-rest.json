@@ -1,0 +1,18 @@
+{
+ "scene": "hand-rest",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 61,
+ "pairs": {
+  "On the floor: left shin | On the floor: torso": 8.8,
+  "On the floor: left thigh | helicopter cabin floor": 2.4,
+  "On the floor: right foot | helicopter cabin floor": 2.3,
+  "On the floor: right shin | On the floor: torso": 8.7,
+  "Pilot: left foot | helicopter winch operator seat and cabin fittings": 3.1,
+  "Pilot: left hand | Pilot: left shin": 6.8,
+  "Pilot: left hand | Pilot: left thigh": 7,
+  "Pilot: left shin | helicopter winch operator seat and cabin fittings": 12.6,
+  "Pilot: left thigh | helicopter winch operator seat and cabin fittings": 12.4,
+  "Pilot: right foot | helicopter winch operator seat and cabin fittings": 3.7
+ }
+}

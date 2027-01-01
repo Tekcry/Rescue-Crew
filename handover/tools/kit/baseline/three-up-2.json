@@ -1,0 +1,22 @@
+{
+ "scene": "three-up-2",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 229,
+ "pairs": {
+  "Rescuer 1: left shin | strop loop on the hook": 2.5,
+  "Rescuer 1: left thigh | strop loop on the hook": 3.4,
+  "Rescuer 1: right forearm | Rescuer 3: left upper arm": 2.4,
+  "Rescuer 1: right upper arm | Rescuer 3: left upper arm": 7,
+  "Rescuer 2: torso | helicopter winch operator seat and cabin fittings": 4.8,
+  "Rescuer 3: head | hook": 8.2,
+  "Rescuer 3: left foot | helicopter skid step": 5.7,
+  "Rescuer 3: left forearm | hook": 6.4,
+  "Rescuer 3: left hand | hook": 6.4,
+  "Rescuer 3: right foot | helicopter skid step": 6.2,
+  "Rescuer 3: right hand | strop loop on the hook": 4.8,
+  "Rescuer 3: right shin | strop loop on the hook": 2.5,
+  "Rescuer 3: right thigh | strop loop on the hook": 4.1,
+  "Rescuer 3: torso | helicopter door sill and frame": 6.5
+ }
+}

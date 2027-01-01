@@ -1,0 +1,16 @@
+{
+ "scene": "dive",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 145,
+ "pairs": {
+  "Rescuer: left foot | helicopter skid step": 5.3,
+  "Rescuer: left forearm | Rescuer: torso": 9.3,
+  "Rescuer: left hand | Rescuer: left upper arm": 3.1,
+  "Rescuer: left hand | Rescuer: torso": 3.1,
+  "Rescuer: left thigh | Rescuer: left upper arm": 4.3,
+  "Rescuer: right foot | helicopter skid step": 5.9,
+  "Rescuer: right hand | Rescuer: right upper arm": 4.4,
+  "Rescuer: right upper arm | helicopter door sill and frame": 2.8
+ }
+}
