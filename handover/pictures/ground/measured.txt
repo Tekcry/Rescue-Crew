@@ -8,3 +8,5 @@ deck AFTER: steps on the surface 300 of 300; BOOT SUNK worst 0.0 cm, steps over 
 Drawn surface above the sim's floor (ground-skin.js, 1 Jan, v0.5.41): pitched house roof 12.1 cm (81 places, 11.2 to 13.0); flat roof 3.0 cm; tender deck 3.0 cm; tanker deck 0.5 cm; rig decks 0.0 cm; rig stairs -0.5 cm.
 
 On v0.5.42 (walking 3 m/s), ground-clamp-rc2: roof AFTER boot sunk over 2 cm in 16 of 270 steps (6 to 9 cm, fin 22 to 29 cm): one quarter-second stretch mid-slope just after the turn, cause not found. Crossed steps 0.
+
+ground-clamp-rc3 on v0.5.44, roof with the dangle flag left set as after a swim (STALE=1): boot sunk 0.0 cm, 0 of 270 steps; fin 0.0. Without the fix the same walk: boot 19.2 cm, 207 of 270 steps.
