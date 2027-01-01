@@ -4,7 +4,7 @@
 // It also leaves the body of anybody else who dies out of the water. It stands in for ditch, rules and end of sim.js. All of it is sim state, and the same on every machine.
 (function () {
 const { Sim, DT, clamp } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), P = Sim.prototype, W = {};
-const BODIES = 8, WAIT = Rescue.RELIEF || { squall: [45, 1e9], storm: [90, 1], monster: [0, 0] } /* RELIEF of sim.js, or the same numbers where it keeps them to itself */, NEVER = 1e9;
+const BODIES = 8, WAIT = Rescue.RELIEF || { squall: [45, 1e9], storm: [90, 1], monster: [0, 0] } /* RELIEF of sim.js, or the same numbers where it keeps them to itself */, NEVER = 1e9, STRAND = 12;
 const die0 = P.die, rules0 = P.rules, end0 = P.end;
 const relief = {
   // Base is told the helicopter is lost. If a relief is already on its way, the helicopter comes with it; if there is one left to send, it is sent; if not, nothing comes
@@ -49,6 +49,7 @@ const relief = {
     this.corpseStep(); if (!this.over) { if (this.crash) this.crashStep(); if (this.downT !== null && this.reliefT != null && this.t >= this.reliefT) this.heliRelief(); /* before sim.js brings the rest of the relief: they need a helicopter to come in */ }
     const r = rules0.call(this, live); if (this.downT !== null) this.downT = NEVER; /* nothing comes of itself: it is not a clock any more */
     /* nobody left who can act, and nothing coming: it ends here */ if (!this.over && this.reliefT == null && !this.crash && this.swimmers.every(d => d.mode === 'dead')) end0.call(this, 'crew');
+    /* the helicopter is lost, no other is coming and there is no boat: whoever of the crew still lives can save nobody more and cannot be fetched. The rescue ends once the wreck has come to rest and the crew have had STRAND seconds to see how it stands - not never */ if (!this.over && this.downT !== null && this.reliefT == null && !this.crash && !this.rib && this.t >= this.downAt + STRAND) end0.call(this, 'crew');
     return r;
   },
   // sim.js ends the rescue the moment everybody is dead with the helicopter down. That holds only when no relief is coming, and not while those aboard have yet to come to rest

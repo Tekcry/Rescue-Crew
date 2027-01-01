@@ -163,7 +163,7 @@ function wear(d, o = {}) {
   const fire = L.kit === 'turnout', suit = L.kit === 'pressure', space = suit || L.kit === 'station', crew = own && !fire && !space, gear = own && d.own.strops !== undefined, was = !d.D.back; /* was: still on the old skeleton, which keeps the old boot */
   const top = fire ? 'turnout' : suit ? 'pressure' : d.dry ? 'shirt' : L.kit === 'survivor' ? 'lifejacket' : 'harness';
   return { name: (fire ? 'firefighter' : suit ? 'pressure suit' + (d.nohat ? ', helmet off' : '') : (crew ? (hat === 'flightHelmet' ? 'flight crew' : 'rescue swimmer') + ', ' : '') + top) + (gear ? ' + swimmer\'s gear' + (d.axe ? ' + axe' : '') : ''),
-    body: 'human', fat: suit ? 1.27 : 1, bands: fire ? [was ? 'turnout0' : 'turnout'] : suit ? ['suitRings'] : crew ? ['rescue', 'kneePads'] : space || was ? ['suitHems'] : ['hems'], hands: 'hand', feet: crew ? ['fins', was ? 'swimBoots0' : 'swimBoots'] : fire ? (was ? 'fireBoots0' : 'fireBoots') : space || was ? 'suitBoots' : 'boots',
+    body: 'human', fat: suit ? 1.27 : 1, bands: fire ? [was ? 'turnout0' : 'turnout'] : suit ? ['suitRings'] : crew ? ['rescue', 'kneePads'] : space || was ? ['suitHems'] : ['hems'], hands: d.D.back ? 'hand1' : 'hand', /* hand1: the one hand (js/hand.js), made by Art.hand1 as class Figure makes it, on the approved body. Where that makes none the rows of `hand` stand in */ feet: crew ? ['fins', was ? 'swimBoots0' : 'swimBoots'] : fire ? (was ? 'fireBoots0' : 'fireBoots') : space || was ? 'suitBoots' : 'boots',
     torso: ['trunk', top, 'buckle', ...(gear ? ['swimmerKit'] : []), ...(gear && d.axe ? ['crashAxe'] : [])], inHand: gear, head: ['skull', ...(d.hurt ? ['dressing'] : [])], hat: HATS[hat] ? hat : null, ears: H.ears !== false,
     col: { cuff: fire ? L.suit : suit ? L.band : crew ? INK : ['shade', 'suit', 1.22, .82], strap: RED, loop: L.loop ?? RED }, ...o.wear };
 }
@@ -198,7 +198,7 @@ function build(d, o = {}) {
   // hands and feet
   out.ends = ['aL', 'aR', 'fL', 'fR'].map((k, i) => { const foot = i > 1, m = new T.Group(); m.matrixAutoUpdate = false; g.add(m); 
     if (foot && Array.isArray(W.feet)) { const pair = W.feet.map(n => { const q = new T.Group(); for (const row of FEET[n]) put(q, row, i === 2 ? -1 : 1); if (globalThis.Scenery) Scenery.bake(q); q.userData.keep = true; m.add(q); return q; }); pair[0].visible = false; (out.fins || (out.fins = [])).push(pair); } /* fins and boots: the figure's update shows one of the two */
-    else for (const row of (foot ? FEET[W.feet] : HANDS[W.hands])) put(m, row, foot ? (i === 2 ? -1 : 1) : i ? -1 : 1);
+    else { const hd = !foot && W.hands === 'hand1' ? A.hand1(m, d, A.LOOK[d.look] || L, S, i) : null; if (hd) (out.hands || (out.hands = []))[i] = hd; else for (const row of (foot ? FEET[W.feet] : HANDS[W.hands] || HANDS.hand)) put(m, row, foot ? (i === 2 ? -1 : 1) : i ? -1 : 1); }
     if (!dog && globalThis.Scenery) Scenery.bake(m); return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot, dog ? legs[k[1]][foot ? 1 : 0] : null]; });
   for (const n of W.torso) for (const row of TORSO[n]) put(torso, row);
   if (W.inHand) { out.inHand = A.mesh(shape(IN_HAND[0], IN_HAND[1]), colour(IN_HAND[2]), { line: false }); out.inHand.visible = false; g.add(out.inHand); }

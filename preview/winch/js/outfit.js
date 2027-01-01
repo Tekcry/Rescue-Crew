@@ -9,7 +9,10 @@ const nl = { line: false }, two = f => [f(-1), f(1)]; // nl: no outline. two: on
 
 // ---- Sizes ----
 // Limb thickness, in metres on a body of size 1. Bands, cuffs and boot tops are given as so much MORE than the limb they ride on, so a change of body changes them all.
-const LIMB = { human: { up: .078, fore: .068, thigh: .1, shin: .085 }, dog: { up: .062, fore: .05, thigh: .075, shin: .052 } };
+// human: the approved body. human0: the body before it, for whoever is still on the old skeleton (fire, space: a skeleton without `back`).
+const LIMB = { human: { up: .07, fore: .058, thigh: .09, shin: .074 }, human0: { up: .078, fore: .068, thigh: .1, shin: .085 }, dog: { up: .062, fore: .05, thigh: .068, shin: .052 } };
+// A dog's legs are drawn from its flanks, not from the spine: [root joint, how much shorter, out to the side, along the spine, down from it]
+const FLANK = { fore: ['s', .22 / .34, .04, .01, .12], hind: ['h', .22 / .36, .05, .04, .13] };
 const BONES = [['up', 's', 'e', 0], ['fore', 'e', 'a', 1], ['thigh', 'h', 'k', 0], ['shin', 'k', 'f', 1]]; // [limb, from joint, to joint, which of the two lengths (d.D.arm or d.D.leg)]
 
 // ---- Pieces ----
@@ -23,20 +26,28 @@ const BONES = [['up', 's', 'e', 0], ['fore', 'e', 'a', 1], ['thigh', 'h', 'k', 0
 //           raw: [x, y, z] (not scaled with the body; as the game has it today), mat: { double } | { glass: opacity, double, noDepth } | { basic } }
 // A ring round a limb is [limb, how much thicker than the limb, how tall, colour, how far along it]: along is metres from the middle, or [which length, times, plus].
 const BANDS = {
-  turnout: [['fore', .006, .045, HIVIS, ['fa', .5, -.1]], ['shin', .007, .05, HIVIS, ['sh', .5, -.13]], ['up', .006, .045, HIVIS, 0]], // reflective bands on a turnout coat and trousers
+  turnout0: [['fore', .006, .045, HIVIS, ['fa', .5, -.1]], ['shin', .007, .05, HIVIS, ['sh', .5, -.13]], ['up', .006, .045, HIVIS, 0]], // the same on the old skeleton, over the old boot
+  turnout: [['fore', .006, .045, HIVIS, ['fa', .5, -.1]], ['shin', .007, .044, HIVIS, ['sh', .5, -.133]], ['up', .006, .045, HIVIS, 0]], // reflective bands on a turnout coat and trousers
   suitRings: [['up', .006, .06, 'band', 0], ['fore', .005, .03, STEEL, .02], ['thigh', .006, .06, 'band', -.04], ['shin', .005, .03, STEEL, .02]], // a pressure suit: the wearer's colour, and the rings of its joints
   rescue: [['up', .007, .05, PALE, -.02], ['thigh', .008, .035, 'loop', ['th', -.5, .12]]], // arm bands and the harness leg loops
-  kneePads: [['shin', .011, .1, INK, ['sh', -.5, .03]]],
-  hems: [['shin', .008, .045, ['shade', 'leg', .72], ['sh', .5, -.07]]] // trouser hems
+  kneePads: [], // not a ring any more: see KNEE
+  hems: [['shin', .008, .045, ['shade', 'leg', .72], ['sh', .5, -.135]]], // trouser hems, over the top of the boot's cuff
+  suitHems: [['shin', .008, .045, ['shade', 'leg', .72], ['sh', .5, -.07]]] // the same over a suit's boot
 };
 const HANDS = {
   hand: [['ball', [.092], 'glove', null, { size: [1, 1.08, .9] }], ['ball', [.042], 'glove', [['side', .068], .03, -.055], nl], ['rod', [['fore', .015], .06, ['fore', .015], 12], 'cuff', [0, .105, 0], nl]], // palm, thumb, cuff
   paw: [['ball', [.07], 'glove']]
 };
+// A swimmer's knee pads: a group at the knee joint, turned each frame by the figure's update so the pad faces where the knee points. Rows as elsewhere; 'strap' is the band round the back of the knee, as much wider than the thigh as given.
+const KNEE = [['ball', [1, 18, 12], SLATE, [0, 0, -.062], { line: false, size: [.06, .076, .046] }], ['ball', [1, 18, 12], INK, [0, 0, -.06], { line: false, size: [.073, .09, .042] }], ['strap', [['thigh', .005]], INK, null, nl]];
 const FEET = {
-  boots: [['rbox', [.15, .13, .28, .055], 'boot', [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x4a5260, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', 'boot', 1.45], [0, .085, .01], nl]], // boot, sole, top
-  fireBoots: [['rbox', [.15, .13, .28, .055], 'boot', [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x15181d, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', 'boot', 1.6], [0, .085, .01], nl], ['rbox', [.155, .03, .1, .01], HIVIS, [0, .03, -.175], nl]],
+  boots: [['boot1', [0], 'boot']], // boot 1, the rounded work boot (Art.boot1: boot, sole, shaft and cuff in one row; [1] adds a firefighter's reflective strip)
+  suitBoots: [['rbox', [.15, .13, .28, .055], 'boot', [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x4a5260, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', 'boot', 1.45], [0, .085, .01], nl]], // a suit's boot, and the station's: boot, sole, top
+  fireBoots: [['boot1', [1], 'boot']],
+  fireBoots0: [['rbox', [.15, .13, .28, .055], 'boot', [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x15181d, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', 'boot', 1.6], [0, .085, .01], nl], ['rbox', [.155, .03, .1, .01], HIVIS, [0, .03, -.175], nl]], // the old skeleton's firefighter boot: the fire mission keeps it until its own fitting
+  swimBoots0: [['rbox', [.15, .13, .28, .055], INK, [0, 0, -.07]], ['rbox', [.165, .04, .3, .015], 0x4a5260, [0, -.062, -.07], nl], ['rod', [['shin', .013], .05, ['shin', .013], 12], ['shade', INK, 1.45], [0, .085, .01], nl]],
   fins: [['rbox', [.15, .1, .2, .045], INK, [0, 0, -.03]], ['rbox', [.23, .035, .34, .016], 'boot', [0, -.03, -.26]]], // foot pocket and blade
+  swimBoots: [['boot1', [0], INK]], // a swimmer's boots, shown when the fins are off
   paw: [['ball', [.07], 'glove']]
 };
 const TORSO = {
@@ -149,10 +160,10 @@ const PEOPLE = {
 function wear(d, o = {}) {
   const L = o.person || PEOPLE[d.look], own = !!d.own, hat = L.kit === 'pressure' && d.nohat ? L.bare : L.head, H = HATS[hat] || {};
   if (d.dog) return { name: d.dry ? 'dog, dry' : 'dog', body: 'dog', fat: 1, bands: [], hands: 'paw', feet: 'paw', torso: ['dogBody', d.dry ? 'dogCollar' : 'dogJacket', 'dogTail'], head: ['dogSkull', ...(d.hurt ? ['dressing'] : []), 'dogFace'], hat: null, ears: false, col: {}, ...o.wear };
-  const fire = L.kit === 'turnout', suit = L.kit === 'pressure', space = suit || L.kit === 'station', crew = own && !fire && !space, gear = own && d.own.strops !== undefined;
+  const fire = L.kit === 'turnout', suit = L.kit === 'pressure', space = suit || L.kit === 'station', crew = own && !fire && !space, gear = own && d.own.strops !== undefined, was = !d.D.back; /* was: still on the old skeleton, which keeps the old boot */
   const top = fire ? 'turnout' : suit ? 'pressure' : d.dry ? 'shirt' : L.kit === 'survivor' ? 'lifejacket' : 'harness';
   return { name: (fire ? 'firefighter' : suit ? 'pressure suit' + (d.nohat ? ', helmet off' : '') : (crew ? (hat === 'flightHelmet' ? 'flight crew' : 'rescue swimmer') + ', ' : '') + top) + (gear ? ' + swimmer\'s gear' + (d.axe ? ' + axe' : '') : ''),
-    body: 'human', fat: suit ? 1.27 : 1, bands: fire ? ['turnout'] : suit ? ['suitRings'] : crew ? ['rescue', 'kneePads'] : ['hems'], hands: 'hand', feet: crew ? 'fins' : fire ? 'fireBoots' : 'boots',
+    body: 'human', fat: suit ? 1.27 : 1, bands: fire ? [was ? 'turnout0' : 'turnout'] : suit ? ['suitRings'] : crew ? ['rescue', 'kneePads'] : space || was ? ['suitHems'] : ['hems'], hands: d.D.back ? 'hand1' : 'hand', /* hand1: the one hand (js/hand.js), made by Art.hand1 as class Figure makes it, on the approved body. Where that makes none the rows of `hand` stand in */ feet: crew ? ['fins', was ? 'swimBoots0' : 'swimBoots'] : fire ? (was ? 'fireBoots0' : 'fireBoots') : space || was ? 'suitBoots' : 'boots',
     torso: ['trunk', top, 'buckle', ...(gear ? ['swimmerKit'] : []), ...(gear && d.axe ? ['crashAxe'] : [])], inHand: gear, head: ['skull', ...(d.hurt ? ['dressing'] : [])], hat: HATS[hat] ? hat : null, ears: H.ears !== false,
     col: { cuff: fire ? L.suit : suit ? L.band : crew ? INK : ['shade', 'suit', 1.22, .82], strap: RED, loop: L.loop ?? RED }, ...o.wear };
 }
@@ -160,7 +171,9 @@ function wear(d, o = {}) {
 // ---- The builder ----
 // Makes what class Figure's constructor makes, with the same names (g, torso, head, bones, ends, spare, pistol, inHand, eyes, brows, mouth, ears, tail), from a doll d: { S, D, p, look, dog, dry, own, ... }.
 function build(d, o = {}) {
-  const A = globalThis.Art, T = THREE, S = d.S, L = o.person || PEOPLE[d.look], W = wear(d, o), R = LIMB[W.body], fat = W.fat, out = { d, wear: W, bones: [] };
+  const A = globalThis.Art, T = THREE, S = d.S, L = o.person || PEOPLE[d.look], W = wear(d, o), R = LIMB[W.body === 'human' && !d.D.back ? 'human0' : W.body], fat = W.fat, out = { d, wear: W, bones: [] };
+  const dog = W.body === 'dog', l = Math.hypot(d.D.sh ? d.D.sh[1] : 0, d.D.back || 0); out.tilt = !dog && d.D.back ? [d.D.sh[1] / l, d.D.back / l] : null; // the trunk leans forward of the hips-to-shoulders line
+  const flank = (s, arm) => { const [j, k, x, y, z] = FLANK[arm ? 'fore' : 'hind']; return [d.p[j + s], k, s === 'L' ? -x : x, y, z]; }, legs = dog ? { L: [flank('L', 1), flank('L')], R: [flank('R', 1), flank('R')] } : null;
   const lite = { 12: 0, 9: 1, 6: 2 }[A.rod(1, 1, 1, 12).parameters.radialSegments] || 0; // how coarse the game is building just now (Art.lite): background people have fewer faces
   const ball = (r, a = 16, b = 10) => new T.SphereGeometry(r, lite ? Math.min(a, lite > 1 ? 10 : 12) : a, lite ? Math.min(b, lite > 1 ? 7 : 8) : b), pill = (r, l) => new T.CapsuleGeometry(r, l, lite > 1 ? 1 : lite ? 2 : 3, lite > 1 ? 6 : lite ? 8 : 10);
   const colour = c => typeof c === 'number' ? c : Array.isArray(c) ? new T.Color(colour(c[1])).multiplyScalar(c[3] !== undefined && colour(c[1]) === 0xfafafa ? c[3] : c[2]).getHex() : c in W.col ? colour(W.col[c]) : L[c];
@@ -169,6 +182,7 @@ function build(d, o = {}) {
   const stuff = (c, m) => !m ? colour(c) : m.back ? A.toon(colour(c), { side: T.BackSide }) : m.basic ? new T.MeshBasicMaterial({ color: colour(c) }) : m.glass ? new T.MeshToonMaterial({ color: colour(c), transparent: true, opacity: m.glass, gradientMap: A.steps, ...(m.double ? { side: T.DoubleSide } : null), ...(m.noDepth ? { depthWrite: false } : null) }) : A.toon(colour(c), { side: T.DoubleSide });
   // one row, fixed to p. side: 1 on the left hand, -1 on the right
   const put = (p, [k, v, c, at, more = {}], side = 1) => {
+    if (k === 'boot1') { A.boot1(p, S, side, colour(c), !!v[0]); return p; } // side: -1 the left foot, 1 the right
     const q = { line: more.line, cast: more.cast, rot: more.rot, size: more.size }; for (const n in q) if (q[n] === undefined) delete q[n];
     if (at) { q.at = at.map(x => (Array.isArray(x) ? side * x[1] : x) * S); if (more.raw) more.raw.forEach((x, i) => { if (x !== null) q.at[i] = x; }); }
     const m = A.mesh(shape(k, v), stuff(c, more.mat), q); p.add(m); if (more.keep) m.userData.keep = true;
@@ -177,12 +191,15 @@ function build(d, o = {}) {
   const g = out.g = new T.Group(), torso = out.torso = new T.Group(), head = out.head = new T.Group(); g.add(torso, head); torso.matrixAutoUpdate = head.matrixAutoUpdate = false;
   // limbs: a pill from joint to joint, and the rings that ride on it
   for (const s of ['L', 'R']) for (const [limb, a, b, i] of BONES) {
-    const arm = limb === 'up' || limb === 'fore', m = A.mesh(pill(R[limb] * fat * S, (arm ? d.D.arm : d.D.leg)[i] * S), colour(W.body === 'dog' || arm ? 'suit' : 'leg')); g.add(m); out.bones.push([m, d.p[a + s], d.p[b + s]]);
+    const arm = limb === 'up' || limb === 'fore', leg = dog ? legs[s][arm ? 0 : 1] : undefined, m = A.mesh(pill(R[limb] * fat * S, (arm ? d.D.arm : d.D.leg)[i] * S * (leg ? leg[1] : 1)), colour(dog || arm ? 'suit' : 'leg')); g.add(m); if (limb === 'shin' && !Array.isArray(W.feet) && FEET[W.feet][0][0] === 'boot1') m.children[0].geometry = A.shinInk(m.geometry, d.D.leg[1] * S, S); /* its outline ends inside the boot's cuff */ out.bones.push([m, d.p[a + s], d.p[b + s], leg]);
+    if (limb === 'shin' && W.bands.includes('kneePads')) { const k = new T.Group(); for (const [kind, v, c, at, more] of KNEE) k.add(kind === 'strap' ? A.mesh(new T.SphereGeometry(size(v[0]) * S, 18, 2, 0, PI * 2, 1.41, .32), colour(c), { line: false }) : A.mesh(ball(...v), colour(c), { line: false, at: at.map(x => x * S), size: more.size.map(x => x * S) })); g.add(k); (out.knees || (out.knees = [])).push([k, d.p['h' + s], d.p['k' + s], d.p['f' + s]]); }
     for (const n of W.bands) for (const [on, more, h, c, y] of BANDS[n]) if (on === limb) { const r = (R[limb] + more) * fat * S; m.add(A.mesh(A.rod(r, h * S, r, 12), colour(c), { at: [0, (Array.isArray(y) ? len[y[0]] * y[1] + y[2] : y) * S, 0], line: false })); }
   }
   // hands and feet
-  out.ends = ['aL', 'aR', 'fL', 'fR'].map((k, i) => { const foot = i > 1, m = new T.Group(); m.matrixAutoUpdate = false; g.add(m); for (const row of (foot ? FEET[W.feet] : HANDS[W.hands])) put(m, row, i ? -1 : 1);
-    if (W.body !== 'dog' && globalThis.Scenery) Scenery.bake(m); return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot]; });
+  out.ends = ['aL', 'aR', 'fL', 'fR'].map((k, i) => { const foot = i > 1, m = new T.Group(); m.matrixAutoUpdate = false; g.add(m); 
+    if (foot && Array.isArray(W.feet)) { const pair = W.feet.map(n => { const q = new T.Group(); for (const row of FEET[n]) put(q, row, i === 2 ? -1 : 1); if (globalThis.Scenery) Scenery.bake(q); q.userData.keep = true; m.add(q); return q; }); pair[0].visible = false; (out.fins || (out.fins = [])).push(pair); } /* fins and boots: the figure's update shows one of the two */
+    else { const hd = !foot && W.hands === 'hand1' ? A.hand1(m, d, A.LOOK[d.look] || L, S, i) : null; if (hd) (out.hands || (out.hands = []))[i] = hd; else for (const row of (foot ? FEET[W.feet] : HANDS[W.hands] || HANDS.hand)) put(m, row, foot ? (i === 2 ? -1 : 1) : i ? -1 : 1); }
+    if (!dog && globalThis.Scenery) Scenery.bake(m); return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot, dog ? legs[k[1]][foot ? 1 : 0] : null]; });
   for (const n of W.torso) for (const row of TORSO[n]) put(torso, row);
   if (W.inHand) { out.inHand = A.mesh(shape(IN_HAND[0], IN_HAND[1]), colour(IN_HAND[2]), { line: false }); out.inHand.visible = false; g.add(out.inHand); }
   for (const n of W.head) for (const row of HEAD[n]) put(head, row);
