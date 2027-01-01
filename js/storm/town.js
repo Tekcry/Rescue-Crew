@@ -131,7 +131,7 @@ function building([id, kind, x, z, turn, hw, half, edge, o]) {
 }
 const TOWN = { list: PLAN.map(building), by: {}, valley: [], HOLD, holdOf, roofY, ledgeY, spots: b => spots(b) }; for (const b of TOWN.list) TOWN.by[b.id] = b;
 // Poles down the main street with the wires still up, and trees. [x, z, height above the water at the start]
-const POLES = [-84, -54, -24, 6, 36, 66].map(z => [-8.7, z, 6.4]), TREES = [[9.7, -24, 5.6], [-12.5, 42, 6.2], [40, -8, 5.2], [8.6, 46, 6], [-45, 30, 5.6], [53, 50, 6.2], [-10, -40, 5.4], [44, -70, 6], [-46, -80, 5.8], [9, 74, 5.8]];
+const POLES = [-84, -54, -24, 6, 36, 66].map(z => [-8.7, z, 6.4]), TREES = [[9.7, -24, 5.6], [-12.5, 42, 6.2], [40, -8, 5.2], [8.6, 46, 6], [-45, 30, 5.6], [53, 50, 6.2], [-10.5, -40, 5.4], [44, -70, 6], [-46, -80, 5.8], [9, 74, 5.8]];
 // Things in the street that people have climbed on to, and what else is stuck there: [kind, x, z, heading, colour]
 const STUCK = [['van', -4.6, -44, .35, 0xf2e6c8], ['suv', 5.2, -66, -.2, 0x23304f], ['hatch', -5.4, 52, 2.9, 0x4a8fc7], ['van', 44.5, -30, .1, 0x4a8fc7], ['pickup', 50, 20, 3.3, 0x2f6a4a], ['sedan', -50, -20, .2, 0xe0b23b], ['taxi', 5.6, 96, .5, 0xe0b23b]];
 const LAMPS = []; // [x, z, has a traffic signal on it]: the old street lamps on posts of their own, and the traffic lights. None any more: the street lights are on the power poles (LIGHT)
