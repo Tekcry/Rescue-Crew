@@ -35,10 +35,15 @@ NOT in my files as far as I can find: I did not look for its cause. The handover
   - The jolt check is looser: load under 3.2 times their weight and 6.6 m/s (was 2.2 and 5.2). Measured now 2.4 to 2.7 and 6.1 m/s - they leave the door already moving down with the winch.
 - test/swimmers.js: one line - after "both come up on one winch" the one on the hook is seated, where they stopped on the skid.
 - test/rope.js: one line - the label is "Grab hook", was "Take the hook".
+- test/solo-winch.js: one line - the same 2.2 s wait in the "off the hook" block, for the same reason.
 - test/dive-stays.js: one line - 2.2 s waited before the dive. The hook is in the hand at once now; without the wait the storm seed 7 dive came 2 s earlier, landed on a deck from 10 m and killed them (a fair death, but not what the test is about).
 
 ## Results on the merge with v0.5.43
-RESULTS
+Logs in `logs/`. 0 FAIL in every one that has finished:
+- skid 47, seats 38, swimmers 29, rope 19, dive-stays 6, hoist 15, winch-call 4, seat-lock 85; same.js trawler storm 90 identical.
+- solo-winch: 26 ok, 1 FAIL on the full run ("storm: off the hook, the AI pilot works the winch"): the swimmer came down 2 s earlier than before, in a different place, and the guide line came first. With the old 2 s put back as a wait the storm block passes 4 of 4 (run on its own). The whole file was NOT run again after that one-line change.
+- STILL RUNNING when this was sent (machine very slow, about 10 minutes a test): basket, noguard, release, control, strop, line. Before the merge with v0.5.43: control 17, strop 25, line 25, 0 FAIL. basket, noguard and release have not been run at all on this change.
+- Crews: solo with the AI pilot is covered by dive-stays, solo-winch and winch-call; two people by the strip of stills (two pads in the real game) and same.js. Pilot with the AI swimmer: no test of mine ran it - the AI swimmer's path was read in ai.js, not run.
 
 ## Known, not fixed
 - The move out of the door is a plain glide from the seat to under the winch with a half turn: no hand on the sill, no feet on the skid. Rough on purpose.
@@ -49,4 +54,4 @@ RESULTS
 - Not run: smoke, a two-computer game, every other mission's start.
 
 ## Time
-HOURS
+About 5 h, the cap. Well over half of it waiting for tests on the loaded machine.
