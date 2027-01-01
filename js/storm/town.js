@@ -23,7 +23,7 @@ function flow(x, z, t, U, o) {
 // pitch: how steeply the roof climbs to a ridge along its own Z. bare: nothing to stand on. solid: what stands on it, in its own metres.
 class Roof extends Ship {
   constructor(o) {
-    const deep = o.deep ?? o.h + BED + .6, up = o.solid || [], tall = Math.max(o.b ? (o.b.roof.ridge ? o.b.roof.ridge.y : 0) : o.pitch ? o.hw * o.pitch : 0, 0, ...up.map(b => b.y1));
+    const deep = o.deep ?? o.h + BED + .6, up = o.solid || [], tall = Math.max(o.plan ? (o.plan.roof.ridge ? o.plan.roof.ridge.y : 0) : o.pitch ? o.hw * o.pitch : 0, 0, ...up.map(b => b.y1));
     super({ kind: 'roof', taper: 0, ramp: null, pipes: null, rails: false, side: 1, free: o.h, ...o, deep, tall, house: { x: 0, z0: 0, z1: 0, h: 0, top: tall }, solid: [box(-o.hw, o.hw, -deep, -.02, -o.half, o.half, { body: 1, slab: deep < 2 }), ...up] });
     if (o.type === 'house' || o.type === 'flat' || o.type === 'church') this.pipesAt = [-1, 1].flatMap(x => [-1, 1].map(z => ({ x: x * o.hw, z: z * (o.half - .45) }))); // a drainpipe near each corner
     this.span = o.hw + o.half; for (const b of this.solid) this.span = Math.max(this.span, Math.abs(b.x0) + Math.abs(b.z0), Math.abs(b.x1) + Math.abs(b.z1), Math.abs(b.x0) + Math.abs(b.z1), Math.abs(b.x1) + Math.abs(b.z0));
@@ -31,7 +31,7 @@ class Roof extends Ship {
   move() { if (this.h === null) { this.h = 0; this.pos.set(this.home.x, this.free, this.home.z); this.q.setFromAxisAngle(UP, this.yaw); this.done(); } this.pp.copy(this.pos); this.pq.copy(this.q); }
   width(z) { return Math.abs(z) <= this.half ? this.hw : 0; }
   slope() { return 0; }
-  level(x, z) { return this.cavedIn ? -this.cavedIn : this.pitch ? this.b ? roofY(this.b.roof, x, z) : Math.max(0, this.hw - Math.abs(x)) * this.pitch : 0; } /* caved in under a weight it could not take (harm.js): a hollow where the ridge was */
+  level(x, z) { return this.cavedIn ? -this.cavedIn : this.pitch ? this.plan ? roofY(this.plan.roof, x, z) : Math.max(0, this.hw - Math.abs(x)) * this.pitch : 0; } /* caved in under a weight it could not take (harm.js): a hollow where the ridge was */
   floor(x, y, z) {
     if (this.bare) return -99; let f = Math.abs(x) <= this.hw && Math.abs(z) <= this.half ? this.level(x, z) : -99;
     for (const b of this.solid) if (!b.body && !b.air && b.y1 > f && y > b.y1 - .9 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) f = b.y1; return f;
@@ -89,7 +89,7 @@ const WALL = [0xe8d9b5, 0xb9cfd6, 0xd6c9e0, 0xcfe0c4, 0xe6c9a8, 0xd9b6a2, 0xc4d6
 [[-35, 30, 1, 0], [30, 38, 0, 1], [-34, -24, 0, 0], [31, -22, 1, 0], [-22, 88, 1, 1], [34, 92, 0, 0], [-20, -100, 0, 1], [22, -98, 1, 0], [64, -58, 0, 0], [66, 100, 0, 1], [-70, -86, 0, 1], [-70, -56, 0, 0], [-70, -26, 0, 1], [-70, 6, 1, 0], [-70, 36, 0, 1], [-70, 66, 0, 0], [-70, 96, 0, 1]]
   .forEach(([x, z, side, two], i) => PLAN.push(['x' + i, 'house', x, z, side ? P90 : 0, two ? 5 : 4.6, two ? 7 : 6.5, two ? 4.1 : 1.1, { pitch: .42, col: WALL[(i * 3 + 1) % 8], tile: TILE[(i * 5 + 2) % 6], floors: two ? 2 : 1, solid: [chimney(i % 2 ? 1.7 : -1.7, i % 3 ? 3.2 : -3.2, two ? 3.1 : 2.9)] }]));
 // ---- THE BUILDING TABLE: Rescue.TOWN.list (and .by[id]) ----
-// Every building, once. The sim builds its decks and their solid boxes from it (Town, below) and the drawing (townart.js) reads the same entry, as deck.b. The rows above are where a building is written down; everything else here is worked out from them.
+// Every building, once. The sim builds its decks and their solid boxes from it (Town, below) and the drawing (townart.js) reads the same entry, as deck.plan. The rows above are where a building is written down; everything else here is worked out from them.
 //   id, kind, x, z, turn       which, what ('house', 'flat', 'church', ...), where its middle is, and its heading in radians
 //   hw, half, edge             half its width, half its length, and the height of its roof edge above the water at the start. All the rest is in the building's own metres: x across, z along, y = 0 at the roof edge
 //   box                        its walls: { x0, x1, y0, y1, z0, z1 }
@@ -184,7 +184,7 @@ function between(p1, q1, p2, q2, o) {
 class Town {
   constructor(s) {
     const f = this.f = FLOOD[s.weather]; this.decks = []; this.by = {};
-    for (const b of TOWN.list) { const { id } = b, d = new Roof({ id, type: b.kind, x: b.x, z: b.z, yaw: b.turn, hw: b.hw, half: b.half, h: b.edge, ...b.row, b }); this.by[id] = d; this.decks.push(d); }
+    for (const b of TOWN.list) { const { id } = b, d = new Roof({ id, type: b.kind, x: b.x, z: b.z, yaw: b.turn, hw: b.hw, half: b.half, h: b.edge, ...b.row, plan: b }); this.by[id] = d; this.decks.push(d); }
     // each pole carries the wires on to the next one
     POLES.forEach(([x, z, h], i) => { const n = POLES[i + 1], solid = [box(-1.1, 1.1, -.5, -.3, -.12, .12, { arm: 1, air: 1 })]; if (n) TIES.forEach(([w, up], k) => { for (let j = 0; j < LINE.boxes; j++) { const t0 = j / LINE.boxes, t1 = (j + 1) / LINE.boxes, y0 = up - 4 * SLACK * t0 * (1 - t0), y1 = up - 4 * SLACK * t1 * (1 - t1); solid.push(box(w - .06, w + .06, Math.min(y0, y1) - .06, Math.max(y0, y1) + .06, t0 * (n[1] - z), t1 * (n[1] - z), { wire: 1, air: 1, n: k })); } }); /* each cable, in short boxes along the curve it hangs in: what the helicopter meets is what is drawn */ for (let j = 0; j < LIGHT.cut; j++) { const p = armAt(j / LIGHT.cut), q = armAt((j + 1) / LIGHT.cut); solid.push(box(Math.min(p[0], q[0]), Math.max(p[0], q[0]), Math.min(p[1], q[1]) - LIGHT.r, Math.max(p[1], q[1]) + LIGHT.r, -LIGHT.r, LIGHT.r, { lamp: 1 })); } solid.push(box(LIGHT.lamp[0] - LIGHT.size[0] / 2, LIGHT.lamp[0] + LIGHT.size[0] / 2, LIGHT.lamp[1] - LIGHT.size[1] / 2, LIGHT.lamp[1] + LIGHT.size[1] / 2, -LIGHT.size[2] / 2, LIGHT.size[2] / 2, { lamp: 1 })); /* the street light: solid to the rotor, the hull, the wire, the hook and a body */
       const o = new Roof({ id: 'pole' + i, type: 'pole', x, z, yaw: 0, hw: .16, half: .16, h, bare: true, solid }); o.arm = Array.from({ length: LIGHT.cut + 1 }, (_, j) => { const p = armAt(j / LIGHT.cut); return { x: x + p[0], y: h + p[1], z }; }); o.arm.push({ x: x + LIGHT.lamp[0] + LIGHT.size[0] / 2, y: h + LIGHT.lamp[1], z }); this.decks.push(o); });
