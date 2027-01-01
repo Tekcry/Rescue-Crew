@@ -252,8 +252,14 @@ const swim = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) {
 
 // ---- The power lines of the town (js/storm/town.js) ----
 // The winch wire on a live cable kills whoever is on it. So with wire out and the hook lower than a cable, the pilot does not go within LINES.keep metres (3.5) of that cable, measured flat: it stops short, winds in if nothing stands in the way of that, and crosses once the hook is up above the cables. Nothing else about its flying changes
-{ const LINES = { keep: 3.5, wire: 3, over: 1 }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), drive0 = Mate.prototype.drive; Object.assign(Mate.prototype, {
-  drive(s) { return this.lineWise(s, drive0.call(this, s)); },
+{ const LINES = { keep: 3.5, wire: 3, over: 1 }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), drive0 = Mate.prototype.drive; Object.assign(Mate.prototype, {
+  drive(s) { return this.lineWise(s, this.overWall(s, drive0.call(this, s))); },
+  // Whoever is on the hook has come down on the wrong side of a shop's parapet, with the winch over the roof: wind in until their feet are over the wall, and they swing across
+  overWall(s, o) {
+    const T = s.town, l = s.lead; if (!o || !T || !l || l.mode !== 'off' || s.wireOff || s.lineCatch) return o; const c = l.f.hip, top = s.hoistNow;
+    for (const r of T.roofs) { if (r.gone || Math.abs(c.x - r.pos.x) + Math.abs(c.z - r.pos.z) > r.hw + r.half + 4) continue; for (const b of r.solid) { if (!b.parapet) continue; const p = r.local(c, V()), t = r.local(V(top.x, top.y, top.z), V()), k = Math.sign(b.x0 + b.x1), wall = (b.x0 + b.x1) / 2, off = (p.x - wall) * k; if (off < -.1 || off > 2.6 || (t.x - wall) * k > -.4 || p.z < b.z0 - .3 || p.z > b.z1 + .3 || p.y - l.tall > b.y1 + .25) continue; o.winch = -1; o.up = Math.max(o.up || 0, 0); return o; } }
+    return o;
+  },
   lineWise(s, o) {
     const T = s.town; if (o && T && s.lineCatch && !s.wireOff) { const q = s.lineCatch, c = Math.cos(s.yaw), n = Math.sin(s.yaw), ax = -q.n.x * 2.5 - s.heli.v.x * 1.15, az = -q.n.z * 2.5 - s.heli.v.z * 1.15; o.x = clamp((ax * c - az * n) * .5, -1, 1); o.y = clamp(-(ax * n + az * c) * .5, -1, 1); o.winch = 0; o.up = Math.max(o.up || 0, 0); this.lineHeld = s.t; return o; } /* the wire is on a cable: it is live. Nobody is lowered to the water or a roof and nobody is given the hook; it flies back the way it came until the wire lifts off */
     if (!o || !T || !T.spans || s.wireOff || s.L < LINES.wire || s.downT !== null || s.parked) return o; const h = s.heli, top = s.hoistNow, k = s.hook, l = s.lead, hangs = l && l.mode === 'off' || s.hung || s.carry, low = k.y - (hangs ? 1.3 : .3); let best = null;
