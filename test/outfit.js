@@ -3,7 +3,7 @@
 // node test/outfit.js            VERBOSE=1 lists every kit name met
 const fs=require('fs'),D=require('path').join(__dirname,'..')+'/';console.warn=()=>{};globalThis.THREE=require(D+'vendor/three.min.js');const T=THREE;
 // the game's own scripts, in the order index.html has them: sums, the four rescues' sims and their drawing code. No screens, no sound, no stages.
-const want=/^js\/(hand|math|fin|water|scenery|storm\/(sim|limp|ships|wash|rig|wreck|collapse|town|rib|pour|seats|harm|relief|art|ai|rig-ai)|fire\/(tower|wood|ruin|wet|reel|sim|bar|burn|rack|rope|flee|basket|medic|ai|art)|space\/(shipart|station|move|climb|lanyard|limbs|ship|sim|rescue|tool|faults|perils|leave|ai|hazard|sky|art)|dead\/(hulk|power|sim|ai))\.js$/;
+const want=/^js\/(hand|vest|math|fin|water|scenery|storm\/(sim|limp|ships|wash|rig|wreck|collapse|town|rib|pour|seats|harm|relief|art|ai|rig-ai)|fire\/(tower|wood|ruin|wet|reel|sim|bar|burn|rack|rope|flee|basket|medic|ai|art)|space\/(shipart|station|move|climb|lanyard|limbs|ship|sim|rescue|tool|faults|perils|leave|ai|hazard|sky|art)|dead\/(hulk|power|sim|ai))\.js$/;
 const list=fs.readFileSync(D+'index.html','utf8').match(/src="[^"?]*/g).map(s=>s.slice(5)).filter(f=>want.test(f));
 globalThis.Path2D=globalThis.Path2D||class{constructor(){return new Proxy(this,{get:(o,k)=>k in o?o[k]:()=>{}})}}; // the space art draws its panels with it at load: not needed to build a figure
 for(const f of list){try{(0,eval)(fs.readFileSync(D+f,'utf8'))}catch(e){console.log('could not load',f,e.message.split('\n')[0])}}

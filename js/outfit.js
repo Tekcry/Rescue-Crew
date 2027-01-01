@@ -29,7 +29,7 @@ const BANDS = {
   turnout0: [['fore', .006, .045, HIVIS, ['fa', .5, -.1]], ['shin', .007, .05, HIVIS, ['sh', .5, -.13]], ['up', .006, .045, HIVIS, 0]], // the same on the old skeleton, over the old boot
   turnout: [['fore', .006, .045, HIVIS, ['fa', .5, -.1]], ['shin', .007, .044, HIVIS, ['sh', .5, -.133]], ['up', .006, .045, HIVIS, 0]], // reflective bands on a turnout coat and trousers
   suitRings: [['up', .006, .06, 'band', 0], ['fore', .005, .03, STEEL, .02], ['thigh', .006, .06, 'band', -.04], ['shin', .005, .03, STEEL, .02]], // a pressure suit: the wearer's colour, and the rings of its joints
-  rescue: [['up', .007, .05, PALE, -.02], ['thigh', .008, .035, 'loop', ['th', -.5, .12]]], // arm bands and the harness leg loops
+  rescue: [['up', .007, .05, PALE, -.02]], loops: [['thigh', .008, .035, RED, ['th', -.5, .12]]], vestLoops: [], // arm bands; the plain harness's leg loops; the crew's own are not rings: js/vest.js
   kneePads: [], // not a ring any more: see KNEE
   hems: [['shin', .008, .045, ['shade', 'leg', .72], ['sh', .5, -.135]]], // trouser hems, over the top of the boot's cuff
   suitHems: [['shin', .008, .045, ['shade', 'leg', .72], ['sh', .5, -.07]]] // the same over a suit's boot
@@ -53,6 +53,9 @@ const FEET = {
 };
 const TORSO = {
   trunk: [['rbox', [.42, .36, .27, .12], 'suit', [0, .37, 0]], ['rbox', [.35, .3, .25, .11], 'leg', [0, .07, 0]], ['rbox', [.36, .06, .27, .025], INK, [0, .2, 0], nl], ['rod', [.075, .16], 'skin', [0, .57, 0], nl]], // chest, hips, belt, neck
+  vestTrunk: [['rbox', [.42, .36, .27, .12], 'suit', [0, .37, 0]], ['rbox', [.35, .3, .25, .11], 'leg', [0, .07, 0]], ['rod', [.075, .16], 'skin', [0, .57, 0], nl]], // the same without the belt: the vest has its own
+  // the crew's survival vest with its belt and pack (one row: js/vest.js), the chest ring, and the radio with its aerial and lamp
+  vest: [['vest', []], ['torus', [.035, .012, 6, 12], PALE, [0, .42, -.16], nl], ['rbox', [.08, .112, .05, .0245], INK, [-.125, .46, -.155], nl], ['pill', [.008, .09], INK, [-.15, .56, -.15], nl], ['ball', [.016, 8, 6], 0xff4a3a, [-.105, .5, -.185], { line: false, mat: { basic: true } }]],
   buckle: [['rbox', [.075, .055, .02, .008], 0xc9ced6, [0, .2, -.137], nl]],
   // a firefighter's turnout coat, its reflective bands, the straps and the air set on the back
   turnout: [['rbox', [.46, .1, .32, .04], 'suit', [0, .13, 0]], ['rbox', [.465, .055, .325, .02], HIVIS, [0, .13, 0], nl], ['rbox', [.465, .055, .325, .02], HIVIS, [0, .33, 0], nl], ['rbox', [.05, .34, .3, .02], INK, [.13, .4, 0], nl], ['rbox', [.05, .34, .3, .02], INK, [-.13, .4, 0], nl],
@@ -129,7 +132,7 @@ const PEOPLE = {
   // the crew. All five swimmers wear the same helmet (owner, 31 Dec)
   swimmer: P('rescue', 0xffcf1f, 0xffcf1f, 0xf0b48a, INK, 0xff5a1f, { head: 'swimHelmet' }), swimmer2: P('rescue', 0xff7a3c, 0xff7a3c, 0x8d5a3a, INK, 0xffcf1f, { head: 'swimHelmet' }), swimmer3: P('rescue', 0x35c3b0, 0x35c3b0, 0xf6c6a2, INK, 0xff5a1f, { head: 'swimHelmet' }),
   swimmer4: P('rescue', 0xe86a9a, 0xe86a9a, 0xb8774a, INK, 0xffcf1f, { head: 'swimHelmet' }), swimmer5: P('rescue', 0x9be564, 0x9be564, 0xe0a47c, INK, INK, { head: 'swimHelmet' }),
-  pilot: P('rescue', 0x33507d, 0x33507d, 0xc98a5e, INK, INK, { head: 'flightHelmet', loop: INK }), crew: P('rescue', 0x33507d, 0x33507d, 0xf0b48a, INK, INK, { head: 'flightHelmet', loop: INK }),
+  pilot: P('rescue', 0x33507d, 0x33507d, 0xc98a5e, INK, INK, { head: 'flightHelmet' }), crew: P('rescue', 0x33507d, 0x33507d, 0xf0b48a, INK, INK, { head: 'flightHelmet' }),
   // people at sea and on the rig
   skipper: sea(0xd8332a, 0x2b3a55, 0xf2b08c, 0xf2b08c, 'skipper'), deckhand: sea(0x1aa79c, 0x3d4f7a, 0x8d5a3a, 0x8d5a3a, 'deckhand'), cook: sea(0xfafafa, 0x50586a, 0xf6c6a2, 0xf6c6a2, 'cook'), engineer: sea(0x7d56d6, 0x7d56d6, 0xb97a50, 0xb97a50, 'engineer'),
   bosun: sea(0x2f9e52, 0x2b3a55, 0x7a4a2e, 0x7a4a2e, 'bosun'), cadet: sea(0x3f7fe0, 0x3f7fe0, 0xf6c6a2, 0xf6c6a2, 'cadet'), stoker: sea(0x9a6a3c, 0x4a3b34, 0xe0a37c, 0x3b2a20, 'stoker'), mate: sea(0xe25fa0, 0x3a4660, 0xb97a50, 0xb97a50, 'mate'),
@@ -162,11 +165,11 @@ function wear(d, o = {}) {
   const L = o.person || PEOPLE[d.look], own = !!d.own, hat = L.kit === 'pressure' && d.nohat ? L.bare : L.head, H = HATS[hat] || {};
   if (d.dog) return { name: d.dry ? 'dog, dry' : 'dog', body: 'dog', fat: 1, bands: [], hands: 'paw', feet: 'paw', torso: ['dogBody', d.dry ? 'dogCollar' : 'dogJacket', 'dogTail'], head: ['dogSkull', ...(d.hurt ? ['dressing'] : []), 'dogFace'], hat: null, ears: false, col: {}, ...o.wear };
   const fire = L.kit === 'turnout', suit = L.kit === 'pressure', space = suit || L.kit === 'station', crew = own && !fire && !space, gear = own && d.own.strops !== undefined, was = !d.D.back; /* was: still on the old skeleton, which keeps the old boot */
-  const top = fire ? 'turnout' : suit ? 'pressure' : d.dry ? 'shirt' : L.kit === 'survivor' ? 'lifejacket' : 'harness';
+  const top = fire ? 'turnout' : suit ? 'pressure' : d.dry ? 'shirt' : L.kit === 'survivor' ? 'lifejacket' : L.kit === 'rescue' ? 'vest' : 'harness';
   return { name: (fire ? 'firefighter' : suit ? 'pressure suit' + (d.nohat ? ', helmet off' : '') : (crew ? (hat === 'flightHelmet' ? 'flight crew' : 'rescue swimmer') + ', ' : '') + top) + (gear ? ' + swimmer\'s gear' + (d.axe ? ' + axe' : '') : ''),
-    body: 'human', fat: suit ? 1.27 : 1, bands: fire ? [was ? 'turnout0' : 'turnout'] : suit ? ['suitRings'] : crew ? ['rescue', 'kneePads'] : space || was ? ['suitHems'] : ['hems'], hands: d.D.back ? 'hand1' : 'hand', /* hand1: the one hand (js/hand.js), made by Art.hand1 as class Figure makes it, on the approved body. Where that makes none the rows of `hand` stand in */ feet: crew ? [was ? 'fins0' : 'fins', was ? 'swimBoots0' : 'swimBoots'] : fire ? (was ? 'fireBoots0' : 'fireBoots') : space || was ? 'suitBoots' : 'boots',
-    torso: ['trunk', top, 'buckle', ...(gear ? ['swimmerKit'] : []), ...(gear && d.axe ? ['crashAxe'] : [])], inHand: gear, head: ['skull', ...(d.hurt ? ['dressing'] : [])], hat: HATS[hat] ? hat : null, ears: H.ears !== false,
-    col: { cuff: fire ? L.suit : suit ? L.band : crew ? INK : ['shade', 'suit', 1.22, .82], strap: RED, loop: L.loop ?? RED }, ...o.wear };
+    body: 'human', fat: suit ? 1.27 : 1, bands: fire ? [was ? 'turnout0' : 'turnout'] : suit ? ['suitRings'] : crew ? ['rescue', L.kit === 'rescue' ? 'vestLoops' : 'loops', 'kneePads'] : space || was ? ['suitHems'] : ['hems'], hands: d.D.back ? 'hand1' : 'hand', /* hand1: the one hand (js/hand.js), made by Art.hand1 as class Figure makes it, on the approved body. Where that makes none the rows of `hand` stand in */ feet: crew ? [was ? 'fins0' : 'fins', was ? 'swimBoots0' : 'swimBoots'] : fire ? (was ? 'fireBoots0' : 'fireBoots') : space || was ? 'suitBoots' : 'boots',
+    torso: [...(top === 'vest' ? ['vestTrunk', 'vest'] : ['trunk', top, 'buckle']), ...(gear ? ['swimmerKit'] : []), ...(gear && d.axe ? ['crashAxe'] : [])], inHand: gear, head: ['skull', ...(d.hurt ? ['dressing'] : [])], hat: HATS[hat] ? hat : null, ears: H.ears !== false,
+    col: { cuff: fire ? L.suit : suit ? L.band : crew ? INK : ['shade', 'suit', 1.22, .82], strap: RED }, ...o.wear };
 }
 
 // ---- The builder ----
@@ -183,6 +186,7 @@ function build(d, o = {}) {
   const stuff = (c, m) => !m ? colour(c) : m.back ? A.toon(colour(c), { side: T.BackSide }) : m.basic ? new T.MeshBasicMaterial({ color: colour(c) }) : m.glass ? new T.MeshToonMaterial({ color: colour(c), transparent: true, opacity: m.glass, gradientMap: A.steps, ...(m.double ? { side: T.DoubleSide } : null), ...(m.noDepth ? { depthWrite: false } : null) }) : A.toon(colour(c), { side: T.DoubleSide });
   // one row, fixed to p. side: 1 on the left hand, -1 on the right
   const put = (p, [k, v, c, at, more = {}], side = 1) => {
+    if (k === 'vest') return globalThis.Vest.on(p, S);
     if (k === 'finA') { const fa = globalThis.Fin.make(S, colour(c)); p.add(fa); p.userData.fa = fa; return p; }
     if (k === 'boot1') { A.boot1(p, S, side, colour(c), !!v[0]); return p; } // side: -1 the left foot, 1 the right
     const q = { line: more.line, cast: more.cast, rot: more.rot, size: more.size }; for (const n in q) if (q[n] === undefined) delete q[n];
@@ -195,6 +199,7 @@ function build(d, o = {}) {
   for (const s of ['L', 'R']) for (const [limb, a, b, i] of BONES) {
     const arm = limb === 'up' || limb === 'fore', leg = dog ? legs[s][arm ? 0 : 1] : undefined, m = A.mesh(pill(R[limb] * fat * S, (arm ? d.D.arm : d.D.leg)[i] * S * (leg ? leg[1] : 1)), colour(dog || arm ? 'suit' : 'leg')); g.add(m); if (limb === 'shin' && !Array.isArray(W.feet) && FEET[W.feet][0][0] === 'boot1') m.children[0].geometry = A.shinInk(m.geometry, d.D.leg[1] * S, S); /* its outline ends inside the boot's cuff */ out.bones.push([m, d.p[a + s], d.p[b + s], leg]);
     if (limb === 'shin' && W.bands.includes('kneePads')) { const k = new T.Group(); for (const [kind, v, c, at, more] of KNEE) k.add(kind === 'strap' ? A.mesh(new T.SphereGeometry(size(v[0]) * S, 18, 2, 0, PI * 2, 1.41, .32), colour(c), { line: false }) : A.mesh(ball(...v), colour(c), { line: false, at: at.map(x => x * S), size: more.size.map(x => x * S) })); g.add(k); (out.knees || (out.knees = [])).push([k, d.p['h' + s], d.p['k' + s], d.p['f' + s]]); }
+    if (limb === 'shin' && W.bands.includes('vestLoops')) { const q = globalThis.Vest.loop(S, R.thigh, s === 'L' ? -1 : 1); g.add(q); (out.loops || (out.loops = [])).push([q, d.p['h' + s], d.p['k' + s]]); }
     for (const n of W.bands) for (const [on, more, h, c, y] of BANDS[n]) if (on === limb) { const r = (R[limb] + more) * fat * S; m.add(A.mesh(A.rod(r, h * S, r, 12), colour(c), { at: [0, (Array.isArray(y) ? len[y[0]] * y[1] + y[2] : y) * S, 0], line: false })); }
   }
   // hands and feet
