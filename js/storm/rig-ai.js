@@ -123,7 +123,7 @@ Object.assign(Mate.prototype, {
       if (way && way.l && way.l.slice(0, 4).some(k => R.cells[k].m === m)) return false; /* they are going up or down it */ if (Math.abs(t.x) < m.hw && Math.abs(t.z) < m.half) { head(W3.set(sw.f.c.x * 2 - d.f.c.x, 0, sw.f.c.z * 2 - d.f.c.z)); return true; } /* the one in hand is still on it: straight on until they are off */
       if (Math.abs(l.x) <= m.hw) continue; const dz = way ? Math.sign(m.local(way.next, W3).z - l.z) : 0, p = m.world(Math.sign(l.x) * (m.hw + 2.6), l.y, l.z + dz * 2, W3), k = R.near(p, sw.g); if (k < 0 || flat(R.w[k], p) > 1.3) continue; /* no floor further out */ head(p); return true; } return false; };
     if (plan.mode === 'fetch') { const d = plan.d, n = d.f.c.distanceTo(sw.f.c); if (d.hurt && n < 3) { head(d.f.c); if (n < 2.4) o.hold = !s.spent; } else if (n > 2.6) walk(way); return o; }
-    if (s.tow) { o.hold = true; if (gap < 2.5 && !s.hung) { o.clipHold = true; if (act) o.clip = true; head(hook, .5); } else if (near && low) head(hook); else if (!wide()) walk(way); return o; }
+    if (s.tow) { o.hold = true; if (s.needsBasket(s.tow)) o.clipHold = true; /* lying hurt: the same hold calls the basket, at once */ if (gap < 2.5 && !s.hung) { o.clipHold = true; if (act) o.clip = true; head(hook, .5); } else if (near && low) head(hook); else if (!wide()) walk(way); return o; }
     if (plan.mode === 'bring') { if (!near) { walk(way); return o; } if (low && !s.hung && s.room) { const d = plan.crowd.sort((a, b) => a.f.c.distanceTo(sw.f.c) - b.f.c.distanceTo(sw.f.c))[0]; if (d && head(d.f.c) < 2.3) o.hold = !s.spent; } return o; }
     if (gap < 2.5 && !s.hung) { if (act) o.clip = true; } else if (near && low) head(hook); else walk(way); return o;
   }
