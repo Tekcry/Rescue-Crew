@@ -41,15 +41,36 @@ The 2 pairs are the grip itself: right hand against hook 7.9 cm (the fist closed
 
 ## Tests
 
-TESTS
+Run one at a time on the build (logs in `one-hang/logs/`):
+
+| Test | Result |
+|---|---|
+| swimmers | 28 ok, 0 FAIL |
+| skid | 52 ok, 0 FAIL |
+| same.js trawler storm 90 | identical for 90 s, crew and solo |
+| smoke | 15 ok, 1 FAIL - menu longest frame 258 ms of 200. Same line fails on plain main on this machine (274 ms, see winch r4). |
+| heli area | STILL RUNNING when this was written (7 of 19 runs after 20 minutes on the loaded machine). Result goes in `one-hang/AREA.md`. |
+
+Two-person scenes, winch r4 against this build (same two-person code; they start from the new hang, so figures move a little):
+
+| Scene | Pairs winch r4 | Pairs build | Deepest winch r4 | Deepest build |
+|---|---|---|---|---|
+| two-up (pair hang) | 63 | 61 | 29.4 cm | 29.5 cm |
+| strop-hang | 59 | 58 | 38.9 cm | 37.8 cm |
+| hook-up | 58 | 63 | 31.7 cm | 30.8 cm |
+| skid-off (one person, into the hang) | 29 | 32 | 37.4 cm | 29.7 cm |
+
+Not identical pair for pair: most pairs move by under 2 cm. Largest moves: hook-up, rescuer's left upper arm against the hook 7.9 to 15.5 cm (27 to 18 steps) and left thigh against the strop loop 9.0 cm for 11 steps to 12.9 cm for 40 steps; skid-off, hands in the head 37.4 to 29.0 cm and for 43 steps in place of 100.
 
 ## Known, listed
 
 - Fist and forearm against the hook as above (the grip).
+- Two-person scenes are not pair-for-pair identical to winch r4 (table above): hook-up has 5 more pairs.
+- Heli area result not in yet.
 - Bumper in front of the face from dead ahead.
 - Spare strop loop not in the left hand.
 - line.js "squall, wire clear" and the smoke menu frame-time line fail on plain main on this machine (see winch r4).
 
 ## Hours
 
-HOURS
+About 1.2 h agent time on top of the earlier 2.5 h port on plain main.
