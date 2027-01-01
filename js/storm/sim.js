@@ -225,7 +225,7 @@ class Doll {
   // ---- Poses. s is -1 left, +1 right; numbers are body-relative positions ----
   // One function per pose (below), so that a pose can be changed without touching the others. s is -1 left, +1 right; o is half a turn for the right side; ph the body's own clock.
   pose(name, t, arg) {
-    const ph = t + this.seed; this.riding = name === 'ride'; /* for the picture: fins stand up inside the basket */ this.flatFeet = name === 'floor' || name === 'sit' && !!(arg && arg.seat); this.palm = !!this.D.back && this.flatFeet; this.fist = FIST.has(name); /* for the picture: the hands are on something in this pose. Until each hold is fitted to the hand, a hand that holds is a plain closed fist where the ball was */ /* palms down, on the thighs or the floor (the approved body only) */ this.sole = this.flatFeet && arg && arg.up ? arg : null; /* for the picture: boots flat on the floor they are sat over */
+    const ph = t + this.seed; this.riding = name === 'ride'; /* for the picture: fins stand up inside the basket */ this.flatFeet = name === 'floor' || name === 'sit' && !!(arg && arg.seat); this.dangle = name === 'hang' || name === 'swing' || name === 'sill' || name === 'tread' || name === 'float'; /* for the picture: feet with nothing under them hang loose at the ankle */ this.palm = !!this.D.back && this.flatFeet; this.fist = FIST.has(name); /* for the picture: the hands are on something in this pose. Until each hold is fitted to the hand, a hand that holds is a plain closed fist where the ball was */ /* palms down, on the thighs or the floor (the approved body only) */ this.sole = this.flatFeet && arg && arg.up ? arg : null; /* for the picture: boots flat on the floor they are sat over */
     for (const s of [-1, 1]) {
       const o = s > 0 ? Math.PI : 0;
       if (this.dog && name !== 'sit' && name !== 'limp' && name !== 'hug' && name !== 'trot') name = 'paddle';
@@ -336,7 +336,7 @@ class Sim {
     this.hook = this.cable[ROPE - 1]; this.line = null; this.lines = 3; this.lineP = Array.from({ length: 12 }, () => ({ x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0 })); this.spool = false;
     const afloat = this.rib ? (o.rib || []).filter(i => i < (o.swimmers || 1)) : []; for (let i = 0; i < (o.swimmers || 1); i++) this.newSwimmer(i === o.pilot); if (this.swimmers.every(d => afloat.includes(d.n) || d.n === o.pilot)) this.newSwimmer(); /* everyone is on the boat or flying: the helicopter still carries a rescuer of its own */ this.lead = this.swimmers.find(d => !afloat.includes(d.n) && d.n !== o.pilot); // whoever is on the hook, or holding it in the doorway
     this.pilot = this.add({ name: 'Pilot', look: 'pilot', scale: 1.02 }); this.crew = this.add({ name: 'Winch', look: 'crew', scale: 1.02 });
-    this.people = (M.draw ? M.draw(o) : M.cast || CAST).slice(0, M.draw ? 99 : M.people ? M.people[weather] : wx.people).map((c, i) => { const d = this.add({ ...c, i }); d.warm = c.warm; d.cast = c; d.state = c.on || (c.hull !== undefined ? 'hull' : 'water'); d.sos = (i * 7 + 3) % 5 < 3; d.no = i; d.boat = this.boats[c.hull ?? c.by ?? 0] || null; d.home = d.boat ? d.boat.home : this.site; d.roam = c.deck ? 60 : 27; return d; });
+    this.people = (M.draw ? M.draw(o) : M.cast || CAST).slice(0, M.draw ? 99 : M.people ? M.people[weather] : wx.people).map((c, i) => { const d = this.add({ ...c, i }); d.warm = c.warm; d.cast = c; d.jacket = c.jacket || (d.dog ? 'dog' : 'E'); d.low = d.jacket === 'none' ? .18 : d.jacket === 'A' ? .07 : 0; /* no lifejacket: less of them floats. First numbers, not balanced */ d.state = c.on || (c.hull !== undefined ? 'hull' : 'water'); d.sos = (i * 7 + 3) % 5 < 3; d.no = i; d.boat = this.boats[c.hull ?? c.by ?? 0] || null; d.home = d.boat ? d.boat.home : this.site; d.roam = c.deck ? 60 : 27; return d; });
     if (this.town) this.town.begin(this);
     this.reset(); if (o.pilot !== undefined) this.seatAt(this.swimmers[o.pilot], 'fly'); /* o.pilot: which of them starts at the controls. Without it the AI flies */ for (const i of afloat) this.crewBoat(this.swimmers[i]);
     if (o.saved) for (const n of o.saved) { const d = this.people.find(p => p.name === n); if (d) this.seat(d, 1); }
@@ -658,6 +658,7 @@ class Sim {
       if (d.state === 'water') {
         const tired = d.warm < .16; this.ashore(d); if (d.g && d.wet < .1) { d.orient(UP, to, 14, 6); d.pose(d.dog ? 'paddle' : 'wave', t); continue; }
         if (d.dog) d.orient(a5.copy(near < 9 ? to : F).setY(.22).normalize(), V(0, -1, 0), tired ? 8 : 55, 10); else { const wild = !tired && !d.calmed && near < 9 && wet > .3 && this.panics && this.panics(d); if (wild) { const e = d.eye || (d.eye = to.clone()); e.lerp(to, .007); if (e.lengthSq() < .02) e.copy(to); e.normalize(); d.wild = this.t; } else d.eye = null; d.orient(tired ? null : UP, wild ? d.eye : to, tired ? 2 : 24, 7); } /* somebody in a panic is slow to turn: there is time to get round behind them */
+        if (d.low && d.wet > .3 && !d.ring) for (const q of d.all) q.ay -= q.sub * q.b * G * d.low; /* no lifejacket: rides lower, mouth near the surface, until a ring is given */
         if (d.warm > 0) { tired ? d.pose('limp', t) : d.pose(d.dog ? 'paddle' : d.wild === this.t ? 'panic' : near < 4 && wet > .3 ? 'tread' : 'wave', t);
           if (near < 7 && wet > .3 && !tired) for (const q of d.core) { q.ax += to.x * 1.6; q.az += to.z * 1.6; } // paddles to the swimmer
           const rx = d.f.c.x - d.home.x, rz = d.f.c.z - d.home.z, r = Math.hypot(rx, rz); if (r > d.roam && d.roam < 20) { const k = d.snag ? Math.min(14, .9 + (r - d.roam) * 6) : .9; /* a net is a rope, not a wish to stay */ for (const q of d.core) { q.ax -= rx / r * k; q.az -= rz / r * k; } } /* only someone with a hold nearby stays put */
@@ -831,7 +832,7 @@ class Sim {
     for (const m of this.swimmers) this.as(m, () => this.gripStep(live));
     if (live) for (const d of this.people) {
       if (d.state === 'water' || d.state === 'hull') { d.lit = !!this.aim && Math.hypot(d.f.c.x - this.aim.x, d.f.c.z - this.aim.z) < 4.5;
-        d.warm = Math.max(0, d.warm - DT / wx.cold * (d.state === 'hull' ? .55 : 1) * (d.lit ? .5 : 1) * (d.ring ? .4 : 1)); if (d.warm === 0 && d.f.c.y < sea_(this, d.f.c.x, d.f.c.z).h - 3.5) { d.state = 'lost'; this.emit('lost', d.f.c, 1); } }
+        d.warm = Math.max(0, d.warm - DT / wx.cold * (d.state === 'hull' ? .55 : 1) * (d.wet > .3 ? (d.jacket === 'none' ? 1.5 : d.jacket === 'A' ? 1.15 : 1) : 1) /* in the water without a lifejacket: cold half as fast again; on a roof or a tree nothing changes */ * (d.lit ? .5 : 1) * (d.ring ? .4 : 1)); if (d.warm === 0 && d.f.c.y < sea_(this, d.f.c.x, d.f.c.z).h - 3.5) { d.state = 'lost'; this.emit('lost', d.f.c, 1); } }
       else if (d.state === 'aboard' || d.state === 'rib') d.warm = Math.min(1, d.warm + DT * .05);
     }
     if (this.over) { this.overT += DT; return; }
