@@ -36,6 +36,9 @@ const WALLS = (h => [box(-13, 13, -1, h, 62, 86, { house: 1 }), box(-6.5, 6.5, h
 const BOX = { x: 1.45, y: 3, z: 3.6 }; // half width, height and half length of a container
 const OPEN = [[-78, 0], [-46, 0], [-14, 0], [20, 0], [51, 0], [65, 8], [90.4, 0]]; // clear places to lower a rope to, along the ship, and how high they are
 
+// A jump off an edge: out from it and up, in metres a second, and how much of the speed they were running at is kept. test/town-check.js reads it
+const LEAP = Rescue.LEAP = { out: 4.6, up: 4.4, keep: .3 };
+const WETROOF = Rescue.WETROOF = { pace: { sit: 1.4, ridge: 1 }, ridge: .9, rub: .25 }, FOOT = { hold: '', far: 0, dx: 0, dz: 0, deg: 0, k: 1 }; // pace: the fastest anybody goes on one, m/s. rub: wet cloth on wet iron
 class Ship {
   constructor(o) {
     Object.assign(this, { half: 95, hw: 15, deep: 19, free: 10, taper: 34, house: HOUSE, ramp: RAMP, solid: WALLS, pipes: [1.1, -70, 38, .3], rails: true, T: 0, yaw: 0, cargo: [], jx: 0, jv: 0, quake: 0 }, o);
@@ -271,11 +274,24 @@ const extra = {
   // A survivor killed outright: whoever had hold of them has a body in their hands, and it is nobody's work any more
   slay(d) { if (d.own || d.state === 'lost' || d.state === 'safe') return; if (this.carry === d) this.drop('slip'); if (this.hung === d) { this.hung = null; this.links = []; } if (this.hung2 === d) { this.hung2 = null; this.links2 = []; } for (const m of this.swimmers) this.as(m, () => { if (this.tows.includes(d)) { this.loosen(d); this.freed(d); } }); d.snag = null; d.tail = null; d.state = 'lost'; d.corpse = true; this.emit('lost', d.f.c, 1); },
   knock(d, v, T = 1.1) { if ((d.down || 0) > 0 || (d.rise ?? 1) < .5 || d.p.hL.w === 0) return; d.down = T; d.rise = 0; d.step = null; if (v) for (const q of d.all) { q.vx += v.x; q.vy += v.y; q.vz += v.z; } if (d.own) this.as(d, () => { this.grip = Math.max(0, this.grip - .06); this.letGo(); }); for (const m of this.swimmers) this.as(m, () => { if (this.tows.includes(d)) { this.loosen(d); this.freed(d); } }); this.emit('knock', d.f.c, 1); },
-  fallen(d) { if (d.hurt && d.g && d.wet < .3 && d.state !== 'hung' && !(d.down > .5)) d.down = .5; /* they are not getting up */ if (!(d.down > 0)) return false; d.down -= d.g && d.g.tilt > .5 ? DT * .4 : DT; d.pace = 0; if (d.wv) d.wv.set(0, 0, 0); return true; },
+  fallen(d) { if (d.hurt && d.g && d.wet < .3 && d.state !== 'hung' && !(d.down > .5)) d.down = .5; /* they are not getting up */ if (!(d.down > 0)) return false; d.down -= d.g && d.g.tilt > .5 ? DT * .4 : DT; d.pace = 0; if (d.wv) d.wv.set(0, 0, 0); this.roofSlide(d); return true; },
   // Walk or run over a moving deck. vx, vz is the wanted speed over the deck. The body has weight: it takes time to get going,
   // leans into it, and leans back to stop. The hips ride as high as the planted leg allows, so legs are straight under the body and only bend to step.
   // Balance: a lurching, tilting deck swings the upper body like a pole on a moving hand. The feet chase it, and past a point the runner stumbles or falls.
+  // A wet iron roof (the flood town's pitched ones: Roof.footing in town.js). Up to 12 degrees it is a floor. Steeper than that they go at a creep, near enough on hands and feet, and anybody who goes down on it slides.
+  // Steeper than 26 only the ridge can be held: more than WETROOF.ridge metres down from it boots do not hold at all, unless the winch has their weight. Nobody is warned
+  roofFoot(d, vx, vz) {
+    const v = d.g, l = v.local(d.f.hip, l5), F = v.footing(l.x, l.z, FOOT); if (F.hold === 'stand') return null; const roped = d.own && d.mode === 'off' || d === this.hung || d === this.hung2 || d === this.carry;
+    if (F.hold === 'ridge' && F.far > WETROOF.ridge && !roped && d.rise >= 1) { this.knock(d, l6.set(F.dx, 0, F.dz).applyQuaternion(v.q).multiplyScalar(.6), .8); return null; }
+    const n = Math.hypot(vx, vz), m = WETROOF.pace[F.hold]; FOOT.k = n > m ? m / n : 1; return FOOT;
+  },
+  // Down on it: off it goes, as fast as the slope beats wet cloth on iron, until they get a hold again or go over the edge. On one too steep to stand on they get no hold
+  roofSlide(d) {
+    const v = d.g; if (!v || !v.footing || d.snag) return; const l = v.local(d.f.hip, l5), F = v.footing(l.x, l.z, FOOT); if (F.hold === 'stand') return; const a = F.deg * Math.PI / 180, g = G * (Math.sin(a) - WETROOF.rub * Math.cos(a)); if (g <= 0 || F.far < .35) return;
+    const w = l6.set(F.dx * Math.cos(a), -Math.sin(a), F.dz * Math.cos(a)).applyQuaternion(v.q), u = v.velAt(d.f.hip, l4), sp = (d.f.v.x - u.x) * w.x + (d.f.v.y - u.y) * w.y + (d.f.v.z - u.z) * w.z; d.slideV = Math.min(6, Math.max(d.slideT > this.t - .1 ? d.slideV : 0, sp, 0) + g * DT); d.slideT = this.t; const k = clamp((d.slideV - sp) / DT, 0, 40); for (const q of d.all) { q.ax += w.x * k; q.ay += w.y * k; q.az += w.z * k; } if (F.hold === 'ridge' && F.far > WETROOF.ridge) d.down = Math.max(d.down, .3);
+  },
   walk(d, vx, vz, fwd, grip) {
+    if (d.g.footing && !d.dog) { const F = this.roofFoot(d, vx, vz); if (F) { vx *= F.k; vz *= F.k; } if (d.down > 0) return; }
     if (d.shx || d.shz) { vx += clamp(d.shx * 1.6, -4, 4); vz += clamp(d.shz * 1.6, -4, 4); const k = 1 - DT * 4; d.shx = Math.abs(d.shx) < .005 ? 0 : d.shx * k; d.shz = Math.abs(d.shz) < .005 ? 0 : d.shz * k; } // shoved by water
     const v = d.g, n = v.keel ? v.facet(d.f.hip) : v.n, f = d.f, S = d.S, dv = v.velAt(f.hip, l2), wv = d.wv || (d.wv = V()), ac = d.acc || (d.acc = V()), sw = d.sw || (d.sw = { x: 0, z: 0, vx: 0, vz: 0, ax: 0, az: 0, px: dv.x, pz: dv.z, py: dv.y, on: v, u: 0, side: 1 }), hold = d.brace ? .22 : 1; d.rise = Math.min(1, (d.rise ?? 1) + DT / .75); const up = d.rise * d.rise * (3 - 2 * d.rise);
     if (sw.on !== v) { sw.on = v; sw.px = dv.x; sw.py = dv.y; sw.pz = dv.z; }
@@ -527,7 +543,8 @@ const extra = {
   // In a flood: is there a roof edge low enough to pull yourself out of the water on to?
   eaves() {
     if (this.rib) { const e = this.gunwale(); if (e) return e; } if (this.rig) return this.ledgeOf(); if (!this.town) return this.boats && this.boats.length ? this.bilge() : null; const s = this.swimmer; if (!this.town || s.g || s.haul || s.wet < .25 || s.mode === 'off' && this.carry) return null; const c = s.f.c, lv = this.sea.at(c.x, c.z, this.t, {}).h;
-    for (const d of this.town.roofs) { if (d.gone || Math.abs(c.x - d.pos.x) + Math.abs(c.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(c, V()), ex = Math.abs(l.x) - d.hw, ez = Math.abs(l.z) - d.half, e = Math.max(ex, ez); if (e > 1.1 || e < -.6) continue;
+    for (const d of this.town.roofs) { if (d.gone || Math.abs(c.x - d.pos.x) + Math.abs(c.z - d.pos.z) > d.hw + d.half + 6) continue; const l = d.local(c, V()); let under = false;
+      for (const q of d.plan ? d.plan.ledges : []) { const mx = (q.x0 + q.x1) / 2, mz = (q.z0 + q.z1) / 2, ex = Math.abs(l.x - mx) - (q.x1 - q.x0) / 2, ez = Math.abs(l.z - mz) - (q.z1 - q.z0) / 2, e = Math.max(ex, ez), x = clamp(l.x, q.x0, q.x1), z = clamp(l.z, q.z0, q.z1); if (e < 0) under = true; if (e > 1.1 || e < -.6) continue; const rise = d.pos.y + d.level(clamp(x, q.x0 + .01, q.x1 - .01), clamp(z, q.z0 + .01, q.z1 - .01)) - lv; if (rise > 1.5 || rise < -.3) continue; const n = ex > ez ? V(-Math.sign(l.x - mx), 0, 0) : V(0, 0, -Math.sign(l.z - mz)); return { d, rise, at: d.world(x, 0, z, V()), n: n.applyQuaternion(d.q) }; } /* an awning or a verandah roof is the first thing to get on to */ if (under) continue; const ex = Math.abs(l.x) - d.hw, ez = Math.abs(l.z) - d.half, e = Math.max(ex, ez); if (e > 1.1 || e < -.6) continue;
       const rise = d.pos.y + d.level(clamp(l.x, -d.hw, d.hw)) - lv; if (rise > 1.5 || rise < -.3) continue; const n = ex > ez ? V(-Math.sign(l.x), 0, 0) : V(0, 0, -Math.sign(l.z)); return { d, rise, at: d.world(clamp(l.x, -d.hw, d.hw), 0, clamp(l.z, -d.half, d.half), V()), n: n.applyQuaternion(d.q) }; }
     // A wall too high to reach over has a drainpipe near each corner, up as far as arms will take anyone. It needs both hands, so not with somebody in tow
     if (!this.tow && this.grip > .2) for (const d of this.town.roofs) { if (d.gone || !d.pipesAt || Math.abs(c.x - d.pos.x) + Math.abs(c.z - d.pos.z) > d.hw + d.half + 3) continue; const l = d.local(c, V()), rise = d.pos.y - lv; if (rise <= 1.5 || rise > 5.6) continue;
@@ -594,7 +611,7 @@ const extra = {
   },
   overboard() {
     const s = this.swimmer, g = s.g, l = this.atRail(); if (!l) return false; const side = l.x < 0 ? -1 : 1;
-    const o = (g.edge ? V(l.nx, 0, l.nz) : V(side, 0, 0)).applyQuaternion(g.q).setY(0).normalize(), all = [s, ...this.tows]; for (const d of all) { d.leap = true; d.leapEnd = this.t + 1.5; for (const q of d.all) { q.vx = s.f.v.x * .3 + o.x * 4.6; q.vz = s.f.v.z * .3 + o.z * 4.6; q.vy = Math.max(0, s.f.v.y) + 4.4; } }
+    const o = (g.edge ? V(l.nx, 0, l.nz) : V(side, 0, 0)).applyQuaternion(g.q).setY(0).normalize(), all = [s, ...this.tows]; for (const d of all) { d.leap = true; d.leapEnd = this.t + 1.5; for (const q of d.all) { q.vx = s.f.v.x * LEAP.keep + o.x * LEAP.out; q.vz = s.f.v.z * LEAP.keep + o.z * LEAP.out; q.vy = Math.max(0, s.f.v.y) + LEAP.up; } }
     this.rail.L = this.rail.R = null; s.brace = 0; this.lockT = this.t + .6; if (all.length === 1) { s.own.dive = { t: 0, o, th: 0 }; s.g = null; } this.emit('climb', s.f.c, 1); return true;
   },
   towStep() {
