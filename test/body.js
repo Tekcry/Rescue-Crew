@@ -52,7 +52,7 @@ const land = (vy, prep) => { const s = make('flood'), v = s.decks.filter(o => o.
 }
 { // what is struck: wires, a chimney, a pole
   const s = make('flood'), p = s.decks.find(v => v.type === 'pole' && v.solid.some(b => b.wire) && !v.trafo), w = p.solid.find(b => b.wire), n0 = p.solid.length; s.blowOn(p, w, p.pos.clone(), V(1, 0, 0), 10, 5000);
-  ok('a wire that is struck is cut, and only that one', p.solid.length === n0 - 1 && !p.solid.includes(w) && p.harmN === 1 && !p.gone);
+  ok('a wire that is struck is cut, and only that one', p.solid.length === n0 - Rescue.LINE.boxes && !p.solid.some(b => b.wire && b.n === w.n) && p.solid.some(b => b.wire) && p.harmN === 1 && !p.gone); // one cable is LINE.boxes short boxes along its curve
   const arm = p.solid.find(b => b.arm); s.blowOn(p, arm, p.pos.clone(), V(1, 0, 0), 10, 5000); ok('the cross-arm taken off takes the rest of its wires', !p.solid.some(b => b.wire || b.arm));
   const q = s.decks.find(v => v.type === 'pole' && v !== p && !v.trafo && +v.id.slice(4) > 0 && s.decks.find(o => o.id === 'pole' + (+v.id.slice(4) - 1)).solid.some(b => b.wire)), before = s.decks.find(o => o.id === 'pole' + (+q.id.slice(4) - 1));
   s.blowOn(q, null, q.pos.clone(), V(1, 0, 0), 2, 15000); const stood = !q.gone; s.blowOn(q, null, q.pos.clone(), V(1, 0, 0), 8, 60000);
