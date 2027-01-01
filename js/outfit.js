@@ -73,7 +73,7 @@ const TORSO = {
     ['rbox', [.085, .11, .055, .018], INK, [-.125, .46, -.155], nl], ['pill', [.008, .09], INK, [-.15, .56, -.15], nl], ['ball', [.016, 8, 6], 0xff4a3a, [-.105, .5, -.185], { line: false, mat: { basic: true } }],
     ['rbox', [.11, .1, .05, .015], 'strap', [.12, .14, -.14], nl], ['rbox', [.3, .16, .05, .02], INK, [0, .1, .15], nl]],
   // what a swimmer carries: two spare strops (js/strop.js) hung from the belt at the back, the flare pistol in its holster at the right, a rescue knife handle down on the chest strap
-  swimmerKit: [...[-.06, .06].map(x => ['strop', [], null, [x, .2, .165]]),
+  swimmerKit: [...[-.06, .06].map(x => ['strop', [], null, [x, .165, .192]]),
     ['rbox', [.045, .13, .11, .015], INK, [.232, .1, 0], nl], ['rbox', [.034, .05, .15, .01], ORANGE, [.24, .185, -.015], { line: false, as: 'pistol', keep: true }],
     ['rbox', [.034, .13, .026, .008], INK, [-.1, .43, -.165], nl], ['rbox', [.03, .055, .03, .008], 0xf2c230, [-.1, .52, -.165], nl]],
   crashAxe: [['rbox', [.03, .32, .034, .012], 0x8a5a2b, [.255, -.02, .1], nl], ['rbox', [.034, .09, .11, .008], 0xd6332a, [.255, .12, .13], nl], ['rbox', [.03, .09, .02, .004], 0xc9ced3, [.255, .12, .19], nl]], // in a loop behind the right hip, head up
