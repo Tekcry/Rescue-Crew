@@ -1,9 +1,9 @@
-// From the doorway seat on to the step of the skid, and standing there. Ported from anim-audit-scenes.js 'skid-out' (the same set-up on main and on rc-audit).
+// Seat controls: sat in the doorway, a tap takes the hook - up from the lap to the chest, the other hand down on the sill - and they sit with it. Was 'skid-out' (out on to the step of the skid, which is gone).
 const OLD = [['Winch operator: ', 'helicopter|Winch operator: ', 99]]; // the winch operator in their seat is not part of this move: only what they touch of the rescuer counts
 module.exports = {
-  name: 'skid-out', area: 'heli', title: 'From the seat on to the step of the skid, and standing there',
+  name: 'seat-hook', area: 'heli', title: 'In the doorway seat: a tap takes the hook, and sitting with it',
   mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'],
-  steps: 204, every: 17,
+  steps: 120, every: 15,
   clip: { heli: true, allow: OLD },
   setup: () => { const s = S(), d = s.swimmer; pin = s.heli.pos.clone(); go(120); Kit.watch = [d, s.crew]; Kit.names = ['Rescuer', 'Winch operator']; AA.tracks = Kit.watch; AA.names = Kit.names; const PN = { aL: 'left hand', aR: 'right hand', fL: 'left foot', fR: 'right foot' }, held = d => d.own.pins ? ' held: ' + Object.keys(d.own.pins).filter(j => d.own.pins[j]).map(j => PN[j]).join(', ') : '';
     Kit.act = i => { if (i === 4) hold(0); if (i === 7) hold(0, false); }; Kit.label = () => d.mode + held(d); return { mode: d.mode }; },
