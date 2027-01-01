@@ -186,7 +186,7 @@ function build(d, o = {}) {
   const stuff = (c, m) => !m ? colour(c) : m.back ? A.toon(colour(c), { side: T.BackSide }) : m.basic ? new T.MeshBasicMaterial({ color: colour(c) }) : m.glass ? new T.MeshToonMaterial({ color: colour(c), transparent: true, opacity: m.glass, gradientMap: A.steps, ...(m.double ? { side: T.DoubleSide } : null), ...(m.noDepth ? { depthWrite: false } : null) }) : A.toon(colour(c), { side: T.DoubleSide });
   // one row, fixed to p. side: 1 on the left hand, -1 on the right
   const put = (p, [k, v, c, at, more = {}], side = 1) => {
-    if (k === 'strop') { const q = globalThis.Strop.spare(S); q.position.set(...at.map(x => x * S)); q.userData.keep = true; p.add(q); (out.spare || (out.spare = [])).push(q); return q; }
+    if (k === 'strop') { const q = globalThis.Strop.make('belt', S); q.position.set(...at.map(x => x * S)); q.userData.keep = true; p.add(q); (out.spare || (out.spare = [])).push(q); return q; }
     if (k === 'vest') return globalThis.Vest.on(p, S);
     if (k === 'finA') { const fa = globalThis.Fin.make(S, colour(c)); p.add(fa); p.userData.fa = fa; return p; }
     if (k === 'boot1') { A.boot1(p, S, side, colour(c), !!v[0]); return p; } // side: -1 the left foot, 1 the right
