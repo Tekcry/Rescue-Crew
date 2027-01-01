@@ -92,3 +92,11 @@ Time: 1 h 40 (30 quoted): most of it waiting on runs on the loaded machine, plus
 
 ## dive-skid-a-rc2
 dive-skid-a merged with main 06e7bad2 (v0.5.37), no conflicts. Added: the early A press is kept in the doorway seat too (same lines as on the skid). On the merge: skid 52 ok, swimmers 28 ok, seats 38 ok, 0 FAIL; same.js trawler storm 90 identical. Logs `logs-skid-a-rc2/`. No kit scene or picture on the merge.
+
+## dive-vertical-rc1 (owner item 3, 1 Jan: "Diver should always dive vertically")
+Branch dive-vertical (rc-dive), on dive-skid-a-rc2 (main 06e7bad2, v0.5.37). js/storm/sim.js only, no test changed.
+- The diver no longer takes the helicopter's drift out with them: a step clear of the skid, then after 0.3 s the sideways speed dies away and the body is held plumb (no lean back). Dives off a ship's rail are untouched.
+- Research: a feet-first entry is made upright and vertical from a hover; nothing found that wants a lean.
+- Measured, seat dive from 20 m: helicopter still - sideways travel 0.46 m (was 2.5 m), lean 0.5 degrees. Helicopter drifting at 6.7 m/s - sideways 0.86 m (was 7.4 m), worst lean 16.6 degrees (was 55).
+- Tests: swimmers 28 ok, skid 52 ok, dive-stays 6 ok (the 1.5 m bob failure is gone), 0 FAIL; same.js trawler storm 90 identical. Logs `logs-vertical/`.
+- Not done: no picture, no kit scene, no tanker run; seats and smoke not run. Known: 16.6 degrees of lean is left when the helicopter is moving fast.
