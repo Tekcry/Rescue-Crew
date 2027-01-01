@@ -74,3 +74,15 @@ Not identical pair for pair: most pairs move by under 2 cm. Largest moves: hook-
 ## Hours
 
 About 1.2 h agent time on top of the earlier 2.5 h port on plain main.
+
+## r2: chest ring plumb under the wire (owner, 1 Jan)
+
+Tag `anim-audit-one-hang-r2`. One change, two numbers in js/storm/sim.js: `HOOKUP` V(0, .26, .385) to V(0, .4, .24), `RECLINE` .16 to .4.
+
+- r1: the hook eye rode 38.5 cm forward of the chest centre and 26 cm up; the chest ring is 20 cm forward and 24 cm up. The ring sat 18 cm behind the wire line, the strap nearly level. (My three-line message gave 26 cm: I scaled the figures twice.)
+- r2: the hook eye is 16 cm straight above the ring (4 cm forward of it). Wire, hook and ring are one line from the front and the side; the body leans back under it, legs as before; right fist still on the shank.
+- Strip `strip-r2-main-above-build.jpg` (opened by me), main above, build below, same four views.
+- Kit wire-hang: FAIL 3 pairs. Fist round the shank 6.2 cm (the grip, every step), forearm against the hook 7.5 cm (72 of 121 steps), helmet against the bumper 3.3 cm for 11 of 121 steps (NEW in r2, brief).
+- Seen: bumper in front of the mouth and nose from dead ahead; spare strop loop not in the left hand.
+- Tests on r2: swimmers 28 ok 0 FAIL; same.js trawler storm 90 identical. Not re-run on r2: skid, smoke, two-person scenes, heli area (the area run on r1 was stopped at 10 of 19 with no failure printed).
+- Time: 25 minutes.
