@@ -68,3 +68,17 @@ About 5 h, the cap. Well over half of it waiting for tests on the loaded machine
 - FIX (sim.js skidOff, one line): body and hook leave the door going straight down with the wire. Landing now 2.3 m at most from the hook, as on main.
 - Rerun, 0 FAIL: line 25, skid 47, solo-winch 27, seats 38, hoist 15, dive-stays 6.
 - Camera answer for the owner: `strip-solo-and-two.jpg`; there is no separate solo-pilot view, the pictures are the same as for two players.
+
+## rc3 (on main a08ad4d9 v0.5.46): exit and entry with limbs, kit scenes
+BUILT
+- With the hook in the hand the other hand is already down on the sill beside them.
+- OUT: they go out as they sat, facing out (the half turn is gone), to where they hang with the hook in front of the chest. The hand stays on the sill until the arm is out straight (0.4 s of the 0.8 s), then goes to the strap at the chest. Winch live throughout as before. Load as the weight comes on: 1.4 times their weight (was up to 2.7 in rc1).
+- IN: the boot goes to the sill's edge and holds there, the hand to the sill at the end, and they are seated. Nothing is put at the forward door post.
+- Pictures: `exit-frames.jpg` (six frames of the exit, side view, opened by me).
+KIT CHECK - DOES NOT PASS. handover/tools/kit/check.js, new scenes seat-hook, seat-out, door-in (skid-out, skid-off, skid-in removed):
+- seat-hook (seated with the hook): FAIL, 3 pairs, deepest 5 cm, 2 joint lines - the hand passes through the thigh for 2 steps on its way to the sill; strop loop in the left thigh 2.4 cm in the first 8 steps (on the list already).
+- seat-out (the exit): FAIL, 16 pairs, deepest 37.4 cm, 7 joint lines (was 48 pairs, 27 lines with the rc1 glide). Left: the wire and hook bumper run through the face from 0.5 s until they lean back on the wire; torso 14.7 cm through the sill's edge for 8 steps; right arm twisted behind the body as it lets go of the sill.
+- door-in (the entry): FAIL, 41 pairs, deepest 36.7 cm, 18 joint lines on the run before the last hand change; not run again. The half turn is still in the entry (they hang facing in and sit facing out).
+- I stopped here at the time cap. Getting these three to pass needs the move designed step by step (lean back before the wire comes up the face, hips lifted over the sill's edge, a turn on the way in), not more numbers.
+TESTS, 0 FAIL: skid 47, line 25, solo-winch 27, seats 38, hoist 15, dive-stays 6, swimmers 29; same.js trawler storm 90 identical.
+PILOT WITH THE AI SWIMMER, run once in the real game (the solo row of `strip-solo-and-two.jpg`): the AI swimmer took the hook by itself in the seat, the pilot's winch took it out and down to the water, 18.4 m of wire. Not run: it coming back up and being seated.
