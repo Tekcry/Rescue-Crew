@@ -1,0 +1,20 @@
+{
+ "scene": "swim",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 481,
+ "pairs": {
+  "Rescuer: head | Rescuer: left forearm": 3.8,
+  "Rescuer: head | Rescuer: left hand": 16.5,
+  "Rescuer: head | Rescuer: right forearm": 11.2,
+  "Rescuer: head | Rescuer: right hand": 20.6,
+  "Rescuer: left foot | Rescuer: right foot": 15.5,
+  "Rescuer: left hand | Rescuer: left thigh": 9.8,
+  "Rescuer: left hand | Rescuer: left upper arm": 5.3,
+  "Rescuer: left hand | Rescuer: torso": 5.8,
+  "Rescuer: right forearm | Rescuer: torso": 3.2,
+  "Rescuer: right hand | Rescuer: right thigh": 9.9,
+  "Rescuer: right hand | Rescuer: right upper arm": 2.8,
+  "Rescuer: right hand | Rescuer: torso": 8.1
+ }
+}

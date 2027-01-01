@@ -2,7 +2,9 @@
 // Test-side only. Every shape is read from the sim's own structures after it has built the town (sim.decks: each with pos, yaw, hw, half, bare, type and its solid boxes and their flags;
 // sim.town.lamps; sim.people), never from a building's name, so it goes on working when the buildings come from another table or look different.
 //   1. GAPS   every pair of standable roofs nearer than 8 m: the gap, the drop, and whether the game's own leap crosses it (the leap is read from js/storm/ships.js, see LEAP below).
-//   2. WIRES  every pole, wire, arm and lamp against every building, roof box and tree: closest clearance, FAIL under 0.3 m.
+//   2. WIRES  every pole, cable, cross-arm and street light (arm and lantern) against every building and tree. A cable or an arm is several boxes along a curve in the sim: they are measured together and give ONE line
+//             for each cable-and-object pair, with the closest distance. FAIL under 0.3 m. A tree is the sim's leaf box, which is not the drawn crown.
+//             Free-standing street lamps that are only drawn are not judged, only noted.
 //   3. SPOTS  everybody's starting place: something real under them, not inside anything, and open to the winch (no wire, arm, lamp, leaves or spire within 2 m of them overhead).
 //   4. GROUND is the drawn valley ground the ground people stand on? (one shared source, Rescue.valleyNet, or two copies)
 // One summary line per seed and one at the end; exit code 1 when anything FAILs.
@@ -13,7 +15,7 @@ const NEAR = 8, CLEAR = .3, OVER = 2, fx = (v, n = 2) => v.toFixed(n);
 
 // LEAP: the game has no named constant for a jump off a roof edge. It is three literals in js/storm/ships.js where a leap starts ("d.leap = true"): speed out from the edge, speed up, and the share of the
 // runner's own speed that is kept. They are read from the source here, so a change to the jump changes this check with it. Gravity is G in js/storm/sim.js.
-const LEAP = (() => { const src = fs.readFileSync(path.join(root, 'js/storm/ships.js'), 'utf8'), at = src.indexOf('d.leap = true'), seg = at < 0 ? '' : src.slice(at, at + 400), m = seg.match(/v\.x \* ([\d.]+) \+ o\.x \* ([\d.]+)[\s\S]*?\+ ([\d.]+); \}/), g = (fs.readFileSync(path.join(root, 'js/storm/sim.js'), 'utf8').match(/const G = ([\d.]+)/) || [])[1];
+const LEAP = (() => { if (Rescue.LEAP) return { ...Rescue.LEAP, g: 9.81, run: Rescue.WALK ? Rescue.WALK.bare || Rescue.WALK.free : 3, line: 'LEAP', read: true }; const src = fs.readFileSync(path.join(root, 'js/storm/ships.js'), 'utf8'), at = src.indexOf('d.leap = true'), seg = at < 0 ? '' : src.slice(at, at + 400), m = seg.match(/v\.x \* ([\d.]+) \+ o\.x \* ([\d.]+)[\s\S]*?\+ ([\d.]+); \}/), g = (fs.readFileSync(path.join(root, 'js/storm/sim.js'), 'utf8').match(/const G = ([\d.]+)/) || [])[1];
   const line = at < 0 ? 0 : src.slice(0, at).split('\n').length, run = Rescue.WALK ? Rescue.WALK.bare || Rescue.WALK.free : 3; return m ? { keep: +m[1], out: +m[2], up: +m[3], g: +(g || 9.81), run, line, read: true } : { keep: .3, out: 4.6, up: 4.4, g: +(g || 9.81), run, line, read: false }; })();
 // how far a leap carries, landing `drop` metres lower (negative: higher). null when it cannot get that high
 const reach = (drop, running) => { const d = LEAP.up * LEAP.up + 2 * LEAP.g * drop; if (d < 0) return null; return (LEAP.out + (running ? LEAP.keep * LEAP.run : 0)) * (LEAP.up + Math.sqrt(d)) / LEAP.g; };
@@ -30,7 +32,7 @@ const flagOf = b => Object.keys(b).find(k => !/^[xyz][01]$/.test(k) && k !== 'ai
 
 function check(seed) {
   Dice.seed(seed); const s = new Rescue.Sim('squall', { hold: true, mission: 'flood' }), T = s.town, out = [], fails = [], say = t => { if (!quiet) out.push(t); }, fail = t => { fails.push(t); out.push('FAIL ' + t); };
-  const decks = s.decks.filter(d => d.kind === 'roof' && !d.gone && d.solid), isLine = d => d.solid.some(b => b.wire || b.arm), standable = decks.filter(d => !d.bare);
+  const decks = s.decks.filter(d => d.kind === 'roof' && !d.gone && d.solid), isLine = d => d.solid.some(b => b.wire || b.arm || b.lamp), standable = decks.filter(d => !d.bare);
   const shapes = d => d.solid.map(b => shape(d, b, flagOf(b)));
   // 1. gaps between standable roofs
   const foot = d => shape(d, { x0: -d.hw, x1: d.hw, y0: 0, y1: 0, z0: -d.half, z1: d.half }, 'roof'); let pairs = 0, leapable = 0;
@@ -38,13 +40,14 @@ function check(seed) {
   for (let i = 0; i < standable.length; i++) for (let j = i + 1; j < standable.length; j++) { const a = standable[i], b = standable[j], g = flat(foot(a).pts, foot(b).pts); if (g >= NEAR) continue; pairs++; const hi = a.pos.y >= b.pos.y ? a : b, lo = hi === a ? b : a, drop = hi.pos.y - lo.pos.y, dn = reach(drop, true), up = reach(-drop, true), okD = dn !== null && dn >= g, okU = up !== null && up >= g; if (okD || okU) leapable++;
     say(`gap  ${name(hi)} -> ${name(lo)}: ${fx(g)} m across, ${fx(drop)} m down. Leap down reaches ${dn === null ? '-' : fx(dn)} m: ${okD ? 'CROSSES' : 'short'}; back up ${up === null ? 'cannot climb that' : fx(up) + ' m: ' + (okU ? 'CROSSES' : 'short')}${g === 0 ? ' (TOUCHING OR OVERLAPPING)' : ''}`); }
   // 2. poles, wires, arms and lamps against everything else
-  const lines = decks.filter(isLine).flatMap(shapes), others = decks.filter(d => !isLine(d)).flatMap(shapes); let lampNote = '';
-  const lamps = (T && T.lamps || []).map((l, i) => ({ d: { id: 'lamp' + i }, what: 'post (ASSUMED 6 m, 0.15 m)', y0: -9, y1: 6, pts: [[l[0] - .15, l[1] - .15], [l[0] + .15, l[1] - .15], [l[0] + .15, l[1] + .15], [l[0] - .15, l[1] + .15]], flags: { lamp: 1 } }));
-  if (lamps.length) lampNote = `${lamps.length} street lamps have NO SHAPE in the sim (sim.town.lamps is positions only; arm and lantern are drawn in townart.js): checked as a bare post, arm and lantern NOT checked`;
-  let tight = 0, worst = null; for (const a of [...lines, ...lamps]) { let best = null; for (const b of others) { const g = gap(a, b); if (!best || g.d < best.g.d) best = { g, b }; } if (!best) continue; if (!worst || best.g.d < worst.g.d) worst = { ...best, a };
-    if (best.g.d < CLEAR) { tight++; fail(`wire ${label(a)} is ${fx(best.g.d)} m from ${label(best.b)}${best.g.d === 0 ? ' (THROUGH IT)' : ''}`); } else if (best.g.d < 2) say(`wire ${label(a)}: nearest ${label(best.b)} at ${fx(best.g.d)} m`); }
+  const parts = new Map(); for (const d of decks.filter(isLine)) for (const q of shapes(d)) { const b = q.flags, what = b.wire ? 'cable ' + (b.n === undefined ? '' : b.n) : b.lamp ? 'street light' : b.arm ? 'cross-arm' : 'post', k = name(d) + ' ' + what.trim(); if (!parts.has(k)) parts.set(k, []); parts.get(k).push(q); }
+  const things = decks.filter(d => !isLine(d)).map(d => ({ d, boxes: shapes(d) })); let tight = 0, worst = null, boxes = 0;
+  for (const [k, l] of parts) { boxes += l.length; for (const o of things) { let best = null; for (const a of l) for (const b of o.boxes) { const g = gap(a, b); if (!best || g.d < best.d) best = { d: g.d, b }; } if (!best) continue; if (!worst || best.d < worst.d) worst = { d: best.d, k, b: best.b };
+    if (best.d < CLEAR) { tight++; fail(`wire ${k} is ${fx(best.d)} m from ${label(best.b)}${best.d === 0 ? ' (THROUGH IT)' : ''}`); } else if (best.d < 2) say(`wire ${k}: ${label(best.b)} at ${fx(best.d)} m`); } }
+  // the free-standing street lamps are places only in the sim (sim.town.lamps: [x, z]); townart.js draws a post there. With no shape to measure they are not judged: how near the post's foot stands to anything is printed as a note
+  const bare = (T && T.lamps) || []; for (let i = 0; i < bare.length; i++) { const p = [bare[i][0], bare[i][1]]; let m = 1e9, w = null; for (const o of things) for (const b of o.boxes) { const h = inside(p, b.pts) ? 0 : Math.min(...b.pts.map((q, j) => segD(p, q, b.pts[(j + 1) % 4]))); if (h < m) { m = h; w = b; } } if (w && m < CLEAR) say(`note lamp${i} (drawn only, no shape in the sim, NOT COUNTED): its foot is ${fx(m)} m from ${label(w)} on the plan`); }
   // 3. where everybody starts
-  const overhead = [...decks.flatMap(shapes).filter(q => q.flags.wire || q.flags.arm || q.flags.air), ...lamps]; let spots = 0, badSpots = 0;
+  const overhead = [...decks.flatMap(shapes).filter(q => q.flags.wire || q.flags.arm || q.flags.lamp || q.flags.air)]; let spots = 0, badSpots = 0;
   for (const d of s.people) { if (d.state === 'lost' || d.state === 'safe' || d.state === 'aboard') continue; spots++; const c = d.f.c, feet = Math.min(d.p.fL.y, d.p.fR.y, d.f.hip.y), head = d.p.hd.y, pt = [c.x, c.z], why = [];
     // something real under them: a floor of some deck within 0.6 m under the feet or hips, or (sat on something in the street) a box top or a stuck vehicle within 1.5 m
     let under = 1e9, on = ''; for (const k of s.decks) { if (k.gone || !k.floor || !k.local) continue; const l = k.local(c, new THREE.Vector3()), f = k.floor(l.x, l.y + .3, l.z); if (f > -50) { const y = k.world(l.x, f, l.z, new THREE.Vector3()).y, e = feet - y; if (Math.abs(e) < Math.abs(under)) { under = e; on = name(k); } } }
@@ -57,9 +60,10 @@ function check(seed) {
   const art = fs.existsSync(path.join(root, 'js/storm/townart.js')) ? fs.readFileSync(path.join(root, 'js/storm/townart.js'), 'utf8') : '', N = Rescue.valleyNet, own = /const rawH = \(x, z\) =>/.test(art); let ground;
   if (N && N.height && !own) { let w = 0; const F = s.decks.find(k => k.kind === 'field') || null; if (F) for (let x = -60; x <= 60; x += 7) for (let z = -60; z <= 60; z += 7) { const h = N.height(F.pos.x + x, F.pos.z + z); if (h > -5) w = Math.max(w, Math.abs(F.level(x, z) - h)); } ground = `ground SHARED: the drawing reads Rescue.valleyNet.height, the same function people stand on (worst gap ${fx(w)} m${F ? '' : ', by construction'})`; say(ground); }
   else { ground = `ground NOT SHARED: ${N ? 'Rescue.valleyNet exists but townart.js still has its own height' : 'no Rescue.valleyNet; townart.js and town.js each have their own height'}. Drawn against stood-on ground cannot be compared test-side (measured with handover/tools/body/hill-gap.js on v0.5.55: 8.28 m at the railway)`; fail(ground); }
-  if (lampNote) say('note ' + lampNote);
-  const sum = `seed ${seed}: ${decks.length} shapes' decks (${standable.length} standable), roof pairs under ${NEAR} m ${pairs} (a leap crosses ${leapable}), wires/poles/lamps ${lines.length + lamps.length} checked, under ${CLEAR} m ${tight}${worst ? ' (closest ' + fx(worst.g.d) + ' m: ' + label(worst.a) + ' to ' + label(worst.b) + ')' : ''}, spots ${spots} (bad ${badSpots}), ${ground.split(':')[0]}; FAIL ${fails.length}`;
+  say('note trees are the sim\'s leaf box, not the drawn crown' + (bare.length ? `; ${bare.length} free-standing street lamps are drawn only and have no shape in the sim: not judged` : ''));
+  const sum = `seed ${seed}: ${decks.length} shapes' decks (${standable.length} standable), roof pairs under ${NEAR} m ${pairs} (a leap crosses ${leapable}), cables/posts/arms/lights ${parts.size} (${boxes} boxes), pairs under ${CLEAR} m ${tight}${worst ? ' (closest ' + fx(worst.d) + ' m: ' + worst.k + ' to ' + label(worst.b) + ')' : ''}, spots ${spots} (bad ${badSpots}), ${ground.split(':')[0]}; FAIL ${fails.length}`;
   return { out, fails, sum };
 }
-let total = 0; const sums = []; for (const seed of seeds.length ? seeds : [1, 2, 3]) { const r = check(seed); console.log(`--- seed ${seed}`); for (const l of r.out) console.log(l); console.log(r.sum); sums.push(r.sum); total += r.fails.length; }
-console.log(`town-check: ${total ? 'FAIL ' + total : 'ok'} over ${sums.length} seed${sums.length > 1 ? 's' : ''}`); process.exit(total ? 1 : 0);
+let total = 0; const sums = [], kinds = new Map(), fault = l => l.replace(/ at -?[\d.]+, -?[\d.]+, -?[\d.]+/, '').replace(/-?\d+\.\d+ m/g, '# m'); // the same fault on another seed is the same fault
+ for (const seed of seeds.length ? seeds : [1, 2, 3]) { const r = check(seed); console.log(`--- seed ${seed}`); for (const l of r.out) console.log(l); console.log(r.sum); sums.push(r.sum); total += r.fails.length; for (const l of r.fails) kinds.set(fault(l), (kinds.get(fault(l)) || 0) + 1); }
+console.log(`town-check: ${total ? 'FAIL ' + kinds.size + ' different fault' + (kinds.size > 1 ? 's' : '') + ' (' + total + ' lines)' : 'ok'} over ${sums.length} seed${sums.length > 1 ? 's' : ''}`); process.exit(total ? 1 : 0);

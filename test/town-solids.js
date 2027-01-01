@@ -1,0 +1,34 @@
+// What of the flooded town is solid and what can be stood on: awnings, verandahs, parapets, tanks, wet pitched roofs, and the hillside under the winch wire. node test/town-solids.js
+const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..', 'js'); console.warn = () => {}; require(path.join(js, 'math.js')); require(path.join(js, 'water.js')); globalThis.THREE = require(path.join(__dirname, '..', 'vendor/three.min.js'));
+globalThis.TOWNREADY = { verandahs: true, depot: true, awnings: true }; // on in the game too, since they are drawn
+for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
+let bad = 0; const say = (ok, t, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t + (x !== '' ? ' (' + x + ')' : '')); }, V = (x, y, z) => new THREE.Vector3(x, y, z), f2 = v => v.toFixed(2), T = Rescue.TOWN;
+const make = () => { Dice.seed(3); const s = new Rescue.Sim('squall', { hold: true, mission: 'flood', plights: false }); s.town.weak.forEach(d => { d.fate = null; }); s.town.weak = []; return s; };
+// one of the people, put down at x, z of a building, and the helicopter kept well away
+const put = (s, id, x, z) => { const r = s.town.by[id], d = s.people.find(p => !p.dog && !p.used && p.state === 'deck'); d.used = true; d.snag = null; d.boat = null; d.car = null; d.hurt = false; d.wait = null; d.down = 0; s.stand(d, r, x, z); return { d, r, at: () => r.local(d.f.hip, V(0, 0, 0)) }; };
+const run = (s, sec, each) => { for (let i = 0; i < sec * 60; i++) { s.heli.pos.set(60, 60, -60); s.heli.v.set(0, 0, 0); s.step({ solo: true, pilot: { x: 0, y: 0, yaw: 0, up: 0 }, crew: [], swim: { x: 0, y: 0 }, winch: 0 }); s.events.length = 0; if (each) each(i / 60); } };
+
+{ // ---- an awning and a verandah: 8 degrees ----
+  for (const [id, l] of [['shop', T.by.shop.ledges[0]], ['x2', T.by.x2.ledges[0]], ['w2', T.by.w2.ledges[0]]]) { const s = make(), x = (l.x0 + l.x1) / 2, z = (l.z0 + l.z1) / 2, p = put(s, id, x, z), y0 = T.ledgeY(l, x, z); run(s, 5); const a = p.at(); say(p.d.g === p.r && !(p.d.down > 0) && Math.hypot(a.x - x, a.z - z) < .8 && Math.abs(a.y - y0 - p.d.tall) < .2, `on the ${l.id} of ${id}: stands there`, `${f2(Math.hypot(a.x - x, a.z - z))} m from where they were put, 5 s on`);
+    s.knock(p.d, V(0, 0, 0), .8); run(s, 2.5); const b = p.at(); say(p.d.g === p.r && Math.hypot(b.x - a.x, b.z - a.z) < .8, `   knocked down on it they stay on it`, f2(Math.hypot(b.x - a.x, b.z - a.z)) + ' m'); }
+  const s = make(), r = s.town.by.m2, fl = T.by.m2.ledges[1]; say(Math.abs(r.floor(0, -3.3, -8.6) + 3.6) < .01 && r.floor(0, .2, -8.6) > -.4, 'the high-set house has a verandah roof, and a floor under it', `floor ${f2(r.floor(0, -3.3, -8.6))}, roof ${f2(r.floor(0, .2, -8.6))}`); say(r.pipesAt.length === 2 && s.town.by.w2.pipesAt.length === 2 && s.town.by.shop.pipesAt.length === 4, 'drainpipes stop where a verandah joins the wall');
+}
+{ // ---- a house roof: 23 degrees ----
+  const s = make(), p = put(s, 'w1', 0, 0); run(s, 5); let a = p.at(); say(p.d.g === p.r && Math.abs(a.x) < .8, 'on the ridge of a wet 23 degree roof: they keep their place', f2(Math.abs(a.x)) + ' m off it'); 
+  const s2 = make(), q = put(s2, 'w1', 2, 0); run(s2, 3); a = q.at(); say(q.d.g === q.r && a.x < 3, 'and half way down the slope too, if nothing knocks them', f2(a.x) + ' m from the ridge'); let fast = 0; { const x0 = a.x; s2.knock(q.d, V(0, 0, 0), 1.6); run(s2, 2, () => { fast = Math.max(fast, q.d.slideV || 0); }); const b = q.at(), off = q.d.g !== q.r; say(off || b.x - x0 > .5, 'knocked down there, they slide', `${off ? 'over the edge' : f2(b.x - x0) + ' m'}, up to ${f2(fast)} m/s`); }
+  say(Rescue.WETROOF.pace.sit < 2, 'nobody runs on it', Rescue.WETROOF.pace.sit + ' m/s at most');
+}
+{ // ---- the church: 31 degrees ----
+  const s = make(), p = put(s, 'church', .2, 4); run(s, 6); const a = p.at(); say(p.d.g === p.r && !(p.d.down > 0), 'on the ridge of the church, 31 degrees: they hold on', f2(Math.abs(a.x)) + ' m off it'); const s2 = make(), q = put(s2, 'church', 2.5, 4); let t = -1; run(s2, 8, u => { if (t < 0 && q.d.f.c.y < q.r.pos.y - 1) t = u; }); say(t > 0, 'off the ridge nothing holds them: down the slope and over the edge', t > 0 ? f2(t) + ' s' : 'still up there');
+}
+{ // ---- walls and the wire ----
+  const s = make(), n = V(0, 0, 0), r = s.town.by.shop, near = p => r.close(p, 1.2); { const p = V(6.9, .6, 0); say(r.out(p, .2, n, true, near(p)) > 0, 'the shop has a parapet along the street'); } { const p = V(8, -1.3, 0), deep = r.out(p, .3, n, true, near(p)); say(deep > 0 && n.y > .5, 'its awning holds what comes down on it'); } { const p = V(8, -1.75, 0), deep = r.out(p, .3, n, true, near(p)); say(deep > 0 && n.y < -.5, 'and stops what comes up under it'); }
+  say(!s.town.lamps.length, 'the old street lamps and the traffic lights are gone'); const tanks = T.valley.filter(b => b.kind === 'tank'); say(tanks.length === T.valley.filter(b => b.kind === 'home').length && tanks.length === 23, 'every valley house has its rain tank, solid', tanks.length);
+  const N = Rescue.valleyNet, x = 262, z = 10, g = N.height(x, z), top = s.hoistNow; s.lead = null; s.freeHook(); let low = 99, hung = 0; for (let i = 0; i < 60 * 14; i++) { s.heli.pos.set(x - 2.9, g + 9, z); s.heli.v.set(0, 0, 0); s.heli.q.set(0, 0, 0, 1); s.step({ solo: true, pilot: { x: 0, y: 0, yaw: 0, up: 0 }, crew: [], swim: { x: 0, y: 0 }, winch: 1 }); s.events.length = 0; if (s.hook.w) s.lead = null; for (const q of s.cable) low = Math.min(low, q.y - N.height(q.x, q.z)); } say(s.L > 12 && low > -.15, 'the hook and the wire lie on the hillside, not in it', `${f2(s.L)} m of wire out, lowest ${f2(low)} m from the ground`);
+}
+{ const s = make(), d = s.town.by.ware, y = d.floor(0, 2.4, 0); say(Math.abs(y - 2.134) < .01 && T.by.ware.surfaces[0].hold === 'stand', 'the depot has a low gable, 11 degrees, and it is walked on', f2(y) + ' m at the ridge'); }
+{ // ---- an AI crew plays it ----
+  Dice.seed(5); const s = new Rescue.Sim('storm', { hold: true, mission: 'flood', plights: false }), pilot = new Mate(), man = new Mate(); for (let i = 0; i < 60 * 600 && !s.over; i++) { const p = pilot.pilot(s), a = s.as(s.swimmer, () => man.swimmer(s)); s.step(JSON.parse(JSON.stringify({ solo: true, pilot: { x: p.x, y: p.y, yaw: p.yaw, up: p.up }, crew: [{ ...a, swim: { x: a.x, y: a.y }, winch: 0 }], swim: { x: a.x, y: a.y }, winch: p.winch || 0, line: !!p.line, raft: !!p.raft }))); s.events.length = 0; }
+  say(s.over && s.t < 480, 'an AI crew finishes the flood: a rescuer who comes down outside a parapet is wound up and over it, not held against it', `${s.t.toFixed(0)} s, ${s.people.filter(d => d.state === 'safe').length} of ${s.people.length} safe`);
+}
+process.exit(bad ? 1 : 0);

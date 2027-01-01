@@ -1,0 +1,12 @@
+{
+ "scene": "skid-in",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 145,
+ "pairs": {
+  "Rescuer: left foot | helicopter skid step": 5.9,
+  "Rescuer: right foot | helicopter skid step": 6.4,
+  "Rescuer: right hand | Rescuer: right upper arm": 2.3,
+  "Rescuer: right hand | hook": 5.6
+ }
+}

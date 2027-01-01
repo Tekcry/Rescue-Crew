@@ -1,0 +1,9 @@
+{
+ "scene": "door-sit",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 211,
+ "pairs": {
+  "Rescuer: left thigh | strop loop on the hook": 2.3
+ }
+}

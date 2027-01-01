@@ -1,0 +1,15 @@
+{
+ "scene": "hull-climb",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 593,
+ "pairs": {
+  "Rescuer: left foot | Rescuer: left thigh": 8.9,
+  "Rescuer: left foot | Rescuer: torso": 2.6,
+  "Rescuer: left foot | hull fitting": 4.4,
+  "Rescuer: left hand | Rescuer: left upper arm": 2.9,
+  "Rescuer: left thigh | Rescuer: right thigh": 2.4,
+  "Rescuer: right foot | Rescuer: right thigh": 5.6,
+  "Rescuer: right hand | Rescuer: right upper arm": 4.5
+ }
+}

@@ -26,16 +26,16 @@ say(O===0,`way out and its direction the same as Roof.out at every one: ${O} dif
 say(F===0,`height to stand at the same as Roof.floor at every point: ${F} differ`);
 say(!worst.length,'tall and span the same as the Roof\'s own'+(worst.length?': '+worst.slice(0,6).join('; '):''));
 // a roof that has caved in (harm.js sets cavedIn): the hollow is the same too
-{let o=0,f=0,k=0;for(const id of ['w2','w1','church','flats']){const d=s.town.by[id],a=sweep(d,Solid.fromDeck(d),1.4);o+=a.out;f+=a.floor;k+=a.pts}say(o===0&&f===0&&k>1000,`caved in 1.4 m (w2, w1, church, flats): ${k} ball tests, ${o} ways out and ${f} floors differ`)}
-// one house written out by hand, as a new thing would be declared: house w2 of the town
-{const d=s.town.by.w2,T=Solid.building('w2',{hw:4.6,half:6.5,deep:1.1+2+.6,pitch:.42,on:[Solid.box('chimney',1.6-.45,1.6+.45,0,2.9,-3-.45,-3+.45)]}),a=sweep(d,T,0);
-  say(a.out===0&&a.floor===0&&a.pts>3000,`house w2 declared by hand: ${a.pts} ball tests, ${a.out} ways out and ${a.floor} floors differ from the game's`);
-  const p2=new V(1.6,3.2,-3);say(Solid.floor(T,1.6,3.2,-3)===2.9&&Solid.floor(T,0,3,0)===4.6*.42&&Solid.floor(T,9,0,0)===-99,`        stand on the chimney at 2.9, on the ridge at ${Solid.floor(T,0,3,0).toFixed(3)}, nothing beside the house`);
+{let o=0,f=0,k=0;for(const id of ['w2','w1','church',s.town.by.flats?'flats':'school']){const d=s.town.by[id],a=sweep(d,Solid.fromDeck(d),1.4);o+=a.out;f+=a.floor;k+=a.pts}say(o===0&&f===0&&k>1000,`caved in 1.4 m (w2, w1, church, flats): ${k} ball tests, ${o} ways out and ${f} floors differ`)}
+// one house written out by hand, as a new thing would be declared: house w8 of the town (w2 has a verandah now)
+{const d=s.town.by.w8,T=Solid.building('w8',{hw:4.6,half:6.5,deep:1.1+2+.6,pitch:.42,on:[Solid.box('chimney',-1.6-.45,-1.6+.45,0,2.9,2.5-.45,2.5+.45)]}),a=sweep(d,T,0);
+  say(a.out===0&&a.floor===0&&a.pts>3000,`house w8 declared by hand: ${a.pts} ball tests, ${a.out} ways out and ${a.floor} floors differ from the game's`);
+  const p2=new V(-1.6,3.2,2.5);say(Solid.floor(T,-1.6,3.2,2.5)===2.9&&Solid.floor(T,0,3,0)===4.6*.42&&Solid.floor(T,9,0,0)===-99,`        stand on the chimney at 2.9, on the ridge at ${Solid.floor(T,0,3,0).toFixed(3)}, nothing beside the house`);
   // the clipping tool's parts, placed where the house stands
   const C=Solid.clip(T,{pos:d.pos,q:d.q}),nums=C.flatMap(c=>c.boxes.flatMap(b=>[...b.c,...b.h,...b.lo,...b.hi,...b.u.flat()]));
   say(C.length===3&&C[1].boxes.length===2&&nums.every(Number.isFinite)&&C.every(c=>c.fixed&&Array.isArray(c.hull)),`        clipping parts: ${C.map(c=>c.name+' ('+c.boxes.length+')').join(', ')}, every number finite`);
   // the chimney's part is where the game puts the chimney, and the two roof slabs' top faces lie on the slopes
-  const w=d.world(1.6,1.45,-3,new V()),c=C[2].boxes[0].c,far=Math.hypot(c[0]-w.x,c[1]-w.y,c[2]-w.z);let off=0;
+  const w=d.world(-1.6,1.45,2.5,new V()),c=C[2].boxes[0].c,far=Math.hypot(c[0]-w.x,c[1]-w.y,c[2]-w.z);let off=0;
   for(const b of C[1].boxes)for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const q=[0,1,2].map(k=>b.c[k]+b.u[0][k]*b.h[0]*i+b.u[1][k]*b.h[1]+b.u[2][k]*b.h[2]*j),l=d.local(new V(...q),new V());off=Math.max(off,Math.abs(l.y-d.level(l.x)),Math.abs(l.x)-d.hw,Math.abs(l.z)-d.half)}
   say(far<1e-9&&off<1e-9,`        chimney part ${(far*100).toFixed(4)} cm from the game's chimney; roof slab corners ${(off*100).toFixed(4)} cm off the slopes`);
   const W=Solid.wires(T,{pos:d.pos,q:d.q});say(W.length===3&&W.map(w=>w.is).join()==='blocks,stand,stand'&&W.every(w=>w.seg.length%6===0&&w.seg.length>=54&&w.seg.every(Number.isFinite)),`        view lines: ${W.map(w=>w.name+' '+w.is+' '+w.seg.length/6).join(', ')}`);

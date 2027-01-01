@@ -40,7 +40,7 @@ const NOSE = []; { const s0 = make('flood'); for (const v of s0.decks.filter(o =
   s.fresh(); ok('a new helicopter is whole', s.cabinHp === 1 && s.engineHp === 1 && s.skidHp === 1 && !s.fireT && !s.heliBlown && s.blades === 1);
 }
 // Coming down on a flat roof at a given speed
-const land = (vy, prep) => { const s = make('flood'), v = s.decks.filter(o => o.type === 'flat').sort((a, b) => b.hw * b.half - a.hw * a.half)[0], h = s.heli; put(s, V(v.pos.x, v.pos.y + 2.62 + 2, v.pos.z)); if (prep) prep(s); let t = 0; while (!s.landed && t < 4) { h.v.set(0, vy, 0); h.w.set(0, 0, 0); s.step(inp({ up: -1 })); t += 1 / 60; } for (let i = 0; i < 90; i++) s.step(inp({ up: -1 })); return s; };
+const land = (vy, prep) => { const s = make('flood'), v = s.decks.filter(o => o.type === 'flat' && !o.pitch).sort((a, b) => b.hw * b.half - a.hw * a.half)[0], h = s.heli; put(s, V(v.pos.x, v.pos.y + 2.62 + 2, v.pos.z)); if (prep) prep(s); let t = 0; while (!s.landed && t < 4) { h.v.set(0, vy, 0); h.w.set(0, 0, 0); s.step(inp({ up: -1 })); t += 1 / 60; } for (let i = 0; i < 90; i++) s.step(inp({ up: -1 })); return s; };
 { const a = land(-2), b = land(-5), c = land(-8.5), e = land(-16);
   ok('set down firmly nothing breaks', a.skidHp === 1 && a.cabinHp === 1 && a.hull > .95, `skids ${a.skidHp.toFixed(2)}, airframe ${a.hull.toFixed(2)}`);
   ok('a heavy landing bends the skids', b.skidHp < .85 && b.skidHp > 0 && b.cabinHp === 1 && b.blades === 1, `skids ${b.skidHp.toFixed(2)}, airframe ${b.hull.toFixed(2)}`);
@@ -52,7 +52,7 @@ const land = (vy, prep) => { const s = make('flood'), v = s.decks.filter(o => o.
 }
 { // what is struck: wires, a chimney, a pole
   const s = make('flood'), p = s.decks.find(v => v.type === 'pole' && v.solid.some(b => b.wire) && !v.trafo), w = p.solid.find(b => b.wire), n0 = p.solid.length; s.blowOn(p, w, p.pos.clone(), V(1, 0, 0), 10, 5000);
-  ok('a wire that is struck is cut, and only that one', p.solid.length === n0 - 1 && !p.solid.includes(w) && p.harmN === 1 && !p.gone);
+  ok('a wire that is struck is cut, and only that one', p.solid.length === n0 - Rescue.LINE.boxes && !p.solid.some(b => b.wire && b.n === w.n) && p.solid.some(b => b.wire) && p.harmN === 1 && !p.gone); // one cable is LINE.boxes short boxes along its curve
   const arm = p.solid.find(b => b.arm); s.blowOn(p, arm, p.pos.clone(), V(1, 0, 0), 10, 5000); ok('the cross-arm taken off takes the rest of its wires', !p.solid.some(b => b.wire || b.arm));
   const q = s.decks.find(v => v.type === 'pole' && v !== p && !v.trafo && +v.id.slice(4) > 0 && s.decks.find(o => o.id === 'pole' + (+v.id.slice(4) - 1)).solid.some(b => b.wire)), before = s.decks.find(o => o.id === 'pole' + (+q.id.slice(4) - 1));
   s.blowOn(q, null, q.pos.clone(), V(1, 0, 0), 2, 15000); const stood = !q.gone; s.blowOn(q, null, q.pos.clone(), V(1, 0, 0), 8, 60000);

@@ -1,0 +1,15 @@
+{
+ "scene": "skid-out",
+ "from": "origin/main 5dbbdac5",
+ "runs": 2,
+ "steps": 205,
+ "pairs": {
+  "Rescuer: head | hook": 4.5,
+  "Rescuer: left foot | helicopter skid step": 5.5,
+  "Rescuer: left thigh | strop loop on the hook": 2.3,
+  "Rescuer: right foot | helicopter skid step": 6.1,
+  "Rescuer: right hand | Rescuer: right upper arm": 2.4,
+  "Rescuer: right hand | hook": 5.5,
+  "Rescuer: torso | helicopter door sill and frame": 6.6
+ }
+}

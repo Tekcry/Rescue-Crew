@@ -133,7 +133,8 @@ class Mate {
     if (s.carry) { if (!s.latched) { o.clipHold = true; if (act) o.clip = true; } return up(); } // clipped to the hook, so tired arms cannot lose them
     if (s.basket) { // sat in the basket: out of it wherever it can be loaded, and otherwise it is the way home
       const L = sw.own.led, mine = d => !(L && (L.idle || L.only && L.only !== d)), v = sw.g; o.hold = false; if (!v && sw.wet <= .1 && !(s.sat > .6)) return this.deep > 4 || this.spentUp(s) ? up() : o; /* on the way down, or up: in at the door when it gets there */
-      const work = !this.spentUp(s) && (v ? v !== s.base && !v.raft && s.people.some(d => d.state === 'deck' && d.ves === v && mine(d)) : s.steady(sw) && s.people.some(d => WET[d.state] && !d.snag && mine(d) && d.f.c.distanceTo(sw.f.c) < 8));
+      if (v || !(sw.wet > .1)) this.soak = null; else if (this.soak == null) this.soak = s.t; const far = this.soak != null && s.t - this.soak > 10 ? 40 : 8; /* sat in the sea with nobody close: the pilot waits for them and they for the pilot, so after ten seconds they get out and swim */
+      const work = !this.spentUp(s) && (v ? v !== s.base && !v.raft && s.people.some(d => d.state === 'deck' && d.ves === v && mine(d)) : s.steady(sw) && s.people.some(d => WET[d.state] && !d.snag && mine(d) && d.f.c.distanceTo(sw.f.c) < far));
       if (work) { if (act) o.clip = true; return o; } return up();
     }
     if (this.spentUp(s) || (this.deep > 4 && s.canClimb)) return up();
@@ -182,13 +183,16 @@ Mate.meet = meet; globalThis.Mate = Mate;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), LOW = 1.35, HIGH = 5.3;
 const level = (s, p) => s.sea.at(p.x, p.z, s.t, {}).h, solid = d => !d.gone && (!d.bare && d.type !== 'canopy' && d.type !== 'bridge');
 // Does the straight line from a to b go through this building, in its own metres and with some room to spare?
-const through = (d, a, b, r) => { const p = d.local(a, V()), q = d.local(b, V()), X = d.hw + r, Z = d.half + r; let t0 = 0, t1 = 1; for (const [o, v, m] of [[p.x, q.x - p.x, X], [p.z, q.z - p.z, Z]]) { if (Math.abs(v) < 1e-6) { if (Math.abs(o) > m) return false; continue; } let u = (-m - o) / v, w = (m - o) / v; if (u > w) [u, w] = [w, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, w); } return t1 - t0 > .01; };
+const out = (r, face) => { const l = r.plan && r.plan.ledges.find(q => q.face === face); return l ? l.deep : 0; };
+// How far a building reaches to each side: its walls, and a verandah floor with a rail (nobody swims through that). In its own metres
+const reach = d => { const o = { x0: -d.hw, x1: d.hw, z0: -d.half, z1: d.half }; if (d.plan && d.plan.ledges) for (const l of d.plan.ledges) if (l.rail) { o.x0 = Math.min(o.x0, l.x0); o.x1 = Math.max(o.x1, l.x1); o.z0 = Math.min(o.z0, l.z0); o.z1 = Math.max(o.z1, l.z1); } return o; };
+const through = (d, a, b, r) => { const p = d.local(a, V()), q = d.local(b, V()), B = reach(d); let t0 = 0, t1 = 1; for (const [o, v, n, m] of [[p.x, q.x - p.x, B.x0 - r, B.x1 + r], [p.z, q.z - p.z, B.z0 - r, B.z1 + r]]) { if (Math.abs(v) < 1e-6) { if (o > m || o < n) return false; continue; } let u = (n - o) / v, w = (m - o) / v; if (u > w) [u, w] = [w, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, w); } return t1 - t0 > .01; };
 const town = {
   steer(s, o, p, k = 1) { const f = s.swimmer.f.c, x = p.x - f.x, z = p.z - f.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw); k = Math.min(k, l * .9); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return l; },
   // The next point to swim for on the way to p: p itself if nothing is in the way, or else round a corner of whatever is
   round(s, p, skip) {
     const from = s.swimmer.f.c; let hit = null, near = 1e9; for (const d of s.town.decks) { if (!solid(d) || Math.abs(d.pos.x - from.x) + Math.abs(d.pos.z - from.z) > 90 || !through(d, from, p, d === skip ? .1 : .5)) continue; const n = flat(d.pos, from); if (n < near) { near = n; hit = d; } } if (!hit) return this.clear(s, p);
-    let best = null, bc = 1e9; for (const x of [-1, 1]) for (const z of [-1, 1]) { const c = hit.world(x * (hit.hw + 1.7), 0, z * (hit.half + 1.7), V()); if (through(hit, from, c, .35) || s.town.decks.some(d => d !== hit && solid(d) && flat(d.pos, c) < d.hw + d.half + 3 && through(d, c, c.clone().add(V(.01, 0, .01)), .3))) continue; let n = flat(from, c); if (n < 1.3) n += 40; n += flat(c, p) + (through(hit, c, p, .35) ? 14 : 0) + (this.turn > 0 === ((c.x - from.x) * (p.z - from.z) - (c.z - from.z) * (p.x - from.x) > 0) ? 0 : this.turnT > s.t ? 60 : 0); if (n < bc) { bc = n; best = c; } }
+    const B = reach(hit); let best = null, bc = 1e9; for (const x of [-1, 1]) for (const z of [-1, 1]) { const c = hit.world(x < 0 ? B.x0 - 1.7 : B.x1 + 1.7, 0, z < 0 ? B.z0 - 1.7 : B.z1 + 1.7, V()); if (through(hit, from, c, .35) || s.town.decks.some(d => d !== hit && solid(d) && flat(d.pos, c) < d.hw + d.half + 3 && through(d, c, c.clone().add(V(.01, 0, .01)), .3))) continue; let n = flat(from, c); if (n < 1.3) n += 40; n += flat(c, p) + (through(hit, c, p, .35) ? 14 : 0) + (this.turn > 0 === ((c.x - from.x) * (p.z - from.z) - (c.z - from.z) * (p.x - from.x) > 0) ? 0 : this.turnT > s.t ? 60 : 0); if (n < bc) { bc = n; best = c; } }
     return best || p;
   },
   // Well round the live wire: a line that passes close to it is bent out to the side
@@ -197,9 +201,10 @@ const town = {
     const m = Math.sqrt(l); let best = p, bc = 1e9, bk = 0; for (const k of [-1, 1]) { const c = V(E.x - z / m * 8.6 * k, 0, E.z + x / m * 8.6 * k); let v = flat(a, c) + flat(c, p) - (this.passT > s.t && this.pass === k ? 14 : 0); for (const d of s.town.decks) if (solid(d) && Math.abs(d.pos.x - c.x) + Math.abs(d.pos.z - c.z) < 50) { if (through(d, a, c, .4)) v += 22; if (through(d, c, p, .4)) v += 9; } if (v < bc) { bc = v; best = c; bk = k; } }
     this.pass = bk; this.passT = s.t + 9; return best; // makes up its mind which side to go, and sticks to it
   },
+  // (out: how far an awning or a verandah reaches from that side of it)
   // Where to climb out on to a roof. With somebody in hand only a low eave will do
   landing(s, r, laden) { const c = s.swimmer.f.c, l = r.local(c, V()), rise = r.pos.y - level(s, c); if (rise < -.2) return null; const kept = this.shore && this.shore.r === r && s.t - this.shore.t < 10 ? this.shore.k : null, keep = k => { if (kept !== k) this.shore = { r, k, t: s.t }; }; // makes up its mind which side to climb out on
-    if (rise <= LOW) { let best = null, bn = 1e9, bk = 0; for (const [k, x, z] of [[1, -r.hw - .5, clamp(l.z, .8 - r.half, r.half - .8)], [2, r.hw + .5, clamp(l.z, .8 - r.half, r.half - .8)], ...(r.pitch ? [] : [[3, clamp(l.x, .8 - r.hw, r.hw - .8), -r.half - .5], [4, clamp(l.x, .8 - r.hw, r.hw - .8), r.half + .5]])]) { const p = r.world(x, 0, z, V()), n = flat(p, c) + (through(r, c, p, -.1) ? 9 : 0) - (k === kept ? 12 : 0); if (n < bn) { bn = n; best = p; bk = k; } } keep(bk); return best; }
+    if (rise <= LOW) { let best = null, bn = 1e9, bk = 0; for (const [k, x, z] of [[1, -r.hw - .5 - out(r, '-x'), clamp(l.z, .8 - r.half, r.half - .8)], [2, r.hw + .5 + out(r, '+x'), clamp(l.z, .8 - r.half, r.half - .8)], ...(r.pitch && !out(r, '-z') ? [] : [[3, clamp(l.x, .8 - r.hw, r.hw - .8), -r.half - .5 - out(r, '-z')]]), ...(r.pitch && !out(r, '+z') ? [] : [[4, clamp(l.x, .8 - r.hw, r.hw - .8), r.half + .5 + out(r, '+z')]])]) { const p = r.world(x, 0, z, V()), n = flat(p, c) + (through(r, c, p, -.1) ? 9 : 0) - (k === kept ? 12 : 0); if (n < bn) { bn = n; best = p; bk = k; } } keep(bk); return best; }
     if (laden || rise > HIGH || !r.pipesAt || s.grip < .3) return null; let best = null, bn = 1e9, bk = 0; r.pipesAt.forEach((q, i) => { const p = r.world(q.x + Math.sign(q.x) * .5, 0, q.z, V()), n = flat(p, c) + (through(r, c, p, -.1) ? 10 : 0) - (kept === 10 + i ? 12 : 0); if (n < bn) { bn = n; best = p; bk = 10 + i; } }); keep(bk); return best; },
   // In the water and wanting to be on that roof
   board(s, o, r, act) { const p = this.landing(s, r, !!s.tow); if (!p) return false; const n = flat(p, s.swimmer.f.c); if (n < 1.6 && s.eaves()) { this.steer(s, o, r.pos, 1); if (act) o.grab = true; } else this.steer(s, o, n < 1.6 ? p : this.round(s, p, r)); return true; },
@@ -250,8 +255,14 @@ const swim = Mate.prototype.swimmer; Mate.prototype.swimmer = function (s) {
 
 // ---- The power lines of the town (js/storm/town.js) ----
 // The winch wire on a live cable kills whoever is on it. So with wire out and the hook lower than a cable, the pilot does not go within LINES.keep metres (3.5) of that cable, measured flat: it stops short, winds in if nothing stands in the way of that, and crosses once the hook is up above the cables. Nothing else about its flying changes
-{ const LINES = { keep: 3.5, wire: 3, over: 1 }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), drive0 = Mate.prototype.drive; Object.assign(Mate.prototype, {
-  drive(s) { return this.lineWise(s, drive0.call(this, s)); },
+{ const LINES = { keep: 3.5, wire: 3, over: 1 }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), drive0 = Mate.prototype.drive; Object.assign(Mate.prototype, {
+  drive(s) { return this.lineWise(s, this.overWall(s, drive0.call(this, s))); },
+  // Whoever is on the hook has come down on the wrong side of a shop's parapet, with the winch over the roof: wind in until their feet are over the wall, and they swing across
+  overWall(s, o) {
+    const T = s.town, l = s.lead; if (!o || !T || !l || l.mode !== 'off' || s.wireOff || s.lineCatch) return o; const c = l.f.hip, top = s.hoistNow;
+    for (const r of T.roofs) { if (r.gone || Math.abs(c.x - r.pos.x) + Math.abs(c.z - r.pos.z) > r.hw + r.half + 4) continue; for (const b of r.solid) { if (!b.parapet) continue; const p = r.local(c, V()), t = r.local(V(top.x, top.y, top.z), V()), k = Math.sign(b.x0 + b.x1), wall = (b.x0 + b.x1) / 2, off = (p.x - wall) * k; if (off < -.1 || off > 2.6 || (t.x - wall) * k > -.4 || p.z < b.z0 - .3 || p.z > b.z1 + .3 || p.y - l.tall > b.y1 + .25) continue; o.winch = -1; o.up = Math.max(o.up || 0, 0); return o; } }
+    return o;
+  },
   lineWise(s, o) {
     const T = s.town; if (o && T && s.lineCatch && !s.wireOff) { const q = s.lineCatch, c = Math.cos(s.yaw), n = Math.sin(s.yaw), ax = -q.n.x * 2.5 - s.heli.v.x * 1.15, az = -q.n.z * 2.5 - s.heli.v.z * 1.15; o.x = clamp((ax * c - az * n) * .5, -1, 1); o.y = clamp(-(ax * n + az * c) * .5, -1, 1); o.winch = 0; o.up = Math.max(o.up || 0, 0); this.lineHeld = s.t; return o; } /* the wire is on a cable: it is live. Nobody is lowered to the water or a roof and nobody is given the hook; it flies back the way it came until the wire lifts off */
     if (!o || !T || !T.spans || s.wireOff || s.L < LINES.wire || s.downT !== null || s.parked) return o; const h = s.heli, top = s.hoistNow, k = s.hook, l = s.lead, hangs = l && l.mode === 'off' || s.hung || s.carry, low = k.y - (hangs ? 1.3 : .3); let best = null;
