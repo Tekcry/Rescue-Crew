@@ -90,6 +90,48 @@ function flat(d) {
     if (d.half > 9) { g.add(flatText('DEPOT', 6, 1, '#f4f2ea', front * (d.hw + .02), -1.3, -6, front * PI / 2)); for (const s of [-1, 1]) for (const z of [-7, 0, 7]) add(box(4.6, .05, 1.2), 0xbfd6e0, s * 5.6, (d.hw - 5.6) * (d.pitch || 0) + .16, z, { rot: [0, 0, -s * Math.atan(d.pitch || 0)], line: false }); } }
   return { g: S.bake(g), lamps: [] };
 }
+// A flat sheet of any outline lying over a slope, its top face through these corners (in order round it), th thick
+function sheet(P, th) {
+  const p = [], n = P.length, tri = (a, b, c) => p.push(...a, ...b, ...c), lo = P.map(([x, y, z]) => [x, y - th, z]), up = (P[1][2] - P[0][2]) * (P[2][0] - P[0][0]) - (P[1][0] - P[0][0]) * (P[2][2] - P[0][2]) > 0, Q = up ? P : [...P].reverse(), L = up ? lo : lo.reverse();
+  for (let i = 1; i < n - 1; i++) { tri(Q[0], Q[i], Q[i + 1]); tri(L[0], L[i + 1], L[i]); } for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(Q[i], L[i], L[j]); tri(Q[i], L[j], Q[j]); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
+}
+// The corner pub, a two-storey country hotel: brick, a hipped iron roof, and a timber verandah upstairs along the street and round the north end. All of it from its entry in the table: walls, roof, ledges, and the solid posts, rails and chimneys
+function pub(d) {
+  const g = new T.Group(), add = adder(g), no = { line: false }, R = d.plan.roof, L = Object.fromEntries(d.plan.ledges.map(l => [l.id, l])), F = L.floor, E = L['floor end'], V1 = L.verandah, hw = d.hw, hf = d.half, H = d.free + 2.4, iron = 0x8a3c32, rib = shade(iron, .8), cream = 0xefe3c4, green = 0x2b4d57, X = V(1, 0, 0), fl = F.yIn;
+  const bar = (a, b, w, h, c, o = no) => { const q = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = q.length(), m = add(box(n, h, w), c, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, o); m.quaternion.setFromUnitVectors(X, q.divideScalar(n)); return m; };
+  add(rbox(hw * 2 - .1, H, hf * 2 - .1, .05), d.col, 0, -H / 2 - .02, 0); for (const y of [fl - .12, -.16]) add(rbox(hw * 2 + .02, .22, hf * 2 + .02, .03), cream, 0, y, 0, no); /* a band of render at each floor */
+  for (let y = -.5; y > -H; y -= .5) add(box(hw * 2 - .07, .025, hf * 2 - .07), shade(d.col, .9), 0, y, 0, no);
+  { // the roof: four slopes up to a short ridge. The ribs' tops are where feet are
+    const o = .14, p = R.pitch, top = R.ridge.y, zr = R.ridge.z1, x = hw + o, z = hf + o, y = -o * p, up = -.035, at = (x, y, z) => [x, y + up, z];
+    for (const s of [-1, 1]) { add(sheet([at(0, top, -zr), at(0, top, zr), at(s * x, y, z), at(s * x, y, -z)], .09), iron, 0, 0, 0); add(sheet([at(0, top, s * zr), at(x, y, s * z), at(-x, y, s * z)], .09), iron, 0, 0, 0);
+      for (let i = 0, n = Math.round(z * 2 / .62); i < n; i++) { const q = ((i + .5) / n - .5) * z * 2, a = Math.max(0, Math.abs(q) - zr) + .05; if (a < x - .1) bar([s * a, top - a * p - .017, q], [s * x, y - .017, q], .1, .035, rib); }
+      for (let i = 0, n = Math.round(x * 2 / .62); i < n; i++) { const q = ((i + .5) / n - .5) * x * 2, a = zr + Math.abs(q) + .05; if (a < z - .1) bar([q, top - (a - zr) * p - .017, s * a], [q, y - .017, s * z], .1, .035, rib); }
+      for (const k of [-1, 1]) bar([0, top + .02, k * zr], [s * x, y + .02, k * z], .16, .07, rib); /* a cap down each hip */
+      add(rod(.07, z * 2, .07, 8), white, s * (x + .04), y - .1, 0, { rot: [PI / 2, 0, 0], line: false }); add(rod(.07, x * 2, .07, 8), white, 0, y - .1, s * (z + .04), { rot: [0, 0, PI / 2], line: false }); }
+    bar([0, top + .03, -zr - .05], [0, top + .03, zr + .05], .2, .08, rib); }
+  for (const b of d.solid) if (b.chimney) { const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2; add(rbox(b.x1 - b.x0, b.y1, b.z1 - b.z0, .05), d.col, x, b.y1 / 2, z); for (const y of [b.y1 - .07, b.y1 - .5]) add(rbox(1.04, .14, 1.04, .04), cream, x, y, z, no); for (const s of [-1, 1]) add(rod(.13, .3, .15, 8), 0xa4684a, x + s * .2, b.y1 + .12, z, no); }
+  { // the verandah's roof: one slope to the street, one to the north, meeting in a hip at the corner; rafters under it and a plate along the posts
+    const x0 = V1.x0, x1 = V1.x1, zc = -hf, z0 = V1.z0, z1 = V1.z1, yi = V1.yIn, yo = V1.yOut, up = -.035, a = [x0, yi + up, zc], b = [x1, yo + up, z0], sx = x1 - x0, sz = zc - z0, dy = yi - yo;
+    add(sheet([a, [x0, yi + up, z1], [x1, yo + up, z1], b], .05), iron, 0, 0, 0); add(sheet([a, b, [-hw, yo + up, z0], [-hw, yi + up, zc]], .05), iron, 0, 0, 0); bar([a[0], yi + .02, a[2]], [b[0], yo + .02, b[2]], .14, .06, rib);
+    for (let i = 0, n = Math.round((z1 - z0) / .5); i < n; i++) { const z = z0 + (i + .5) / n * (z1 - z0), k = Math.max(0, (zc - z) / sz) + .03; if (k < .95) bar([x0 + sx * k, yi - dy * k - .017, z], [x1, yo - .017, z], .09, .035, rib); if (!(i % 3) && k < .9) bar([x0 + sx * k, yi - dy * k - .14, z], [x1 - .1, yo - .13, z], .06, .1, white); }
+    for (let i = 0, n = Math.round((x1 + hw) / .5); i < n; i++) { const x = -hw + (i + .5) / n * (x1 + hw), k = Math.max(0, (x - x0) / sx) + .03; if (k < .95) bar([x, yi - dy * k - .017, zc - sz * k], [x, yo - .017, z0], .09, .035, rib); if (!(i % 3) && k < .9) bar([x, yi - dy * k - .14, zc - sz * k], [x, yo - .13, z0 + .1], .06, .1, white); }
+    for (const [p, q] of [[[x1 - .1, z0 + .05], [x1 - .1, z1]], [[-hw, z0 + .1], [x1 - .05, z0 + .1]]]) bar([p[0], yo - .2, p[1]], [q[0], yo - .2, q[1]], .09, .16, white); add(rod(.055, z1 - z0 + .08, .055, 8), white, x1 + .04, yo - .09, (z0 + z1) / 2, { rot: [PI / 2, 0, 0], line: false }); add(rod(.055, x1 + hw + .08, .055, 8), white, (x1 - hw) / 2, yo - .09, z0 - .04, { rot: [0, 0, PI / 2], line: false }); }
+  { // its floor: boards across, on joists and a bearer
+    const th = F.thick, part = (x0, x1, z0, z1, along) => { add(rbox(x1 - x0, th - .05, z1 - z0, .02), 0x7a6248, (x0 + x1) / 2, fl - .05 - (th - .05) / 2, (z0 + z1) / 2); const w = along ? x1 - x0 : z1 - z0, n = Math.round(w / .28); for (let i = 0; i < n; i++) { const q = (i + .5) / n * w; add(box(along ? w / n - .02 : x1 - x0, .05, along ? z1 - z0 : w / n - .02), i % 2 ? 0x9a7c58 : 0x8d7150, along ? x0 + q : (x0 + x1) / 2, fl - .025, along ? (z0 + z1) / 2 : z0 + q, no); } };
+    part(F.x0, F.x1, F.z0, F.z1, true); part(E.x0, E.x1, E.z0, E.z1, false); add(rbox(.05, .3, F.z1 - F.z0, .01), cream, F.x1 - .03, fl - .18, (F.z0 + F.z1) / 2, no); add(rbox(F.x1 - E.x0, .3, .05, .01), cream, (F.x1 + E.x0) / 2, fl - .18, E.z0 + .03, no); }
+  for (const b of d.solid) if (b.post) { const x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2; add(rbox(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0, .02), white, x, (b.y0 + b.y1) / 2, z); add(rbox(.24, .12, .24, .02), cream, x, V1.yOut - .5, z, no); }
+  for (const b of d.solid) if (b.rail) { const along = b.z1 - b.z0 > b.x1 - b.x0, x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2, n = Math.max(b.z1 - b.z0, b.x1 - b.x0), put = (y, h, w) => add(rbox(along ? w : n, h, along ? n : w, .015), white, x, y, z, no); put(b.y1 - .04, .08, .08); put(b.y0 + .14, .05, .05);
+    for (let i = 1, k = Math.round(n / .19); i < k; i++) { const q = (i / k - .5) * n; add(box(.03, .8, .03), white, along ? x : x + q, b.y0 + .55, along ? z + q : z, no); } /* turned balusters, as plain sticks */
+    if (n > 3) { const y = V1.yOut - .28, k = Math.round(n / .24); for (let i = 0; i < k; i++) { const q = ((i + .5) / k - .5) * n; add(box(along ? .03 : .09, .24, along ? .09 : .03), 0xf4f2ea, along ? x : x + q, y - .12, along ? z + q : z, no); } add(box(along ? .035 : n, .035, along ? n : .035), white, x, y - .25, z, no); } } /* and a frill of iron lace under the roof's edge */
+  // what is in the walls. Upstairs: french doors on to the verandah, windows elsewhere. Downstairs: the bar
+  const opening = (side, u, y, w, h, c, trim = cream) => { const ax = Math.abs(side) === 1, k = Math.sign(side), W = (ax ? hw : hf) - .05, lay = (w, h, t, c, u, y, off) => add(box(ax ? t : w, h, ax ? w : t), c, ax ? k * (W + off) : u, y, ax ? u : k * (W + off), no); lay(w + .2, h + .2, .08, trim, u, y, 0); lay(w, h, .1, c, u, y, .012); lay(.05, h, .12, trim, u, y, .012); return lay; };
+  for (const [side, list] of [[1, [-6.2, -3.1, 0, 3.1, 6.2]], [-2, [-4, 0, 4]]]) for (const u of list) { const lay = opening(side, u, fl + 1.1, 1.2, 2.1, glassC); for (const q of [-1, 1]) lay(.52, .7, .12, green, u + q * .3, fl + .42, .012); }
+  for (const [side, list] of [[-1, [-5.5, -1.8, 1.8, 5.5]], [2, [-3.4, 3.4]]]) for (const u of list) for (const y of [fl + 1.5, fl - 1.9]) { const lay = opening(side, u, y, 1, 1.6, glassC); lay(1.3, .1, .2, cream, u, y - .9, .05); }
+  const low = -d.free - 2; for (const [side, list] of [[1, [-4.7, -1.6, 4.7]], [-2, [-3.6, 3.6]]]) for (const u of list) opening(side, u, low + 1.75, 1.7, 1.7, glassC, green); opening(1, 1.7, low + 1.2, 1.5, 2.4, 0x6a2f2a); opening(-2, 0, low + 1.2, 1.5, 2.4, 0x6a2f2a);
+  add(rbox(.07, .5, 6.4, .02), green, hw - .01, -.44, 0, no); g.add(flatText('RIVER INN HOTEL', 5.8, .4, '#fff3cf', hw + .035, -.44, 0, PI / 2)); add(rbox(4.6, .5, .07, .02), green, 0, -.44, -hf + .01, no); g.add(flatText('RIVER INN', 3.6, .4, '#fff3cf', 0, -.44, -hf - .035, PI));
+  pipes(add, d, .02); return { g: S.bake(g), lamps: [] };
+}
 function bus(d) { // the roof is the deck people stand on; under it a floor, rows of seats either side of an aisle, yellow poles, a cab and real windows (the kit and the panes: js/scenery.js)
   const g = new T.Group(), add = adder(g), L = d.half * 2, W = d.hw * 2, no = { line: false }, IN = 0x2b3038, lo = -1.16, hi = -.3, put = (geo, c, [x, y, z], o) => add(geo, c, x, y, z, o);
   add(rbox(W, -hi, L, .14, 2), d.col, 0, hi / 2, 0); add(rbox(W - .2, .1, L - .3, .04), 0xf2e6c8, 0, .02, 0, no); add(rbox(W - .2, .04, L - .2, .01), 0xd9d3c4, 0, hi - .01, 0, no);
@@ -156,7 +198,7 @@ function tree(d) {
   return { g: S.bake(g), lamps: [] };
 }
 const KIND = { house, flat, bus, church, canopy, tower: tank, bridge, pole, tree };
-function roof(d) { paint(d); return Art.lite(() => KIND[d.type](d)); }
+function roof(d) { paint(d); return Art.lite(() => d.plan && d.plan.roof.shape === 'hip' ? pub(d) : KIND[d.type](d)); }
 
 // The relief hill: grass above the flood, the village hall, a helipad and the people running it
 function hill(d) {
