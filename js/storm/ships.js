@@ -374,7 +374,7 @@ const extra = {
   // Clip someone to the cable on their own, for the winch to lift
   hookOn(d) {
     const k = this.hook, p = d.p; this.loosen(d); const two = this.basket && this.hung && this.hung !== d; if (two) this.hung2 = d; else this.hung = d; d.state = 'hung'; this.boardT = 0; this.lockT = this.t + .4;
-    const l = this.basket && !d.dog ? [near(k, p.sL, .74), near(k, p.sR, .74), near(k, p.hL, 1.14), near(k, p.hR, 1.14), apart(k, p.hL, 1), apart(k, p.hR, 1), apart(k, p.hd, .34)] /* sat on the basket's floor, under the bails */ : [near(k, p.sL, d.dog ? .5 : .56), near(k, p.sR, d.dog ? .5 : .56), near(k, p.nk, .5), apart(k, p.hd, .26)];
+    const l = this.basket && !d.dog ? [near(k, p.sL, .74), near(k, p.sR, .74), near(k, p.hL, 1.14), near(k, p.hR, 1.14), apart(k, p.hL, 1), apart(k, p.hR, 1), apart(k, p.hd, .34)] /* sat on the basket's floor, under the bails */ : d.dog ? [near(k, p.sL, .5), near(k, p.sR, .5), near(k, p.nk, .5), apart(k, p.hd, .26)] : [{ ...apart(k, p.hd, .36 * d.S / 1.2), c: 1e-6 }]; /* a person hangs by the strop's two straps and their own weight (sim.js hangers()): only their head is kept out of the hook */
     if (two) { const o = this.hung.p; if (!d.dog && !this.hung.dog) for (const n of ['nk', 'hL', 'hR']) l.push({ ...apart(o[n], p[n], .56), c: 0 }); /* side by side, and firmly: two people do not share a seat */ this.links2 = l; } else this.links = l; this.emit('grab', d.f.c, 1);
   },
   // The crew push a packed raft out of the door. It falls, opens on the water and holds six, who stay warm in it. One is aboard at a time: landing on the pad puts on another
