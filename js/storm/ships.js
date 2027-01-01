@@ -4,6 +4,14 @@
 const { Sim, WEATHER, CAST, DT, LMIN, clamp, _ } = Rescue, { V, Q, G, UP, Rigid, stick, dist, ease_, HULL } = _;
 const l1 = V(), l2 = V(), l3 = V(), l4 = V(), l5 = V(), l6 = V(), W = {}, LINES = [.5], LINEL = [.5, .2, .8, .35, .65], LINESILL = [2.0, -1.04, -.55] /* where the guide line goes out over the door sill, between the middle and the forward seat */, LINENEAR = 5 /* m from the sill to the hook: nearer than this the line is dropped from the door */, LINESKID = [2.32, -2.44, -.55] /* and where it bears on the outside of the skid step below */, X = V(1, 0, 0), Z = V(0, 0, 1), qa = Q(), qb = Q(), ease = (k, a, b) => { k = clamp((k - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 
+// Getting somebody out of a car through its side window: ONE hold of WINDOW.all seconds, in four stages that drawings read off the snag (d.snag, kind 'glass'):
+//   snag.e      seconds of the hold done, 0 to WINDOW.all          snag.stage  'punch' | 'pane' | 'belt' | 'out' (WINDOW.stages: when each starts)          snag.u  0 to 1 through that stage
+//   snag.by     the swimmer (its number, d.n) whose hand is on the glass, or null: the first hand owns the window, nobody else's hold counts until they let go
+//   snag.side   1 the car's right-hand window, -1 its left: the side whoever owns it came to          snag.out  { x, z } a unit vector out through that window          snag.broken  the pane has gone (stays gone)
+//   snag.sill   { x, y, z } the middle of that window's sill, WINDOW.half out from the middle of the car
+// punch: the spring punch to the low corner. pane: it drops, they turn their face away, a sweep of the forearm. belt: cut, both arms in. out: pulled out over the sill, head and shoulders first, into the rescuer's hands.
+// Let go before the end and the glass stays broken and they stay in: the hold goes on from 'belt'. The sim moves the body out along snag.out during 'out' (up to WINDOW.reach from the seat, WINDOW.lift up over the sill)
+const WINDOW = { all: 2, stages: { punch: 0, pane: .4, belt: .8, out: 1.2 }, half: 1.05, reach: 1.45, lift: .3 };
 const STILL = 1.9; // with the hook this close above a deck, in metres, the basket under it is sitting on the deck
 
 // Where people are, in metres from their own boat: [across, along]
@@ -191,16 +199,24 @@ const extra = {
   },
   // Someone caught in netting, or shut in a car: nobody can take hold of them until the rescuer's knife or its window punch has done its work
   snagNear() { const s = this.swimmer; let b = null, bd = 1e9; for (const d of this.people) if (d.snag && d.snag.left > 0 && OUT[d.state]) { const n = d.f.c.distanceTo(s.f.c); if (n < bd && n < (d.snag.reach || 2.4)) { bd = n; b = d; } } return b; },
+  // Where the hold on a car window has got to, for the drawings, and the body's way out through it (see WINDOW)
+  windowAt(d) { const g = d.snag, W = WINDOW, S = W.stages, e = g.e = clamp(g.all - g.left, 0, g.all), name = e >= S.out ? 'out' : e >= S.belt ? 'belt' : e >= S.pane ? 'pane' : 'punch', t0 = S[name], t1 = name === 'out' ? W.all : name === 'belt' ? S.out : name === 'pane' ? S.belt : S.pane; g.stage = name; g.u = clamp((e - t0) / (t1 - t0), 0, 1); if (e >= S.belt) g.broken = true;
+    if (d.car && g.out) { const b = d.boat, u = name === 'out' ? g.u * g.u * (3 - 2 * g.u) : 0, sh = b.shift || (b.shift = V()); sh.set(g.out.x * W.reach * u, W.lift * Math.sin(Math.PI * Math.min(1, g.u * 1.25)) * (name === 'out' ? 1 : 0), g.out.z * W.reach * u); const y = this.town ? this.town.level(this.t) : 0; g.sill = { x: d.car[0] + g.out.x * W.half, y: y + .55, z: d.car[1] + g.out.z * W.half }; } },
+  // The hand has come off the glass: the window is anybody's again. Part way out, they slip back into the seat; the pane stays broken
+  windowLoose(d) { const g = d.snag; if (!g || g.kind !== 'glass' || g.by == null || this.t - g.heldT < .15) return; g.by = null; if (g.all - g.left > WINDOW.stages.belt) g.left = g.all - WINDOW.stages.belt; this.windowAt(d); },
   snagStep(inp) {
     const s = this.swimmer, o = s.own, on = inp.clipHold || inp.clip; if (o.snagHeld) { if (!on) o.snagHeld = false; return on; } /* the button stays the knife's until it is let go */
     if (!on || s.mode !== 'off' && s.mode !== 'free' || o.fade !== null || this.carry || this.tow) return false; const d = this.snagNear(); if (!d) return false;
     const g = d.snag, k = g.kind, net = k === 'net', n0 = g.left * 2.5 | 0;
+    if (k === 'glass') { if (g.by != null && g.by !== s.n && this.t - g.heldT < .15) return true; /* somebody else's hand is on it: this hold does nothing */ if (g.by !== s.n || g.side === undefined) { g.by = s.n; if (g.side === undefined && d.car) { const h = d.car[2], rx = Math.cos(h), rz = -Math.sin(h); g.side = (s.f.c.x - d.car[0]) * rx + (s.f.c.z - d.car[1]) * rz < 0 ? -1 : 1; g.out = { x: rx * g.side, z: rz * g.side }; } } g.heldT = this.t; }
     if (k === 'hull') { if (this.grip < .06 || s.f.c.y > d.f.c.y + 3.6) return false; /* from the water alongside, or off the hull itself */ /* down under the gunwale on one breath: the body is pulled in and under, and the breath does not last */ this.grip = Math.max(0, this.grip - DT * .085); g.held = this.t; for (const q of s.all) { const x = d.f.c.x - q.x, z = d.f.c.z - q.z, n = Math.hypot(x, z) || 1; q.ax += x / n * 9; q.az += z / n * 9; q.ay -= 7; } if (g.left >= g.all) this.emit('plunge', s.f.c, .6); }
     g.left -= DT; if ((g.left * 2.5 | 0) !== n0 || g.left + DT >= g.all) { if (k !== 'hull') this.emit({ net: 'saw', glass: 'knock', door: 'pry', roof: 'chop' }[k], d.f.c, 1); }
+    if (k === 'glass') this.windowAt(d);
     if (g.left <= 0) { o.snagHeld = true; const at = s.f.c; for (const p of this.people) if (p.snag === g) { p.freedT = this.t; if (k === 'roof') continue; /* free to climb up through the gap and out onto the slates. Nobody can take hold of them until they have */ p.snag = null;
         if (net) { p.roam = 1e9; p.home = this.site; }
         if (k === 'hull') { p.state = 'water'; p.wait = null; p.roam = 1e9; p.home = this.site; p.place(V(at.x + s.f.right.x * .5, at.y - .2, at.z + s.f.right.z * .5), V(0, 1, 0), s.f.fwd); } } /* brought out from under, and up beside whoever went in for them */
-      this.emit({ net: 'cutfree', glass: 'glass', door: 'forced', roof: 'through', hull: 'surface' }[k], d.f.c, 1); }
+      this.emit({ net: 'cutfree', glass: 'glass', door: 'forced', roof: 'through', hull: 'surface' }[k], d.f.c, 1);
+      if (k === 'glass' && d.car && !this.arm.L && !this.arm.R) { d.state = 'water'; d.wait = null; d.boat = null; this.take(d, g.side > 0 ? 'L' : 'R'); } /* out over the sill and into the hands of whoever pulled: theirs to keep hold of */ }
     return true;
   },
   // Not everyone is waiting where they can be picked straight up. Which of them are in worse trouble changes from one rescue to the next
@@ -217,7 +233,7 @@ const extra = {
         const m = d.ves, L = [4.95, 17, -2.2], at = m.world(L[0], L[1], L[2], V()), out = m.world(L[0] + 1, L[1], L[2], V()).sub(at).normalize(), t = [3, 3.5, 4][hard]; d.boat = { home: V(at.x, 0, at.z), pos: at, k: 0, perch: true, mod: m, cage: true, out, point: (a, o) => o.copy(m.world(L[0], L[1], L[2], at)), velAt: (p, o) => m.velAt ? m.velAt(p, o) : o.set(0, 0, 0) }; d.home = d.boat.home; d.anchor = V(); d.state = 'hull'; d.ves = null; d.spot = null; d.wait = 'stand'; d.snag = { kind: 'door', left: t, all: t, reach: 2.7 }; d.place(V(at.x, at.y + .85 * d.S, at.z), out); }
       if (this.M.name === 'Trawler' && c.at && !d.dog && d.state === 'water' && nets > 0 && Dice.roll() < .4) { nets--; d.snag = { kind: 'net', left: [3, 4, 5][hard], all: [3, 4, 5][hard] }; d.home = V(d.f.c.x, 0, d.f.c.z); d.roam = 1.6; } // the trawl is round them and still made fast to the wreck
       if (c.car && this.town && Dice.roll() < c.car[3]) { // still in the car, and the doors will not open against the water
-        const T = [300, 260, 220][hard], cx = c.car[0], cz = c.car[1]; d.boat = { home: V(cx, 0, cz), pos: V(cx, .3, cz), k: 1, perch: true, point: (a, o) => o.set(cx, this.town.level(this.t) - .05 - .9 * Math.min(1.5, this.t / T), cz), velAt: (p, o) => o.set(0, 0, 0) }; /* afloat for now, wedged against a lamp post, and going down */ d.home = d.boat.home; d.anchor = V(); d.state = 'hull'; d.ves = null; d.spot = null; d.wait = 'sit'; d.car = c.car; const air = [34, 28, 24][hard]; d.snag = { kind: 'glass', left: 1.2, all: 1.2, air }; d.place(d.boat.point(d.anchor, V()).add(V(0, .25, 0)), V(Math.sin(c.car[2]), 0, Math.cos(c.car[2]))); }
+        const T = [300, 260, 220][hard], cx = c.car[0], cz = c.car[1]; d.boat = { home: V(cx, 0, cz), pos: V(cx, .3, cz), k: 1, perch: true, point: (a, o) => { const sh = d.boat && d.boat.shift; return o.set(cx + (sh ? sh.x : 0), this.town.level(this.t) - .05 - .9 * Math.min(1.5, this.t / T) + (sh ? sh.y : 0), cz + (sh ? sh.z : 0)); } /* shift: on their way out through the window (windowAt) */, velAt: (p, o) => o.set(0, 0, 0) }; /* afloat for now, wedged against a lamp post, and going down */ d.home = d.boat.home; d.anchor = V(); d.state = 'hull'; d.ves = null; d.spot = null; d.wait = 'sit'; d.car = c.car; const air = [34, 28, 24][hard]; d.snag = { kind: 'glass', left: WINDOW.all, all: WINDOW.all, air, e: 0, stage: 'punch', u: 0, by: null, broken: false }; d.place(d.boat.point(d.anchor, V()).add(V(0, .25, 0)), V(Math.sin(c.car[2]), 0, Math.cos(c.car[2]))); }
       if (c.slip && this.town && Dice.roll() < c.slip[2]) { // slipped down out of the tree: both arms round the trunk at the water line, and the current pulling
         d.boat = this.town.perch([c.slip[0], .15, c.slip[1]]); d.boat.afloat = true; d.home = d.boat.home; d.anchor = V(); d.state = 'hull'; d.wait = 'hug'; d.hang = [260, 200, 150][hard]; d.place(d.boat.point(d.anchor, V()).add(V(0, -.7, -.35)), V(0, 0, 1)); }
       if (c.dangle && this.rig && d.state === 'deck' && Dice.roll() < c.dangle) { // over the side of the deck and hanging from its edge
@@ -709,5 +725,5 @@ const extra = {
   }
 };
 Object.defineProperties(Sim.prototype, Object.getOwnPropertyDescriptors(extra));
-Object.assign(Rescue, { MISSIONS, OUT, Ship, Rock, Raft, ROOM, RAMP, RAIL, BOX });
+Object.assign(Rescue, { WINDOW, MISSIONS, OUT, Ship, Rock, Raft, ROOM, RAMP, RAIL, BOX });
 })();
