@@ -652,7 +652,7 @@ const extra = {
     for (const d of [this.carry, this.hung]) if (d && d.g === b && d.wet < .1) { if (d === this.carry) { this.carry = null; this.straps = null; } else this.hung = null; this.links = []; this.arrive(d); } // or lower them straight onto the deck
     if (this.hung2 && this.hung2.g === b && this.hung2.wet < .1) { const d = this.hung2; this.hung2 = null; this.links2 = []; this.arrive(d); }
   },
-  getOut(d) { d.state = 'leaving'; d.down = 0; /* a stumble from before they were winched up is long over: its clock stood still in the cabin, and ran on as they stepped out */ this.emit('climb', d.f.c, 1); const b = this.base, l = b.local(this.heli.pos, l1); this.glide(d, V(3.1, -1.5, .5), V(1, 0, 0), .65, () => { d.seat = null; d.p.hL.w = 1 / d.p.hL.m; d.p.hR.w = 1 / d.p.hR.m; this.arrive(d); }); },
+  getOut(d) { if (d.way) this.wayOut(d); d.state = 'leaving'; d.down = 0; /* a stumble from before they were winched up is long over: its clock stood still in the cabin, and ran on as they stepped out */ this.emit('climb', d.f.c, 1); const b = this.base, l = b.local(this.heli.pos, l1); this.glide(d, V(3.1, -1.5, .5), V(1, 0, 0), .65, () => { d.seat = null; d.p.hL.w = 1 / d.p.hL.m; d.p.hR.w = 1 / d.p.hR.m; this.arrive(d); }); },
   arrive(d) { d.state = 'safe'; d.ves = this.base; d.spot = V(0, 0, this.base.house.z1 + .5); d.safeT = 0; this.emit('safe', d.f.c, 1); },
 
   // ---- Containers in the sea: they float for a while, then go down ----
