@@ -1,0 +1,7 @@
+in the flooded town, hover 12 m, from the seat: start sill | held A 0.8 s: dived true, hook on them false | 6 s later: free, wet 1.0, wire 2.2 -> 2.2 m, sea 0.0 site 6 m away
+in the town, hover 5 m, from the seat: start sill | held A 0.8 s: dived true, hook on them false | 6 s later: free, wet 1.0, wire 2.2 -> 2.2 m, sea 0.0 site 9 m away
+in the town, flying 9 m/s at 15 m, from the seat: start sill | held A 0.8 s: dived false, hook on them false | 6 s later: dead DEAD 0.0 s after the hold (["struck"]), wet 1.0, wire 2.2 -> 2.2 m, sea 0.0 site 30 m away
+in the town, hover 12 m, hook in hand first: start sill, after tap out hook in hand true | held A 0.8 s: dived false, hook on them true | 6 s later: skid, wet 0.0, wire 2.2 -> 2.7 m, sea 0.0 site 2 m away
+over the river by the base pad, hover 12 m, from the seat: start sill | held A 0.8 s: dived true, hook on them false | 6 s later: dead DEAD 1.7 s after the hold ([]), wet 0.2, wire 2.2 -> 2.2 m, sea -0.0 site 162 m away
+over the base pad itself, hover 6 m above it, from the seat: start sill | held A 0.8 s: dived true, hook on them false | 6 s later: free, wet 0.0, wire 2.2 -> 2.2 m, sea -0.1 site 123 m away
+over the base pad itself, 12 m above it, from the seat: start sill | held A 0.8 s: dived true, hook on them false | 6 s later: dead DEAD 1.6 s after the hold ([]), wet 0.0, wire 2.2 -> 2.2 m, sea -0.1 site 128 m away
