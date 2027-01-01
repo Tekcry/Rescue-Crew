@@ -655,7 +655,7 @@ const extra = {
     const f = d.f; const k = this.hook, x = k.x - f.c.x, z = k.z - f.c.z, n = Math.hypot(x, z), v = n > .45 ? Math.min(2.2, (n - .3) * 1.6) : 0; this.walk(d, n ? x / n * v : 0, n ? z / n * v : 0, to); this.legs(d, t, 0, d.dog ? undefined : { [-1]: V(k.x, Math.min(k.y, f.c.y + .75) - .1, k.z).addScaledVector(f.right, -.07), [1]: V(k.x, Math.min(k.y, f.c.y + .75) - .16, k.z).addScaledVector(f.right, .07) });
   },
   // Lifted on the hook
-  folkHung(d, t, to) { if (d.dog || this.basket || d.g || d.wet > .3 || !this.plumb(d, to, 600, 50)) d.orient(null, to, 12, 5); d.pose(d.dog || this.basket ? 'sit' : 'hang', t, .9); },
+  folkHung(d, t, to) { const own = !(d.dog || this.basket || d.g || d.wet > .3) && this.plumb(d, to, 600, 50); if (!own) d.orient(null, to, 12, 5); if (own) { for (const s of [-1, 1]) { d.hands(s, s * .31, -.1, -.14, .7); d.feet(s, s * .12, -.68, .1, .4); } d.riding = d.flatFeet = d.palm = d.fist = false; d.sole = null; d.dangle = true; /* lifted alone in the strop their arms are DOWN, hands on their thighs: arms up is how a strop is slipped out of, and reaching for the hook put both arms through their own head (kit, 2 Jan) */ } else d.pose(d.dog || this.basket ? 'sit' : 'hang', t, .9); },
   // In a rescuer's hand: led along a deck, fighting them in the water, towed on their back, or (the dog) paddling beside them
   folkHeld(d, t, to, sw, D2, wet) {
     const f = d.f, hold = { [-d.side]: d.side < 0 ? sw.p.aL : sw.p.aR }, r = sw.f.right, back = d.g && sw.pace > .8 ? .45 : 0, gx = sw.f.c.x + r.x * d.side * .85 - sw.f.fwd.x * back - f.c.x, gz = sw.f.c.z + r.z * d.side * .85 - sw.f.fwd.z * back - f.c.z;
