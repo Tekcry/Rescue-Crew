@@ -1,6 +1,6 @@
 // The lifejackets people are found in (owner's pick, 1 Jan): 'E' a ship's passenger jacket, thick orange slabs with navy straps, silver tape and a big collar, on ship, trawler and rig crew; 'A' a cheap foam block with a keyhole for the head and one black strap, on the few ashore who had one to hand. After the SOLAS foam adult 150N sold by The Boat Warehouse, and Onyx's Adult Type II. Sheet: handover/tools/lifejacket-concept.js.
 // Who wears which comes with the person, from their rescue's own list (js/storm/*: CAST, FLEET and so on), never by chance. Their one waist strap sits low, under the rescue strop.
-// Drawing only: what a jacket does in the water is the sim's and is the same for everybody.
+// Drawing only: how somebody rides in the water, with one or without, is the sim's (js/storm/sim.js, d.low).
 (function () {
 'use strict';
 const T = THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), PI = Math.PI, INK = 0x20242c, PALE = 0xe6ecef, ORG = 0xff6a1f, NAVY = 0x24376a, CREAM = 0xf0e6cc;
@@ -29,7 +29,7 @@ const join = l => { const by = new Map(); for (const [g, c, line] of l) { const 
 const made = new Map(), get = (k, f) => { let m = made.get(k); if (!m) made.set(k, m = f()); return m; }, once = (k, S, f) => get(k + ' ' + S, () => get(k, () => join(f())).map(([g, c, l]) => [g.clone().scale(S, S, S), c, l]));
 // how each sits under the strop, as shares of the body's size: half the width, and half the depth in front and behind, that the strop goes round, and how far forward of the middle its two straps leave the chest. N: no jacket
 const FIT = { N: { w: .2, d: .152, b: .152, out: .2 }, A: { w: .24, d: .251, b: .16, out: .254 }, E: { w: .246, d: .287, b: .165, out: .29 } };
-// What this body wears: what their rescue's list gives them, or E on everyone whose look is a sailor's or a rig worker's and who is not in dry clothes ashore; null for none. A dog has its own (js/storm/art.js)
-const of = d => d.dog ? null : d.cast && d.cast.jacket || (globalThis.Art.LOOK[d.look].vest && !d.dry ? 'E' : null);
+// What this body wears: what the sim has put on them (d.jacket: 'E', 'A', 'none' or 'dog', from their rescue's own list), or for somebody the sim gives none, a bystander, E when their look is a sailor's and they are not in dry clothes ashore. null for none. A dog has its own (js/storm/art.js)
+const of = d => d.dog ? null : d.jacket !== undefined ? MAKE[d.jacket] ? d.jacket : null : globalThis.Art.LOOK[d.look].vest && !d.dry ? 'E' : null;
 globalThis.Jacket = { of, FIT, fit: d => FIT[of(d) || 'N'], on(kind, torso, S) { for (const [g, c, line] of once(kind, S, () => { const l = []; MAKE[kind](l, 1); return l; })) torso.add(globalThis.Art.mesh(g, c, { line })); return torso; } };
 })();
