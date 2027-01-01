@@ -1,5 +1,6 @@
 // How the boots and fins sit on what is under them: node handover/tools/body/ground-check.js TREE OUTDIR deck|roof|stairs [off]
 // deck: the tanker's deck, walking then turning back. roof: a pitched house roof in the flood, stood, then walking along it and across it. stairs: a flight on the rig, walked up.
+// KNOWN FAULT (1 Jan): with the fins OFF the BOOT SUNK figure reads 6 to 9 cm for a foot that is in the air (close-up: handover/pictures/fins-off/boots-close.png). Trust it only with fins on.
 // Each step every drawn boot and fin is sampled (up to 90 points each) against Ground.at: SUNK = deepest point under the surface; HOVER = how far the lowest point of a planted foot is over it;
 // CROSSED = steps where the left foot is to the right of the right one. "off" runs the same with the clamp switched off (the before). Four pictures are kept per run.
 const path = require('path'), fs = require('fs'), TREE = path.resolve(process.argv[2]), OUT = path.resolve(process.argv[3]), KIND = process.argv[4] || 'deck', OFF = process.argv[5] === 'off', K = path.join(TREE, 'handover', 'tools', 'kit'), Boot = require(path.join(K, 'boot.js'));
