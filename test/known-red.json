@@ -1,16 +1,1 @@
-[
-  {
-    "test": "dive-stays",
-    "line": "^FAIL \\w+ seed \\d+: dived from .* stayed in the water for the next 8 s \\(highest 1\\.\\d m above the sea, 0\\.0 m of wire wound in .* wind in on 0 steps",
-    "most": 1,
-    "reason": "the swimmer bobs up to 1.5 m on a wave, on one seed or the other; no wire was wound in. Wound back out of the water still blocks.",
-    "date": "2027-01-01"
-  },
-  {
-    "test": "line",
-    "line": "^FAIL squall, wire clear: and with it keeps the hook in reach .* hook never more than 3\\.\\d m away",
-    "most": 1,
-    "reason": "a hook freed while resting inside the rescuer's chest is thrown about 2 m; game fix is the helicopter session's hook-free job. Passes on main eedc9002: take this entry out when hook-free is live.",
-    "date": "2027-01-01"
-  }
-]
+[]
