@@ -74,8 +74,8 @@ const TORSO = {
   harness: [...two(s => ['rbox', [.055, .42, .3, .02], 'strap', [s * .12, .36, 0], nl]), ['rbox', [.44, .06, .3, .025], 'strap', [0, .27, 0], nl], ['torus', [.035, .012, 6, 12], PALE, [0, .42, -.16], nl],
     ['rbox', [.085, .11, .055, .018], INK, [-.125, .46, -.155], nl], ['pill', [.008, .09], INK, [-.15, .56, -.15], nl], ['ball', [.016, 8, 6], 0xff4a3a, [-.105, .5, -.185], { line: false, mat: { basic: true } }],
     ['rbox', [.11, .1, .05, .015], 'strap', [.12, .14, -.14], nl], ['rbox', [.3, .16, .05, .02], INK, [0, .1, .15], nl]],
-  // what a swimmer carries: two spare strops coiled at the left hip, the flare pistol in its holster at the right, a rescue knife handle down on the chest strap
-  swimmerKit: [...[-.075, .045].map(z => ['torus', [.062, .014, 6, 14], GOLD, [-.235, .085, z], { rot: [0, 1.57, 0], size: [1, 1.55, 1], line: false, as: 'spare', keep: true }]),
+  // what a swimmer carries: two spare strops (js/strop.js) hung from the belt at the left hip, the flare pistol in its holster at the right, a rescue knife handle down on the chest strap
+  swimmerKit: [...[-.075, .045].map(z => ['strop', [], null, [-.25, .2, z]]),
     ['rbox', [.045, .13, .11, .015], INK, [.232, .1, 0], nl], ['rbox', [.034, .05, .15, .01], ORANGE, [.24, .185, -.015], { line: false, as: 'pistol', keep: true }],
     ['rbox', [.034, .13, .026, .008], INK, [-.1, .43, -.165], nl], ['rbox', [.03, .055, .03, .008], 0xf2c230, [-.1, .52, -.165], nl]],
   crashAxe: [['rbox', [.03, .32, .034, .012], 0x8a5a2b, [.255, -.02, .1], nl], ['rbox', [.034, .09, .11, .008], 0xd6332a, [.255, .12, .13], nl], ['rbox', [.03, .09, .02, .004], 0xc9ced3, [.255, .12, .19], nl]], // in a loop behind the right hip, head up
@@ -186,6 +186,7 @@ function build(d, o = {}) {
   const stuff = (c, m) => !m ? colour(c) : m.back ? A.toon(colour(c), { side: T.BackSide }) : m.basic ? new T.MeshBasicMaterial({ color: colour(c) }) : m.glass ? new T.MeshToonMaterial({ color: colour(c), transparent: true, opacity: m.glass, gradientMap: A.steps, ...(m.double ? { side: T.DoubleSide } : null), ...(m.noDepth ? { depthWrite: false } : null) }) : A.toon(colour(c), { side: T.DoubleSide });
   // one row, fixed to p. side: 1 on the left hand, -1 on the right
   const put = (p, [k, v, c, at, more = {}], side = 1) => {
+    if (k === 'strop') { const q = globalThis.Strop.spare(S); q.position.set(...at.map(x => x * S)); q.userData.keep = true; p.add(q); (out.spare || (out.spare = [])).push(q); return q; }
     if (k === 'vest') return globalThis.Vest.on(p, S);
     if (k === 'finA') { const fa = globalThis.Fin.make(S, colour(c)); p.add(fa); p.userData.fa = fa; return p; }
     if (k === 'boot1') { A.boot1(p, S, side, colour(c), !!v[0]); return p; } // side: -1 the left foot, 1 the right
