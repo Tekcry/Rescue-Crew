@@ -41,6 +41,15 @@ const extra = {
     const a = (l1 * l1 - l2 * l2 + n * n) / (2 * n), b = Math.sqrt(Math.max(0, l1 * l1 - a * a)), p = s2.copy(pole); p.addScaledVector(dir, -p.dot(dir)); if (p.lengthSq() < 1e-4) p.copy(d.f.fwd).addScaledVector(dir, -d.f.fwd.dot(dir)); p.normalize();
     d.track(mid, R.x + dir.x * a + p.x * b, R.y + dir.y * a + p.y * b, R.z + dir.z * a + p.z * b, str); d.track(end, R.x + dir.x * n, R.y + dir.y * n, R.z + dir.z * n, str);
   },
+  // TWO ON THE HOOK (owner's pick E, after New South Wales p158): face to face, each on their own strap. The rescuer's legs go round the casualty's trunk and arms, knees out to the sides and heels in behind their waist; the right hand is at the side of their head, the left on the strop in front of their chin. The casualty's arms are down, inside the rescuer's legs, and their legs hang. Only the limbs are placed here: where the two bodies are is the straps and their weight (sim.js hangers(), plumb()).
+  pairBody(d, t, c) {
+    const f = d.f, q = c.f, k = d.S / 1.2, kc = c.S / 1.2, K = this.hook, P = c.p; d.fist = false; d.dangle = false; d.flatFeet = false; d.riding = false; d.palm = false; d.sole = null;
+    for (const s of [-1, 1]) { const j = s > 0 ? 'R' : 'L'; this.limbW(d, 'f' + j, d7.copy(q.hip).addScaledVector(q.up, .04 * kc).addScaledVector(q.fwd, -.04 * kc).addScaledVector(q.right, -s * .34 * kc), s1.copy(f.right).multiplyScalar(s * .6).addScaledVector(f.up, .7), 1.5); /* round their other side: facing each other, their left is on the rescuer's right */
+      c.hands(s, s * .27, .04, .1, .7); c.feet(s, s * .12, -.68, .1, .4); }
+    this.limbW(d, 'aR', d7.set(P.hd.x, P.hd.y, P.hd.z).addScaledVector(q.right, -.41 * kc).addScaledVector(q.up, -.02 * kc), s1.copy(f.right).addScaledVector(f.up, -.6), 1.5); /* a hand at the side of their head */
+    { const r = c.rings && c.rings.p, a = r ? r[1] : P.sL, g = d7.set(a.x + (K.x - a.x) * .5, a.y + (K.y - a.y) * .5, a.z + (K.z - a.z) * .5).addScaledVector(f.right, -.03 * k); this.limbW(d, 'aL', g, s1.copy(f.right).multiplyScalar(-1).addScaledVector(f.up, -.5), 1.5); } /* and one on the strop, half way up its strap on the rescuer's left */
+    c.fist = false; c.dangle = true;
+  },
   hangBody(d, t, kick, pair) {
     const f = d.f, k = d.S / 1.2, o = d.own, at = (x, y, z, v) => v.copy(f.hip).addScaledVector(f.right, x * k).addScaledVector(f.up, y * k).addScaledVector(f.fwd, z * k), pole = (x, y, z) => s1.set(0, 0, 0).addScaledVector(f.right, x).addScaledVector(f.up, y).addScaledVector(f.fwd, z);
     const e = Math.abs(this.t - DT - (o.hangT ?? -9)) < DT / 2 ? Math.min(1, (o.hangE || 0) + DT / .5) : 0; o.hangT = this.t; o.hangE = e; /* eased in over half a second from however they came on to the wire */ const w = sm(e), mix = (j, g) => { const q = d.p[j]; g.set(q.x + (g.x - q.x) * w, q.y + (g.y - q.y) * w, q.z + (g.z - q.z) * w); return g; };
