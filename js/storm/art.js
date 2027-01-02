@@ -514,9 +514,9 @@ p.y+=lv;nm=normalize(vec3(-s.x,1.,-s.y));w=p;vec4 m=viewMatrix*vec4(p,1.);d=-m.z
 vec3 fp(vec2 a,float nf){float wv=ns(a*.13+3.);vec2 b=a+vec2(wv-.5,0.)*3.2;return vec3(ns(vec2(b.x*1.05,b.y*.13))*.6+ns(vec2(b.x*2.9+7.,b.y*.36))*.4,ns(a*.075+11.)*.58+wv*.42,ns(vec2(b.x*3.4+2.,b.y*.3))*.6+mix(.5,ns(b*vec2(6.3,.8)+5.),nf)*.4);} /* the finest of it is left out far off, where it would only glitter */
 vec2 chop(vec2 p,vec2 dr,float k,float ph){float th=k*dot(dr,p)-sqrt(9.81*k)*t+ph;return dr*cos(th);} /* one small wave, as a slope */
 void main(){vec2 q=w.xz;float near=exp(-d*.018),mid=exp(-d*.0055);vec2 wd=normalize(blow.xy+vec2(1e-4,0.)),wp=vec2(-wd.y,wd.x);
-float gp,ruff,n0,lc=0.,fn=.5,ff=.5,spd=0.,s0=0.,leeK=0.,cov=0.,M=0.,Fm=0.,ml=0.,pushF=0.,shr=0.,calm=1.;vec2 mn=vec2(0.),uv=vec2(0.),fv=vec2(0.),fv0=vec2(0.);vec3 dn=vec3(0.),pt=vec3(.5);
+float gp,ruff,n0,lc=0.,fn=.5,ff=.5,spd=0.,s0=0.,leeK=0.,cov=0.,M=0.,Fm=0.,edg=0.,ml=0.,pushF=0.,shr=0.,calm=1.;vec2 mn=vec2(0.),uv=vec2(0.),fv=vec2(0.),fv0=vec2(0.);vec3 dn=vec3(0.),pt=vec3(.5);
 /* the map of what stands in the water: how near, which way, and what lies just under the surface */
-if(mkOn>0.){uv=vec2((w.x-mb.x)*mb.z+.5,.5-(w.z-mb.y)*mb.z);cov=smoothstep(.485,.41,max(abs(uv.x-.5),abs(uv.y-.5)));if(cov>0.){M=texture2D(mk1,uv).r;if(M>.012){Fm=texture2D(mk0,uv).g;float e=.006;mn=vec2(texture2D(mk1,uv+vec2(e,0.)).r-texture2D(mk1,uv-vec2(e,0.)).r,texture2D(mk1,uv-vec2(0.,e)).r-texture2D(mk1,uv+vec2(0.,e)).r);ml=length(mn);}}}
+if(mkOn>0.){uv=vec2((w.x-mb.x)*mb.z+.5,.5-(w.z-mb.y)*mb.z);cov=smoothstep(.485,.41,max(abs(uv.x-.5),abs(uv.y-.5)));if(cov>0.){M=texture2D(mk1,uv).r;if(M>.012){vec2 me=vec2(.0035,0.),k5=(texture2D(mk0,uv).rg+texture2D(mk0,uv+me.xy).rg+texture2D(mk0,uv-me.xy).rg+texture2D(mk0,uv+me.yx).rg+texture2D(mk0,uv-me.yx).rg)*.2;Fm=k5.g;edg=smoothstep(.02,.3,k5.r);Fm=smoothstep(.15,.95,Fm*.8+(ns(q*1.9+vec2(t*.3,-t*.2))-.35)*Fm*.9);/* what lies just under: its map has edges cut dead straight, so it is softened over a metre or so and torn */float e=.006;mn=vec2(texture2D(mk1,uv+vec2(e,0.)).r-texture2D(mk1,uv-vec2(e,0.)).r,texture2D(mk1,uv-vec2(0.,e)).r-texture2D(mk1,uv+vec2(0.,e)).r);ml=length(mn);}}}
 if(fld.x>.5){
 /* a flood is a river in a street. It bends round whatever stands in it and lies slack behind it, and everything on its surface is carried along at the speed of the water there */
 fv0=flw(q,t);fv=fv0;float U=max(fld.y,.1);s0=length(fv0)/U;if(ml>.003){vec2 gn=mn/ml;pushF=dot(fv0,gn);fv-=gn*max(pushF,0.)*smoothstep(.3,.85,M)*cov;leeK=cov*smoothstep(.2,.65,M)*smoothstep(.05,.6,-pushF/(length(fv0)+.05));fv*=1.-.75*leeK;}spd=length(fv)/U;
@@ -548,9 +548,9 @@ if(wet>0.&&d<46.){float rr=0.;for(int j=0;j<2;j++){float fj=float(j);vec2 rq=q*(
 float gl=max(dot(reflect(-sun,n),v),0.);c+=(smoothstep(.25,.95,pow(gl,70.))*mix(.3,.04,nt)+pow(gl,9.)*mix(.07,.01,nt))*near;
 /* the map of what stands in the water: white water where the sea meets it, most where it runs at it, over whatever lies just under the surface, and small waves thrown back off it */
 if(cov>0.){if(M>.012){if(fld.x>.5){
-/* against a wall the river piles up in one thin bright line on the side it runs at, sheds flecks down both sides, and leaves nothing behind it; over something sunk just under the surface it boils up paler */
+/* against a wall the river piles up in one thin bright line on the side it runs at, sheds flecks down both sides, and leaves nothing behind it (edg: within a metre or so of what stands there. M is level for metres round it, and made a broad pale strip with straight ends); over something sunk just under the surface it boils up paler */
 float F=Fm,fs0=length(fv0),up=clamp(pushF/1.3,0.,1.6),nrm=pushF/(fs0+.05);
-fo=max(fo,cov*smoothstep(.93,.985,M)*smoothstep(.2,.8,up)*(.35+.45*fld.z)*smoothstep(.36,.6,pt.z+.25*up)*(1.-.5*F));
+fo=max(fo,cov*edg*smoothstep(.2,.8,up)*(.35+.45*fld.z)*smoothstep(.36,.6,pt.z+.25*up)*(1.-.5*F));
 fo=max(fo,cov*smoothstep(.5,.8,M)*(1.-abs(nrm))*smoothstep(.56,.7,pt.z)*.42*min(1.,fs0/1.2));
 c=mix(c,cC,cov*F*.22*smoothstep(.35,.65,pt.y*.5+pt.z*.5));fo=max(fo,cov*F*smoothstep(.55,.72,pt.z+.25*up)*.38*min(1.,fs0/1.5));
 c+=cov*sin(M*24.+t*3.6+n0*5.)*smoothstep(.1,.6,up)*smoothstep(.3,.6,M)*(1.-smoothstep(.6,.85,M))*.03*(1.-.8*nt);
