@@ -1,0 +1,50 @@
+# Tools: what exists, and how to run it
+
+Run everything from the root of the worktree to be checked. Look here before writing a new script: most one-off picture scripts below can be replaced by a kit scene.
+Every browser tool starts Chrome through `handover/tools/flags.js` (graphics card; `SOFT=1` draws in software) and finds Playwright by itself or from `NODE_PATH`.
+
+## Every build
+| Tool | What it does | Run |
+|---|---|---|
+| `test/release.js` | The release checks side by side, one log a test, one summary. Lines in `test/known-red.json` are excused and printed | `node test/release.js --out <folder> [more tests]`, or `--only seats smoke` |
+| `test/play.js` | The real game in a browser through its own frame loop, a rescue driven to the end in each mission; fails on a throw, a NaN, a black picture, a stopped loop | `node test/play.js [trawler tanker rig flood flood:window flood:basket space:hand]` |
+| `test/same.js` | Lockstep: two copies fed the same buttons stay in step | `node test/same.js <mission> <weather> <seconds>` (`SOLO=1` one person plus AI) |
+| `test/town-check.js` | The flood town as built: what a rework can break | `node test/town-check.js [seed ...] [--quiet]` |
+| `test/joints.js`, `test/sizes.js` | Joint limits over scripted moves; the named sizes | `node test/joints.js`, `node test/sizes.js` |
+| `test/all.sh` | Every rescue in every storm and most other tests. Long | `test/all.sh [at once]` |
+
+## The kit (`handover/tools/kit/`, see KIT.md and FOR-BUILD-SESSIONS.md)
+| Tool | What it does | Run |
+|---|---|---|
+| `kit/check.js` | One named scene of the real game stepped by hand: overlaps (2 cm), joint limits, slides, four views, strip, review sheet | `node handover/tools/kit/check.js <scene, area, changed or all> --out <folder>`; `--list` names the scenes |
+| `kit/check.js --baseline` | The same against the saved lists in `kit/baseline/`: fails only on a new or deeper clash | `node handover/tools/kit/check.js changed --baseline` |
+| `kit/refresh.js` | Refreshes every saved list and writes the commit message. Orchestrator, at each release | `node handover/tools/kit/refresh.js --out <folder>` |
+| `kit/area.js` | An area's own tests, lockstep and smoke in one table | `node handover/tools/kit/area.js <area>` |
+| `kit/surface.js` | Overlap between the DRAWN surfaces, where the boxes overstate | `node handover/tools/kit/surface.js <scene>` |
+| `kit/boot.js` | For writing a tool: starts any mission with a seed and a crew, time stepped by hand, the same call the same run | `require` it; the head of the file has the recipe |
+| `flags/sheet.js` | Review sheet of a kit run, worst frames first (check.js calls it) | `node handover/tools/flags/sheet.js <folder>` |
+| `clipping.js`, `joints.js`, `anim-audit.js` | The measures themselves, used by the kit. `anim-audit.js` also runs its own older scenes | through the kit |
+
+## Looking
+| Tool | What it does | Run |
+|---|---|---|
+| `town-views.js`, `town-look.js` | The flood town from the same places every time, one build or two side by side; by day and night with its drawing cost | see the head of each file |
+| `sea-shot.js` | Sea missions from a free camera or the player's own, scenes in `sea/` | `node handover/tools/sea-shot.js <root> <out/> handover/tools/sea/<scene>.js` |
+| `space-hand-pics.js`, `space-hand-clipping.js`, `space-hand-joints.js` | Climbing by hand in space: strips before and after; how often arms are in the body or a wall; joint limits without a browser | see the head of each file |
+| `bench/` | Workbench page: people, kit and poses on sliders (BENCH.md) | `node handover/tools/bench/bench.js` |
+| `body/viewer.js`, `hand/viewer.html` | The body and the hand alone | `node handover/tools/body/view.js` |
+| `contact.js`, `grid.js`, `sheet.js` | Several pictures on one sheet | `node handover/tools/contact.js OUT.jpg COLUMNS picture...` |
+| `preview.sh` | A build put up under its own address (PREVIEW.md) | `handover/tools/preview.sh` |
+
+## Cost
+| Tool | What it does | Run |
+|---|---|---|
+| `draw-calls.js` | Draw calls and triangles for a frame of each sea mission | `node handover/tools/draw-calls.js <root>` |
+| `ruin-cost.js`, `jump-time.js`, `tools/loadtime.js` | Step cost while the fire building falls; seconds from a link to play; menu change and start, longest frame | see the head of each file |
+
+## How the game picks these today
+- Input (`js/input.js`): every controller, each half of the keyboard and each touch half is its own device (`pad0`, `keysL`, `keysR`, `touchP`, `touchS`); `Input.last` is the kind used most recently. iPhone and iPad are known by `Input.wait` (user agent, or MacIntel with touch points), which also holds back the first controller read until a tap.
+- Pixel ratio (`js/main.js`, `quality`): starts at the screen's own, 2 at most, and is cut by 18 % at a time, never under about 0.6, while frames stay longer than 19.5 ms. It never goes back up.
+
+## One-off picture scripts
+The other `*-pics.js`, `*-concept.js`, `*-sheet.js`, `*-game.js` and `*-probe.js` files were each written for one look or one fault; their first line says which. Kept as a record.

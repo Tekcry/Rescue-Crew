@@ -1,0 +1,30 @@
+{
+ "scene": "climb-water",
+ "from": "noai-rel 21378744",
+ "runs": 2,
+ "steps": 344,
+ "pairs": {
+  "Rescuer: head | Rescuer: left forearm": 11.9,
+  "Rescuer: head | Rescuer: left hand": 11.5,
+  "Rescuer: head | Rescuer: left upper arm": 9.3,
+  "Rescuer: head | Rescuer: right forearm": 19.8,
+  "Rescuer: head | Rescuer: right hand": 17.5,
+  "Rescuer: head | Rescuer: right upper arm": 18.1,
+  "Rescuer: left foot | Rescuer: left forearm": 22.2,
+  "Rescuer: left foot | Rescuer: left hand": 16.6,
+  "Rescuer: left foot | Rescuer: left thigh": 4.6,
+  "Rescuer: left foot | Rescuer: left upper arm": 24.2,
+  "Rescuer: left foot | Rescuer: right foot": 24.2,
+  "Rescuer: left forearm | Rescuer: left thigh": 5.6,
+  "Rescuer: left hand | Rescuer: left thigh": 9.1,
+  "Rescuer: left hand | Rescuer: left upper arm": 5.4,
+  "Rescuer: left hand | Rescuer: torso": 5.5,
+  "Rescuer: left thigh | Rescuer: left upper arm": 4.9,
+  "Rescuer: right foot | Rescuer: torso": 2.7,
+  "Rescuer: right forearm | Rescuer: right thigh": 6.2,
+  "Rescuer: right forearm | Rescuer: torso": 9.5,
+  "Rescuer: right hand | Rescuer: right thigh": 7,
+  "Rescuer: right hand | Rescuer: right upper arm": 4.8,
+  "Rescuer: right hand | Rescuer: torso": 6.9
+ }
+}
