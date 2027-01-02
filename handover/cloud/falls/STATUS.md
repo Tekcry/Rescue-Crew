@@ -1,5 +1,13 @@
 # CLOUD FALLS status (branch cloud/falls)
 
+## 2027-01-02 14:20 UTC - Merged main v0.5.91. Inbox checked: no INBOX.md on main.
+
+Done:
+- On v0.5.89 the full batch, smoke 15, jump 44 and play 10 pass, but for one line in roofs.js that is mine (see REPORT.md) and the lines that fail on main too.
+- AI crew, nine storm rescues with fixed seeds: main saves 84, this branch 86.
+
+Next: eight clips filmed again on this code, the sim tests once more on v0.5.91, DONE.
+
 ## 2027-01-02 11:55 UTC - Merged main v0.5.89. Inbox checked: no INBOX.md on main.
 
 Done:
