@@ -91,7 +91,7 @@ function car_(kind, col, o = {}) {
     for (const z of [-1, 1]) { add(rbox(L + .3, h, .1, .04), col, [m, y0 + h / 2, z * (w / 2 - .05)]); add(rbox(L, h - .1, .04, .01), IN.lining, [m, y0 + h / 2 - .03, z * (w / 2 - .115)], no); add(rbox(.34, .05, .07, .02), 0x161a20, [at + .2, top - .2, z * (w / 2 - .16)], no); }
     for (const x of [a - .015, b + .015]) add(rbox(.05, h - .1, w - .22, .01), IN.lining, [x, y0 + h / 2, 0], no); inside.floor(add, m, y0 + .1, L + .1, w - .2); inside.dash(add, b - .15, top - .07, w - .24); inside.wheel(add, b - .42, top - .02, .4);
     inside.seat(add, at, y0 + .22, 0, w - .3, [-.42, .42]); if (two) inside.seat(add, a + .33, y0 + .24, 0, w - .36, []); /* one long seat in front: whoever is shut in sits in the middle of it */
-    add(rbox(cl - .5, .09, w - .24, .04), col, [cx, top + ch - .06, 0], { line: false }); const F = cx + cl / 2 - .28, B = cx - cl * .08, E = cx - cl / 2 + .2, mid = top + ch / 2 - .05, tall = ch - .12, zp = w / 2 - .14; for (const x of two ? [B, F, E] : [F, E]) for (const z of [-1, 1]) add(rbox(.1, tall, .09, .03), col, [x, mid, z * zp], no);
+    const F = cx + cl / 2 - .28, B = cx - cl * .08, E = cx - cl / 2 + .2; add(rbox(F - E + .14, .1, w - .16, .04), col, [(F + E) / 2, top + ch - .065, 0], { line: false }); /* over every post: the back ones used to stand out behind it. Its top is where it always was */ const mid = top + ch / 2 - .05, tall = ch - .12, zp = w / 2 - .14; for (const x of two ? [B, F, E] : [F, E]) for (const z of [-1, 1]) add(rbox(.1, tall, .09, .03), col, [x, mid, z * zp], no);
     const P = [['windscreen', [F + .03, mid, 0], [.03, tall, w - .36]], ['rear', [E - .03, mid, 0], [.03, tall, w - .36]]]; for (const [z, n] of [[-1, 'left'], [1, 'right']]) two ? P.push(['front-' + n, [(B + F) / 2, mid, z * zp], [F - B - .1, tall, .03]], ['back-' + n, [(B + E) / 2, mid, z * zp], [B - E - .1, tall, .03]]) : P.push(['front-' + n, [(F + E) / 2, mid, z * zp], [F - E - .1, tall, .03]]); panes(g, P, o.panes); }
   if (c.box) add(rbox(l - cl - .5, c.box, w, .12), col, [cx - cl / 2 - (l - cl - .5) / 2 + .08, y0 + c.box / 2, 0]); /* as high as it has always been: Nan sits on it */
   if (c.bed) { add(rbox(l / 2 + cx - cl / 2 - .1, .34, w - .08, .06), col, [(-l / 2 + cx - cl / 2) / 2, top + .1, 0]); add(rbox(l / 2 + cx - cl / 2 - .5, .06, w - .4, .02), dark, [(-l / 2 + cx - cl / 2) / 2, top + .26, 0], { line: false }); }
@@ -149,5 +149,5 @@ function weld(g, live = []) {
   g.traverse(o => { const k = o.material; if (o.isLight || o.isInstancedMesh || o.isPoints || o.isLine || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender || o.isMesh && (Array.isArray(k) || k.isShaderMaterial && k !== lineMat || k.vertexColors && k !== paint || !o.geometry.attributes.normal || o.renderOrder)) o.userData.keep = true; });
   bake(g); return g;
 }
-globalThis.Scenery = { bake, weld, person, crowd, car, inside, panes, TINT, tree, item, set, lit, CIVS };
+globalThis.Scenery = { CARS, paint, bake, weld, person, crowd, car, inside, panes, TINT, tree, item, set, lit, CIVS };
 })();
