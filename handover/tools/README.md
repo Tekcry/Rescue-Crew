@@ -28,6 +28,14 @@ Every browser tool starts Chrome through `handover/tools/flags.js` (graphics car
 | `flags/sheet.js` | Review sheet of a kit run, worst frames first (check.js calls it) | `node handover/tools/flags/sheet.js <folder>` |
 | `clipping.js`, `joints.js`, `anim-audit.js` | The measures themselves, used by the kit. `anim-audit.js` also runs its own older scenes | through the kit |
 
+## Scenario sheets (`js/storm/scenarios.js`, how to write one: SCENARIOS.md)
+| Tool | What it does | Run |
+|---|---|---|
+| `scenario.js` | Checks a sheet without a browser and prints it on one page: words, people, places or gear that do not exist, people off their deck or inside something, more people than the seats and time allow, over 20 minutes. `--play` has the AI crew play it to the end | `node handover/tools/scenario.js <name> [--play [seed]]`, or `--all` |
+| `test/scenarios.js` | Every sheet loads; the sheets of live missions give exactly the live game, every value compared once a second for 90 s | `node test/scenarios.js [tanker, trawler or sheets] [weather] [seconds]` |
+| `test/scenario-check.js` | The checker finds each fault it says it finds | `node test/scenario-check.js` |
+| `test/scenario-play.js` | A draft opened from its link in a browser and played to its end by the AI | `node test/scenario-play.js <name>` (`OUT=<folder>` keeps pictures) |
+
 ## Looking
 | Tool | What it does | Run |
 |---|---|---|
