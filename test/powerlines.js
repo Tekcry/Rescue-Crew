@@ -96,8 +96,9 @@ const input = (p, a, w) => JSON.parse(JSON.stringify({ solo: true, pilot: { x: p
   say(long > .45 && fast < 8 && up < .5, 'the same with an empty hook, hauled half a metre too tight', `${fast.toFixed(1)} m/s at most in a third of a second, up ${up.toFixed(2)} m`);
 }
 
-{ // ---- an AI crew plays the flood and never touches one ----
-  const s = make('storm', 2), pilot = new Mate(), man = new Mate(); for (let i = 0; i < 60 * 600 && !s.over; i++) { const p = pilot.pilot(s), a = s.as(s.swimmer, () => man.swimmer(s)); s.step(input(p, a, p.winch || 0)); s.events.length = 0; }
-  say(!(s.lineHits > 0) && !(s.shocked > 0) && !s.town.spans.some(x => x.cut), 'an AI crew plays the flood through and never touches a cable', `${s.t.toFixed(0)} s, ${s.people.filter(d => d.state === 'safe').length} of ${s.people.length} safe, contacts ${s.lineHits || 0}`);
+// seed 3: with the plights as the game has them a rescuer swam under the line on the wire, died, and the pilot was caught there for eleven minutes: nobody was saved (2 Jan)
+for (const seed of [2, 3]) { // ---- an AI crew plays the flood and never touches one ----
+  const s = seed === 2 ? make('storm', 2) : (Dice.seed(3), new Rescue.Sim('storm', { hold: true, mission: 'flood' })), pilot = new Mate(), man = new Mate(); for (let i = 0; i < 60 * 600 && !s.over; i++) { const p = pilot.pilot(s), a = s.as(s.swimmer, () => man.swimmer(s)); s.step(input(p, a, p.winch || 0)); s.events.length = 0; }
+  say(!(s.lineHits > 0) && !(s.shocked > 0) && !s.town.spans.some(x => x.cut), 'an AI crew plays the flood through and never touches a cable, storm seed ' + seed, `${s.t.toFixed(0)} s, ${s.people.filter(d => d.state === 'safe').length} of ${s.people.length} safe, contacts ${s.lineHits || 0}`);
 }
 process.exit(bad ? 1 : 0);
