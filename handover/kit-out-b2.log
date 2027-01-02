@@ -1,0 +1,42 @@
+winch-look ... FAIL 91.2 s
+wire-hang ... FAIL 188.3 s
+skid-off ... FAIL 163 s
+
+KIT CHECK  C:/Users/Micha/RescueCrew/rc-hang  hook-bumper 671d59bc +uncommitted  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+winch-look            FAIL       61          2          6           0 none set      0  yes            91.2
+wire-hang             FAIL      121          2        6.1           0        0      0  yes           188.3
+skid-off              FAIL      121         35       33.9           0        0      0  yes             163
+
+winch-look:
+  CLIP  Rescuer: right forearm in hook 6 cm at step 7 (61 steps, 0-60)
+  CLIP  Rescuer: right hand in hook 5.2 cm at step 56 (61 steps, 0-60)
+  look at: step 7, step 56 (front/side/back/other-NNNN.png)
+
+wire-hang:
+  CLIP  Rescuer: right forearm in hook 6.1 cm at step 83 (121 steps, 0-120)
+  CLIP  Rescuer: right hand in hook 5.7 cm at step 76 (121 steps, 0-120)
+  look at: step 76, step 83 (front/side/back/other-NNNN.png)
+
+skid-off:
+  CLIP  Rescuer: head in hook 33.9 cm at step 57 (62 steps, 20-117)
+  CLIP  Rescuer: head in Rescuer: left hand 29 cm at step 54 (43 steps, 21-63)
+  CLIP  Rescuer: head in Rescuer: left forearm 26.2 cm at step 54 (42 steps, 20-61)
+  CLIP  Rescuer: head in Rescuer: right forearm 25.4 cm at step 54 (63 steps, 17-90)
+  CLIP  Rescuer: head in Rescuer: right hand 24.1 cm at step 53 (75 steps, 14-90)
+  CLIP  Rescuer: head in strop loop on the hook 23.8 cm at step 53 (26 steps, 36-61)
+  ... 29 more pairs in run.json
+  slide Rescuer left foot on the skid step 0 cm at step 0
+  slide Rescuer right foot on the skid step 0 cm at step 0
+  slide Rescuer left hand on the hook 0 cm at step 0
+  look at: step 54, step 57 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/b2/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 470.3 s
+
+REVIEW SHEET (73 s): open C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/b2/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 23 of 29 pictured steps = 92 of 116 step pictures
+  tier 1 (measured fault): 7 steps, 28 pictures; tier 2 (worth a look): 9 steps, 36 pictures; tier 3 (key pose): 7 steps, 28 pictures
+  by rule (steps): KEY 8, PHASE 9, MOTION 10, CLIP 7, KIT 6, DEEP 3
+  review-1.png to review-25.png: 1 first page, 23 enlarged pages, the rest index and lists

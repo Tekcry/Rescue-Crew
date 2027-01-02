@@ -27,11 +27,12 @@ const relief = {
   crashOut(sev) {
     const h = this.heli, dies = () => sev >= 99 || Dice.roll() < clamp((sev - 5) / 9, 0, 1), sea = this.sea.at(h.pos.x, h.pos.z, this.t, W).h; this.crash = null; this.crashed = { t: this.t, sev, dead: 0, lived: 0 }; let n = 0;
     const clear = (d, dir) => { const a = n++ * 1.05 + 1.57, x = h.pos.x + Math.cos(a) * 6, z = h.pos.z + Math.sin(a) * 6, y = Math.max(sea - .3, h.pos.y); d.seat = d.done = null; for (const q of [d.p.hL, d.p.hR]) q.w = 1 / q.m; d.place(V(x, y, z), V(-Math.cos(a), 0, -Math.sin(a))); d.thrownT = this.t + 2; return V(x, 0, z); };
-    for (const d of this.people) if (d.state === 'aboard' || d.state === 'boarding') { const dead = dies(), at = clear(d); d.state = 'water'; d.home = at; d.homeT = 0; d.ves = null; d.warm = Math.min(d.warm, clamp(.85 - sev * .05, .2, .75)); if (dead && this.harmKill) this.harmKill(d, 'crash', null, sev); this.crashed[dead ? 'dead' : 'lived']++; }
+    for (const d of this.people) if (d.state === 'aboard' || d.state === 'boarding') { const dead = !d.dead && dies(), at = clear(d); d.state = d.dead ? 'lost' : 'water'; d.home = at; d.homeT = 0; d.ves = null; d.warm = Math.min(d.warm, clamp(.85 - sev * .05, .2, .75)); if (dead && this.harmKill) this.harmKill(d, 'crash', null, sev); this.crashed[dead ? 'dead' : 'lived']++; }
     for (const d of [...this.swimmers]) if (this.seated(d) || d.mode === 'in' || d.mode === 'out' || d.mode === 'skid') {
       if (dies()) { d.own.withHeli = true; /* their relief is the one that comes with the helicopter */ this.die(d); this.crashed.dead++; if (this.harmDead) this.harmDead.push({ t: this.t, who: d.name || 'rescuer', by: 'crash', crew: true, sp: sev }); continue; }
       /* out of it alive: let go of everything, as one who dies does, and lying where they were thrown */ const o = d.own; this.as(d, () => { if (this.tow) this.letGo(); }); if (this.lead === d) { if (this.carry) this.drop('slip'); this.lead = null; this.freeHook(); } if (d.ring) { d.ring.on = null; d.ring = null; }
       Object.assign(o, { fade: null, float: false, dive: null, to: null, wind: 0, step: null, left: false, crewed: false }); Object.assign(d, { g: null, g0: null, step: null, brace: 0 }); clear(d); d.mode = 'free'; d.down = 2.5 + sev * .3; d.rise = 0; this.crashed.lived++; }
+    for (const d of this.dolls) if (d.own && d.own.laid && !d.inside) { d.own.laid = false; clear(d); } /* bodies they had brought in */
     if (this.lead) { this.lead = null; this.freeHook(); } this.emit('crashed', h.pos, clamp(sev / 14, 0, 1));
   },
   // The relief is here, and the helicopter was lost: another one, at base or in the air where there is no base, with somebody new in the place of each of those who died in the last. The dead stay where they lie

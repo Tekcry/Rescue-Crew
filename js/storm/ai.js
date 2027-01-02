@@ -62,7 +62,7 @@ class Mate {
   // in a big sea nobody in the water can be got into it by one rescuer. null: nothing to do with the basket, the winch is as it was
   basketJob(s) { const free = !s.hung && !s.hung2 && !s.carry && (!s.lead || s.lead.mode === 'sill'), f = s.basketFor, want = !!f && !s.basket, off = s.basket && !f && !s.tow && !!this.basMine; if (!s.basket && !want) this.basMine = false; if (!want && !off || !free || s.over) return null; if (s.L > 2.55) return -1; if (s.t - (this.basT ?? -9) > 1.5) { this.basT = s.t; s.wantBasket = true; this.basMine = want; /* only a basket it hung itself on a call is its own to take off: one a person fitted or ordered stays (test/basket.js) */ } return 0; }
   reel(s) { const w = this.reel0(s), p = this.man || this.beside; return w < 0 && s.carry && !s.latched && p && p(s.swimmer) ? 0 : w; }
-  reel0(s) {
+  reel0(s) { if (!s.lead && s.hung && (s.hung.dead || s.hung.own) && !s.lineCatch) return -1; /* a body on the hook: in with it */
     if (this.man) { const w = this.handsOff(s); if (w !== null) return w; }
     if (this.led) { if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d) || d.own.crewed))) return -1; return this.reelLed(s); }
     if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d) || d.own.crewed))) return -1; // nobody on it: wind it in, ready for the next to go out

@@ -1,0 +1,34 @@
+strop-hang ... FAIL 60 s
+
+KIT CHECK  C:/Users/Micha/RescueCrew/rc-hang  hang-rebuild f4e967cd +uncommitted  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+strop-hang            FAIL      361         48       24.6           6 none set      0  yes              60
+
+strop-hang:
+  CLIP  Rescuer: torso in Casualty: torso 24.6 cm at step 315 (361 steps, 0-360)
+  CLIP  Rescuer: left foot in Casualty: torso 24.5 cm at step 214 (331 steps, 0-360)
+  CLIP  Rescuer: left thigh in Casualty: torso 22.7 cm at step 225 (361 steps, 0-360)
+  CLIP  Rescuer: left foot in Casualty: right thigh 22.2 cm at step 211 (353 steps, 0-360)
+  CLIP  Rescuer: right foot in Casualty: left thigh 20.2 cm at step 145 (332 steps, 0-360)
+  CLIP  Rescuer: right shin in Casualty: left forearm 19.2 cm at step 168 (361 steps, 0-360)
+  ... 42 more pairs in run.json
+  JOINT Rescuer left hip thigh behind the body 143.4 deg (limit 30) at step 256 (158 steps)
+  JOINT Rescuer right hip thigh behind the body 73.1 deg (limit 30) at step 360 (49 steps)
+  JOINT Rescuer left hip thigh out to the side 88.5 deg (limit 45) at step 202 (361 steps)
+  JOINT Rescuer right hip thigh out to the side 80.2 deg (limit 45) at step 143 (349 steps)
+  JOINT Rescuer left hip twisted (the shin folds 106 deg round from the back of the thigh), past range by 60.6 deg (limit 0) at step 205 (361 steps)
+  JOINT Rescuer right hip twisted (the shin folds 95 deg round from the back of the thigh), past range by 50 deg (limit 0) at step 148 (361 steps)
+  wire Rescuer: the winch wire comes to 44.5 cm from the middle of the head at step 150 (never under 35 cm); not part of pass
+  motion Rescuer (6.02 s, frame hl): one joint moves at most 4.1 cm in a step (right hand at 3.37 s), pop 2.2 cm (right hand at 3.35 s), torso turns at most 5.4 deg in a step, body travels 1056.9 cm, 1041.3 cm of it with no hand or foot held still, body kick 12 cm per step
+  motion Casualty (6.02 s, frame hl): one joint moves at most 5.5 cm in a step (right foot at 2.27 s), pop 2.2 cm (right foot at 2.30 s), torso turns at most 6 deg in a step, body travels 1221.6 cm, 1205 cm of it with no hand or foot held still, body kick 12.1 cm per step
+  look at: step 202, step 211, step 214, step 225, step 256, step 315, step 360 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/H5/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 61.8 s
+
+REVIEW SHEET (18 s): open C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/H5/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 17 of 28 pictured steps = 68 of 112 step pictures
+  tier 1 (measured fault): 12 steps, 48 pictures; tier 2 (worth a look): 3 steps, 12 pictures; tier 3 (key pose): 2 steps, 8 pictures
+  by rule (steps): KEY 4, PHASE 4, JOINT 4, CLIP 10, MOTION 5, KIT 10, DEEP 2
+  review-1.png to review-19.png: 1 first page, 17 enlarged pages, the rest index and lists

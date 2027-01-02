@@ -1,0 +1,36 @@
+brought-in ... FAIL 67.5 s
+
+KIT CHECK  C:/Users/Micha/RescueCrew/rc-hang  winch-assistant 79d92a0a +uncommitted  limit 2 cm clipping, 2 cm slide
+scene                 result  steps clip pairs deepest cm joint lines slide cm errors  same twice  seconds
+brought-in            FAIL      481        206       53.5          33 none set      0  yes            67.5
+
+brought-in:
+  CLIP  Casualty: head in Rescuer: head 53.5 cm at step 188 (125 steps, 107-231)
+  CLIP  Winch operator: right shin in helicopter cabin floor 35.5 cm at step 356 (481 steps, 0-480)
+  CLIP  Casualty: torso in Rescuer: torso 35.4 cm at step 140 (110 steps, 93-202)
+  CLIP  Casualty: torso in Rescuer: head 34.6 cm at step 140 (97 steps, 122-218)
+  CLIP  Winch operator: left shin in helicopter cabin floor 33.9 cm at step 260 (503 steps, 0-480)
+  CLIP  Casualty: torso in Rescuer: left thigh 32.3 cm at step 115 (69 steps, 94-177)
+  ... 200 more pairs in run.json
+  JOINT Rescuer right knee bent backwards 78.4 deg (limit 5) at step 101 (5 steps)
+  JOINT Casualty left knee jumped in one step by 46.6 cm (limit 8) at step 165 (2 steps)
+  JOINT Casualty right upper arm longer than its bone (32.4 cm) by 4.9 cm (limit 1) at step 165 (11 steps)
+  JOINT Casualty right hand further from its shoulder than the arm is long (64.8 cm) by 4.9 cm (limit 1) at step 165 (11 steps)
+  JOINT Casualty right hand where it is pinned is out of reach of the shoulder (arm 64.8 cm) by 4.9 cm (limit 1) at step 165 (11 steps)
+  JOINT Casualty left thigh shorter than its bone (43.2 cm) by 4 cm (limit 1) at step 164 (2 steps)
+  ... 27 more joint lines in run.json
+  wire Rescuer: the winch wire comes to 47.8 cm from the middle of the head at step 102 (never under 35 cm); not part of pass
+  motion Casualty (8.02 s, frame hl): one joint moves at most 46.6 cm in a step (left knee at 2.75 s), pop 41.1 cm (left knee at 2.77 s), torso turns at most 9 deg in a step, body travels 728.8 cm, 282.7 cm of it with no hand or foot held still, body kick 2.1 cm per step
+  motion Rescuer (8.02 s, frame hl): one joint moves at most 9.7 cm in a step (right foot at 2.27 s), pop 10 cm (right foot at 1.68 s), torso turns at most 5 deg in a step, body travels 353.3 cm, 237.3 cm of it with no hand or foot held still, body kick 0.4 cm per step
+  motion Winch operator (8.02 s, frame hl): one joint moves at most 0.2 cm in a step (right hand at 1.28 s), pop 0 cm (right hand at 1.12 s), torso turns at most 0.1 deg in a step, body travels 2.5 cm, 0 cm of it with no hand or foot held still, body kick 0 cm per step
+  look at: step 101, step 140, step 165, step 188, step 356 (front/side/back/other-NNNN.png)
+
+pictures and records: C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/w1/a1/<scene>/  (strip.jpg, <view>-<step>.png, run.json)
+n/m = not measured. pass means the lists are clean. It does NOT mean the move is right: technique, contact and weight are judged by a person from the pictures (feedback/ACCEPTANCE-GATE.md).
+total 69.3 s
+
+REVIEW SHEET (21 s): open C:/Users/Micha/RescueCrew/rc-hang/handover/kit-out/w1/a1/review-1.png first, then the rest in order (or review.html)
+  FLAGGED: 16 of 26 pictured steps = 64 of 104 step pictures
+  tier 1 (measured fault): 10 steps, 40 pictures; tier 2 (worth a look): 1 steps, 4 pictures; tier 3 (key pose): 5 steps, 20 pictures
+  by rule (steps): KEY 5, PHASE 8, JOINT 4, MOTION 3, KIT 5, CLIP 6, DEEP 1
+  review-1.png to review-18.png: 1 first page, 16 enlarged pages, the rest index and lists

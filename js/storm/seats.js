@@ -48,7 +48,7 @@ const extra = {
   pairBody(d, t, c) {
     const f = d.f, q = c.f, k = d.S / 1.2, kc = c.S / 1.2, K = this.hook, P = c.p; d.fist = false; d.dangle = false; d.flatFeet = false; d.riding = false; d.palm = false; d.sole = null;
     for (const s of [-1, 1]) { const j = s > 0 ? 'R' : 'L'; this.limbW(d, 'f' + j, d7.copy(q.hip).addScaledVector(q.up, -.2 * kc).addScaledVector(q.fwd, .1 * kc).addScaledVector(q.right, -s * .54 * kc), s1.copy(f.right).multiplyScalar(s).addScaledVector(f.up, .35), 1.5); /* round their other side: facing each other, their left is on the rescuer's right */
-      c.hands(s, s * .25, .27, .4, .7); /* hands together on their own chest, under the strop: clear of the rescuer's legs, which go round outside */ c.feet(s, s * .12, -.68, .1, .4); }
+      if (c.dead) continue; c.hands(s, s * .25, .27, .4, .7); /* hands together on their own chest, under the strop: clear of the rescuer's legs, which go round outside */ c.feet(s, s * .12, -.68, .1, .4); }
     this.limbW(d, 'aR', d7.set(P.hd.x, P.hd.y, P.hd.z).addScaledVector(q.right, -.41 * kc).addScaledVector(q.up, -.02 * kc), s1.copy(f.right).addScaledVector(f.up, -.6), 1.5); /* a hand at the side of their head */
     { const r = c.rings && c.rings.p, a = r ? r[1] : P.sL, g = d7.set(a.x + (K.x - a.x) * .5, a.y + (K.y - a.y) * .5, a.z + (K.z - a.z) * .5).addScaledVector(f.right, -.03 * k); this.limbW(d, 'aL', g, s1.copy(f.right).multiplyScalar(-1).addScaledVector(f.up, -.5), 1.5); } /* and one on the strop, half way up its strap on the rescuer's left */
     c.fist = false; c.dangle = true;
@@ -151,7 +151,7 @@ const extra = {
       const i = Math.floor((u - WAY.sat) / WAY.step), v = (u - WAY.sat) / WAY.step - i, last = Math.round((w.tw - WAY.sat) / WAY.step); if (u < w.tw && (i % 2 ? 1 : -1) === s && i <= last) { if (F.i !== i) { F.i = i; F.from = P[j].clone(); const g = s3.clone(), b = this.wayAt(w, Math.min(w.tw, WAY.sat + (i + 1.9) * WAY.step), g), q = .15 * k * s; F.to = V(g.x - Math.sin(b) * q + Math.cos(b) * .06, FY, g.z + Math.cos(b) * q + Math.sin(b) * .06); } const m = sm(v * 1.1); P[j].lerpVectors(F.from, F.to, m); P[j].y += .09 * k * Math.sin(Math.PI * m); } else if (F.to && u < w.tw) P[j].copy(F.to);
       this.limb(d, j, P[j], pole, true); }
     // hands: on the straps of the strop; one goes down on the floor beside them as they sit and pushes them up; out for balance; back to the cushion to sit; then to the belt at each hip, and across the lap with it
-    for (const s of [-1, 1]) { const j = s < 0 ? 'aL' : 'aR', pole = s2.set(rx * s * .8, -.6, rz * s * .8).clone(), g = d7;
+    for (const s of [-1, 1]) { const j = s < 0 ? 'aL' : 'aR', pole = s2.set(rx * s * .8, -.6, rz * s * .8).clone(), g = d7; if (d.dead) { drop(j); continue; } /* dead: the arms hang */
       if (s > 0 && u > WAY.sat - .15 && u < WAY.up - .25) { const f = d6.set(w.p2.x - .05, WAY.floor + .07 * S, w.p2.z + .42 * k); if (!P[j] && this.limb(d, j, f, pole) < .05) plant(j, f); if (P[j]) this.limb(d, j, P[j], pole, true); continue; } drop(j);
       if (u < WAY.sat) at(s, .17, .33, .36, g); else if (u < w.tw) at(s, .3, .12, .36, g); else { const b = e(w.tw, w.tw + .3), c = e(w.ts, w.ts + .35), m = w.belt; at(s, .3, .12, .36, g).lerp(at(s, .34, -.02, .02, d6), b).lerp(at(s, .27, -.02, .1, d6), c).lerp(at(s, .07, .16, .33, d6), m); const r = e(w.tb - .1, w.tb + .25); g.lerp(at(s, .15, .12, .36, d6), r); } this.limb(d, j, g, pole); }
     if (u >= w.tb + .3) this.wayOut(d);

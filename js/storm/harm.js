@@ -112,7 +112,7 @@ const harm = {
   // Killed by the helicopter. Their body is thrown with what struck it (v). Crew are dead as the game has it for crew; anybody else is lost
   harmKill(d, by, v, sp = 0) {
     if (d.corpse || (d.own ? d.mode === 'dead' : d.state === 'lost')) return false; (this.harmDead || (this.harmDead = [])).push({ t: this.t, who: d.name || 'rescuer', by, crew: !!d.own, sp }); this.emit('struck', d.f.c, 1);
-    if (d.own) this.die(d); else { if (this.carry === d) this.drop('slip'); for (const m of this.swimmers) this.as(m, () => { if (this.tows.includes(d)) { this.loosen(d); this.freed(d); } }); d.snag = null; d.tail = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); }
+    if (d.own) this.die(d); else { this.slack0(d); for (const m of this.swimmers) this.as(m, () => { if (this.tows.includes(d)) { this.loosen(d); this.freed(d); } }); d.snag = null; d.tail = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); }
     if (v) for (const q of d.all) { q.vx += v.x; q.vy += v.y; q.vz += v.z; } d.down = Math.max(d.down || 0, 9); d.rise = 0; return true;
   },
   // Is anybody standing under it, within `deep` metres below the skids? What a pilot sees looking down before landing
