@@ -162,7 +162,7 @@ const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 // Everywhere else, and once the cannon's player zooms in, the picture is the camera's under the nose. It turns right round, and keeps to the place it is looking at while the helicopter moves
 const geo = V(), LOW = -.12;
 function gunView(cam, v, d, dt) {
-  const nose = sim.camYaw - sim.yaw; if (!cam.gun) { cam.gun = true; cam.z = 1; cam.zr = 0; cam.P = null; if (cam.irAt !== night) { cam.ir = cam.irAt = night; } if (sim.rig) v.A = v.a = nose; v.T = v.t = sim.rig ? .3 : .2; }
+  const nose = sim.camYaw - sim.yaw; if (!cam.gun) { cam.gun = true; cam.z = 1; cam.zr = 0; cam.P = null; if (cam.irAt !== night) { cam.irAt = night; cam.ir = true; } /* the heat picture first, day and night (owner, 3 Jan) */ if (sim.rig) v.A = v.a = nose; v.T = v.t = sim.rig ? .3 : .2; }
   cam.zr += ((cam.zoomTo || 0) - cam.zr) * (1 - Math.exp(-9 * dt)); cam.z = clamp(cam.z * Math.exp(cam.zr * 1.7 * dt), 1, Rescue.SCOUT.ZOOM); const up = d.mode === 'gun' && cam.pit >= 1 && !sim.rig; /* the cannon has one plain view of its own: no zoom, no scope */ cam.sc = clamp((cam.sc || 0) + (up ? dt : -dt) / .26, 0, 1); cam.on = cam.sc > .5; if (!cam.on) cam.P = null;
   const lo = sim.rig && !cam.on ? -.35 : LOW, hi = sim.rig && !cam.on ? 1.1 : 1.5; v.T = clamp(v.T, lo, hi); v.t = clamp(v.t, lo, hi);
   if (cam.on) { const E = sim.camEye(cam.e || (cam.e = V())); if (cam.P) { geo.copy(cam.P).sub(E); const dy = wrapA(Math.atan2(-geo.x, -geo.z) - cam.py), dp = Math.atan2(-geo.y, Math.hypot(geo.x, geo.z)) - cam.pp; if (Math.abs(dy) < .5 && Math.abs(dp) < .5) { v.A -= dy; v.a -= dy; v.T += dp; v.t += dp; } } /* only what the helicopter's own movement did to it */
