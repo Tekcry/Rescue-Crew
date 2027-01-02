@@ -137,12 +137,23 @@ One tree gives the same figures every time. If the command says NOT THE SAME TWI
 
 ## One picture of a move: record.js
 
-`node handover/tools/kit/record.js <move or scene> [--at 0,0.5,1] [--card picture | --no-card] [--clip] [--out folder] [--root worktree]`
+`node handover/tools/kit/record.js <move or scene> [--at 0,0.5,1] [--card picture | --no-card] [--clip] [--all | --trim 0.5,4] [--out folder] [--root worktree]`
+
+The side camera does not follow the limbs. `steady.js` plays the scene once without pictures and plans it: one angle, distance and lens for each shot, still while the hips stay near one place, otherwise along with them in straight lines at constant speed; carried by the deck or the helicopter when the body is. The text file prints how much the picture shook as the scene has its view and as filmed. A film leaves out the start and the end where nobody moves (`--all` keeps them, `--trim` chooses) and its length is in the text. `check.js` still draws its pictures from the scene's own views.
 
 `--clip` also writes `<name>.mp4` (H.264, 1600 by 556, 30 a second, no sound, a few MB): the side view beside the player's own screen, at real speed and then at half speed. It needs `ffmpeg` on the path, and one to three minutes. The label is then compared with the numbers at every step, not only at the stills.
 
 Writes `<name>.png` (side view over the player's own screen, one pair for each time, the technique card beside them) and `<name>.txt` (the eight deepest overlaps, joints, slides; all of them are in `numbers-<name>/`). Without `--at`: eight frames spread over the scene. Cards come from `feedback/design`. To give a move a name and a card of its own, add a line to `MOVES` at the top of the file.
 Exit code 1 means the run broke or the pictures and the numbers are not the same run. Clashes do not fail it: it shows, `check.js --baseline` judges.
+
+## The move book: book.js and moves.json
+
+`node handover/tools/kit/book.js --out <folder> [--only <move>[,<move>]] [--at-once 3] [--page] [--web <folder>] [--root worktree]`
+
+`moves.json` has one entry for every move in the game: its technique card, the owner's decision, every surface and situation it covers with the kit scene for each (`null` = NO SCENE), known faults and a status (researched, built, seen by owner, accepted). `book.js` films and measures every scene named there and writes one page, `index.html`, with films, pictures and cards beside it. All links are relative: open it from disk or copy the folder to a website.
+A surface with `"feet": "<foot meter scene>"` also shows that scene's numbers from `feet.js`. `--only` records one move again into the same folder and keeps the rest; `--page` only writes the page again, after a change to `moves.json`. `--web <folder>` also makes a slim copy for the live site; `book/` in the repo is that copy: make it again after a refresh, and keep it under 25 MB.
+
+When you add or change a move: put its scene in `moves.json` in the same commit, and the surfaces it also works on that have no scene as `null`. Write seen or accepted only with the owner's words behind it. Faults go in `feedback/clipping-list.md` first; here only the short line.
 
 ## Foot meter: `feet.js`
 
