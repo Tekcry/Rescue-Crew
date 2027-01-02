@@ -1,5 +1,12 @@
 # Cloud book session: status (newest first)
 
+## 2027-01-02 08:03 UTC - every fire and space scene plays; batch 1 filming 19 of 26
+- Batch 1: 19 of 26 filmed with the steady recorder, 17 strips read and their faults noted (they go into moves.json when the batch ends).
+- Fire (13) and space (13) scenes all play through with the real controls. Put right today: platform, axe, drag, hull climb, tied climb, tying on. Fire films get an extra film light indoors: with the power off there is next to nothing to see from the side.
+- None of the on foot, water, fire or space scenes is filmed yet: that comes after the older 63.
+- v0.5.79 is on main (slide rope, catching a roof edge, winch assistant changed): merged as soon as batch 1 ends.
+- Inbox read: nothing new since the 17:00 note.
+
 ## 2027-01-02 07:19 UTC - scenes for nearly every missing place drafted while batch 1 films
 - Batch 1: 7 of 26 filmed with the steady recorder (12 to 20 minutes each, four at a time, on this machine's 4 cores).
 - Written and tried: on foot (19), in the water, raft, trapped people, drainpipe, dives (15). Two put right after their last try and not run again yet: dive-tow, walk-adrift.
