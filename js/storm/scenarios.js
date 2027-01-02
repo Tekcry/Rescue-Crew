@@ -79,6 +79,21 @@ const SHEETS = {
       ['Engineer', 'engineer', ['raft', 1]],
       ['Biscuit', 'dog', ['raft', 1]]
     ]
+  },
+  // A ship going down with two hurt and two on their feet still aboard. The raft can wait, the deck cannot
+  'last-off': {
+    name: 'Last off', draft: true, weather: 'storm', time: 'day', swell: 120, blow: 5.2, cabin: 4, minutes: 12,
+    places: [['tanker', 0, 0, { yaw: 1.25, sinks: { squall: 330, storm: 300, monster: 270 } }], ['raft', 10, 38]],
+    base: ['rock', 0, 135],
+    people: [
+      ['Mate', 'mate', ['deck', 5, -14], { hurt: 1 }],
+      ['Cook', 'cook', ['deck', 4, 18], { hurt: 1 }],
+      ['Bosun', 'bosun', ['deck', -5, -45], { flare: 1 }],
+      ['Captain', 'skipper', ['deck', 1.5, 73], { flare: 1 }],
+      ['Purser', 'purser', ['raft', 0]],
+      ['Cadet', 'cadet', ['raft', 0]],
+      ['Biscuit', 'dog', ['raft', 0]]
+    ]
   }
 };
 

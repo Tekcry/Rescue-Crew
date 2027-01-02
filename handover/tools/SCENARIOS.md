@@ -27,6 +27,8 @@ A mission at sea is one entry in `js/storm/scenarios.js`: plain data, no code. I
 
 One upturned boat, with the skipper standing on it and the deckhand sitting further along. The cook is sitting in the near raft, the engineer and the dog in the far one. The cabin takes four, so five people make two trips to the lighthouse rock. Played by the AI, storm, seed 3: four aboard by 1:39 and set down by 2:05, the engineer fetched last, all five safe at 3:11.
 
+`last-off` in the same file is the one to copy for people on a ship, two of them hurt, and a raft that can wait.
+
 ## The lines
 
 Distances are metres: x is to the right (east), z is toward the base (south). The middle of the scene is 0, 0.
@@ -85,4 +87,4 @@ Both are written as sheets, and the old entries in `ships.js` are still the ones
 
 Minutes = 1.0 a person, and for each trip 0.35 and the way out and back at 9 m/s. It is there to catch a mission that cannot be done, not to balance one.
 
-What the AI crew took, seed 3, one run each: Two rafts in a storm 3:11 (checker: 7 minutes), Tanker in a monster storm 8:22 with 7 of 14 saved (17), Trawler in a monster storm 5:09 with 5 of 9 saved (11). The checker says about twice as long, for people who are not the AI. Nobody has timed real players on it.
+What the AI crew took, seed 3, one run each: Two rafts in a storm 3:11 (checker: 7 minutes), Last off in a storm 5:18 (9), Tanker in a monster storm 8:22 with 7 of 14 saved (17), Trawler in a monster storm 5:09 with 5 of 9 saved (11). The checker says about twice as long, for people who are not the AI. Nobody has timed real players on it.
