@@ -1,16 +1,15 @@
 {
  "scene": "swim",
- "from": "swimming 8dd1ecf6",
+ "from": "swimming cdeb10ac",
  "runs": 2,
  "steps": 481,
  "pairs": {
   "Rescuer: head | Rescuer: left forearm": 7.3,
   "Rescuer: head | Rescuer: left hand": 6.7,
-  "Rescuer: head | Rescuer: right forearm": 5.2,
-  "Rescuer: head | Rescuer: right upper arm": 7.7,
+  "Rescuer: head | Rescuer: right upper arm": 4.6,
   "Rescuer: left foot | Rescuer: right foot": 9.5,
   "Rescuer: left hand | Rescuer: left upper arm": 3,
-  "Rescuer: left thigh | Rescuer: right thigh": 2.4,
+  "Rescuer: left thigh | Rescuer: right thigh": 2.1,
   "Rescuer: right hand | Rescuer: right upper arm": 2.7
  }
 }
