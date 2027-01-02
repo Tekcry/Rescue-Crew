@@ -1,6 +1,6 @@
 // CONCEPTS for the look of the water. Off unless the address asks: ?water=a to e, with or without ?look=. Drawing only.
 // The shape of the sea is never touched: the waves in the vertex shader stay the sums of Sea.at in js/storm/sim.js, so what floats still sits on what is drawn. Only the colour, the foam and the glints on that shape change, and a few beads of spray.
-//   a  drawn         flat bands of colour and hard-edged foam with a dark line round it; less work for the chip than today
+//   a  drawn         flat bands of colour and hard-edged foam with a dark line round it; fewer noise lookups than today, but the wakes cost it back
 //   b  wind streaks  near black water, fine white lines drawn out along the crests and carried over them
 //   c  gold glitter  dark water that throws back every light: the lamp, the sun or moon, flares
 //   d  deep clear    light through the crests, the cloud mirrored on the faces, foam with a paler ghost of itself lying under the surface
@@ -24,7 +24,7 @@ float stk=0.;
 if(fld.x<.5){/* long fine lines lying along the crests, carried over them by the wind: three sizes, the finest only close by */
 vec2 a=vec2(dot(q,wp),dot(q,wd)),b=a+vec2(n0*2.4,(gp-.5)*3.+cr*1.5);float face=smoothstep(-.35,.45,cr)*.75+.25;
 float l1=pow(rdg(vec2(b.x*.16,b.y*.85-t*.5)),9.),l2=pow(rdg(vec2(b.x*.34+5.,b.y*2.1-t*.8)),8.),l3=pow(rdg(vec2(b.x*.8+9.,b.y*5.2-t*1.1)),7.)*near;
-stk=(l1*.8+l2*.75+l3*.6*step(.5,wlL))*face*(.35+.9*ruff+.25*blow.z)*mix(.35,1.,mid)*smoothstep(.25,.6,ns(a*.07+t*.05)+.15);}
+stk=(l1*.8+l2*.75+l3*.6*step(.5,wlL))*face*(.35+.9*ruff+.25*blow.z)*mix(.35,1.,mid)*smoothstep(.25,.6,ns(a*.07+t*.05)+.15)*smoothstep(.3,.62,ns(vec2(a.x*.3,a.y*1.1)+t*.2)+.1)*(1.-wash*smoothstep(13.,6.,length(q-heli.xz)));}
 c=mix(c,mix(cD*.38,cM*.62,smoothstep(.4,1.15,k)),fld.x>.5?.35:.82);
 #endif
 #if WC
@@ -34,7 +34,7 @@ c=mix(c,mix(cD*.45,cM*.7,smoothstep(.45,1.2,k)),WE==1?.3:.7);
 {/* light comes through a crest where it is thin and the light is behind it, and the faces carry the sky */
 float thin=smoothstep(.55,1.25,h*.75+lit*.35)*(1.-ruff*.3),back=pow(max(dot(-v,normalize(vec3(sun.x,.12,sun.z))),0.),2.);vec3 deep=fld.x>.5?cD*.8:mix(cD*.62,cM*.9,smoothstep(.35,1.,k));
 c=mix(c,deep,WE==1?.45:.85);c+=(fld.x>.5?vec3(.16,.11,.05):vec3(.02,.3,.26))*thin*(.35+1.1*back)*(1.-.88*nt);
-if(wlL>.5||WE==0){vec3 rf=reflect(-v,normalize(n+vec3(0.,.6,0.)*(1.-near)));float f5=.03+.97*pow(1.-max(dot(n,v),0.),5.);c=mix(c,wsky(rf,fog),min(.8,f5*1.25)*(1.-.4*fld.x)*mix(1.,.45*exp(-d*.02),fld.x));}}
+if(wlL>.5||WE==0){vec3 rf=reflect(-v,normalize(n+vec3(0.,.6,0.)*(1.-near)));float f5=.03+.97*pow(1.-max(dot(n,v),0.),5.);c=mix(c,wsky(rf,fog),min(.8,f5*1.25)*(1.-.4*fld.x)*mix(.3+.7*exp(-d*.016),.45*exp(-d*.02),fld.x));}}
 #endif
 float fr=`;
 const FOAM = `
@@ -42,7 +42,7 @@ const FOAM = `
 fo=max(fo*.8,stk*.85);
 #endif
 /* what moves through the water, or stands in running water, leaves two lines of foam opening behind it and a churned track between them */
-for(int i=0;i<${N};i++){vec4 A=wkA[i],B=wkB[i];if(B.z<=0.)continue;vec2 r=q-A.xy;float a=dot(r,A.zw),s=abs(r.x*A.w-r.y*A.z);if(a<-B.x||a>B.y||s>B.x+a*.5+1.)continue;float e=1.-max(a,0.)/B.y,am=max(a,0.),arm=smoothstep(1.,.15,abs(s-B.x*.85-am*.3)/(.16+.12*B.x+am*.07))*smoothstep(-B.x,B.x*.4,a),ch=smoothstep(B.x*.95+am*.12,B.x*.1,s)*smoothstep(0.,B.x*.7,a);
+for(int i=0;i<${N};i++){vec4 A=wkA[i],B=wkB[i];if(B.z<=0.)break;vec2 r=q-A.xy;float a=dot(r,A.zw),s=abs(r.x*A.w-r.y*A.z);if(a<-B.x||a>B.y||s>B.x+a*.5+1.)continue;float e=1.-max(a,0.)/B.y,am=max(a,0.),arm=smoothstep(1.,.15,abs(s-B.x*.85-am*.3)/(.16+.12*B.x+am*.07))*smoothstep(-B.x,B.x*.4,a),ch=smoothstep(B.x*.95+am*.12,B.x*.1,s)*smoothstep(0.,B.x*.7,a);
 fo=max(fo,B.z*e*max(arm*smoothstep(.28,.52,lc+.22*e),ch*smoothstep(.44,.66,lc+.2*e*e)*.8));c+=sin(a*2.6/(.4+B.x*.5)-t*5.)*.05*e*B.z*smoothstep(B.x+am*.3,0.,s)*step(0.,a)*(1.-.8*nt);}
 #if WD
 {/* foam that has sunk a little: the same lace, paler, seen through the surface and slid by the angle it is seen at */
@@ -60,8 +60,8 @@ const GLINT = `
 if(d<220.){/* every small facet of the water is a mirror turned its own way: the picture of a light is broken into flecks that come and go */
 vec2 gq=q+wd*t*.6;vec3 f1=vec3(ns(gq*3.1+t*.7)-.5,0.,ns(gq*3.1+17.-t*.6)-.5)*1.1+vec3(ns(gq*9.3-t*1.3)-.5,0.,ns(gq*9.3+31.+t*1.1)-.5)*.9*near;vec3 gn=normalize(n+f1*(.45+.3*ruff)*(1.-.6*fld.x));
 vec3 rs=reflect(-v,gn);float sg=pow(max(dot(rs,normalize(sun*vec3(1.,.62,1.))),0.),42.);c+=mix(vec3(1.,.93,.78)*.95,vec3(.5,.62,.8)*.5,nt)*smoothstep(.12,.5,sg)*(1.-fo*.7)*mix(.35,1.,mid);
-if(sd.y<0.&&nt>.5){vec3 tl=sp-w;float ld=length(tl);tl/=ld;float ct=dot(-tl,normalize(sd)),halo=smoothstep(.72,.985,ct)*exp(-ld*.014),g3=pow(max(dot(reflect(-v,normalize(n+f1*(1.1-.5*fld.x))),tl),0.),9.);c+=vec3(1.,.76,.38)*(halo*.55+.75*pool)*smoothstep(.22,.62,g3)*1.35*(1.-.5*fo);c+=vec3(.5,.36,.16)*halo*halo*.12;}
-if(fk>.02){vec3 tf=fl+vec3(0.,1.2,0.)-w;float lf=length(tf);c+=vec3(1.,.3,.2)*fk*smoothstep(.1,.6,pow(max(dot(rs,tf/lf),0.),26.))*exp(-lf*.05)*.9;}
+if(sd.y<0.&&nt>.5){vec3 tl=sp-w;float ld=length(tl);tl/=ld;float ct=dot(-tl,normalize(sd)),halo=smoothstep(.72,.985,ct)*exp(-ld*.014),g3=pow(max(dot(reflect(-v,normalize(n+f1*(1.1-.5*fld.x))),tl),0.),9.);float fk2=ns(gq*vec2(5.1,6.3)+t*.9)*.55+ns(gq*12.7-t*1.7)*.45*near+.2*(1.-near);c+=vec3(1.,.7,.28)*(smoothstep(.7,.98,ct)*exp(-ld*.012)*.9+.9*pool)*smoothstep(.56,.7,fk2+g3*.25)*1.5*(1.-.55*fo);c+=vec3(.5,.36,.16)*halo*halo*.12;}
+if(fk>.02){vec3 tf=fl+vec3(0.,1.2,0.)-w;float lf=length(tf);c+=vec3(1.,.34,.2)*fk*(.35+1.1*smoothstep(.45,.8,ns(gq*11.3+t)))*smoothstep(.1,.6,pow(max(dot(rs,tf/lf),0.),26.))*exp(-lf*.05)*.9;}
 c+=flash*vec3(.8,.9,1.)*smoothstep(.1,.5,pow(max(dot(rs,normalize(vec3(.3,.3,-.8))),0.),14.))*.8;}
 #endif
 float fd=length(w-fl);`;
