@@ -208,7 +208,7 @@ function tree(d) {
 const GUM = (k, leaf, i) => globalThis.Surf && Surf.lone ? Surf.lone(i, k) : S.tree('gum', k, leaf); // a gum with nobody in it
 const CAR = (kind, col) => { const c = S.car(kind, col); return globalThis.Surf && Surf.car ? Surf.car(c, kind) : c; };
 const KIND = { house, flat, bus, church, canopy, tower: tank, bridge, pole, tree };
-function roof(d) { paint(d); const r = Art.lite(() => riser(d, d.plan && d.plan.roof.shape === 'hip' ? pub(d) : KIND[d.type](d))); return globalThis.Surf && Surf.level ? Surf.dress(r, d) : r; }
+function roof(d) { paint(d); const r = Art.lite(() => riser(d, d.plan && d.plan.roof.shape === 'hip' ? pub(d) : KIND[d.type](d)), 1, true); return globalThis.Surf && Surf.level ? Surf.dress(r, d) : r; }
 // the steel bracket that holds a house's service line up over its eaves, where the cable would else hang too low over the street
 function riser(d, a) { const b = d.solid.find(b => b.riser); if (b) { const add = adder(a.g); add(rod(.035, b.y1 - b.y0, .035, 8), 0x9aa5ab, (b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2); add(rod(.05, .1, .05, 8), 0xd9e2ea, (b.x0 + b.x1) / 2, b.y1, (b.z0 + b.z1) / 2, { line: false }); } return a; }
 
