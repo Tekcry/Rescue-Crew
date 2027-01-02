@@ -1,5 +1,12 @@
 # CLOUD FALLS status (branch cloud/falls)
 
+## 2027-01-02 06:32 UTC - Limp bodies, scenes and drowning. Done:
+- Found and fixed a fault of mine: a body dropped gently could be thrown at 12-23 m/s. The old joint code moved one end of a limb without the other. Limp bodies now use only one-way joint limits. New check `ragdoll gain`: 60 bodies dropped in every attitude, none gains 4 m/s. Main has the same kind of gain, smaller (13 of 120 bodies over 2.8 m/s, worst 6.7).
+- Bodies go down flat, not kneeling (10 of 24 knelt, now 1). At rest in 1.2 to 2 s.
+- Nine kit scenes: fall-roof-ground, fall-roof-slide, fall-wall-water, fall-wire-deck, fall-wire-sea, hook-dead, body-wave, drown-tired, drown-held. Strips and clips are being recorded now with the new steady recorder from main (merged).
+- Step 6, drowning: stages, sounds, bubbles, no gauge. Held under: out cold at 14 s, dead at 30 s, always. New `test/drown.js`.
+Next: strips and clips, the full test batch, REPORT.md.
+
 ## 2027-01-02 05:50 UTC - steps 2, 3 and most of 5 done (commit: the one that adds this entry)
 - Inbox: looked, no handover/cloud/falls/INBOX.md on main. main v0.5.75 merged in.
 - Built, all in js/storm/limp.js (sim.js and ships.js not edited): nothing sinks into a deck on landing; limp limbs solid to trunk, head and each other; cloth friction; slides off pitched roofs; a settled body is held as it lies until something moves it; dead on the hook stays on and hangs limp; dead in the water floats face down, awash; falling awake the arms and legs work.

@@ -37,13 +37,14 @@ Object.assign(Rescue, { joints, loose });
 // 5. (Into a wall in the air - winded, the grip gone - is winded() in ships.js, v0.5.75. What the fall after it looks like is here.)
 // 6. DEAD ON THE HOOK they stay on it and hang limp, until they are laid on something with the wire slack.
 // 7. DEAD IN THE WATER they float low, face down, and go with the waves.
+// 8. DROWNING is seen and heard and has no gauge; whoever is held under drowns, always.
 // Lockstep: fixed step, no random numbers, nothing read from the clock or the picture.
 (function () {
 const _ = Rescue._, { Doll, solve, stick, G, H } = _, { Sim, DT, clamp } = Rescue, V = () => new THREE.Vector3();
 const up = V(), rt = V(), fw = V(), n = V(), t1 = V(), t2 = V(), t3 = V(), u1 = V(), c1 = V(), c2 = V();
 const SOFT = .85, put = (q, x, y, z) => { if (!q.w) return; q.x += x; q.y += y; q.z += z; q.px += x * SOFT; q.py += y * SOFT; q.pz += z * SOFT; };
 let MOST = .012; // the furthest one pass moves a part out of another: firm, and never a throw
-const limp = d => d.down > 0 || d.mode === 'dead' || !!d.corpse || d.warm === 0 && !d.own || !!d.out; // nobody is holding this body up from inside
+const limp = d => d.down > 0 || d.mode === 'dead' || d.sinks === 'out' || !!d.corpse || d.warm === 0 && !d.own || !!d.out; // nobody is holding this body up from inside
 // ---- the body against itself ----
 const ARM = [['sL', 'eL'], ['eL', 'aL'], ['sR', 'eR'], ['eR', 'aR']], LEG = [['hL', 'kL'], ['kL', 'fL'], ['hR', 'kR'], ['kR', 'fR']], PAIRS = [];
 for (const a of ARM) for (const b of LEG) PAIRS.push([a, b, .05, .07]); PAIRS.push([ARM[1], ARM[3], .05, .05], [ARM[1], ARM[2], .05, .05], [ARM[3], ARM[0], .05, .05], [LEG[1], LEG[3], .065, .065], [LEG[1], LEG[2], .065, .075], [LEG[3], LEG[0], .065, .075]);
@@ -135,7 +136,7 @@ function fallPose(d, t) {
 }
 const keyed = d => { if (!d.p.hd.k) for (const k in d.p) d.p[k].k = k; };
 const pose0 = Doll.prototype.pose;
-Doll.prototype.pose = function (name, t, arg) { if (FALLS.has(name) && falling(this)) { this.riding = false; this.palm = false; this.sole = null; return fallPose(this, t); } return pose0.call(this, name, t, arg); };
+Doll.prototype.pose = function (name, t, arg) { if (!this.own && !this.dog && (this.sinks || this.uw > 6)) return; /* drowning: drown() moves the arms and legs, nobody waves */ if (FALLS.has(name) && falling(this)) { this.riding = false; this.palm = false; this.sole = null; return fallPose(this, t); } return pose0.call(this, name, t, arg); };
 
 // ---- settled ----
 // A body that has come to lie still is held as it lies, in the frame of what it lies on, and goes with it. Small corrections to the joints no longer walk it about the deck. It wakes, limp again, when anything really moves it: a sea, somebody
@@ -146,6 +147,28 @@ function settled(s, d) {
     for (let i = 0; i < d.all.length; i++) { const q = d.all[i], w = v.world(Z.at[i].x, Z.at[i].y, Z.at[i].z, t1), u = v.velAt(w, t2), x = w.x - q.x, y = w.y - q.y, z = w.z - q.z; if (x * x + y * y + z * z > .0064) { d.sleep = null; d.lieT = .5; return; } q.ax += x * 900 + (u.x - q.vx) * 46; q.ay += y * 900 + (u.y - q.vy) * 46 + G; q.az += z * 900 + (u.z - q.vz) * 46; } return; }
   if (!(d.lieT > 1.5) || !v || !v.world || !v.floor || v.raft || v.tilt > .3 || d.wet > .05) { d.was = null; return; } const c = v.local(d.f.c, c2); if (!d.was || d.was.v !== v) { d.was = { v, t: s.t, x: c.x, z: c.z }; return; }
   if (s.t - d.was.t < .5) return; const went = Math.hypot(c.x - d.was.x, c.z - d.was.z) / (s.t - d.was.t); d.was.t = s.t; d.was.x = c.x; d.was.z = c.z; if (went < (d.lieT > 2.5 ? .35 : .12) && Math.abs(d.f.up.y) < .5 && !steep(v, c)) d.sleep = { v, at: d.all.map(q => v.local(u1.set(q.x, q.y, q.z), V())) };
+}
+// ---- drowning ----
+// What is seen and heard, and no gauge (owner, 2 Jan). Research: handover/cloud/falls/RESEARCH.md section 6. Somebody drowning does not wave or call: upright, arms out to the sides pressing the water down, head back, mouth in and out of it. Then under, reaching, air going out of them; then limp; then the body comes up, face down.
+// Two ways into it: worn out at the surface (fading() for a rescuer, no warmth left for anybody else), or the head held under for any reason, and then it is always the same clock: 14 s and they are out cold, 30 s and they are dead
+const HELD = { hard: 6, out: 14, dead: 30 }, FADE = { under: 8, out: 3 }, TREADS = new Set(['free', 'off', 'held']), AFLOAT = new Set(['water', 'held', 'carried', 'hung', 'deck', 'hull']);
+function press(d, t) { const ph = (t + d.seed) * 4.6; d.dangle = true; d.fist = false; for (const s of [-1, 1]) { d.hands(s, s * .52, .4 + .17 * Math.cos(ph), .1, 1); d.feet(s, s * .1, -.72, -.06, .35); } return ph; } // at the surface: both arms press down together
+function grope(d, t, k) { const ph = (t + d.seed) * 7; d.dangle = true; d.fist = false; for (const s of [-1, 1]) { const o = s > 0 ? Math.PI : 0; d.hands(s, s * (.2 + .1 * Math.sin(ph * .7)), .86 + .16 * Math.sin(ph + o), .2 + .14 * Math.cos(ph + o), k); d.feet(s, s * .15, -.6 + .12 * Math.sin(ph + o), .12 * Math.cos(ph + o), .8 * k); } } // under: hands go for the surface
+const weigh = (d, k) => { for (const q of d.all) q.ay -= q.sub * q.b * G * k; };
+function drown(s, d) {
+  if (d.dog || d.mode === 'dead' || d.corpse || d.p.hL.w === 0 || (d.own ? !TREADS.has(d.mode) : !AFLOAT.has(d.state)) || d.inside || d.snag && (d.snag.hid || d.snag.kind === 'hull')) { d.uw = 0; d.sinks = null; return; }
+  const o = d.own, h = d.p.hd, w = s.sea.at(h.x, h.z, s.t, WV).h - h.y, below = w > .1 * d.S && d.wet > .5, say = (k, every, g) => { if (s.t - (d.saidT || -9) > every) { d.saidT = s.t; s.emit(k, h, g); } };
+  // the head under water, whatever holds it there
+  if (below) { d.uw = (d.uw || 0) + DT; d.up0 = 0; } else if (d.uw) { d.up0 = (d.up0 || 0) + DT; if (d.up0 > (d.uw >= HELD.out ? .8 : .15)) { if (d.uw > HELD.hard && !(o && o.fade !== null)) { s.emit('choke', h, 1); if (o) o.grip = Math.max(0, o.grip - .03 * Math.min(d.uw, 14)); } d.uw = 0; } }
+  const u = d.uw || 0; if (u >= HELD.dead) { d.uw = 0; o ? s.die(d) : s.slay(d); return; }
+  if (u >= HELD.out) { if (u - DT < HELD.out) { s.emit('gulp', h, 1); if (o) s.as(d, () => s.letGo()); else if (d.state === 'water') d.warm = 0; } d.down = Math.max(d.down || 0, .3); d.sinks = 'out'; return; } // out cold: nobody is holding the body up from inside
+  // worn out: a rescuer on fading()'s clock, anybody else by the warmth they have left
+  let at = null; if (o) { if (o.fade !== null && !(d.g && d.wet < .3)) at = o.fade > FADE.under ? 'top' : o.fade > FADE.out ? 'under' : 'out'; } else if (d.state === 'water' && d.wet > .2) { const left = d.warm * s.wx.cold; if (d.warm === 0) { d.sunk = (d.sunk || 0) + DT; at = d.sunk < 5 ? 'under' : 'out'; } else if (d.warm < .16) { if (left < 9) at = 'top'; d.orient(t1.set(-d.f.fwd.x * .25, 1, -d.f.fwd.z * .25).normalize(), null, 22, 6); } /* alive, they hang upright with the head back: the sim let them lie face down */ }
+  if (at !== d.sinks) { if (at === 'out') s.emit('gulp', h, 1); d.sinks = at; } if (d.ring && at) at = 'top';
+  if (at === 'top') { const ph = press(d, s.t); if (!d.ring) weigh(d, o ? .2 + .14 * Math.cos(ph * .5) : .34 + .14 * Math.cos(ph * .5)); if (!below) say('gasp', 2.1, .7); return; }
+  if (at === 'under') { grope(d, s.t, 1 - .6 * (o ? 1 - (o.fade - FADE.out) / (FADE.under - FADE.out) : Math.min(1, d.sunk / 5))); weigh(d, o ? w > .9 ? .08 : .6 : w > .9 ? -.55 : 0); say('gulp', 1.3, .6); return; }
+  if (at === 'out') { if (o) weigh(d, w > .9 ? .1 : .55); return; }
+  if (u > HELD.hard) { grope(d, s.t, 1); say('gulp', 1.5, .5); } // held under, awake, and the breath is going
 }
 // ---- once a step, for every body (after the sim has found what is under it) ----
 function each(s, d) { keyed(d); d.atSea = true; { const l = d.flown || (d.flown = []); l.push([d.f.v.x, d.f.v.y, d.f.v.z]); if (l.length > 9) l.shift(); d.flew = l[0]; } /* how the body was going 8 steps ago: hands and feet meet a wall first and have slowed it by the time the trunk does */
@@ -158,6 +181,9 @@ function each(s, d) { keyed(d); d.atSea = true; { const l = d.flown || (d.flown 
   // nobody kneels who is out cold: hips still up over folded legs go over to the side they already lean to
   if (d.lieT > .25 && !d.sleep && d.g.local && d.g.floor) { const p = d.p, l = d.g.local(t1.set((p.hL.x + p.hR.x) / 2, (p.hL.y + p.hR.y) / 2, (p.hL.z + p.hR.z) / 2), c2), f = d.g.floor(l.x, l.y, l.z); if (f > -50 && l.y - f > .3 * d.S) { const g = (d.f.right.y > 0 ? -1 : 1) * TIP; for (const q of [p.hL, p.hR, p.sL, p.sR]) { q.ax += d.f.right.x * g; q.az += d.f.right.z * g; } } }
   settled(s, d);
+  // gone under for good from cold or tiredness: the body comes up again (the sim used to take it away at 3.5 m down)
+  if (d.state === 'lost' && !d.own && !d.corpse && !d.dog && d.warm === 0 && d.wet > .5 && d.sinks) { d.corpse = true; d.sinks = null; }
+  drown(s, d);
   // dead or out cold in the water: low, face down, going with the waves. (The sim sinks its dead at .62 of their float; that is given back here, less what keeps them awash)
   if ((d.mode === 'dead' || d.corpse) && !d.dog) { if (d.wet > .05) { for (const q of d.all) if (q.sub) q.ay += q.sub * q.b * G * .62 - q.sub * G * (q.b - AWASH[q === d.p.hd ? 0 : q === d.p.sL || q === d.p.sR || q === d.p.nk ? 1 : q === d.p.hL || q === d.p.hR ? 2 : 3]); if (d.wet > .3 && !d.g) { d.frame(); t1.copy(d.f.up).setY(0); if (t1.lengthSq() < .01) t1.set(d.f.fwd.x, 0, d.f.fwd.z); d.orient(t1.normalize(), t2.set(0, -1, 0), d.f.fwd.y > -.3 ? 14 : 5, d.f.fwd.y > -.3 ? 5 : 3); } } }
   // laid down with the wire slack, a body comes off the hook
