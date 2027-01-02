@@ -1,12 +1,12 @@
 {
  "scene": "tread-storm",
- "from": "swim-work 43d60e02",
+ "from": "swim-tread-3 4cef49a1",
  "runs": 2,
  "steps": 481,
  "pairs": {
-  "Rescuer: head | Rescuer: left forearm": 6.5,
-  "Rescuer: head | Rescuer: left hand": 5.2,
-  "Rescuer: left hand | Rescuer: left upper arm": 2.5,
-  "Rescuer: right hand | Rescuer: right upper arm": 2.5
+  "Rescuer: head | Rescuer: left forearm": 6.3,
+  "Rescuer: head | Rescuer: left hand": 4.9,
+  "Rescuer: left hand | Rescuer: left upper arm": 2.4,
+  "Rescuer: right hand | Rescuer: right upper arm": 2.6
  }
 }

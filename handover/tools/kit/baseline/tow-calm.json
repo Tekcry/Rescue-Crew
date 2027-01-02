@@ -1,6 +1,6 @@
 {
  "scene": "tow-calm",
- "from": "swim-work 6d27d718",
+ "from": "swim-tread-3 4cef49a1",
  "runs": 2,
  "steps": 601,
  "pairs": {
@@ -9,12 +9,14 @@
   "Casualty: head | Rescuer: right thigh": 2.6,
   "Casualty: head | Rescuer: right upper arm": 21.5,
   "Casualty: head | Rescuer: torso": 12.8,
-  "Casualty: left foot | Casualty: right foot": 2.6,
+  "Casualty: left foot | Casualty: right foot": 13.5,
+  "Casualty: left foot | Casualty: right shin": 8.8,
   "Casualty: left forearm | Casualty: torso": 9.7,
   "Casualty: left hand | Casualty: right hand": 3.4,
   "Casualty: left hand | Casualty: torso": 8.1,
   "Casualty: left hand | Rescuer: right forearm": 3.8,
   "Casualty: left hand | Rescuer: right hand": 8.8,
+  "Casualty: left shin | Casualty: right foot": 9.8,
   "Casualty: right forearm | Casualty: torso": 9.3,
   "Casualty: right forearm | Rescuer: right forearm": 9.2,
   "Casualty: right forearm | Rescuer: right hand": 2.8,

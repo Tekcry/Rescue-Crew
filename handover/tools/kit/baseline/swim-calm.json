@@ -1,15 +1,15 @@
 {
  "scene": "swim-calm",
- "from": "swim-work 43d60e02",
+ "from": "swim-tread-3 4cef49a1",
  "runs": 2,
  "steps": 601,
  "pairs": {
-  "Rescuer: head | Rescuer: left forearm": 6.7,
-  "Rescuer: head | Rescuer: left hand": 5.7,
-  "Rescuer: head | Rescuer: right forearm": 8.7,
-  "Rescuer: head | Rescuer: right hand": 6.9,
-  "Rescuer: head | Rescuer: right upper arm": 10.6,
-  "Rescuer: left hand | Rescuer: left upper arm": 3.7,
-  "Rescuer: right hand | Rescuer: right upper arm": 3.1
+  "Rescuer: head | Rescuer: left forearm": 6.5,
+  "Rescuer: head | Rescuer: left hand": 5.5,
+  "Rescuer: head | Rescuer: right forearm": 9.1,
+  "Rescuer: head | Rescuer: right hand": 7.3,
+  "Rescuer: head | Rescuer: right upper arm": 10.9,
+  "Rescuer: left hand | Rescuer: left upper arm": 3.6,
+  "Rescuer: right hand | Rescuer: right upper arm": 3
  }
 }
