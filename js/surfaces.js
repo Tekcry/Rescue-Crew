@@ -42,6 +42,9 @@ const DRAW = [
 function stack() { const n = DRAW.length, paint = () => { const a = new Uint8Array(N * N * 4 * n); DRAW.forEach((f, k) => { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const c = f((i + .5) / N, (j + .5) / N), o = (k * N * N + j * N + i) * 4; for (let q = 0; q < 4; q++) a[o + q] = clamp(c[q]) * 255; } }); return a; };
   let a = paint(); const t = new T.DataArrayTexture(a, N, N, n); /* 10 MB, let go once the card has it, and painted again should it be asked for again (a tablet that was put away can lose its pictures) */ t.image = { width: N, height: N, depth: n, get data() { return a || (a = paint()); } }; t.onUpdate = () => { a = null; }; t.format = T.RGBAFormat; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = LITE ? 2 : 8; t.needsUpdate = true; Surf.stats.tex = Math.round(N * N * 4 * n * 4 / 3 / 1048576 * 10) / 10; return t; }
 // what a corner is made of, and whether it is white trim: small whole numbers, so bytes do (four to a corner, as the card likes them; the shader reads the first two)
+// the way a corner faces and its colour in sixteen bits each, finer than the screen can show: eight bytes a corner less on the card and off it. Last of all, when nobody reads or changes them any more but to put them together with others
+Surf.slim = q => { const N = q.attributes.normal, C = q.attributes.color, n = N && N.count; if (N && N.array instanceof Float32Array && N.itemSize === 3) { const a = new Int16Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = Math.round(N.getX(i) * 32767); a[i * 4 + 1] = Math.round(N.getY(i) * 32767); a[i * 4 + 2] = Math.round(N.getZ(i) * 32767); } q.setAttribute('normal', new T.BufferAttribute(a, 4, true)); }
+  if (C && C.array instanceof Float32Array && C.itemSize === 3 && !C.array.some(v => v > 1 || v < 0)) { const a = new Uint16Array(C.count * 4); for (let i = 0; i < C.count; i++) { a[i * 4] = Math.round(C.getX(i) * 65535); a[i * 4 + 1] = Math.round(C.getY(i) * 65535); a[i * 4 + 2] = Math.round(C.getZ(i) * 65535); } q.setAttribute('color', new T.InterleavedBufferAttribute(new T.InterleavedBuffer(a, 4), 3, 0, true)); } return q; };
 const made = (n, f, g) => { const a = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = f(i); if (g) a[i * 4 + 1] = g(i); } return new T.BufferAttribute(a, 4); };
 const U = { sfT: { value: level > 1 ? stack() : null }, sfMud: { value: 1 }, sfTime: { value: 0 }, sfWind: { value: new T.Vector3(1, 0, .9) } };
 // metres to one repeat of each sheet, across and up, and the colour that shows through it
@@ -303,7 +306,7 @@ Surf.dress = (r, d) => { if (d.type === 'tree' && level > 4) return tree(r, d); 
     if (level > 1) for (let i = 0; i < P.count; i++) if (a[i * 2] === KINDS.iron && Q.getY(i) > .55) up.add(key(P, i));
     G.setAttribute('sfA', made(P.count, i => a[i * 2], i => a[i * 2 + 1])); m.material = mat; });
   if (up.size) g.traverse(m => { if (!m.isMesh || m.material !== mat && m.material !== Art.lineMat) return; const P = m.geometry.attributes.position, hit = []; for (let i = 0; i < P.count; i++) if (up.has(key(P, i))) hit.push(i); for (const i of hit) P.setY(i, P.getY(i) + .03); });
-  if (level > 5) g.traverse(m => { if (m.material === Art.lineMat) m.visible = false; }); edges(g, d);
+  if (level > 5) g.traverse(m => { if (m.material === Art.lineMat) m.visible = false; }); edges(g, d); g.traverse(m => { if (m.isMesh && m.material === mat) Surf.slim(m.geometry); });
   if (old) { const neu = g, all = new T.Group(); old.visible = false; all.add(old, neu); r.g = all; Surf.parts.walls.push([old, neu]); }
   return r; };
 Surf.kinds = KINDS; Surf.U = U;
