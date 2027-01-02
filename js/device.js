@@ -23,7 +23,7 @@ const Device = globalThis.Device = {
   set(level) { this.level = this.levels.includes(level) ? level : this.start.quality; for (const r of lights) { const l = r.deref(); if (l) this.fit(l); } },
   // a light whose shadow follows the setting. Its map is made again at the new size; nothing is built afresh on the card but that
   light(l) { lights.push(new WeakRef(l)); /* a fire or a station that has been left takes its own away with it */ this.fit(l); return l; },
-  fit(l) { const s = l.shadow, m = this.is.map; if (s.mapSize.x === m) return; s.mapSize.set(m, m); if (s.map) { s.map.dispose(); s.map = null; } shadeT = -1e9; },
+  fit(l) { const s = l.shadow, m = this.kind === 'desktop' ? this.is.map : Math.min(this.is.map, 1024); /* the lights of a fire or a station: a tablet holds several of these at once, and has little room. The sharp map of js/look.js is the one that is 2048 there */ if (s.mapSize.x === m) return; s.mapSize.set(m, m); if (s.map) { s.map.dispose(); s.map = null; } shadeT = -1e9; },
   // How sharp the picture is drawn: full, and less for a while on a machine whose graphics chip cannot keep up. step() once a picture gives the dots to a screen dot to draw at from now on, or 0 for no change. dt: seconds since the last picture; work: seconds the game's own part took (the processor); level: what it is drawn at now, full: what the setting asks for
   // Down, as it always was: about half a second of pictures slower than 50 a second takes a fifth off, to hold 60. Which of the two is slow?
   //   mine: the game's own work, by itself, would have the picture come as late as it does (a screen shows it at its next step, so 18 thousandths of work is a picture every 33). Then it is the processor, fewer dots give nothing back, and none are taken
