@@ -128,7 +128,7 @@ const Jump = globalThis.Jump = { POINTS, TITLES, LEVELS, Sea, Foot, read, LIFT: 
   // Called once by js/main.js, when the page is up. G: rescue(m), pick(level), clockTo(time), start(), all main.js's own
   boot(G) {
     const gone = () => document.getElementById('jumpTag')?.remove(), j = read(location.search); if (!j) return gone(); if (Net.on || Net.up || Net.guest) return gone(); /* never in an online game: both machines must begin the same */
-    if (!RESCUES[j.m]) return this.fail('no rescue called "' + j.m + '"'); const row = j.at ? (POINTS[j.m] || {})[j.at] : { as: null, go: () => {}, ok: () => true }; if (!row) return this.fail('no place called "' + j.at + '" in ' + j.m + '. Places: ' + (Object.keys(POINTS[j.m] || {}).join(', ') || 'none'));
+    if (!RESCUES[j.m]) return this.fail('no rescue called "' + j.m + '"'); globalThis.Scenarios?.ask(j); /* a scenario sheet's own weather and time of day, where the link gives none */ const row = j.at ? (POINTS[j.m] || {})[j.at] : { as: null, go: () => {}, ok: () => true }; if (!row) return this.fail('no place called "' + j.at + '" in ' + j.m + '. Places: ' + (Object.keys(POINTS[j.m] || {}).join(', ') || 'none'));
     const keep = ['rescue-crew.opt', 'rescue-crew.roles'].map(k => [k, localStorage.getItem(k)]); /* a link is not a choice on the menu: what was chosen there comes back the next time */
     try {
       G.rescue(j.m); if (j.d && LEVELS.includes(j.d)) G.pick(j.d); if (j.t === 'day' || j.t === 'night') G.clockTo(j.t);

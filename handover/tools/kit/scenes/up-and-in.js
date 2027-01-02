@@ -1,0 +1,11 @@
+// Up the wire with a casualty: the rescuer has them in the strop, both on the hook, wound up from the water. Ported from anim-audit-scenes.js 'two-up'.
+module.exports = {
+  name: 'up-and-in', area: 'heli', title: 'Up the wire with a casualty, to the door and in',
+  mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'],
+  steps: 540, every: 60,
+  clip: { heli: true }, // the skids, the step, the doorway and the floor: they come up past them
+  setup: () => { const s = S(), d = s.swimmer, q = pickup(true); hold(7); hold(6); go(25); hold(2); let n = 0; while (!(s.carry && s.latched) && n++ < 500) go(1); hold(2, false); hold(7, false); hold(6, false); go(50); Kit.watch = [d, q]; Kit.names = ['Rescuer', 'Casualty']; AA.tracks = Kit.watch; AA.names = Kit.names;
+    Kit.act = i => { if (i === 5) hold(12); if (q.entry) hold(12, false); }; Kit.label = () => 'wire ' + s.L.toFixed(1) + ' m'; return { carry: !!s.carry, latched: !!s.latched, strop: q.strop, L: s.L }; },
+    views: { front: { level: [0, .3, 4.6] }, side: d => { /* beside the pair on the way up, then outside the door */ const s = S(), h = s.heli, P = (x, y, z) => h.point(new THREE.Vector3(x, y, z), new THREE.Vector3()); if (s.L < 3.6) return [P(5.8, .6, -3.4).toArray(), P(1.7, -.7, -.2).toArray(), 50]; const r = new THREE.Vector3(d.f.right.x, 0, d.f.right.z).normalize(); return [d.f.c.clone().addScaledVector(r, 4.6).setY(d.f.c.y + .3).toArray(), d.f.c.toArray(), 42]; }, back: { level: [0, .3, -4.6] }, other: d => { const h = S().heli, e = h.point(new THREE.Vector3(2.4, -.4, 5.5), new THREE.Vector3()); e.y = Math.min(e.y, d.f.c.y + 2.5); /* never more than 2.5 m above the body: from the window itself, with little wire out, the body is under its own helmet */ return [e.toArray(), d.f.c.toArray(), Math.max(14, Math.min(44, 2 * Math.atan(1.7 / e.distanceTo(d.f.c)) * 180 / Math.PI)) /* the lens narrowed with the length of wire out, so the body fills about half the picture's height */, { hide: 'heli' }]; } },
+  viewNotes: { other: 'from the pilot\'s side of the helicopter, looking back at the wire, the camera brought down to no more than 2.5 m above the body, with the HELICOPTER NOT DRAWN in this one view (straight down from the winch operator\'s seat the body is hidden under its own helmet)' }
+};

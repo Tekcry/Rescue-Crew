@@ -1,0 +1,8 @@
+// The owner, 2 Jan: on the slide rope they should face the way the camera looks, and land without a jerk. Down it with the camera swung round on the way, from the real right stick
+module.exports = {
+  name: 'slide-turn', area: 'deck', title: 'Down the slide rope with the camera swung 180 degrees on the way', mission: 'tanker', weather: 'storm', seed: 3, crew: ['swimmer'], steps: 420, every: 30, clip: { heli: true, deck: 3 },
+  setup: () => { const s = S(), d = s.swimmer, T = s.tanker, c = T.world(-2.75, 0, 20, V3()), y = T.world(0, T.floor(0, 9, 20), 20, V3()).y; pin = V3(c.x, y + 12.9, c.z); const P = navigator.getGamepads(); go(20); P[0].axes[2] = 1; go(59); P[0].axes[2] = 0; go(50); /* they start looking aft, the way they go on to the rope: the swing is to the nose */ Kit.watch = [d]; Kit.names = ['Rescuer']; AA.tracks = Kit.watch; AA.names = Kit.names;
+    const W = a => Math.atan2(Math.sin(a), Math.cos(a)); let was, turned = 0; Kit.act = i => { if (i === 20) { const r = s.as(d, () => s.ropeTo(d)); if (r) s.as(d, () => s.slide(r)); } /* the heading the game sends */ const r = d.own.rope; if (r && isFinite(r.want)) { if (was !== undefined) turned += W(r.want - was); was = r.want; } if (i === 60) { turned = 0; P[0].axes[2] = 1; } if (i > 60 && (Math.abs(turned) > Math.PI - .2 || !r)) P[0].axes[2] = 0; };
+    Kit.label = () => d.mode + (d.own.rope ? ' on the rope' : '') + (d.g ? ', on the deck' : '') + ', camera turned ' + Math.round(Math.abs(turned) * 57.3); return { mode: d.mode, rope: !!s.as(d, () => s.ropeTo(d)) }; },
+  views: { front: { level: [0, .25, 4.2] }, side: { level: [4.2, .25, 0], hide: 'heli' }, back: { level: [0, .25, -4.2], hide: 'heli' } }
+};

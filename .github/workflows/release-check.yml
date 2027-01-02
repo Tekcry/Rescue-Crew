@@ -1,0 +1,59 @@
+# The release checks on GitHub's machines, one machine a test (test/release.js runs each, and says PASS or FAIL as it does at home). Started by hand:
+#   gh workflow run release-check.yml --ref main -f tests="town climb play"       those as well as the usual set
+# Tests that open a browser are left out (no graphics card there: 3 minutes at home was over 20 here). The plan job names them; run those at home: node test/release.js --only smoke play ...
+name: release check
+run-name: release check ${{ github.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Tests to run besides the usual set, names with spaces between
+        default: ''
+      only:
+        description: Run only the named tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.l.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: test }
+      - id: l
+        env: { MORE: '${{ inputs.tests }}', ONLY: '${{ inputs.only }}' }
+        run: |
+          node -e '
+            const t = require("fs").readFileSync("test/release.js", "utf8"), set = process.env.ONLY === "true" ? [] : [...t.match(/const SET = \[([^\]]*)\]/)[1].matchAll(/[\w-]+/g)].map(m => m[0]);
+            const more = process.env.MORE.split(/\s+/).filter(Boolean); if (more.some(n => !/^[\w-]+$/.test(n))) throw Error("a test name has letters, figures and dashes only");
+            const named = [...new Set([...set, ...more])], web = n => { try { return /playwright/.test(require("fs").readFileSync("test/" + n + ".js", "utf8")); } catch { return false; } }, home = named.filter(web), all = named.filter(n => !web(n)); console.error("Left for a machine with a graphics card: " + (home.join(" ") || "none")); if (!all.length) throw Error("nothing to run here"); console.log("list=" + JSON.stringify(all));' >> "$GITHUB_OUTPUT"
+  test:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJSON(needs.plan.outputs.list) }}
+    name: ${{ matrix.name }}
+    env: { NAME: '${{ matrix.name }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            js
+            test
+            vendor
+            icons
+            bench
+            book
+            handover/tools
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node test/release.js --only "$NAME" --out out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'log-${{ matrix.name }}', path: out, if-no-files-found: ignore, retention-days: 7 }

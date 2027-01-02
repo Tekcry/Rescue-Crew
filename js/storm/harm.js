@@ -20,7 +20,7 @@ const p1 = V(), p2 = V(), p3 = V();
 // Not in the helicopter's way: gone already, safe, or sitting in it or on it
 // How fast a thing is moving at a point. A loose block of the rig (wreck.js) is asked in its own way: x, y, z and not a point
 function velOf(v, p, o) { return v.ab ? v.velAt(p.x, p.y, p.z, o) : v.velAt(p, o); }
-function harmSpared(d) { if (d.corpse) return true; /* a body is past killing */ if (d.state === 'pinned' && d.p.hL.w === 0) return true; /* strapped into a seat */ if (d.own) return d.mode === 'dead' || d.mode === 'in' || d.mode === 'out' || d.mode === 'skid' || d.mode === 'sill' || d.mode === 'gun' || d.mode === 'fly' || d.mode === 'held'; return d.state === 'lost' || d.state === 'safe' || d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving'; }
+function harmSpared(d) { if (d.corpse) return true; /* a body is past killing */ if (d.state === 'pinned' && d.p.hL.w === 0) return true; /* strapped into a seat */ if (d.own) return d.mode === 'dead' || d.mode === 'in' || d.mode === 'out' || d.mode === 'skid' || d.own.holdE > 0 && d.mode === 'off' /* on the hook at the door, held in to it (seats.js doorHold) */ || d.mode === 'sill' || d.mode === 'gun' || d.mode === 'fly' || d.mode === 'held'; return d.state === 'lost' || d.state === 'safe' || d.state === 'aboard' || d.state === 'boarding' || d.state === 'leaving'; }
 const harm = {
   // Is there anything solid within r of this point? Answers null, or what it is: its kind, the thing itself where there is one, and which way its face looks (o, if given)
   solidNear(p, r, o, decks = this.decks, blocks = this.rig ? this.rig.fall.blocks : NONE, sea = true) {
@@ -112,7 +112,7 @@ const harm = {
   // Killed by the helicopter. Their body is thrown with what struck it (v). Crew are dead as the game has it for crew; anybody else is lost
   harmKill(d, by, v, sp = 0) {
     if (d.corpse || (d.own ? d.mode === 'dead' : d.state === 'lost')) return false; (this.harmDead || (this.harmDead = [])).push({ t: this.t, who: d.name || 'rescuer', by, crew: !!d.own, sp }); this.emit('struck', d.f.c, 1);
-    if (d.own) this.die(d); else { if (this.carry === d) this.drop('slip'); for (const m of this.swimmers) this.as(m, () => { if (this.tows.includes(d)) { this.loosen(d); this.freed(d); } }); d.snag = null; d.tail = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); }
+    if (d.own) this.die(d); else { this.slack0(d); for (const m of this.swimmers) this.as(m, () => { if (this.tows.includes(d)) { this.loosen(d); this.freed(d); } }); d.snag = null; d.tail = null; d.state = 'lost'; this.emit('lost', d.f.c, 1); }
     if (v) for (const q of d.all) { q.vx += v.x; q.vy += v.y; q.vz += v.z; } d.down = Math.max(d.down || 0, 9); d.rise = 0; return true;
   },
   // Is anybody standing under it, within `deep` metres below the skids? What a pilot sees looking down before landing
