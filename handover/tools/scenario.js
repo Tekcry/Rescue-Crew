@@ -4,7 +4,7 @@
 // node handover/tools/scenario.js --all                     every sheet, checks only
 // What it finds: words, people, places or gear that do not exist; people off their deck, inside something solid, inside a hull or inside each other; places on top of each other; anybody in the flood outside the town itself; more people than the seats and the time allow; over 20 minutes.
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../../js'), w0 = console.warn; console.warn = () => {}; require(path.join(js, 'math.js')); require(path.join(js, 'water.js')); globalThis.THREE = require(path.join(js, '../vendor/three.min.js')); console.warn = w0;
-const load = f => (0, eval)(fs.readFileSync(path.join(js, f + '.js'), 'utf8')); load('rescues'); for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'scout', 'ai', 'rig-ai', 'led', 'scenarios']) load('storm/' + f);
+const load = f => (0, eval)(fs.readFileSync(path.join(js, f + '.js'), 'utf8')); load('rescues'); for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'scout', 'ai', 'rig-ai', 'led', 'scenarios']) load('storm/' + f);
 const { Sim, WEATHER, MISSIONS, _ } = Rescue, { HULL } = _, LEVELS = Scenarios.LEVELS, V = (x, y, z) => new THREE.Vector3(x, y, z), MAX = 20, OVER = 2;
 // Minutes a mission takes, near enough to catch one that cannot be done: about twice what the AI crew took (SCENARIOS.md has the runs), for people who are not the AI. CRUISE: metres a second over a whole leg
 const EACH = 1.0, LEG = .35, CRUISE = 9;

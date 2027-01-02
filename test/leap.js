@@ -1,6 +1,6 @@
 // Jump, dive, wall and vault on foot. node test/leap.js   (feedback/design/climb-and-vault.md; the numbers are Rescue.LEAP in js/storm/ships.js). test/jump.js is something else: the direct links into a mission
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn;
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(root, 'js/storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(root, 'js/storm', f + '.js'), 'utf8'));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = Rescue.LEAP; let bad = 0; const say = (ok, what, more = '') => { console.log(ok ? 'ok  ' : 'FAIL', what, more); if (!ok) bad++; };
 const world = (mission = 'flood', seed = 3) => { Dice.seed(seed); const s = new Rescue.Sim('squall', { hold: true, mission }); s.log = []; go(s, 5); return s; };
 const go = (s, n, f = () => ({})) => { for (let i = 0; i < n; i++) { const c = f(i) || {}; s.step({ pilot: { x: 0, y: 0, yaw: 0, up: 0 }, winch: 0, crew: [{ swim: { x: 0, y: 0 }, ...c }] }); s.log.push(...s.events); s.events.length = 0; s.fuel = 400; } };

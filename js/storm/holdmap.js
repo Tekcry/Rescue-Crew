@@ -27,7 +27,7 @@
     { kind: 'edge', id: 'high side', smooth: true, a: [-HULL.beam, 0, -HULL.half], b: [-HULL.beam, 0, HULL.half], in: [1, 0, 0] }, bar] })), ruled.get(v));
   // d: one roof (town.js Roof). Its four edges, and a drainpipe near each corner where the wall is too high to reach over
   const roof = d => once(d, () => ({ obj: d, near: d.hw + d.half + 3, holds: [{ kind: 'rim', id: 'eaves', x0: -d.hw, x1: d.hw, z0: -d.half, z1: d.half, y: x => d.level(x), above: 'deck' },
-    ...(d.pipesAt || []).map(p => ({ kind: 'rail', id: 'drainpipe', a: [p.x, -9, p.z], b: [p.x, 0, p.z], in: [-Math.sign(p.x), 0, 0], rise: [1.5, 5.6], riseOver: true, hands: 2, grip: .2, above: 'deck', ref: p })), wall(d)] }));
+    ...(d.pipesAt || []).map(p => ({ kind: 'rail', id: 'drainpipe', a: [p.x, -9, p.z], b: [p.x, 0, p.z], in: [-Math.sign(p.x), 0, 0], rise: [1.5, 5.6], riseOver: true, hands: 2, grip: 1e-9, above: 'deck', ref: p })), wall(d)] }));
   // The sides of anything that stands in the water (a roof, the rock, the hill): somebody in the water gets an arm round it at the waterline
   const wall = d => ({ kind: 'wall', use: 'hang', id: 'waterline', x0: -d.hw, x1: d.hw, z0: -d.half, z1: d.half, y: x => d.level(x), tall: () => d.tall || 0, tags: { wet: true } });
   const rock = d => once(d, () => ({ obj: d, near: d.hw + d.half + 3, holds: [wall(d)] }));
