@@ -1,0 +1,2 @@
+// Down a rig flight leading somebody by the hand: one tread at a time, both of them.
+module.exports = require('./_move.js')('move-lead-down', 'Down a flight, leading somebody by the hand', { mission: 'rig', lead: true, steps: 420, where: 's => { const m = s.rig.by.S2a; return { m, x: -.1, y: m.rise, z: m.half - m.land + .6 }; }', views: { front: { level: [0, .3, 4.6] }, side: { level: [-4.4, -.1, 0] }, back: { level: [0, .3, -4.6] }, other: { level: [4.4, .3, 0] } }, legs: [[0, 0, -1, 1]] });
