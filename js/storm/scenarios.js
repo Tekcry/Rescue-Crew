@@ -1,5 +1,5 @@
 // The scenario sheets: one entry a mission, plain data. How to write one: handover/tools/SCENARIOS.md. Check one: node handover/tools/scenario.js <name>
-// At load each sheet is turned into the MISSIONS entry the sim already reads and the RESCUES entry the menu and the crew screen already read. Nothing here runs during a rescue.
+// At load each sheet is turned into the MISSIONS entry the sim already reads and the RESCUES entry the menu and the crew screen already read. Only the ending of a mission that has one of its own runs during a rescue (Ending, below).
 // A draft (draft: true) is in neither list that anything counts through: it opens from a link, index.html?m=<name>, and DRAFT and its name stay on the screen.
 (function () {
 // Missions that are still written out in ships.js as well. Until a name is put in here the game plays the old entry, and its sheet opens as a draft called <name>-sheet
@@ -94,12 +94,34 @@ const SHEETS = {
       ['Cadet', 'cadet', ['raft', 0]],
       ['Biscuit', 'dog', ['raft', 0]]
     ]
+  },
+  // Seven out there, time for four, and the hull goes early. An ending of its own: see SCENARIOS.md
+  'take-four': {
+    name: 'Take four', draft: true, weather: 'storm', time: 'day', cabin: 5, minutes: 12,
+    places: [['wreck', 0, 0, { yaw: .7, life: 1 }], ['raft', 24, 12]],
+    base: ['rock', 0, 105],
+    people: [
+      ['Skipper', 'skipper', ['hull', 0], { flare: 1 }],
+      ['Deckhand', 'deckhand', ['hull', 0], { seat: [0, 3.08, 1.8], wait: 'sit' }],
+      ['Bosun', 'bosun', ['sea', -9, -7, 0], { jacket: 'A' }],
+      ['Cook', 'cook', ['sea', 9, 10, 0]],
+      ['Engineer', 'engineer', ['raft', 0]],
+      ['Cadet', 'cadet', ['raft', 0]],
+      ['Biscuit', 'dog', ['raft', 0]]
+    ],
+    win: { save: 4, more: true },
+    lose: { clock: 360, say: { clock: 'The storm has closed in' } },
+    together: { time: 20 },
+    when: [
+      { at: 60, say: 'She is going down. The raft can wait', sink: 0, in: 90 },
+      { left: 60, say: 'One minute left' }
+    ]
   }
 };
 
 // ---------- The words a sheet may use ----------
 const LEVELS = ['squall', 'storm', 'monster'];
-const LINES = ['name', 'draft', 'weather', 'time', 'minutes', 'places', 'base', 'cabin', 'fuel', 'swell', 'blow', 'count', 'people', 'win', 'lose', 'by'];
+const LINES = ['name', 'draft', 'weather', 'time', 'minutes', 'places', 'base', 'cabin', 'fuel', 'swell', 'blow', 'count', 'people', 'win', 'lose', 'when', 'together', 'by'];
 const PLACES = { wreck: ['yaw', 'life'], raft: [], tanker: ['yaw', 'sinks'], rig: [], town: [] }, BASES = ['rock', 'tender', 'hill'];
 const LOOKS = ['skipper', 'cook', 'deckhand', 'dog', 'engineer', 'bosun', 'cadet', 'stoker', 'mate', 'medic', 'purser', 'oiler', 'painter', 'welder'];
 // where: how many numbers or ids follow the word, and what the mission must have for it
@@ -136,11 +158,66 @@ function entry(key, sheet) {
     if (s.base) o.base = base(s.base); if (s.cabin !== undefined) o.cap = num(s.cabin, 'cabin'); for (const k of ['fuel', 'swell', 'blow']) if (s[k] !== undefined) o[k] = num(s[k], k);
     if (s.people) o.cast = s.people.map(p => person(p, { ...was, ...o })); const cast = o.cast || was.cast || []; (o.rafts || was.rafts || []).forEach((_, i) => { const n = cast.filter(c => c.raft === i).length; if (n > 6) bad(`${n} people in raft ${i}, and it holds six`); }); if (s.count !== undefined || s.people) o.people = s.count === undefined ? Object.fromEntries((top ? LEVELS : [level]).map(w => [w, cast.length])) : typeof s.count === 'number' && level ? { [level]: s.count } : levels(s.count, 'count');
     for (const w in o.people || {}) if (o.people[w] > cast.length || o.people[w] < 1) bad(`count says ${o.people[w]} people in a ${w}, and the list has ${cast.length}`);
-    if (s.win && (Object.keys(s.win).join() !== 'save' || s.win.save !== 'all') || s.lose && (Object.keys(s.lose).join() !== 'crew' || s.lose.crew !== true)) bad("the only ending the sim has is win: { save: 'all' }, lose: { crew: true }"); return o; };
+    const own = (v, ...k) => v && Object.keys(v).some(q => !k.includes(q) || q === 'save' && v[q] !== 'all' || q === 'crew' && v[q] !== true); if (own(s.win, 'save') || own(s.lose, 'crew') || s.when || s.together || was.ends) o.ends = ends(s, was.ends, { bad, num, only, levels }); /* everybody, and no crew left, is what the sim does by itself */ return o; };
   let first = {}; if (!sheet.name || !sheet.places || !sheet.people || !sheet.cabin) bad('a sheet needs at least name, places, people and cabin'); if (sheet.weather && !LEVELS.includes(sheet.weather)) bad(`no weather called "${sheet.weather}"`); if (sheet.time && !['any', 'day', 'night'].includes(sheet.time)) bad(`time is any, day or night, not "${sheet.time}"`);
   first = { name: sheet.name, ...lines(sheet) }; const out = { ...first };
   if (sheet.by) { only(sheet.by, LEVELS, 'by'); out.by = {}; for (const w in sheet.by) out.by[w] = lines(sheet.by[w], w); }
+  for (const w of LEVELS) { const M = { ...out, ...(out.by && out.by[w]) }; M.people = { ...out.people, ...M.people }; if (M.ends) endsFit(M, w, bad); } return out;
+}
+
+// ---------- An ending of its own ----------
+// Only a mission whose sheet says win, lose, when or together has one; every other runs as it always has. It is worked out from the rescue alone, a step at a time, so every computer in an online game comes to the same
+const SHOW = 6, HAND = 2, WHY = { clock: 'late', lost: 'lost', save: 'short', crew: 'crew' }, WORDS = { done: 'Done', late: 'Out of time', lost: 'Too many lost', short: 'Too few left to save', crew: 'No crew left' }; // SHOW: seconds a line stays up. HAND: seconds a second rescuer is at somebody's side before it is work done together
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`, gone = s => s.people.filter(d => d.dead || d.state === 'lost').length;
+const Ending = Rescue.Ending = {
+  of(s) { const { win = {}, lose = {}, when = [], together } = s.M.ends, n = s.people.length, all = win.save === undefined || win.save === 'all', c = lose.clock; return { need: all ? n : win.save, all, more: !!win.more, aboard: !!win.aboard, lost: lose.lost, clock: typeof c === 'object' ? c[s.weather] : c, when, together, win, lose, won: false, extra: 0, left: null, pairs: 0, hands: new Map(), paired: new Set(), done: new Set(), going: [], line: '', until: -1 }; },
+  say(s, text) { const E = s.ending; if (text) { E.line = text; E.until = s.t + SHOW; } },
+  landed(s) { return s.base && !s.ending.aboard ? s.people.filter(d => d.state === 'safe' && !d.dead).length : s.saved; },
+  goal(s) { const E = s.ending, n = s.people.length; return `${E.need < n ? `Save ${E.need} of ${n}` : n > 1 ? `Save all ${n}` : 'Save them'}${E.clock ? ' in ' + mmss(E.clock) : ''}`; },
+  // One step. True: it is over
+  step(s) {
+    if (s.demo) return false; const first = !s.ending, E = s.ending ||= this.of(s); if (first && !E.when.some(q => q.at === 0 && q.say)) this.say(s, this.goal(s)); this.pair(s);
+    const safe = this.landed(s), lost = gone(s), left = () => E.clock ? E.clock + E.extra - s.t : null;
+    if (!E.won && safe >= E.need) { E.won = true; if (E.more && safe + lost < s.people.length) this.say(s, 'Enough are safe. Get the rest if you can'); }
+    E.when.forEach((q, i) => { if (E.done.has(i)) return; const l = left(); if (!('at' in q ? s.t >= q.at : 'left' in q ? l !== null && l <= q.left && !E.won : 'saved' in q ? safe >= q.saved : 'lost' in q ? lost >= q.lost : E.pairs >= q.together)) return;
+      E.done.add(i); this.say(s, q.say); if (q.time) E.extra += q.time; if ('sink' in q) { const b = q.sink === 'tanker' ? s.tanker : s.boats[q.sink], k = q.sink === 'tanker' ? s.t / b.T : s.t / s.wx.sink / b.life; if (k < 1) { E.going = E.going.filter(g => g.b !== b); E.going.push({ b, k, t: s.t, end: s.t + q.in }); } } });
+    for (const g of E.going) { const end = s.t >= g.end ? g.end : s.t / (g.k + (1 - g.k) * (s.t - g.t) / (g.end - g.t)); if (g.b === s.tanker) g.b.T = end; else g.b.life = end / s.wx.sink; } E.going = E.going.filter(g => s.t < g.end); // from as far down as it is now to all the way, evenly: it never jumps
+    E.left = left(); const over = why => { s.end(why); return true; };
+    if (E.left !== null && E.left <= 0) return over(E.won ? 'done' : 'late'); if (E.won) return false;
+    if (E.lost && lost >= E.lost) return over('lost'); if (!E.all && s.people.length - lost < E.need) return over('short'); return false;
+  },
+  // Who had a hand in bringing each person in: held by two rescuers, one after the other or both at once, or a second one at their side with both hands free while the first has hold. Counted once, when they are in the cabin
+  pair(s) {
+    const E = s.ending; for (const d of s.people) { if (E.paired.has(d)) continue; const in_ = d.state === 'aboard' || d.state === 'safe'; if (d.dead || d.state === 'lost') continue; let h = E.hands.get(d);
+      if (in_) { E.paired.add(d); if (h && [...h.values()].filter(t => t >= HAND).length > 1) { E.pairs++; if (E.together) { if (E.clock) E.extra += E.together.time || 0; if (!E.won) this.say(s, E.together.say || (E.together.time ? `Brought in together: ${E.together.time} seconds more` : '')); } } continue; }
+      const by = s.swimmers.filter(m => m.own.arm.L === d || m.own.arm.R === d); if (!by.length) continue; if (!h) E.hands.set(d, h = new Map()); for (const m of by) h.set(m, HAND);
+      for (const m of s.swimmers) if (!by.includes(m) && m.mode === 'free' && !m.own.arm.L && !m.own.arm.R && !(m.down > 0) && m.own.fade === null && m.f.c.distanceTo(d.f.c) < 2.4) h.set(m, (h.get(m) || 0) + 1 / 60); }
+  },
+  why(s) { const E = s.ending, k = s.over, own = k === 'done' ? E.won && E.win.say : typeof E.lose.say === 'string' ? E.lose.say : (E.lose.say || {})[Object.keys(WHY).find(q => WHY[q] === k)]; return own || (k === 'done' && !E.won ? 'Not all of them' : WORDS[k] || ''); },
+  // What the page at the end is told. Finished early with some still out there: it is marked out of as many as were asked for
+  card(s) { const E = s.ending, saved = E.won || s.over === 'done' ? s.saved : this.landed(s); return { saved, of: E.more ? s.people.length : Math.max(E.need, saved), why: this.why(s), won: E.won && s.over !== 'crew', together: E.pairs }; },
+  count(s) { const E = s.ending; return `${s.saved}/${E && !(E.won && E.more) ? E.need : s.people.length}`; },
+  // The time left, and the line that was last said
+  draw(s) {
+    const E = s.ending; let e = document.getElementById('ending'); if (!E) { if (e) e.hidden = true; return; } if (!e) { e = document.createElement('div'); e.id = 'ending'; e.append(document.createElement('b'), document.createElement('p')); e.lastChild.setAttribute('role', 'status'); document.getElementById('roster').after(e); }
+    e.hidden = false; const put = (o, t) => { if (o.textContent !== t) o.textContent = t; }, [c, p] = e.children, l = E.left === null || E.won && !E.more ? null : Math.max(0, Math.ceil(E.left)); put(c, l === null ? '' : mmss(l)); c.classList.toggle('low', l !== null && l <= 30); put(p, s.over ? this.why(s) : s.t < E.until ? E.line : '');
+  }
+};
+// The same words as a sheet has them. goal: how many people there are in each weather
+function ends(s, was, { bad, num, only, levels }) {
+  const out = { ...was }, whole = (v, what) => Number.isInteger(num(v, what)) && v >= 1 ? v : bad(`${what} is a whole number from 1, not ${v}`), secs = (v, what) => num(v, what) > 0 ? v : bad(`${what} is a number of seconds, not ${v}`), text = (v, what) => typeof v === 'string' && v && v.length <= 60 ? v : bad(`${what} is a line of 60 letters at most${typeof v === 'string' ? `, not ${v.length}` : ''}`);
+  if (s.win) { const w = only(s.win, ['save', 'aboard', 'more', 'say'], 'win'); if (w.save !== undefined && w.save !== 'all') whole(w.save, "win's save"); for (const k of ['aboard', 'more']) if (k in w && w[k] !== true) bad(`win's ${k} is true or left out`); if (w.more && (w.save === undefined || w.save === 'all')) bad("win's more goes with a number to save: with all of them there are no more"); if ('say' in w) text(w.say, "win's say"); out.win = w; }
+  if (s.lose) { const l = only(s.lose, ['crew', 'clock', 'lost', 'say'], 'lose'); if ('crew' in l && l.crew !== true) bad("lose's crew is true or left out: no ending goes on without a crew"); if ('lost' in l) whole(l.lost, "lose's lost"); if ('clock' in l) for (const v of Object.values(levels(l.clock, "lose's clock"))) secs(v, "lose's clock"); if (typeof l.say === 'object' && l.say) for (const k in only(l.say, Object.keys(WHY), "lose's say")) text(l.say[k], `lose's say for ${k}`); else if ('say' in l) text(l.say, "lose's say"); out.lose = l; }
+  if (s.together) { const t = only(s.together, ['time', 'say'], 'together'); if ('time' in t) secs(t.time, "together's time"); if ('say' in t) text(t.say, "together's say"); out.together = t; }
+  if (s.when) { if (!Array.isArray(s.when)) bad('when is a list: [{ at: 60, say: "..." }]'); const ON = ['at', 'left', 'saved', 'lost', 'together']; s.when.forEach((q, i) => { const n = `when, line ${i + 1}`; only(q, [...ON, 'say', 'time', 'sink', 'in'], n); const on = ON.filter(k => k in q); if (on.length !== 1) bad(`${n}: one of ${ON.join(', ')} says when, and it has ${on.length ? on.join(' and ') : 'none'}`); if (on[0] === 'at' || on[0] === 'left') { if (!(num(q[on[0]], n) >= 0)) bad(`${n}: ${on[0]} is a number of seconds`); } else whole(q[on[0]], `${n}: ${on[0]}`);
+    if (!('say' in q || 'time' in q || 'sink' in q)) bad(`${n}: nothing happens. It may have: say, time, sink`); if ('say' in q) text(q.say, `${n}: say`); if ('time' in q) num(q.time, `${n}: time`); if ('sink' in q !== 'in' in q) bad(`${n}: sink and in go together: what goes down, and in how many seconds`); if ('in' in q) secs(q.in, `${n}: in`); }); out.when = s.when; }
   return out;
+}
+// Once the people and the places of each weather are known
+function endsFit(M, w, bad) {
+  const E = M.ends, n = M.people[w], { win = {}, lose = {}, when = [], together } = E, at = `in a ${w}`; if (win.save > n) bad(`its ending asks for ${win.save} saved, and there are ${n} people ${at}`); if (lose.lost > n) bad(`its ending is lost with ${lose.lost} dead, and there are ${n} people ${at}`); const clock = lose.clock !== undefined;
+  if (!clock && (together && together.time || when.some(q => 'left' in q || 'time' in q))) bad('its ending gives or counts time, and has no clock: lose: { clock: seconds }');
+  when.forEach((q, i) => { for (const k of ['saved', 'lost', 'together']) if (q[k] > n) bad(`when, line ${i + 1}: ${q[k]} ${k}, and there are ${n} people ${at}`); if ('sink' in q && (q.sink === 'tanker' ? !M.tanker : !(M.wrecks || [])[q.sink])) bad(`when, line ${i + 1}: sink ${q.sink}, and there is no such wreck ${at} (a number, the first is 0, or 'tanker')`); });
 }
 
 // ---------- Into the game ----------
