@@ -9,3 +9,5 @@
 Test changed: dead-on-hook asks 8 of 8 meeting sides (was 6).
 
 Known faults: dead casualty and the rescuer's legs through each other up to 27 cm for about a third of a second at the sill; the spare strop in the rescuer's helmet for 14 steps (34 cm); casualty's shins in their own body 25 cm as they get up.
+
+Added 2 Jan, on main v0.5.76: the AI at the winch no longer lowers the empty hook on to the rescuer waiting for it (it ran at 6 m/s straight on to their helmet and knocked them flat). It brakes by its stopping distance, waits about 0.8 m over their head, in reach, and comes down the rest once they are not under it. A player at the winch can still do it. New test hook-overhead.js.

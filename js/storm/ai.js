@@ -47,7 +47,7 @@ class Mate {
     return this.led && s.loose && man(s.swimmer) ? this.reelLed(s) : 0; /* off the hook and at work: the hook is kept at hand for them, as it is when a person flies with the AI at the winch. Their own winch buttons still come first */
   }
   // An empty hook coming down on somebody stood on a deck under it: it knocked the rescuer it was meant for flat on their face (2 Jan). The AI stops it over their head, in reach of their hands, and brings it the rest of the way once they are not under it. A person at the winch has to look for themselves
-  overhead(s) { if (s.hung || s.carry || s.basket || s.lead && s.lead.mode === 'off') return false; const k = s.hook; for (const d of [...s.swimmers, ...s.people]) { if (!d.g || d.wet > .3 || d.mode === 'dead' || d.state === 'aboard' || d.state === 'lost') continue; const q = d.p.hd, y = k.y - q.y; if (y > -.3 && y < 1.3 && Math.hypot(k.x - q.x, k.z - q.z) < 1) return true; } return false; }
+  overhead(s) { if (s.hung || s.carry || s.basket || s.lead && s.lead.mode === 'off') return false; const k = s.hook, v = Math.max(0, s.reel || 0), stop = .8 + v * v / 16 /* at full speed the winch runs on for over two metres */; for (const d of [...s.swimmers, ...s.people]) { if (!d.g || d.wet > .3 || d.mode === 'dead' || d.state === 'aboard' || d.state === 'lost') continue; const q = d.p.hd, y = k.y - q.y; if (y > -.3 && y < stop && Math.hypot(k.x - q.x, k.z - q.z) < 1) return true; } return false; }
   // The winch: down to whoever is next, up with whoever is on it, and otherwise the hook waits at hand height
   aimAt(s) { return s.target(); }
   // In their seat, or on the hook at the door: either way they are home, and the helicopter may go where it likes
