@@ -1,0 +1,2 @@
+// A jump off a flight going down at a run, the landing on the treads, and one going up.
+module.exports = require('./_move.js')('move-stairs-jump', 'A jump on the stairs: down, then up', { mission: 'rig', steps: 330, jump: [70, 250], where: 's => { const m = s.rig.by.S2a; return { m, x: 0, y: m.rise, z: m.half - m.land + .6 }; }', views: { front: { level: [0, .3, 4.6] }, side: { level: [-4.4, -.1, 0] }, back: { level: [0, .3, -4.6] }, other: { level: [4.4, .3, 0] } }, legs: [[0, 0, -1, 1], [125, 0, 1, 1]] });
