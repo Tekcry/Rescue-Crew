@@ -1,9 +1,10 @@
 {
  "scene": "door-sit",
- "from": "origin/main 5dbbdac5",
+ "from": "noai-rel 21378744",
  "runs": 2,
  "steps": 211,
  "pairs": {
-  "Rescuer: left thigh | strop loop on the hook": 2.3
+  "Rescuer: left shin | strop loop on the hook": 3.9,
+  "Rescuer: left thigh | strop loop on the hook": 5.4
  }
 }
