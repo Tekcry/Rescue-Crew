@@ -33,12 +33,12 @@ say(!worst.length,'tall and span the same as the Roof\'s own'+(worst.length?': '
   const p2=new V(-1.6,3.2,2.5);say(Solid.floor(T,-1.6,3.2,2.5)===2.9&&Solid.floor(T,0,3,0)===4.6*.42&&Solid.floor(T,9,0,0)===-99,`        stand on the chimney at 2.9, on the ridge at ${Solid.floor(T,0,3,0).toFixed(3)}, nothing beside the house`);
   // the clipping tool's parts, placed where the house stands
   const C=Solid.clip(T,{pos:d.pos,q:d.q}),nums=C.flatMap(c=>c.boxes.flatMap(b=>[...b.c,...b.h,...b.lo,...b.hi,...b.u.flat()]));
-  say(C.length===3&&C[1].boxes.length===2&&nums.every(Number.isFinite)&&C.every(c=>c.fixed&&Array.isArray(c.hull)),`        clipping parts: ${C.map(c=>c.name+' ('+c.boxes.length+')').join(', ')}, every number finite`);
+  say(C.length===4&&C[1].boxes.length===2&&nums.every(Number.isFinite)&&C.every(c=>c.fixed&&Array.isArray(c.hull)),`        clipping parts: ${C.map(c=>c.name+' ('+c.boxes.length+')').join(', ')}, every number finite`);
   // the chimney's part is where the game puts the chimney, and the two roof slabs' top faces lie on the slopes
   const w=d.world(-1.6,1.45,2.5,new V()),c=C[2].boxes[0].c,far=Math.hypot(c[0]-w.x,c[1]-w.y,c[2]-w.z);let off=0;
   for(const b of C[1].boxes)for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const q=[0,1,2].map(k=>b.c[k]+b.u[0][k]*b.h[0]*i+b.u[1][k]*b.h[1]+b.u[2][k]*b.h[2]*j),l=d.local(new V(...q),new V());off=Math.max(off,Math.abs(l.y-d.level(l.x)),Math.abs(l.x)-d.hw,Math.abs(l.z)-d.half)}
   say(far<1e-9&&off<1e-9,`        chimney part ${(far*100).toFixed(4)} cm from the game's chimney; roof slab corners ${(off*100).toFixed(4)} cm off the slopes`);
-  const W=Solid.wires(T,{pos:d.pos,q:d.q});say(W.length===3&&W.map(w=>w.is).join()==='blocks,stand,stand'&&W.every(w=>w.seg.length%6===0&&w.seg.length>=54&&w.seg.every(Number.isFinite)),`        view lines: ${W.map(w=>w.name+' '+w.is+' '+w.seg.length/6).join(', ')}`);
+  const W=Solid.wires(T,{pos:d.pos,q:d.q});say(W.length===4&&W.map(w=>w.is).join()==='blocks,stand,stand,stand'&&W.every(w=>w.seg.length%6===0&&w.seg.length>=54&&w.seg.every(Number.isFinite)),`        view lines: ${W.map(w=>w.name+' '+w.is+' '+w.seg.length/6).join(', ')}`);
   const pole=Solid.wires(Solid.fromDeck(decks.find(d=>d.id==='pole0')));say(pole.every(w=>w.is!=='stand')&&pole.some(w=>w.is==='air'),`        a pole: ${pole.map(w=>w.is).join(', ')} (nothing to stand on, wires stop the helicopter only)`)}
 // a round thing has no thing to be proven on yet: only that it pushes out sideways and up, and can be stood on
 {const T=Solid.thing('mast',[Solid.cyl('mast',2,3,.5,0,4)]),n=new V(),a=Solid.out(T,new V(2.6,2,3),.2,n),b=Solid.out(T,new V(2.1,4.1,3),.2,n.clone());say(Math.abs(a-.1)<1e-12&&n.x===1&&Math.abs(b-.1)<1e-12&&Solid.floor(T,2.2,4,3)===4&&Solid.out(T,new V(3,2,3),.2,n)===0,'a round post: out sideways, out upwards, stood on, clear when away')}
