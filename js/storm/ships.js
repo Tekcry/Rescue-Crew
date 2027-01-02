@@ -1012,7 +1012,7 @@ const extra = {
     const o = { x: 0, z: 0 }; if (d.state !== 'deck') return o; for (const q of this.people) { if (q === d || q.state !== 'deck' || q.g !== g) continue; const p = g.local(q.f.hip, l6); if (Math.abs(p.y - l.y) > 1.5) continue; let x = l.x - p.x, z = l.z - p.z, n = Math.hypot(x, z); if (n > 1.15) continue; if (n < .05) { const a = d.seed * 7; x = Math.cos(a); z = Math.sin(a); n = 1; } const k = (1.15 - Math.min(n, 1.15) + .1) * (n < .85 ? 5 : 2.4) / n; o.x += x * k; o.z += z * k;
       if (d.spot && q.spot && !d.refuge && Math.hypot(d.spot.x - q.spot.x, d.spot.z - q.spot.z) < 1.2) { d.spot.x += x / n * DT; d.spot.z += z / n * DT; } } const m = Math.hypot(o.x, o.z); const top = m > 3 ? 2.8 : 1.6; if (m > top) { o.x *= top / m; o.z *= top / m; } return o;
   },
-  ashore(d) { if (d.g && !d.g.raft && d.wet < .05 && d.g.tilt < .42) { d.dryT = (d.dryT || 0) + DT; if (d.dryT > .4) { d.dryT = 0; if (d.g === this.base) this.arrive(d); else { d.state = 'deck'; d.spot = null; } } } else d.dryT = 0; },
+  ashore(d) { if (d.g && !d.g.raft && d.wet < .05 && d.g.tilt < .42) { d.dryT = (d.dryT || 0) + DT; if (d.dryT > .4) { d.dryT = 0; if (d.g === this.base) this.arrive(d); else { d.state = 'deck'; d.spot = null; d.ves = d.ves || d.g; /* somebody brought out of a hull or a car had none, and the AI then had no roof to go to: it stopped the game */ } } } else d.dryT = 0; },
 
   // ---- Solid ships ----
   // The iron hoods over the windows of a two-floor house (drawn in townart.js, house()): they stand 17 cm out from the wall, and somebody falling down it slides off them, not through them

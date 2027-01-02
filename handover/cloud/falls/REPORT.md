@@ -1,6 +1,6 @@
 # Falls, the limp body and drowning (falls-rc1)
 
-Branch `cloud/falls`, main v0.5.82 merged in. Nothing here was tried on an iPad, a controller or online.
+Branch `cloud/falls`, main v0.5.85 merged in. Nothing here was tried on an iPad, a controller or online.
 
 ## Built
 
@@ -13,6 +13,7 @@ Branch `cloud/falls`, main v0.5.82 merged in. Nothing here was tried on an iPad,
    - Worn-out rescuer: 15 s in all, as before (7 s at the surface, 5 s under, 3 s limp).
    - Cold casualty: 9 s at the surface, 5 s under, then limp.
    - Head held under for any reason: bubbles from 6 s, out cold at 14 s, dead at 30 s, always. Let go before 14 s, they come up coughing and weaker.
+   - People awake under a floating container swim out to the near side and up. Without that the 14 s clock killed up to 3 of 12 on the tanker.
 
 ## Before and after
 
