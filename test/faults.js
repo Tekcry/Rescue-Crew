@@ -1,0 +1,15 @@
+// Breaks the game on purpose, to see that the browser tests still catch it. Only in a copy: it changes js/ where it stands.
+// node test/faults.js --here smoke@trawler play@rig ...     the faults for those tests (what stands after the @ does not matter). Every part of each of them must then FAIL.
+// On GitHub: release-check.yml with faults=true does this in every browser job, so a run in which every browser job is red is the proof. Each fault is one the game has really had, or near it.
+const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), a = process.argv.slice(2); if (a.shift() !== '--here' || !a.length) { console.error('node test/faults.js --here <test> ...   (it breaks the game in this folder: a copy only)'); process.exit(2); }
+const F = {
+  smoke: [['storm/ai.js', '  swimmer(s) {\n', '  swimmer(s) { if (s.t > 20 && s.t < 20.5) this.aimed(s);\n', 'the AI rescuer asks an action that is not there, 20 s in'], ['fire/ai.js', '  think(s) { const d', '  think(s) { if (s.t > 20 && s.t < 20.5) this.aimed(s); const d', 'the same on the truck'], ['space/ai.js', '  think(s) { this.dest', '  think(s) { if (s.t > 20 && s.t < 20.5) this.aimed(s); this.dest', 'the same in space'], ['main.js', "hush++; try { if (what === 'scene') {", "hush++; try { { const e = performance.now() + 400; while (performance.now() < e); } if (what === 'scene') {", 'the menu stands still for 0.4 s at every turn']],
+  play: [['main.js', 'function hud() {', 'function hud() { if (sim.t > 6) sim.nobody.name;', 'the drawing throws 6 s in']],
+  'device-step': [['math.js', 'roll() { d = d + 0x6d2b79f5 >>> 0;', "roll() { d = d + 0x6d2b79f5 >>> 0; if (globalThis.Device && Device.level === 'low') d = d + 1 >>> 0;", 'the dice fall otherwise on a low setting']],
+  'pilot-seat': [['radio.js', 'a.workNear(s, d)', 'a.nearWork(s, d)', 'the radio call asks a method that has been renamed (v4.61)']],
+  'orders-quiet': [['orders.js', '  talk(m) {', "  talk(m) { document.getElementById('orders').append(Object.assign(document.createElement('div'), { textContent: m.text, style: 'display:block;opacity:1' }));", 'a word pops up beside the picture'], ['orders.js', "if (e.className === 'on' && e.by !== 'orders')", 'if (false)', 'an order cuts the control centre off']],
+  curtain: [['main.js', 'if (curtain++ > 4 && (', 'if (curtain++ > 0 || (', 'the curtain goes up at once, whatever is still missing']],
+  jump: [['jump.js', 'try { G.start(); }', 'try { G.start(); setTimeout(() => G.nosuch.go(), 500); }', 'something throws half a second after the place is reached']]
+};
+const write = (f, from, to, say) => { const p = path.join(root, 'js', f), s = fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n'); if (!s.includes(from)) { console.error(`js/${f} has changed: "${from.trim()}" is not there any more. Mend test/faults.js`); process.exit(2); } fs.writeFileSync(p, s.replace(from, () => to)); console.log(`broken: js/${f}: ${say}`); };
+for (const t of new Set(a.map(w => w.split('@')[0]))) { if (!F[t]) { console.error('no fault for ' + t); process.exit(2); } for (const f of F[t]) write(...f); }

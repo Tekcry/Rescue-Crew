@@ -15,6 +15,10 @@ on:
         description: Run only the named tests
         type: boolean
         default: false
+      faults:
+        description: Break the game on purpose in every browser job (test/faults.js). Every one of them must then fail
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -90,6 +94,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: cd "$RUNNER_TEMP" && npm init -y > /dev/null && npm install playwright@1.66.1 && npx playwright install --with-deps chromium
+      - if: inputs.faults
+        run: node test/faults.js --here $NAME
       - run: NODE_PATH="$RUNNER_TEMP/node_modules" node test/release.js --only $NAME --at-once 1 --minutes 20 --out out
       - if: always()
         run: cat out/*.log
