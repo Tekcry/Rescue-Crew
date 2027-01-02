@@ -4,7 +4,7 @@
 // own limiter sits every other one out; the high one is asked 144 times a second. Every step's state is compared, not only the sum the game itself compares once a second.
 // FAIL on: the two apart at any step, the game's own "out of step" notice, an error in either page, or settings that did not take.
 // NOT COVERED: a real connection, a real phone or tablet, a real graphics load.
-const path = require('path'), root = path.join(__dirname, '..'), { url } = { url: 'file:///' + root.replace(/\\/g, '/') + '/index.html' }, SEC = +process.env.SEC || 40, jobs = process.argv.slice(2).length ? process.argv.slice(2) : ['trawler', 'fire', 'space'];
+const soft = require('./lib/soft.js'), path = require('path'), root = path.join(__dirname, '..'), { url } = { url: 'file:///' + root.replace(/\\/g, '/') + '/index.html' }, SEC = +process.env.SEC || 40, jobs = process.argv.slice(2).length ? process.argv.slice(2) : ['trawler', 'fire', 'space'];
 let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t); }; let chromium; try { ({ chromium } = require('playwright')); } catch (e) { say(false, 'no browser to test in: ' + e.message.split('\n')[0]); process.exit(1); }
 const before = ([m, o, side]) => { localStorage.setItem('rescue-crew.opt', JSON.stringify({ sound: false, music: 'off', radio: false, hold: true, mission: m, weather: 'storm', ...o }));
   let now = 0; performance.now = () => now; const Q = []; globalThis.requestAnimationFrame = f => Q.push(f); globalThis.frame = ms => { now += ms; for (const f of Q.splice(0)) f(now); };
@@ -13,7 +13,7 @@ const before = ([m, o, side]) => { localStorage.setItem('rescue-crew.opt', JSON.
   globalThis.Peer = class { constructor() { globalThis.__peer = this; this.h = {}; } on(k, f) { this.h[k] = f; } connect() { return conn; } destroy() {} }; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function job(b, m) {
-  const errs = [], open = async (o, side) => { const c = await b.newContext({ viewport: { width: 640, height: 400 } }), p = await c.newPage(); p.setDefaultTimeout(180000); for (const e of ['pageerror']) p.on(e, x => errs.push(side + ': ' + x.message)); await p.addInitScript(before, [m, o, side]); await p.goto(url); await p.waitForFunction('globalThis.__game'); await p.evaluate(() => { for (let i = 0; i < 5; i++) frame(1000 / 60); }); return p; };
+  const errs = [], open = async (o, side) => { const c = await b.newContext({ viewport: soft.size(640, 400) }), p = await c.newPage(); p.setDefaultTimeout(180000); for (const e of ['pageerror']) p.on(e, x => errs.push(side + ': ' + x.message)); await p.addInitScript(before, [m, o, side]); await p.goto(url); await p.waitForFunction('globalThis.__game'); await p.evaluate(() => { for (let i = 0; i < 5; i++) frame(1000 / 60); }); return p; };
   const [H, G] = await Promise.all([open({ quality: 'low', picked: true, fps: 30 }, 'host'), open({ quality: 'ultra', picked: true, fps: 0 }, 'guest')]);
   const pump = async () => { const [a, c] = await Promise.all([H, G].map(p => p.evaluate(() => __out.splice(0)))); await Promise.all([[G, a], [H, c]].map(([p, l]) => l.length && p.evaluate(l => { for (const x of l) __conn.h.data(JSON.parse(x)); }, l))); return a.length + c.length; };
   await H.evaluate(async () => { Net.open(); await 0; await new Promise(r => setTimeout(r, 50)); __peer.h.open(); __peer.h.connection(__conn); }); await G.evaluate(async () => { Net.join('ABCD'); await new Promise(r => setTimeout(r, 50)); __peer.h.open(); __conn.h.open(); }); for (let i = 0; i < 6; i++) await pump();

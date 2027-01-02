@@ -1,0 +1,15 @@
+// For a test that opens the game in a browser on a machine with no graphics card (SOFT=1: everything is drawn by the processor, as on GitHub's machines). At home nothing here changes anything.
+//   size(w, h)   the window: as asked with a card, a quarter of the dots (and never under 320 by 200) drawn in software. Only for a test that does not judge the picture
+//   low          options to spread into the saved ones: low quality in software, nothing at home
+//   speed(b)     how many times slower than the owner's machine this one is, measured before the test in a page of its own and printed: cpu by a fixed piece of work, draw by a fixed picture. 1 at least, 1 always at home without SOFT
+//   limit(ms, k) a time limit made fair: as many times longer as the machine is slower. Only for how long something may take, never for what must be true
+const soft = !!process.env.SOFT;
+const size = (w, h) => soft ? { width: Math.max(320, Math.round(w / 2)), height: Math.max(200, Math.round(h / 2)) } : { width: w, height: h };
+const CPU = 25, DRAW = 40; // ms on the machine the limits were written on (i9-13900HK with its own card): the work of test/smoke.js, and the picture below drawn there by the processor's own graphics
+const speed = async b => { if (!soft) return { cpu: 1, draw: 1, k: 1 }; const p = await b.newPage({ viewport: { width: 640, height: 400 } }); await p.goto('about:blank');
+  const r = await p.evaluate(() => { const mid = f => { f(); return Array.from({ length: 5 }, () => { const t = performance.now(); f(); return performance.now() - t; }).sort((a, b) => a - b)[2]; };
+    const cpu = mid(() => { const a = new Float64Array(4096); let x = 1; for (let i = 0; i < 4e6; i++) { x = (x * 1664525 + 1013904223) >>> 0; a[x & 4095] += Math.sqrt(x); } return a[0]; });
+    const c = document.createElement('canvas'); c.width = 640; c.height = 400; const g = c.getContext('webgl2'); if (!g) return { cpu, draw: 0 }; const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); return o; }, q = g.createProgram(); g.attachShader(q, sh(g.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0.,1.);}')); g.attachShader(q, sh(g.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;out vec4 o;void main(){vec3 v=gl_FragCoord.xyy*.01;for(int i=0;i<40;i++)v=abs(sin(v*1.3+v.yzx));o=vec4(v,1.);}')); g.linkProgram(q); g.useProgram(q);
+    const px = new Uint8Array(4), draw = mid(() => { for (let i = 0; i < 4; i++) g.drawArrays(g.TRIANGLES, 0, 3); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }); return { cpu, draw }; }); await p.close();
+  const s = { cpu: Math.max(1, r.cpu / CPU), draw: Math.max(1, r.draw / DRAW) }; s.k = Math.max(s.cpu, s.draw); console.log(`machine: no graphics card, the fixed work took ${r.cpu.toFixed(0)} ms (${s.cpu.toFixed(1)} times), the fixed picture ${r.draw.toFixed(0)} ms (${s.draw.toFixed(1)} times)`); return s; };
+module.exports = { soft, size, low: soft ? { quality: 'low', picked: true } : {}, speed, limit: (ms, s) => Math.round(ms * s.k) };
