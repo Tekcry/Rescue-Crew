@@ -1,5 +1,11 @@
 # Cloud book session: status (newest first)
 
+## 2027-01-02 09:08 UTC - winch and strop group: 9 of 32 filmed and read
+- Read: winch-look, wire-hang, wire-unclip, hook-up, strop-fit-hook, two-up, swing-in, strop-hang, limp-two-up. 8 faults added.
+- Side cameras put right in winch-look (helmet in front of the hook), two-up and swing-in (skid in front at the top); these three are filmed again with the next group.
+- Films take 10 to 25 minutes each here, four at once, so the whole book is many hours' work. Batch 1's baselines are still being measured.
+- Inbox read: nothing new.
+
 ## 2027-01-02 08:36 UTC - batch 1 done: 26 of 26 filmed, read, faults written
 - All 26 batch 1 films made with the steady recorder on v0.5.76 (no failures), every strip read, 48 faults added to moves.json. REPORT.md has the worst of each place and the ten worst so far.
 - v0.5.79 merged. The three slide rope films were made before its rope change, so they are being filmed again on it.
