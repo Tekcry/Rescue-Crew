@@ -1,12 +1,12 @@
 // The release checks, side by side: one log a test, exits.txt ("<name> exit <code>" as each ends, then "done") and a summary.
-// node test/release.js [--out folder] [--at-once 4] [--minutes 40] [more tests ...]     the nine below and any named after them: play (the game itself in a browser, a rescue in each) carry pilot-seat outfit stranded fire same-tanker same-rig-solo ...
+// node test/release.js [--out folder] [--at-once 4] [--minutes 40] [more tests ...]     the set below and any named after them: play (the game itself in a browser, a rescue in each) carry pilot-seat outfit stranded fire same-tanker same-rig-solo ...
 // node test/release.js --only seats smoke                                               those alone
 // node test/release.js --only smoke@trawler:pilot+space                             a part of a test: what stands after the @ is given to it, one word for each +
 // node test/release.js --split [tests ...]     prints the parts the browser tests are run in on GitHub's machines (PARTS below), for .github/workflows/release-check.yml: {"list": without a browser, "web": a line for each machine, "home": worth a run on a machine with a graphics card}
 // Exit 0 when every test passes, or fails only on lines that test/known-red.json excuses. An excused line is printed every time. A test that crashed, was stopped or failed without a FAIL line is never excused.
 // Nothing here shares a port, a file or a browser profile: the tests read the tree and print, and each browser is its own. So leave the tree alone while it runs.
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process'), root = path.join(__dirname, '..');
-const SET = ['swimmers', 'seats', 'smoke', 'hoist', 'same-flood-solo', 'dive-stays', 'strop', 'needs-basket', 'basket', 'ai-lands', 'powerlines', 'town-table', 'town-solids', 'pub-porches', 'skid', 'same-trawler', 'device-step']; // the longest first, so that none of them is left to run on alone at the end
+const SET = ['swimmers', 'seats', 'smoke', 'hoist', 'same-flood-solo', 'dive-stays', 'strop', 'needs-basket', 'basket', 'ai-lands', 'powerlines', 'town-table', 'town-solids', 'pub-porches', 'skid', 'same-trawler', 'device-step', 'soak']; // the longest first, so that none of them is left to run on alone at the end
 // The tests that open the game in a browser, cut up for machines that draw in software: one line a machine, 20 at most, each line under 12 minutes with what it takes to set a machine up. All parts of a test together are the whole test.
 const PARTS = [
   'smoke@trawler', 'smoke@tanker', 'smoke@flood', 'smoke@rig', 'smoke@fire+space+dead smoke@menu',
