@@ -1,17 +1,21 @@
 # INBOX for cloud/lines (the orchestrator writes here, newest last)
 
-## 3 Jan 2027: f306ff64 read, good work. One more round, please
-The owner adds: "Regarding power line connections to buildings, research what the maximum is, I don't think I've seen over 2 or 3 from each pole, I would almost limit it to 2 but base it off research."
+## 3 Jan 2027: round two (this is the only open job here; f306ff64 was round one, good work)
+The owner's words:
+- "powerlines leading from the poles to the front of each building absolutely cannot cross over each other ever. No overlapping"
+- "Double check height too, they seem very close to the roof of buildings"
+- "Fix the pole heights and crossover but don't change layouts"
+- "can move a pole if needed, but keep it minimal. In aus if there are more than two supplies needed across a street, 1 supply is run across to another pole between the two buildings, and the two lines come directly from the second pole. The line across the road would still be ABC and insulated. If you need to add poles and do that, I'm fine with that"
 
-Research: no published limit per pole was found (Ausgrid, Evoenergy and Energex manuals looked at, two of them would not open). So the rule follows what the owner has seen: **never more than 3 lines to buildings from one pole, 2 wherever it can be done.** All 24 poles are in use for 52 buildings, which is 2.2 a pole, so 2 everywhere would need more poles; 3 does not.
+Measured on f306ff64, clear height over the roof under each line: shop's line 0.96 m over news, pub's 2.1 m over bottle, x15's 3.1 m over wn6; over their own roofs 0.75 to 1.5 m near the fixing; street wires 3.3 to 4.6 m over roofs.
 
-After your fix these are over 3: W2 has 5 (w6 x2 x12 wn2 wn3), M2 has 4 (shop row news cafe), E2 has 4 (m4 e1 x3 en1).
+1. Raise the poles and the low voltage street wires about 1 m (6.25 to about 7.3) and the high voltage with them, so the gap between the two stays. Fixings on buildings go up on a short mast where needed.
+2. No building's line over another building's roof or verandah. Over its own roof at least 1.5 m clear, except the last metre to the fixing. No two lines cross or come within 0.5 m seen from above, beyond the first 3 m from a shared pole.
+3. Where supplies cross a street near each other, run ONE insulated ABC line across to a service pole between the two buildings and feed both from it with short lines. The service pole is shorter and plain (no high voltage, no crossarm), at the boundary between the buildings, clear of doors, verandahs, lanes, trees, the boat's way and landing spots. It is solid, can be struck and can fall. If it or its ABC line breaks, its two buildings lose power and nothing else does. The line over the road keeps the most height.
+4. Keep the layout: street poles stay where they are unless one has to move, no building moves. List every pole moved or added and why, and every building that changed pole. Aim for no more than 3 building lines on a pole, 2 where it comes easily.
+5. Your f306ff64 fails test/climb.js by itself: "school: up a drainpipe, eaves 5.2 m up, fastest 6.0 m/s". Main passes it. Find which moved line or pole causes it and fix it there, not in the test.
+6. test/service-lines.js checks all of it: crossings, heights, roof clearance, lines on each pole.
+7. Drawing, physics, sparks, breaking and the AI's wire avoidance (power-net, hazard and grid code) must use the new heights and poles. townart.js may be changed for the poles and wires only: another session is working on roofs and another on how the town is batched.
+8. Tests: service-lines power-net powerlines town town-solids town-check town-places town-table ai-lands climb leap, and node test/same.js flood storm 90, also with SOLO=1. Before and after plan picture (SVG) as last time.
 
-1. Add to test/service-lines.js: a pole with more than 3 building lines is a fault. Print how many poles have 1, 2 and 3.
-2. Hand lines over to the next pole along the street, chain them if needed. If a pole between two others is the only clean way, one or two new poles on the west or east street are allowed, in line with the street's own, wired like the rest, clear of trees, lanes, the boat's way and landing spots.
-3. Still no crossing, still at the front of each building, all the tests of the first round again, and the picture again.
-
-Cap 1 hour. STATUS.md on your branch as before: DONE: <hash>. Push only cloud/lines. You need not merge main for this.
-
-## 3 Jan 2027, later: nothing more to do here, thank you
-The owner decided: fix heights and crossings, do not change the layout (no new poles, none moved). A local session does that on top of your f306ff64. Please do not start round two and push nothing more to cloud/lines.
+STATUS.md on your branch: DONE: <hash>, or WAITING: <question>. Push only cloud/lines, never main, never force. Cap 2.5 hours.
