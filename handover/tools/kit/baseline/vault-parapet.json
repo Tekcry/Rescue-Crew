@@ -1,0 +1,29 @@
+{
+ "scene": "vault-parapet",
+ "from": "jump-vault 60f8834e",
+ "runs": 2,
+ "steps": 191,
+ "pairs": {
+  "Rescuer: left foot | Rescuer: right foot": 12.8,
+  "Rescuer: left foot | Rescuer: right shin": 10.4,
+  "Rescuer: left foot | Rescuer: right thigh": 12.2,
+  "Rescuer: left forearm | Rescuer: left thigh": 15.3,
+  "Rescuer: left forearm | Rescuer: torso": 16.8,
+  "Rescuer: left hand | Rescuer: left shin": 10.3,
+  "Rescuer: left hand | Rescuer: left thigh": 15.7,
+  "Rescuer: left hand | Rescuer: right hand": 5.6,
+  "Rescuer: left hand | Rescuer: torso": 12.3,
+  "Rescuer: left shin | Rescuer: right foot": 8.7,
+  "Rescuer: left shin | Rescuer: right shin": 7.3,
+  "Rescuer: left shin | Rescuer: right thigh": 9.8,
+  "Rescuer: left thigh | Rescuer: left upper arm": 3.5,
+  "Rescuer: right foot | Rescuer: torso": 14,
+  "Rescuer: right forearm | Rescuer: right thigh": 13.6,
+  "Rescuer: right forearm | Rescuer: torso": 12.5,
+  "Rescuer: right hand | Rescuer: right shin": 2.1,
+  "Rescuer: right hand | Rescuer: right thigh": 12.9,
+  "Rescuer: right hand | Rescuer: right upper arm": 4.4,
+  "Rescuer: right hand | Rescuer: torso": 10.1,
+  "Rescuer: right thigh | Rescuer: right upper arm": 4.1
+ }
+}

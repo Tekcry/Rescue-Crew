@@ -1,0 +1,1 @@
+module.exports = require('./jump.js').make('vault-rail', 'Over a waist-high rail on one hand, at a run', { id: 'pub', from: [6.75, -2.6, 1], n: [1, 0], run: .05, hold: .05, steer: .6, steps: 90, wide: 2.6, ahead: 4.6, up: .7 });

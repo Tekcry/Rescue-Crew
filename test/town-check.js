@@ -15,12 +15,8 @@ if (network) globalThis.TOWNREADY = { ...globalThis.TOWNREADY, network: true }; 
 for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) { const p = path.join(root, 'js/storm', f + '.js'); if (fs.existsSync(p)) (0, eval)(fs.readFileSync(p, 'utf8')); }
 const NEAR = 8, CLEAR = .3, OVER = 2, fx = (v, n = 2) => v.toFixed(n);
 
-// LEAP: the game has no named constant for a jump off a roof edge. It is three literals in js/storm/ships.js where a leap starts ("d.leap = true"): speed out from the edge, speed up, and the share of the
-// runner's own speed that is kept. They are read from the source here, so a change to the jump changes this check with it. Gravity is G in js/storm/sim.js.
-const LEAP = (() => { if (Rescue.LEAP) return { ...Rescue.LEAP, g: 9.81, run: Rescue.WALK ? Rescue.WALK.bare || Rescue.WALK.free : 3, line: 'LEAP', read: true }; const src = fs.readFileSync(path.join(root, 'js/storm/ships.js'), 'utf8'), at = src.indexOf('d.leap = true'), seg = at < 0 ? '' : src.slice(at, at + 400), m = seg.match(/v\.x \* ([\d.]+) \+ o\.x \* ([\d.]+)[\s\S]*?\+ ([\d.]+); \}/), g = (fs.readFileSync(path.join(root, 'js/storm/sim.js'), 'utf8').match(/const G = ([\d.]+)/) || [])[1];
-  const line = at < 0 ? 0 : src.slice(0, at).split('\n').length, run = Rescue.WALK ? Rescue.WALK.bare || Rescue.WALK.free : 3; return m ? { keep: +m[1], out: +m[2], up: +m[3], g: +(g || 9.81), run, line, read: true } : { keep: .3, out: 4.6, up: 4.4, g: +(g || 9.81), run, line, read: false }; })();
-// how far a leap carries, landing `drop` metres lower (negative: higher). null when it cannot get that high
-const reach = (drop, running) => { const d = LEAP.up * LEAP.up + 2 * LEAP.g * drop; if (d < 0) return null; return (LEAP.out + (running ? LEAP.keep * LEAP.run : 0)) * (LEAP.up + Math.sqrt(d)) / LEAP.g; };
+// LEAP: the one table every jump in the game comes from (js/storm/ships.js, Rescue.LEAP): how far over level ground, standing and running, with the air and the solver's drag in it. test/leap.js holds the game itself to it.
+const LEAP = Rescue.LEAP, reach = (drop, running) => LEAP.reach(drop, running); // how far a jump carries, landing `drop` metres lower (negative: higher). null when it cannot get that high
 
 // A box of a deck, in the world: its four corners on the ground plan, and its bottom and top
 const shape = (d, b, what) => { const c = Math.cos(d.yaw || 0), s = Math.sin(d.yaw || 0), P = (x, z) => { const w = d.world(x, 0, z, new THREE.Vector3()); return [w.x, w.z]; }; return { d, what, y0: d.pos.y + b.y0, y1: d.pos.y + b.y1, pts: [P(b.x0, b.z0), P(b.x1, b.z0), P(b.x1, b.z1), P(b.x0, b.z1)], flags: b }; };
@@ -38,7 +34,7 @@ function check(seed) {
   const shapes = d => d.solid.map(b => shape(d, b, flagOf(b)));
   // 1. gaps between standable roofs
   const foot = d => shape(d, { x0: -d.hw, x1: d.hw, y0: 0, y1: 0, z0: -d.half, z1: d.half }, 'roof'); let pairs = 0, leapable = 0;
-  say(`LEAP (js/storm/ships.js line ${LEAP.line}${LEAP.read ? '' : ', NOT READ, defaults used'}): out ${LEAP.out} m/s, up ${LEAP.up} m/s, keeps ${LEAP.keep} of the runner's ${LEAP.run} m/s, G ${LEAP.g}: level reach ${fx(reach(0, false))} m standing, ${fx(reach(0, true))} m running`);
+  say(`LEAP (js/storm/ships.js, Rescue.LEAP): level reach ${fx(reach(0, false))} m standing, ${fx(reach(0, true))} m running, hips ${LEAP.rise} m up`);
   for (let i = 0; i < standable.length; i++) for (let j = i + 1; j < standable.length; j++) { const a = standable[i], b = standable[j], g = flat(foot(a).pts, foot(b).pts); if (g >= NEAR) continue; pairs++; const hi = a.pos.y >= b.pos.y ? a : b, lo = hi === a ? b : a, drop = hi.pos.y - lo.pos.y, dn = reach(drop, true), up = reach(-drop, true), okD = dn !== null && dn >= g, okU = up !== null && up >= g; if (okD || okU) leapable++;
     say(`gap  ${name(hi)} -> ${name(lo)}: ${fx(g)} m across, ${fx(drop)} m down. Leap down reaches ${dn === null ? '-' : fx(dn)} m: ${okD ? 'CROSSES' : 'short'}; back up ${up === null ? 'cannot climb that' : fx(up) + ' m: ' + (okU ? 'CROSSES' : 'short')}${g === 0 ? ' (TOUCHING OR OVERLAPPING)' : ''}`); }
   // 2. poles, wires, arms and lamps against everything else
