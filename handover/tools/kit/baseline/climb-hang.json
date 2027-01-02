@@ -1,0 +1,24 @@
+{
+ "scene": "climb-hang",
+ "from": "climb-up 1acb63aa +uncommitted",
+ "runs": 2,
+ "steps": 462,
+ "pairs": {
+  "Rescuer: head | Rescuer: left forearm": 8.8,
+  "Rescuer: head | Rescuer: left hand": 7.7,
+  "Rescuer: head | Rescuer: left upper arm": 4.2,
+  "Rescuer: head | Rescuer: right forearm": 18.5,
+  "Rescuer: head | Rescuer: right hand": 17.6,
+  "Rescuer: head | Rescuer: right upper arm": 14.1,
+  "Rescuer: left foot | Rescuer: left thigh": 3.4,
+  "Rescuer: left foot | Rescuer: right foot": 23.8,
+  "Rescuer: left foot | Rescuer: right shin": 20.7,
+  "Rescuer: left foot | Rescuer: right thigh": 19,
+  "Rescuer: left foot | Rescuer: torso": 14.7,
+  "Rescuer: left hand | Rescuer: left thigh": 2.9,
+  "Rescuer: left hand | Rescuer: left upper arm": 2.4,
+  "Rescuer: right forearm | Rescuer: torso": 6.3,
+  "Rescuer: right hand | Rescuer: right thigh": 2.9,
+  "Rescuer: right hand | Rescuer: right upper arm": 3.9
+ }
+}

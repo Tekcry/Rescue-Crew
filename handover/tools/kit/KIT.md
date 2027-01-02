@@ -134,3 +134,18 @@ Nothing below has been deleted or edited. `stays` = still needed as it is. `kit`
 `node handover/tools/kit/refresh.js --out <folder>` runs every scene twice, prints was and now, writes `baseline/*.json` and a commit message. For the orchestrator, at each release, on the merged tree: a list that is older than what is live fails good builds.
 Read the FAIL lines before committing: each is a clash the release adds, and the refreshed list will excuse it from then on.
 One tree gives the same figures every time. If the command says NOT THE SAME TWICE, something in the scene has real time or real chance in it: mend that, do not run it again until it passes.
+
+## One picture of a move: record.js
+
+`node handover/tools/kit/record.js <move or scene> [--at 0,0.5,1] [--card picture | --no-card] [--clip] [--out folder] [--root worktree]`
+
+`--clip` also writes `<name>.mp4` (H.264, 1600 by 556, 30 a second, no sound, a few MB): the side view beside the player's own screen, at real speed and then at half speed. It needs `ffmpeg` on the path, and one to three minutes. The label is then compared with the numbers at every step, not only at the stills.
+
+Writes `<name>.png` (side view over the player's own screen, one pair for each time, the technique card beside them) and `<name>.txt` (the eight deepest overlaps, joints, slides; all of them are in `numbers-<name>/`). Without `--at`: eight frames spread over the scene. Cards come from `feedback/design`. To give a move a name and a card of its own, add a line to `MOVES` at the top of the file.
+Exit code 1 means the run broke or the pictures and the numbers are not the same run. Clashes do not fail it: it shows, `check.js --baseline` judges.
+
+## Foot meter: `feet.js`
+
+`node handover/tools/kit/feet.js <flat|stairs|steps|deck|roof|house|all> [--root worktree] [--against other worktree] [--json file]`
+
+The rescuer's drawn feet and hips on each surface, from the real sim, no browser. Foot slip per step, start and stop distance, slide back, hip travel, treads per step, boots over an edge, falls. With `--against <a worktree of main>` each figure that differs is printed `was > now`. It measures; it does not pass or fail. One seed, rescuer only, no fins.
