@@ -66,7 +66,8 @@ c+=flash*vec3(.8,.9,1.)*smoothstep(.1,.5,pow(max(dot(rs,normalize(vec3(.3,.3,-.8
 #endif
 float fd=length(w-fl);`;
 globalThis.WaterLook = { want, level: 2,
-  init(g) { Object.assign(this, g); Object.assign(g.sea.u, U); let f = g.sea.m.material.fragmentShader; const put = (a, b) => { if (!f.includes(a)) throw new Error('water look: the sea shader has changed: ' + a.slice(0, 60)); f = f.replace(a, () => b); };
+  init(g) { Object.assign(this, g); Object.assign(g.sea.u, U); this.paint(); },
+  paint() { const g = this; let f = g.sea.m.material.fragmentShader; const put = (a, b) => { if (!f.includes(a)) throw new Error('water look: the sea shader has changed: ' + a.slice(0, 60)); f = f.replace(a, () => b); };
     if (want === 'a') { put('float fb(vec2 p){return ns(p)*.55+ns(p*2.1+3.)*.3+ns(p*4.3+7.)*.15;}', 'float fb(vec2 p){return ns(p*1.35)*.9+.05;}'); put('if(d<150.)dn=vec3(n0-fb((q+e.xy)*.7+t*.35),0.,n0-fb((q+e.yx)*.7+t*.35))*1.5;', ''); put('+ns(q*8.7-vec2(t*.3,t*.5))*.15*near+.075*(1.-near)', '+.075'); put('float ws=fb(', 'float ws=ns('); }
     put('vec2 chop(vec2 p', DEF + PARS + 'vec2 chop(vec2 p'); put('float fr=', BASE); put('fo=clamp(fo,0.,1.);', FOAM); put('float fd=length(w-fl);', GLINT);
     const a = f.indexOf('float r=length(q-heli.xz)'), b = f.indexOf('float mr=length(q-mk.xy)'); if (a < 0 || b < a) throw new Error('water look: no rotor wash in the sea shader'); f = f.slice(0, a) + WASH + '\n' + f.slice(b);
