@@ -2,6 +2,8 @@
 
 Films are made on a cloud machine at the game's own fixed step. Numbers come from the overlap meter. Nothing here was tried on an iPad, a controller or online.
 
+Every fault, in full: `FAULTS.md`. Number 10 and the slide rope lines were filmed before v0.5.81, which says the rope now lands on the hull; not filmed again yet.
+
 ## The ten worst, by how often a player sees them
 
 1. Winched up with somebody, leaving a roof or deck (every rescue): the rescuer's legs snap 44 to 68 cm to a new place in one step, knees bent backwards, and they end up standing on the casualty's lap. `lift-roof`, `lift-deck`, `clip-deck`

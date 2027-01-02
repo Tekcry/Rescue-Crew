@@ -1,5 +1,14 @@
 # Cloud book session: status (newest first)
 
+## 2027-01-02 09:42 UTC - HOLDING, on the orchestrator's word
+- Asked by the orchestrator to push, say where I stopped and hold: new climbs, stairs and graphics are about to go live. All filming and trying is stopped. Nothing more is filmed or read until the orchestrator writes again.
+- Done: 167 places, 162 with a scene, 5 with a reason for having none. Batch 1: 26 of 26 filmed, read, baselines written. Older scenes: 14 of 63 filmed and read. All faults are in `FAULTS.md` (new, in this folder) and moves.json; the ten worst are in `REPORT.md`.
+- Filmed but not read: door-sit, seat-out. Cut off part way and worth nothing: strop-fit-roof, three-up, three-up-1, three-up-2.
+- Not filmed: every new on foot, water, fire and space scene. Each was played through once with the real controls, but not since v0.5.82 (dive-tow and walk-adrift were changed after their last try). v0.5.82 moved where people wait in the flood, so the flood scenes must be tried again first. That check was stopped part way and its results not read.
+- Merged up to v0.5.82. v0.5.83 is on main and not merged.
+- The films are only on this cloud machine, not in git, and go when it does. They can be made again from the scenes.
+- To start again: merge main, try the flood scenes, then film in this order: strop-fit-roof, three-up, three-up-1, three-up-2, door-in, casualty-in, cabin-full, two-up, swing-in, winch-look, strop-fit-off, slide-rope, rope-flat, rope-pitched, rope-hull, rope-anchor, step-deck, line-door, ai-line, deck-walk, deck-feet, hull-feet, rib-feet, deck-lead, limp-deck, deck-knock, deck-wash, move-step, climb-catch, climb-catch-drop, climb-catch-iron, climb-hang, vault-rail, jump-dive, swim, swim-calm, dive, tow, water-hold, tow-calm, casualty-water, climb-water, climb-water-high, climb-water-iron, hull-climb, hull-slack, raft-deck, flood-town, bench-rest, hand-rest, fire-walk, fire-hose, fire-boom, fire-lift-ai, space-hand-over-hand, dead-hand-over-hand, line-deck, ai-lift (camera changed), then the new scenes. Four at once took 10 to 25 minutes a film.
+
 ## 2027-01-02 09:37 UTC - v0.5.82 merged, batch 1 baselines in, 14 of the winch group read
 - Baselines written for all 26 batch 1 scenes (on v0.5.79; each came out the same twice).
 - Read since 09:08: ai-lift, strop-alone, hull-strop, seat-hook, strop-fit-water; 6 faults added. ai-lift's side camera put right (skid in front).
