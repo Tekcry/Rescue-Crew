@@ -98,13 +98,13 @@ float plate=sfH(vec2(row,floor((q.x+row*1.15)/2.5)));diffuseColor.rgb*=.84+.26*p
 // the seams: one plate lapped over the next, with two rows of rivets; the butts between plates with one row either side
 float w=max(.012,fw*.8);diffuseColor.rgb*=1.-.55*smoothstep(w*2.,w*.5,db)*(.35+.65*near_)-.4*smoothstep(w*1.6,w*.4,bd);
 vec2 r1=vec2(mod(q.x,.13)-.065,min(abs(db-.06),abs(db-.14))),r2=vec2(bd-.06,mod(a,.13)-.065);float rv=max(smoothstep(.026,.016,length(r1)),smoothstep(.026,.016,length(r2))),rs=max(smoothstep(.034,.02,length(r1-vec2(0.,.0)+vec2(.008,-.012))),smoothstep(.034,.02,length(r2+vec2(.008,-.012))));
-diffuseColor.rgb*=1.-.45*rs*near_;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.9+.02,rv*near_);
+diffuseColor.rgb*=1.-.28*rs*near_;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.9+.02,rv*near_);
 // rust: it starts at a seam or a rivet and runs down, away from the keel, narrowing and fading
 float c1=sfNo(vec2(q.x*11.,row*5.3)),c2=sfNo(vec2(q.x*27.,row*9.1)),len=.16+.62*sfNo(vec2(q.x*3.1,row*3.7)),run=smoothstep(.56+.3*db/len,.80+.16*db/len,c1*.72+c2*.28+.1)*smoothstep(len,len*.15,db);
 float bl=smoothstep(.10,.0,bd)*smoothstep(.5,.8,sfNo(vec2(row*3.,a*7.)));float ru=max(run,bl*.7);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.34,.13,.04),vec3(.15,.05,.02),c2),clamp(ru*1.15,0.,.9));
 // what grew under water: weed in beards that hang down, and crusts of barnacles, most near the old waterline
 float foul=smoothstep(.56,.82,sfNo(q*.55+4.)*.65+sfNo(q*2.3)*.35+smoothstep(1.2,4.4,a)*.2);float wd=foul*smoothstep(.35,.7,sfNo(vec2(q.x*16.,a*1.7)))*step(vSfP.y,-.1);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.055,.075,.03),vec3(.14,.15,.06),sfNo(q*9.)),wd*.72);
-vec2 bc=floor(q*24.),bf=fract(q*24.)-.5-.5*(vec2(sfH(bc),sfH(bc+7.))-.5);float bs=.2+.28*sfH(bc+3.),bn=step(.5,sfNo(q*1.15+11.)*.6+sfNo(q*3.3+2.)*.4)*step(.38,sfH(bc+5.))*step(vSfP.y,-.1),bl2=length(bf);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.38,.31)*(.65+.5*sfH(bc+9.))*(1.-.4*smoothstep(bs*.4,bs*.2,bl2)),bn*smoothstep(bs,bs*.8,bl2)*(.25+.75*near_)*.85);}
+float bn=smoothstep(.5,.62,sfNo(q*1.15+11.)*.6+sfNo(q*3.3+2.)*.4)*step(vSfP.y,-.1),cr=sfNo(q*52.)*.5+sfNo(q*121.+5.)*.5;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.30,.23)*(.5+.9*sfNo(q*121.+5.)),bn*smoothstep(.5,.64,cr)*(.3+.7*near_)*.85);}
 if(sfK==13){float n=sfNo(sfM*vec2(3.,7.)+vSfP.z),f=sfNo(sfM*23.+vSfP.z*3.),gy=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(gy),diffuseColor.rgb,.8)*(.75+.35*n);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.30,.12,.045),vec3(.13,.05,.02),f),smoothstep(.55,.72,n*.7+f*.3)*.85);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.1,.045),smoothstep(.56,.75,sfNo(sfM*vec2(2.,5.)+9.)*.65+f*.35)*.6);}
 if(sfK==12){float n=sfNo(sfWh*vec2(3.,2.)),f=sfNo(sfWh*17.);diffuseColor.rgb=mix(diffuseColor.rgb*.8,vec3(.16,.11,.065),clamp(smoothstep(.75,.0,sfWy-seaLv-.25-n*.5)*.8+smoothstep(.72,.8,f)*.35*smoothstep(1.6,.2,sfWy-seaLv),0.,.9));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.095,.035),smoothstep(.68,.8,sfNo(sfM*2.3+5.)*.6+f*.4)*.7);}
 #if SURF>3
@@ -201,13 +201,20 @@ function tree(r, d) { const i = +d.id.slice(4), sort = i % 5 === 3 ? 1 : i % 5 =
 Surf.lone = level > 4 ? (i, k) => { const H = 2.95, q = tree({}, { id: 'tree' + i * 5, free: H - 2, alone: true }).g, o = new T.Group(); q.position.y = H * k; q.scale.setScalar(k); q.traverse(m => { if (m.isMesh) m.userData.keep = true; }); o.add(q); return o; } : null;
 // ---------- The valley's sides and the bush on them (c and up the ground, e and up the trees) ----------
 // The ground: under the trees leaf litter and scrub, darker down the gullies, bare rock where it is steep, and grass in tufts on the cleared flats
+// In heavy rain the whole slope went to one grey: so the folds of it are shaded, one side of every spur darker than the other, and torn mist hangs in the gullies and drifts slowly along them. The same on the ground and on its trees, from the place in the valley alone
+const FOLD = `float foH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float foN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(foH(i),foH(i+vec2(1,0)),f.x),mix(foH(i+vec2(0,1)),foH(i+vec2(1,1)),f.x),f.y);}
+float foS(vec3 w){float a=atan(w.z,abs(w.x))*13.+w.y*.012;return foN(vec2(a,w.y*.011))*.68+foN(vec2(a*2.7,w.y*.03+4.))*.32;}
+void sfFold(inout vec3 c,vec3 w){float d=length(w-cameraPosition),up=smoothstep(8.,34.,w.y),s=foS(w),e=foS(w+vec3(-w.z,0.,w.x)/max(length(w.xz),1.)*9.);c*=mix(1.,clamp(.72+(s-.45)*.9+(s-e)*3.4,.3,1.25),up);
+float m=foN(vec2(atan(w.z,abs(w.x))*9.-lkT*.012,w.y*.045+lkT*.004))*.6+foN(vec2(atan(w.z,abs(w.x))*31.+lkT*.02,w.y*.12))*.28+foN(vec2(atan(w.z,abs(w.x))*80.,w.y*.3-lkT*.03))*.12;float k=smoothstep(.50,.74,m+(.5-s)*.42)*up*smoothstep(70.,170.,d)*.62;
+vec3 r=(w-cameraPosition)/d;c=mix(c,lkSky(normalize(vec3(r.x,.22,r.z)),4.)*mix(.62,1.,min(lkKind,1.)),k);}
+`, fold = sh => { const f = sh.fragmentShader; if (!/vec3 lkSky\(/.test(f) || !f.includes('#include <opaque_fragment>')) return; const i = f.lastIndexOf('void main()'); sh.fragmentShader = (f.slice(0, i) + FOLD + f.slice(i)).replace('#include <opaque_fragment>', '#include <opaque_fragment>\nsfFold(gl_FragColor.rgb,vSeaW);'); };
 Surf.land = level > 2 ? m => { const was = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.fragmentShader = `float lnH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float lnN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lnH(i),lnH(i+vec2(1,0)),f.x),mix(lnH(i+vec2(0,1)),lnH(i+vec2(1,1)),f.x),f.y);}
 float lnF(vec2 p){return lnN(p)*.5+lnN(p*2.3+7.)*.3+lnN(p*5.1+3.)*.2;}
 ` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 {vec2 p=vSeaW.xz;vec3 fn=normalize(cross(dFdx(vSeaW),dFdy(vSeaW)));float st=1.-abs(fn.y),h=vSeaW.y,far=length(vViewPosition),fine=1.-smoothstep(60.,260.,far),n=lnF(p*.045),m=lnF(p*.21+h*.05),k=lnN(p*1.7);vec2 dn=normalize(fn.xz+1e-4);float gul=1.-abs(lnF(vec2(atan(p.y,p.x)*22.,h*.02))*2.-1.);
 float bush=smoothstep(5.,24.,h+(n-.5)*16.);vec3 g0=diffuseColor.rgb,grass=g0*(.62+.5*m)*mix(1.,.7+.6*k,fine),scrub=mix(vec3(.050,.066,.030),vec3(.125,.125,.058),m)*(.75+.5*mix(.5,k,fine));scrub*=1.-.5*smoothstep(.72,.98,gul);
 diffuseColor.rgb=mix(grass,scrub,bush*.92);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.17,.135)*(.6+.8*m),smoothstep(.34,.6,st+(n-.5)*.3)*smoothstep(.5,.72,m)*.8);
-float mud=1.-smoothstep(.3,1.6,h-seaLv+(m-.5)*.9);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.105,.06)*(.7+.6*m),mud*.8);}`); shine(sh, MATT); }; m.customProgramCacheKey = () => 'land' + level; m.needsUpdate = true; } : null;
+float mud=1.-smoothstep(.3,1.6,h-seaLv+(m-.5)*.9);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.105,.06)*(.7+.6*m),mud*.8);}`); shine(sh, MATT); fold(sh); }; m.customProgramCacheKey = () => 'land' + level; m.needsUpdate = true; } : null;
 // A tree seen from the side, drawn leaf by leaf: a spreading gum and a tall one. Three cards through one another make a tree that has sky in it from every side, for 6 triangles
 let GUMS; function gums(airy) { if (GUMS) return GUMS; const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); let q = 99; const r = () => (q = q * 16807 % 2147483647) / 2147483647; x.lineCap = 'round';
   const line = (a, b, d, e, w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo((a + d) / 2 + (r() - .5) * 16, (b + e) / 2 + 8, d, e); x.stroke(); };
@@ -220,7 +227,7 @@ let GUMS; function gums(airy) { if (GUMS) return GUMS; const c = document.create
 #ifdef USE_INSTANCING
 swI=instanceMatrix*swI;transformed.xz+=(transpose(mat3(instanceMatrix))*vec3(sfWind.x,0.,sfWind.y)).xz*position.y*position.y*.006*sfWind.z*(.7+.5*sin(seaT*1.3+swI.x*.07+swI.z*.05)+.25*sin(seaT*3.1+swI.x));
 #endif
-#include <project_vertex>`); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(vNormal);'); shine(sh, MATT); }; m.customProgramCacheKey = () => 'gums';
+#include <project_vertex>`); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(vNormal);'); shine(sh, MATT); fold(sh); }; m.customProgramCacheKey = () => 'gums';
   const shape = (u, w, h) => { const P = [], Q = [], UV = [], I = []; for (let k = 0; k < 3; k++) { const a = k * PI / 3, cx = Math.cos(a), cz = Math.sin(a), o = P.length / 3; for (const [s, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(cx * s * w, y * h - .2, cz * s * w); const n = new T.Vector3(cx * s * .6, .35 + y * .8, cz * s * .6).normalize(); Q.push(n.x, n.y, n.z); UV.push(u + (s + 1) / 4 * .99 + .002, y * .995 + .003); } I.push(o, o + 1, o + 2, o, o + 2, o + 3); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(Q, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setIndex(I); return g; };
   GUMS = { m, round: shape(0, 3.3, 6.2), tall: shape(.5, 2.7, 7.6) }; return GUMS; }
 // More trees where there is bush already: three to five beside each one up on the slopes
@@ -242,6 +249,32 @@ Surf.ship = mesh => { const n = mesh.geometry.attributes.position.count; mesh.ge
 Surf.fittings = hull => hull.traverse(m => { if (!m.isMesh || !m.material.isMeshToonMaterial || m.material === hullMat || m.material === mat || m.material.transparent || m.material.map) return; const n = m.geometry.attributes.position.count, old = m.geometry.attributes.color, c = m.material.color, G = m.geometry = m.geometry.clone(); if (!old || !m.material.vertexColors) { const C = new Float32Array(n * 3); for (let i = 0; i < n; i++) { C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; } G.setAttribute('color', new T.BufferAttribute(C, 3)); } G.setAttribute('sfA', new T.BufferAttribute(new Float32Array(n * 2).map((_, k) => k % 2 ? 0 : KINDS.keel), 2)); m.material = mat; });
 // The natural light (js/look.js) asks how rough a thing is. Leaves are never a wet plate: as such they shone white
 const shine = (sh, s) => { sh.fragmentShader = sh.fragmentShader.replace('ro=lkRough;', s); }, MATT = 'ro=1.;wet=0.;';
+// ---------- Steel at sea: the tanker, her containers, the rig, the support ship ----------
+// One piece of shader that any plainly painted material can take on, so nothing else about that material changes (the rig's burns on top of it). All of it from the shape's own place on the ship: it does not swim when she rolls.
+// seam: plates with welds between them; side: a ship's side, in big plates with long streaks from the deck edge; one: a different piece for each copy (containers)
+const COAT = `varying vec3 vCp,vCn;varying float vCs;float scH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float scN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(scH(i),scH(i+vec2(1,0)),f.x),mix(scH(i+vec2(0,1)),scH(i+vec2(1,1)),f.x),f.y);}
+void sfCoat(inout vec3 c){vec3 a=abs(vCn);bool flat_=a.y>.6;vec2 m=flat_?vCp.xz:a.x>a.z?vCp.zy:vCp.xy;vec2 k=m+vCs*vec2(7.3,0.);float fw=max(fwidth(m.x),fwidth(m.y)),fine=1.-smoothstep(.02,.12,fw);
+c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.84);vec3 rust=mix(vec3(.33,.125,.04),vec3(.14,.05,.022),scN(k*4.1));float big=scN(k*.31),mid=scN(k*1.7+3.);c*=.80+.22*big+.12*mid;
+#if COAT_SEAM>0
+vec2 P=flat_?vec2(3.1,6.2):COAT_SEAM>1?vec2(9.,2.6):vec2(3.1,2.3);float row=floor(m.y/P.y);vec2 q=vec2(m.x+mod(row,2.)*P.x*.5,m.y),d=abs(fract(q/P+.5)-.5)*P;float w=max(.018,fw*.7),sm=max(smoothstep(w*1.8,w*.4,d.x),smoothstep(w*1.8,w*.4,d.y));c*=.94+.1*scH(vec2(row,floor(q.x/P.x+.5)));c*=1.-.34*sm*(1.-smoothstep(.05,.3,fw));
+#endif
+if(flat_){float w1=smoothstep(.52,.74,mid*.55+scN(k*6.3)*.3+big*.2);c=mix(c,rust*1.1,w1*.5*COAT_RUST);c*=1.-.25*smoothstep(.55,.8,scN(k*.8+9.));}
+else{
+// down a wall: rain grime in thin runs, and rust from where paint has gone, each run narrowing as it falls
+float g=scN(vec2(k.x*7.,m.y*.22+vCs)),s=scN(vec2(k.x*3.3,floor(m.y/2.3)*3.7+vCs)),len=fract(m.y/2.3),run=smoothstep(.66+.2*(1.-len),.84+.1*(1.-len),s*.7+scN(vec2(k.x*13.,5.+vCs))*.3+.06)*len;c*=1.-.22*smoothstep(.45,.85,g);c=mix(c,rust,run*.75*COAT_RUST);
+#if COAT_SEAM>1
+float y=-m.y,l2=3.+9.*scN(vec2(floor(m.x/7.),2.)),dx=abs(mod(m.x,7.)-3.5)-.1;c=mix(c,rust*.9,smoothstep(.45+.3*scN(vec2(m.x*5.,y*.5)),.0,dx)*smoothstep(l2,0.,y)*.6);float wl=smoothstep(1.6,.0,abs(vCp.y+10.2)+(scN(m*vec2(.9,2.))-.5)*1.6);c=mix(c,vec3(.07,.085,.04),wl*.55);
+#endif
+}
+// chips: small, and gathered where the paint is going, not spread evenly
+float ch=scN(k*9.+17.)*.5+scN(k*23.)*.3+scN(k*.55+29.)*.42;c=mix(c,rust*.8,smoothstep(.80,.88,ch)*fine*.8*COAT_RUST);}
+`;
+const coat = (m, { seam = 0, rust = .8, one = 0, at } = {}) => { if (LITE && seam < 2 || m.userData.coat) return m; m.userData.coat = true; const was = m.onBeforeCompile, key = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey() : ''; m.defines = { ...(m.defines || {}), COAT_SEAM: seam, COAT_RUST: rust.toFixed(2) };
+  m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.vertexShader = 'varying vec3 vCp,vCn;varying float vCs;\n' + sh.vertexShader.replace('#include <begin_vertex>', `vCp=position;vCn=normal;vCs=${one ? 'float(gl_InstanceID)*.37' : '0.'};\n#include <begin_vertex>`); const f = COAT + sh.fragmentShader; sh.fragmentShader = at ? f.replace(at, 'sfCoat(col);' + at) : f.replace('#include <color_fragment>', '#include <color_fragment>\nsfCoat(diffuseColor.rgb);'); };
+  m.customProgramCacheKey = () => key + 'coat' + seam + rust + one; return m; };
+let COATED; Surf.coat = coat;
+// after a ship has been merged: all that is plainly painted on her
+Surf.coatAll = g => { COATED = COATED || coat(new T.MeshToonMaterial({ vertexColors: true, gradientMap: Art.steps }), { rust: .7 }); g.traverse(m => { if (m.isMesh && m.material === Scenery.paint) m.material = COATED; }); return g; };
 // ---------- Which is which ----------
 const hex = (r, g, b) => new T.Color(r, g, b).getHex(), near = (a, b) => Math.abs((a >> 16) - (b >> 16)) < 4 && Math.abs((a >> 8 & 255) - (b >> 8 & 255)) < 4 && Math.abs((a & 255) - (b & 255)) < 4, dull = (c, k) => new T.Color(c).multiplyScalar(k).getHex();
 const IRON = [0xaab4b8, 0x8a3c32, 0x9aa5aa, 0x788a7c, 0xa4684a, 0xb4bdc0, 0x66727a, 0x56606a], BRICK = [0x9a4a3a, 0x9c5a44, 0xa4684a], TIMBER = [0x9a7c58, 0x8d7150, 0x7a6248, 0x6b4a2e, 0x8a7358, 0xd9cfb8], TRIM = [0xf4f2ea, 0xefe3c4, 0x2f5a46, 0x2b4d57, 0x6a2f2a, 0xe9e6da, 0xe9e2d2, 0xd9d3c4], GLASS = [0x6f8fa3, 0xcfd9df, 0x2b3038], BARKS = [0xd6cab4];
