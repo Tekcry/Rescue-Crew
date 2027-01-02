@@ -1,6 +1,6 @@
 {
  "scene": "hand-rest",
- "from": "origin/main 5dbbdac5",
+ "from": "noai-rel 21378744",
  "runs": 2,
  "steps": 61,
  "pairs": {
