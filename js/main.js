@@ -139,7 +139,7 @@ function townSight(a, b, near, m) {
   return k;
 }
 // The eye of somebody on foot, in the air or hanging, kept out of everything solid and with them in the picture. The place the player asked for comes first. With something in the way it goes lower (under a verandah roof), higher (over an edge),
-// and, when they are not walking so that the stick loses nothing by it, round to one side; then in along its line. Turning is always eased. Coming in is eased with room to spare, and the last of it is not: better a quick step than a look at the inside of a roof
+// and, off their feet or with a wall at the camera's back, round to one side (the stick goes round with the picture); then in along its line. Turning is always eased. Coming in is eased with room to spare, and the last of it is not: better a quick step than a look at the inside of a roof
 const LOOKS = [[0, 0], [0, -.16], [0, -.3], [0, .4], [0, .8]], LOOSE = [[.7, 0], [-.7, 0], [1.4, 0], [-1.4, 0], [1.4, -.25], [-1.4, -.25], [2.2, 0], [-2.2, 0], [.7, .5], [-.7, .5]];
 const LOOKS_ALL = [...LOOKS, ...LOOSE];
 const inTown = (E, near, m) => near.some(r => { const l = r.local(E, tmp2); return r.solid.some(o => !o.air && l.x > o.x0 - m && l.x < o.x1 + m && l.y > o.y0 - m && l.y < o.y1 + m && l.z > o.z0 - m && l.z < o.z1 + m) || r.pitch && Math.abs(l.x) < r.hw + m && Math.abs(l.z) < r.half + m && l.y > 0 && l.y < r.level(Math.max(-r.hw, Math.min(r.hw, l.x)), Math.max(-r.half, Math.min(r.half, l.z))) + m; });
