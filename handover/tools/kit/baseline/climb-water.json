@@ -1,6 +1,6 @@
 {
  "scene": "climb-water",
- "from": "climb-smooth-b 2f1d57db",
+ "from": "pipe-climb-f e24f6add",
  "runs": 2,
  "steps": 263,
  "pairs": {
@@ -10,24 +10,23 @@
   "Rescuer: head | Rescuer: right forearm": 15.4,
   "Rescuer: head | Rescuer: right hand": 14.6,
   "Rescuer: head | Rescuer: right upper arm": 13.5,
-  "Rescuer: left foot | Rescuer: right foot": 20.3,
-  "Rescuer: left foot | Rescuer: right shin": 24.9,
+  "Rescuer: left foot | Rescuer: right foot": 20.6,
+  "Rescuer: left foot | Rescuer: right shin": 24.7,
   "Rescuer: left forearm | Rescuer: left shin": 3.5,
   "Rescuer: left forearm | Rescuer: left thigh": 5.5,
   "Rescuer: left hand | Rescuer: left shin": 4.5,
-  "Rescuer: left hand | Rescuer: left thigh": 5.5,
+  "Rescuer: left hand | Rescuer: left thigh": 6.4,
   "Rescuer: left hand | Rescuer: left upper arm": 5.2,
-  "Rescuer: left shin | Rescuer: right foot": 16,
-  "Rescuer: left shin | Rescuer: right shin": 5.6,
-  "Rescuer: left thigh | Rescuer: left upper arm": 4,
-  "Rescuer: left thigh | Rescuer: right shin": 3.2,
-  "Rescuer: left thigh | Rescuer: right thigh": 2.9,
-  "Rescuer: right forearm | Rescuer: right thigh": 4.9,
-  "Rescuer: right forearm | Rescuer: torso": 9.1,
+  "Rescuer: left shin | Rescuer: right foot": 16.1,
+  "Rescuer: left shin | Rescuer: right shin": 6.7,
+  "Rescuer: left thigh | Rescuer: left upper arm": 3.9,
+  "Rescuer: left thigh | Rescuer: right shin": 2.5,
+  "Rescuer: right forearm | Rescuer: right thigh": 5.2,
+  "Rescuer: right forearm | Rescuer: torso": 9.3,
   "Rescuer: right hand | Rescuer: right shin": 4.8,
   "Rescuer: right hand | Rescuer: right thigh": 8.2,
   "Rescuer: right hand | Rescuer: right upper arm": 4.9,
   "Rescuer: right hand | Rescuer: torso": 2.6,
-  "Rescuer: right thigh | Rescuer: right upper arm": 4.8
+  "Rescuer: right thigh | Rescuer: right upper arm": 4.6
  }
 }
