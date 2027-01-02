@@ -58,9 +58,9 @@ const join = l => { const by = new Map(); for (const [g, c, line] of l) { const 
 const made = new Map(), get = (k, f) => { let m = made.get(k); if (!m) made.set(k, m = f()); return m; }, once = (k, S, f) => get(k + ' ' + S, () => get(k, () => join(f())).map(([g, c, l]) => [g.clone().scale(S, S, S), c, l]));
 // Puts it on: the pieces go under p, drawn with the game's own paint and outline (Art.mesh)
 const dress = (p, l) => { for (const [g, c, line] of l) p.add(globalThis.Art.mesh(g, c, { line })); return p; };
-// THE SHOULDER LIGHT (owner, 3 Jan: "a light on their life jacket on top of the shoulder so the helicopter can see where they are"). White, 60 flashes a minute, on top of the right shoulder strap and a little behind the arm, so that an arm held up passes in front of it.
+// THE SHOULDER LIGHT (owner, 3 Jan: "a light on their life jacket on top of the shoulder so the helicopter can see where they are"). White, 60 flashes a minute, on top of the left shoulder strap and a little behind the arm: an arm held up passes in front of it, and the ring buoy rides on the other side.
 // LSA code 2.2.3: white, seen over the whole upper half, 50 to 70 flashes a minute, switched by hand. Here: on in the dark once they are out of the cabin, and in the water by day. Its two colours are colours the vest has, so it is no extra piece to draw
-const LAMP = { at: [.15, .578, .06], rate: 1 };
+const LAMP = { at: [-.15, .574, .055], rate: 1 };
 function lamp() { const g = [], rod = (r, h, y, c) => { const q = new T.CylinderGeometry(r, r * 1.08, h, 12); q.translate(LAMP.at[0], LAMP.at[1] + y, LAMP.at[2]); g.push([q, c, false]); }, dome = new T.SphereGeometry(.0155, 12, 6, 0, 2 * PI, 0, PI / 2); rod(.021, .02, .004, INK); rod(.0155, .014, .02, 0xcfeffa); dome.translate(LAMP.at[0], LAMP.at[1] + .027, LAMP.at[2]); g.push([dome, 0xcfeffa, false]); return g; }
 // The flashes of everybody's lamp: one set of points, one draw. How much of each one a camera gets is worked out for that camera: behind its wearer's helmet or chest, or behind a wave, it is not seen. Under water it is a faint patch on the surface above
 function lamps(scene, N = 8) {
