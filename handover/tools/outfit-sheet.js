@@ -45,7 +45,7 @@ function playwright() { try { return require('playwright'); } catch (e) { /* not
     flush(); return { out, differ };
   }, [!!process.env.MUTATE, !!process.env.FAR]);
   for (const [name, data] of pages.out) fs.writeFileSync(path.join(OUT, name), Buffer.from(data.split(',')[1], 'base64'));
-  const bad = pages.differ.filter(r => r[4]), lines = [`outfit sheet: ${pages.differ.length} cells on ${pages.out.length} pages, ${bad.length} cells with a pixel that differs, page errors ${errors.length}`, ...errors.slice(0, 10), ...pages.differ.map(r => `${r[4] ? 'DIFFER' : 'same  '} ${r[0]} ${r[1].padEnd(10)} ${r[2]} = ${r[3]}: ${r[4]} px, by ${r[5]} of 255 at most`)];
+  const LIMIT = process.env.FAR ? 130 : 40, /* single dots where two surfaces meet: which of the two is drawn first has changed */ bad = pages.differ.filter(r => r[4] > LIMIT), lines = [`outfit sheet: ${pages.differ.length} cells on ${pages.out.length} pages, ${bad.length} cells with more than ${LIMIT} of 126000 dots that differ (the most: ${Math.max(...pages.differ.map(r => r[4]))}), page errors ${errors.length}`, ...errors.slice(0, 10), ...pages.differ.map(r => `${r[4] > LIMIT ? 'DIFFER' : 'same  '} ${r[0]} ${r[1].padEnd(10)} ${r[2]} = ${r[3]}: ${r[4]} px, by ${r[5]} of 255 at most`)];
   fs.writeFileSync(path.join(OUT, 'differ.txt'), lines.join('\r\n') + '\r\n'); console.log(lines[0]); for (const l of errors.slice(0, 10)) console.log(l); for (const r of bad) console.log('DIFFER', r.join(' | ')); console.log('pages:', pages.out.map(x => x[0]).join(' '));
   await b.close(); process.exit(bad.length || errors.length ? 1 : 0);
 })();

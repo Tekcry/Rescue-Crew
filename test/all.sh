@@ -93,7 +93,7 @@ for t in seats parked scan; do node test/$t.js > "$T/$t.log" 2>&1 || E=1; done
 node test/sizes.js > "$T/sizes.log" 2>&1 || E=1 # every measure a test may ask for by name is there and agrees with the game's own numbers (under a second)
 node test/sizes-hoist.js > "$T/sizes-hoist.log" 2>&1 || E=1 # the hoist's place by name, the same number the tests used to type (2 s)
 node test/solid.js > "$T/solid.log" 2>&1 || E=1 # the solid-thing declaration gives the same way out and standing height as the flood town's own roofs (30 s)
-node test/outfit.js > "$T/outfit.log" 2>&1 || E=1 # the outfit table builds every person the game draws, piece for piece as the figure builder does (50 s)
+node test/outfit.js > "$T/outfit.log" 2>&1 || E=1 # everybody built from the tables looks as they did when each was built in code (2 min; QUICK=1: 1 min)
 node test/holds.js > "$T/holds.log" 2>&1 || E=1 # the shared hold format finds the same climbs and holds as the game's own finders (3 to 6 minutes)
 node test/seat-lock.js > "$T/seat-lock.log" 2>&1 || E=1 # nobody changes seat in the helicopter: no "Change seat", no wheel of seats, for every crew, in a real browser (100 s)
 node test/jump.js > "$T/jump.log" 2>&1 || E=1 # every direct link on jump.html, in a real browser (66 s)
