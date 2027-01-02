@@ -349,14 +349,15 @@ class Town {
   // ---- The live wire ----
   // One of the poles in the main street has a wrecked transformer on it, a different pole each time, with a wire hanging off it into the water. It arcs every second or so,
   // and each time the water round the end of it is live: strongest at the wire, gone five metres off. A jolt locks the muscles and takes strength out of whoever is in the
-  // water there. Two or three in a row, or arms with nothing left in them, or touching the wire itself, is the end. On a roof, a boat or the winch clear of the water nothing happens.
+  // water there. Two or three in a row, or arms with nothing left in them, or touching the wire itself, is the end. Standing in the water is no better than swimming in it. On a roof, a boat or the winch clear of the water nothing happens.
   shock(s, t) {
     const L = this.live, E = L.e, d = L.d; E.x = d.home.x + 2.6 + Math.sin(t * .7) * .7; E.z = d.home.z + 3.4 + Math.sin(t * .43) * 1; if (!this.net || d.felled || this.power(+d.id.slice(4))) this.zaps(s, t, L); else L.k = 0; /* dead with its street */ for (const D of this.downed) this.zaps(s, t, D); /* and the ends of any cable that has come down since */
   }
   zaps(s, t, L) {
     const E = L.e; E.y = s.sea.at(E.x, E.z, t, {}).h; L.k = Math.max(0, L.k - DT * 5);
-    const wetIn = q => q.wet > .15 && !q.g && !q.raft && q.p.hL.w !== 0, far = q => Math.hypot(q.f.c.x - E.x, q.f.c.z - E.z);
+    const wetIn = q => (q.wet > .15 || q.g && Math.max(q.p.fL.sub, q.p.fR.sub) > .1) && !q.raft && q.p.hL.w !== 0 /* swimming, or stood with their feet in it */, far = q => Math.hypot(q.f.c.x - E.x, q.f.c.z - E.z);
     for (const q of s.swimmers) if (q.mode !== 'dead' && wetIn(q) && far(q) < .75) { s.emit('zap', q.f.c, 1.4); s.die(q); }
+    for (const q of s.people) if (!/^(lost|safe|aboard)$/.test(q.state) && wetIn(q) && far(q) < .75) { s.emit('zap', q.f.c, 1.4); q.shockT = t; s.slay(q); }
     if (t < L.next) return; L.next = t + .7 + Dice.roll() * 1.1; L.k = 1; s.emit('arc', E, 1);
     for (const q of s.dolls) { if (q.mode === 'dead' || q.state === 'lost' || q.state === 'safe' || !wetIn(q)) continue; const n = far(q); if (n > 5) continue; const k = 1 - n / 5; s.emit('zap', q.f.c, k);
       q.down = Math.max(q.down || 0, .35 + k * .9); q.rise = 0; q.shockT = t; for (const p of q.all) { p.vx += (Dice.roll() - .5) * 3 * k; p.vy += Dice.roll() * 1.4 * k; p.vz += (Dice.roll() - .5) * 3 * k; }
