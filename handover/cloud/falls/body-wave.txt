@@ -1,31 +1,31 @@
-body-wave: A body on the deck, washed away by a wave (kit scene body-wave, tanker, monster, seed 3), HEAD da58bf4
+body-wave: A body on the deck, washed away by a wave (kit scene body-wave, tanker, monster, seed 3), HEAD 5acb5a7
 frames at 0.00, 1.72, 3.43, 5.15, 6.85, 8.57, 10.28, 12.00 s of 12.00 s
 side camera: 0-720: along with them in 7 straight lines, lens 34
-  as the scene has it: turns 0.000 degrees a frame (worst 0.00), uneven by 2.1 mm a frame
+  as the scene has it: turns 0.000 degrees a frame (worst 0.00), uneven by 2.2 mm a frame
   as filmed: turns 0.000 degrees a frame (worst 0.00), uneven by 0.9 mm a frame
-film: body-wave.mp4, 10.8 MB, real speed then half speed
+film: body-wave.mp4, 13.8 MB, real speed then half speed
 length: 36.6 s in all: 12.0 s at real speed, then 24.0 s slow. It shows 0.0 to 12.0 s of a scene of 12.0 s
 
 overlaps over 2 cm: 18 pairs, every step measured
-  24.5 cm  Casualty: torso in Casualty: right forearm, worst at 2.933 s, on 673 steps
-  20.6 cm  Casualty: head in Casualty: right upper arm, worst at 7.5 s, on 362 steps
-  20.5 cm  Casualty: head in Casualty: right forearm, worst at 8.95 s, on 427 steps
-  19.4 cm  Casualty: torso in Casualty: right hand, worst at 9.45 s, on 655 steps
-  16.4 cm  Casualty: right shin in Casualty: left foot, worst at 3.683 s, on 158 steps
-  15.6 cm  Casualty: left foot in Casualty: right foot, worst at 2.95 s, on 230 steps
-  14.4 cm  Casualty: left shin in Casualty: right foot, worst at 3.633 s, on 157 steps
-  14.3 cm  Casualty: head in Casualty: right hand, worst at 9.283 s, on 590 steps
+  25.2 cm  Casualty: torso in Casualty: right forearm, worst at 1.183 s, on 505 steps
+  19.7 cm  Casualty: torso in Casualty: right hand, worst at 3.017 s, on 161 steps
+  16 cm  Casualty: left foot in Casualty: right foot, worst at 2.55 s, on 156 steps
+  13.8 cm  Casualty: left shin in Casualty: right foot, worst at 2.917 s, on 153 steps
+  13 cm  Casualty: head in Casualty: right upper arm, worst at 0.833 s, on 137 steps
+  11.7 cm  Casualty: right shin in Casualty: left foot, worst at 2.95 s, on 162 steps
+  11 cm  Casualty: head in Casualty: right forearm, worst at 0.95 s, on 24 steps
+  10.9 cm  Casualty: left thigh in Casualty: left hand, worst at 1.417 s, on 162 steps
   and 10 smaller ones: numbers-body-wave/body-wave/run.json
-joints past their limit: 19
-  Casualty right foot jumped in one step by 37.9 cm (limit 8) at 3.65 s
-  Casualty left foot jumped in one step by 35.5 cm (limit 8) at 3.65 s
-  Casualty right knee jumped in one step by 23.9 cm (limit 8) at 3.633 s
-  Casualty left knee jumped in one step by 22.7 cm (limit 8) at 3.633 s
-  Casualty neck head turned round (as drawn) 180 deg (limit 80) at 9.4 s
-  Casualty right ankle toes pulled up towards the shin (as drawn) 35 deg (limit 20) at 0.083 s
-  Casualty right hand jumped in one step by 13.8 cm (limit 8) at 0.967 s
-  Casualty right shoulder upper arm across the chest 76.4 deg (limit 45) at 3.4 s
-  and 11 smaller ones: numbers-body-wave/body-wave/run.json
+joints past their limit: 18
+  Casualty left foot jumped in one step by 47.1 cm (limit 8) at 3.633 s
+  Casualty right foot jumped in one step by 46 cm (limit 8) at 3.633 s
+  Casualty right knee jumped in one step by 32.3 cm (limit 8) at 3.633 s
+  Casualty left knee jumped in one step by 26 cm (limit 8) at 3.633 s
+  Casualty right elbow jumped in one step by 21.6 cm (limit 8) at 3.633 s
+  Casualty neck head turned round (as drawn) 179.9 deg (limit 80) at 5.933 s
+  Casualty right hand jumped in one step by 17.1 cm (limit 8) at 3.65 s
+  Casualty right shoulder upper arm across the chest 80.3 deg (limit 45) at 2.933 s
+  and 10 smaller ones: numbers-body-wave/body-wave/run.json
 planted hands and feet: none named for this scene
 
 the pictures and the numbers: same label at every frame (all 721 of the film)

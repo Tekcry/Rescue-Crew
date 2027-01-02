@@ -1,9 +1,9 @@
-hook-dead: Killed on the hook: stays on it, limp, swinging (kit scene hook-dead, trawler, squall, seed 3), HEAD e7ebe63
+hook-dead: Killed on the hook: stays on it, limp, swinging (kit scene hook-dead, trawler, squall, seed 3), HEAD 5acb5a7
 frames at 0.00, 1.00, 2.00, 3.00, 4.00, 5.00, 6.00, 7.00 s of 7.00 s
 side camera: 0-420: along with them in 3 straight lines, lens 34
   as the scene has it: turns 0.000 degrees a frame (worst 0.00), uneven by 0.9 mm a frame
   as filmed: turns 0.000 degrees a frame (worst 0.00), uneven by 0.3 mm a frame
-film: hook-dead.mp4, 2.6 MB, real speed then half speed
+film: hook-dead.mp4, 3.3 MB, real speed then half speed
 length: 21.6 s in all: 7.0 s at real speed, then 14.0 s slow. It shows 0.0 to 7.0 s of a scene of 7.0 s
 
 overlaps over 2 cm: 3 pairs, every step measured

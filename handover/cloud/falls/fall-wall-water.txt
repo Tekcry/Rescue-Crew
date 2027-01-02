@@ -1,22 +1,20 @@
-fall-wall-water: Into a wall at 8 m/s, winded, and down it into the water (kit scene fall-wall-water, flood, squall, seed 3), HEAD e7ebe63
-frames at 0.00, 0.37, 0.73, 1.10, 1.45, 1.82, 2.18, 2.55 s of 4.00 s
+fall-wall-water: Into a wall at 8 m/s, winded, and down it into the water (kit scene fall-wall-water, flood, squall, seed 3), HEAD 5acb5a7
+frames at 0.00, 0.35, 0.72, 1.07, 1.42, 1.77, 2.13, 2.48 s of 4.00 s
 side camera: 0-240: along with them in 3 straight lines, lens 34
   as the scene has it: turns 0.000 degrees a frame (worst 0.00), uneven by 4.0 mm a frame
   as filmed: turns 0.000 degrees a frame (worst 0.00), uneven by 1.2 mm a frame
-film: fall-wall-water.mp4, 1.4 MB, real speed then half speed
-length: 8.2 s in all: 2.6 s at real speed, then 5.1 s slow. It shows 0.0 to 2.5 s of a scene of 4.0 s
+film: fall-wall-water.mp4, 1.8 MB, real speed then half speed
+length: 8.0 s in all: 2.5 s at real speed, then 5.0 s slow. It shows 0.0 to 2.5 s of a scene of 4.0 s
 
-overlaps over 2 cm: 8 pairs, every step measured
+overlaps over 2 cm: 6 pairs, every step measured
   6.5 cm  Rescuer: torso in Rescuer: right forearm, worst at 0 s, on 3 steps
-  5.7 cm  Rescuer: left upper arm in Rescuer: left hand, worst at 0.4 s, on 63 steps
-  4.4 cm  Rescuer: left foot in Rescuer: right foot, worst at 2.633 s, on 13 steps
+  5.7 cm  Rescuer: left upper arm in Rescuer: left hand, worst at 0.4 s, on 52 steps
   4.2 cm  Rescuer: torso in Rescuer: left hand, worst at 0.433 s, on 2 steps
   2.9 cm  Rescuer: left thigh in Rescuer: left hand, worst at 0 s, on 1 steps
   2.9 cm  Rescuer: right thigh in Rescuer: right hand, worst at 0 s, on 1 steps
-  2.6 cm  Rescuer: left forearm in Rescuer: left thigh, worst at 0 s, on 1 steps
   2.3 cm  Rescuer: right forearm in Rescuer: right thigh, worst at 0 s, on 1 steps
 joints past their limit: 13
-  Rescuer left hand where it is pinned is out of reach of the shoulder (arm 64.8 cm) by 15889.9 cm (limit 1) at 0 s
+  Rescuer left hand where it is pinned is out of reach of the shoulder (arm 64.8 cm) by 15889.5 cm (limit 1) at 0 s
   Rescuer right hand jumped in one step by 20.1 cm (limit 8) at 0.433 s
   Rescuer right knee jumped in one step by 13.7 cm (limit 8) at 0.433 s
   Rescuer right hip twisted (the shin folds 92 deg round from the back of the thigh), past range by 47.3 deg (limit 0) at 1.283 s
@@ -27,5 +25,5 @@ joints past their limit: 13
   and 5 smaller ones: numbers-fall-wall-water/fall-wall-water/run.json
 planted hands and feet: none named for this scene
 
-the pictures and the numbers: same label at every frame (all 154 of the film)
+the pictures and the numbers: same label at every frame (all 150 of the film)
 Overlap is boxes and limbs over 2 cm. Technique, contact and weight are for a person to judge from the picture. Made on one computer; not a tablet, not online.

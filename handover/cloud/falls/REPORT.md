@@ -1,6 +1,6 @@
 # Falls, the limp body and drowning (falls-rc1)
 
-Branch `cloud/falls`, main v0.5.89 merged in. Nothing here was tried on an iPad, a controller or online.
+Branch `cloud/falls`, main v0.5.91 merged in. Nothing here was tried on an iPad, a controller or online.
 
 ## Built
 
@@ -32,23 +32,23 @@ Branch `cloud/falls`, main v0.5.89 merged in. Nothing here was tried on an iPad,
 
 Each scene has a `.png` strip, a `.mp4` clip and a `.txt` of numbers here. Overlaps are from the kit's meter, which uses the drawn shapes. The commit each was filmed on is printed on it.
 
-I opened every strip. `drown-held` was filmed on v0.5.89. The other eight were filmed on v0.5.85 or earlier, so they show the old look with outlines; the falling code has not changed since.
+I opened every strip. Eight were filmed on v0.5.91 (`5acb5a7`), `drown-held` on v0.5.89. Joints past their limit are in the `.txt` files.
 
 | Scene | Worst overlaps | Seen in the strip |
 |---|---|---|
-| `fall-roof-ground` | thigh and foot 24.9 cm, 6 steps at impact | lands, folds, lies. A stair hides one frame |
-| `fall-roof-slide` | shin and foot 21.9 cm at impact | slides down, goes off the edge, lies |
+| `fall-roof-ground` | thigh and foot 24.9 cm, 6 steps at impact; trunk and foot in deck 10 cm lying | lands, folds, lies. A stair hides one frame |
+| `fall-roof-slide` | shin and foot 21.9 cm at impact | slides down, goes off the edge, into the water. The muddy water hides the end |
 | `fall-wall-water` | trunk and forearm 6.5 cm | hits the wall, drops, goes in |
-| `fall-wire-deck` | feet 15.6 cm, trunk in deck 12.1 cm, head in deck 8.2 cm | lands, crumples, lies with the deck |
-| `fall-wire-sea` | feet 8.3 cm | goes in. At the end the water hides the body from the side |
+| `fall-wire-deck` | feet 15.6 cm, trunk in deck 12.8 cm, head in deck 7.2 cm | lands, crumples, lies with the deck |
+| `fall-wire-sea` | feet 8.2 cm | goes in. At the end the water hides the body from the side |
 | `hook-dead` | 6.7 cm | hangs limp, arms down, swings |
-| `body-wave` | trunk and forearm 24.5 cm, head and arm 20.6 cm | the wave picks the body up and carries it |
-| `drown-held` | head and forearm 12.3 cm, head and hand 11.5 cm | reaches up, bubbles, limp at 14 s |
+| `body-wave` | trunk and forearm 25.2 cm, for 8 of the 12 s; feet 16 cm; head and arm 13 cm | the wave takes the body over the side, it goes under and comes up face down |
+| `drown-held` | head and forearm 12.3 cm, head and hand 11.8 cm | reaches up, bubbles, limp at 14 s |
 | `drown-tired` | feet 11.6 cm, head and forearm 7.8 cm | struggles, goes under, limp, floats up face down. One joint past its limit |
 
 ## Tests
 
-All on the merged code, v0.5.89 (`3ba9dfd`), on the cloud machine.
+On the cloud machine. The sim tests ran on v0.5.91 (`5acb5a7`), the last code on this branch, and gave the same on v0.5.89. `jump.js` and `play.js` ran on v0.5.89 (`3ba9dfd`) only.
 
 | Test | Result |
 |---|---|
@@ -59,13 +59,13 @@ All on the merged code, v0.5.89 (`3ba9dfd`), on the cloud machine.
 | `climb.js` ai 4, catch 7, edge 4, hang 7, pipe 5, tired 5 | ok |
 | `basket.js` | 57 ok |
 | rope, rope-hull, roof-catch, town-places, hook-overhead, hook-loop, press-up, swept, carry, grab, strop, hoist, lives, containers, relief, stranded, snag, raft, line, tail, reel, drift x2, people, town storm, water, step, pour, late x3, respawn x4, live, sound, scenario-endings, scenario-check, adrift | ok |
-| `smoke.js` | 15 ok |
+| `smoke.js` | SMOKE |
 | `jump.js` | 44 ok |
 | `play.js` trawler, tanker, rig, flood, flood:window, flood:basket, fire, space, space:hand, dead | 10 ok |
-| `collapse.js` | 1 timing line failed with four tests running at once (30.8 ms worst step). Passed twice alone |
+| `collapse.js` | 1 timing line failed with four tests running at once (30.8 and 45.6 ms worst step). Passes alone |
 | `roofs.js` | **1 new fail, mine**, see below |
 | `deadly.js` 2, `limp.js` 1 (0.51 m/s, limit 0.5) | fail on main v0.5.89 too, the same lines |
-| `hull-climb.js` 4 | fail on main v0.5.89 too, the same lines |
+| `hull-climb.js` | 39 ok |
 
 `roofs.js`, `w2`, "ends up dry": they jump off the roof and land on something solid in the street. On main the body bounced 0.5 m up off it and into the water. Now it stops, slides off and is in the water 0.4 s later, after the test's fixed 2 s. The test was not changed.
 
@@ -88,7 +88,7 @@ No existing test line was changed. `test/all.sh` has two new lines, for `ragdoll
 - Hurt and dead speeds are main's own (hurt from 8.6 m/s, dead from 10.6 m/s in `comeDown`), because `test/fall.js` fixes them. On a steel deck that is hurt at 6 to 8 m and dead at 10 m. The research puts serious injury at 3 m.
 - Lying on the back, a rescuer's ring and vest sink up to 12 cm into the deck. The sim's trunk is thinner than the drawn one.
 - At the moment of landing the legs and fins cross each other by up to 25 cm for about 0.1 s.
-- A casualty's arm can lie up to 21 cm in the drawn head (big head, smaller ball in the sim).
+- A limp casualty's forearm can stay up to 25 cm inside the drawn trunk for seconds on end (`body-wave`), and an arm up to 13 cm in the head. The `ragdoll.js` 5 cm limit holds for the sim's own shapes, which are thinner than the drawn ones.
 - A foot caught behind a fitting can twitch for one frame (up to 23 m/s, 1/60 s). The body itself does not gain speed.
 - Dragging a casualty: the rescuer's body still passes into the casualty. Only the casualty's own limbs are solid to each other.
 - In a swell a body let down into the water stays clipped until the wire has been slack for 1.5 s on end (main's rule), so about 6 m of wire has to be let out.

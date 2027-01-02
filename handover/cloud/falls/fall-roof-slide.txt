@@ -1,26 +1,26 @@
-fall-roof-slide: Dead on a pitched roof: down the slope, off the edge, into the water (kit scene fall-roof-slide, flood, squall, seed 3), HEAD 9e21250
-frames at 0.00, 1.28, 2.57, 3.85, 5.15, 6.43, 7.72, 9.00 s of 9.50 s
+fall-roof-slide: Dead on a pitched roof: down the slope, off the edge, into the water (kit scene fall-roof-slide, flood, squall, seed 3), HEAD 5acb5a7
+frames at 0.00, 0.63, 1.28, 1.92, 2.57, 3.20, 3.85, 4.48 s of 9.50 s
 side camera: 0-570: along with them in 5 straight lines, lens 34
   as the scene has it: turns 0.000 degrees a frame (worst 0.00), uneven by 2.3 mm a frame
   as filmed: turns 0.000 degrees a frame (worst 0.00), uneven by 0.9 mm a frame
-film: fall-roof-slide.mp4, 3.0 MB, real speed then half speed
-length: 27.6 s in all: 9.0 s at real speed, then 18.0 s slow. It shows 0.0 to 9.0 s of a scene of 9.5 s
+film: fall-roof-slide.mp4, 2.5 MB, real speed then half speed
+length: 14.0 s in all: 4.5 s at real speed, then 9.0 s slow. It shows 0.0 to 4.5 s of a scene of 9.5 s
 
 overlaps over 2 cm: 18 pairs, every step measured
   21.9 cm  Rescuer: right shin in Rescuer: left foot, worst at 1.283 s, on 13 steps
   20.9 cm  Rescuer: left foot in Rescuer: right foot, worst at 1.267 s, on 13 steps
-  13.5 cm  Rescuer: left thigh in Rescuer: right thigh, worst at 1.367 s, on 6 steps
+  13.5 cm  Rescuer: left thigh in Rescuer: right thigh, worst at 1.367 s, on 8 steps
   11.5 cm  Rescuer: left shin in Rescuer: right thigh, worst at 1.3 s, on 7 steps
-  8.5 cm  Rescuer: torso in Rescuer: left hand, worst at 1.367 s, on 45 steps
+  8.5 cm  Rescuer: torso in Rescuer: left hand, worst at 1.367 s, on 43 steps
   8.2 cm  Rescuer: left shin in Rescuer: right shin, worst at 1.3 s, on 4 steps
   7.9 cm  Rescuer: right thigh in Rescuer: right hand, worst at 1.333 s, on 90 steps
   7.5 cm  Rescuer: left forearm in Rescuer: left thigh, worst at 1.333 s, on 4 steps
   and 10 smaller ones: numbers-fall-roof-slide/fall-roof-slide/run.json
 joints past their limit: 21
-  Rescuer left hand where it is pinned is out of reach of the shoulder (arm 64.8 cm) by 14773.4 cm (limit 1) at 0 s
+  Rescuer left hand where it is pinned is out of reach of the shoulder (arm 64.8 cm) by 14722.6 cm (limit 1) at 0 s
   Rescuer left foot jumped in one step by 21.1 cm (limit 8) at 1.267 s
   Rescuer right foot jumped in one step by 18.3 cm (limit 8) at 1.283 s
-  Rescuer neck head turned round (as drawn) 180 deg (limit 80) at 8.517 s
+  Rescuer neck head turned round (as drawn) 180 deg (limit 80) at 6.95 s
   Rescuer left knee jumped in one step by 16.7 cm (limit 8) at 1.433 s
   Rescuer left hip thigh across the other leg 58.9 deg (limit 30) at 1.367 s
   Rescuer left hip twisted (the shin folds 93 deg round from the back of the thigh), past range by 48.3 deg (limit 0) at 1.583 s
@@ -28,5 +28,5 @@ joints past their limit: 21
   and 13 smaller ones: numbers-fall-roof-slide/fall-roof-slide/run.json
 planted hands and feet: none named for this scene
 
-the pictures and the numbers: same label at every frame (all 541 of the film)
+the pictures and the numbers: same label at every frame (all 270 of the film)
 Overlap is boxes and limbs over 2 cm. Technique, contact and weight are for a person to judge from the picture. Made on one computer; not a tablet, not online.
