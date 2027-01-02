@@ -1,0 +1,2 @@
+// Down the tanker's outside stairs: a walk with a hand on the rail, then the stick right over.
+module.exports = require('./_move.js')('move-tanker-down', 'Down the tanker stairs: walk, then run', { mission: 'tanker', steps: 300, where: 's => { s.tanker.cargo = []; return { m: s.tanker, x: 11.6, y: 8, z: 62.6 }; }', views: { front: { level: [0, .3, 4.6] }, side: { level: [-4.4, -.1, 0] }, back: { level: [0, .3, -4.6] }, other: { level: [4.4, .3, 0] } }, legs: [[0, 0, -1, .4], [210, 0, -1, 1]] });

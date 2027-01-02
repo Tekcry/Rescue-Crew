@@ -157,7 +157,14 @@ const extra = {
 
   // ---- Bodies in the boat ----
   sitIn(d, l, k) { const r = this.rib, p = r.world(l.x, l.y, l.z, t3), v = r.velAt(p, t4), m = 95 * k; for (const q of [d.p.hL, d.p.hR]) { q.ax += clamp((p.x - q.x) * 170 - (q.vx - v.x) * 18, -m, m); q.ay += clamp((p.y - q.y) * 170 - (q.vy - v.y) * 18, -60, m) + G * 2; q.az += clamp((p.z - q.z) * 170 - (q.vz - v.z) * 18, -m, m); } },
-  riding(d, t) { const r = this.rib, l = SEATS[d.berth]; d.rideT += DT; const f = t1.set(-Math.sign(l.x) * .75, 0, -.66).applyQuaternion(r.q).setY(0).normalize().clone(); if (d.dog) d.orient(t2.copy(f).setY(.45).normalize().clone(), V(0, -1, 0), 50, 10); else d.orient(r.n, f, 60, 12); d.pose('sit', t); this.sitIn(d, l, Math.min(1, d.rideT * 1.4)); },
+  // Somebody swept off it by a cable lets go of that cable and drops: it does not hold them again until they are in the water (at most 2 s)
+  spills() {
+    for (const d of this.people) if (d.spill) { d.spill -= DT; if (d.state !== 'water' || d.wet > .25 || d.spill <= 0) d.spill = 0; }
+    if (this.cableNear) { const l = this.cableNear.filter(n => !n[0].spill); this.cableNear = l.length ? l : null; }
+  },
+  riding(d, t) { const r = this.rib, l = SEATS[d.berth]; d.rideT += DT;
+    if (d.rideT > 3) { const p = r.world(l.x, l.y, l.z, t3); d.offT = Math.hypot(d.f.hip.x - p.x, d.f.hip.y - p.y, d.f.hip.z - p.z) > 1.8 ? (d.offT || 0) + DT : 0; if (d.offT > .25) { Object.assign(d, { state: 'water', raft: null, berth: undefined, wait: null, offT: 0, spill: 2, home: V(d.f.c.x, 0, d.f.c.z) }); this.emit('slip', d.f.c, 1); return; } } else d.offT = 0; /* swept off it, by a low cable say: in the water, to be fetched again, and no longer pulled along after their seat */
+    const f = t1.set(-Math.sign(l.x) * .75, 0, -.66).applyQuaternion(r.q).setY(0).normalize().clone(); if (d.dog) d.orient(t2.copy(f).setY(.45).normalize().clone(), V(0, -1, 0), 50, 10); else d.orient(r.n, f, 60, 12); d.pose('sit', t); this.sitIn(d, l, Math.min(1, d.rideT * 1.4)); },
   helming(d, t) { const r = this.rib, f = V(0, 0, -1).applyQuaternion(r.q); d.orient(V().copy(r.n).addScaledVector(f, .08 + .05 * r.thr).normalize(), f.clone().setY(0).normalize(), 80, 14); d.pose('sit', t); const a = clamp(r.turn * .45, -.8, .8); for (const s of [-1, 1]) d.reach('arm', s, r.world(WHEEL.x + s * .19 * Math.cos(a), WHEEL.y - s * .19 * Math.sin(a), WHEEL.z + .06, V()), 1); this.sitIn(d, HELM, 1); d.own.dir2 = f.setY(0).normalize(); },
 
   // ---- The ring on a line ----
