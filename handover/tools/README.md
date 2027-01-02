@@ -52,6 +52,8 @@ Every browser tool starts Chrome through `handover/tools/flags.js` (graphics car
 | Tool | What it does | Run |
 |---|---|---|
 | `draw-calls.js` | Draw calls and triangles for a frame of each sea mission | `node handover/tools/draw-calls.js <root>` |
+| `assets.js` | Every model, effect, material and texture by name, in every mission and on the title page: pieces, draw calls in the picture, shadow and water maps, triangles, share of the screen, drawn for nothing, memory; one table sorted by waste with a line of advice each. Under 2 minutes for all. `--times` adds the processor's work with its noise. The plain names are in `assets-names.json` | `node handover/tools/assets.js [mission ...] [--out <folder>] [--times]` |
+| `test/asset-budget.js` | Fails when an asset costs more than its line in `test/asset-budget.json`, or is new and has none. On purpose: `node handover/tools/assets.js --budget [mission ...]` in the same commit. 30 s | `node test/asset-budget.js [mission ...]` |
 | `test/device-limit.js` | The frame limit at 60, 90, 120 and 144 Hz, and what each device starts on. No browser | `node test/device-limit.js` |
 | `test/device-time.js` | Milliseconds a picture at each quality setting, in a desktop, an iPad-sized and an iPhone-sized window | `node test/device-time.js [mission]` (needs `NODE_PATH`) |
 | `ruin-cost.js`, `jump-time.js`, `tools/loadtime.js` | Step cost while the fire building falls; seconds from a link to play; menu change and start, longest frame | see the head of each file |
