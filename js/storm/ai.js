@@ -152,7 +152,7 @@ class Mate {
     if (sw.mode === 'skid') { if (act && (sw.own.skidUp || !g || this.noRoom(s) || this.spentUp(s))) { o.grab = true; this.deep = 0; } return o; } /* on the skid: in through the door when they have come up, and otherwise they wait there for the winch */
     if (s.loose) return this.afoot(s, o, toward, sound, act);
     if (sw.mode !== 'off') return o;
-    if (!s.carry && this.indoors(s, sw)) { this.deep = 0; if (act && s.canClimb && (!g || this.noRoom(s) || this.spentUp(s) || s.basketFor)) o.grab = true; return o; } /* at the door: sits when the cabin is full or nobody is left, or to rest; otherwise waits there to go down again */
+    if (!s.carry && this.indoors(s, sw)) { this.deep = 0; if (act && s.canClimb && (!g || !s.room || this.spentUp(s) || s.basketFor)) o.grab = true; return o; } /* at the door: sits when the cabin is full or nobody is left, or to rest; otherwise waits there to go down again */
     this.deep = Math.max(this.deep || 0, s.L); const up = () => { if (s.canClimb && act && !s.carry) { o.grab = true; this.deep = 0; } return o; };
     if (s.carry) { if (!s.latched) { o.clipHold = true; if (act) o.clip = true; } return up(); } // clipped to the hook, so tired arms cannot lose them
     if (s.basket) { // sat in the basket: out of it wherever it can be loaded, and otherwise it is the way home
