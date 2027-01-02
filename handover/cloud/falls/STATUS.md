@@ -1,5 +1,14 @@
 # CLOUD FALLS status (branch cloud/falls)
 
+## 2027-01-02 10:19 UTC - Merged main v0.5.85. Inbox checked: no INBOX.md on main.
+
+Done:
+- Seven of nine strips and clips are in this folder.
+- Hands reaching for the surface go past the head, not through the face. Limp arms lie outside the drawn head.
+- On this code: ragdoll (all parts), drown, dead-on-hook, swimmers, bodies, fall, hurt, leap all pass.
+
+Next, on this code: the two drowning clips, the full batch, play.js, REPORT.md, DONE.
+
 ## 2027-01-02 08:43 UTC - Merged main v0.5.79. Inbox checked: no INBOX.md on main.
 
 Done:
