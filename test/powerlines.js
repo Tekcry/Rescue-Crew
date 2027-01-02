@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..'
 for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
 (0, eval)(fs.readFileSync(path.join(js, 'storm', 'linesart.js'), 'utf8'));
 let bad = 0; const say = (ok, t, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t + (x !== '' ? ' (' + x + ')' : '')); }, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), HOIST = 2.92, sag = Rescue.sag;
-const make = (W, seed) => { Dice.seed(seed); return new Rescue.Sim(W, { hold: true, mission: 'flood', plights: false }); };
+const make = (W, seed, places = 'old' /* the wires: the same people every time. The AI crew's own flood, at the end, has them where the dice put them */) => { Dice.seed(seed); return new Rescue.Sim(W, { hold: true, mission: 'flood', plights: false, places }); };
 const input = (p, a, w) => JSON.parse(JSON.stringify({ solo: true, pilot: { x: p.x, y: p.y, yaw: p.yaw || 0, up: p.up }, crew: [{ ...a, swim: { x: a.x || 0, y: a.y || 0 }, winch: 0 }], swim: { x: a.x || 0, y: a.y || 0 }, winch: w || 0, line: !!p.line, raft: !!p.raft }));
 
 { // ---- the cables themselves ----
@@ -71,7 +71,7 @@ const input = (p, a, w) => JSON.parse(JSON.stringify({ solo: true, pilot: { x: p
 }
 
 { // ---- an AI crew plays the flood and never touches one ----
-  const s = make('storm', 2), pilot = new Mate(), man = new Mate(); for (let i = 0; i < 60 * 600 && !s.over; i++) { const p = pilot.pilot(s), a = s.as(s.swimmer, () => man.swimmer(s)); s.step(input(p, a, p.winch || 0)); s.events.length = 0; }
+  const s = make('storm', 2, null), pilot = new Mate(), man = new Mate(); for (let i = 0; i < 60 * 600 && !s.over; i++) { const p = pilot.pilot(s), a = s.as(s.swimmer, () => man.swimmer(s)); s.step(input(p, a, p.winch || 0)); s.events.length = 0; }
   say(!(s.lineHits > 0) && !(s.shocked > 0) && !s.town.spans.some(x => x.cut), 'an AI crew plays the flood through and never touches a cable', `${s.t.toFixed(0)} s, ${s.people.filter(d => d.state === 'safe').length} of ${s.people.length} safe, contacts ${s.lineHits || 0}`);
 }
 process.exit(bad ? 1 : 0);
