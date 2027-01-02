@@ -619,7 +619,8 @@ class Sim {
     d.strop = Math.min(1, (d.strop || 0) + DT / (d.hurt ? STROP * 3 : STROP)); d.fitT = this.t; return d.strop >= 1;
   }
   // The two of them face each other while the strop goes on, and for a moment after; walk off with them and that is over
-  fitting(d, sw) { return !!d && !d.own && !d.dog && !d.hurt && d.strop > 0 && this.t - (d.fitT ?? -9) < (d.strop < 1 ? 3 : .5) && (this.t - d.fitT < .1 || (sw.effort || 0) < .2); }
+  fitting(d, sw) { if (d && !d.own && !d.dog && !d.hurt && d.g && sw.g && d.wet < .3 && !(d.down > 0) && !(sw.down > 0) && d.state === 'held' && (sw.effort || 0) < .2 && !(sw.pace > .3) && (d.strop > 0 || this.as(sw, () => this.stropFor(d, sw)) !== null)) return true; /* standing still on a deck or a roof with somebody by the hand: face to face, half a pace off, before the strop goes on, while it does and until they walk or are lifted (strop-fitting-technique.md, row A). They used to fall back to the rescuer's side half a second after it was on */
+    return !!d && !d.own && !d.dog && !d.hurt && d.strop > 0 && this.t - (d.fitT ?? -9) < (d.strop < 1 ? 3 : .5) && (this.t - d.fitT < .1 || (sw.effort || 0) < .2); }
   // and while the rescuer puts the ring of their strop on the hook
   joining(sw) { const d = this.hung; return !!d && !d.own && !d.dog && !this.basket && this.t - (d.joinT ?? -9) < .8 && (sw.effort || 0) < .2 && d.f.c.distanceTo(sw.f.c) < 1.7; }
   hookUp(d) {
