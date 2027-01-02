@@ -1,0 +1,2 @@
+// A wet 23 degree house roof: across it, up to the ridge, down it.
+module.exports = require('./_move.js')('move-roof', 'A 23 degree roof: across, up, along the ridge, down', { mission: 'flood', steps: 280, where: 's => { const m = s.town.by.w1; return { m, x: m.hw * .5, y: m.level(m.hw * .5, -m.half * .55), z: -m.half * .55 }; }', legs: [[0, 0, 1, .45], [90, -1, 0, .45], [170, 0, 1, .45], [225, 1, 0, .45]] });
