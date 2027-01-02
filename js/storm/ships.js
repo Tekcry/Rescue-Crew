@@ -255,7 +255,8 @@ const extra = {
   get room() { return this.people.filter(d => d.state === 'aboard' || d.state === 'boarding').length < this.cap; },
   get aboard() { return this.people.filter(d => d.state === 'aboard').length; },
   // The cabin is rated for so many. It will take two more, and flies the worse for each of them: heavy is how many over it is
-  get space() { return this.people.filter(d => d.state === 'aboard' || d.state === 'boarding').length < (this.cap < 90 ? this.C.seats.length : 1e9); }, /* no rule stops anyone being brought in over the rated load: the only limit is the places there are in the cabin, and what the weight does to the flying */
+  get bodies_() { return this.dolls.some(d => d.laid && !d.inside); }, // somebody dead on the cabin floor: they take two of the four places there (6 and 8), the next beside them no more
+  get space() { return this.people.filter(d => !d.laid && (d.state === 'aboard' || d.state === 'boarding')).length + (this.bodies_ ? 2 : 0) < (this.cap < 90 ? this.C.seats.length : 1e9); }, /* no rule stops anyone being brought in over the rated load: the only limit is the places there are in the cabin, and what the weight does to the flying */
   get heavy() { return this.cap < 90 && this.downT === null ? Math.max(0, this.people.filter(d => d.state === 'aboard' || d.state === 'boarding').length - this.cap) : 0; },
   get outside() { return this.people.filter(d => OUT[d.state] || d.state === 'carried' || d.state === 'held' || d.state === 'hung').length; },
 
@@ -702,7 +703,7 @@ const extra = {
     if (this.onPad && (this.parked || l.y < LAND.low + .25)) for (const q of this.dolls) if (q.own && q.own.laid && q.mode === 'dead') q.inside = true; /* the crew's own dead are carried off by the people at the base */ for (const d of [this.carry, this.hung]) if (d && !d.dead && !d.own && d.g === b && d.wet < .1) { if (d === this.carry) { this.carry = null; this.straps = null; } else this.hung = null; this.links = []; this.arrive(d); } // or lower them straight onto the deck
     if (this.hung2 && !this.hung2.dead && !this.hung2.own && this.hung2.g === b && this.hung2.wet < .1) { const d = this.hung2; this.hung2 = null; this.links2 = []; this.arrive(d); }
   },
-  getOut(d) { if (d.entry) this.wayOut(d); if (d.dead) { d.state = 'lost'; d.corpse = false; d.seat = d.done = null; return; } /* carried off by the people at the base */ d.state = 'leaving'; d.down = 0; /* a stumble from before they were winched up is long over: its clock stood still in the cabin, and ran on as they stepped out */ this.emit('climb', d.f.c, 1); const b = this.base, l = b.local(this.heli.pos, l1); this.glide(d, V(3.1, -1.5, .5), V(1, 0, 0), .65, () => { d.seat = null; d.p.hL.w = 1 / d.p.hL.m; d.p.hR.w = 1 / d.p.hR.m; this.arrive(d); }); },
+  getOut(d) { if (d.entry) this.wayOut(d); if (d.dead) { d.state = 'lost'; d.corpse = false; d.laid = d.lean = null; d.seat = d.done = null; return; } /* carried off by the people at the base */ d.state = 'leaving'; d.down = 0; /* a stumble from before they were winched up is long over: its clock stood still in the cabin, and ran on as they stepped out */ this.emit('climb', d.f.c, 1); const b = this.base, l = b.local(this.heli.pos, l1); this.glide(d, V(3.1, -1.5, .5), V(1, 0, 0), .65, () => { d.seat = null; d.p.hL.w = 1 / d.p.hL.m; d.p.hR.w = 1 / d.p.hR.m; this.arrive(d); }); },
   arrive(d) { d.state = 'safe'; d.ves = this.base; d.spot = V(0, 0, this.base.house.z1 + .5); d.safeT = 0; this.emit('safe', d.f.c, 1); },
 
   // ---- Containers in the sea: they float for a while, then go down ----

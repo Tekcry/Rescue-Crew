@@ -32,7 +32,7 @@ const relief = {
       if (dies()) { d.own.withHeli = true; /* their relief is the one that comes with the helicopter */ this.die(d); this.crashed.dead++; if (this.harmDead) this.harmDead.push({ t: this.t, who: d.name || 'rescuer', by: 'crash', crew: true, sp: sev }); continue; }
       /* out of it alive: let go of everything, as one who dies does, and lying where they were thrown */ const o = d.own; this.as(d, () => { if (this.tow) this.letGo(); }); if (this.lead === d) { if (this.carry) this.drop('slip'); this.lead = null; this.freeHook(); } if (d.ring) { d.ring.on = null; d.ring = null; }
       Object.assign(o, { fade: null, float: false, dive: null, to: null, wind: 0, step: null, left: false, crewed: false }); Object.assign(d, { g: null, g0: null, step: null, brace: 0 }); clear(d); d.mode = 'free'; d.down = 2.5 + sev * .3; d.rise = 0; this.crashed.lived++; }
-    for (const d of this.dolls) if (d.own && d.own.laid && !d.inside) { d.own.laid = false; clear(d); } /* bodies they had brought in */
+    for (const d of this.dolls) if (d.own && d.own.laid && !d.inside) { d.own.laid = false; d.laid = d.lean = null; clear(d); } /* bodies they had brought in */
     if (this.lead) { this.lead = null; this.freeHook(); } this.emit('crashed', h.pos, clamp(sev / 14, 0, 1));
   },
   // The relief is here, and the helicopter was lost: another one, at base or in the air where there is no base, with somebody new in the place of each of those who died in the last. The dead stay where they lie
