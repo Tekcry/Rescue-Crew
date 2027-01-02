@@ -1,0 +1,30 @@
+{
+ "scene": "climb-water-porch",
+ "from": "climb-smooth-b 2f1d57db",
+ "runs": 2,
+ "steps": 303,
+ "pairs": {
+  "Rescuer: head | Rescuer: left forearm": 21.8,
+  "Rescuer: head | Rescuer: left hand": 28.9,
+  "Rescuer: head | Rescuer: left upper arm": 15.1,
+  "Rescuer: head | Rescuer: right forearm": 11.3,
+  "Rescuer: head | Rescuer: right hand": 10.3,
+  "Rescuer: head | Rescuer: right upper arm": 15.2,
+  "Rescuer: left foot | Rescuer: right foot": 18.9,
+  "Rescuer: left foot | Rescuer: right shin": 17.2,
+  "Rescuer: left foot | Rescuer: right thigh": 14.1,
+  "Rescuer: left forearm | Rescuer: left thigh": 5.2,
+  "Rescuer: left hand | Rescuer: left thigh": 6.8,
+  "Rescuer: left hand | Rescuer: left upper arm": 2.7,
+  "Rescuer: left hand | Rescuer: torso": 2.1,
+  "Rescuer: left shin | Rescuer: right foot": 19.8,
+  "Rescuer: left thigh | Rescuer: left upper arm": 4.3,
+  "Rescuer: left thigh | Rescuer: right shin": 6.3,
+  "Rescuer: left thigh | Rescuer: right thigh": 12,
+  "Rescuer: right forearm | Rescuer: right thigh": 6,
+  "Rescuer: right forearm | Rescuer: torso": 9.6,
+  "Rescuer: right hand | Rescuer: right thigh": 5.4,
+  "Rescuer: right shin | Rescuer: torso": 4.1,
+  "Rescuer: right thigh | Rescuer: right upper arm": 5
+ }
+}
