@@ -19,7 +19,7 @@ const BRIDGE = 126, CATCH = BRIDGE - 4.2, SPAN = 98, EDGE = 150, PIERS = [-91, -
 const RIVER = [7, 1.6], riverX = z => { const u = (z + 12) / 34; return 82 - 5.5 / (1 + u * u); }, LEE = [87, -10, 7, 13, .8]; // the slack: x, z, half width, half length, how much of the current it takes off
 // The water runs fastest down the middle of a street and slowly through the yards between
 function flow(x, z, t, U, o) {
-  let k = .28; for (const [c, w, s] of STREETS) { const u = (x - c) / w, g = s / (1 + u * u * u * u); if (g > k) k = g; } { const u = (x - riverX(z)) / RIVER[0]; let g = RIVER[1] / (1 + u * u * u * u); const a = (x - LEE[0]) / LEE[2], b = (z - LEE[1]) / LEE[3]; g *= 1 - LEE[4] / (1 + a * a * a * a + b * b * b * b); if (g > k) k = g; } if (z > CROSS[0] && z < CROSS[1] && k < .45) k = .45;
+  let k = .28 + .32 * clamp((z - 104) / 12, 0, 1) /* slow through the yards; but below the last houses there are no yards, only open ground, and the whole flood goes on under the bridge */; for (const [c, w, s] of STREETS) { const u = (x - c) / w, g = s / (1 + u * u * u * u); if (g > k) k = g; } { const u = (x - riverX(z)) / RIVER[0]; let g = RIVER[1] / (1 + u * u * u * u); const a = (x - LEE[0]) / LEE[2], b = (z - LEE[1]) / LEE[3]; g *= 1 - LEE[4] / (1 + a * a * a * a + b * b * b * b); if (g > k) k = g; } if (z > CROSS[0] && z < CROSS[1] && k < .45) k = .45;
   const slow = clamp(.45 + Math.abs(z - CATCH - 1) / 14, .45, 1); // it backs up at the bridge and runs free again beyond it
   o.z = U * k * slow * (1 + .12 * Math.sin(t * .31 + x * .05)); o.x = U * k * slow * .16 * Math.sin(z * .045 + t * .17);
   // The stream parts in front of a pier and runs off to either side of it: what it brings is turned round the pier, not held flat against its face for good
