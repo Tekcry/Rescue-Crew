@@ -91,6 +91,9 @@ float ru=smoothstep(.55,.9,sfNo(vec2((sfM.x)*9.,sfWy*.35)))*smoothstep(.35,.8,sf
 if(sfK==1||sfK==7||sfK==6||sfK==4||sfK==10){float rs=smoothstep(.62,.92,sfNo(vec2(sfM.x*6.,sfM.y*.3+7.)))*smoothstep(.45,.75,sfNo(sfM*vec2(.5,.35)+3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.12,.045),rs*(sfK==6?.35:.62));}
 float bl=sfNo(sfWh*.37+sfM*.21);diffuseColor.rgb*=.86+.28*bl;
 if(sfUp>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.115,.06),smoothstep(.62,.9,sfNo(sfM*.8+9.))*.3);}
+// the cut edge of a roof or an awning: pale galvanised capping. Without an outline this is what tells a player where the roof stops
+if(sfK==6&&vColor.r>.2&&vColor.g<.07)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.045,.03)*(.8+.3*sfNo(sfM*vec2(2.,7.))),.85); /* a shop's awning keeps the red board along its edge: red is what stands out from brown water */
+if(sfK==1&&sfA.y<.45)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.64,.62)*(.8+.25*sfNo(sfM*vec2(3.,9.))),.86);
 // a ship: rust weeping down from the welds and the rail, scrapes along the side, slime under the waterline
 if(sfK==10){vec2 q=sfM*1.75;float fw=max(fwidth(q.x),fwidth(q.y)),near_=1.-smoothstep(.012,.05,fw),a=abs(q.y),row=floor(a/.78),db=a-row*.78,bx=mod(q.x+row*1.15,2.5),bd=min(bx,2.5-bx);
 float gy=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(gy),diffuseColor.rgb,.74)*.8; /* old bottom paint has gone dull */
