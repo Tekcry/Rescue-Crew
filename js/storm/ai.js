@@ -119,6 +119,7 @@ class Mate {
   }
   // Waits on the sill for a decent hover and goes down. In the water it stays on the rope. On a deck it unhooks, runs, and sends people up one at a time.
   swimmer(s) {
+    { const h = s.swimmer.haul; if (h && h.pipe && (h.ph === 'pipe' || h.ph === 'eave')) return { x: 0, y: 0, grab: false, clip: false, hold: false }; } /* on a drainpipe a second press lets go of it */
     { const m = s.swimmer.mode; if (m === 'gun' || m === 'fly') return { x: 0, y: 0, grab: false, clip: false, hold: false, seat: ++this.n % 24 ? false : 'sill' }; } /* whoever had this seat has gone: back to the door, where a rescuer belongs */
     if (this.ashore(s) || s.wireOff && s.loose && s.swimmer.wet > .2) { // on the pad with a fresh suit on: out to the doorway when the helicopter comes down. The same in the water once the wire has gone: the door is the only way back, so they rest on the ring, show where they are and swim for it when it comes down to them
       const sw = s.swimmer, o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (++this.n % 24) === 0, gap = s.doorGap(sw), p = s.heli.point(V(2.6, -1, .3), V()), x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = Math.min(1, l * .7);
