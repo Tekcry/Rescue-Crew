@@ -84,3 +84,5 @@ Both are written as sheets, and the old entries in `ships.js` are still the ones
 ## The checker's time
 
 Minutes = 1.0 a person, and for each trip 0.35 and the way out and back at 9 m/s. It is there to catch a mission that cannot be done, not to balance one.
+
+What the AI crew took, seed 3, one run each: Two rafts in a storm 3:12 (checker: 7 minutes), Tanker in a monster storm 8:22 with 7 of 14 saved (17), Trawler in a monster storm 5:09 with 5 of 9 saved (11). The checker says about twice as long, for people who are not the AI. Nobody has timed real players on it.

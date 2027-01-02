@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '../../js'), w0 = console.warn; console.warn = () => {}; require(path.join(js, 'math.js')); require(path.join(js, 'water.js')); globalThis.THREE = require(path.join(js, '../vendor/three.min.js')); console.warn = w0;
 const load = f => (0, eval)(fs.readFileSync(path.join(js, f + '.js'), 'utf8')); load('rescues'); for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'scout', 'ai', 'rig-ai', 'led', 'scenarios']) load('storm/' + f);
 const { Sim, WEATHER, MISSIONS, _ } = Rescue, { HULL } = _, LEVELS = Scenarios.LEVELS, V = (x, y, z) => new THREE.Vector3(x, y, z), MAX = 20, OVER = 2;
-// Minutes a mission takes, near enough to catch one that cannot be done: fitted to the AI crew's own runs of the Tanker, the Trawler and Two rafts (the numbers are in SCENARIOS.md). CRUISE: metres a second over a whole leg, landing included
+// Minutes a mission takes, near enough to catch one that cannot be done: about twice what the AI crew took (SCENARIOS.md has the runs), for people who are not the AI. CRUISE: metres a second over a whole leg
 const EACH = 1.0, LEG = .35, CRUISE = 9;
 const args = require.main === module ? process.argv.slice(2) : [], play = args.indexOf('--play'), names = args.includes('--all') ? Object.keys(Scenarios.SHEETS) : [args[0]];
 
