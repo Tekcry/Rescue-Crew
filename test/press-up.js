@@ -1,6 +1,6 @@
 // An edge at the chest, from on foot (js/storm/ships.js pressUp): hands on it, push up, a knee over, stand. node test/press-up.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
-const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim } = Rescue, V = (x, y, z) => new THREE.Vector3(x, y, z); let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n, x); };
 const still = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, winch: 0, swim: { x: 0, y: 0 } };
 // Stood on roof `from`, facing side (nx, nz) of roof `to`, back m from its wall; the edge is rise m over their feet (the lower roof is put at that height). How: the button, or a run and a jump into it
@@ -14,6 +14,6 @@ const go = (rise, how, back = .5, along = 0, grip = 1) => {
 };
 for (const rise of [.8, 1, 1.2, 1.4]) { const r = go(rise, 'press'); ok(`${rise} m edge, the button: hands on, a knee over, stood on it`, r.from === 'garage' && r.up > 1.5 && r.up < 3.6 && r.slid < .03 && r.on === 'leanto' && !r.down && r.ph === 'reach press belly leg hands stand', `${r.up.toFixed(1)} s, planted limbs moved ${(r.slid * 100).toFixed(1)} cm, ${r.ph}, ends on ${r.on}`); }
 { const r = go(1.2, 'jump', 1.5); ok('1.2 m edge, jumped into from 1.5 m', r.up > 1 && r.up < 3.6 && r.on === 'leanto', `${r.up.toFixed(1)} s, ${r.ph}, ends on ${r.on}`); }
-{ const r = go(1.2, 'press', .5, 1e-6, .15); ok('1.2 m edge with no grip left: does not climb', r.up < 0 && !r.ph, r.ph); }
+{ const r = go(1.2, 'press', .5, 1e-6, .15); ok('1.2 m edge with hardly any grip: starts all the same, runs out and goes down in a heap', r.up < 0 && /^reach press/.test(r.ph) && !/leg/.test(r.ph) && r.on === 'garage', `${r.ph}, ends on ${r.on}`); }
 { const r = go(2, 'press'); ok('2 m edge: too high to press up from the boots: a jump, and a catch if they reach it', !/^reach/.test(r.ph), `${r.ph || 'jumped only'}, ends on ${r.on}`); }
 console.log(bad ? bad + ' FAILED' : 'all good'); process.exit(bad ? 1 : 0);

@@ -1,0 +1,16 @@
+{
+ "scene": "climb-run-out",
+ "from": "climb-any-grip e41e28a5 +uncommitted",
+ "runs": 2,
+ "steps": 137,
+ "pairs": {
+  "Rescuer: head | Rescuer: right forearm": 6.7,
+  "Rescuer: head | Rescuer: right hand": 13.8,
+  "Rescuer: head | Rescuer: right upper arm": 11.7,
+  "Rescuer: left foot | Rescuer: right foot": 22.9,
+  "Rescuer: left foot | Rescuer: right shin": 5,
+  "Rescuer: left hand | Rescuer: left upper arm": 4.2,
+  "Rescuer: left shin | Rescuer: right foot": 21,
+  "Rescuer: right hand | Rescuer: right upper arm": 4.8
+ }
+}

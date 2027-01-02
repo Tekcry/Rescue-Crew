@@ -1,7 +1,7 @@
 // No safeguards on the rig and in the flood (owner's ruling): steel through the blades ends them, a floor coming down spares nobody for being on the wire, the last way across may be cut,
 // fire does not push anybody out or go easy on whoever is being held, the sea heals nothing, the cannon hurts, and a house that breaks loose takes whoever is shut in its attic. node test/unsafe.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
-const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'seats', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'rails', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'seats', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim, ROTOR } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n, x); };
 const inp = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, winch: 0, swim: { x: 0, y: 0 }, crew: [] }, make = (m, w = 'squall', seed = 3) => { Dice.seed(seed); const s = new Sim(w, { hold: true, mission: m }); for (let i = 0; i < 30; i++) s.step(inp); return s; }, P = q => V(q.x, q.y, q.z);
 // ---- the rig ----

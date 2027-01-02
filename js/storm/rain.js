@@ -28,6 +28,6 @@ Art.rain = rain; if (!globalThis.Costs) return;
 Art.rain = () => {
   const r = rain(), o = before(), m = r.m, { level, blow } = r, seen = m.layers.mask; m.add(o.m); o.m.visible = false; m.geometry.addEventListener('dispose', () => o.m.geometry.dispose()); // the page frees the memory of the rain by this one geometry
   r.level = k => { level(k); o.level(k); }; r.blow = (v, dt) => { blow(v, dt); o.u.t.value += dt; o.u.v.value.set(v.x * .8, -27, v.z * .8); };
-  Costs.push({ name: 'new rain in place of the old', on() { m.layers.mask = seen; o.m.visible = false; o.m.geometry.dispose(); }, off() { m.layers.mask = 0; m.geometry.dispose(); o.m.visible = true; } }); return r;
+  Costs.push({ name: 'new rain in place of the old', more: 1, on() { m.layers.mask = seen; o.m.visible = false; o.m.geometry.dispose(); }, off() { m.layers.mask = 0; m.geometry.dispose(); o.m.visible = true; } }); return r;
 };
 })();
