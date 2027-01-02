@@ -736,7 +736,7 @@ class Sim {
   // OFF after 3 s in all on their own feet on something solid and dry (a deck, a roof, the rig: not an upturned hull, not the helicopter). They then STAY off - on the hook, the wire, a climb, in the door, through spray or a wave
   // over the deck - until the body is IN the water: on no deck at all and the hips 10 cm or more under the surface for 0.3 s. (Owner, 1 Jan: "they should stay off until going into water again"; "submerged ... so being knocked
   // over by splashes or waves on the tanker doesn't trigger it".)
-  finState(d) { if (d.dog || d.mode === 'dead') return; if (d.g && !d.g.keel && d.mode === 'free' && !(d.wet > .25) && !d.riding) d.landT = (d.landT || 0) + DT; if (!d.finsOff && d.landT > 3) d.finsOff = true;
+  finState(d) { if (d.dog || d.mode === 'dead') return; if (d.g && !d.g.keel && d.mode === 'free' && !(d.wet > .25) && !d.riding && !(d.down > 0) && (d.rise ?? 1) > .95 && !d.haul /* upright: not while they lie knocked down, get up, or climb */) d.landT = (d.landT || 0) + DT; if (!d.finsOff && d.landT > 3) d.finsOff = true;
     const under = !d.g && d.f.hip.y < sea_(this, d.f.hip.x, d.f.hip.z).h - .1; d.subT = under ? (d.subT || 0) + DT : 0; if (d.subT > .3) { d.finsOff = false; d.landT = 0; } }
   swimBody(t, inp) { this.finState(this.swimmer);
     { const d = this.swimmer; if (d.mode === 'dead') { for (const q of d.all) q.ay -= q.sub * q.b * G * .62; if (d.f.c.y < sea_(this, d.f.c.x, d.f.c.z).h - 5) d.state = 'lost'; return; } if (d.own.fade !== null && d.mode === 'free') { d.orient(a5.set(Math.sin(t) * .3, 1, .5).normalize(), null, 5, 4); return; } } // gone, or limp in the water
