@@ -3,7 +3,7 @@
 const make = (name, title, id, nx, nz) => ({
   name, area: 'flood', title, mission: 'flood', weather: 'squall', seed: 3, crew: ['swimmer'], steps: 520, every: 10, clip: { hook: false }, arg: [id, nx, nz],
   setup: new Function(`const ID = ${JSON.stringify(id)}, NX = ${nx}, NZ = ${nz}; const s = S(), d = s.swimmer, h = s.heli, r = s.town.roofs.find(q => q.id === ID); if (!r) throw new Error('no roof ' + ID); for (const w of s.town.weak) w.fate.at = 1e9; go(60);
-    const p = r.world(NX * (r.hw + .5), 0, NZ * (r.half + .5), V3(0, 0, 0)); p.y = s.sea.at(p.x, p.z, s.t, {}).h - .3; const f = V3(-NX, 0, -NZ).applyQuaternion(r.q); pin = V3(r.pos.x + 60, r.pos.y + 45, r.pos.z + 60); putFree(d, p, f); d.own.grip = 1; go(40); { let n = 0; while (!s.eaves() && n++ < 240) go(1); }
+    const pq = r.plan && r.plan.ledges.find(q => !q.rail && (NX ? NX > 0 ? q.x1 > r.hw + .5 : q.x0 < -r.hw - .5 : NZ > 0 ? q.z1 > r.half + .5 : q.z0 < -r.half - .5)), PX = pq ? NX > 0 ? pq.x1 : -pq.x0 : r.hw, p = r.world(NX * (PX + .5), 0, NZ * (r.half + .5), V3(0, 0, 0)); p.y = s.sea.at(p.x, p.z, s.t, {}).h - .3; const f = V3(-NX, 0, -NZ).applyQuaternion(r.q); pin = V3(r.pos.x + 60, r.pos.y + 45, r.pos.z + 60); putFree(d, p, f); d.own.grip = 1; go(40); { let n = 0; while (!s.eaves() && n++ < 240) go(1); }
     const e = s.eaves(), at = e ? e.at.clone() : p.clone(), t = V3(-f.z, 0, f.x); Kit.watch = [d]; Kit.names = ['Rescuer']; AA.tracks = Kit.watch; AA.names = Kit.names; let began = false, up = 0;
     Kit.act = i => { if (!d.haul && !began) { if (i % 30 === 1) hold(0); if (i % 30 === 3) hold(0, false); } }; Kit.done = () => { if (d.haul) began = true; up = began && !d.haul ? up + 1 : 0; return up > 70; };
     Kit.label = () => d.haul ? 'climbing: ' + (d.haul.ph || 'old slide') : began ? 'up' : 'in the water';
@@ -12,5 +12,5 @@ const make = (name, title, id, nx, nz) => ({
     return { roof: ID, rise: e ? +e.rise.toFixed(2) : null, at: !!e };`),
   viewNotes: { side: 'along the edge, level with it', front: 'from on the roof, looking back at them', back: "where the player's own camera is: behind and above, 5 m off", other: 'from above on the other side' }
 });
-module.exports = make('climb-water', 'Out of deep water on to a roof edge 0.8 m up', 'garage', 0, 1);
+module.exports = make('climb-water', 'Out of deep water on to a roof edge 0.8 m up', 'garage', 0, -1);
 module.exports.make = make;
