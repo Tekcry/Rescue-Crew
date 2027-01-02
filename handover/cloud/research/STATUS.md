@@ -2,6 +2,11 @@ WAITING: this cloud session's network settings block every web page (curl and pa
 
 # Cloud research session: status (newest entry at the top)
 
+## 2027-01-02 05:12 UTC - card 7 pushed
+- Commit c03a475: moving a casualty on foot.
+- Inbox read before this card: INBOX.md found on main - READ IT.
+- Cards done: 7 of 12. Next: card 8, casualty into the cabin at the door.
+
 ## 2027-01-02 05:11 UTC - card 6 pushed
 - Commit c3d6f64: losing balance on a roof or rolling deck.
 - Inbox read before this card: no INBOX.md on main.
