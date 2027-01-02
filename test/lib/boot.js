@@ -3,7 +3,7 @@
 //   const B = require('./lib/boot.js')({ more: ['storm/rig', 'storm/town'] }); further game files, in order
 //   GAME=<another checkout> node test/x.js   takes the game's files from there (a branch not merged yet) and the test from here
 const fs = require('fs'), path = require('path');
-const BASE = ['storm/sim', 'storm/limp', 'storm/ships', 'storm/seats', 'storm/wash', 'storm/ai'];
+const BASE = ['storm/sim', 'storm/limp', 'storm/ships', 'storm/rails', 'storm/seats', 'storm/wash', 'storm/ai'];
 module.exports = (o = {}) => {
   const root = (process.env.GAME || path.join(__dirname, '..', '..')).replace(/[\\/]*$/, '');
   if (!globalThis.Rescue || !globalThis.Rescue.Sim) { console.warn = () => {}; require(path.join(root, 'js/math.js')); require(path.join(root, 'js/water.js')); globalThis.THREE = require(path.join(root, 'vendor/three.min.js')); }
