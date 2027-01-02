@@ -129,3 +129,8 @@ Nothing below has been deleted or edited. `stays` = still needed as it is. `kit`
 | `clipping.js`, `joints.js`, `flags.js`, `sea-shot.js`, `sea/hullclip.js`, `fire-run.js`, `preview*.js/.sh`, `release.sh`, `mergeidx.py`, the node measures and reports, the menu checks, the whole playthroughs | - | stay |
 | `lift-pair-pic.js`, the ambulance parts of `boom2-pics.js` | the ambulance pair at the basket | stay: the ambulance people are not jointed bodies (js/fire/medic.js keeps them as x, z, yaw), so the kit has no joints or parts of theirs to measure |
 | the other fire, space and HUD picture one-offs | stills of one moment | not folded yet |
+
+## Refreshing the baselines
+`node handover/tools/kit/refresh.js --out <folder>` runs every scene twice, prints was and now, writes `baseline/*.json` and a commit message. For the orchestrator, at each release, on the merged tree: a list that is older than what is live fails good builds.
+Read the FAIL lines before committing: each is a clash the release adds, and the refreshed list will excuse it from then on.
+One tree gives the same figures every time. If the command says NOT THE SAME TWICE, something in the scene has real time or real chance in it: mend that, do not run it again until it passes.
