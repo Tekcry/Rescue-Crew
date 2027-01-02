@@ -63,3 +63,11 @@ Every browser tool starts Chrome through `handover/tools/flags.js` (graphics car
 
 ## One-off picture scripts
 The other `*-pics.js`, `*-concept.js`, `*-sheet.js`, `*-game.js` and `*-probe.js` files were each written for one look or one fault; their first line says which. Kept as a record.
+
+## Stress test page
+
+`bench/index.html`, on the live site at `/bench/` (not linked from the menu). Opened once on a device it measures what that device can draw, in the game's own scenes, and gives a text to copy and a short code. Full test under 15 minutes, quick test under 3. `?auto=full` starts by itself.
+
+- Read a short code: `node bench/decode.js <code>`.
+- Check the page itself after changing js/main.js or the scenes: `node test/bench-page.js desktop` (also `ipad`, `iphone`: window sizes, not those devices; `ENGINE=webkit`, `BREAK=1`).
+- It reaches into js/main.js by two pieces of its text and says so plainly if they have changed.
