@@ -118,6 +118,7 @@ class Mate {
       const sw = s.swimmer, o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (++this.n % 24) === 0, gap = s.doorGap(sw), p = s.heli.point(V(2.6, -1, .3), V()), x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = Math.min(1, l * .7);
       o.hold = !!s.tow; if (s.wireOff && sw.wet > .3 && act) { if (sw.own.ring && !sw.own.float && l > 5) o.float = true; else if (s.t - sw.own.flareT > 15 && l > 16) o.flare = true; } if (s.downT !== null || l > 16 || s.heli.pos.y - sw.f.c.y > 8) return o; if (gap < 2.9) { o.grab = act; if (gap < 1.6) return o; } o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return o;
     }
+    if (s.swimmer.own.rope) { const o = { x: 0, y: 0, grab: false, clip: false, hold: false }, g = this.aimAt(s); if (g) { this.steer(s, o, g.d.f.c); o.face = Math.atan2(o.x, o.y); o.x = o.y = 0; } return o; } /* down the slide rope: turned to whoever they go to next */
     if (this.led) { const o = this.swimLed(s); if (o) return o; } else if (s.swimmer.own.led) s.swimmer.own.led = null;
     if (s.rig) return this.rigSwim(s);
     const sw = s.swimmer, h = s.heli, g = this.aimAt(s), o = { x: 0, y: 0, grab: false, clip: false, hold: !!(s.carry || s.tow) }, speed = Math.hypot(h.v.x, h.v.z), act = (++this.n % 24) === 0;
