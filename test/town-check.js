@@ -29,7 +29,7 @@ const name = d => d.id || d.name || d.type || d.kind, label = s => name(s.d) + (
 const flagOf = b => Object.keys(b).find(k => !/^[xyz][01]$/.test(k) && k !== 'air' && k !== 'slab') || 'box';
 
 function check(seed) {
-  Dice.seed(seed); const s = new Rescue.Sim('squall', { hold: true, mission: 'flood' }), T = s.town, out = [], fails = [], say = t => { if (!quiet) out.push(t); }, fail = t => { fails.push(t); out.push('FAIL ' + t); };
+  Dice.seed(seed); const s = new Rescue.Sim(['squall', 'storm', 'monster'][(seed - 1) % 3], { hold: true, mission: 'flood' }), T = s.town, out = [], fails = [], say = t => { if (!quiet) out.push(t); }, fail = t => { fails.push(t); out.push('FAIL ' + t); };
   const decks = s.decks.filter(d => d.kind === 'roof' && !d.gone && d.solid), isLine = d => d.solid.some(b => b.wire || b.arm || b.lamp), standable = decks.filter(d => !d.bare);
   const shapes = d => d.solid.map(b => shape(d, b, flagOf(b)));
   // 1. gaps between standable roofs
@@ -74,5 +74,5 @@ function check(seed) {
   return { out, fails, sum };
 }
 let total = 0; const sums = [], kinds = new Map(), fault = l => l.replace(/ at -?[\d.]+, -?[\d.]+, -?[\d.]+/, '').replace(/-?\d+\.\d+ m/g, '# m'); // the same fault on another seed is the same fault
- for (const seed of seeds.length ? seeds : [1, 2, 3]) { const r = check(seed); console.log(`--- seed ${seed}`); for (const l of r.out) console.log(l); console.log(r.sum); sums.push(r.sum); total += r.fails.length; for (const l of r.fails) kinds.set(fault(l), (kinds.get(fault(l)) || 0) + 1); }
+ for (const seed of seeds.length ? seeds : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) { const r = check(seed); console.log(`--- seed ${seed}`); for (const l of r.out) console.log(l); console.log(r.sum); sums.push(r.sum); total += r.fails.length; for (const l of r.fails) kinds.set(fault(l), (kinds.get(fault(l)) || 0) + 1); }
 console.log(`town-check: ${total ? 'FAIL ' + kinds.size + ' different fault' + (kinds.size > 1 ? 's' : '') + ' (' + total + ' lines)' : 'ok'} over ${sums.length} seed${sums.length > 1 ? 's' : ''}`); process.exit(total ? 1 : 0);

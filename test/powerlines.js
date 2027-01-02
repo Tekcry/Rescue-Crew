@@ -4,7 +4,7 @@ globalThis.TOWNREADY = { network: false }; /* the one street line: what a circui
 for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
 (0, eval)(fs.readFileSync(path.join(js, 'storm', 'linesart.js'), 'utf8'));
 let bad = 0; const say = (ok, t, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t + (x !== '' ? ' (' + x + ')' : '')); }, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), HOIST = 2.92, sag = Rescue.sag;
-const make = (W, seed) => { Dice.seed(seed); return new Rescue.Sim(W, { hold: true, mission: 'flood', plights: false }); };
+const make = (W, seed, places = 'old' /* the wires: the same people every time. */) => { Dice.seed(seed); return new Rescue.Sim(W, { hold: true, mission: 'flood', plights: false, places }); };
 const input = (p, a, w) => JSON.parse(JSON.stringify({ solo: true, pilot: { x: p.x, y: p.y, yaw: p.yaw || 0, up: p.up }, crew: [{ ...a, swim: { x: a.x || 0, y: a.y || 0 }, winch: 0 }], swim: { x: a.x || 0, y: a.y || 0 }, winch: w || 0, line: !!p.line, raft: !!p.raft }));
 
 { // ---- the cables themselves ----
