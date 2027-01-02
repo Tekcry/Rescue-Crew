@@ -93,7 +93,7 @@ class Mod extends Ship {
     bay.mods.push(this); this.pos.copy(this.at); this.q.copy(this.hq); this.pp.copy(this.pos); this.pq.copy(this.q); this.done();
   }
   width(z) { return Math.abs(z) <= this.half ? this.hw : 0; }
-  stairs(x, z, over) { if (!this.stair || !this.rise) return null; const F = this.fl_ || (this.fl_ = { ax: 0, az: 1, ox: 0, oy: 0, N: 30, rh: 1.1, rails: (s, e) => this.railed(s, e - this.half + this.land) }); F.oz = this.land - this.half; F.run = (this.half - this.land) * 2; F.rise = this.rise; F.hw = this.hw; F.rail = this.hw - .08; return Rescue.flightOf.on(F, x, z, over) ? F : null; }
+  stairs(x, z, over) { if (!this.stair || !this.rise) return null; const F = this.fl_ || (this.fl_ = { ax: 0, az: 1, ox: 0, oy: 0, N: 42, rh: 1.1, rails: (s, e) => this.railed(s, e - this.half + this.land) }); F.oz = this.land - this.half; F.run = (this.half - this.land) * 2; F.rise = this.rise; F.hw = this.hw; F.rail = this.hw - .08; return Rescue.flightOf.on(F, x, z, over) ? F : null; }
   slope(x, z) { return this.rise ? clamp((z + this.half - this.land) / (this.half * 2 - this.land * 2), 0, 1) * this.rise : 0; }
   level(x, z) { return this.slope(x, z); }
   cell(x, z) { return clamp(Math.floor((z + this.half) / (this.half * 2) * this.nz), 0, this.nz - 1) * this.nx + clamp(Math.floor((x + this.hw) / (this.hw * 2) * this.nx), 0, this.nx - 1); }
