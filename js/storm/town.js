@@ -12,7 +12,7 @@ const FLOOD = { squall: { rise: 2.3, T: 420, run: 1.2, chop: .8 }, storm: { rise
 const CHOP = [[.1, 11, 10], [.07, 6.3, 50], [.045, 3.7, -40], [.03, 2.3, 75], [.018, 1.4, -70]];
 const STREETS = [[0, 9, 1], [48, 6, .8], [-52, 6, .7]]; // [middle, half width, share of the full current]. They all run downstream, towards +Z.
 const CROSS = [28.4, 44.6]; // Bridge Street: from z to z, from the school, over the other three, to the foot of the helipad hill. It lies across the stream, so there is no current along it, only less in the way
-const BRIDGE = 126, CATCH = BRIDGE - 4.2, SPAN = 98, EDGE = 150; // SPAN: half the length of the railway bridge, from bank to bank
+const BRIDGE = 126, CATCH = BRIDGE - 4.2, SPAN = 98, EDGE = 150, PIERS = [-91, -70, -56, -42, -28, -14, 0, 14, 28, 42, 56, 70, 91] /* the middle of each pier; the channel goes under the wide span at the east end */; // SPAN: half the length of the railway bridge, from bank to bank
 // The river itself: its channel runs behind the east houses, close under their back fences where it bends round the foot of the helipad hill, and out under the last span of the railway bridge. [half width, share of the full current].
 // Why 1.6: by Manning's formula speed goes with depth to the power of two thirds, and the channel is some 5 m deeper than the street, which makes about twice the open street; the bends and the snags take some of that off.
 // In the lee of the hill, where the boat is moored, the water is slack. The gums in TREES stand on its two banks; art.js FLOW does the same sums for the picture
@@ -21,7 +21,10 @@ const RIVER = [7, 1.6], riverX = z => { const u = (z + 12) / 34; return 82 - 5.5
 function flow(x, z, t, U, o) {
   let k = .28; for (const [c, w, s] of STREETS) { const u = (x - c) / w, g = s / (1 + u * u * u * u); if (g > k) k = g; } { const u = (x - riverX(z)) / RIVER[0]; let g = RIVER[1] / (1 + u * u * u * u); const a = (x - LEE[0]) / LEE[2], b = (z - LEE[1]) / LEE[3]; g *= 1 - LEE[4] / (1 + a * a * a * a + b * b * b * b); if (g > k) k = g; } if (z > CROSS[0] && z < CROSS[1] && k < .45) k = .45;
   const slow = clamp(.45 + Math.abs(z - CATCH - 1) / 14, .45, 1); // it backs up at the bridge and runs free again beyond it
-  o.z = U * k * slow * (1 + .12 * Math.sin(t * .31 + x * .05)); o.x = U * k * slow * .16 * Math.sin(z * .045 + t * .17); return o;
+  o.z = U * k * slow * (1 + .12 * Math.sin(t * .31 + x * .05)); o.x = U * k * slow * .16 * Math.sin(z * .045 + t * .17);
+  // The stream parts in front of a pier and runs off to either side of it: what it brings is turned round the pier, not held flat against its face for good
+  if (z > BRIDGE - 7 && z < BRIDGE + 2.4) for (const p of PIERS) { const d = x - p; if (d > 2.2 || d < -2.2) continue; const w = clamp((z - BRIDGE + 7) / 3, 0, 1) * clamp((2.2 - Math.abs(d)) / .6, 0, 1); o.x += (d < 0 ? -1 : 1) * Math.max(.5, U * k) * .8 * w; break; }
+  return o;
 }
 
 // A building, a bus, a pole or a tree: something fixed that stands out of the water. y = 0 is the eaves, or the flat of the roof.
@@ -113,7 +116,7 @@ const PLAN = [
   ['school', 'flat', -98, 10, 0, 8, 13, 5.2, { col: 0xc9b28a, floors: 2, civic: 'school', sign: 'RIVERTON SCHOOL', solid: [unit(-4, -8), unit(-4, -5.4), hut(4, 8.5)] }],
   ['fire', 'flat', 105, 52.6, -P90, 6.5, 9, 4.6, { col: 0xd9c7b0, floors: 2, civic: 'fire', sign: 'FIRE STATION', solid: [box(2.6, 5.4, 0, 6.5, -7.6, -4.8, { hose: 1 }), unit(-3, 4)] }],
   // the railway bridge, across the bottom of the town. The water goes under it; what the water carries stops against its piers.
-  ['bridge', 'bridge', 0, BRIDGE, P90, 3, SPAN, 4.9, { deep: 1.3, solid: [-91, -70, -56, -42, -28, -14, 0, 14, 28, 42, 56, 70, 91] /* the channel goes under the wide span at the east end */.map(z => box(-2.4, 2.4, -7.5, -1.3, z - 1, z + 1, { pier: 1 })) }]
+  ['bridge', 'bridge', 0, BRIDGE, P90, 3, SPAN, 4.9, { deep: 1.3, solid: PIERS.map(z => box(-2.4, 2.4, -7.5, -1.3, z - 1, z + 1, { pier: 1 })) }]
 ];
 // The rest of the town: nobody is waiting on these, but they are just as solid. Houses stand in rows, each with its front to its own street. [name, x, z, heading, two floors, front verandah: the side it is on]
 const WALL = [0xe8d9b5, 0xb9cfd6, 0xd6c9e0, 0xcfe0c4, 0xe6c9a8, 0xd9b6a2, 0xc4d6c9, 0xe0c9c9], TILE = [0x9a4a3a, 0x4a5560, 0x6a4a5a, 0x8a5a3c, 0x7a3f36, 0x56606a];
