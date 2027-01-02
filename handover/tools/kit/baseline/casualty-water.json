@@ -1,12 +1,10 @@
 {
  "scene": "casualty-water",
- "from": "swimming cdeb10ac",
+ "from": "swim-work 43d60e02",
  "runs": 2,
  "steps": 361,
  "pairs": {
-  "Casualty: head | Casualty: left hand": 9,
-  "Casualty: head | Casualty: right hand": 7.7,
-  "Casualty: left forearm | Casualty: torso": 4.8,
+  "Casualty: head | Casualty: right hand": 7.9,
   "Casualty: left hand | Casualty: left upper arm": 2.4,
   "Casualty: right hand | Casualty: right upper arm": 2.2
  }

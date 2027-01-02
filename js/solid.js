@@ -16,7 +16,7 @@ const thing = (name, parts) => { const T = { name, parts, boxes: parts.filter(p 
 
 // A building as town.js makes one: walls from the eaves down, the roof to stand on unless it is bare, and what stands on the roof
 function building(name, o) {
-  const parts = [box('walls', -o.hw, o.hw, -o.deep, -.02, -o.half, o.half, { stand: false, under: o.deep < 2 })];
+  const parts = o.walls === false ? [] : [box('walls', -o.hw, o.hw, -o.deep, -.02, -o.half, o.half, { stand: false, under: o.deep < 2 })]; // walls: false for a cable, which has no body of its own
   if (!o.bare) parts.push(deck('roof', o.hw, o.half, { pitch: o.pitch, hip: o.hip, sink: Math.min(1.1, o.deep * .5) }));
   for (const p of o.on || []) parts.push(o.bare && p.stand ? { ...p, stand: false } : p);
   return thing(name, parts);
@@ -24,7 +24,7 @@ function building(name, o) {
 // The declaration of a live Roof (js/storm/town.js), read from the fields its own collision uses
 function fromDeck(d) {
   const kind = b => Object.keys(b).find(k => !/^[xyz][01]$/.test(k) && k !== 'air' && k !== 'slab' && b[k] === 1) || 'box';
-  return building(d.id || d.type || 'roof', { hw: d.hw, half: d.half, deep: d.deep, pitch: d.pitch, hip: !!(d.plan && d.plan.roof.shape === 'hip'), bare: d.bare, on: d.solid.filter(b => !b.body).map((b, i) => box(kind(b) + ' ' + (i + 1), b.x0, b.x1, b.y0, b.y1, b.z0, b.z1, { blocks: b.air ? 'air' : 'all', stand: !d.bare && !b.air, under: b.y0 > 0 || !!b.slab })) });
+  return building(d.id || d.type || 'roof', { hw: d.hw, half: d.half, deep: d.deep, pitch: d.pitch, hip: !!(d.plan && d.plan.roof.shape === 'hip'), bare: d.bare, walls: d.solid.some(b => b.body), on: d.solid.filter(b => !b.body).map((b, i) => box(kind(b) + ' ' + (i + 1), b.x0, b.x1, b.y0, b.y1, b.z0, b.z1, { blocks: b.air ? 'air' : 'all', stand: !d.bare && !b.air, under: b.y0 > 0 || !!b.slab })) });
 }
 
 // How high the deck is at x (and z, when the roof is hipped: it falls to the ends as well). caved: how deep a hollow it has become (Roof.cavedIn)
