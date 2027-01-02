@@ -1,0 +1,3 @@
+// A rescuer with no strength left in open water: the drowning response at the surface, under, limp, and the body afloat face down. The wait under water is the game's own, 15 s in all; then it takes some seconds to come up.
+module.exports = require('./_falls.js')('drown-tired', 'Worn out in the water: struggles, goes under, limp, floats face down', { area: 'water', mission: 'trawler', steps: 1980, every: 66, cam: [3.4, .5, 1.6], fov: 40, slow: .5,
+  go: `const T = s.boats[0]; pin = V3(T.pos.x + 90, 26, T.pos.z + 30); loose(d); face = V3(0, 0, 1); d.place(V3(T.pos.x + 45, -.3, T.pos.z + 10), face); d.own.grip = 1; go(180); d.own.grip = .001; d.own.finsOff = false; go(30);` });
