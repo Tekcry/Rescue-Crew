@@ -21,6 +21,14 @@ The assistant takes the casualty in first; the rescuer waits on the hook and tak
 - AI rescuer goes straight back down when somebody is still to be fetched, and sits when the cabin is full, nobody is left, or they need rest. Traced headless with AI rescuer and AI pilot, trawler squall and trawler storm (6 of 6 saved).
 - AI pilot treats somebody on the hook at the door as home: flies, ferries and lowers again only when still over the next person.
 
+## E. The dead stay clipped on (owner's ruling, added 2 Jan)
+- A casualty in the strop or basket, and a rescuer on the hook, stay on it when killed and hang limp. A rescuer killed with a casualty in the strop: both stay on. `rc2-dead-on-hook.jpg`.
+- Wound in: a dead casualty is brought in by the operator like anyone else, arms hanging, and strapped in. A dead rescuer is laid on the cabin floor. The AI pilot winds a body in by itself.
+- Lowered: once it lies on something, or in the water, with the wire slack for 1.5 s, the hook is let off.
+- A body aboard counts as lost, not saved, takes a seat until the base, and is carried off there. The relief rescuer comes as before.
+- Anybody only held, or not hooked yet, still falls.
+- The tests that touched the old drop (powerlines, fall, lives, respawn, relief, noguard, hurt, bodies): results in the WAITING message. None was changed. New test: `test/dead-on-hook.js`, 16 checks.
+
 ## Tests whose expectation changed (owner's order, 2 Jan)
 - `skid.js`: "wound up again they are seated, no button" is now "they stay on the hook at the door", plus "winch down at once" and "one press sits them".
 - `skid.js`: after a casualty, "rescuer is seated" is now "stays on the hook and can go straight down".
@@ -35,5 +43,7 @@ The assistant takes the casualty in first; the rescuer waits on the hook and tak
 - Pair at the door: casualty's legs through the rescuer's right leg, 24 cm at most, 0.7 s.
 - Spare strop goes through the rescuer's helmet for 0.1 s (30 cm) as the next one is put on the hook.
 - On the wire the pair overlap from some meeting sides (above).
+- A dead rescuer's body glides from the door to the floor in 1.2 s with no hand on it: rough. Their head stays in line with the body, it does not loll.
+- A dead casualty is walked to the seat on their own feet, held up by the operator for the first part only: rough.
 - Not looked at: the operator's hand on the rescuer's back going out.
 - Not tested: a real online game, a controller, an iPad.
