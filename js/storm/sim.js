@@ -138,7 +138,7 @@ const CRAWL = [[0, .41, .9, .08], [.13, .4, .89, .17], [.25, .36, .64, .4], [.38
 function along(K, p) { p -= Math.floor(p); const n = K.length; let i = n - 1; while (i && K[i][0] > p) i--; const at = j => { const q = K[(j + n) % n]; return [q[0] + Math.floor(j / n), q[1], q[2], q[3]]; }, A = at(i - 1), B = at(i), C = at(i + 1), D = at(i + 2), h = C[0] - B[0], u = (p - B[0]) / h, u2 = u * u, u3 = u2 * u, out = [0, 0, 0];
   for (let j = 1; j < 4; j++) out[j - 1] = (2 * u3 - 3 * u2 + 1) * B[j] + (u3 - 2 * u2 + u) * h * (C[j] - A[j]) / (C[0] - A[0]) + (3 * u2 - 2 * u3) * C[j] + (u3 - u2) * h * (D[j] - B[j]) / (D[0] - B[0]); return out; }
 // where somebody in tow lies: the middle of their trunk so far out to the side of the rescuer's and so far behind it. The head, as wide as the shoulders, is then beside the rescuer's arm and the neck a straight arm away
-const TOW = { out: .72, back: .5 };
+const TOW = { out: .76, back: .62 };
 // how hard an arm pulls at a point of its stroke: nothing until the catch, most as the hand passes the chest
 const pull = p => { p -= Math.floor(p); return p > .13 && p < .5 ? .5 - .5 * Math.cos((p - .13) / .37 * 2 * Math.PI) : 0; };
 class Doll {
