@@ -3,7 +3,7 @@
 // node test/soak.js --minutes 90 --at-once 3 --from 1000     a long one. --from: the first seed. --only trawler,storm  words every rescue must have (mission, weather, day or night, crew). --out file: a line for each rescue as it ends
 // node test/soak.js --play trawler storm night pilot 1234    exactly that rescue again, in this window; V=1 a line every 10 s, UNTIL=step stops there, V=step from there on every step
 // Crews: pilot (a person flies, an AI rescuer), rescuer (a person rescues, an AI pilot), two (both people). Fire: pilot works the truck alone, rescuer goes in with the AI on the truck. Space and Dead Air have no AI beside people: rescuer is one person, two is two.
-// The people: for the first four minutes they change their minds every few seconds (see WILD); after that they only do their work, as the game's own crew would, so a rescue has every chance to end.
+// The people: for the first 200 seconds they change their minds every few seconds (see WILD); after that they only do their work, as the game's own crew would, so a rescue has every chance to end.
 // FAIL: an error, a step that never comes back, a value that is not a number, somebody far outside the world, an AI that does nothing useful for 60 s with work in reach and nothing in the way, somebody alive at the end who nobody ever got to, a rescue that does not end.
 // Every find says mission, weather, day or night, crew, seed and step. NOT COVERED: what is drawn and heard, the menus, online play (test/same.js).
 const fs = require('fs'), path = require('path'), { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), root = path.join(__dirname, '..');
