@@ -32,7 +32,7 @@ Object.assign(Mate.prototype, {
     }
     if (O.kind === 'there') {
       const d = this.who(s); if (d && !(d.own ? d.mode === 'free' || d.mode === 'off' : OUT[d.state])) { this.done(s, '', { kind: s.loose ? 'over' : 'hold' }); return this.hang(s, o, f); }
-      if (!s.loose && sw.mode !== 'sill' && sw.mode !== 'gun' && busy) return this.hang(s, o, f); const p = d ? d.f.c : V(O.at.x, O.at.y, O.at.z), v = d ? d.g : s.decks.find(v => !v.gone && !v.raft && v.open && s.holds2(v, p)) || null;
+      if (!s.loose && !this.indoors(s, sw) && sw.mode !== 'gun' && busy) return this.hang(s, o, f); const p = d ? d.f.c : V(O.at.x, O.at.y, O.at.z), v = d ? d.g : s.decks.find(v => !v.gone && !v.raft && v.open && s.holds2(v, p)) || null;
       const near = this.over(s, o, f, p, v, s.seated(sw) && v && v.helipad, sw.mode === 'off' && !sw.g); if (near < 8 && O.end) { O.end = false; this.bid = true; } /* there: from here it is an order like any other, and lapses in its time */ if (s.loose && near < 8 && flat(sw.f.c, p) < 16) this.done(s, '', { kind: 'over' }); return o; // there, and so is the swimmer: stay with them
     }
     if (O.kind === 'over' && s.loose && !s.hung && sw.mode !== 'dead') { this.keepAt = null; this.over(s, o, f, sw.f.c, sw.g, false, true); return o; }
@@ -61,6 +61,7 @@ Object.assign(Mate.prototype, {
   // The winch follows the swimmer: down when they climb out, up when they have someone or ask to come up, and the hook waits near them when they are off it
   reelLed(s) {
     const sw = s.swimmer, h = s.heli, hp = s.hoistNow, R = s.rig; if (['sill', 'gun', 'in', 'out'].includes(sw.mode)) { this.rise = false; this.reelTo = 0; return 0; } const w = this.reelTo; if (w) { if (w < 0 ? s.L < LMIN + .4 || !s.lead && !s.hung && s.L < s.C.home + 1 : s.L > 50) this.reelTo = 0; return w; } if (this.skidWait(s, sw)) { this.rise = false; return 0; }
+    if (this.indoors(s, sw)) { this.rise = false; const k = this.order && this.order.kind; if (k === 'back' || k === 'base') return 0; if (k === 'down') return Math.hypot(h.v.x, h.v.z) < 3.5 && !s.inbound ? 1 : 0; return R ? this.rigReel(s) : this.doorReel(s, sw); }
     if (s.loose) { this.rise = false; if (s.hung) return -1; const at = R ? sw.g && sw.g.rig ? R.spot(sw.f.hip, sw.g) || sw.f.c : sw.f.c : sw.g && sw.g.open ? Mate.meet(sw.g, sw.f.c) : sw.f.c; if (flat(hp, at) > 12 || this.order && this.order.kind === 'base') return s.L > 6 ? -1 : 0; if (R && sw.g && sw.g.rig && s.hook.y < sw.f.hip.y - 1.1 && s.L > 4) return -1; const k = s.L - Math.hypot(hp.x - at.x, hp.y - at.y - (R ? .9 : 0), hp.z - at.z); return k > 2.4 ? -1 : k < .55 ? 1 : 0; }
     if (s.wantUp) this.rise = true; if (this.fitting(s)) return 0; if (s.carry || this.rise || sw.own.rise) return -1; const run = s.L - Math.hypot(hp.x - sw.f.hip.x, hp.y - sw.f.hip.y, hp.z - sw.f.hip.z), t = this.order && this.order.kind === 'there' ? this.who(s) : null, v = t && t.state === 'deck' && t.g; if (!R && !sw.g && v && v.open && Mate.meet(v, t.f.hip).y - 1.3 > sw.f.hip.y) return -1; /* came down beside the ship: back up and over the rail */ if (sw.g) return run > 9 ? -1 : run > 4 ? 0 : 1; if (sw.wet > .35) return run > 7 ? -1 : run > 3 ? 0 : 1; /* no great loops of slack */ const wh = s.sea.at(sw.f.c.x, sw.f.c.z, s.t, {}).h; return s.L < h.pos.y - wh + 3 ? 1 : 0;
   },
@@ -82,13 +83,13 @@ Object.assign(Mate.prototype, {
     if (sw.mode === 'off') {
       if (s.carry) { if (s.latched && this.last !== 'said') { this.last = 'said'; say('Bring us up'); } g0.only = s.carry; g0.idle = false; return null; } // somebody in hand: clipped on, and up
       this.n++; const d = this.last && this.last !== 'said' && OUT[this.last.state] ? this.last : null; if (d) { to(d.f.c, 1.05, v ? 5 : 3.4); if (this.gentle(s, d, 1.95)) o.hold = !s.spent; if (d.f.c.distanceTo(sw.f.c) > 6) this.last = null; return o; } if (this.last !== 'said') this.last = null;
-      if (!l.length) { if (s.L < LMIN + 2 && act && s.canClimb) o.grab = true; return o; } // nobody here: on their feet and still on the hook, ready to be moved on
+      if (!l.length) { if (s.L < LMIN + 2 && act && s.canClimb && (!this.indoors(s, sw) || this.noRoom(s) || !this.aimAt(s) || s.basketFor)) o.grab = true; return o; } // nobody here: on their feet and still on the hook, ready to be moved on
       if (v ? !v.keel : wet && l.length > 1 && !rough && s.grip > .55) { if (act) o.clip = true; return o; } g0.only = l[0]; g0.idle = false; this.n--; return null; // one in the water, or a sea nobody lets go of a rope in: straight to them, still on the hook
     }
     if (!s.loose) return o; const gap = s.hookGap(), mine = s.tow && !s.tow.own ? s.tow : null, rest = l.filter(d => d !== mine), hk = s.hook; if (own.fade !== null) return null;
     if (this.last && this.last !== 'said') { this.n++; if (!OUT[this.last.state] || s.hung) this.last = null; else { if (gap > 1.3) to(hk, .5, v ? 5 : 3.4); if (act && gap < 2.5) o.clip = true; if (gap > 7) this.last = null; return o; } } // the last one stands ready: on to the hook, and then they take them by the harness
     if (!(this.pick && OUT[this.pick.state] && l.includes(this.pick))) this.pick = l[0] || null; const d = mine || this.pick; if (!d) { g0.idle = true; return null; } // all seen to: back to the hook
-    if (mine && !rest.length && !s.hung && gap < 2.6 /* a wire that bears on the step under the door stops a little shorter of them than a plumb one */ && (mine.strop >= 1 || s.stropFor(mine, sw) === null) && s.aboard < s.cap) { this.last = mine; this.n++; return o; } // nobody after this one
+    if (mine && !rest.length && !s.hung && gap < 3.2 /* they fit the strop up to 2.7 m from the hook, and at 2.6 it was luck whether the last one went up alone */ && (mine.strop >= 1 || s.stropFor(mine, sw) === null) && s.aboard < s.cap) { this.last = mine; this.n++; return o; } // nobody after this one
     if (!wet) { g0.only = d; g0.idle = false; return null; }
     // Swimming, off the hook: to the nearest, strop on, over to the hook and on it, then the next
     this.n++; if (s.grip < .3) { o.hold = false; if (gap > 1.3) to(hk); if (act && gap < 2.5 && !s.hung) o.clip = true; return o; } if (!mine) { to(d.f.c, 1.15); if (this.gentle(s, d, 1.9)) o.hold = !s.spent; return o; }
