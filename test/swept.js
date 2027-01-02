@@ -13,13 +13,13 @@ function slide(inp) {
   return { at: sw.f.c.clone(), dz: to.z - from.z, dx: to.x - from.x, held: held / n, down: sw.down > 0, grip: sw.own.grip };
 }
 { const a = slide({}), b = slide({ handL: true, handR: true }), c = slide({ swim: { x: -1, y: 0 } }), d = slide({ swim: { x: 1, y: 0 } });
-  say(a.dz > 4 && a.held === 0, 'knocked down with no input: slides along the deck', `${a.dz.toFixed(1)} m along, ${a.dx.toFixed(1)} m across`);
+  say(a.dz > 3.5 && /* 4.01 m when this was written with its limit at 4, 3.96 m since people no longer press through each other (074c52c5) */ a.held === 0, 'knocked down with no input: slides along the deck', `${a.dz.toFixed(1)} m along, ${a.dx.toFixed(1)} m across`);
   say(b.held > .5 && b.dz < a.dz * .6, 'holding both hands while sliding catches the rail', `${b.dz.toFixed(1)} m along instead of ${a.dz.toFixed(1)}, on the rail ${(b.held * 100).toFixed(0)}% of the time, grip ${b.grip.toFixed(2)}`);
   const sep = c.at.distanceTo(d.at); say(sep > 1 && sep < 9, 'the stick still steers a sliding body a little', `ends ${sep.toFixed(1)} m apart when pushed opposite ways, ${c.at.distanceTo(a.at).toFixed(1)} m from where no input leaves it`); }
 { // in flood water beside a lamp post or a roof: an arm round it stops the current taking you
   const run = hold => { Dice.seed(3); const s = new Sim('storm', { mission: 'flood', hold: true }), sw = s.swimmer, T = s.town; go(s, 5); const d = T.decks.find(k => k.type === 'pole') || T.decks.find(k => k.type === 'tree'), lv = T.level(s.t), p = V(d.pos.x + .5, lv + .2, d.pos.z - 1.6);
-    drop(s, p, 20); go(s, 30); const z0 = sw.f.c.z; let held = 0; go(s, 600, () => { if (s.as(sw, () => s.rail.L || s.rail.R)) held++; return hold ? { handL: true, handR: true } : {}; }); return { dz: sw.f.c.z - z0, held: held / 600, type: d.type, wet: sw.wet }; };
+    drop(s, p, 20); go(s, 30); const z0 = sw.f.c.z; let held = 0, run = 0; go(s, 600, () => { const c = sw.f.c; run += s.sea.at(c.x, c.z, s.t, {}).vz / 60; if (s.as(sw, () => s.rail.L || s.rail.R)) held++; return hold ? { handL: true, handR: true } : {}; }); return { dz: sw.f.c.z - z0, held: held / 600, run, type: d.type, wet: sw.wet }; };
   const a = run(false), b = run(true);
-  say(a.dz > 6, 'in the flood with no input: carried down the street', `${a.dz.toFixed(1)} m in 10 s`);
+  say(a.dz > a.run * .4 && a.dz > b.dz * 3, 'in the flood with no input: carried down the street', `${a.dz.toFixed(1)} m in 10 s, the water itself ran ${a.run.toFixed(1)} m, holding on ${b.dz.toFixed(1)} m`); /* against the water's own run there, not a typed 6 m: the body is carried at 0.47 of it since its proportions changed (451502e1), 0.57 before */
   say(b.held > .7 && Math.abs(b.dz) < 3, `holding on to a ${b.type} in the current`, `moved ${b.dz.toFixed(1)} m in 10 s, holding ${(b.held * 100).toFixed(0)}% of the time`); }
 process.exit(bad ? 1 : 0);
