@@ -30,8 +30,9 @@ const gap = (a, b) => { const h = cross(a.pts, b.pts) ? 0 : flat(a.pts, b.pts), 
 const name = d => d.id || d.name || d.type || d.kind, label = s => name(s.d) + (s.what ? ' ' + s.what : '');
 const flagOf = b => Object.keys(b).find(k => !/^[xyz][01]$/.test(k) && k !== 'air' && k !== 'slab') || 'box';
 
+const WX = ['squall', 'storm', 'monster']; // seed 1 a squall, 2 a storm, 3 a monster, 4 a squall again and so on: who is where is drawn for each
 function check(seed) {
-  Dice.seed(seed); const s = new Rescue.Sim('squall', { hold: true, mission: 'flood' }), T = s.town, out = [], fails = [], say = t => { if (!quiet) out.push(t); }, fail = t => { fails.push(t); out.push('FAIL ' + t); };
+  Dice.seed(seed); const s = new Rescue.Sim(WX[(seed - 1) % 3], { hold: true, mission: 'flood' }), T = s.town, out = [], fails = [], say = t => { if (!quiet) out.push(t); }, fail = t => { fails.push(t); out.push('FAIL ' + t); };
   const decks = s.decks.filter(d => d.kind === 'roof' && !d.gone && d.solid), isLine = d => d.solid.some(b => b.wire || b.arm || b.lamp), standable = decks.filter(d => !d.bare);
   const shapes = d => d.solid.map(b => shape(d, b, flagOf(b)));
   // 1. gaps between standable roofs
@@ -51,10 +52,12 @@ function check(seed) {
   for (const d of s.people) { if (d.state === 'lost' || d.state === 'safe' || d.state === 'aboard') continue; spots++; const c = d.f.c, feet = Math.min(d.p.fL.y, d.p.fR.y, d.f.hip.y), head = d.p.hd.y, pt = [c.x, c.z], why = [];
     // something real under them: a floor of some deck within 0.6 m under the feet or hips, or (sat on something in the street) a box top or a stuck vehicle within 1.5 m
     let under = 1e9, on = ''; for (const k of s.decks) { if (k.gone || !k.floor || !k.local) continue; const l = k.local(c, new THREE.Vector3()), f = k.floor(l.x, l.y + .3, l.z); if (f > -50) { const y = k.world(l.x, f, l.z, new THREE.Vector3()).y, e = feet - y; if (Math.abs(e) < Math.abs(under)) { under = e; on = name(k); } } }
+    { const N = Rescue.valleyNet; if (Math.abs(under) > .6 && N && N.PORCHES && Math.hypot(c.x, c.z) > 120) { const near = (y, what) => { if (Math.abs(feet - y) < Math.abs(under)) { under = feet - y; on = what; } }; near(N.height(c.x, c.z), 'the hillside'); /* the valley: its ground, and the steps, floors and roofs of its houses' verandahs */
+      for (const P of N.PORCHES) { const dx = c.x - P.x, dz = c.z - P.z, x = dx * P.c - dz * P.s, z = dx * P.s + dz * P.c; for (const q of P.parts) if (x > q.x0 - .1 && x < q.x1 + .1 && z > q.z0 - .1 && z < q.z1 + .1) near(P.y + q.y0 + (q.y1 - q.y0) * (z - q.z0) / (q.z1 - q.z0), P.b.id + "'s verandah"); } } }
     if (Math.abs(under) > .6 && d.car) on = 'their own car (sim: d.car)'; else if (Math.abs(under) > .6) { let near = 1e9, what = ''; for (const q of decks.flatMap(shapes)) { const h = inside(pt, q.pts) ? 0 : Math.min(...q.pts.map((p, i) => segD(pt, p, q.pts[(i + 1) % 4]))), v = Math.max(0, q.y0 - head, feet - q.y1), e = Math.hypot(h, v); if (e < near) { near = e; what = label(q); } } for (const k of (T && T.stuck) || []) { const e = Math.hypot(k[1] - c.x, k[2] - c.z); if (e < near) { near = e; what = 'stuck ' + k[0]; } }
       if (near > 1.5) why.push(`nothing to stand or sit on (nearest ${what || 'nothing'} ${fx(near)} m)`); else on = what + ' (sat or holding, ' + fx(near) + ' m)'; }
     for (const q of decks.flatMap(shapes)) { if (q.flags.air || q.flags.wire) continue; if (inside(pt, q.pts) && c.y > q.y0 + .15 && c.y < q.y1 - .15) { const l = q.d.local(c, new THREE.Vector3()), f = q.d.floor ? q.d.floor(l.x, l.y + .3, l.z) : -99; if (q.flags.body && f > -50 && l.y >= f - .2) continue; /* on a pitched roof the middle of the body is above the eaves: that is on it, not in it */ why.push(`INSIDE ${label(q)}`); break; } }
-    for (const q of overhead) { if (q.y1 < head) continue; const h = inside(pt, q.pts) ? 0 : Math.min(...q.pts.map((p, i) => segD(pt, p, q.pts[(i + 1) % 4]))); if (h < OVER) { why.push(`${label(q)} ${fx(h)} m off, overhead (top ${fx(q.y1 - head)} m over the head): the winch cannot come straight down`); break; } }
+    for (const q of overhead) { if (q.y1 < head) continue; const h = inside(pt, q.pts) ? 0 : Math.min(...q.pts.map((p, i) => segD(pt, p, q.pts[(i + 1) % 4]))); if (h < OVER) { if (q.flags.air && d.state === 'hull' && Math.hypot(c.x - q.d.pos.x, c.z - q.d.pos.z) < 1.5) { say(`note spot ${d.name} is in ${name(q.d)} or holding its trunk, under its leaves: reached by a swimmer, not by the hook straight down`); continue; } why.push(`${label(q)} ${fx(h)} m off, overhead (top ${fx(q.y1 - head)} m over the head): the winch cannot come straight down`); break; } }
     if (why.length) { badSpots++; fail(`spot ${d.name} (${d.state}) at ${fx(c.x, 1)}, ${fx(c.y, 1)}, ${fx(c.z, 1)}: ${why.join('; ')}`); } else say(`spot ${d.name} (${d.state}) on ${on}, feet ${fx(under > 1e8 ? 0 : under)} m over it: ok`); }
   // 4. the ground
   const art = fs.existsSync(path.join(root, 'js/storm/townart.js')) ? fs.readFileSync(path.join(root, 'js/storm/townart.js'), 'utf8') : '', N = Rescue.valleyNet, own = /const rawH = \(x, z\) =>/.test(art); let ground;
@@ -65,5 +68,5 @@ function check(seed) {
   return { out, fails, sum };
 }
 let total = 0; const sums = [], kinds = new Map(), fault = l => l.replace(/ at -?[\d.]+, -?[\d.]+, -?[\d.]+/, '').replace(/-?\d+\.\d+ m/g, '# m'); // the same fault on another seed is the same fault
- for (const seed of seeds.length ? seeds : [1, 2, 3]) { const r = check(seed); console.log(`--- seed ${seed}`); for (const l of r.out) console.log(l); console.log(r.sum); sums.push(r.sum); total += r.fails.length; for (const l of r.fails) kinds.set(fault(l), (kinds.get(fault(l)) || 0) + 1); }
+ for (const seed of seeds.length ? seeds : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) { const r = check(seed); console.log(`--- seed ${seed}`); for (const l of r.out) console.log(l); console.log(r.sum); sums.push(r.sum); total += r.fails.length; for (const l of r.fails) kinds.set(fault(l), (kinds.get(fault(l)) || 0) + 1); }
 console.log(`town-check: ${total ? 'FAIL ' + kinds.size + ' different fault' + (kinds.size > 1 ? 's' : '') + ' (' + total + ' lines)' : 'ok'} over ${sums.length} seed${sums.length > 1 ? 's' : ''}`); process.exit(total ? 1 : 0);
