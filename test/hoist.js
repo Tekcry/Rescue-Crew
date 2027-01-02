@@ -1,6 +1,6 @@
 // The wire and its hook: wound right in they stay snug under the winch in any wind and however the helicopter is thrown about; paid out they swing, but never up and round it.  node test/hoist.js
 const fs = require('fs'), R = __dirname + '/../'; console.warn = () => {}; require(R + 'js/math.js'); require(R + 'js/water.js'); globalThis.THREE = require(R + 'vendor/three.min.js');
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) if (fs.existsSync(R + 'js/storm/' + f + '.js')) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) if (fs.existsSync(R + 'js/storm/' + f + '.js')) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
 const V = (x, y, z) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, t, n = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, n); };
 const lean = s => { const h = s.heli, p = s.hoistNow, d = V(0, -1, 0).applyQuaternion(h.q), m = q => V(q.x - p.x, q.y - p.y, q.z - p.z).angleTo(d) * 57.3; return [m(s.hook), Math.max(...s.cable.slice(0, 3).map(m))]; };
 for (const w of ['storm', 'monster']) for (const L of [1, 3, 12]) { // flown hard, with nobody on it

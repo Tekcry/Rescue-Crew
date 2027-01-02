@@ -3,7 +3,7 @@
 // After the loss nobody touches a control. Before this rule the rescue never ended: "done" needs a PARKED helicopter beside the swimmer at base, and "crew" needs every swimmer dead.
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
 const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn;
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim } = Rescue; let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t); };
 const idle = { x: 0, y: 0, yaw: 0, up: 0, winch: 0 };
 // one rescue: flown by the AI until the helicopter is lost (when: s => true), then nobody touches anything for `after` seconds. Returns how it stood at the loss and at the end

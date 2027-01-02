@@ -1,7 +1,7 @@
 // The lives rule in the helicopter missions: death is real, a relief comes after 45 s on the easiest setting (as often as needed), after 90 s once on the middle one and never on the hardest;
 // those aboard a crash are killed or thrown clear by how hard it was; with nobody left and nothing coming the rescue ends. node test/lives.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
-const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'seats', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'rails', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'seats', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim, ROTOR } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n, x); };
 const inp = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, winch: 0, swim: { x: 0, y: 0 }, crew: [] }, make = (w, m = 'trawler', o = {}) => { Dice.seed(3); const s = new Sim(w, { hold: true, mission: m, ...o }); for (let i = 0; i < 30; i++) s.step(inp); return s; };
 // run until f says so, or T seconds; answers how long it took, or null

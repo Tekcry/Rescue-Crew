@@ -1,6 +1,6 @@
 // The building table (Rescue.TOWN, js/storm/town.js): every building of the flooded town is written down once, and the sim is built from it. node test/town-table.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..', 'js'); console.warn = () => {}; require(path.join(js, 'math.js')); require(path.join(js, 'water.js')); globalThis.THREE = require(path.join(__dirname, '..', 'vendor/three.min.js'));
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
 let bad = 0; const say = (ok, t, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t + (x !== '' ? ' (' + x + ')' : '')); }, near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
 const T = Rescue.TOWN; Dice.seed(1); const s = new Rescue.Sim('squall', { hold: true, mission: 'flood', plights: false }), decks = s.decks.filter(d => d.plan);
 say(decks.length === T.list.length && new Set(T.list.map(b => b.id)).size === T.list.length, 'one deck for each building in the table, each with its own name', decks.length);

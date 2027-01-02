@@ -1,7 +1,7 @@
 // The flooded town with nobody flying: is everyone where they should be, does the water come up, and does it carry them to the bridge?
 // node test/town.js [squall|storm|monster]
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..'), warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn;
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim } = Rescue, W = process.argv[2] || 'storm'; let bad = 0; const say = (ok, t) => { console.log(ok ? 'ok  ' : 'FAIL', t); if (!ok) bad++; };
 Dice.seed(7); const s = new Sim(W, { mission: 'flood', hold: true, plights: false, places: W === 'monster' ? 'old' : undefined }), T = s.town, idle = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 } }, f = n => n.toFixed(1), at = d => d.f.c.toArray().map(f).join();
 say(s.decks.length > 30 && s.base && s.base.kind === 'hill', `${s.decks.length} things to stand on or fly into, ${s.people.length} people, helicopter starts at ${s.heli.pos.toArray().map(f)}`);
