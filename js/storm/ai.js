@@ -52,6 +52,8 @@ class Mate {
   aimAt(s) { return s.target(); }
   // In their seat, or on the hook at the door: either way they are home, and the helicopter may go where it likes
   indoors(s, sw) { return sw.mode === 'sill' || !!s.atDoor && s.atDoor(sw); }
+  // How high over the pad: s.padGap (js/storm/ships.js), which takes a rescuer on the hook for wire still out. One at the door is home (indoors), so the helicopter lands with them there: it hung over the pad for good, nobody getting out, while a person stayed on the hook at the door
+  padGap(s) { const l = s.lead; return l && l.mode === 'off' && s.atDoor && s.atDoor(l) && !s.hung && !s.hung2 ? s.padClear() ? 2 : 3.1 /* LAND.down and LAND.low there */ : s.padGap(); }
   // At the door, going down again: as from the seat, once the helicopter hangs still over whoever is next and nobody is being brought in
   doorReel(s, sw) { const g = this.aimAt(s), h = s.heli; if (!g || this.noRoom(s) || this.spentUp(s) || s.inbound) { this.doorN = 0; return 0; } const v = g.d.state === 'deck' && g.d.ves, near = flat(v ? meet(v, g.d.f.hip) : g.d.f.c, h.point(V(HOIST.x, 0, 0), V())) < (v ? s.town ? 4.8 : 3 : 6); this.doorN = near && s.grip > .9 && Math.hypot(h.v.x, h.v.z) < 3.5 && s.above < 52 ? (this.doorN || 0) + 1 : 0; return this.doorN > 20 ? 1 : 0; }
   // Someone standing on the skid: the winch gives them a moment to get their balance before it pays out, and does not send them straight down again when they have just come up
@@ -77,6 +79,7 @@ class Mate {
     if (this.man) { const w = this.handsOff(s); if (w !== null) return w; }
     if (this.led) { if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d) || d.own.crewed))) return -1; return this.reelLed(s); }
     if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d) || d.own.crewed))) return -1; // nobody on it: wind it in, ready for the next to go out
+    { const q = s.swimmer, L = q.own.led; if (L && (L.told === 'down' || L.told === 'stay') && q.mode === 'off') return this.reelLed(s); } /* an AI rescuer told to go down, or to wait there, with nobody to fetch: a pilot back on its own plan saw nobody next and never paid out, so they hung at the door for good */
     if (s.rig) return this.rigReel(s);
     const sw = s.swimmer, h = s.heli, hp = s.hoistNow, g = this.aimAt(s); if (sw.mode === 'sill' || sw.mode === 'in' || sw.mode === 'out' || this.skidWait(s, sw)) return 0; if (this.indoors(s, sw)) return this.doorReel(s, sw);
     if (s.loose) {
@@ -109,7 +112,7 @@ class Mate {
       if (s.fuel < flat(h.pos, s.base.pos) / 9 + 50) this.thirst = true; else if (s.fuel > s.fuelMax * .9) this.thirst = false; const dry = this.thirst && (!hanging && !held || s.hung || s.fuel < flat(h.pos, s.base.pos) / 9 + 25); // enough left to get back to the pad, and no more
       if (need && !cold && (!hanging || s.hung || this.late > 900) || dry) this.ferry = true; if (!dry && (!aboard && !coming || held || cold && !s.onPad && flat(h.pos, s.base.pos) > 30)) this.ferry = false;
       if (this.ferry) {
-        const b = s.base, p = b.world(0, 0, b.pad, V()), far = go(p.x, p.z, 0, 0, 0, .3), gap = h.pos.y - p.y; if (far < 4 || (gap < 11 && far < 7)) o.up = clamp((s.padGap() - gap) * .22 - h.v.y * .05, -.5, 1); /* down on to the pad (s.padGap, js/storm/ships.js) */ else height(Math.max(want, p.y + (far < 45 ? 14 : 8))); return o;
+        const b = s.base, p = b.world(0, 0, b.pad, V()), far = go(p.x, p.z, 0, 0, 0, .3), gap = h.pos.y - p.y; if (far < 4 || (gap < 11 && far < 7)) o.up = clamp((this.padGap(s) - gap) * .22 - h.v.y * .05, -.5, 1); /* down on to the pad (s.padGap, js/storm/ships.js) */ else height(Math.max(want, p.y + (far < 45 ? 14 : 8))); return o;
       }
       if (h.pos.y - s.base.pos.y < 9 && flat(h.pos, s.base.pos) < 26) { o.up = 1; return o; } // straight up off the pad first
     }

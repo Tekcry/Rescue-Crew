@@ -32,6 +32,8 @@ node test/solo-winch.js > "$T/solo-winch.log" 2>&1 || E=1
 node test/dive-stays.js > "$T/dive-stays.log" 2>&1 || E=1 # alone with the AI flying: a dive from the step, tied on, is not wound back out of the water
 node test/own-plan.js > "$T/own-plan.log" 2>&1 || E=1 # the AI pilot beside a person flies its own plan with no order standing, and does as it is told when it is told
 node test/fall.js > "$T/fall.log" 2>&1 || E=1
+node test/ragdoll.js > "$T/ragdoll.log" 2>&1 || E=1 # limp bodies: lie down, come to rest, nothing inside anything, no speed from nowhere
+node test/drown.js > "$T/drown.log" 2>&1 || E=1 # drowning: the stages in order, held under always drowns
 node test/adrift.js > "$T/adrift.log" 2>&1 || E=1
 node test/noguard.js > "$T/noguard.log" 2>&1 || E=1
 node test/boat.js > "$T/boat.log" 2>&1 || E=1
@@ -107,6 +109,8 @@ node test/rope.js > "$T/rope.log" 2>&1 || E=1 # the slide rope, from the step to
 node test/winch-view.js > "$T/winch-view.log" 2>&1 || E=1 # the pilot's view with the wire out: up the picture stays the way the nose points, whatever angle the camera had
 node test/view-split.js > "$T/view-split.log" 2>&1 || E=1 # the view goes across to the winch first and the screens part after it, never both at once; and the other way round coming back
 node test/smoke.js > "$T/smoke.log" 2>&1 || E=1 # every rescue in a real browser: needs playwright, and SOFT=1 where there is no graphics card
+node test/culprit.js > "$T/culprit.log" 2>&1 || E=1 # the tool that says which side of a joined commit broke a test (1 s)
+node test/replay.js > "$T/replay.log" 2>&1 || E=1 # a report played again in two copies of the game, one with a crash put in (90 s, needs playwright)
 node test/asset-budget.js > "$T/asset-budget.log" 2>&1 || E=1 # no model, effect, material or texture costs more than its budget (30 s, needs playwright)
 node test/again.js > "$T/again.log" 2>&1 || E=1 # each rescue played twice with the menu in between: needs playwright as well
 cat "$T"/*.log; rm -r "$T"; exit $E
