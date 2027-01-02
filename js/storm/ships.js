@@ -506,7 +506,7 @@ const extra = {
   lineHit(P, k, seg, first) {
     const N = P.length; let c = this.lh;
     if (first) { // once a step: what is near each point and the middle of each stretch
-      const vs = this.decks.filter(v => !v.gone && !v.raft && (v.rig ? v.holds(k) || v.holds(l3.set(P[N - 1].x, P[N - 1].y, P[N - 1].z)) : Math.abs(k.x - v.pos.x) + Math.abs(k.z - v.pos.z) < (v.span || v.half || 20) * 2 + 40));
+      const vs = this.decks.filter(v => !v.gone && !v.raft && v.type !== 'line' && (v.rig ? v.holds(k) || v.holds(l3.set(P[N - 1].x, P[N - 1].y, P[N - 1].z)) : Math.abs(k.x - v.pos.x) + Math.abs(k.z - v.pos.z) < (v.span || v.half || 20) * 2 + 40));
       c = this.lh = { vs, near: vs.map(v => { const o = []; for (let i = 0; i < N; i++) { const q = P[i], a = i ? P[i - 1] : k; o.push(v.close(v.local(l1.set(q.x, q.y, q.z), l1), 1.2), v.close(v.local(l1.set((a.x + q.x) / 2, (a.y + q.y) / 2, (a.z + q.z) / 2), l1), 2.4)); } return o; }), bs: this.boats.filter(b => Math.abs(k.x - b.pos.x) + Math.abs(k.z - b.pos.z) < 50), cs: this.adrift.filter(b => !b.gone && Math.abs(k.x - b.pos.x) + Math.abs(k.z - b.pos.z) < 50), mid: { x: 0, y: 0, z: 0 } }; P[N - 1].fix = true;
     }
     const { vs, near, bs, cs, mid } = c; if (!vs.length && !bs.length && !cs.length) return;
