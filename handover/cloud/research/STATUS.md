@@ -1,4 +1,11 @@
+WAITING: this cloud session's network settings block every web page (curl and page fetch get "403, host not allowed" / "cannot resolve" for Wikipedia, PubMed, ATSB, Ausgrid, USCG, archive.org and all others tried). Only the search tool works. So every sourced fact in the cards is read from a SEARCH SUMMARY of the linked page, not from the opened page, and each card says so. If you want the pages opened and checked, allow outbound web access for this environment (or run a page check from the laptop); I carry on with the cards meanwhile.
+
 # Cloud research session: status (newest entry at the top)
+
+## 2027-01-02 05:10 UTC - network finding
+- Inbox read: still no `INBOX.md` on `main`.
+- Pages do not open from here (see WAITING above). Cards go ahead from search summaries, each link given, each marked "summary only".
+- Cards done: 0 of 12. Next: card 1.
 
 ## 2027-01-02 04:58 UTC - started
 - Branch `cloud/research` cut from `main` 9e52906 (v0.5.74).
