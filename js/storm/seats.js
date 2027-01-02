@@ -13,7 +13,7 @@ const FOOT = 2.62, STEEP = .3; // from the middle of the helicopter to the botto
 const WAY = { floor: -1.008, heel: 1.84, edge: .6, sat: 1.3, up: 2, step: .3, sit: .5, belt: 1.2 }; /* bringing somebody in, seconds: turned and drawn to the sill, sat on the floor inside it, on their feet and out of the doorway; then each step, sitting down, the belt */
 const GRAB = { hand: V(2.27, .3, .6) }; /* where the hand is on the grab strap in the doorway; its top is at the head of the door (js/storm/winchman.js draws it) */
 const HANGOUT = .5; /* how far back they lie as they come on to the wire, radians */
-const LAY = { x: .72, down: 2.5, clear: 2 } /* the dead: where their hips come to lie, seconds to there, and when the doorway is free again */, SILLTOP = -1.05, EDGE = 1.98, ROUND = .24, HANDX = 1.9, ROLL = .3, STEPTOP = -2.46, FOOTX = 2.1, GO = [.45, .6, 1.5, 2], LAP = V(.4, .32, .1), CLIP = [.05, .55], STAND = .1, FEET = .17, STANCE = .25, /* each boot that far from the middle: the fins are 28 cm wide */ WIRE = .3, /* how far up the wire from the hook the free hand holds it */ HANGS = { strap: [.05, .29, .37], strop: [-.5, .22, .34], foot: [.17, -.74, .22], head: [0, 1.03, -.07], beside: .045, shank: .23 }, /* hanging on the wire, from the hips in metres across, up and forward: the right hand on the strap at the chest, the left with the spare strop, each boot */ LW = [0, 0, 0], sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const FACE = .42 /* the slide rope: how far in front of their hips it runs */, LAY = { x: .72, down: 2.5, clear: 2 } /* the dead: where their hips come to lie, seconds to there, and when the doorway is free again */, SILLTOP = -1.05, EDGE = 1.98, ROUND = .24, HANDX = 1.9, ROLL = .3, STEPTOP = -2.46, FOOTX = 2.1, GO = [.45, .6, 1.5, 2], LAP = V(.4, .32, .1), CLIP = [.05, .55], STAND = .1, FEET = .17, STANCE = .25, /* each boot that far from the middle: the fins are 28 cm wide */ WIRE = .3, /* how far up the wire from the hook the free hand holds it */ HANGS = { strap: [.05, .29, .37], strop: [-.5, .22, .34], foot: [.17, -.74, .22], head: [0, 1.03, -.07], beside: .045, shank: .23 }, /* hanging on the wire, from the hips in metres across, up and forward: the right hand on the strap at the chest, the left with the spare strop, each boot */ LW = [0, 0, 0], sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const d1 = V(), d2 = V(), d3 = V(), d4 = V(), d5 = V(), d6 = V(), d7 = V(), d9 = V();
 
 const extra = {
@@ -27,6 +27,25 @@ const extra = {
   hookLocal(o) { const k = this.hook, h = this.heli; return o.set(k.x, k.y, k.z).sub(h.pos).applyQuaternion(q1.copy(h.q).conjugate()); },
   hookPut(x) { let c = this.hookAt; if (!c) { this.holdHook(x.clone()); c = this.hookAt; } c.from.copy(x); c.to.copy(x); c.t = 1; c.v0.set(0, 0, 0); },
   offSill(s) { const o = s.own; o.wire = null; s.mode = 'out'; o.step = 'skid'; o.skidUp = false; o.fresh = o.turned = false; o.wind = 0; this.clipped = true; this.lockT = this.t + GO[3] + .3; o.door = { t: 0, k0: this.hookLocal(V()) }; o.hookTo = o.door.k0.clone(); this.emit('climb', s.f.c, 1); },
+  // THE SLIDE ROPE, as a fast rope is done: both hands round it in front of the face, one over the other, the rope between the insteps of the boots, knees bent and out to the sides; braked before the deck, legs down, and let go when they stand.
+  // ropeLine: the rope under load, from its ring over the door straight to the deck, at a height y in the helicopter's metres. They hang on the side of it away from the stowed hook, FACE of it in front of them
+  ropeLine(d, y, o) { const to = d.seat, c = this.C.sills[d.bay], az = c.z + (d.bay ? 0 : -.18), ay = d.bay ? 1.233 : 1.458, k = clamp((ay - y) / Math.max(.5, ay - to.y), 0, 1.3); return o.set(2.75 + (to.x - 2.75) * k, y, az + (to.z - az) * k); },
+  // Where the hips are: out of the door to the rope first, then down it. Down along a slant from the seat they went through the skid. Returns how far they have turned to it
+  ropeWay(d, o) {
+    const r = d.own.rope, u = d.bt * d.dur, out = Math.min(.55, d.dur * .35), a = sm(u / out), y0 = d.from.y;
+    { const n = r.on && !r.short && this.as(d, () => this.ropeTo(d)); if (n && n.on && n.on.ves === r.on.ves) { const m = (v, w) => v + clamp(w - v, -.06, .06); d.seat.set(m(d.seat.x, n.to.x), m(d.seat.y, n.to.y), m(d.seat.z, n.to.z)); r.on = n.on; } } /* the deck heaves and the helicopter does too: they come down to where it is, not to where it was */
+    const t0 = out * .55, D = d.dur - t0, v = u - t0, up = .4, br = Math.min(.5, D * .35), V1 = 1 / (D - (up + br) / 2), s = v <= 0 ? 0 : v < up ? V1 * v * v / up / 2 : v < D - br ? V1 * (v - up / 2) : 1 - V1 * (D - v) * (D - v) / br / 2;
+    const y = y0 + (d.seat.y - y0) * clamp(s, 0, 1); this.ropeLine(d, y, o); o.z -= r.dir * FACE * d.S / 1.2; o.x = d.from.x + (o.x - d.from.x) * a; o.z = d.from.z + (o.z - d.from.z) * a; r.k = a; r.left = d.dur - u; return a;
+  },
+  ropeBody(d, t) {
+    const r = d.own.rope, h = this.heli, k = d.S / 1.2, hip = d4.copy(d.f.hip).sub(h.pos).applyQuaternion(q1.copy(h.q).conjugate()).clone(), land = r.short ? 0 : 1 - sm(((r.left ?? 9) - .08) / .34), g = V(), on = sm(((r.k || 0) - .25) / .6); d.fist = on > .3; d.flatFeet = land > .05; d.riding = d.palm = false; d.sole = null; d.dangle = on > .5 && !d.flatFeet;
+    const Z = r.dir, side = s => -Z * s; /* facing aft, their right is toward the cabin */
+    for (const s of [-1, 1]) {
+      const j = s < 0 ? 'aL' : 'aR', f = s < 0 ? 'fL' : 'fR', q = d.p[j], e = d.p[f], loc = (c, o) => o.set(c.x, c.y, c.z).sub(h.pos).applyQuaternion(q1);
+      this.ropeLine(d, hip.y + (s > 0 ? .7 : .5) * k, g); g.x += side(s) * .03 * k; loc(q, d7).lerp(g, on); this.limb(d, j, d7.clone(), d6.set(side(s) * 1, -.7, 0).clone()); /* the right hand over the left */
+      this.ropeLine(d, hip.y - .62 * k, g); g.x += side(s) * .125 * k; g.z -= Z * .06 * k; if (land > 0) g.lerp(d6.set(hip.x + side(s) * .15 * k, hip.y - .84 * k, hip.z), land); loc(e, d7).lerp(g, on); this.limb(d, f, d7.clone(), d6.set(side(s) * .9, .3, Z).clone()); /* the rope between the insteps; then legs down for the deck */
+    }
+  },
   // Where the hips are on the way from the seat to standing on the step: along the sill to its edge, round the edge, and down
   sillPath(a, b, e, o) { const x1 = EDGE, y1 = SILLTOP + ROUND, x2 = EDGE + ROUND, y2 = SILLTOP, la = Math.hypot(x1 - a.x, y1 - a.y), lb = ROUND * Math.PI / 2, lc = Math.hypot(b.x - x2, b.y - y2); let s = e * (la + lb + lc); o.z = a.z + (b.z - a.z) * e;
     if (s < la) { const k = s / la; o.x = a.x + (x1 - a.x) * k; o.y = a.y + (y1 - a.y) * k; return (s / (la + lb + lc)) * 0; } s -= la; if (s < lb) { const w = s / ROUND; o.x = EDGE + Math.sin(w) * ROUND; o.y = SILLTOP + Math.cos(w) * ROUND; return s / lb; } s -= lb; const k = Math.min(1, s / lc); o.x = x2 + (b.x - x2) * k; o.y = y2 + (b.y - y2) * k; return 1; },
