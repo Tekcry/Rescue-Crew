@@ -119,6 +119,7 @@ class Mate {
   }
   // Waits on the sill for a decent hover and goes down. In the water it stays on the rope. On a deck it unhooks, runs, and sends people up one at a time.
   swimmer(s) {
+    { const h = s.swimmer.haul; if (h && h.pipe && (h.ph === 'pipe' || h.ph === 'eave')) return { x: 0, y: 0, grab: false, clip: false, hold: false }; } /* on a drainpipe a second press lets go of it */
     { const m = s.swimmer.mode; if (m === 'gun' || m === 'fly') return { x: 0, y: 0, grab: false, clip: false, hold: false, seat: ++this.n % 24 ? false : 'sill' }; } /* whoever had this seat has gone: back to the door, where a rescuer belongs */
     if (this.ashore(s) || s.wireOff && s.loose && s.swimmer.wet > .2) { // on the pad with a fresh suit on: out to the doorway when the helicopter comes down. The same in the water once the wire has gone: the door is the only way back, so they rest on the ring, show where they are and swim for it when it comes down to them
       const sw = s.swimmer, o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (++this.n % 24) === 0, gap = s.doorGap(sw), p = s.heli.point(V(2.6, -1, .3), V()), x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = Math.min(1, l * .7);
@@ -128,7 +129,7 @@ class Mate {
     if (this.led) { const o = this.swimLed(s); if (o) return o; } else if (s.swimmer.own.led) s.swimmer.own.led = null;
     if (s.rig) return this.rigSwim(s);
     const sw = s.swimmer, h = s.heli, g = this.aimAt(s), o = { x: 0, y: 0, grab: false, clip: false, hold: !!(s.carry || s.tow) }, speed = Math.hypot(h.v.x, h.v.z), act = (++this.n % 24) === 0;
-    const inside = p => { const v = sw.g; if (!v || !v.open) return p; const l = v.local(p, V()), small = !v.T && v.kind === 'roof', w = Math.max(0, v.width(small ? 0 : l.z) - 1.3), e = Math.max(.2, v.half - 1.1); l.x = clamp(l.x, -w, w); l.z = small ? clamp(l.z, -e, e) : clamp(l.z, 8 - v.half, v.half - 2); return v.world(l.x, l.y, l.z, V()); }; // never runs off the edge
+    const inside = p => { const v = sw.g; if (!v || !v.open) return p; const l = v.local(p, V()), small = !v.T && v.kind === 'roof', w = Math.max(0, v.width(small ? 0 : l.z) - 1.3), e = Math.max(.2, v.half - 1.1), q = small && v.ledgeAt && v.ledgeAt(l.x, l.z); if (q) return v.world(clamp(l.x, q.x0 + .5, q.x1 - .5), l.y, clamp(l.z, q.z0 + .5, q.z1 - .5), V()); l.x = clamp(l.x, -w, w); l.z = small ? clamp(l.z, -e, e) : clamp(l.z, 8 - v.half, v.half - 2); return v.world(l.x, l.y, l.z, V()); }; // never runs off the edge
     const toward = (p, k = 1) => { p = inside(p); const dx = p.x - sw.f.c.x, dz = p.z - sw.f.c.z, far = Math.hypot(dx, dz); let q = p; if (sw.g && sw.g.route && sw.g.T && far > 1.3) { if (!this.way || (this.wayT = (this.wayT || 0) - 1) < 0) { this.wayT = 15; this.way = sw.g.route(sw.g.local(sw.f.c, V()), sw.g.local(p, V()), V()); } q = sw.g.world(this.way.x, sw.g.level(this.way.x, this.way.z) + 1, this.way.z, V()); }
       const x = q.x - sw.f.c.x, z = q.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw); k = Math.min(k, far * .7); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return far; };
     const sound = v => this.sound(s, v); // still worth running about on
