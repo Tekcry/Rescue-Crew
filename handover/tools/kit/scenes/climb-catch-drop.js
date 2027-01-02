@@ -1,0 +1,3 @@
+// Dropping straight past a roof edge, 45 cm out, nothing pressed: the garage's west side, missed by 18 cm before roof-catch-rc1. test/roof-catch.js does every side of every roof.
+const o = require('./climb-catch.js').make('climb-catch-drop', 'Dropping straight past the garage roof edge, 45 cm out: the hands take it', 'garage', -1, 0, .45, 1.6, 0, 0), src = 'side: () => [W(4.8, .2, .4)', body = String(o.setup).replace(/^[^{]*\{/, '').replace(/\}\s*$/, ''); if (!body.includes(src)) throw new Error('climb-catch.js has changed');
+o.setup = new Function(body.replace(src, 'side: () => [W(-3.2, 1.3, .9)')); o.viewNotes.side = 'along the edge from the north, a little above it: a building stands close on the other side'; module.exports = o;
