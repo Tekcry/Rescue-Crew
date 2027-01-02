@@ -1,5 +1,14 @@
 # Cloud book session: status (newest first)
 
+## 2027-01-02 08:36 UTC - batch 1 done: 26 of 26 filmed, read, faults written
+- All 26 batch 1 films made with the steady recorder on v0.5.76 (no failures), every strip read, 48 faults added to moves.json. REPORT.md has the worst of each place and the ten worst so far.
+- v0.5.79 merged. The three slide rope films were made before its rope change, so they are being filmed again on it.
+- Every missing place now has a scene or a reason: 98 places added, 5 have no scene because the game has no such move there (swim under water, oil rig from the sea, hull climb with somebody in tow, lifted in the arms, bus window). The reasons are in moves.json.
+- Filming now: the winch and strop group of the older scenes (32), on v0.5.79, four at once. Batch 1's baselines are being measured beside it.
+- Films stay out of git: the book with every film would be far over the 25 MB that KIT.md allows.
+- Next: read that group's strips, then walking, jump, swim, dive, tow, then the new scenes.
+- Counts: places 167, with a scene 162, filmed with the steady recorder 26 new and 2 older.
+
 ## 2027-01-02 08:03 UTC - every fire and space scene plays; batch 1 filming 19 of 26
 - Batch 1: 19 of 26 filmed with the steady recorder, 17 strips read and their faults noted (they go into moves.json when the batch ends).
 - Fire (13) and space (13) scenes all play through with the real controls. Put right today: platform, axe, drag, hull climb, tied climb, tying on. Fire films get an extra film light indoors: with the power off there is next to nothing to see from the side.
