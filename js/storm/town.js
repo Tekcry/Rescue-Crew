@@ -94,19 +94,19 @@ const PLAN = [
   ['bus', 'bus', 1.5, 22, .22, 1.3, 5.7, 1.15, { deep: 2.5, col: 0xe0b23b }],
   ['garage', 'flat', -16, -52, 0, 3.2, 3.8, .75, { col: 0xb9b2a2, door: 1 }],
   ['w2', 'house', -35.2, -52.2, Math.PI, 4.6, 6.5, 1.1, { ledges: READY.verandahs ? [ledge('verandah', '+x', 3, -6.5, 6.5, -.08, -.5, { posts: 3 })] : [], pitch: .42, col: 0xe8d9b5, tile: 0x9a4a3a, solid: [chimney(1.6, -3, 2.9)] }],
-  ['w1', 'house', -21, -74, 0, 5, 7, 4.1, { pitch: .42, col: 0xb9cfd6, tile: 0x4a5560, floors: 2, solid: [chimney(-1.8, 3.5, 3.1)] }],
+  ['w1', 'house', -21, -72.5, 0, 5, 7, 4.1, { pitch: .42, col: 0xb9cfd6, tile: 0x4a5560, floors: 2, solid: [chimney(-1.8, 3.5, 3.1)] }],
   ['shop', 'flat', -16.5, -10, 0, 7, 10, 2.5, { col: 0xc9a27a, shop: 1, sign: 'BAKERY', sign2: 'POST OFFICE', ledges: [awning('+x', 9)], solid: [box(6.7, 7, 0, 1.2, -9, 9, { parapet: 1 }), unit(-3, -6), unit(3.5, 4)] }],
   READY.pub ? ['pub', 'flat', -19.25, 16.75, 0, 6.25, 8.25, 5.2, mirrorZ(PUB())] : ['flats', 'flat', -18, 15.5, 0, 7.5, 9.5, 8.2, { col: 0xb0624c, floors: 3, solid: [hut(-3.5, 4.5), unit(3, -5), unit(3, -2.6)] }],
-  ['w6', 'house', -35.2, -18, 0, 4.6, 7, 1.1, { pitch: .42, col: 0xd6c9e0, tile: 0x6a4a5a, solid: [chimney(1.5, 3.2, 2.9)] }],
+  ['w6', 'house', -35.2, -18.6, 0, 4.6, 7, 1.1, { pitch: .42, col: 0xd6c9e0, tile: 0x6a4a5a, solid: [chimney(1.5, 3.2, 2.9)] }],
   ['church', 'church', -24, 61.5, 0, 6, 12, 5.2, { pitch: .6, col: 0xd9d3c4, tile: 0x56606a, solid: [box(-2.4, 2.4, -8, 9.5, -16.8, -12, { tower: 1 }), box(-.7, .7, 9.5, 16.5, -15.1, -13.7, { spire: 1, air: 1 })] }],
   ['w8', 'house', -38, 82, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xcfe0c4, tile: 0x8a5a3c, solid: [chimney(-1.6, 2.5, 2.9)] }],
   ['canopy', 'canopy', 22, -64, 0, 8, 5.5, 3, { deep: .45, col: 0xf4f6f4, solid: [-5.5, 5.5].flatMap(x => [-3, 3].map(z => box(x - .3, x + .3, -5.6, -.45, z - .3, z + .3, { post: 1 }))) }],
-  ['m2', 'house', 31.5, -51.5, -P90, 5, 7, 4.1, { ledges: READY.verandahs ? [ledge('verandah', '-z', 3, -5, 5, -.08, -.5, { posts: 3 }), ledge('floor', '-z', 3, -5, 5, -3.6, -3.6, { thick: .2 })] : [], pitch: .42, col: 0xe6c9a8, tile: 0x7a3f36, floors: 2, solid: [chimney(1.8, -3.5, 3.1)] }],
+  ['m2', 'house', 32, -51.5, -P90, 5, 7, 4.1, { ledges: READY.verandahs ? [ledge('verandah', '-z', 3, -5, 5, -.08, -.5, { posts: 3 }), ledge('floor', '-z', 3, -5, 5, -3.6, -3.6, { thick: .2 })] : [], pitch: .42, col: 0xe6c9a8, tile: 0x7a3f36, floors: 2, solid: [chimney(1.8, -3.5, 3.1)] }],
   ['row', 'flat', 17.5, -3, 0, 7.5, 13, 2.5, { col: 0x9fb4c4, shop: 1, sign: 'HARDWARE', sign2: 'RIVER INN', ledges: [awning('-x', 12)], solid: [box(-7.5, -7.2, 0, 1.2, -12, 12, { parapet: 1 }), unit(-3.5, -8), unit(-3.5, 2), hut(3.2, 8)] }],
   ['m4', 'house', 32.6, -19.5, 0, 5, 7, 4.1, { pitch: .42, col: 0xd9b6a2, tile: 0x4a5560, floors: 2, solid: [chimney(-1.8, -3.5, 3.1)] }],
   ['ware', 'flat', 26, 62, 0, 11, 14, 4.4, { col: 0x8f989e, door: 1, ...(READY.depot ? { pitch: .194 } : { solid: [unit(-6, -8), unit(-6, -5.4), unit(6, 9), hut(6.5, -9.5)] }) }],
   ['m7', 'house', 17, 90, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe8d9b5, tile: 0x9a4a3a, solid: [chimney(1.6, 3, 2.9)] }],
-  ['e1', 'house', 64, -22, 0, 4.6, 6.5, 1.1, { pitch: .42, col: 0xc4d6c9, tile: 0x7a3f36, solid: [chimney(-1.7, -3.2, 2.9)] }],
+  ['e1', 'house', 64, -19.2, 0, 4.6, 6.5, 1.1, { pitch: .42, col: 0xc4d6c9, tile: 0x7a3f36, solid: [chimney(-1.7, -3.2, 2.9)] }],
   ['e2', 'house', 65, 14, P90, 4.6, 6.5, 1.1, { pitch: .42, col: 0xe0c9c9, tile: 0x56606a, solid: [chimney(1.5, -3, 2.9)] }],
   ['tank', 'tower', 68, 66, 0, 3.4, 3.4, 12, { bare: true, deep: .3, solid: [box(-3.4, 3.4, 0, 5.4, -3.4, 3.4, { tank: 1 }), ...[-2.6, 2.6].flatMap(x => [-2.6, 2.6].map(z => box(x - .25, x + .25, -14, -.3, z - .25, z + .25, { post: 1 })))] }],
   // The rest of the shops: one storey, wall to wall with their neighbours, an awning out to the kerb. Between the depot's garage and the pub there is no gap in the west side of the main street
@@ -121,11 +121,11 @@ const PLAN = [
 ];
 // The rest of the town: nobody is waiting on these, but they are just as solid. Houses stand in rows, each with its front to its own street. [name, x, z, heading, two floors, front verandah: the side it is on]
 const WALL = [0xe8d9b5, 0xb9cfd6, 0xd6c9e0, 0xcfe0c4, 0xe6c9a8, 0xd9b6a2, 0xc4d6c9, 0xe0c9c9], TILE = [0x9a4a3a, 0x4a5560, 0x6a4a5a, 0x8a5a3c, 0x7a3f36, 0x56606a];
-[['x0', -35.2, 14.5, P90], ['x1', 32.6, 15, P90], ['x2', -35.2, -35.2, Math.PI, 0, '+x'], ['x3', 33, -36, 0], ['x4', -22, 88, P90], ['x5', 34, 92, 0, 0, '+x'], ['x6', -20, -100, 0], ['x7', 22, -98, P90], ['x8', 64, -58, 0], ['x9', 66, 100, 0], ['x10', -70, -86, 0], ['x11', -70, -56, 0], ['x12', -70, -26, 0], ['x13', -70, 6, P90], ['x14', -70, 36, 0, 1], ['x15', -70, 66, 0], ['x16', -70, 96, 0],
-  ['nh1', -35.2, -1.5, P90], ['nh2', -35.2, -67, P90, 0, '-z'], ['nh3', 33, -1.5, P90, 0, '+z'], ['wn1', -70, -71, P90, 0, '+z'], ['wn2', -70, -41.3, P90], ['wn3', -70, -9.8, P90, 0, '+z'], ['wn4', -70, 21, P90], ['wn5', -70, 51, P90], ['wn6', -70, 81, P90, 0, '+z'], ['en1', 65, -40, P90], ['en2', 65, -5, P90, 0, '-z'], ['en3', 65, 83.5, P90]]
+[['x0', -35.2, 14.5, P90], ['x1', 32.6, 15, P90], ['x2', -35.2, -35.2, Math.PI, 0, '+x'], ['x3', 34, -36, 0], ['x4', -22.6, 86, P90], ['x5', 31.2, 92, 0, 0, '+x'], ['x6', -20, -100, 0], ['x7', 22, -98, P90], ['x8', 64, -58, 0], ['x9', 66, 97.7, 0], ['x10', -70, -84.4, 0], ['x11', -70, -56, 0], ['x12', -70, -27.6, 0], ['x13', -70, 8.7, P90], ['x14', -70, 36, 0, 1], ['x15', -70, 66, 0], ['x16', -70, 94.4, 0],
+  ['nh1', -33.1, -3.9, P90], ['nh2', -35.2, -67, P90, 0, '-z'], ['nh3', 33, -1.5, P90, 0, '+z'], ['wn1', -70, -70.2, P90, 0, '+z'], ['wn2', -70, -41.8, P90], ['wn3', -70, -13.4, P90, 0, '+z'], ['wn4', -70, 21, P90], ['wn5', -70, 51.8, P90], ['wn6', -70, 80.2, P90, 0, '+z'], ['en1', 65, -40, P90], ['en2', 65, -5, P90, 0, '-z'], ['en3', 65, 83.5, P90]]
   .forEach(([id, x, z, turn, two, porch], i) => PLAN.push([id, 'house', x, z, turn, two ? 5 : 4.6, two ? 7 : 6.5, two ? 4.1 : 1.1, { ...(READY.verandahs && porch ? { ledges: [ledge('verandah', porch, 3, ...(porch[1] === 'x' ? [-6.5, 6.5] : [-4.6, 4.6]), -.08, -.5, { posts: 3 })] } : {}), pitch: .42, col: WALL[(i * 3 + 1) % 8], tile: TILE[(i * 5 + 2) % 6], floors: two ? 2 : 1, solid: [chimney(i % 2 ? 1.7 : -1.7, i % 3 ? 3.2 : -3.2, two ? 3.1 : 2.9)] }]));
 // Sheds in the back yards, low iron roofs: [x, z, width, length, height of the eaves]
-[[-24.9, -51.5, 3.6, 6, .75], [-26.1, -29.5, 3.2, 6, 1.1], [-26.25, -15, 4, 7, 1.1], [-26, 4.6, 4, 6, 1.1], [24.9, -41.9, 3.4, 6, 1.1], [25, -30.1, 3.2, 6, 1.1], [-80, -41, 4, 6, .5], [-80, 21, 4, 6, .5]].forEach(([x, z, w, l, e], i) => PLAN.push(['shed' + (i + 1), 'flat', x, z, 0, w / 2, l / 2, e, { pitch: .15, col: [0x9aa5aa, 0xa4684a, 0x788a7c][i % 3], shed: 1 }]));
+[[-24.9, -51.5, 3.6, 6, .75], [-26.1, -29.5, 3.2, 6, 1.1], [-26.25, -15, 4, 7, 1.1], [-26, 4.6, 4, 6, 1.1], [24.9, -41.9, 3.4, 6, 1.1], [25, -32.3, 3.2, 6, 1.1], [-80, -41.5, 4, 6, .5], [-80, 21, 4, 6, .5]].forEach(([x, z, w, l, e], i) => PLAN.push(['shed' + (i + 1), 'flat', x, z, 0, w / 2, l / 2, e, { pitch: .15, col: [0x9aa5aa, 0xa4684a, 0x788a7c][i % 3], shed: 1 }]));
 // ---- THE BUILDING TABLE: Rescue.TOWN.list (and .by[id]) ----
 // Every building, once. The sim builds its decks and their solid boxes from it (Town, below) and the drawing (townart.js) reads the same entry, as deck.plan. The rows above are where a building is written down; everything else here is worked out from them.
 //   id, kind, x, z, turn       which, what ('house', 'flat', 'church', ...), where its middle is, and its heading in radians
