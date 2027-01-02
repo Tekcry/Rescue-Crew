@@ -142,7 +142,7 @@ class Mate {
     const sw = s.swimmer, h = s.heli, g = this.aimAt(s), o = { x: 0, y: 0, grab: false, clip: false, hold: !!(s.carry || s.tow) }, speed = Math.hypot(h.v.x, h.v.z), act = (++this.n % 24) === 0;
     const inside = p => { const v = sw.g; if (!v || !v.open) return p; const l = v.local(p, V()), small = !v.T && v.kind === 'roof', w = Math.max(0, v.width(small ? 0 : l.z) - 1.3), e = Math.max(.2, v.half - 1.1), q = small && v.ledgeAt && v.ledgeAt(l.x, l.z); if (q) return v.world(clamp(l.x, q.x0 + .5, q.x1 - .5), l.y, clamp(l.z, q.z0 + .5, q.z1 - .5), V()); l.x = clamp(l.x, -w, w); l.z = small ? clamp(l.z, -e, e) : clamp(l.z, 8 - v.half, v.half - 2); return v.world(l.x, l.y, l.z, V()); }; // never runs off the edge
     const toward = (p, k = 1) => { p = inside(p); const dx = p.x - sw.f.c.x, dz = p.z - sw.f.c.z, far = Math.hypot(dx, dz); let q = p; if (sw.g && sw.g.route && sw.g.T && far > 1.3) { if (!this.way || (this.wayT = (this.wayT || 0) - 1) < 0) { this.wayT = 15; this.way = sw.g.route(sw.g.local(sw.f.c, V()), sw.g.local(p, V()), V()); } q = sw.g.world(this.way.x, sw.g.level(this.way.x, this.way.z) + 1, this.way.z, V()); }
-      const x = q.x - sw.f.c.x, z = q.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw); k = Math.min(k, far * .7); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return far; };
+      if (k === 1 && sw.mode === 'free' && s.toRail) q = s.toRail(sw, q, p) || q; /* along the rail, when there is one beside the way */ const x = q.x - sw.f.c.x, z = q.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw); k = Math.min(k, far * .7); o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return far; };
     const sound = v => this.sound(s, v); // still worth running about on
     if (sw.mode === 'sill') {
       if (!g || this.noRoom(s)) return o; if (s.basket && g.d.state !== 'deck' && !s.steady(sw)) { if (this.led && this.order && this.order.kind !== 'back') this.done(s, 'Basket swinging', { kind: 'back' }); return o; } /* nobody can be got into it out there alone: no use going down */
@@ -152,7 +152,7 @@ class Mate {
     if (sw.mode === 'skid') { if (act && (sw.own.skidUp || !g || this.noRoom(s) || this.spentUp(s))) { o.grab = true; this.deep = 0; } return o; } /* on the skid: in through the door when they have come up, and otherwise they wait there for the winch */
     if (s.loose) return this.afoot(s, o, toward, sound, act);
     if (sw.mode !== 'off') return o;
-    if (!s.carry && this.indoors(s, sw)) { this.deep = 0; if (act && s.canClimb && (!g || this.noRoom(s) || this.spentUp(s) || s.basketFor)) o.grab = true; return o; } /* at the door: sits when the cabin is full or nobody is left, or to rest; otherwise waits there to go down again */
+    if (!s.carry && this.indoors(s, sw)) { this.deep = 0; if (act && s.canClimb && (!g || !s.room || this.spentUp(s) || s.basketFor)) o.grab = true; return o; } /* at the door: sits when the cabin is full or nobody is left, or to rest; otherwise waits there to go down again */
     this.deep = Math.max(this.deep || 0, s.L); const up = () => { if (s.canClimb && act && !s.carry) { o.grab = true; this.deep = 0; } return o; };
     if (s.carry) { if (!s.latched) { o.clipHold = true; if (act) o.clip = true; } return up(); } // clipped to the hook, so tired arms cannot lose them
     if (s.basket) { // sat in the basket: out of it wherever it can be loaded, and otherwise it is the way home
