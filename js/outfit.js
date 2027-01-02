@@ -185,7 +185,7 @@ function build(d, o = {}) {
   // one row, fixed to p. side: 1 on the left hand, -1 on the right
   const put = (p, [k, v, c, at, more = {}], side = 1) => {
     if (k === 'strop') { const q = new T.Group(), m = globalThis.Strop.make('belt', S); m.rotation.y = Math.PI / 2; q.add(m); q.position.set(...at.map(x => x * S)); q.userData.keep = true; p.add(q); (out.spare || (out.spare = [])).push(q); return q; }
-    if (k === 'vest') return globalThis.Vest.on(p, S); if (k === 'jacket') return globalThis.Jacket.on(v, p, S);
+    if (k === 'vest') return globalThis.Vest.on(p, S, !!d.own && d.look !== 'pilot' && d.look !== 'crew'); if (k === 'jacket') return globalThis.Jacket.on(v, p, S);
     if (k === 'finA') { const fa = globalThis.Fin.make(S, colour(c)); p.add(fa); p.userData.fa = fa; return p; }
     if (k === 'boot1') { A.boot1(p, S, side, colour(c), !!v[0]); return p; } // side: -1 the left foot, 1 the right
     const q = { line: more.line, cast: more.cast, rot: more.rot, size: more.size }; for (const n in q) if (q[n] === undefined) delete q[n];
