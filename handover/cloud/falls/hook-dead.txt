@@ -1,0 +1,17 @@
+hook-dead: Killed on the hook: stays on it, limp, swinging (kit scene hook-dead, trawler, squall, seed 3), HEAD 5acb5a7
+frames at 0.00, 1.00, 2.00, 3.00, 4.00, 5.00, 6.00, 7.00 s of 7.00 s
+side camera: 0-420: along with them in 3 straight lines, lens 34
+  as the scene has it: turns 0.000 degrees a frame (worst 0.00), uneven by 0.9 mm a frame
+  as filmed: turns 0.000 degrees a frame (worst 0.00), uneven by 0.3 mm a frame
+film: hook-dead.mp4, 3.3 MB, real speed then half speed
+length: 21.6 s in all: 7.0 s at real speed, then 14.0 s slow. It shows 0.0 to 7.0 s of a scene of 7.0 s
+
+overlaps over 2 cm: 3 pairs, every step measured
+  6.7 cm  Rescuer: torso in Rescuer: left hand, worst at 1.45 s, on 43 steps
+  3.2 cm  Rescuer: left upper arm in Rescuer: left hand, worst at 1.467 s, on 30 steps
+  2.5 cm  Rescuer: torso in Rescuer: left forearm, worst at 1.033 s, on 7 steps
+joints past their limit: none
+planted hands and feet: none named for this scene
+
+the pictures and the numbers: same label at every frame (all 421 of the film)
+Overlap is boxes and limbs over 2 cm. Technique, contact and weight are for a person to judge from the picture. Made on one computer; not a tablet, not online.
