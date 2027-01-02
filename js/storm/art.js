@@ -588,7 +588,7 @@ const wetPatch = sh => { Object.assign(sh.uniforms, wetU);
 if(was>-.35&&up>-1.5){float wk=ef*smoothstep(-.35,.1,was),hz=vSeaW.x*.8+vSeaW.z*.6;gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(.56,.6,.66),wk);
 float cl=seaHs(vec2(floor(hz*5.),3.)),run=fract(vSeaW.y*.22+seaT*(.5+cl*.6)+cl*9.);gl_FragColor.rgb+=seaOn*wk*step(.7,cl)*smoothstep(.3,0.,run)*smoothstep(0.,.5,up)*.1;
 float ln=seaNs(vec2(hz*2.2+seaT*.4,vSeaW.y*2.6-seaT*.3)),fl=ef*smoothstep(.03+.27*seaFo.a,.03,up+(ln-.5)*.3*seaFo.a)*smoothstep(-.9,-.3,up);gl_FragColor.rgb=mix(gl_FragColor.rgb,seaFo.rgb*(.75+.25*ln)*seaOn,fl*.85*(.4+.6*seaFo.a));}}}
-#include <fog_fragment>`); };
+#include <fog_fragment>`); if (globalThis.Look) Look.patch(sh); };
 T.MeshToonMaterial.prototype.onBeforeCompile = wetPatch;
 function seaMask(sea, R) {
   const N = 512, S = 256, H = 256, lv = { value: 0 }, mh = { value: null }, rel = { value: 0 }, col = new T.Color(), panes = new Map(), ok = R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float');
