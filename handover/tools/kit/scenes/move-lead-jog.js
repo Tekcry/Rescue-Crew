@@ -1,0 +1,2 @@
+// Somebody by the hand on a rig deck: a light stick walks, the full stick jogs, a right-angle turn at the jog, and stop
+module.exports = require('./_move.js')('move-lead-jog', 'Leading somebody: walk, jog, turn, stop', { mission: 'rig', steps: 400, lead: true, where: 's => ({ m: s.rig.by.QA, x: -11, y: 0, z: 7.5 })', legs: [[0, 1, 0, 0], [15, 1, 0, .4], [100, 1, 0, 1], [270, 0, 1, 1], [310, -1, 0, 1], [365, 0, 0, 0]] });
