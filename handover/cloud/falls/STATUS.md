@@ -1,5 +1,15 @@
 # CLOUD FALLS status (branch cloud/falls)
 
+## 2027-01-02 08:43 UTC - Merged main v0.5.79. Inbox checked: no INBOX.md on main.
+
+Done:
+- Five strips and clips are in this folder (wall to water, wire to deck, roof to ground, dead on the hook, wire to sea).
+- A dead body now comes up within about 4 s (10 s and more before).
+- Batch on v0.5.78: all pass but basket 1, deadly 2, limp 1, live 1, roofs 3 lines. All but basket fail on main too; the basket one fails on main on 3 of 4 other seeds.
+- smoke, jump and sound pass.
+
+Next: the last four recordings and a repeat of the tests on the final code (both running), play.js, REPORT.md, DONE.
+
 ## 2027-01-02 07:34 UTC - Merged main v0.5.78. Inbox checked: no INBOX.md on main.
 
 Done:
