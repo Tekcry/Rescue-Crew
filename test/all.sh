@@ -106,6 +106,8 @@ node test/rope.js > "$T/rope.log" 2>&1 || E=1 # the slide rope, from the step to
 node test/winch-view.js > "$T/winch-view.log" 2>&1 || E=1 # the pilot's view with the wire out: up the picture stays the way the nose points, whatever angle the camera had
 node test/view-split.js > "$T/view-split.log" 2>&1 || E=1 # the view goes across to the winch first and the screens part after it, never both at once; and the other way round coming back
 node test/smoke.js > "$T/smoke.log" 2>&1 || E=1 # every rescue in a real browser: needs playwright, and SOFT=1 where there is no graphics card
+node test/culprit.js > "$T/culprit.log" 2>&1 || E=1 # the tool that says which side of a joined commit broke a test (1 s)
+node test/replay.js > "$T/replay.log" 2>&1 || E=1 # a report played again in two copies of the game, one with a crash put in (90 s, needs playwright)
 node test/asset-budget.js > "$T/asset-budget.log" 2>&1 || E=1 # no model, effect, material or texture costs more than its budget (30 s, needs playwright)
 node test/again.js > "$T/again.log" 2>&1 || E=1 # each rescue played twice with the menu in between: needs playwright as well
 cat "$T"/*.log; rm -r "$T"; exit $E
