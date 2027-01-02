@@ -108,7 +108,7 @@ function spread(d) {
 function axes(d) { const p = d.p; up.set(p.sL.x + p.sR.x - p.hL.x - p.hR.x, p.sL.y + p.sR.y - p.hL.y - p.hR.y, p.sL.z + p.sR.z - p.hL.z - p.hR.z).normalize(); rt.set(p.sR.x - p.sL.x, p.sR.y - p.sL.y, p.sR.z - p.sL.z); rt.addScaledVector(up, -rt.dot(up)).normalize(); fw.crossVectors(up, rt); }
 Rescue.joints = function (d, fold = 1.15, hang) {
   if (d.sleep) return; const sea = d.atSea && !d.dog, still = sea && (d.hookTie || limp(d)); // nobody inside: no tone at all, only the ways a joint will not go. (joints() above holds a limp body in a pose by moving one end of a limb without the other, and against a deck that gave it speed from nowhere: 23 m/s at worst)
-  if (!still) joints0(d, fold, hang); if (!sea || fold >= 2) return; axes(d); MOST = d.lieT > 2 ? .003 : .012; elbows(d); if (still) { knees(d); spread(d); } self(d); if (d.hookTie) { for (const s of d.hookTie) solve(s); calm(d, .012); } else if (d.lieT > .8) calm(d, .06 * Math.min(1, (d.lieT - .8) / 1.5));
+  if (!still) joints0(d, fold, hang); if (!sea || fold >= 2) return; axes(d); MOST = d.lieT > 2 ? .003 : .012; elbows(d); if (still) { knees(d); spread(d); } self(d); if (d.hookTie) calm(d, .012); else if (d.lieT > .8) calm(d, .06 * Math.min(1, (d.lieT - .8) / 1.5));
 };
 
 // ---- the body against what is solid ----
@@ -119,7 +119,7 @@ function touch(s, q, d, x, y, z, vel, limpNow, roof) {
   const dx = q.x - x, dy = q.y - y, dz = q.z - z, m2 = dx * dx + dy * dy + dz * dz; if (m2 < 1e-14) return; const m = Math.sqrt(m2), nx = dx / m, ny = dy / m, nz = dz / m, u = vel(u1.set(q.x, q.y, q.z), c1);
   const rx = q.x - q.px - u.x * H, ry = q.y - q.py - u.y * H, rz = q.z - q.pz - u.z * H, vn = rx * nx + ry * ny + rz * nz, fast = -vn / H;
   if (fast > (limpNow ? .15 : 1.5) && s.t > .3 && (limpNow || coming(d, u, nx, ny, nz) && !(d.own && (d.own.vault || d.own.jump && d.flew[1] > -6)) /* a vault and a jump place their own boots (ships.js) */) /* somebody put down inside a shed is being worked out of it, not landing on it: they are given no kick */) { q.px += nx * vn; q.py += ny * vn; q.pz += nz * vn; if (ny > .5 && fast > 7 && !d.g && HARD.has(q.k)) { const b = -((d.f.v.x - u.x) * nx + (d.f.v.y - u.y) * ny + (d.f.v.z - u.z) * nz); if (b > (d.landV || 0)) d.landV = b; } }
-  if (!limpNow) return; const tx = rx - nx * vn, ty = ry - ny * vn, tz = rz - nz * vn, tl = Math.sqrt(tx * tx + ty * ty + tz * tz); if (tl < 1e-9) return; if (d.lieT > 1.5 && !roof && ny > .93 && tl < .35 * H) { q.x -= tx; q.y -= ty; q.z -= tz; return; } /* down for a while on something near enough level: cloth holds. Without this the small corrections to the joints walk a body slowly along the deck */ const mu = roof ? RUB.roof : RUB.deck, push = Math.min(m, .004), k = tl <= mu[0] * push ? 1 : mu[1] * push / tl; q.x -= tx * k; q.y -= ty * k; q.z -= tz * k;
+  if (!limpNow) return; const tx = rx - nx * vn, ty = ry - ny * vn, tz = rz - nz * vn, tl = Math.sqrt(tx * tx + ty * ty + tz * tz); if (tl < 1e-9) return; if (d.lieT > 1.5 && !d.hauled && !roof && ny > .93 && tl < .35 * H) { q.x -= tx; q.y -= ty; q.z -= tz; return; } /* down for a while on something near enough level: cloth holds. Without this the small corrections to the joints walk a body slowly along the deck */ const mu = roof ? RUB.roof : RUB.deck, push = Math.min(m, .004), h = d.hauled ? HAUL : 1, k = tl <= mu[0] * h * push ? 1 : mu[1] * h * push / tl; q.x -= tx * k; q.y -= ty * k; q.z -= tz * k;
 }
 // A pitched roof puts things back out of itself straight up (town.js Roof.out), which holds a body on the slope like a step. For a limp body the way out is square to the iron, so its weight has a part that runs down the roof
 function slope(v, q, x, y, z) {
@@ -145,9 +145,9 @@ Doll.prototype.pose = function (name, t, arg) { if (!this.own && !this.dog && (t
 // taking hold, a container, the deck heeling further than wet cloth holds, or getting up
 function steep(v, l) { const e = .25, y = l.y + .3, f = v.floor(l.x, y, l.z); if (f < -50) return true; for (const [x, z] of [[e, 0], [0, e]]) { const a = v.floor(l.x + x, y, l.z + z), b = v.floor(l.x - x, y, l.z - z); if (a < -50 || b < -50) continue; const p = a - f, q = f - b; if (p * q > 0 && Math.min(Math.abs(p), Math.abs(q)) > .3 * e) return true; } return false; } // a slope goes the same way on both sides; a pipe or a sill beside them is not one
 function settled(s, d) {
-  const v = d.g; if (d.sleep) { const Z = d.sleep; if (!(d.lieT > 0) || v !== Z.v || v.gone || d.wet > .08 || v.tilt > .36) { d.sleep = null; d.lieT = 0; return; }
+  const v = d.g; if (d.sleep) { const Z = d.sleep; if (!(d.lieT > 0) || d.hauled || v !== Z.v || v.gone || d.wet > .08 || v.tilt > .36) { d.sleep = null; d.lieT = 0; return; }
     for (let i = 0; i < d.all.length; i++) { const q = d.all[i], w = v.world(Z.at[i].x, Z.at[i].y, Z.at[i].z, t1), u = v.velAt(w, t2), x = w.x - q.x, y = w.y - q.y, z = w.z - q.z; if (x * x + y * y + z * z > .0064) { d.sleep = null; d.lieT = .5; return; } q.ax += x * 900 + (u.x - q.vx) * 46; q.ay += y * 900 + (u.y - q.vy) * 46 + G; q.az += z * 900 + (u.z - q.vz) * 46; } return; }
-  if (!(d.lieT > 1.5) || !v || !v.world || !v.floor || v.raft || v.tilt > .3 || d.wet > .05) { d.was = null; return; } const c = v.local(d.f.c, c2); if (!d.was || d.was.v !== v) { d.was = { v, t: s.t, x: c.x, z: c.z }; return; }
+  if (!(d.lieT > 1.5) || d.hauled || !v || !v.world || !v.floor || v.raft || v.tilt > .3 || d.wet > .05) { d.was = null; return; } const c = v.local(d.f.c, c2); if (!d.was || d.was.v !== v) { d.was = { v, t: s.t, x: c.x, z: c.z }; return; }
   if (s.t - d.was.t < .5) return; const went = Math.hypot(c.x - d.was.x, c.z - d.was.z) / (s.t - d.was.t); d.was.t = s.t; d.was.x = c.x; d.was.z = c.z; if (went < (d.lieT > 2.5 ? .35 : .12) && Math.abs(d.f.up.y) < .5 && !steep(v, c)) d.sleep = { v, at: d.all.map(q => v.local(u1.set(q.x, q.y, q.z), V())) };
 }
 // ---- drowning ----
@@ -173,7 +173,7 @@ function drown(s, d) {
   if (u > HELD.hard) { grope(d, s.t, 1); say('gulp', 1.5, .5); } // held under, awake, and the breath is going
 }
 // ---- once a step, for every body (after the sim has found what is under it) ----
-function each(s, d) { keyed(d); d.atSea = true; { const l = d.flown || (d.flown = []); l.push([d.f.v.x, d.f.v.y, d.f.v.z]); if (l.length > 9) l.shift(); d.flew = l[0]; } /* how the body was going 8 steps ago: hands and feet meet a wall first and have slowed it by the time the trunk does */
+function each(s, d) { keyed(d); d.atSea = true; d.hookTie = (d.mode === 'dead' || !!d.corpse) && (s.hung === d || s.hung2 === d || s.carry === d && s.latched); /* dead on the hook: ships.js keeps them on it, here they only hang */ d.hauled = !d.own && s.swimmers.some(m => m.own.arm.L === d || m.own.arm.R === d); /* somebody has hold of them: part of their weight is off the deck */ { const l = d.flown || (d.flown = []); l.push([d.f.v.x, d.f.v.y, d.f.v.z]); if (l.length > 9) l.shift(); d.flew = l[0]; } /* how the body was going 8 steps ago: hands and feet meet a wall first and have slowed it by the time the trunk does */
   // how long until they meet what is below, for the last reach of a fall
   if (!d.g && d.fallT > .3) { const w = s.sea.at(d.f.c.x, d.f.c.z, s.t, WV), high = d.p.fL.y - w.h, vy = -d.f.v.y; d.fallNear = vy > 1 && (high / vy < .3 || d.gapNear > 0 && d.gapNear / vy < .3); } else d.fallNear = false;
   // down on to something solid that is not a floor the sim knows (the top of a container, a chimney, a pipe): the same price as on a deck
@@ -182,6 +182,8 @@ function each(s, d) { keyed(d); d.atSea = true; { const l = d.flown || (d.flown 
   d.lieT = d.g && limp(d) && !d.haul && d.state !== 'held' ? (d.lieT || 0) + DT : 0;
   // a foot caught behind something while the rest of the body goes on past it is pulled, never fired off: no part of a limp body goes faster than WHIP against the whole of it
   if (limp(d) && !d.dog) { const v = d.f.v; for (const q of d.all) { if (!q.w) continue; const x = q.vx - v.x, y = q.vy - v.y, z = q.vz - v.z, l = x * x + y * y + z * z; if (l > WHIP * WHIP) { const k = WHIP / Math.sqrt(l); q.vx = v.x + x * k; q.vy = v.y + y * k; q.vz = v.z + z * k; q.px = q.x - q.vx * H; q.py = q.y - q.vy * H; q.pz = q.z - q.vz * H; } } }
+  // hanging on the hook the trunk leans, and an arm that was swung behind it lay across the back for good: it slides off to its own side
+  if (d.hookTie && !d.g && d.wet < .05) for (const [s1, a, e] of [[d.p.sL, d.p.aL, d.p.eL], [d.p.sR, d.p.aR, d.p.eR]]) { const o = s1 === d.p.sL ? d.p.sR : d.p.sL; if (a.y < s1.y - .3 * d.S) continue; t1.set(s1.x - o.x, 0, s1.z - o.z); if (t1.lengthSq() < .01) continue; t1.normalize(); for (const q of [a, e]) { q.ax += t1.x * 7; q.az += t1.z * 7; } }
   // the drawn head is bigger than the ball the sim keeps out of things (a helmet most of all): lying down it rests on its own size
   { const q = d.p.hd, r0 = d.hdR || (d.hdR = q.r), to = d.lieT > 0 && !(d.wet > .05) && !d.dog ? (d.own ? .31 : .255) * d.S : r0; if (q.r !== to) q.r += clamp(to - q.r, -.01, .004); }
   // nobody kneels who is out cold: hips still up over folded legs go over to the side they already lean to
@@ -192,12 +194,8 @@ function each(s, d) { keyed(d); d.atSea = true; { const l = d.flown || (d.flown 
   drown(s, d);
   // dead or out cold in the water: low, face down, going with the waves. (The sim sinks its dead at .62 of their float; that is given back here, less what keeps them awash)
   if ((d.mode === 'dead' || d.corpse) && !d.dog) { if (d.wet > .05) { for (const q of d.all) if (q.sub) q.ay += q.sub * q.b * G * .62 - q.sub * G * (q.b - AWASH[q === d.p.hd ? 0 : q === d.p.sL || q === d.p.sR || q === d.p.nk ? 1 : q === d.p.hL || q === d.p.hR ? 2 : 3]); if (d.wet > .3 && !d.g) { d.frame(); t1.copy(d.f.up).setY(0); if (t1.lengthSq() < .01) t1.set(d.f.fwd.x, 0, d.f.fwd.z); d.orient(t1.normalize(), t2.set(0, -1, 0), d.f.fwd.y > -.3 ? 14 : 5, d.f.fwd.y > -.3 ? 5 : 3); } } }
-  // laid down with the wire slack, a body comes off the hook
-  if (d.hookTie) { if (s.reel < 0) s.reel = Math.max(s.reel, -Math.max(.7, (s.L - 1) * 1.6)); /* wound in with a body on it: slowly over the last metres, or it is flung up over the door */ const k = s.hook, held = d.g || d.wet > .5, slack = s.L - Math.hypot(s.hoistNow.x - k.x, s.hoistNow.y - k.y, s.hoistNow.z - k.z) > .25; d.tieT = held && slack ? (d.tieT || 0) + DT : 0; if (d.tieT > 1.2 || s.wireOff || s.basket || s.lead || s.hung || d.state === 'safe' || d.mode && d.mode !== 'dead' || !d.own && !d.corpse) { d.hookTie = null; d.tieT = 0; if (s.deadOn === d) s.deadOn = null; } }
 }
-const TIP = 8, WHIP = 7, HARD = new Set(['fL', 'fR', 'kL', 'kR', 'hL', 'hR', 'sL', 'sR', 'hd']), WV = {}, AWASH = [.97, 1.3, 1.16, .95]; // what each part floats at, dead: the head hangs under, the back is awash, arms and legs hang down
-// ---- the hook keeps its dead ----
-function tieOn(s, d) { const k = s.hook, p = d.p, L = q => Math.max(.5 * d.S / 1.2, Math.min(.95, Math.hypot(k.x - q.x, k.y - q.y, k.z - q.z))); d.hookTie = [stick(k, p.sL, L(p.sL), 1), stick(k, p.sR, L(p.sR), 1), stick(k, p.hd, .36 * d.S / 1.2, 2)]; d.tieT = 0; s.deadOn = d; }
+const TIP = 8, WHIP = 7, HAUL = .1, HARD = new Set(['fL', 'fR', 'kL', 'kR', 'hL', 'hR', 'sL', 'sR', 'hd']), WV = {}, AWASH = [.97, 1.3, 1.16, .95]; // what each part floats at, dead: the head hangs under, the back is awash, arms and legs hang down
 
 let done = false;
 function install() {
@@ -206,16 +204,11 @@ function install() {
   wrap('hitShip', old => function (v, q, rub, near) { const d = q.doll; if (!d) return old.call(this, v, q, rub, near); const x = q.x, y = q.y, z = q.z, L = limp(d); old.call(this, v, q, L ? 0 : rub, near); if (L && d.atSea || d.flew && d.flew[1] < -6) for (let i = 0, a = q.x, b = q.y, c = q.z, m = Math.abs(a - x) + Math.abs(b - y) + Math.abs(c - z); i < 1 && m > .0245; i++) { old.call(this, v, q, 0, near); m = Math.abs(q.x - a) + Math.abs(q.y - b) + Math.abs(q.z - c); a = q.x; b = q.y; c = q.z; } /* the sim moves a part out 2.5 cm a pass at most: the weight of a body coming down its legs drove the boots 14 cm in. Twice, with no speed given; more than that and a foot caught behind a fitting was thrown out at 20 m/s */ if (L && v.pitch && v.level && (q.x !== x || q.z !== z || q.y !== y)) slope(v, q, x, y, z); if (q.x !== x || q.y !== y || q.z !== z) touch(this, q, d, x, y, z, (p, o) => v.velAt(p, o), L, !!v.footing); });
   // hitHull(q, b): the upturned trawler. hitCrate(q, b): what is adrift
   for (const name of ['hitHull', 'hitCrate']) wrap(name, old => function (q, b) { const d = q.doll; if (!d) return old.call(this, q, b); const x = q.x, y = q.y, z = q.z; old.call(this, q, b); if (q.x !== x || q.y !== y || q.z !== z) touch(this, q, d, x, y, z, (p, o) => b.velAt(p, o), false, false); });
-  // slay(d): a survivor killed on the hook stays on it
-  wrap('slay', old => function (d) { const on = !d.own && d.state !== 'lost' && d.state !== 'safe' && !d.dog && !this.basket && (this.hung === d || this.hung2 === d || this.carry === d && this.latched); old.call(this, d); if (on && d.corpse) tieOn(this, d); });
-  // wireSolid(top): the wire is kept out of bodies, but not out of the one that hangs from it (the sim makes the same exception for the living)
-  wrap('wireSolid', old => function (top) { const d = this.deadOn; if (!d || d.inside) return old.call(this, top); d.inside = true; old.call(this, top); d.inside = false; });
   // footing(d): how far above what is under them, for the last reach of a fall
   wrap('footing', old => function (d) { const g = old.call(this, d); d.gapNear = 0; if (!g && d.fallT > .3) { const h = d.f.hip; let best = 0; for (const v of this.decks) { if (v.gone || !v.floor || Math.abs(h.x - v.pos.x) + Math.abs(h.z - v.pos.z) > (v.span ? v.span * 1.1 : v.half * 1.5) + 2) continue; const l = v.local(h, c2), f = v.floor(l.x, l.y, l.z); if (f < -50) continue; const gap = l.y - f - d.tall; if (gap > 0 && gap < 6 && (!best || gap < best)) best = gap; } d.gapNear = best; } return g; });
 }
-// sim.js's own: fell(d) runs once a step for every body; die(d) is where a rescuer dies; step() is where the first step of a game sets the rest up (ships.js is not loaded yet when this file is read)
+// sim.js's own: fell(d) runs once a step for every body; step() is where the first step of a game sets the rest up (ships.js is not loaded yet when this file is read)
 const fell0 = Sim.prototype.fell; Sim.prototype.fell = function (d) { fell0.call(this, d); each(this, d); };
-const die0 = Sim.prototype.die; Sim.prototype.die = function (d) { const on = d.mode === 'off' && this.lead === d && this.hook.w && !this.basket && !d.g && d.wet < .5; die0.call(this, d); if (on && d.mode === 'dead') tieOn(this, d); };
 const step0 = Sim.prototype.step; Sim.prototype.step = function (inp) { if (!done) { done = true; install(); } return step0.call(this, inp); };
 Object.assign(Rescue, { limpBody: limp, fallingAwake: falling });
 })();
