@@ -32,7 +32,7 @@ Branch `cloud/falls`, main v0.5.89 merged in. Nothing here was tried on an iPad,
 
 Each scene has a `.png` strip, a `.mp4` clip and a `.txt` of numbers here. Overlaps are from the kit's meter, which uses the drawn shapes. The commit each was filmed on is printed on it.
 
-I opened every strip. All were filmed on v0.5.85 or earlier, so they show the old look with outlines.
+I opened every strip. `drown-held` was filmed on v0.5.89. The other eight were filmed on v0.5.85 or earlier, so they show the old look with outlines; the falling code has not changed since.
 
 | Scene | Worst overlaps | Seen in the strip |
 |---|---|---|
@@ -61,23 +61,24 @@ All on the merged code, v0.5.89 (`3ba9dfd`), on the cloud machine.
 | rope, rope-hull, roof-catch, town-places, hook-overhead, hook-loop, press-up, swept, carry, grab, strop, hoist, lives, containers, relief, stranded, snag, raft, line, tail, reel, drift x2, people, town storm, water, step, pour, late x3, respawn x4, live, sound, scenario-endings, scenario-check, adrift | ok |
 | `smoke.js` | 15 ok |
 | `jump.js` | 44 ok |
-| `play.js` | PLAY |
+| `play.js` trawler, tanker, rig, flood, flood:window, flood:basket, fire, space, space:hand, dead | 10 ok |
 | `collapse.js` | 1 timing line failed with four tests running at once (30.8 ms worst step). Passed twice alone |
 | `roofs.js` | **1 new fail, mine**, see below |
-| `deadly.js` 2, `limp.js` 1 (0.51 m/s, limit 0.5) | fail on main v0.5.78 too, the same lines |
+| `deadly.js` 2, `limp.js` 1 (0.51 m/s, limit 0.5) | fail on main v0.5.89 too, the same lines |
 | `hull-climb.js` 4 | fail on main v0.5.89 too, the same lines |
 
 `roofs.js`, `w2`, "ends up dry": they jump off the roof and land on something solid in the street. On main the body bounced 0.5 m up off it and into the water. Now it stops, slides off and is in the water 0.4 s later, after the test's fixed 2 s. The test was not changed.
 
 Not run: the rest of `test/all.sh` (fire, space, online, the slow crew runs in every storm).
 
-AI crew in a storm with a fixed seed, people saved, main v0.5.85 against this branch before the last two fixes:
+AI crew in a storm with a fixed seed, people saved, both on v0.5.89 (main / this branch):
 
 | | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
-| Rig, of 12 | 9 / 6 | 7 / 8 | 7 / 9 |
-| Tanker, of 12 | 12 / 12 | 12 / 11 | 12 / 12 |
-| Flood, of 10 | 7 / 7, never ended | 10 / crashed, 8 after the fix | 9 / 9 |
+| Rig, of 12 | 8 / 7 | 5 / 8 | 7 / 8 |
+| Tanker, of 12 | 12 / 12 | 11 / 11 | 12 / 12 |
+| Flood, of 10 | 10 / 10 | 10 / 9 | 9 / 9 |
+| All | | | **84 / 86** |
 
 No existing test line was changed. `test/all.sh` has two new lines, for `ragdoll.js` and `drown.js`. Main's `test/dead-on-hook.js` and `node test/ragdoll.js hook` both cover the hook.
 
@@ -91,7 +92,7 @@ No existing test line was changed. `test/all.sh` has two new lines, for `ragdoll
 - A foot caught behind a fitting can twitch for one frame (up to 23 m/s, 1/60 s). The body itself does not gain speed.
 - Dragging a casualty: the rescuer's body still passes into the casualty. Only the casualty's own limbs are solid to each other.
 - In a swell a body let down into the water stays clipped until the wire has been slack for 1.5 s on end (main's rule), so about 6 m of wire has to be let out.
-- Flood, storm, AI crew, seed 1: the last casualty on the bridge is never picked up. The AI swimmer keeps swinging on the wire beside it. Main's crew went in another way on that seed. Seen on v0.5.85.
+- A person caught in a jam of several floating containers still drowns (tanker, storm, seed 2: one of 12). They are really held under, so the rule stands.
 - A dead rescuer hangs tilted, trunk up to 50 degrees off upright.
 - No roof in the flood town stands over dry ground, so the roof-to-ground scene is the tanker's deckhouse roof to its deck, 8 m.
 - A cold casualty stays within reach about 5 s longer under water than on main.
