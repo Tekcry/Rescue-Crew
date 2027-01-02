@@ -2,7 +2,7 @@
 // the same seed and the same inputs, and every number and word in the rescue compared once a second.
 // node test/scenarios.js [tanker|trawler|sheets] [squall|storm|monster] [seconds]     With no name: everything, two at a time. AGAINST=<mission> compares with another one, to see that a difference is found
 const fs = require('fs'), path = require('path'), { Worker, isMainThread, workerData, parentPort } = require('worker_threads'), js = path.join(__dirname, '../js');
-const FILES = ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'scout', 'ai', 'rig-ai', 'led'];
+const FILES = ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'scout', 'ai', 'rig-ai', 'led'];
 const boot = () => { const w = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = w; const load = f => (0, eval)(fs.readFileSync(path.join(js, f + '.js'), 'utf8')); load('rescues'); for (const f of FILES) load('storm/' + f); load('storm/scenarios'); };
 const W3 = ['squall', 'storm', 'monster'];
 

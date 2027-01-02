@@ -1,7 +1,7 @@
 // The power lines of the flooded town (js/storm/town.js; drawn by js/storm/linesart.js). They are solid and hang in a curve. The winch wire on one is caught there. Nobody dies of one cable: the helicopter and its wire are earthed nowhere. They die when a circuit is made: two phases, or one and earth.
 // node test/powerlines.js
 globalThis.TOWNREADY = { network: false }; /* the one street line: what a circuit does, on three bare wires. test/power-net.js has the network the town has now */ const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..', 'js'); console.warn = () => {}; require(path.join(js, 'math.js')); require(path.join(js, 'water.js')); globalThis.THREE = require(path.join(__dirname, '..', 'vendor/three.min.js'));
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
 (0, eval)(fs.readFileSync(path.join(js, 'storm', 'linesart.js'), 'utf8'));
 let bad = 0; const say = (ok, t, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t + (x !== '' ? ' (' + x + ')' : '')); }, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), HOIST = 2.92, sag = Rescue.sag;
 const make = (W, seed, places = 'old' /* the wires: the same people every time. */) => { Dice.seed(seed); return new Rescue.Sim(W, { hold: true, mission: 'flood', plights: false, places }); };

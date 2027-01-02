@@ -1,6 +1,6 @@
 // Containers are solid: on the tanker's deck, going over the side and in the sea, no two are ever in each other by more than 5 cm, and none is in her hull. Measured on the boxes as they are DRAWN (turned and leaning),
 // every step for 90 s, nobody helping. node test/containers.js [weather] [seconds]
-require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); for (const f of ['sim', 'limp', 'ships', 'wash', 'rig', 'wreck', 'collapse', 'town', 'pour', 'harm', 'relief', 'seats', 'scout', 'ai', 'rig-ai']) require('../js/storm/' + f);
+require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); for (const f of ['sim', 'limp', 'ships', 'rails', 'wash', 'rig', 'wreck', 'collapse', 'town', 'pour', 'harm', 'relief', 'seats', 'scout', 'ai', 'rig-ai']) require('../js/storm/' + f);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), B = Rescue.BOX, H = [B.x - .03, B.y / 2 - .02, B.z - .03], UP = V(0, 1, 0), SEC = +process.argv[3] || 90; let bad = 0; const say = (ok, t) => { console.log(ok ? 'ok  ' : 'FAIL', t); if (!ok) bad++; };
 // how deep two turned boxes are in each other (0: clear): the least overlap over the fifteen directions that can part them
 const cols = b => { const m = new THREE.Matrix4().makeRotationFromQuaternion(b.q).elements; return [V(m[0], m[1], m[2]), V(m[4], m[5], m[6]), V(m[8], m[9], m[10])]; };
