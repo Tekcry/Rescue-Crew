@@ -1,0 +1,1 @@
+module.exports = require('./jump.js').make('vault-parapet', 'Over a chest-high parapet: across it, astride, and down', { id: 'row', from: [-5.6, 1, 5], n: [-1, 0], run: .1, hold: .05, steer: .7, steps: 190, wide: 3.4, ahead: 4, up: .9 });
