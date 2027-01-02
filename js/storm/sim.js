@@ -405,6 +405,7 @@ class Sim {
       if (d.cast.perch) { d.boat = this.town.perch(d.cast.perch); d.home = d.boat.home; d.anchor = V(); d.place(d.boat.point(d.anchor, V()).add(V(0, .25, 0)), F); }
       else if (d.state === 'hull') { d.anchor = d.cast.seat ? V(...d.cast.seat) : V(0, 3.08, -4.5); d.place(d.boat.point(d.anchor, V()), F); }
       else if (d.cast.roof) this.stand(d, this.town.by[d.cast.roof[0]], d.cast.roof[1], d.cast.roof[2]);
+      else if (d.cast.raft !== undefined) this.startInRaft(d, this.rafts[d.cast.raft]);
       else if (d.cast.deck) this.stand(d, this.tanker, ...d.cast.deck);
       else if (d.cast.rig) this.stand(d, this.rig.by[d.cast.rig[0]], d.cast.rig[1], d.cast.rig[2]);
       else { const m = d.cast.by === undefined ? 1.4 : 1, x = d.cast.at[0] * m + d.home.x, z = d.cast.at[1] * m + d.home.z, y = this.sea.at(x, z, 0, W).h; if (d.dog) d.place(V(x, y, z), V(0, -1, 0), V(0, 0, -1)); else d.place(V(x, y - .5, z), F); }
