@@ -19,12 +19,13 @@
     railGrip(d) { const q = d.railHold; return q && this.t - q.t < .1 ? q.grip : 0; },
     // Is a hand on the rail wanted here at all? Once it is, for a second and a half more, so that it does not come and go with each gust
     railWanted(d, v) {
-      if (d.fl || Rescue.flightOf(v, v.local(d.f.hip, a).x, a.y, a.z, .3)) return true; const on = d.railT > this.t ? 1 : 0, w = this.wind, W = w ? Math.hypot(w.x, w.z) : 0, out = !(v.covered && v.covered(a)); // stairs, always
+      if (d.fl || Rescue.flightOf(v, v.local(d.f.hip, a).x, a.y, a.z, .3)) { d.railT = Math.max(d.railT || 0, this.t + .4); return true; } const on = d.railT > this.t ? 1 : 0, w = this.wind, W = w ? Math.hypot(w.x, w.z) : 0, out = !(v.covered && v.covered(a)); // stairs, always
       if (!v.base && !v.still && (v.tilt > ROLL[on] || v.w && Math.hypot(v.w.x, v.w.z) > ROLL[on] * .8) || out && W > WIND[on] || (d.sw && d.sw.u > (on ? .3 : .45))) d.railT = this.t + 1.5; return d.railT > this.t; },
     // hold and arms: what each hand is already doing (legs). Gives hold back, with the near hand on the rail in it
     handrail(d, t, arms, hold) {
       const q = d.railHold, f = d.f, v = d.g, S = d.S, off = () => { d.railHold = null; return hold; }, busy = s => !!(hold && hold[s]) || arms && arms[s] || arms === 1 && s > 0 && !d.fl;
       if (d.fl && d.fl.rail && d.fl.ease && !q && !d.dog) d.fl.ease = clamp(d.fl.ease * 3, -.45, .45); /* out in the middle of a flight: over to the rail in a step or two, not by the top */
+      if (d.fl && d.own && this.swimmer === d && this.tow && !this.tow.dog && !d.fl.ease) { const F = d.fl.F, s = -this.tow.side, l = v.local(f.hip, a), r = c.copy(f.right).applyQuaternion(Q0.copy(v.q).conjugate()), g = (r.x * F.az - r.z * F.ax) * s < 0 ? -1 : 1, at = ((l.x - F.ox) * F.az - (l.z - F.oz) * F.ax) * g, n = F.rail - at; if (F.rail && n > .55 && n < 1.6 && F.rails(g, clamp((l.x - F.ox) * F.ax + (l.z - F.oz) * F.az, 0, F.run))) d.fl.ease = g * Math.min(.3, (n - .52) * 1.5); } /* leading somebody: along the rail on their free side, which leaves the rest of the flight for the other */
       if (!q && d.railLook > this.t) return hold; /* nothing in reach a moment ago: look again in a tenth of a second */ d.railLook = this.t + .1;
       if (d.dog || !v || !v.local || d.haul || d.down > 0 || (d.rise ?? 1) < .6 || d.sink > .05 || d.hurt && !d.own && d.state !== 'held' || !this.railWanted(d, v)) return off();
       if (d.own && d.mode !== 'free' && this.L < 4) return off(); /* on the hook, with slack enough to walk */
@@ -34,13 +35,13 @@
           const room = Math.sqrt(R * R - h2), u = clamp(u0 + clamp((fw.x * r.d.x + fw.z * r.d.z) * 1.4, -1, 1) * Math.min(Math.max(LEAD * S, Math.sqrt(Math.max(0, len * len * .62 - h2))) /* close beside the rail the hand goes further ahead on it, so the elbow is never folded up */, room), .02, r.n - .02); if (Math.abs(u - u0) > room + .01 || r.ok && !r.ok(u)) continue;
           world(v, c.copy(r.A).addScaledVector(r.d, u), c); const side = ((c.x - f.hip.x) * f.right.x + (c.z - f.hip.z) * f.right.z) * s, ahead = (c.x - f.hip.x) * f.fwd.x + (c.z - f.hip.z) * f.fwd.z; if (side < (mine ? .1 : .18) * S || ahead < -.35) continue;
           const n = Math.sqrt(h2) + (u - u0) * (u - u0) * .2 - (q && q.s === s ? .12 : 0) - (mine ? .05 : 0); if (n < bd) { bd = n; best = r; bu = u; bs = s; } } }
-      if (!best) return off();
+      if (!best) { if (q && !busy(q.s) && this.t - q.t < .12) return { ...hold, [q.s]: q.at }; return off(); } /* from one rail to the next */
       // The hand goes there as fast as an arm moves, from wherever it was, and down on to the rail from above
       let k = q; if (!k || k.s !== bs || k.v !== v) { k = d.railHold = { s: bs, v, l: v.local(d.p[bs < 0 ? 'aL' : 'aR'], V()), at: V(), dir: V(), grip: 0, el: 0, on: false, u: bu, t }; } if (k.r !== best) { k.r = best; k.u = bu; }
-      k.el += clamp((d.fl && !d.fl.up ? 1 : 0) - k.el, -.06, .06); /* down a stair the elbow comes up over the rail */
+      k.el += clamp((d.fl ? d.fl.up ? -1 : 1 : 0) - k.el, -.06, .06); /* down a stair the elbow comes up over the rail, up one it hangs low */
       const shaky = d.sw ? Math.hypot(d.sw.x, d.sw.z) > .12 : false, far = Math.abs(bu - k.u); k.shut = (pace < .3 || shaky) && k.on && far < (k.shut ? .3 : .12) * S; if (!k.shut) k.u = bu; /* shut on it, the hand stays where it is while the body moves past */
       let post = 0; if (!k.shut) for (const p of best.posts) post = Math.max(post, 1 - Math.abs(k.u - p) / OPEN); post = post > 0 ? post * post * (3 - 2 * post) : 0;
-      const T = c.copy(best.A).addScaledVector(best.d, k.u); T.y += LIFT + .035 * post; e.copy(T).sub(k.l); const gap = e.length(), side = Math.hypot(e.x, e.z); if (!k.on && side > .07) e.y += Math.min(.2, side * .8); const m = (2.4 + pace) * DT, n = e.length(); k.l.addScaledVector(e, n > m ? m / n : 1); if (gap < .05) k.on = true; else if (gap > .3) k.on = false;
+      const T = c.copy(best.A).addScaledVector(best.d, k.u); T.y += LIFT + .035 * post; e.copy(T).sub(k.l); const gap = e.length(), side = Math.hypot(e.x, e.z); if (!k.on && side > .07) e.y += Math.min(.2, side * .8); const m = (1.8 + pace) * DT, n = e.length(); k.l.addScaledVector(e, n > m ? m / n : 1); if (gap < .05) k.on = true; else if (gap > .3) k.on = false;
       world(v, k.l, k.at); turned(v, best.d, k.dir); k.open = post; k.t = t; const to = k.on && k.at.distanceTo(d.p[bs < 0 ? 'aL' : 'aR']) < .14 ? (k.shut ? 1 : clamp(.85 - .17 * pace, .3, .8)) * (1 - .6 * post) : 0; k.grip += clamp(to - k.grip, -.2, .08);
       return { ...hold, [bs]: k.at };
     }
