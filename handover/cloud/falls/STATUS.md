@@ -1,4 +1,15 @@
-# CLOUD FALLS status (branch cloud/falls, from main 9e52906 v0.5.74)
+# CLOUD FALLS status (branch cloud/falls)
+
+## 2027-01-02 05:50 UTC - steps 2, 3 and most of 5 done (commit: the one that adds this entry)
+- Inbox: looked, no handover/cloud/falls/INBOX.md on main. main v0.5.75 merged in.
+- Built, all in js/storm/limp.js (sim.js and ships.js not edited): nothing sinks into a deck on landing; limp limbs solid to trunk, head and each other; cloth friction; slides off pitched roofs; a settled body is held as it lies until something moves it; dead on the hook stays on and hangs limp; dead in the water floats face down, awash; falling awake the arms and legs work.
+- The wall hit ("winded") is v0.5.75's own winded() in ships.js. My duplicate is removed.
+- New test/ragdoll.js, 40 checks, all pass.
+- Pass: fall 15, bodies 16, hurt 20, climb 32 (all six parts), swimmers 29, plights 54, leap 25, same flood/trawler/tanker storm 60 s. Passed before the last two small edits, to be run again at the end: swept, lives, respawn, grab, carry, strop, hoist, relief, stranded, drift.
+- Fail, and fail the same on main v0.5.75: limp ("still at rest: 0.51 m/s"), live (1), roofs (3+). deadly fails 2 on v0.5.74.
+- test/dead-on-hook.js from the task does not exist on main; the hook part of test/ragdoll.js covers it.
+- Not run yet: play, smoke, jump (browser).
+- Next: step 4, kit scenes, strips and clips for the seven cases.
 
 ## 2027-01-02 05:17 UTC - step 2/3 WORK IN PROGRESS, do not merge yet (commit: the one that adds this entry)
 - Done: RESEARCH.md (b6a6637). First version of falls and limp body, appended to js/storm/limp.js.
