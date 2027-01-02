@@ -1,0 +1,3 @@
+// Beside a casualty on a rig deck: back off, in again, aside one way, aside the other, then the stick right over and they turn and go. The face stays on the casualty until then.
+module.exports = require('./_move.js')('move-beside', 'Beside a casualty: back, in, aside, aside, then away', { mission: 'rig', steps: 340, where: 's => ({ m: s.rig.by.QA, x: -3, y: 0, z: 8.9 })', legs: [[0, 1, 0, 0], [20, -1, 0, .45], [75, 1, 0, .4], [115, 0, 1, .45], [170, 0, -1, .45], [255, 0, 0, 0], [275, -1, 0, 1]],
+  more: `m => { const s = S(), c = s.people.find(p => p.state === 'deck' && !p.dog && !p.hurt && !p.own); c.place(m.world(-1.6, c.tall + .02, 8.9, V3()), V3(-1, 0, 0).applyQuaternion(m.q)); for (const q of c.all) q.vx = q.vy = q.vz = 0; c.g = m; }` });
