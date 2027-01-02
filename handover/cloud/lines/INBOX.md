@@ -19,3 +19,13 @@ Measured on f306ff64, clear height over the roof under each line: shop's line 0.
 8. Tests: service-lines power-net powerlines town town-solids town-check town-places town-table ai-lands climb leap, and node test/same.js flood storm 90, also with SOLO=1. Before and after plan picture (SVG) as last time.
 
 STATUS.md on your branch: DONE: <hash>, or WAITING: <question>. Push only cloud/lines, never main, never force. Cap 2.5 hours.
+
+## 3 Jan 2027, 01:30: answers found on this side, to save you time
+A local session looked at f306ff64 before the job came back to you:
+- climb.js fails twice on it. School: its line is tied at the top of the drainpipe (W3, tie 4), so the climber meets the cable. Tie it at the middle of the front (local z -8 worked).
+- The leap from the shop roof: bottle moved to tie 4 from the centre of M3, so its cable is in the way and the rescuer hangs up on it at about -9, 5. Starting it under the end of the crossarm (dx -1.15, riser .35) cleared it in a copy of that check.
+- The pub cannot be fed from M3 without passing over the bottle shop or under the street wires. M4 works.
+- x4 can be fed from M5 in its OLD place with a low fixing, so M5 need not move.
+- The cable's solid blocks are too coarse on steep lines: check them on your steeper spans.
+- Main street lines that cross the road: M1 feed, M2 cafe, M2 row, M5 ware, M5 m7.
+- Low voltage at 7.3 (+1.05) passed service-lines, power-net and town-check there.

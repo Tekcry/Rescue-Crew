@@ -1,0 +1,2 @@
+// Led along the side of the tanker in a storm: the one who is led has the rail (js/storm/rails.js).
+module.exports = require('./_move.js')('rails-lead', 'Led along the ship\'s side in a storm, a hand on the rail', { mission: 'tanker', weather: 'storm', lead: true, steps: 240, where: 's => ({ m: s.tanker, x: s.tanker.hw - 1.4, y: 0, z: -12 })', legs: [[0, 0, -1, .5]], views: { front: { level: [0, .5, 4.6] }, side: { level: [4.6, .5, 0] }, back: { level: [0, .9, -4.6] }, other: { level: [-4.6, .9, 0] } } });
