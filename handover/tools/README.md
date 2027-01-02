@@ -23,6 +23,7 @@ Every browser tool starts Chrome through `handover/tools/flags.js` (graphics car
 | `kit/area.js` | An area's own tests, lockstep and smoke in one table | `node handover/tools/kit/area.js <area>` |
 | `kit/surface.js` | Overlap between the DRAWN surfaces, where the boxes overstate | `node handover/tools/kit/surface.js <scene>` |
 | `kit/boot.js` | For writing a tool: starts any mission with a seed and a crew, time stepped by hand, the same call the same run | `require` it; the head of the file has the recipe |
+| `kit/record.js` | One picture of a move for somebody to look at: from the side and on the player's own screen at fixed times, its technique card beside it, and a short text with the overlap, joint and slide numbers | `node handover/tools/kit/record.js two-person-hang --out <folder>`, or `strop-fit`, or any kit scene with `--at 0,1,2 --card <picture>` |
 | `flags/sheet.js` | Review sheet of a kit run, worst frames first (check.js calls it) | `node handover/tools/flags/sheet.js <folder>` |
 | `clipping.js`, `joints.js`, `anim-audit.js` | The measures themselves, used by the kit. `anim-audit.js` also runs its own older scenes | through the kit |
 
