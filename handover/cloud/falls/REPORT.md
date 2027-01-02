@@ -1,6 +1,6 @@
 # Falls, the limp body and drowning (falls-rc1)
 
-Branch `cloud/falls`, main v0.5.85 merged in. Nothing here was tried on an iPad, a controller or online.
+Branch `cloud/falls`, main v0.5.89 merged in. Nothing here was tried on an iPad, a controller or online.
 
 ## Built
 
@@ -32,7 +32,19 @@ Branch `cloud/falls`, main v0.5.85 merged in. Nothing here was tried on an iPad,
 
 Each scene has a `.png` strip, a `.mp4` clip and a `.txt` of numbers here. Overlaps are from the kit's meter, which uses the drawn shapes. The commit each was filmed on is printed on it.
 
-STRIPS
+I opened every strip. All were filmed on v0.5.85 or earlier, so they show the old look with outlines.
+
+| Scene | Worst overlaps | Seen in the strip |
+|---|---|---|
+| `fall-roof-ground` | thigh and foot 24.9 cm, 6 steps at impact | lands, folds, lies. A stair hides one frame |
+| `fall-roof-slide` | shin and foot 21.9 cm at impact | slides down, goes off the edge, lies |
+| `fall-wall-water` | trunk and forearm 6.5 cm | hits the wall, drops, goes in |
+| `fall-wire-deck` | feet 15.6 cm, trunk in deck 12.1 cm, head in deck 8.2 cm | lands, crumples, lies with the deck |
+| `fall-wire-sea` | feet 8.3 cm | goes in. At the end the water hides the body from the side |
+| `hook-dead` | 6.7 cm | hangs limp, arms down, swings |
+| `body-wave` | trunk and forearm 24.5 cm, head and arm 20.6 cm | the wave picks the body up and carries it |
+| `drown-held` | head and forearm 12.3 cm, head and hand 11.5 cm | reaches up, bubbles, limp at 14 s |
+| `drown-tired` | feet 11.6 cm, head and forearm 7.8 cm | struggles, goes under, limp, floats up face down. One joint past its limit |
 
 ## Tests
 
@@ -50,6 +62,7 @@ No existing test line was changed. `test/all.sh` has two new lines, for `ragdoll
 - A foot caught behind a fitting can twitch for one frame (up to 23 m/s, 1/60 s). The body itself does not gain speed.
 - Dragging a casualty: the rescuer's body still passes into the casualty. Only the casualty's own limbs are solid to each other.
 - In a swell a body let down into the water stays clipped until the wire has been slack for 1.5 s on end (main's rule), so about 6 m of wire has to be let out.
+- Flood, storm, AI crew, seed 1: the last casualty on the bridge is never picked up. The AI swimmer keeps swinging on the wire beside it. Main's crew went in another way on that seed. Seen on v0.5.85.
 - A dead rescuer hangs tilted, trunk up to 50 degrees off upright.
 - No roof in the flood town stands over dry ground, so the roof-to-ground scene is the tanker's deckhouse roof to its deck, 8 m.
 - A cold casualty stays within reach about 5 s longer under water than on main.
@@ -59,7 +72,7 @@ No existing test line was changed. `test/all.sh` has two new lines, for `ragdoll
 
 ## Changed
 
-New: `test/ragdoll.js`, `test/drown.js`, `handover/tools/kit/scenes/_falls.js` and the nine scenes. `sim.js` and `ships.js` are not edited.
+New: `test/ragdoll.js`, `test/drown.js`, `handover/tools/kit/scenes/_falls.js` and the nine scenes. `sim.js` is not edited.
 
 In `js/storm/limp.js` everything is appended below the old code. It wraps these existing functions:
 
@@ -71,5 +84,7 @@ In `js/storm/limp.js` everything is appended below the old code. It wraps these 
 | `Sim.prototype.fell` | the once-a-step work for every body |
 | `hitShip`, `hitHull`, `hitCrate` | contact rule and cloth friction |
 | `footing` | how far to the landing |
+
+In `js/storm/ships.js`, `ashore()`: a casualty who climbs out on a roof now gets that roof as `ves`. Somebody freed from a hull or a car had none, and the AI swimmer then crashed the game (`Mate.landing`, flood, storm, seed 2).
 
 In `js/main.js`: `event()` has one new branch (`gasp`, `choke`, `gulp`), and the grip tag is hidden while drowning. In `js/sounds.js`: two new cues, `choke` and `gulp`.

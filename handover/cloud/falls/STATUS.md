@@ -1,5 +1,15 @@
 # CLOUD FALLS status (branch cloud/falls)
 
+## 2027-01-02 11:55 UTC - Merged main v0.5.89. Inbox checked: no INBOX.md on main.
+
+Done:
+- All nine strips and clips are in this folder.
+- Fault fixed: people washed off the tanker came up under floating containers and drowned at 14 s. They now swim out from under.
+- Fault fixed: a casualty who climbed on a roof from a car had no roof recorded, and the AI swimmer crashed the game.
+- The full batch passed on v0.5.85 but for limp 1, deadly 2, roofs 3 (all fail on main too) and basket 1.
+
+Next: the full batch on v0.5.89 (running), smoke, jump, play, DONE.
+
 ## 2027-01-02 10:19 UTC - Merged main v0.5.85. Inbox checked: no INBOX.md on main.
 
 Done:
