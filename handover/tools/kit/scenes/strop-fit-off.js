@@ -1,0 +1,8 @@
+// The strop let go of when it is half on: the two hands take it off again the way it went on. And the tow in the water: no hook near, the strop from the belt.
+module.exports = {
+  name: 'strop-fit-off', area: 'heli', title: 'In the water off the wire, strop from the belt, let go half way and it comes off',
+  mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'], steps: 500, every: 25, clip: {},
+  setup: () => { const s = S(), d = s.swimmer, q = s.people.find(p => p.state === 'water' && !p.dog && !p.hurt) || s.people[0]; go(20); for (const p of q.all) { p.x += 30; p.z += 30; } q.frame(); q.state = 'water'; q.g = q.ves = null; q.fight = 0; { const y = s.sea.at(q.f.c.x, q.f.c.z, s.t, {}).h - q.f.c.y - .1; for (const p of q.all) { p.y += y; p.vx = p.vy = p.vz = 0; } q.frame(); } const c = q.f.c.clone(); putFree(d, c.clone().add(new THREE.Vector3(1.1, 0, 0)), new THREE.Vector3(-1, 0, 0)); d.g = null; d.fallV = d.fallT = 0; const h = s.heli, follow = () => { pin = new THREE.Vector3(q.f.c.x + 12, c.y + 16, q.f.c.z); s.L = 4; }; follow(); go(40); hold(7); for (let i = 0; i < 90 && !s.tow; i++) { follow(); go(1); } for (let i = 0; i < 60; i++) { follow(); go(1); }
+    Kit.watch = [d, q]; Kit.names = ['Rescuer', 'Casualty']; AA.tracks = Kit.watch; AA.names = Kit.names; Kit.act = i => { follow(); if (i === 1) hold(2); if (i === 78) hold(2, false); }; Kit.label = () => `strop ${(q.strop || 0).toFixed(2)} ${q.state} spares ${d.own.strops}`; return { who: q.name, tow: !!s.tow, from: s.stropFor(q, d), side: q.side }; },
+  views: { front: { level: [0, .4, 4.2] }, side: { level: [4.2, .4, 0] }, back: { level: [0, .4, -4.2] }, other: { level: [-4.2, .4, 0] } }
+};
