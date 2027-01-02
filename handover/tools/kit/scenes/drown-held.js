@@ -1,0 +1,4 @@
+// A casualty held two metres under: on one breath, the breath going, out cold at 14 s, dead at 30 s (the scene shows the first 20 s).
+module.exports = require('./_falls.js')('drown-held', 'Held under: the breath goes, out cold at 14 s', { area: 'water', mission: 'trawler', steps: 1200, every: 48, cam: [3.4, .8, 2], fov: 50, slow: .5,
+  go: `const T = s.boats[0], a = V3(T.pos.x + 45, 0, T.pos.z + 10); pin = V3(T.pos.x + 90, 26, T.pos.z + 30); d = s.people.find(q => !q.dog); Object.assign(d, { state: 'water', snag: null, boat: null, ves: null, wait: null, hang: undefined, home: a.clone(), homeT: 0, roam: 25 }); for (const h of [d.p.hL, d.p.hR]) h.w = 1 / h.m; face = V3(0, 0, 1); d.place(a, face); go(120); const P0 = d.f.hip.clone(); P0.y = -2.6;`,
+  act: `if (!d.corpse) { const e = P0.y - (d.p.hL.y + d.p.hR.y) / 2, x = P0.x - d.f.hip.x, z = P0.z - d.f.hip.z; for (const q of d.all) { q.x += x; q.px += x; q.y += e; q.py += e; q.z += z; q.pz += z; } }` });

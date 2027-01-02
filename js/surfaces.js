@@ -15,7 +15,8 @@ const KINDS = { none: 0, iron: 1, brick: 2, board: 3, render: 4, timber: 5, trim
 // ---------- The sheets ----------
 // Each is N x N and repeats. R: how light (128 = as painted). G: how much of the second colour shows (mortar, rust, bare wood). B: a slow change of tone from one brick or board to the next. A: height
 const fr = v => v - Math.floor(v), h2 = (x, y) => fr(Math.sin(x * 127.1 + y * 311.7) * 43758.5453), sm = t => t * t * (3 - 2 * t), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, v) => sm(clamp((v - a) / (b - a)));
-const noise = (u, v, nx, ny, s = 0) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y), f = sm(x - i), g = sm(y - j), w = (a, b) => h2(((a % nx) + nx) % nx + s, ((b % ny) + ny) % ny + s * 1.7); return (w(i, j) * (1 - f) + w(i + 1, j) * f) * (1 - g) + (w(i, j + 1) * (1 - f) + w(i + 1, j + 1) * f) * g; };
+const grids = [], grid = (nx, ny, s) => { const a = new Float64Array(nx * ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) a[j * nx + i] = h2(i + s, j + s * 1.7); return { nx, ny, s, a }; }; // the chance numbers at the corners of a grid, worked out once for each grid: four sines for every dot of every sheet stood the page still for two seconds as it opened
+const noise = (u, v, nx, ny, s = 0) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y), f = sm(x - i), g = sm(y - j), k = (nx * 131 + ny * 17 + s) & 4095; let G = grids[k]; if (G === undefined || G.nx !== nx || G.ny !== ny || G.s !== s) G = grids[k] = grid(nx, ny, s); const A = G.a, p = ((i % nx) + nx) % nx, q = p + 1 === nx ? 0 : p + 1, r = ((j % ny) + ny) % ny, a = r * nx, b = r + 1 === ny ? 0 : a + nx; return (A[a + p] * (1 - f) + A[a + q] * f) * (1 - g) + (A[b + p] * (1 - f) + A[b + q] * f) * g; };
 const fbm = (u, v, nx, ny, s) => noise(u, v, nx, ny, s) * .5 + noise(u, v, nx * 2, ny * 2, s + 7) * .3 + noise(u, v, nx * 4, ny * 4, s + 13) * .2;
 const DRAW = [
   // iron: 762 mm of cover, ten ribs, 3 m long. u runs across the ribs. A lap at one side, a row of screws every 900 mm
@@ -90,7 +91,7 @@ float in_=smoothstep(-.015,.03,dn),line=smoothstep(.11,.0,abs(dn-.05));float amt
 float wick=smoothstep(-.55,-.0,dn)*(1.-in_)*sfWall;diffuseColor.rgb*=1.-wick*.28*(.6+.6*n3);
 // rain runs: from the eaves down a wall, and down a roof
 float ru=smoothstep(.55,.9,sfNo(vec2((sfM.x)*9.,sfWy*.35)))*smoothstep(.35,.8,sfNo(vec2(sfM.x*1.7,3.)));diffuseColor.rgb*=1.-ru*.42*sfWall;
-if(sfK==1||sfK==7||sfK==6||sfK==4||sfK==10){float rs=smoothstep(.62,.92,sfNo(vec2(sfM.x*6.,sfM.y*.3+7.)))*smoothstep(.45,.75,sfNo(sfM*vec2(.5,.35)+3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.12,.045),rs*(sfK==6?.35:.62));}
+if(sfK==1||sfK==7||sfK==6&&sfA.y<.9||sfK==4||sfK==10){float rs=smoothstep(.62,.92,sfNo(vec2(sfM.x*6.,sfM.y*.3+7.)))*smoothstep(.45,.75,sfNo(sfM*vec2(.5,.35)+3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.12,.045),rs*(sfK==6?.35:.62));}
 float bl=sfNo(sfWh*.37+sfM*.21);diffuseColor.rgb*=.86+.28*bl;
 if(sfUp>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.115,.06),smoothstep(.62,.9,sfNo(sfM*.8+9.))*.3);}
 // the cut edge of a roof or an awning: pale galvanised capping. Without an outline this is what tells a player where the roof stops
@@ -286,18 +287,20 @@ const hex = kept((r, g, b) => new T.Color(r, g, b).getHex()), near = (a, b) => M
 const IRON = [0xaab4b8, 0x8a3c32, 0x9aa5aa, 0x788a7c, 0xa4684a, 0xb4bdc0, 0x66727a, 0x56606a], BRICK = [0x9a4a3a, 0x9c5a44, 0xa4684a], TIMBER = [0x9a7c58, 0x8d7150, 0x7a6248, 0x6b4a2e, 0x8a7358, 0xd9cfb8], TRIM = [0xf4f2ea, 0xefe3c4, 0x2f5a46, 0x2b4d57, 0x6a2f2a, 0xe9e6da, 0xe9e2d2, 0xd9d3c4], GLASS = [0x6f8fa3, 0xcfd9df, 0x2b3038], BARKS = [0xd6cab4];
 const JUNK = [0x6f5a36, 0x8a7443, 0x54452c, 0x7d8a4a], CLOTH = [0xd8cdb5, 0xb9a98f, 0x8fa3a0];
 const has = (l, c) => l.some(q => near(q, c));
-function kind(c, ny, d) { const wall = Math.abs(ny) < .5, house = d.type === 'house' || d.type === 'church', fibro = d.col === 0xbccdb4 || d.col === 0xc6d0cc;
+const told = f => { let d0, M; return (c, wall, d) => { if (d !== d0) { d0 = d; M = [new Map(), new Map()]; } const m = M[wall ? 1 : 0]; let v = m.get(c); if (v === undefined) m.set(c, v = f(c, wall, d)); return v; }; }; // a thing has a few colours and thousands of corners: each colour is looked up once for each thing
+const kind = told((c, wall, d) => kindOf(c, wall ? 0 : 1, d));
+function kindOf(c, ny, d) { const wall = Math.abs(ny) < .5, house = d.type === 'house' || d.type === 'church', fibro = d.col === 0xbccdb4 || d.col === 0xc6d0cc;
   if (has(JUNK, c)) return KINDS.junk; if (d.type === 'tree') return has([0xd6cab4, 0x8a7358], c) ? KINDS.bark : KINDS.none; if (d.type === 'pole') return has([0x6b4a2e], c) ? KINDS.timber : KINDS.none; if (d.type === 'bus') return has(GLASS, c) ? KINDS.glass : KINDS.sheet * 0;
   if (has(GLASS, c)) return KINDS.glass; const mine = d.col !== undefined && near(d.col, c); // one sort for the whole of a thing, whichever way its corners face: a wall with two sorts at its corners blends through all the sorts between
   if (d.type === 'flat' && near(0x8a3c32, c)) return KINDS.trim; if (d.tile !== undefined && near(d.tile, c) || has(IRON, c) && !(mine && wall)) return KINDS.iron; if (mine) return d.plan && d.plan.roof.shape === 'hip' ? KINDS.brick : house ? fibro ? KINDS.render : KINDS.board : d.shed || d.door || d.civic === 'fire' ? KINDS.sheet : d.civic ? KINDS.board : has(BRICK, c) ? KINDS.brick : KINDS.render;
   if (has(BRICK, c)) return KINDS.brick; if (has(TIMBER, c)) return KINDS.timber; if (has(TRIM, c)) return KINDS.trim; if (has([0xdccba4, 0xbccdb4, 0xb9b2a2], c)) return KINDS.render; return KINDS.none; }
 // The lines and ribs drawn as thin boxes before are in the sheets now: they go, and the iron comes up to where the ribs' tops were, which is where feet are
-const gone = (c, d) => { const w = [d.col, 0x9c5a44, 0xefe3c4, 0xdccba4].filter(v => v !== undefined), i = [...IRON, d.tile].filter(v => v !== undefined); if (c === 0x59636e || d.type === 'pole' || d.type === 'tree' || d.type === 'bus') return 0; /* steel rods, braces and aerials stay */ if (w.some(v => near(dull(v, .84), c) || near(dull(v, .9), c))) return 1; if (i.some(v => near(dull(v, .78), c) || near(dull(v, .8), c)) || near(0x8a9499, c)) return 2; return 0; };
+const gone = (c, d) => goneOf(c, false, d), goneOf = told((c, _, d) => { const w = [d.col, 0x9c5a44, 0xefe3c4, 0xdccba4].filter(v => v !== undefined), i = [...IRON, d.tile].filter(v => v !== undefined); if (c === 0x59636e || d.type === 'pole' || d.type === 'tree' || d.type === 'bus') return 0; /* steel rods, braces and aerials stay */ if (w.some(v => near(dull(v, .84), c) || near(dull(v, .9), c))) return 1; if (i.some(v => near(dull(v, .78), c) || near(dull(v, .8), c)) || near(0x8a9499, c)) return 2; return 0; });
 Surf.dress = (r, d) => { if (d.type === 'tree' && level > 4) return tree(r, d); const g = r.g, up = new Set(), key = (P, i) => Math.round(P.getX(i) * 200) + ',' + Math.round(P.getY(i) * 200) + ',' + Math.round(P.getZ(i) * 200);
   const old = COST ? new T.Group() : null; if (old) { g.traverse(m => { if (m.isMesh) { const q = new T.Mesh(m.geometry.clone(), m.material); q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; q.position.copy(m.position); q.quaternion.copy(m.quaternion); q.scale.copy(m.scale); old.add(q); } }); }
   if (level > 3) { details(g, d); Scenery.bake(g); }
   g.traverse(m => { const k = m.material; if (!m.isMesh || !k || !k.isMeshToonMaterial || !k.vertexColors || k === mat) return; const G = m.geometry, C = G.attributes.color, P = G.attributes.position, Q = G.attributes.normal; if (!C) return; const a = new Float32Array(P.count * 2), cut = new Uint8Array(P.count), I = G.index;
-    for (let i = 0; i < P.count; i++) { const c = hex(C.getX(i), C.getY(i), C.getZ(i)), q = kind(c, Q.getY(i), d); a[i * 2] = q; a[i * 2 + 1] = d.type === 'pole' || has([0xf4f2ea], c) ? 1 : 0; if (level > 1) { const z = gone(c, d); if (z) cut[i] = z; } }
+    for (let i = 0; i < P.count; i++) { const c = hex(C.getX(i), C.getY(i), C.getZ(i)), q = kind(c, Math.abs(Q.getY(i)) < .5, d); a[i * 2] = q; a[i * 2 + 1] = d.type === 'pole' || has([0xf4f2ea], c) ? 1 : 0; if (level > 1) { const z = gone(c, d); if (z) cut[i] = z; } }
     if (level > 1 && I) { // thin boxes only: the same colour on something big stays
       const keep = [], seen = new Map(), root = i => { while (seen.get(i) !== i) { seen.set(i, seen.get(seen.get(i))); i = seen.get(i); } return i; }; for (let i = 0; i < I.count; i += 3) { const x = I.getX(i); if (!cut[x]) { keep.push(x, I.getX(i + 1), I.getX(i + 2)); continue; } const A = [I.getX(i), I.getX(i + 1), I.getX(i + 2)], e = A.map(j => [P.getX(j), P.getY(j), P.getZ(j)]), far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), s = [far(e[0], e[1]), far(e[1], e[2]), far(e[0], e[2])].sort((p, q) => p - q); if (s[0] > .13) keep.push(...A); } void root; G.setIndex(keep); }
     if (level > 1) for (let i = 0; i < P.count; i++) if (a[i * 2] === KINDS.iron && Q.getY(i) > .55) up.add(key(P, i));
@@ -306,5 +309,5 @@ Surf.dress = (r, d) => { if (d.type === 'tree' && level > 4) return tree(r, d); 
   if (level > 5) g.traverse(m => { if (m.material === Art.lineMat) m.visible = false; }); edges(g, d);
   if (old) { const neu = g, all = new T.Group(); old.visible = false; all.add(old, neu); r.g = all; Surf.parts.walls.push([old, neu]); }
   return r; };
-Surf.kinds = KINDS; Surf.U = U;
+Surf.kinds = KINDS; Surf.U = U; Surf.paints = [mat, hullMat]; // the two that take the card longest to build: asked for before the models are made (js/main.js, askAhead)
 })();

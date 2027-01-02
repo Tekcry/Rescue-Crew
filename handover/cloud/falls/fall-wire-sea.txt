@@ -1,0 +1,23 @@
+fall-wire-sea: Off the wire 14 m over the sea (kit scene fall-wire-sea, trawler, squall, seed 3), HEAD 5acb5a7
+frames at 0.00, 0.47, 0.95, 1.42, 1.88, 2.35, 2.83, 3.30 s of 5.00 s
+side camera: 0-300: along with them in 3 straight lines, lens 34
+  as the scene has it: turns 0.000 degrees a frame (worst 0.00), uneven by 2.9 mm a frame
+  as filmed: turns 0.000 degrees a frame (worst 0.00), uneven by 1.4 mm a frame
+film: fall-wire-sea.mp4, 2.4 MB, real speed then half speed
+length: 10.5 s in all: 3.3 s at real speed, then 6.6 s slow. It shows 0.0 to 3.3 s of a scene of 5.0 s
+
+overlaps over 2 cm: 3 pairs, every step measured
+  8.2 cm  Rescuer: left foot in Rescuer: right foot, worst at 2.083 s, on 18 steps
+  3.8 cm  Rescuer: left upper arm in Rescuer: left hand, worst at 0.45 s, on 26 steps
+  2.4 cm  Rescuer: right upper arm in Rescuer: right hand, worst at 1.65 s, on 2 steps
+joints past their limit: 6
+  Rescuer left knee jumped in one step by 9.4 cm (limit 8) at 0.217 s
+  Rescuer right knee jumped in one step by 9.2 cm (limit 8) at 0.217 s
+  Rescuer left foot jumped in one step by 9.1 cm (limit 8) at 0.217 s
+  Rescuer left shoulder twisted outwards (the forearm folds 102 deg round from the front of the arm), past range by 11.9 deg (limit 0) at 1.3 s
+  Rescuer right foot jumped in one step by 8.7 cm (limit 8) at 0.217 s
+  Rescuer right shoulder twisted outwards (the forearm folds 97 deg round from the front of the arm), past range by 7.2 deg (limit 0) at 1.583 s
+planted hands and feet: none named for this scene
+
+the pictures and the numbers: same label at every frame (all 199 of the film)
+Overlap is boxes and limbs over 2 cm. Technique, contact and weight are for a person to judge from the picture. Made on one computer; not a tablet, not online.
