@@ -1,5 +1,15 @@
 # CLOUD FALLS status (branch cloud/falls)
 
+## 2027-01-02 07:34 UTC - Merged main v0.5.78. Inbox checked: no INBOX.md on main.
+
+Done:
+- Dead on the hook: main now has its own hold in ships.js, so mine is gone. The limp body only hangs from main's. `test/dead-on-hook.js` passes.
+- A body lying down rests on its drawn size (the helmet sank 13 cm into the deck before).
+- A foot caught behind a fitting no longer throws the body out (21 m/s at worst, now under the 4 m/s limit of the test).
+- A dragged casualty slides at main's pace (1.1 m in 4 s, main 1.0).
+
+Next: full test batch on this code (running), then the nine strips and clips are recorded again, then REPORT.md and DONE.
+
 ## 2027-01-02 06:32 UTC - Limp bodies, scenes and drowning. Done:
 - Found and fixed a fault of mine: a body dropped gently could be thrown at 12-23 m/s. The old joint code moved one end of a limb without the other. Limp bodies now use only one-way joint limits. New check `ragdoll gain`: 60 bodies dropped in every attitude, none gains 4 m/s. Main has the same kind of gain, smaller (13 of 120 bodies over 2.8 m/s, worst 6.7).
 - Bodies go down flat, not kneeling (10 of 24 knelt, now 1). At rest in 1.2 to 2 s.
