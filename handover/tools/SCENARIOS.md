@@ -61,6 +61,8 @@ Distances are metres: x is to the right (east), z is toward the base (south). Th
 | `['deck', x, z]` | on the tanker. Bow -95, stern 95; the deckhouse is z 62 to 86 |
 | `['rig', floor, x, z]`, `['roof', id, x, z]`, `['perch', x, y, z]` | on a floor of the rig, on a roof of the town (ids in `Rescue.TOWN`), or up something in the town |
 
+**In the flood** people wait only in the town itself: on its buildings, in its streets and on the bridge, never at the valley and farm houses, on the hillsides or out in the open flood. The checker refuses anybody else. What counts as the town is its own list of places, `Rescue.TOWN.places()` in `js/storm/town.js`, and 20 m round each: there is no second list. The water tower and the fire station are not on it.
+
 **Trouble.** A number is the chance of it, 0 to 1, drawn again for each rescue.
 `flare` has a flare. `pocket` under the hull in trapped air. `cab` shut in the crane, `dangle` hanging off the deck's edge (rig). `attic` jammed in the roof, `car: [x, z, yaw, chance]`, `slip: [x, z, chance]` (town).
 `hurt` badly hurt: they lie where they are, cannot walk, one rescuer can only drag them, and off a deck, a floor or a roof they go up in the basket (from the sea, in a slow strop). On the `deck`, `rig`, `roof` or in the `sea`, and with no flare or other trouble. In the town use a flat roof well clear of the water (`shop`, `canopy`, `row`): off the bus, the garage or the church they slide or are washed away. As soon as one line says `hurt`, nobody else is hurt by chance, and `hurt: 0` on one line makes sure that nobody is. With no line saying it, a tanker and the rig draw it by chance as they always have: one person at most in a squall, two in the others.
