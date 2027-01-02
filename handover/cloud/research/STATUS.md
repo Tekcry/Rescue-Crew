@@ -2,6 +2,11 @@ WAITING: this cloud session's network settings block every web page (curl and pa
 
 # Cloud research session: status (newest entry at the top)
 
+## 2027-01-02 05:07 UTC - card 1 pushed
+- Commit aedcf25: rescue swimmer tows.
+- Inbox read before this card: no INBOX.md on main.
+- Cards done: 1 of 12. Next: card 2, treading water and signals.
+
 ## 2027-01-02 05:10 UTC - network finding
 - Inbox read: still no `INBOX.md` on `main`.
 - Pages do not open from here (see WAITING above). Cards go ahead from search summaries, each link given, each marked "summary only".
