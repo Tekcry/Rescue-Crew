@@ -192,7 +192,7 @@ class Raft extends Rigid {
 for (const k of ['done', 'local', 'world', 'sub']) Raft.prototype[k] = Ship.prototype[k];
 const CPTS = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) CPTS.push(V(x * BOX.x, y * BOX.y / 2, z * BOX.z));
 
-const near = (a, b, g, c = 0) => ({ ...stick(a, b, Math.max(g, dist(a, b)), 1, c), goal: g }), apart = (a, b, g) => ({ ...stick(a, b, Math.min(g, dist(a, b)), 2, 6e-6), goal: g });
+const loose = (s, l) => { s.l += l; return s; }; /* slack to begin with, taken up by towStep: a hand in the middle of a stroke comes round to it */ const near = (a, b, g, c = 0) => ({ ...stick(a, b, Math.max(g, dist(a, b)), 1, c), goal: g }), apart = (a, b, g) => ({ ...stick(a, b, Math.min(g, dist(a, b)), 2, 6e-6), goal: g });
 const extra = {
   setup(o) {
     const M = this.M, w = this.weather; this.decks = []; this.adrift = []; this.latched = false; this.hung = null; this.hung2 = null; this.links2 = []; this.basket = false; this.padT = 0; this.onPad = false; this.cap = M.cap;
@@ -381,7 +381,7 @@ const extra = {
   panics(d) { return !d.dog && !d.own && !d.hurt && !d.calmed && d.warm > .25 && !(d.life !== undefined && d.life < .4) && Math.sin(d.seed * 12.9) * .5 + .5 < { squall: .35, storm: .5, monster: .6 }[this.weather]; },
   take(d, h) {
     const s = this.swimmer, p = d.p, q = s.p, both = this.tow === d, k = h === 'L' ? -1 : 1, a = q['a' + h], far = this.chest(d), arm = d.dog ? p.nk : both || far ? p.nk : k < 0 ? p.aR : p.aL; if (!both && far && this.panics(d) && !s.calm) { const x = s.f.c.x - d.f.c.x, z = s.f.c.z - d.f.c.z, l = Math.hypot(x, z) || 1; if ((d.f.fwd.x * x + d.f.fwd.z * z) / l > .15) { d.fight = 2.8; this.emit('grab', d.f.c, 1); } d.calmed = true; } this.arm[h] = d; this.rail[h] = null; if (!both) d.side = k; if (d === this.hung) { this.hung = null; this.links = []; } d.by = s; if (!d.own) { d.state = 'held'; d.raft = null; } this.lockT = this.t + .2;
-    this.armLinks[h] = both ? far ? [] /* in the water the other arm swims */ : [near(a, arm, .34, 4e-6)] : [near(a, arm, far ? .28 : .1, 2e-6), near(q.nk, p.nk, d.dog ? 1.15 : far ? 1.08 : 1.05, 2e-6), apart(q.nk, p.nk, far ? .8 : .6), apart(k < 0 ? q.hL : q.hR, far === (k < 0) ? p.hL : p.hR, .4)]; /* far: on their back beside the rescuer, so it is the other hip that is the near one */ this.emit(both ? 'climb' : 'grab', d.f.c, 1);
+    this.armLinks[h] = both ? far ? [] /* in the water the other arm swims */ : [near(a, arm, .34, 4e-6)] : [far ? loose(near(a, arm, .28, 2e-6), .2) : near(a, arm, .1, 2e-6), near(q.nk, p.nk, d.dog ? 1.15 : far ? 1.08 : 1.05, 2e-6), apart(q.nk, p.nk, far ? .8 : .6), apart(k < 0 ? q.hL : q.hR, far === (k < 0) ? p.hL : p.hR, .4), ...(far ? [apart(k < 0 ? q.hL : q.hR, p.nk, .5), apart(q.nk, k < 0 ? p.hL : p.hR, .5)] : [])]; /* far: on their back beside the rescuer, so it is the other hip that is the near one */ this.emit(both ? 'climb' : 'grab', d.f.c, 1);
   },
   // Open one hand, or both. Someone held by the other hand as well is still held.
   open(h) { const d = this.arm[h]; this.arm[h] = null; this.armLinks[h] = []; this.used[h] = false; return d && this.arm.L !== d && this.arm.R !== d ? d : (d && this.regrip(d), null); },
