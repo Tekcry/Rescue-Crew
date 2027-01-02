@@ -1,0 +1,3 @@
+// Comes off the hook 8 m over the tanker's deck: awake on the way down, hurt or killed by the steel.
+module.exports = require('./_falls.js')('fall-wire-deck', 'Off the wire 8 m over the deck', { area: 'deck', mission: 'tanker', steps: 270, deck: 2.5, cam: [6.5, 1, 1.5],
+  go: `const T = s.tanker, dk = T.world(0, T.floor(0, 40, 52), 52, V3(0, 0, 0)); pin = V3(dk.x - 2.9, dk.y + 26, dk.z); go(120); tap(0); go(200); hold(13); let n = 0; while (!(d.mode === 'off' && d.f.c.y - dk.y < 9.2) && n++ < 1500) go(1); hold(13, false); go(90); face = V3(0, 0, 1);`, act: `if (i === 12) s.as(d, () => s.unclip());` });

@@ -1,0 +1,20 @@
+drown-tired: Worn out in the water: struggles, goes under, limp, floats face down (kit scene drown-tired, trawler, squall, seed 3), HEAD fb53be9
+frames at 0.00, 4.72, 9.43, 14.15, 18.85, 23.57, 28.28, 33.00 s of 33.00 s
+side camera: 0-1980: along with them in 7 straight lines, lens 52 (the scene has 40)
+  as the scene has it: turns 0.000 degrees a frame (worst 0.00), uneven by 0.3 mm a frame
+  as filmed: turns 0.000 degrees a frame (worst 0.00), uneven by 0.2 mm a frame
+film: drown-tired.mp4, 12.6 MB, real speed then half speed
+length: 99.5 s in all: 33.0 s at real speed, then 66.0 s slow. It shows 0.0 to 33.0 s of a scene of 33.0 s
+
+overlaps over 2 cm: 5 pairs, every step measured
+  11.6 cm  Rescuer: left foot in Rescuer: right foot, worst at 2.867 s, on 594 steps
+  7.8 cm  Rescuer: head in Rescuer: left forearm, worst at 8.383 s, on 31 steps
+  7.7 cm  Rescuer: head in Rescuer: left hand, worst at 9.45 s, on 104 steps
+  3.1 cm  Rescuer: left upper arm in Rescuer: left hand, worst at 24.117 s, on 53 steps
+  3 cm  Rescuer: right upper arm in Rescuer: right hand, worst at 20.817 s, on 123 steps
+joints past their limit: 1
+  Rescuer neck head turned round (as drawn) 180 deg (limit 80) at 17.95 s
+planted hands and feet: none named for this scene
+
+the pictures and the numbers: same label at every frame (all 1981 of the film)
+Overlap is boxes and limbs over 2 cm. Technique, contact and weight are for a person to judge from the picture. Made on one computer; not a tablet, not online.
