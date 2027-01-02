@@ -696,8 +696,10 @@ class SlideRopes {
     this.N = 32; this.ropes = Array.from({ length: n }, () => ({ on: false, len: 0, full: 0, age: 0, rest: 0, floor: -99, P: Array.from({ length: 32 }, () => ({ x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0 })) }));
     this.m = new T.InstancedMesh(rod(.03, 1, .03, 6), toon(0x7a8448), n * 31); this.m.frustumCulled = false; this.m.count = 0; scene.add(this.m); this.a = V(); this.b = V(); this.c = V(); this.q = new T.Quaternion(); this.M = new T.Matrix4(); this.s = V(1, 1, 1); this.W = {}; this.up = V(0, 1, 0);
   }
+  // The height of what the rope lies on under one piece of it: flat on a deck, round over an upturned hull, and below that the sea
+  under(v, q, flat) { if (!v.keel) return flat; const sea = this.sim.sea.at(q.x, q.z, this.sim.t, this.W).h, l = v.local(q, this.l || (this.l = V())), y = v.skin(l.x, l.z); return y < -50 ? sea : Math.max(sea, v.world(l.x, y, l.z, this.l).y); }
   update(sim, dt) {
-    const N = this.N, h = sim.heli, A = this.a, Hd = this.b, w = sim.wind; let used = 0; dt = Math.min(dt, .05);
+    this.sim = sim; const N = this.N, h = sim.heli, A = this.a, Hd = this.b, w = sim.wind; let used = 0; dt = Math.min(dt, .05);
     this.ropes.forEach((o, n) => {
       const d = sim.swimmers[n], r = d && d.own.rope, sliding = !!r && !!d.seat && d.mode === 'out', P = o.P; if (!d) { o.on = false; return; } const sill = sim.C.sills[d.bay]; h.point(this.c.set(2.75, ROPEAT.y[d.bay] ?? sill.y + 1.2, sill.z + (d.bay ? 0 : -.18) /* the middle rope hangs 18 cm toward the forward seat, clear of the stowed hook: the same figure as in sim.js */), A); /* from the ring it hangs on */
       if (sliding && (!o.on || o.rest > 0)) { o.on = true; o.full = r.n + (r.short ? 2.4 : 3.6) /* and over a metre of it lying on the deck */; o.on2 = null; o.len = .5; o.age = 0; o.rest = 0; for (const q of P) { q.x = q.px = A.x; q.y = q.py = A.y; q.z = q.pz = A.z; } }
@@ -710,7 +712,7 @@ class SlideRopes {
         for (let i = 1; i < N; i++) { const q = P[i], vx = (q.x - q.px) * .997, vy = (q.y - q.py) * .997, vz = (q.z - q.pz) * .997; q.px = q.x; q.py = q.y; q.pz = q.z; q.x += vx + (w.x * H - vx) * .04 * H * 60 * .1; q.y += vy - 9.81 * H * H; q.z += vz + (w.z * H - vz) * .04 * H * 60 * .1; }
         P[0].x = A.x; P[0].y = A.y; P[0].z = A.z; for (let i = 1; i <= taut; i++) { const q = P[i], f = i * sp / hl; q.x = A.x + hx * f; q.y = A.y + hy * f; q.z = A.z + hz * f; } /* their weight draws it straight from the door to their hands */
         for (let it = 0; it < 14; it++) for (let i = Math.max(1, taut + 1); i < N; i++) { const a = P[i - 1], b = P[i], X = b.x - a.x, Y = b.y - a.y, Z = b.z - a.z, l = Math.hypot(X, Y, Z) || .001; if (l <= sp) continue; const c = (l - sp) / l, fa = i - 1 <= taut ? 0 : .5, fb = 1 - fa; a.x += X * c * fa; a.y += Y * c * fa; a.z += Z * c * fa; b.x -= X * c * fb; b.y -= Y * c * fb; b.z -= Z * c * fb; }
-        for (let i = taut + 1; i < N; i++) { const q = P[i], f = (o.floor > -99 ? o.floor : sim.sea.at(q.x, q.z, sim.t, this.W).h) + .03; if (q.y < f) { q.y = f; q.py = Math.min(q.py, f); q.px += (q.x - q.px) * .35; q.pz += (q.z - q.pz) * .35; } } // what has landed lies there, and drags
+        for (let i = taut + 1; i < N; i++) { const q = P[i], f = (o.floor > -99 ? this.under(o.on2.ves, q, o.floor) : sim.sea.at(q.x, q.z, sim.t, this.W).h) + .03; if (q.y < f) { q.y = f; q.py = Math.min(q.py, f); q.px += (q.x - q.px) * .35; q.pz += (q.z - q.pz) * .35; } } // what has landed lies there, and drags
       }
       for (let i = 1; i < N; i++) { const a = P[i - 1], b = P[i]; this.c.set(b.x - a.x, b.y - a.y, b.z - a.z); const l = this.c.length(); if (l < .01) continue; this.q.setFromUnitVectors(this.up, this.c.divideScalar(l)); this.s.set(1, l * 1.02, 1); this.c.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); this.m.setMatrixAt(used++, this.M.compose(this.c, this.q, this.s)); }
     });
