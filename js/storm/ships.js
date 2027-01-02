@@ -274,7 +274,7 @@ const extra = {
         if (net) { p.roam = 1e9; p.home = this.site; }
         if (k === 'hull') { p.state = 'water'; p.wait = null; p.roam = 1e9; p.home = this.site; p.place(V(at.x + s.f.right.x * .5, at.y - .2, at.z + s.f.right.z * .5), V(0, 1, 0), s.f.fwd); } } /* brought out from under, and up beside whoever went in for them */
       this.emit({ net: 'cutfree', glass: 'glass', door: 'forced', roof: 'through', hull: 'surface' }[k], d.f.c, 1);
-      if (k === 'glass' && d.car && !this.arm.L && !this.arm.R) { d.state = 'water'; d.wait = null; d.boat = null; this.take(d, g.side > 0 ? 'L' : 'R'); } /* out over the sill and into the hands of whoever pulled: theirs to keep hold of */ }
+      if (k === 'glass' && d.car && !this.arm.L && !this.arm.R) { d.state = 'water'; d.wait = null; d.boat = null; if (s.mode === 'off' && this.lead === s && !this.basket) { this.hookUp(d); o.keepT = this.t + 1.5; o.snagHeld = false; /* the axe is done with: held on, the same button puts the strop on them */ } /* on the hook they are caught as anybody is from the hook: that costs strength, the strop can go on, and at the door they are brought in. The swimmer's hold did none of it (owner, 3 Jan, photo 4). They stay in the arms while that button is down, and a moment after */ else this.take(d, g.side > 0 ? 'L' : 'R'); } /* out over the sill and into the hands of whoever pulled: theirs to keep hold of */ }
     return true;
   },
   // Not everyone is waiting where they can be picked straight up. Which of them are in worse trouble changes from one rescue to the next
