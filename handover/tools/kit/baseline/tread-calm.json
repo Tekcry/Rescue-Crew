@@ -1,0 +1,11 @@
+{
+ "scene": "tread-calm",
+ "from": "swim-work 43d60e02",
+ "runs": 2,
+ "steps": 481,
+ "pairs": {
+  "Rescuer: head | Rescuer: left forearm": 6.1,
+  "Rescuer: head | Rescuer: left hand": 4.9,
+  "Rescuer: right hand | Rescuer: right upper arm": 2.2
+ }
+}
