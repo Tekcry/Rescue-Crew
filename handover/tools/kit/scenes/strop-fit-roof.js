@@ -1,0 +1,9 @@
+// The strop put on somebody standing on a flood roof by a rescuer on their feet, hooked on to the wire beside them, and lifted off alone.
+module.exports = {
+  name: 'strop-fit-roof', area: 'heli', title: 'Strop on, on a roof, and hooked on',
+  mission: 'flood', weather: 'squall', seed: 1, crew: ['swimmer'], steps: 270, every: 15, clip: {},
+  setup: () => { const s = S(), d = s.swimmer, q = s.people.find(p => !p.dog && !p.hurt && p.state === 'deck' && p.ves && !p.ves.bare && p.ves.hw > 2.5) || s.people.find(p => !p.dog && p.state === 'deck'); go(10); const c = q.f.c.clone(), f = new THREE.Vector3(q.f.fwd.x, 0, q.f.fwd.z).normalize(); putFree(d, c.clone().addScaledVector(f, .95), f.clone().negate()); d.fallV = d.fallT = 0; d.airT = 0; const h = s.heli, o = Rescue.HOIST.clone().applyQuaternion(h.q);
+    pin = new THREE.Vector3(c.x + f.x * .5 - o.x, c.y + 11, c.z + f.z * .5 - o.z); const keep = () => { const w = pin.y + o.y - c.y - 1.15; s.L = Math.max(s.L, w - .05); }; go(1); for (let i = 0; i < 240; i++) { keep(); go(1); } hold(7); for (let i = 0; i < 60 && !s.tow; i++) { keep(); go(1); } for (let i = 0; i < 30; i++) { keep(); go(1); }
+    Kit.watch = [d, q]; Kit.names = ['Rescuer', 'Casualty']; AA.tracks = Kit.watch; AA.names = Kit.names; let on = -1; Kit.act = i => { if (i === 1) hold(2); if (on < 0) keep(); if ((s.hung === q) && on < 0) { on = i; hold(2, false); hold(7, false); } }; Kit.label = () => `strop ${(q.strop || 0).toFixed(2)} ${q.state} hook ${Math.hypot(s.hook.x - q.f.c.x, s.hook.y - q.f.c.y, s.hook.z - q.f.c.z).toFixed(1)} m, L ${s.L.toFixed(1)}`; return { who: q.name, tow: !!s.tow, hookUp: +(s.hook.y - c.y).toFixed(2), from: s.stropFor ? s.stropFor(q, d) : null }; },
+  views: { front: { level: [0, .4, 4.2] }, side: { level: [4.2, .4, 0] }, back: { level: [0, .4, -4.2] }, other: { level: [-4.2, .4, 0] } }
+};
