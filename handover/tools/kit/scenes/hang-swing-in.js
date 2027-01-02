@@ -1,0 +1,9 @@
+// One rescuer wound in while swinging. They are wound down to 9 m, the helicopter is rocked from side to side in time with the wire (the script flies it), stops, and the winch button is pressed.
+module.exports = {
+  name: 'hang-swing-in', area: 'heli', title: 'One on the hook, wound in while swinging', mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'], steps: 480, every: 20, clip: { heli: true, allow: [['Winch operator: ', 'helicopter|Winch operator: ', 99]] },
+  setup: () => { const s = S(), d = s.swimmer; pin = s.heli.pos.clone(); pin.y += 8; go(120); tap(0); go(170); hold(13); let n = 0; while (s.L < 9 && n++ < 900) go(1); hold(13, false); const L0 = s.L, x0 = pin.x, w = Math.sqrt(9.81 / (L0 + .6)); const N = Math.round(5 * Math.PI / w * 60); for (let i = 0; i < N; i++) { s.L = L0; pin.x = x0 + .5 * Math.sin(w * i / 60); go(1); } pin.x = x0; for (let i = 0; i < 20; i++) { s.L = L0; go(1); }
+    Kit.watch = [d]; Kit.names = ['Rescuer']; AA.tracks = Kit.watch; AA.names = Kit.names; let inn = -1; Kit.act = i => { if (i < 20) s.L = L0; if (i === 20) hold(12); if (d.mode !== 'off') { hold(12, false); if (inn < 0) inn = i; } }; Kit.done = i => inn >= 0 && i > inn + 100;
+    const sw = () => Math.atan2(Math.hypot(s.hook.x - s.hoistNow.x, s.hook.z - s.hoistNow.z), s.hoistNow.y - s.hook.y) * 57.3; Kit.label = () => d.mode + ', wire ' + s.L.toFixed(1) + ' m, ' + sw().toFixed(0) + ' deg off straight down';
+    const H = s.hoistNow.clone ? s.hoistNow.clone() : V3(s.hoistNow.x, s.hoistNow.y, s.hoistNow.z); Kit.views = { side: () => { const y = H.y - Math.max(1.4, s.L) - .5; return [[H.x + 3.6, y + .2, H.z - 7], [H.x - .2, y, H.z], 44]; } }; return { L: s.L, swing: sw(), mode: d.mode }; },
+  viewNotes: { side: 'from ahead of the helicopter, looking aft across the swing, going up at the speed of the winch' }
+};
