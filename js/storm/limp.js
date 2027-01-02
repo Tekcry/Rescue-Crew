@@ -78,15 +78,16 @@ function elbows(d) {
     const back = -t2.dot(front); if (back <= .03) continue; const m = Math.min(MOST, back * l * .5), W = a.w + e.w; if (!W) continue; put(a, front.x * m * a.w / W * 2, front.y * m * a.w / W * 2, front.z * m * a.w / W * 2); put(e, -front.x * m * e.w / W, -front.y * m * e.w / W, -front.z * m * e.w / W); }
 }
 const joints0 = Rescue.joints;
-Rescue.joints = function (d, fold = 1.15, hang) { joints0(d, fold, hang); if (d.dog) return; if (fold < 2) { elbows(d); self(d); } if (d.hookTie) for (const s of d.hookTie) solve(s); };
+Rescue.joints = function (d, fold = 1.15, hang) { joints0(d, fold, hang); if (d.dog || !d.atSea) return; /* the helicopter missions only: the fire borrows joints() for its own limp bodies, carried and dragged, and keeps them as they were */ if (fold < 2) { elbows(d); self(d); } if (d.hookTie) for (const s of d.hookTie) solve(s); };
 
 // ---- the body against what is solid ----
 // after the sim has put a part back outside something: the way it was moved is the way out. Speed into the solid is lost at once; a limp body then rubs on it as cloth does
 const RUB = { deck: [.5, .4], roof: [.3, .25] }; // [holds until, then slides at]: a wet steel deck, and wet iron (ships.js WETROOF.rub)
+const coming = (d, u, x, y, z) => { const w = d.flew; return !!w && (w[0] - u.x) * x + (w[1] - u.y) * y + (w[2] - u.z) * z < -1; }; // the body as a whole was on its way into it, 8 steps ago
 function touch(s, q, d, x, y, z, vel, limpNow, roof) {
   const dx = q.x - x, dy = q.y - y, dz = q.z - z, m2 = dx * dx + dy * dy + dz * dz; if (m2 < 1e-14) return; const m = Math.sqrt(m2), nx = dx / m, ny = dy / m, nz = dz / m, u = vel(u1.set(q.x, q.y, q.z), c1);
   const rx = q.x - q.px - u.x * H, ry = q.y - q.py - u.y * H, rz = q.z - q.pz - u.z * H, vn = rx * nx + ry * ny + rz * nz, fast = -vn / H;
-  if (fast > (limpNow ? .15 : 1.5) && s.t > .3) { q.px += nx * vn; q.py += ny * vn; q.pz += nz * vn; if (ny > .5 && fast > 7 && !d.g && HARD.has(q.k)) { const b = -((d.f.v.x - u.x) * nx + (d.f.v.y - u.y) * ny + (d.f.v.z - u.z) * nz); if (b > (d.landV || 0)) d.landV = b; } if (d.own && fast > 3.5 && Math.abs(ny) < .5 && !d.g && d.airT > .15 && d.mode === 'free' && !d.haul && d.wet < .1 && (q === d.p.sL || q === d.p.sR || q === d.p.hL || q === d.p.hR || q === d.p.hd)) d.wallHit = Math.max(d.wallHit || 0, fast); }
+  if (fast > (limpNow ? .15 : 1.5) && s.t > .3 && (limpNow || coming(d, u, nx, ny, nz)) /* somebody put down inside a shed is being worked out of it, not landing on it: they are given no kick */) { q.px += nx * vn; q.py += ny * vn; q.pz += nz * vn; if (ny > .5 && fast > 7 && !d.g && HARD.has(q.k)) { const b = -((d.f.v.x - u.x) * nx + (d.f.v.y - u.y) * ny + (d.f.v.z - u.z) * nz); if (b > (d.landV || 0)) d.landV = b; } if (d.own && fast > 3.5 && Math.abs(ny) < .5 && !d.g && d.airT > .15 && d.mode === 'free' && !d.haul && d.wet < .1 && TRUNK.has(q.k)) { const w = d.flew, b = w ? -((w[0] - u.x) * nx + (w[1] - u.y) * ny + (w[2] - u.z) * nz) : 0; if (b > 3.5) d.wallHit = Math.max(d.wallHit || 0, b); } }
   if (!limpNow) return; const tx = rx - nx * vn, ty = ry - ny * vn, tz = rz - nz * vn, tl = Math.sqrt(tx * tx + ty * ty + tz * tz); if (tl < 1e-9) return; const mu = roof ? RUB.roof : RUB.deck, push = Math.min(m, .004), k = tl <= mu[0] * push ? 1 : mu[1] * push / tl; q.x -= tx * k; q.y -= ty * k; q.z -= tz * k;
 }
 // A pitched roof puts things back out of itself straight up (town.js Roof.out), which holds a body on the slope like a step. For a limp body the way out is square to the iron, so its weight has a part that runs down the roof
@@ -109,19 +110,19 @@ const pose0 = Doll.prototype.pose;
 Doll.prototype.pose = function (name, t, arg) { if (FALLS.has(name) && falling(this)) { this.riding = false; this.palm = false; this.sole = null; return fallPose(this, t); } return pose0.call(this, name, t, arg); };
 
 // ---- once a step, for every body (after the sim has found what is under it) ----
-function each(s, d) { keyed(d);
+function each(s, d) { keyed(d); d.atSea = true; { const l = d.flown || (d.flown = []); l.push([d.f.v.x, d.f.v.y, d.f.v.z]); if (l.length > 9) l.shift(); d.flew = l[0]; } /* how the body was going 8 steps ago: hands and feet meet a wall first and have slowed it by the time the trunk does */
   // how long until they meet what is below, for the last reach of a fall
   if (!d.g && d.fallT > .3) { const w = s.sea.at(d.f.c.x, d.f.c.z, s.t, WV), high = d.p.fL.y - w.h, vy = -d.f.v.y; d.fallNear = vy > 1 && (high / vy < .3 || d.gapNear > 0 && d.gapNear / vy < .3); } else d.fallNear = false;
   // down on to something solid that is not a floor the sim knows (the top of a container, a chimney, a pipe): the same price as on a deck
   if (d.landV) { const v = d.landV; d.landV = 0; if (!d.g && !(d.wet > .15) && s.t - (d.landT2 || -9) > .6 && s.comeDown) { d.landT2 = s.t; s.comeDown(d, v, 1); } }
   // into a wall in the air: winded, the grip gone, limp for a moment
-  if (d.wallHit) { const v = d.wallHit; d.wallHit = 0; if (d.own && d.mode === 'free' && !d.haul && !(d.down > 0)) { d.rise = 1; s.knock(d, null, clamp(.7 + v * .12, 1.2, 2.2)); d.catchT = s.t + 1.2; d.own.grip = 0; d.winded = s.t; if (globalThis.__FALLDBG) console.log("WINDED", s.t.toFixed(2), v.toFixed(1), "airT", d.airT.toFixed(2), "wet", d.wet.toFixed(2), "fallT", (d.fallT||0).toFixed(2), "vy", d.f.v.y.toFixed(1), "leap", d.leap, "y", d.f.c.y.toFixed(2)); s.emit('thud', d.f.c, clamp(v / 10, .3, 1)); } }
+  if (d.wallHit) { const v = d.wallHit; d.wallHit = 0; if (d.own && d.mode === 'free' && !d.haul && !(d.down > 0)) { d.rise = 1; s.knock(d, null, clamp(.7 + v * .12, 1.2, 2.2)); d.catchT = s.t + 1.2; d.own.grip = 0; d.winded = s.t; s.emit('thud', d.f.c, clamp(v / 10, .3, 1)); } }
   // dead or out cold in the water: low, face down, going with the waves. (The sim sinks its dead at .62 of their float; that is given back here, less what keeps them awash)
   if ((d.mode === 'dead' || d.corpse) && !d.dog) { if (d.wet > .05) { for (const q of d.all) if (q.sub) q.ay += q.sub * q.b * G * .62 - q.sub * G * (q.b - AWASH[q === d.p.hd ? 0 : q === d.p.sL || q === d.p.sR || q === d.p.nk ? 1 : q === d.p.hL || q === d.p.hR ? 2 : 3]); if (d.wet > .3 && !d.g) { d.frame(); t1.copy(d.f.up).setY(0); if (t1.lengthSq() < .01) t1.set(d.f.fwd.x, 0, d.f.fwd.z); d.orient(t1.normalize(), t2.set(0, -1, 0), 5, 3); } } }
   // laid down with the wire slack, a body comes off the hook
   if (d.hookTie) { const k = s.hook, held = d.g || d.wet > .5, slack = s.L - Math.hypot(s.hoistNow.x - k.x, s.hoistNow.y - k.y, s.hoistNow.z - k.z) > .25; d.tieT = held && slack ? (d.tieT || 0) + DT : 0; if (d.tieT > 1.2 || s.wireOff || s.basket || s.hung === d || d.state === 'safe' || d.mode && d.mode !== 'dead' || !d.own && !d.corpse) { d.hookTie = null; d.tieT = 0; if (s.deadOn === d) s.deadOn = null; } }
 }
-const HARD = new Set(['fL', 'fR', 'kL', 'kR', 'hL', 'hR', 'sL', 'sR', 'hd']), WV = {}, AWASH = [.9, 1.12, 1.04, .93]; // what each part floats at, dead: the head hangs under, the back is awash, arms and legs hang down
+const HARD = new Set(['fL', 'fR', 'kL', 'kR', 'hL', 'hR', 'sL', 'sR', 'hd']), TRUNK = new Set(['sL', 'sR', 'hL', 'hR', 'hd']), WV = {}, AWASH = [.9, 1.12, 1.04, .93]; // what each part floats at, dead: the head hangs under, the back is awash, arms and legs hang down
 // ---- the hook keeps its dead ----
 function tieOn(s, d) { const k = s.hook, p = d.p, L = q => Math.max(.5 * d.S / 1.2, Math.min(.95, Math.hypot(k.x - q.x, k.y - q.y, k.z - q.z))); d.hookTie = [stick(k, p.sL, L(p.sL), 1), stick(k, p.sR, L(p.sR), 1), stick(k, p.hd, .36 * d.S / 1.2, 2)]; d.tieT = 0; s.deadOn = d; }
 
@@ -129,7 +130,7 @@ let done = false;
 function install() {
   const P = Sim.prototype, wrap = (name, f) => { const old = P[name]; if (typeof old === 'function') P[name] = f(old); };
   // hitShip(v, q, rub, near): every deck, roof, hill, raft and wreck
-  wrap('hitShip', old => function (v, q, rub, near) { const d = q.doll; if (!d) return old.call(this, v, q, rub, near); const x = q.x, y = q.y, z = q.z, L = limp(d); old.call(this, v, q, L ? 0 : rub, near); if (L && v.pitch && v.level && (q.x !== x || q.z !== z || q.y !== y)) slope(v, q, x, y, z); if (q.x !== x || q.y !== y || q.z !== z) touch(this, q, d, x, y, z, (p, o) => v.velAt(p, o), L, !!v.footing); });
+  wrap('hitShip', old => function (v, q, rub, near) { const d = q.doll; if (!d) return old.call(this, v, q, rub, near); const x = q.x, y = q.y, z = q.z, L = limp(d); old.call(this, v, q, L ? 0 : rub, near); if (L && d.atSea) for (let i = 0, a = q.x, b = q.y, c = q.z, m = Math.abs(a - x) + Math.abs(b - y) + Math.abs(c - z); i < 8 && m > .0245; i++) { old.call(this, v, q, 0, near); m = Math.abs(q.x - a) + Math.abs(q.y - b) + Math.abs(q.z - c); a = q.x; b = q.y; c = q.z; } /* the sim moves a part out 2.5 cm a pass at most: the weight of a body coming down its legs drove the boots 14 cm in. All the way out, with no speed given */ if (L && v.pitch && v.level && (q.x !== x || q.z !== z || q.y !== y)) slope(v, q, x, y, z); if (q.x !== x || q.y !== y || q.z !== z) touch(this, q, d, x, y, z, (p, o) => v.velAt(p, o), L, !!v.footing); });
   // hitHull(q, b): the upturned trawler. hitCrate(q, b): what is adrift
   for (const name of ['hitHull', 'hitCrate']) wrap(name, old => function (q, b) { const d = q.doll; if (!d) return old.call(this, q, b); const x = q.x, y = q.y, z = q.z; old.call(this, q, b); if (q.x !== x || q.y !== y || q.z !== z) touch(this, q, d, x, y, z, (p, o) => b.velAt(p, o), false, false); });
   // slay(d): a survivor killed on the hook stays on it
