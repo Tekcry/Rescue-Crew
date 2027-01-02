@@ -2,6 +2,11 @@ WAITING: this cloud session's network settings block every web page (curl and pa
 
 # Cloud research session: status (newest entry at the top)
 
+## 2027-01-02 05:09 UTC - card 3 pushed
+- Commit b7a27be: entering the water from a helicopter.
+- Inbox read before this card: no INBOX.md on main.
+- Cards done: 3 of 12. Next: card 4, stopping and turning on foot.
+
 ## 2027-01-02 05:08 UTC - card 2 pushed
 - Commit 297e737: treading water, resting, signals.
 - Inbox read before this card: no INBOX.md on main.
