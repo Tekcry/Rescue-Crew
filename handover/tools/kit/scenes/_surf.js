@@ -16,14 +16,14 @@ const BODY = `const s = S(), d = s.swimmer, W = WHERE(s), v = W.v, top = (x, z) 
   Kit.act = i => { keep(); if (STAGE === 'lift') { if (i === 6) { keepOn = false; hold(12); } return; } if (i === 6) hold(2); if (s.hung === q && ring < 0) { ring = i; keepOn = false; hold(2, false); hold(7, false); } if (STAGE === 'clip') { if (ring >= 0 && me < 0 && i === ring + 30) hold(2); if (me < 0 && d.mode === 'off') { me = i; hold(2, false); } } };
   Kit.done = i => STAGE === 'fit' ? ring >= 0 && i > ring + 60 : STAGE === 'clip' ? me >= 0 && i > me + 60 : s.L < 3.4;
   Kit.label = () => 'strop ' + Math.round((q.strop || 0) * 100) + '%, casualty ' + q.state + (s.hung === q ? ' on the hook' : '') + ', rescuer ' + (d.mode === 'off' ? 'on the hook' : d.g ? 'on their feet' : d.mode) + ', wire ' + s.L.toFixed(1) + ' m, hook ' + Math.hypot(s.hook.x - q.f.c.x, s.hook.y - q.f.c.y, s.hook.z - q.f.c.z).toFixed(1) + ' m off';
-  const mid = d.f.c.clone().add(q.f.c).multiplyScalar(.5), n = V3(-to.z, 0, to.x).multiplyScalar(W.flip ? -1 : 1), y0 = s.hoistNow.y - s.L, up = () => STAGE === 'lift' ? s.hoistNow.y - s.L - y0 : 0, far = W.far || 4.6;
+  const mid = d.f.c.clone().add(q.f.c).multiplyScalar(.5), dq = d.f.c.clone().sub(q.f.c).setY(0).normalize() /* the way they really stand by now */, n = (W.turn && STAGE === 'fit' ? V3(dq.x, 0, dq.z) /* on the ship the rescuer steps round them to put it on: seen from where that ends up side on */ : V3(-dq.z, 0, dq.x)).multiplyScalar(W.flip ? -1 : 1), y0 = s.hoistNow.y - s.L, up = () => STAGE === 'lift' ? s.hoistNow.y - s.L - y0 : 0, far = W.far || 4.6;
   Kit.views = { side: () => [[mid.x + n.x * far, mid.y + .5 + up(), mid.z + n.z * far], [mid.x, mid.y + .15 + up(), mid.z], STAGE === 'lift' ? 42 : 36] }; return R;`;
 const make = (name, title, mission, where, stage, more = {}) => ({ name, area: mission === 'trawler' ? 'trawler' : 'heli', title, mission, weather: 'squall', seed: 3, crew: ['swimmer'], steps: stage === 'lift' ? 300 : stage === 'clip' ? 330 : 360, every: 15, clip: {},
   setup: new Function(`const STAGE = ${JSON.stringify(stage)}, WHERE = ${where}; ${BODY}`), viewNotes: { side: 'from one side of the two of them, standing still' + (stage === 'lift' ? ', going up at the speed of the winch' : '') }, ...more });
 const AT = {
-  deck: "s => ({ v: s.tanker, x: 7.3, z: 20, a: 0 })",
+  deck: "s => ({ v: s.tanker, x: 7.3, z: 20, a: 0, turn: true })",
   pitched: "s => { const v = s.town.by.w1; return { v, x: v.hw * .45, z: 0, a: 0, flip: true }; }",
-  flat: "s => ({ v: s.town.by.school, x: 2, z: 2, a: 1.57 })",
+  flat: "s => ({ v: s.town.by.school, x: 0, z: 0, a: 0 })",
   rig: "s => ({ v: s.decks.find(v => v.id === 'H'), x: -2, z: 3, a: 1.57 })"
 };
 module.exports = { make, AT };
