@@ -1,12 +1,16 @@
 {
  "scene": "two-up",
- "from": "noai-rel 21378744",
+ "from": "tools 1b6bc8e6 +uncommitted",
  "runs": 2,
  "steps": 241,
  "pairs": {
   "Casualty: head | Rescuer: head": 9.3,
   "Casualty: head | Rescuer: left hand": 11,
   "Casualty: head | Rescuer: right hand": 6.1,
+  "Casualty: head | helicopter cabin floor": 14.6,
+  "Casualty: head | helicopter door sill and frame": 17.3,
+  "Casualty: head | helicopter skid step": 29.3,
+  "Casualty: head | helicopter skids and struts": 29.3,
   "Casualty: head | hook": 14.9,
   "Casualty: left forearm | Casualty: torso": 6.7,
   "Casualty: left forearm | Rescuer: right forearm": 6.7,
@@ -21,6 +25,8 @@
   "Casualty: left hand | Rescuer: right upper arm": 6,
   "Casualty: left upper arm | Rescuer: right shin": 2.3,
   "Casualty: left upper arm | Rescuer: right thigh": 6.5,
+  "Casualty: left upper arm | helicopter skid step": 14.1,
+  "Casualty: left upper arm | helicopter skids and struts": 3.9,
   "Casualty: right forearm | Casualty: torso": 6.9,
   "Casualty: right hand | Casualty: torso": 5.6,
   "Casualty: right hand | Rescuer: left forearm": 8.5,
@@ -30,9 +36,17 @@
   "Casualty: right hand | Rescuer: torso": 14.7,
   "Casualty: right shin | Rescuer: left foot": 12.2,
   "Casualty: right thigh | Rescuer: left foot": 14,
+  "Casualty: right upper arm | helicopter skid step": 13,
   "Casualty: torso | Rescuer: left forearm": 2.4,
   "Casualty: torso | Rescuer: left hand": 2.2,
   "Casualty: torso | Rescuer: right forearm": 13.4,
-  "Casualty: torso | Rescuer: right hand": 14.2
+  "Casualty: torso | Rescuer: right hand": 14.2,
+  "Casualty: torso | helicopter door sill and frame": 11.8,
+  "Casualty: torso | helicopter skid step": 22,
+  "Casualty: torso | helicopter skids and struts": 22.8,
+  "Rescuer: left foot | helicopter skid step": 15.5,
+  "Rescuer: left foot | helicopter skids and struts": 4,
+  "Rescuer: right foot | helicopter skid step": 19.6,
+  "Rescuer: right foot | helicopter skids and struts": 10
  }
 }

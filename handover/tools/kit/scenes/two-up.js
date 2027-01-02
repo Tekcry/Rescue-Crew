@@ -3,7 +3,7 @@ module.exports = {
   name: 'two-up', area: 'heli', title: 'Up the wire with a casualty',
   mission: 'trawler', weather: 'squall', seed: 3, crew: ['swimmer'],
   steps: 240, every: 24,
-  clip: {},
+  clip: { heli: true }, // the skids, the step, the doorway and the floor: they come up past them
   setup: () => { const s = S(), d = s.swimmer, q = pickup(true); hold(7); hold(6); go(25); hold(2); let n = 0; while (!(s.carry && s.latched) && n++ < 500) go(1); hold(2, false); hold(7, false); hold(6, false); go(50); Kit.watch = [d, q]; Kit.names = ['Rescuer', 'Casualty']; AA.tracks = Kit.watch; AA.names = Kit.names;
     Kit.act = i => { if (i === 5) hold(12); if (s.L < 3.2) hold(12, false); }; Kit.label = () => 'wire ' + s.L.toFixed(1) + ' m'; return { carry: !!s.carry, latched: !!s.latched, strop: q.strop, L: s.L }; },
   planted: [{ who: 0, j: 'aL', on: 'the casualty', frame: 'o:1:nk', from: 60 }, { who: 0, j: 'aR', on: 'the casualty', frame: 'o:1:nk', from: 60 }],
