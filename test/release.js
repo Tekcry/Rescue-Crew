@@ -13,7 +13,7 @@ const PARTS = [
   'play@trawler+tanker+rig', 'play@flood+flood:window+flood:basket', 'play@fire+space+space:hand+dead orders-quiet@trawler orders-quiet@fire orders-quiet@space',
   'device-step@trawler device-step@fire device-step@space',
   'pilot-seat@trawler pilot-seat@tanker', 'pilot-seat@flood pilot-seat@rig',
-  'curtain@trawler+tanker+rig', 'curtain@flood+fire+space+dead',
+  'curtain@trawler+tanker+rig', 'curtain@flood+fire+space+dead', 'curtain@slow',
   'jump@trawler+tanker', 'jump@rig+flood', 'jump@fire+space+dead+rest',
 ].map(l => l.split(' '));
 const HOME = ['smoke@menu']; // run there as well, but drawn in software only the game's own share of each frame is timed and not the card's: before a release it is worth a run at home too
