@@ -1,0 +1,10 @@
+// Out through a car's open side window in the flood: a rescuer on the hook reaches in, pulls them out over the door, goes back from the car with them and puts the strop on.
+module.exports = {
+  name: 'window-out', area: 'water', title: 'Out through a car window, and the hold in the water after it',
+  mission: 'flood', weather: 'monster', seed: 2, crew: ['swimmer'], steps: 300, every: 12, clip: {},
+  setup: () => { const s = S(), d = s.swimmer, h = s.heli, q = s.people.find(p => p.snag && p.snag.kind === 'glass'); if (!q) throw new Error('nobody in a car'); const c = q.car, ox = -Math.cos(c[2]), oz = Math.sin(c[2]), fx = Math.sin(c[2]), fz = Math.cos(c[2]), x = c[0] + ox * 2.1 + fx * .46, z = c[1] + oz * 2.1 + fz * .46;
+    const at = () => V3(x, s.sea.at(x, z, s.t, {}).h - .1, z), face = V3(-ox, 0, -oz); h.pos.set(x - 2.9, 16, z); h.v.set(0, 0, 0); pin = h.pos.clone(); putFree(d, at(), face); go(20); putFree(d, at(), face); go(4);
+    /* on the hook, with slack wire, as when they were let down beside it */ const k = s.hook, top = h.point(V3(2.92, 1.5, 0), V3(0, 0, 0)), c0 = d.f.c; s.L = top.distanceTo(c0) + 1.5; s.cable.forEach((p, i) => { const u = (i + 1) / (s.cable.length + 1); p.x = p.px = top.x + (c0.x - top.x) * u; p.y = p.py = top.y + (c0.y + .5 - top.y) * u; p.z = p.pz = top.z + (c0.z - top.z) * u; }); k.x = k.px = c0.x; k.y = k.py = c0.y + .5; k.z = k.pz = c0.z; const gap = s.hookGap; s.hookGap = () => 0; s.lockT = 0; const on = s.as(d, () => s.clip()); s.hookGap = gap; go(10);
+    Kit.watch = [d, q]; Kit.names = ['Rescuer', 'Casualty']; AA.tracks = Kit.watch; AA.names = Kit.names; hold(2); Kit.label = () => `${q.snag ? q.snag.stage || '-' : 'out'} strop ${(q.strop || 0).toFixed(2)} ${s.latched ? 'clipped' : ''} ${d.mode}/${q.state} heads ${Math.hypot(d.p.hd.x - q.p.hd.x, d.p.hd.y - q.p.hd.y, d.p.hd.z - q.p.hd.z).toFixed(2)}`; return { on, wet: d.wet, car: c, mode: d.mode, gap: Math.hypot(d.f.c.x - c[0], d.f.c.z - c[1]) }; },
+  views: { front: { level: [0, 1.2, 4.2] }, side: { level: [4.2, 1.2, 0] }, back: { level: [0, 1.2, -4.2] }, other: { level: [3.4, 2.6, 3.4] } }
+};
