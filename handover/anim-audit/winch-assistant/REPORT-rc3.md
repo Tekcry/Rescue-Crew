@@ -24,4 +24,4 @@
 - Rescuer alive at the door, shin through the dead casualty's legs and trunk 25 cm, 0.8 s.
 - Two bodies side by side: upper arm in torso 16 cm, heads 5 cm.
 - Dead rescuer's neck looks long while he is held up in the door.
-- Not done: legs through leg at the door, strop through helmet 0.1 s, new strop appearing on the hook.
+- Not done: legs through leg at the door, strop through helmet (0.1 s with a living casualty; CORRECTED after the tag: 37 cm for 2.8 s in all in dead-in), new strop appearing on the hook.
