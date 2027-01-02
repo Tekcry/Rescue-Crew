@@ -1,0 +1,11 @@
+{
+ "scene": "swim-casualty",
+ "from": "swimming 8dd1ecf6",
+ "runs": 2,
+ "steps": 361,
+ "pairs": {
+  "Casualty: left hand | Casualty: left upper arm": 2.3,
+  "Casualty: right hand | Casualty: right upper arm": 2.1,
+  "Rescuer: left foot | Rescuer: right foot": 4.7
+ }
+}
