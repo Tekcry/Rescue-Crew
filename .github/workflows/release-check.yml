@@ -2,7 +2,7 @@
 #   gh workflow run release-check.yml --ref main -f tests="town climb play"       those as well as the usual set
 # The seven tests that open the game in a browser run here too, cut into parts, one line of PARTS in test/release.js a machine: there is no graphics card, the processor draws, and the window is small where the picture is not judged (test/lib/soft.js).
 #   gh workflow run release-check.yml --ref my-branch -f only=true -f tests="smoke jump@fire"      those alone; what stands after an @ is a part of a test
-# The plan job names what is left for a machine with a graphics card; run that at home: node test/release.js --only smoke@menu ...
+# The plan job names what should still be run on a machine with a graphics card: node test/release.js --only smoke@menu ...
 name: release check
 run-name: release check ${{ github.sha }}
 on:
@@ -34,7 +34,7 @@ jobs:
         run: |
           node test/release.js --split $MORE > split.json; cat split.json
           node -e '
-            const s = JSON.parse(require("fs").readFileSync("split.json", "utf8")); console.error("Left for a machine with a graphics card: " + (s.home.join(" ") || "none")); if (!s.list.length && !s.web.length) throw Error("nothing to run here");
+            const s = JSON.parse(require("fs").readFileSync("split.json", "utf8")); console.error("To be run on a machine with a graphics card: " + (s.home.join(" ") || "none")); if (!s.list.length && !s.web.length) throw Error("nothing to run here");
             console.log("list=" + JSON.stringify(s.list)); console.log("web=" + JSON.stringify(s.web));' >> "$GITHUB_OUTPUT"
   test:
     needs: plan

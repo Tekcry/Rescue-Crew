@@ -2,22 +2,21 @@
 // node test/release.js [--out folder] [--at-once 4] [--minutes 40] [more tests ...]     the nine below and any named after them: play (the game itself in a browser, a rescue in each) carry pilot-seat outfit stranded fire same-tanker same-rig-solo ...
 // node test/release.js --only seats smoke                                               those alone
 // node test/release.js --only smoke@trawler:pilot+space                             a part of a test: what stands after the @ is given to it, one word for each +
-// node test/release.js --split [tests ...]     prints the parts the browser tests are run in on GitHub's machines (PARTS below), for .github/workflows/release-check.yml: {"list": without a browser, "web": a line for each machine, "home": left for a machine with a graphics card}
+// node test/release.js --split [tests ...]     prints the parts the browser tests are run in on GitHub's machines (PARTS below), for .github/workflows/release-check.yml: {"list": without a browser, "web": a line for each machine, "home": worth a run on a machine with a graphics card}
 // Exit 0 when every test passes, or fails only on lines that test/known-red.json excuses. An excused line is printed every time. A test that crashed, was stopped or failed without a FAIL line is never excused.
 // Nothing here shares a port, a file or a browser profile: the tests read the tree and print, and each browser is its own. So leave the tree alone while it runs.
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, spawnSync } = require('child_process'), root = path.join(__dirname, '..');
 const SET = ['swimmers', 'seats', 'smoke', 'hoist', 'same-flood-solo', 'dive-stays', 'strop', 'needs-basket', 'basket', 'ai-lands', 'powerlines', 'town-table', 'town-solids', 'pub-porches', 'skid', 'same-trawler', 'device-step']; // the longest first, so that none of them is left to run on alone at the end
 // The tests that open the game in a browser, cut up for machines that draw in software: one line a machine, 20 at most, each line under 12 minutes with what it takes to set a machine up. All parts of a test together are the whole test.
 const PARTS = [
-  'smoke@trawler', 'smoke@tanker', 'smoke@flood', 'smoke@rig', 'smoke@fire+space+dead',
-  'play@trawler+tanker', 'play@rig+fire', 'play@flood+flood:window', 'play@flood:basket+space+space:hand+dead',
-  'device-step@trawler', 'device-step@fire', 'device-step@space',
+  'smoke@trawler', 'smoke@tanker', 'smoke@flood', 'smoke@rig', 'smoke@fire+space+dead smoke@menu',
+  'play@trawler+tanker+rig', 'play@flood+flood:window+flood:basket', 'play@fire+space+space:hand+dead orders-quiet@trawler orders-quiet@fire orders-quiet@space',
+  'device-step@trawler device-step@fire device-step@space',
   'pilot-seat@trawler pilot-seat@tanker', 'pilot-seat@flood pilot-seat@rig',
-  'orders-quiet@trawler orders-quiet@fire orders-quiet@space',
   'curtain@trawler+tanker+rig', 'curtain@flood+fire+space+dead',
   'jump@trawler+tanker', 'jump@rig+flood', 'jump@fire+space+dead+rest',
 ].map(l => l.split(' '));
-const HOME = ['smoke@menu']; // parts that need a graphics card: see the note in release-check.yml
+const HOME = ['smoke@menu']; // run there as well, but drawn in software only the game's own share of each frame is timed and not the card's: before a release it is worth a run at home too
 let out = null, atOnce = 4, minutes = 40, only = false, split = false; const more = [], a = process.argv.slice(2), bye = t => { console.error(t); process.exit(2); };
 for (let i = 0; i < a.length; i++) { const w = a[i]; if (w === '--out') out = a[++i]; else if (w === '--at-once') atOnce = +a[++i]; else if (w === '--minutes') minutes = +a[++i]; else if (w === '--only') only = true; else if (w === '--split') split = true; else if (w.startsWith('--')) bye('no option ' + w); else more.push(w); }
 if (!(atOnce >= 1) || !(minutes > 0)) bye('--at-once and --minutes want a number'); if (only && !more.length) bye('--only wants the names of tests');
@@ -26,7 +25,7 @@ if (split) { const named = [...new Set([...(process.env.ONLY === 'true' ? [] : [
   { /* a rescue that is new in js/rescues.js must be in the parts as well, or it would be left out without a word */ (0, eval)(fs.readFileSync(path.join(root, 'js/rescues.js'), 'utf8')); const all = PARTS.flat(), lost = Object.keys(RESCUES).flatMap(m => ['smoke', 'play', 'curtain', 'jump'].filter(t => !all.some(p => of(p) === t && p.split('@')[1].split('+').some(w => w.split(':')[0] === m))).map(t => t + '@' + m)); if (lost.length) bye('not in PARTS: ' + lost.join(' ')); }
   console.log(JSON.stringify({ list, web: lines.map(l => ({ name: l.join(' '), file: l.join('_').replace(/[^\w-]+/g, '.') })), home: [...named.filter(n => web(n) && !cut.has(of(n))), ...HOME.filter(p => whole.includes(of(p)))] })); process.exit(0); }
 // a name to what is run: "same-<rescue>" and "same-<rescue>-solo" are same.js for 90 s in a storm, any other name is test/<name>.js
-const job = name => { const [of, part] = name.split('@'), m = /^same-(\w+?)(-solo)?$/.exec(name), args = m ? ['test/same.js', m[1], 'storm', '90'] : ['test/' + of + '.js', ...(part ? part.split('+') : [])]; if (!fs.existsSync(path.join(root, args[0]))) bye('no test called ' + name); return { name, of, args, env: m && m[2] ? { SOLO: '1' } : {} }; };
+const job = name => { const [of, part] = name.split('@'), m = /^same-(\w+?)(-solo)?$/.exec(name), args = m ? ['test/same.js', m[1], 'storm', '90'] : ['test/' + of + '.js', ...(part ? part.split('+') : [])]; if (!fs.existsSync(path.join(root, args[0]))) bye('no test called ' + name); return { name, of, args, env: m && m[2] ? { SOLO: '1' } : of === 'jump' && process.env.SOFT ? { NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --require ${JSON.stringify(path.join(__dirname, 'lib/soft-page.js'))}`.trim() } : {} }; };
 const jobs = [...new Set(only ? more : [...SET, ...more])].map(job), known = JSON.parse(fs.readFileSync(path.join(__dirname, 'known-red.json'), 'utf8'));
 // the browser: from NODE_PATH or this tree, else from another worktree of this repository or a folder beside this one that has it
 const env = { ...process.env }; delete env.SOLO; if (spawnSync(process.execPath, ['-e', "require.resolve('playwright')"], { cwd: __dirname, env, stdio: 'ignore' }).status) { const up = path.join(root, '..'), trees = String(spawnSync('git', ['worktree', 'list', '--porcelain'], { cwd: root, encoding: 'utf8' }).stdout || '').split(/\r?\n/).filter(l => l.startsWith('worktree ')).map(l => l.slice(9)), d = [...trees, ...fs.readdirSync(up).map(n => path.join(up, n))].map(n => path.join(n, 'node_modules')).find(n => fs.existsSync(path.join(n, 'playwright'))); if (d) env.NODE_PATH = [d, env.NODE_PATH].filter(Boolean).join(path.delimiter); }
