@@ -1,13 +1,13 @@
 {
  "scene": "casualty-water",
- "from": "noai-rel 21378744",
+ "from": "swimming cdeb10ac",
  "runs": 2,
  "steps": 361,
  "pairs": {
-  "Casualty: head | Casualty: left hand": 9.3,
-  "Casualty: head | Casualty: right forearm": 10.2,
-  "Casualty: head | Casualty: right hand": 10.7,
-  "Casualty: left forearm | Casualty: torso": 4.3,
-  "Casualty: right forearm | Casualty: torso": 2.4
+  "Casualty: head | Casualty: left hand": 9,
+  "Casualty: head | Casualty: right hand": 7.7,
+  "Casualty: left forearm | Casualty: torso": 4.8,
+  "Casualty: left hand | Casualty: left upper arm": 2.4,
+  "Casualty: right hand | Casualty: right upper arm": 2.2
  }
 }
