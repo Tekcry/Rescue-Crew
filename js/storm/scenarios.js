@@ -90,7 +90,9 @@ const LOOKS = ['skipper', 'cook', 'deckhand', 'dog', 'engineer', 'bosun', 'cadet
 // where: how many numbers or ids follow the word, and what the mission must have for it
 const WHERE = { hull: [1, 1, 'wrecks'], sea: [2, 3], deck: [2, 2, 'tanker'], rig: [3, 3, 'rig'], roof: [3, 3, 'town'], perch: [3, 3, 'town'] };
 // Trouble as the sim knows it: a chance from 0 to 1, or a place and a chance. The rest is how they wait
-const TROUBLE = ['flare', 'pocket', 'attic', 'car', 'slip', 'cab', 'dangle', 'wait', 'seat', 'warm', 'jacket'];
+const TROUBLE = ['flare', 'pocket', 'attic', 'car', 'slip', 'cab', 'dangle', 'hurt', 'wait', 'seat', 'warm', 'jacket'];
+// Badly hurt: they cannot stand, hold on or get up, so only where somebody can lie or float, and with no other trouble that needs a pair of hands. The sim is told it as lies: the rig's own list in rig.js has hurt: 1 on some of its people, which nothing has ever read
+const LIES = ['deck', 'rig', 'roof', 'sea'], HANDS = ['flare', 'pocket', 'attic', 'car', 'slip', 'cab', 'dangle', 'wait'];
 
 const looks = () => new Set([...LOOKS, ...Object.values(Rescue.MISSIONS).flatMap(m => m.cast || []).map(c => c.look)]);
 function entry(key, sheet) {
@@ -111,8 +113,9 @@ function entry(key, sheet) {
     if (v.length < W[0] || v.length > W[1]) bad(`${name}: ${at} takes ${W[0]}${W[1] > W[0] ? ' or ' + W[1] : ''} after it`); if (W[2] && !has[W[2]]) bad(`${name} is on a ${at}, and the mission has no ${W[2]}`);
     v.forEach((q, i) => { if (!(i === 0 && (at === 'rig' || at === 'roof'))) num(q, `${name}'s place`); }); const boat = n => { if (!(has.wrecks || [])[n]) bad(`${name} is by wreck ${n}, and there is none (the first is 0)`); return n; };
     if (at === 'roof' && Rescue.TOWN && !Rescue.TOWN.by[v[0]]) bad(`${name} is on roof "${v[0]}", which the town has not got. Roofs: ${Object.keys(Rescue.TOWN.by).join(', ')}`);
-    const put = at === 'hull' ? { hull: boat(v[0]) } : at === 'sea' ? { at: [v[0], v[1]], ...(v[2] === undefined ? {} : { by: boat(v[2]) }) } : { [at]: v };
-    return { name, look, warm: 1, jacket: look === 'dog' ? 'dog' : 'E', ...put, ...more }; };
+    if ('hurt' in more) { if (!(num(more.hurt, `${name}'s hurt`) >= 0 && more.hurt <= 1)) bad(`${name}'s hurt is a chance from 0 to 1, not ${more.hurt}`); if (look === 'dog') bad(`${name} is the dog: only people can be hurt`); if (!LIES.includes(at)) bad(`${name} is hurt on a ${at}, and has to lie or float: ${LIES.join(', ')}`); const two = HANDS.find(k => k in more); if (two) bad(`${name} is hurt and has "${two}": one or the other`); }
+    const { hurt, ...rest } = more, put = at === 'hull' ? { hull: boat(v[0]) } : at === 'sea' ? { at: [v[0], v[1]], ...(v[2] === undefined ? {} : { by: boat(v[2]) }) } : { [at]: v };
+    return { name, look, warm: 1, jacket: look === 'dog' ? 'dog' : 'E', ...put, ...rest, ...(hurt === undefined ? {} : { lies: hurt }) }; };
   const lines = (s, level) => { const top = !level; only(s, top ? LINES : LINES.filter(k => !['name', 'draft', 'weather', 'time', 'by', 'minutes'].includes(k)), 'a sheet'); const o = s.places ? places(s.places) : {}, was = top ? {} : first;
     if (!top && s.places) for (const k of ['wrecks', 'rafts', 'tanker', 'rig', 'town', 'waves', 'time']) if (k in was && !(k in o)) o[k] = undefined; // another set of places takes the place of the first
     if (s.base) o.base = base(s.base); if (s.cabin !== undefined) o.cap = num(s.cabin, 'cabin'); for (const k of ['fuel', 'swell', 'blow']) if (s[k] !== undefined) o[k] = num(s[k], k);

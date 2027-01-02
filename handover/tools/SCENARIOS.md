@@ -59,6 +59,7 @@ Distances are metres: x is to the right (east), z is toward the base (south). Th
 
 **Trouble.** A number is the chance of it, 0 to 1, drawn again for each rescue.
 `flare` has a flare. `pocket` under the hull in trapped air. `cab` shut in the crane, `dangle` hanging off the deck's edge (rig). `attic` jammed in the roof, `car: [x, z, yaw, chance]`, `slip: [x, z, chance]` (town).
+`hurt` badly hurt: they lie where they are, cannot walk, one rescuer can only drag them, and off a deck, a floor or a roof they go up in the basket (from the sea, in a slow strop). On the `deck`, `rig`, `roof` or in the `sea`, and with no flare or other trouble. In the town use a flat roof well clear of the water (`shop`, `canopy`, `row`): off the bus, the garage or the church they slide or are washed away. As soon as one line says `hurt`, nobody else is hurt by chance, and `hurt: 0` on one line makes sure that nobody is. With no line saying it, a tanker and the rig draw it by chance as they always have: one person at most in a squall, two in the others.
 How they wait: `wait` (`'stand'`, `'sit'`), `seat` (where on the hull), `warm` (1, less is colder), `jacket` (`'E'` full, `'A'` light, `'none'`).
 
 Looks: any in the checker's message when one is wrong. `dog` is the dog.
@@ -68,7 +69,6 @@ Looks: any in the checker's message when one is wrong. `dog` is the dog.
 The sim has no such thing, so the loader refuses the word instead of ignoring it, unless the line below says otherwise.
 
 - An ending of its own: save so many, lose so many, a clock. Only today's rule: everybody safe or lost, or no crew left (`win: { save: 'all' }, lose: { crew: true }`, which may be written or left out).
-- Who is badly hurt. On a tanker or the rig it is drawn by chance: one person at most in a squall, two in the others.
 - The fishing net as somebody's trouble. It goes with the name "Trawler".
 - Somebody who starts inside a raft. They start beside it.
 - Fire, or a collapse, at a chosen time or on a ship. Only the rig has them, in its own order.

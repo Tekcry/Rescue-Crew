@@ -260,7 +260,8 @@ const extra = {
         d.boat = { home: V(at.x, 0, at.z), pos: at, k: 0, perch: true, mod: m, along, side, point: (a, o) => o.copy(m.world(side * (m.hw + .42), m.level(side * m.hw, z) + .02, z, at)), velAt: (p, o) => m.velAt ? m.velAt(p, o) : o.set(0, 0, 0) }; /* it goes where the deck goes */ d.home = d.boat.home; d.anchor = V(); d.state = 'hull'; d.ves = null; d.spot = null; d.wait = 'dangle'; d.hang = [240, 200, 160][hard]; d.place(V(at.x + side * .05, at.y - 1.05 * d.S, at.z), V(-side, 0, 0)); }
     }
     // Badly hurt and flat on the deck. They cannot walk, one rescuer alone can only drag them, and a strop has to go on slowly. The basket is the quick way up
-    if (this.tanker || this.rig) { let n = [1, 2, 2][hard]; for (const d of this.people) if (n > 0 && !d.dog && d.state === 'deck' && !d.snag && !d.cast.flare && Dice.roll() < .22) { n--; d.hurt = true; d.down = .5; } }
+    const told = this.people.filter(d => d.cast.lies !== undefined); for (const d of told) if (Dice.roll() < d.cast.lies) { d.hurt = true; if (d.state === 'deck') d.down = .5; } /* a scenario sheet that says who is hurt (js/storm/scenarios.js): then nobody else is, by chance */
+    if (!told.length && (this.tanker || this.rig)) { let n = [1, 2, 2][hard]; for (const d of this.people) if (n > 0 && !d.dog && d.state === 'deck' && !d.snag && !d.cast.flare && Dice.roll() < .22) { n--; d.hurt = true; d.down = .5; } }
   },
   // Stand someone on a deck, at a spot given in the ship's own metres
   stand(d, ves, x, z) { const y = ves.level(x, z) + d.tall; d.place(ves.world(x, y, z, V()), d.dog ? V(0, -1, 0) : V(0, 0, 1), d.dog ? V(0, 0, 1) : UP); d.state = 'deck'; d.spot = V(x, 0, z); d.ves = ves; },
