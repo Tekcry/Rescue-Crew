@@ -12,7 +12,7 @@ const FOOT = 2.62, STEEP = .3; // from the middle of the helicopter to the botto
 // GO: the one move from the seat to the step, in seconds: the hook is at the chest, the hand is on the sill, the feet are on the step, they are stood.
 const WAY = { floor: -1.008, heel: 1.84, edge: .6, sat: 1.3, up: 2, step: .3, sit: .5, belt: 1.2 }; /* bringing somebody in, seconds: turned and drawn to the sill, sat on the floor inside it, on their feet and out of the doorway; then each step, sitting down, the belt */
 const GRAB = { hand: V(2.27, .3, .6) }; /* where the hand is on the grab strap in the doorway; its top is at the head of the door (js/storm/winchman.js draws it) */
-const HANGOUT = .3; /* how far back they lie as they come on to the wire, radians */
+const HANGOUT = .5; /* how far back they lie as they come on to the wire, radians */
 const SILLTOP = -1.05, EDGE = 1.98, ROUND = .24, HANDX = 1.9, ROLL = .3, STEPTOP = -2.46, FOOTX = 2.1, GO = [.45, .6, 1.5, 2], LAP = V(.4, .32, .1), CLIP = [.05, .55], STAND = .1, FEET = .17, STANCE = .25, /* each boot that far from the middle: the fins are 28 cm wide */ WIRE = .3, /* how far up the wire from the hook the free hand holds it */ HANGS = { strap: [.05, .29, .37], strop: [-.5, .22, .34], foot: [.17, -.74, .22], head: [0, 1.03, -.07], beside: .045, shank: .23 }, /* hanging on the wire, from the hips in metres across, up and forward: the right hand on the strap at the chest, the left with the spare strop, each boot */ LW = [0, 0, 0], sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const d1 = V(), d2 = V(), d3 = V(), d4 = V(), d5 = V(), d6 = V(), d7 = V(), d9 = V();
 
