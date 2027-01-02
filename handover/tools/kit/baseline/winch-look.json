@@ -1,11 +1,9 @@
 {
  "scene": "winch-look",
- "from": "origin/main 5dbbdac5",
+ "from": "noai-rel 21378744",
  "runs": 2,
  "steps": 61,
  "pairs": {
-  "Rescuer: left hand | strop loop on the hook": 6.9,
-  "Rescuer: right forearm | hook": 6.1,
-  "Rescuer: right hand | hook": 5.1
+  "Rescuer: left hand | strop loop on the hook": 6.3
  }
 }

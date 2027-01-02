@@ -1,11 +1,7 @@
 {
  "scene": "wire-hang",
- "from": "origin/main 5dbbdac5",
+ "from": "noai-rel 21378744",
  "runs": 2,
  "steps": 121,
- "pairs": {
-  "Rescuer: left hand | strop loop on the hook": 6.9,
-  "Rescuer: right forearm | hook": 6.1,
-  "Rescuer: right hand | hook": 5.7
- }
+ "pairs": {}
 }

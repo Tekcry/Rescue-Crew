@@ -1,0 +1,65 @@
+# Tools: what exists, and how to run it
+
+Run everything from the root of the worktree to be checked. Look here before writing a new script: most one-off picture scripts below can be replaced by a kit scene.
+Every browser tool starts Chrome through `handover/tools/flags.js` (graphics card; `SOFT=1` draws in software) and finds Playwright by itself or from `NODE_PATH`.
+
+## Every build
+| Tool | What it does | Run |
+|---|---|---|
+| `test/release.js` | The release checks side by side, one log a test, one summary. Lines in `test/known-red.json` are excused and printed | `node test/release.js --out <folder> [more tests]`, or `--only seats smoke` |
+| `test/play.js` | The real game in a browser through its own frame loop, a rescue driven to the end in each mission; fails on a throw, a NaN, a black picture, a stopped loop | `node test/play.js [trawler tanker rig flood flood:window flood:basket space:hand]` |
+| `test/same.js` | Lockstep: two copies fed the same buttons stay in step | `node test/same.js <mission> <weather> <seconds>` (`SOLO=1` one person plus AI) |
+| `test/device-step.js` | An online pair on opposite quality and frame-limit settings stays in step, every step compared; the real host and guest code, no internet. In the release set | `node test/release.js --only device-step` |
+| `test/town-check.js` | The flood town as built: what a rework can break | `node test/town-check.js [seed ...] [--quiet]` |
+| `test/joints.js`, `test/sizes.js` | Joint limits over scripted moves; the named sizes | `node test/joints.js`, `node test/sizes.js` |
+| `test/all.sh` | Every rescue in every storm and most other tests. Long | `test/all.sh [at once]` |
+
+## The kit (`handover/tools/kit/`, see KIT.md and FOR-BUILD-SESSIONS.md)
+| Tool | What it does | Run |
+|---|---|---|
+| `kit/check.js` | One named scene of the real game stepped by hand: overlaps (2 cm), joint limits, slides, four views, strip, review sheet | `node handover/tools/kit/check.js <scene, area, changed or all> --out <folder>`; `--list` names the scenes |
+| `kit/check.js --baseline` | The same against the saved lists in `kit/baseline/`: fails only on a new or deeper clash | `node handover/tools/kit/check.js changed --baseline` |
+| `kit/refresh.js` | Refreshes every saved list and writes the commit message. Orchestrator, at each release | `node handover/tools/kit/refresh.js --out <folder>` |
+| `kit/area.js` | An area's own tests, lockstep and smoke in one table | `node handover/tools/kit/area.js <area>` |
+| `kit/surface.js` | Overlap between the DRAWN surfaces, where the boxes overstate | `node handover/tools/kit/surface.js <scene>` |
+| `kit/boot.js` | For writing a tool: starts any mission with a seed and a crew, time stepped by hand, the same call the same run | `require` it; the head of the file has the recipe |
+| `kit/record.js` | One picture of a move for somebody to look at: from the side and on the player's own screen at fixed times, its technique card beside it, and a short text with the overlap, joint and slide numbers | `node handover/tools/kit/record.js two-person-hang --out <folder>`, or `strop-fit`, or any kit scene with `--at 0,1,2 --card <picture>` |
+| `flags/sheet.js` | Review sheet of a kit run, worst frames first (check.js calls it) | `node handover/tools/flags/sheet.js <folder>` |
+| `clipping.js`, `joints.js`, `anim-audit.js` | The measures themselves, used by the kit. `anim-audit.js` also runs its own older scenes | through the kit |
+
+## Looking
+| Tool | What it does | Run |
+|---|---|---|
+| `town-views.js`, `town-look.js` | The flood town from the same places every time, one build or two side by side; by day and night with its drawing cost | see the head of each file |
+| `sea-shot.js` | Sea missions from a free camera or the player's own, scenes in `sea/` | `node handover/tools/sea-shot.js <root> <out/> handover/tools/sea/<scene>.js` |
+| `space-hand-pics.js`, `space-hand-clipping.js`, `space-hand-joints.js` | Climbing by hand in space: strips before and after; how often arms are in the body or a wall; joint limits without a browser | see the head of each file |
+| `bench/` | Workbench page: people, kit and poses on sliders (BENCH.md) | `node handover/tools/bench/bench.js` |
+| `body/viewer.js`, `hand/viewer.html` | The body and the hand alone | `node handover/tools/body/view.js` |
+| `contact.js`, `grid.js`, `sheet.js` | Several pictures on one sheet | `node handover/tools/contact.js OUT.jpg COLUMNS picture...` |
+| `preview.sh` | A build put up under its own address (PREVIEW.md) | `handover/tools/preview.sh` |
+
+## Cost
+| Tool | What it does | Run |
+|---|---|---|
+| `draw-calls.js` | Draw calls and triangles for a frame of each sea mission | `node handover/tools/draw-calls.js <root>` |
+| `test/device-limit.js` | The frame limit at 60, 90, 120 and 144 Hz, and what each device starts on. No browser | `node test/device-limit.js` |
+| `test/device-time.js` | Milliseconds a picture at each quality setting, in a desktop, an iPad-sized and an iPhone-sized window | `node test/device-time.js [mission]` (needs `NODE_PATH`) |
+| `ruin-cost.js`, `jump-time.js`, `tools/loadtime.js` | Step cost while the fire building falls; seconds from a link to play; menu change and start, longest frame | see the head of each file |
+
+## How the game picks these today
+- Input (`js/input.js`): every controller, each half of the keyboard and each touch half is its own device (`pad0`, `keysL`, `keysR`, `touchP`, `touchS`); `Input.last` is the kind used most recently. iPhone and iPad are known by `Input.wait` (user agent, or MacIntel with touch points), which also holds back the first controller read until a tap.
+- Settings > Display (`js/device.js`, drawing only, never read by a sim): quality, frame limit, frame-rate readout.
+
+  | | Low | Medium | High (the game as it was) |
+  |---|---|---|---|
+  | Picture dots to a screen dot, at most | 1 | 1.5 | 2 |
+  | Shadow map, and redrawn at most | 1024, 20 a second | 1024, 30 a second | 2048, as before |
+  | Spray and rain | half | three quarters | all |
+  | People keep their ink lines to | 27 m | 36 m | 45 m |
+
+  iPhone and iPad start on Medium and 60 and are offered 30, 60, 120; everything else starts on High and No limit.
+- A machine that still cannot keep up is given fewer dots, 18 % at a time, never under about 0.6, until the quality is chosen again. A frame limit of 30 does not count as slow.
+- Where the time goes (flood, this laptop, 2 Jan): about 17 ms a picture, 3 of it the sim, most of the rest the processor handing over some 600 separate things to draw. Fewer dots hardly change it here; joining or hiding objects would.
+
+## One-off picture scripts
+The other `*-pics.js`, `*-concept.js`, `*-sheet.js`, `*-game.js` and `*-probe.js` files were each written for one look or one fault; their first line says which. Kept as a record.
