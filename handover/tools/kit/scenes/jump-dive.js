@@ -1,0 +1,1 @@
+module.exports = require('./jump.js').make('jump-dive', 'Off a roof edge with the button held: the jump becomes the dive', { id: 'school', from: [4.4, 1, -4], n: [1, 0], run: .7, hold: 3, steps: 190 });
