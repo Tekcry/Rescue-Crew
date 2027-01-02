@@ -2,6 +2,7 @@
 // node test/people-seen.js [mission ...]     (flood rig trawler by default). SHOTS=12 cameras each. NIGHT=1 for the night
 // Every picture is drawn with the savings (people outside a picture or a shadow map left out, places worked out once a picture, lamps counted for the water map) and without them, twice, and compared dot for dot: one shared picture from cameras all round, and the split screen.
 // It also measures how far anything a person wears or holds is drawn from their hips: the ball that stands for them (REACH in js/storm/art.js, 3 m) has to hold it with a metre to spare.
+// A dot counts as different from 4 levels in 255 on: the picture is kept at 4 bytes a dot before it is shown (js/look.js), and that rounds by up to 3
 // FAIL on: no pair of pictures, one each way, alike to within 2 dots, or to within what two drawn the same way differ by, a reach over 2 m, or no draws saved. NOT COVERED: an iPad, the fire, the space station.
 const Boot = require('../handover/tools/kit/boot.js'), jobs = process.argv.slice(2).length ? process.argv.slice(2) : ['flood', 'rig', 'trawler'], SHOTS = +process.env.SHOTS || 12; let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t); };
 const page = shots => { const s = S(), R = __x('R'), sc = __x('scene'), gl = R.getContext(), figs = __x('figs'), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, L = THREE.Layers.prototype.enable, v = new THREE.Vector3(), h = new THREE.Vector3(); let plain = false, reach = 0, who = '', least = 1e9;
