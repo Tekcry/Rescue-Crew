@@ -1,0 +1,2 @@
+// Up two flights of the stairs to the next floor. Set-up: _fire.js.
+module.exports = require('./_fire.js').make('fire-stairs', 'up the stairs', 480, `calm(); put(d, -11, 0, -.4, 0); go(30); who(d); let leg = 0; const L = [[-11, -5.7], [-9, -5.7], [-9, -.6]]; Kit.act = i => { if (i < 12 || leg > 2) return stop(); to(...L[leg], .8); if (near(...L[leg]) < .45) leg++; }; let end = 0; Kit.done = () => leg > 2 && ++end > 40; Kit.label = () => 'leg ' + leg + at(); return { role: d.role, ask: ask() };`);

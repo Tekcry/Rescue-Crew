@@ -1,0 +1,2 @@
+// Hand over hand along the outside of the hull, hooked on. Set-up: _space.js.
+module.exports = require('./_space.js').make('space-hull', 'hand over hand on the hull', 480, `out(); set(6, .1, 2.95, 1, 0, 0); btn(6); btn(7); go(60); btn(2); go(3); btn(2, false); go(30); btn(6, false); btn(7, false); who(d); Kit.act = i => ax(0, i >= 15 && i < 420 ? -1 : 0); Kit.label = () => 'hooks on ' + s.hooked(d) + at(); return { room: d.z.room, ask: ask() };`, { views: { side: { body: [2.6, .6, .2], fov: 58 } } });

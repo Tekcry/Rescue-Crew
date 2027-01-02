@@ -1,0 +1,2 @@
+// A short line hooked on to the rail outside (X), moved, and unhooked. Set-up: _space.js.
+module.exports = require('./_space.js').make('space-clip', 'clipping on outside', 300, `out(); set(6, .1, 2.95, 1, 0, 0); btn(6); btn(7); go(70); who(d); Kit.act = i => { btn(2, (i >= 20 && i < 24) || (i >= 120 && i < 124) || i >= 220 && i < 270); }; Kit.label = () => 'hooks on ' + s.hooked(d) + ', button: ' + ask() + at(); return { ask: ask() };`);

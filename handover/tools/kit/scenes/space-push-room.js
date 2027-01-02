@@ -1,0 +1,2 @@
+// Pushing off with the legs (A held) and gliding through the Lab. Set-up: _space.js.
+module.exports = require('./_space.js').make('space-push-room', 'pushing off through a room', 420, `set(7, -.2, -.6, 1, 0, 0); btn(6); go(70); who(d); Kit.act = i => { if (i === 15) btn(0); if (i === 50) btn(0, false); if (i === 60) btn(6, false); }; Kit.label = () => 'push' + at(); Kit.done = i => i > 120 && d.z.c.x > 15; return { held: d.z.held, ask: ask() };`);

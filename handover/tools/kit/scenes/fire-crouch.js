@@ -1,0 +1,2 @@
+// Crouched under the smoke along a hall (LT held), then up again. Set-up: _fire.js.
+module.exports = require('./_fire.js').make('fire-crouch', 'crouched under the smoke', 420, `calm(); const H = T.halls[1]; H.T = 120; H.S = .5; put(d, -6.5, 1, 0, -PI / 2); go(30); who(d); Kit.act = i => { H.S = Math.max(H.S, .45); if (i === 30) hold(6); if (i === 330) hold(6, false); if (i >= 90 && i < 290 && near(7, 0) > .5) to(7, 0); else stop(); }; Kit.label = i => 'low ' + d.own.low.toFixed(2) + at(); return {};`);

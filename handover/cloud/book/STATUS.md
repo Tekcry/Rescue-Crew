@@ -1,5 +1,13 @@
 # Cloud book session: status (newest first)
 
+## 2027-01-02 07:50 UTC - scenes for nearly every missing place drafted while batch 1 films
+- Batch 1: 7 of 26 filmed with the steady recorder (12 to 20 minutes each, four at a time, on this machine's 4 cores).
+- Written and tried: on foot (19), in the water, raft, trapped people, drainpipe, dives (15). Two put right after their last try and not run again yet: dive-tow, walk-adrift.
+- Drafted, being tried now: fire (13), space (13). All named in moves.json; a name there does not yet mean a film.
+- Found while trying them: a house adrift moves about 1.6 m/s but carries whoever stands on its roof at only about 0.4 m/s, so the roof slides out from under them and they fall off in about 2 seconds, standing still.
+- v0.5.77 is on main: merged as soon as batch 1 has been filmed, so that films and numbers come from one version.
+- Next: batch 1's strips, faults, baselines, REPORT.md.
+
 ## 2027-01-02 06:55 UTC - v0.5.76 and the steady recorder merged, batch 1 being refilmed
 - Inbox read (17:00 note): refilm batch 1 with the steady recorder, then go on with the 63 older scenes, then the other missing places.
 - Batch 1 was filmed once with the old recorder (26 of 26, no failures); cameras put right from those strips; now filming again on v0.5.76.

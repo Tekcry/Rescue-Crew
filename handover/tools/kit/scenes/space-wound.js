@@ -1,0 +1,2 @@
+// Adrift on the long line, wound in again (Y held). Set-up: _space.js.
+module.exports = require('./_space.js').make('space-wound', 'wound in on the long line', 600, `out(); set(2.1, .5, 4.9, -1, .35, 0); go(20); s.takeLine(d); d.z.v.set(1, .12, .4); go(420); who(d); Kit.act = i => { btn(3, i >= 15 && i < 560); }; Kit.label = () => (d.line ? 'line ' + d.line.C.toFixed(1) + ' m out' : 'NO line') + at(); Kit.done = () => !d.line || d.line.C < 1.5; return { c: d.line && d.line.C };`, { views: { side: { body: [3, .6, .2], fov: 58 } } });
