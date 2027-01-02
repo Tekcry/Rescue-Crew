@@ -91,10 +91,16 @@ function knees(d) {
   // and a thigh goes back only a little past straight: pushed forwards, and the hips take the other half
   for (const k of ['L', 'R']) { const h = p['h' + k], kn = p['k' + k], x = kn.x - h.x, y = kn.y - h.y, z = kn.z - h.z, l = Math.hypot(x, y, z) || 1, e = -(x * fw.x + y * fw.y + z * fw.z) / l - .3; if (e > 0) { const m = Math.min(MOST, e * l * .4); put(kn, fw.x * m, fw.y * m, fw.z * m); put(h, -fw.x * m * .3, -fw.y * m * .3, -fw.z * m * .3); } }
 }
+// A leg folded right up is under its own weight and the suit's: past 60 degrees at the hip and 75 at the knee it opens again, gently. So a body does not stay kneeling, it goes down flat
+const OPEN = .4, move = (q, x, y, z) => { if (!q.w) return; q.x += x; q.y += y; q.z += z; q.px += x * EVEN; q.py += y * EVEN; q.pz += z * EVEN; }, EVEN = .99; // moved, and given next to no speed by it: they do not spring up
+function ease(d, h, k, f) {
+  t1.set(k.x - h.x, k.y - h.y, k.z - h.z); const l = t1.length() || 1; t1.divideScalar(l); const c = -t1.dot(up); if (c < .5 && t1.dot(fw) > 0) { t2.copy(up).negate().addScaledVector(t1, -c); const s = t2.length(); if (s > .05) { const m = Math.min(MOST, (.5 - c) * l * OPEN) / s, a = k.m / (k.m + h.m); move(k, t2.x * m * (1 - a), t2.y * m * (1 - a), t2.z * m * (1 - a)); move(h, -t2.x * m * a, -t2.y * m * a, -t2.z * m * a); } }
+  t2.set(f.x - k.x, f.y - k.y, f.z - k.z); const n = t2.length() || 1; t2.divideScalar(n); const b = t1.dot(t2); if (b < .25) { t3.copy(t1).addScaledVector(t2, -b); const s = t3.length(); if (s > .05) { const m = Math.min(MOST, (.25 - b) * n * OPEN) / s, a = f.m / (f.m + k.m); move(f, t3.x * m * (1 - a), t3.y * m * (1 - a), t3.z * m * (1 - a)); move(k, -t3.x * m * a, -t3.y * m * a, -t3.z * m * a); } }
+}
 // The neck bends 60 degrees any way, and a thigh goes out to the side 50 and hardly across. Each push has its opposite in the trunk
 function spread(d) {
   const p = d.p, N = p.nk, h = p.hd; { const x = h.x - N.x, y = h.y - N.y, z = h.z - N.z, l = Math.hypot(x, y, z) || 1, c = (x * up.x + y * up.y + z * up.z) / l; if (c < .5) { t1.set(x / l, y / l, z / l); t2.copy(up).addScaledVector(t1, -c); const s = t2.length(); if (s > 1e-3) { t2.divideScalar(s); const m = Math.min(MOST, (.5 - c) * l * .5), a = h.m / (h.m + p.sL.m + p.sR.m); put(h, t2.x * m * (1 - a), t2.y * m * (1 - a), t2.z * m * (1 - a)); for (const q of [p.sL, p.sR]) put(q, -t2.x * m * a, -t2.y * m * a, -t2.z * m * a); } } }
-  for (const k of ['L', 'R']) { const g = k === 'L' ? -1 : 1, H0 = p['h' + k], K = p['k' + k], x = K.x - H0.x, y = K.y - H0.y, z = K.z - H0.z, l = Math.hypot(x, y, z) || 1, o = g * (x * rt.x + y * rt.y + z * rt.z) / l, e = o > .77 ? o - .77 : o < -.25 ? o + .25 : 0; if (!e) continue; const m = Math.max(-MOST, Math.min(MOST, e * l * .5)) * g, a = K.m / (K.m + H0.m); put(K, -rt.x * m * (1 - a), -rt.y * m * (1 - a), -rt.z * m * (1 - a)); put(H0, rt.x * m * a, rt.y * m * a, rt.z * m * a); }
+  for (const k of ['L', 'R']) { const g = k === 'L' ? -1 : 1, H0 = p['h' + k], K = p['k' + k]; ease(d, H0, K, p['f' + k]); const x = K.x - H0.x, y = K.y - H0.y, z = K.z - H0.z, l = Math.hypot(x, y, z) || 1, o = g * (x * rt.x + y * rt.y + z * rt.z) / l, e = o > .77 ? o - .77 : o < -.25 ? o + .25 : 0; if (!e) continue; const m = Math.max(-MOST, Math.min(MOST, e * l * .5)) * g, a = K.m / (K.m + H0.m); put(K, -rt.x * m * (1 - a), -rt.y * m * (1 - a), -rt.z * m * (1 - a)); put(H0, rt.x * m * a, rt.y * m * a, rt.z * m * a); }
 }
 function axes(d) { const p = d.p; up.set(p.sL.x + p.sR.x - p.hL.x - p.hR.x, p.sL.y + p.sR.y - p.hL.y - p.hR.y, p.sL.z + p.sR.z - p.hL.z - p.hR.z).normalize(); rt.set(p.sR.x - p.sL.x, p.sR.y - p.sL.y, p.sR.z - p.sL.z); rt.addScaledVector(up, -rt.dot(up)).normalize(); fw.crossVectors(up, rt); }
 Rescue.joints = function (d, fold = 1.15, hang) {
@@ -149,13 +155,15 @@ function each(s, d) { keyed(d); d.atSea = true; { const l = d.flown || (d.flown 
   if (d.landV) { const v = d.landV; d.landV = 0; if (!d.g && !(d.wet > .15) && s.t - (d.landT2 || -9) > .6 && s.comeDown) { d.landT2 = s.t; s.comeDown(d, v, 1); } }
   // lying on something: how long for (see calm())
   d.lieT = d.g && limp(d) && !d.haul && d.state !== 'held' ? (d.lieT || 0) + DT : 0;
+  // nobody kneels who is out cold: hips still up over folded legs go over to the side they already lean to
+  if (d.lieT > .25 && !d.sleep && d.g.local && d.g.floor) { const p = d.p, l = d.g.local(t1.set((p.hL.x + p.hR.x) / 2, (p.hL.y + p.hR.y) / 2, (p.hL.z + p.hR.z) / 2), c2), f = d.g.floor(l.x, l.y, l.z); if (f > -50 && l.y - f > .3 * d.S) { const g = (d.f.right.y > 0 ? -1 : 1) * TIP; for (const q of [p.hL, p.hR, p.sL, p.sR]) { q.ax += d.f.right.x * g; q.az += d.f.right.z * g; } } }
   settled(s, d);
   // dead or out cold in the water: low, face down, going with the waves. (The sim sinks its dead at .62 of their float; that is given back here, less what keeps them awash)
   if ((d.mode === 'dead' || d.corpse) && !d.dog) { if (d.wet > .05) { for (const q of d.all) if (q.sub) q.ay += q.sub * q.b * G * .62 - q.sub * G * (q.b - AWASH[q === d.p.hd ? 0 : q === d.p.sL || q === d.p.sR || q === d.p.nk ? 1 : q === d.p.hL || q === d.p.hR ? 2 : 3]); if (d.wet > .3 && !d.g) { d.frame(); t1.copy(d.f.up).setY(0); if (t1.lengthSq() < .01) t1.set(d.f.fwd.x, 0, d.f.fwd.z); d.orient(t1.normalize(), t2.set(0, -1, 0), d.f.fwd.y > -.3 ? 14 : 5, d.f.fwd.y > -.3 ? 5 : 3); } } }
   // laid down with the wire slack, a body comes off the hook
   if (d.hookTie) { if (s.reel < 0) s.reel = Math.max(s.reel, -Math.max(.7, (s.L - 1) * 1.6)); /* wound in with a body on it: slowly over the last metres, or it is flung up over the door */ const k = s.hook, held = d.g || d.wet > .5, slack = s.L - Math.hypot(s.hoistNow.x - k.x, s.hoistNow.y - k.y, s.hoistNow.z - k.z) > .25; d.tieT = held && slack ? (d.tieT || 0) + DT : 0; if (d.tieT > 1.2 || s.wireOff || s.basket || s.lead || s.hung || d.state === 'safe' || d.mode && d.mode !== 'dead' || !d.own && !d.corpse) { d.hookTie = null; d.tieT = 0; if (s.deadOn === d) s.deadOn = null; } }
 }
-const HARD = new Set(['fL', 'fR', 'kL', 'kR', 'hL', 'hR', 'sL', 'sR', 'hd']), WV = {}, AWASH = [.97, 1.3, 1.16, .95]; // what each part floats at, dead: the head hangs under, the back is awash, arms and legs hang down
+const TIP = 8, HARD = new Set(['fL', 'fR', 'kL', 'kR', 'hL', 'hR', 'sL', 'sR', 'hd']), WV = {}, AWASH = [.97, 1.3, 1.16, .95]; // what each part floats at, dead: the head hangs under, the back is awash, arms and legs hang down
 // ---- the hook keeps its dead ----
 function tieOn(s, d) { const k = s.hook, p = d.p, L = q => Math.max(.5 * d.S / 1.2, Math.min(.95, Math.hypot(k.x - q.x, k.y - q.y, k.z - q.z))); d.hookTie = [stick(k, p.sL, L(p.sL), 1), stick(k, p.sR, L(p.sR), 1), stick(k, p.hd, .36 * d.S / 1.2, 2)]; d.tieT = 0; s.deadOn = d; }
 
