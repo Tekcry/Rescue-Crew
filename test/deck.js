@@ -10,8 +10,7 @@ const steer = (s, p) => { const f = s.swimmer.f.c, x = p.x - f.x, z = p.z - f.z,
 { // running up and down a heaving deck: speed, stumbles and jolts
   const s = new Sim('storm', { mission: 'tanker' }), T = s.tanker, sw = s.swimmer; go(s, 5); drop(s, T.world(5, 1, -46, V())); go(s, 60); let top = 0, jolt = [], off = 0, vx = null;
   go(s, 720, i => { const to = T.world((i / 180 | 0) % 2 ? 4 : -4, 0, (i / 90 | 0) % 2 ? -51 : -41, V()), v = sw.f.v.clone(); if (vx) jolt.push(v.distanceTo(vx) * 60); vx = v; top = Math.max(top, sw.pace); if (!sw.g) off++; return { swim: steer(s, to) }; }); jolt.sort((a, b) => a - b);
-  /* over 4 until the jog was slowed to 3.5 m/s (v0.5.41, owner) */
-  const j = jolt[jolt.length * .99 | 0]; say(top > 3.2 && off < 40 && sw.f.up.y > .8, 'runs on deck', `top ${top.toFixed(1)} m/s, off the ground ${(off / 7.2).toFixed(0)}%, 99th percentile push ${j.toFixed(1)} m/s2`);
+  const j = jolt[jolt.length * .99 | 0]; say(top > 4 && off < 40 && sw.f.up.y > .8, 'runs on deck', `top ${top.toFixed(1)} m/s, off the ground ${(off / 7.2).toFixed(0)}%, 99th percentile push ${j.toFixed(1)} m/s2`);
   jolt = []; vx = null; go(s, 60); go(s, 240, () => { const v = sw.f.v.clone(); if (vx) jolt.push(v.distanceTo(vx) * 60); vx = v; }); jolt.sort((a, b) => a - b); say(jolt[jolt.length * .99 | 0] < 12, 'stands still on deck', `99th percentile push ${jolt[jolt.length * .99 | 0].toFixed(1)} m/s2`);
 }
 { // people wait where they are put down
