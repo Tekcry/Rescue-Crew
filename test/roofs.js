@@ -2,7 +2,7 @@
 const fs=require('fs'),D=require('path').join(__dirname,'..')+'/';console.warn=()=>{};require(D+'js/math.js');require(D+'js/water.js');globalThis.THREE=require(D+'vendor/three.min.js');for(const f of ['sim','limp','ships','seats','wash','rig','wreck','collapse','town','rib','pour','harm', 'relief','ai','rig-ai'])(0,eval)(fs.readFileSync(D+'js/storm/'+f+'.js','utf8'));
 const {Sim}=Rescue,V=THREE.Vector3,f=n=>n.toFixed(1);let bad=0;const say=(ok,t)=>{console.log(ok?'ok  ':'FAIL',t);if(!ok)bad++};
 const idle={x:0,y:0,yaw:0,up:0};
-for(const [id,side] of [['garage',1],['w2',1],['bus',-1],['shop',1]]){Dice.seed(3);const s=new Sim('squall',{mission:'flood',hold:true}),d=s.swimmer,r=s.town.by[id];for(let i=0;i<60;i++)s.step({pilot:idle,swim:{x:0,y:0}});
+for(const [id,side] of [['garage',1],['w2',-1],['bus',-1],['shop',1]]){Dice.seed(3);const s=new Sim('squall',{mission:'flood',hold:true}),d=s.swimmer,r=s.town.by[id];for(let i=0;i<60;i++)s.step({pilot:idle,swim:{x:0,y:0}});
  s.as(d,()=>{d.mode='free';d.seat=null;for(const q of [d.p.hL,d.p.hR])q.w=1/q.m;const at=r.world(side*(r.hw+.7),-r.free-.2,0,new V());d.place(at,r.world(0,0,0,new V()).sub(at).setY(0).normalize());for(const q of d.all)q.vx=q.vy=q.vz=0;s.L=1.3});
  for(let i=0;i<50;i++)s.step({pilot:idle,swim:{x:0,y:0}});const ask=s.asks(d).l.map(a=>a.label).join(',');let up=false,t=0;
  for(let i=0;i<260&&!up;i++){const tow=r.world(0,0,0,new V()).sub(d.f.c),yw=s.camYaw||0;s.step({pilot:idle,swim:{x:0,y:0},grab:i%40===0});t=i/60;up=d.g===r&&d.wet<.1}
