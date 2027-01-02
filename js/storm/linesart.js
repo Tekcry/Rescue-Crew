@@ -49,8 +49,8 @@ class LinesArt {
   hit(p, { to = null, dir = null, k = 1 } = {}) { this.flash(p, to); this.sparks(p); this.swing(p, dir, k); }
   // arc: the light a contact gives just now, { p, k } (k 0 to 1), or null. js/main.js lights what is round it with that
   get arc() { return this.hot.visible ? { p: this.hot.position, k: this.hot.material.opacity } : null; }
-  // fed(i): has pole i power? The supply comes in at the first pole (pole0, the far end of the street); everything past the first cable that is cut, down or dead is out
-  fed(i) { return !this.poles[i].gone && this.list.every((s, j) => s.from >= i || !this.off[j] && !s.cut && s.live !== false); }
+  // fed(i): has pole i power? The supply comes in at the first pole (pole0, the far end of the street); everything past the first cable that is cut, down or dead is out. With the fuse gone that is the first pole as well
+  fed(i) { return !this.poles[i].gone && (i > 0 || this.list.some(s => !s.from && s.live !== false)) && this.list.every((s, j) => s.from >= i || !this.off[j] && !s.cut && s.live !== false); }
   // the street lights, every frame. Each fades in a third of a second when its feed goes, and they all dip while something arcs
   lamps(t, dt, sim) {
     const on = Art.dark.value > .5, arc = this.hot.visible || sim && sim.town && sim.town.live && sim.town.live.k > .3, C = this.K || (this.K = new T.Color()), hp = this.haze.geometry.attributes, P = this.p; this.dip = arc ? .25 + .75 * Math.random() : 1;
