@@ -1,7 +1,7 @@
 // Somebody lying hurt on a deck or a roof cannot take the strop: holding the strop button beside them calls the basket, the AI pilot fits it and sends it down, and they go up in it (js/storm/ships.js needsBasket, askBasket; js/storm/ai.js basketJob).
 // One casualty is made to lie hurt and everybody else is taken out of the rescue; a rescuer alone with the AI pilot has to get them aboard without a strop. node test/needs-basket.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..', 'js'); console.warn = () => {}; require(path.join(js, 'math.js')); require(path.join(js, 'water.js')); globalThis.THREE = require(path.join(__dirname, '..', 'vendor/three.min.js'));
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
 let bad = 0; const say = (ok, t, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t + (x ? ' (' + x + ')' : '')); };
 const size = d => d.ves && d.ves.half ? d.ves.half * (d.ves.width ? d.ves.width(0) : 1) : 1e9;
 // led: the rescuer is a person's stand-in under the AI pilot; else both are the AI's own crew
