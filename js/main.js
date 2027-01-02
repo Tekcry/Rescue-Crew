@@ -401,6 +401,10 @@ let readied = '', readiedT = '', readyN = 0, readyBad = 0; function ready(c, ahe
 }
 function render() { if (warmUp && !sim.staged) { if (warmUp > 1) warmUp--; else { const n = Shade.late; warmStep(); Shade.aside += Shade.late - n; /* what the warming up of hidden things could not draw yet is no hole in the picture */ } } /* the fire and the space station draw a scene of their own */ if (mode === 'play' && !sim.staged && cams[0].c.position.lengthSq()) ready(cams[0].c); else if (mode === 'title' && !sim.staged && !(page && page.making) && !due && !pending && performance.now() - stir > 900) ready(cams[TITLE].c, true);
   if (sim.staged) { divider.style.opacity = 0; for (const c of cuts) c.style.opacity = 0; mask.off(); if (mode === 'play' && !stage.title && !stage.panes.length) stage.sort(0); /* laid out again while the rescue stands still, behind the curtain or paused: without this nothing at all is drawn, and the curtain took that for a whole picture */ return stage.render(); }
+  // Where everything stands is worked out once for the whole picture. Each of its drawings (the map of the water, every pane, the corner) did it again for the two thousand things in the scene. What is moved between two of them has to be worked out where it is moved (under.js)
+  scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; try { return paint(); } finally { scene.matrixWorldAutoUpdate = true; }
+}
+function paint() {
   const W = View.w, HH = View.h, pr = R.getPixelRatio(), scale = f => puffs.u.k.value = HH * pr / (2 * Math.tan(f * Math.PI / 360)); R.shadowMap.needsUpdate = shadowDue;
   if (mode === 'title') { const c = cams[TITLE].c; c.fov = W < HH ? 72 : 55; c.aspect = W / HH; c.updateProjectionMatrix(); scale(c.fov); divider.style.opacity = 0; for (const c of cuts) c.style.opacity = 0; return pass(c, 0, 0, W, HH); }
   const k = ease, base = side ? 55 : 66, P0 = rects(), whole = P0.length === 1 && P0[0].w === W && P0[0].h === HH, wideFov = whole ? base : side ? (W / 2 / HH < .8 ? 70 : 55) : 92, sh = cams[SHARED], P = rects(); scale(base + (wideFov - base) * k);
