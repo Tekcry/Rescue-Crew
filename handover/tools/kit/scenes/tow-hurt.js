@@ -1,0 +1,3 @@
+// Taking hold of a hurt, limp casualty in the sea and towing them. Set-up: _water.js.
+module.exports = require('./_water.js').make('tow-hurt', 'Towing a hurt, limp casualty', 'trawler', 400, `pin = h.pos.clone(); pin.y = 32; const x = h.pos.x + 25, z = h.pos.z, q = free()[0]; q.hurt = true; q.down = .5; afloat(d, x, z, 0, -1); wet(q, x, z - 1.3, 0, 1); go(40); who(d, q);
+  Kit.act = i => { if (i === 10) hold(7); if (i === 100) stick(0, -1); if (i === 340) stick(0, 0); }; Kit.label = i => (s.tow === q ? 'holding' : 'NOT holding') + (i < 100 ? '' : i < 340 ? ', towing' : ', waiting') + ', casualty ' + q.state; return { hurt: q.hurt };`);

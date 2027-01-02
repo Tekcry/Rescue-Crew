@@ -1,0 +1,3 @@
+// On the hook in the water, swimming against the wire. Set-up: _water.js.
+module.exports = require('./_water.js').make('swim-hook', 'On the hook in the water, swimming', 'trawler', 330, `pin = h.pos.clone(); pin.y = 13; go(60); tap(0); go(110); hold(13); let n = 0; while (d.wet < .45 && n++ < 1500) go(1); go(60); hold(13, false); go(90); who(d);
+  Kit.act = i => { if (i === 15) stick(0, -1); if (i === 200) stick(1, 0); if (i === 270) stick(0, 0); }; Kit.label = i => (i < 15 ? 'afloat' : i < 200 ? 'crawl' : i < 270 ? 'turn' : 'stopped') + ', ' + (d.mode === 'off' ? 'on the hook' : 'OFF the hook') + ', wet ' + d.wet.toFixed(1) + ', hook ' + off(s.hook, d.f.c).toFixed(1) + ' m to one side'; return { mode: d.mode, L: s.L };`, { clip: {} });
