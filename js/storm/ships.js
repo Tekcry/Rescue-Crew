@@ -466,6 +466,7 @@ const extra = {
   raftHit(r) { if (r.v.y > -1) return false; for (const v of this.decks) { if (v === r || v.gone || v.raft || !v.local || !v.floor) continue; const q = v.local(r.pos, l3), f = v.floor(q.x, q.y + 1, q.z); if (f < -50 || q.y - f > .5 || q.y - f < -1.5 || v.world(q.x, f, q.z, l4).y < this.sea.at(r.pos.x, r.pos.z, this.t, W).h + .3) continue;
       const sp = -r.v.y; for (const d of this.dolls) { const c = d.f.c; if (Math.hypot(c.x - r.pos.x, c.z - r.pos.z) < 1.3 && Math.abs(c.y - r.pos.y) < 2) this.hitBy(d, sp * 1.2); } this.emit('thud', r.pos, 1.5); r.gone = true; r.puff = 0; this.rafts = this.rafts.filter(o => o !== r); return true; } return false; },
   // Hit by something hard that was moving: the hook, the basket, a canister, somebody swinging on the wire. v is how fast it came, already weighed for what it was
+  keels() { return (this.boats || []).filter(b => Math.hypot(b.pos.x - this.heli.pos.x, b.pos.z - this.heli.pos.z) < 24).map(b => b.keel || (b.keel = new Keel(b))); }, // the upturned hulls under the helicopter, as the slide rope meets them
   hitBy(d, v) { if (this.t < (d.struckT || 0)) return 0; const n = this.comeDown(d, v, 1); if (n) { d.struckT = this.t + .6; if (n > 1) this.hookHits = (this.hookHits || 0) + 1; } else if (v > 3.5) { d.struckT = this.t + .6; this.knock(d, null, .6); } return n; },
   intoRaft(d, r) { this.loosen(d); const n = [0, 1, 2, 3, 4, 5].find(i => !this.people.some(o => o.raft === r && o.place6 === i)); if (n === undefined) { d.state = 'water'; return; } d.state = 'raft'; d.raft = r; d.place6 = n; d.raftT = 0; this.lockT = this.t + .4; this.emit('climb', d.f.c, 1); },
   // Sat in a raft from the start, in the next free place of its six: only a scenario sheet says so (js/storm/scenarios.js)
@@ -563,7 +564,7 @@ const extra = {
   lineHit(P, k, seg, first) {
     const N = P.length; let c = this.lh;
     if (first) { // once a step: what is near each point and the middle of each stretch
-      const vs = this.decks.filter(v => !v.gone && !v.raft && (v.rig ? v.holds(k) || v.holds(l3.set(P[N - 1].x, P[N - 1].y, P[N - 1].z)) : Math.abs(k.x - v.pos.x) + Math.abs(k.z - v.pos.z) < (v.span || v.half || 20) * 2 + 40));
+      const vs = this.decks.filter(v => !v.gone && !v.raft && v.type !== 'line' && (v.rig ? v.holds(k) || v.holds(l3.set(P[N - 1].x, P[N - 1].y, P[N - 1].z)) : Math.abs(k.x - v.pos.x) + Math.abs(k.z - v.pos.z) < (v.span || v.half || 20) * 2 + 40));
       c = this.lh = { vs, near: vs.map(v => { const o = []; for (let i = 0; i < N; i++) { const q = P[i], a = i ? P[i - 1] : k; o.push(v.close(v.local(l1.set(q.x, q.y, q.z), l1), 1.2), v.close(v.local(l1.set((a.x + q.x) / 2, (a.y + q.y) / 2, (a.z + q.z) / 2), l1), 2.4)); } return o; }), bs: this.boats.filter(b => Math.abs(k.x - b.pos.x) + Math.abs(k.z - b.pos.z) < 50), cs: this.adrift.filter(b => !b.gone && Math.abs(k.x - b.pos.x) + Math.abs(k.z - b.pos.z) < 50), mid: { x: 0, y: 0, z: 0 } }; P[N - 1].fix = true;
     }
     const { vs, near, bs, cs, mid } = c; if (!vs.length && !bs.length && !cs.length) return;

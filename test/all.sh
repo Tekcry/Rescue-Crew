@@ -99,6 +99,11 @@ node test/seat-lock.js > "$T/seat-lock.log" 2>&1 || E=1 # nobody changes seat in
 node test/jump.js > "$T/jump.log" 2>&1 || E=1 # every direct link on jump.html, in a real browser (66 s)
 node test/pilot-seat.js > "$T/pilot-seat.log" 2>&1 || E=1 # a person flying with an AI rescuer on the wire, in a real browser
 node test/seat-wheel.js > "$T/seat-wheel.log" 2>&1 || E=1 # the seat wheel is pointed with the left stick, which flies nothing meanwhile
+node test/rope-turn.js > "$T/rope-turn.log" 2>&1 || E=1 # down the slide rope they turn to where the picture looks, and land without a jerk
+node test/dead-on-hook.js > "$T/dead-on-hook.log" 2>&1 || E=1 # a dead rescuer or casualty hangs limp on the hook and is brought in
+node test/hook-overhead.js > "$T/hook-overhead.log" 2>&1 || E=1 # the AI at the winch does not lower the hook on to somebody's head
+node test/rope-hull.js > "$T/rope-hull.log" 2>&1 || E=1 # the slide rope comes down on an upturned hull, not through it
+node test/rope.js > "$T/rope.log" 2>&1 || E=1 # the slide rope, from the step to a deck or the water
 node test/winch-view.js > "$T/winch-view.log" 2>&1 || E=1 # the pilot's view with the wire out: up the picture stays the way the nose points, whatever angle the camera had
 node test/view-split.js > "$T/view-split.log" 2>&1 || E=1 # the view goes across to the winch first and the screens part after it, never both at once; and the other way round coming back
 node test/smoke.js > "$T/smoke.log" 2>&1 || E=1 # every rescue in a real browser: needs playwright, and SOFT=1 where there is no graphics card
