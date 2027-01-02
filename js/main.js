@@ -678,7 +678,7 @@ const LEAN = Device.kind !== 'desktop'; function offCard(l) { for (const o of l)
 function lighten(keep = []) {
   if (!LEAN) return; const on = k => keep.includes(k.split(' ')[0]) && k.endsWith(' ' + opt.weather);
   for (const [k, p] of pages) if (p !== page && p.sim !== sim && !on(k)) { pages.delete(k); if (!p.making) shed(p); }
-  for (const k in scenes) if (scenes[k] && !halves[k] && !(scenes[k] === stage && sim.staged) && !keep.some(m => RESCUES[m].stage === k)) { const st = scenes[k]; offCard([st.scene]); if (st.sun && st.sun.shadow.map) { st.sun.shadow.map.dispose(); st.sun.shadow.map = null; } st.front = st.back = null; /* the scene itself stays: made again every time, the old ones were never let go of */ }
+  for (const k in scenes) if (scenes[k] && !halves[k] && !(scenes[k] === stage && sim.staged) && !keep.some(m => RESCUES[m].stage === k)) { const st = scenes[k]; offCard([st.scene]); if (st.sun && st.sun.shadow.map) { st.sun.shadow.map.dispose(); st.sun.shadow.map = null; } st.front = st.back = null; if (k !== 'fire') { delete scenes[k]; if (stage === st) stage = null; if (globalThis.Materials) Materials.scenes = Materials.scenes.filter(s => s !== st.scene); } /* the station and Dead Air are made again when they are next wanted. The fire's own scene stays */ }
   for (const k of early.keys()) if (!on(k)) early.delete(k); for (const k of aheadOf.keys()) if (!on(k) && k !== opt.mission + ' ' + opt.weather) aheadOf.delete(k);
 }
 // What the feedback panel needs from the game: the view as it is now, and which rescue it was
