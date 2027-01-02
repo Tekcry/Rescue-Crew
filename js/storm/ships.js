@@ -637,6 +637,7 @@ const extra = {
         d.haul = { d: r, rise: 1.2, edge: E, ph: 'catch', pt: this.t, from: this.t, end: this.t + 40, slow: true, caught: sp }; this.grip = Math.max(.02, this.grip - clamp(sp * sp / 160, 0, .35)); /* a hard catch takes it out of the hands */ this.rail.L = this.rail.R = null; d.brace = 0; d.own.float = false; this.lockT = this.t + .4; this.emit('hold', d.f.c, 1); return true; }
       return false; });
   },
+  getsUp(rise, g = this.grip) { return g >= .2 && rise <= .5 + g + 1e-6; }, /* the one rule for who can press up over a roof edge this high: the body's (edgePull) and the AI's (ai.js fit) */
   edgePull(d, m) {
     const r = m.d, E = m.edge, t = this.t, T = t - m.pt, P = d.pins || (d.pins = {}), p = d.p, k = d.S / 1.2, Lt = d.D.sh[1] * d.S, HR = p.aL.r + .005, FR = p.fL.r + .005;
     const quit = slip => { this.edgeFree(d); d.haul = null; d.kneeUp = false; if (slip) { d.catchT = t + 1; this.emit('slip', d.f.c, 1); } }; if (t > m.end || r.gone || d.mode !== 'free' || d.down > 0) return quit();
@@ -648,7 +649,7 @@ const extra = {
     const grip = j => L((E.flat ? .09 : .15) * k, HR, side(j) * .33 * k) /* wider than the helmet: the head comes up between the hands */, trunk = (c, a) => [[c[0] - Lt * Math.sin(a), c[1] - Lt * Math.cos(a)], c, a], mix = (a, b, x) => a + (b - a) * x;
     let hip, chest, ang, kick = false, n = 0; const sg = m.sg || (m.sg = 1), near = sg > 0 ? 'fR' : 'fL', far = sg > 0 ? 'fL' : 'fR'; d.kneeUp = false; let chin = 0;
     // GRIP SETS THE HEIGHT (climb-and-vault.md: "full, 1.5 m. Half, 1.0 m. Under a fifth, they hang on and cannot rise"; owner: tired or cold "Hangs, cannot climb, then falls"). Out of a dead hang counts as a 1.0 m climb: the boot on the wall does half of it.
-    const can = () => this.as(d, () => this.grip >= .2 && (m.caught !== undefined ? 1 : m.rise) <= .5 + this.grip + 1e-6);
+    const can = () => this.as(d, () => this.getsUp(m.caught !== undefined ? 1 : m.rise));
     const HANG = [-.3 * k, -.36 * k], DEAD = [-.23 * k, -.46 * k], wall = far, wp = V(E.x + E.nx * (E.out - FR) - E.tx * sg * .13 * k, E.y - 1.4 * k, E.z + E.nz * (E.out - FR) - E.tz * sg * .13 * k), TOP = [-.03 * k, .44 * k], FLAT = [.56 * k, .27 * k];
     if (m.ph === 'catch') { // caught out of the air: both hands close on the edge in a tenth of a second, and the body is still going where it was going
       [hip, chest, ang] = trunk(DEAD, .05); kick = true; for (const j of ['aR', 'aL']) if (!P[j]) plant(j, grip(j)); next('swing');
