@@ -63,14 +63,14 @@ function helm(R, fr, bk, bk2, ear, h, rho, roll) {
 }
 // Box with rounded corners
 function rbox(w, h, d, r = .08, n = 3) {
-  if (n === 3) n = LITE ? 1 : 2; /* two steps round a corner read as round at this size; scenery gets one */ const g = new T.BoxGeometry(w, h, d, n * 2, n * 2, n * 2), p = g.attributes.position, nn = g.attributes.normal, a = V(), b = V(), H = [w / 2 - r, h / 2 - r, d / 2 - r];
+  if (n === 3) n = LITE ? 1 : 2; /* two steps round a corner read as round at this size; scenery gets one */ const g = new T.BoxGeometry(w, h, d, n * 2, n * 2, n * 2); if (PLANE && n === 1 && Math.max(w, h, d) > 2.5) return g; /* a roof, a wall, a canopy: with one step to an edge its rounding was spread over the whole face, and a flat slope was lit like a cushion */ const p = g.attributes.position, nn = g.attributes.normal, a = V(), b = V(), H = [w / 2 - r, h / 2 - r, d / 2 - r];
   for (let i = 0; i < p.count; i++) {
     a.fromBufferAttribute(p, i); const s = [w / 2, h / 2, d / 2], v = a.toArray().map((x, k) => { const u = x / s[k]; return Math.sign(u) * (Math.abs(u) > .34 ? H[k] + (Math.abs(u) - 1 / 3) * 1.5 * r : Math.abs(u) * 3 * H[k]); });
     a.set(...v); b.set(...v.map((x, k) => Math.max(-H[k], Math.min(H[k], x)))); a.sub(b); if (a.lengthSq() < 1e-9) a.fromBufferAttribute(nn, i); a.normalize(); nn.setXYZ(i, a.x, a.y, a.z); b.addScaledVector(a, r); p.setXYZ(i, b.x, b.y, b.z);
   } return g;
 }
 // Scenery that only stands in the background is built with fewer faces: lite(() => ...) makes everything inside it that way
-let LITE = 0; const lite = (f, k = 1) => { const was = LITE; LITE = Math.max(was, k); try { return f(); } finally { LITE = was; } }; // 1: scenery, 2: people who only ever stand in the background
+let LITE = 0, PLANE = false; const lite = (f, k = 1, plane = PLANE) => { const was = LITE, p = PLANE; LITE = Math.max(was, k); PLANE = plane; try { return f(); } finally { LITE = was; PLANE = p; } }; // plane: big boxes have true flat faces and sharp edges // 1: scenery, 2: people who only ever stand in the background
 const ball = (r, a = 16, b = 10) => new T.SphereGeometry(r, LITE ? Math.min(a, LITE > 1 ? 10 : 12) : a, LITE ? Math.min(b, LITE > 1 ? 7 : 8) : b), rod = (r, l, r2 = r, n = 12) => new T.CylinderGeometry(r2, r, l, LITE ? Math.min(n, LITE > 1 ? 6 : 9) : n), pill = (r, l) => new T.CapsuleGeometry(r, l, LITE > 1 ? 1 : LITE ? 2 : 3, LITE > 1 ? 6 : LITE ? 8 : 10);
 const rboxN = (w, h, d, r, n) => rbox(w, h, d, r, n);
 
