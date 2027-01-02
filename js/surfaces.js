@@ -90,7 +90,7 @@ float in_=smoothstep(-.015,.03,dn),line=smoothstep(.11,.0,abs(dn-.05));float amt
 float wick=smoothstep(-.55,-.0,dn)*(1.-in_)*sfWall;diffuseColor.rgb*=1.-wick*.28*(.6+.6*n3);
 // rain runs: from the eaves down a wall, and down a roof
 float ru=smoothstep(.55,.9,sfNo(vec2((sfM.x)*9.,sfWy*.35)))*smoothstep(.35,.8,sfNo(vec2(sfM.x*1.7,3.)));diffuseColor.rgb*=1.-ru*.42*sfWall;
-if(sfK==1||sfK==7||sfK==6||sfK==4||sfK==10){float rs=smoothstep(.62,.92,sfNo(vec2(sfM.x*6.,sfM.y*.3+7.)))*smoothstep(.45,.75,sfNo(sfM*vec2(.5,.35)+3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.12,.045),rs*(sfK==6?.35:.62));}
+if(sfK==1||sfK==7||sfK==6&&sfA.y<.9||sfK==4||sfK==10){float rs=smoothstep(.62,.92,sfNo(vec2(sfM.x*6.,sfM.y*.3+7.)))*smoothstep(.45,.75,sfNo(sfM*vec2(.5,.35)+3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.12,.045),rs*(sfK==6?.35:.62));}
 float bl=sfNo(sfWh*.37+sfM*.21);diffuseColor.rgb*=.86+.28*bl;
 if(sfUp>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.115,.06),smoothstep(.62,.9,sfNo(sfM*.8+9.))*.3);}
 // the cut edge of a roof or an awning: pale galvanised capping. Without an outline this is what tells a player where the roof stops
