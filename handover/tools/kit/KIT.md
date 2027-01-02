@@ -137,7 +137,9 @@ One tree gives the same figures every time. If the command says NOT THE SAME TWI
 
 ## One picture of a move: record.js
 
-`node handover/tools/kit/record.js <move or scene> [--at 0,0.5,1] [--card picture | --no-card] [--out folder] [--root worktree]`
+`node handover/tools/kit/record.js <move or scene> [--at 0,0.5,1] [--card picture | --no-card] [--clip] [--out folder] [--root worktree]`
+
+`--clip` also writes `<name>.mp4` (H.264, 1600 by 556, 30 a second, no sound, a few MB): the side view beside the player's own screen, at real speed and then at half speed. It needs `ffmpeg` on the path, and one to three minutes. The label is then compared with the numbers at every step, not only at the stills.
 
 Writes `<name>.png` (side view over the player's own screen, one pair for each time, the technique card beside them) and `<name>.txt` (the eight deepest overlaps, joints, slides; all of them are in `numbers-<name>/`). Without `--at`: eight frames spread over the scene. Cards come from `feedback/design`. To give a move a name and a card of its own, add a line to `MOVES` at the top of the file.
 Exit code 1 means the run broke or the pictures and the numbers are not the same run. Clashes do not fail it: it shows, `check.js --baseline` judges.
