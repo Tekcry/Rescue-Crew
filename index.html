@@ -73,7 +73,7 @@
 <script src="js/math.js?v=0.5.88"></script>
 <script src="js/water.js?v=0.5.88"></script>
 <script src="vendor/three.min.js?v=0.5.88"></script>
-<script>if (/[?&](look|water)=/.test(location.search)) document.write('<script src="js/look.js?v=0.5.88"><\/script>');</script>
+<script>if (!/[?&]look=old\b/.test(location.search)) document.write('<script src="js/look.js?v=0.5.88"><\/script>'); /* the old picture, to compare with: ?look=old */</script>
 <script src="js/rescues.js?v=0.5.88"></script>
 <script src="js/screen.js?v=0.5.88"></script>
 <script src="js/input.js?v=0.5.88"></script>
@@ -123,6 +123,7 @@
 <script src="js/storm/rigart.js?v=0.5.88"></script>
 <script src="js/storm/crashart.js?v=0.5.88"></script>
 <script src="js/storm/heliart.js?v=0.5.88"></script>
+<script>if (globalThis.Look) document.write('<script src="js/surfaces.js?v=0.5.88"><\/script>');</script>
 <script src="js/storm/townart.js?v=0.5.88"></script>
 <script src="js/storm/linesart.js?v=0.5.88"></script>
 <script src="js/storm/ribart.js?v=0.5.88"></script>
