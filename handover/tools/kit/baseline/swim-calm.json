@@ -1,0 +1,15 @@
+{
+ "scene": "swim-calm",
+ "from": "swimming cdeb10ac",
+ "runs": 2,
+ "steps": 601,
+ "pairs": {
+  "Rescuer: head | Rescuer: left forearm": 6.4,
+  "Rescuer: head | Rescuer: left hand": 6.1,
+  "Rescuer: head | Rescuer: right forearm": 6.4,
+  "Rescuer: head | Rescuer: right hand": 4.5,
+  "Rescuer: head | Rescuer: right upper arm": 9.2,
+  "Rescuer: left hand | Rescuer: left upper arm": 3.1,
+  "Rescuer: right hand | Rescuer: right upper arm": 3
+ }
+}
