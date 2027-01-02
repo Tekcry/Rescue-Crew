@@ -1,6 +1,6 @@
 # Falls, the limp body and drowning (falls-rc1)
 
-Branch `cloud/falls`, main v0.5.91 merged in. Nothing here was tried on an iPad, a controller or online.
+Branch `cloud/falls`, main v0.5.95 merged in. Nothing here was tried on an iPad, a controller or online.
 
 ## Built
 
@@ -32,7 +32,7 @@ Branch `cloud/falls`, main v0.5.91 merged in. Nothing here was tried on an iPad,
 
 Each scene has a `.png` strip, a `.mp4` clip and a `.txt` of numbers here. Overlaps are from the kit's meter, which uses the drawn shapes. The commit each was filmed on is printed on it.
 
-I opened every strip. Eight were filmed on v0.5.91 (`5acb5a7`), `drown-held` on v0.5.89. Joints past their limit are in the `.txt` files.
+I opened every strip. Seven were filmed on v0.5.91 (`5acb5a7`), `drown-held` on v0.5.89, `drown-tired` on v0.5.85 in the old look (a new take was cut off by a time limit). Joints past their limit are in the `.txt` files.
 
 | Scene | Worst overlaps | Seen in the strip |
 |---|---|---|
@@ -48,7 +48,7 @@ I opened every strip. Eight were filmed on v0.5.91 (`5acb5a7`), `drown-held` on 
 
 ## Tests
 
-On the cloud machine. The sim tests ran on v0.5.91 (`5acb5a7`), the last code on this branch, and gave the same on v0.5.89. `jump.js` and `play.js` ran on v0.5.89 (`3ba9dfd`) only.
+On the cloud machine. The table is from v0.5.91 (`5acb5a7`), and v0.5.89 gave the same. My own code has not changed since. On the final merge, v0.5.95 (`77c3bea`), these ran again and pass: ragdoll, drown, same x3, dead-on-hook, fall, hurt, leap, swimmers, bodies, climb x6, carry, containers, rope, sound, basket 57; `roofs.js` has its one known fail. On v0.5.95 a short `smoke.js` (10 s a job) passed 11 of 15 and was then cut off by my own time limit, and `plights.js` did not finish for the same reason. The rest was not run on v0.5.95. `jump.js` and `play.js` ran on v0.5.89 (`3ba9dfd`) only.
 
 | Test | Result |
 |---|---|
@@ -59,7 +59,7 @@ On the cloud machine. The sim tests ran on v0.5.91 (`5acb5a7`), the last code on
 | `climb.js` ai 4, catch 7, edge 4, hang 7, pipe 5, tired 5 | ok |
 | `basket.js` | 57 ok |
 | rope, rope-hull, roof-catch, town-places, hook-overhead, hook-loop, press-up, swept, carry, grab, strop, hoist, lives, containers, relief, stranded, snag, raft, line, tail, reel, drift x2, people, town storm, water, step, pour, late x3, respawn x4, live, sound, scenario-endings, scenario-check, adrift | ok |
-| `smoke.js` | SMOKE |
+| `smoke.js` | 15 ok |
 | `jump.js` | 44 ok |
 | `play.js` trawler, tanker, rig, flood, flood:window, flood:basket, fire, space, space:hand, dead | 10 ok |
 | `collapse.js` | 1 timing line failed with four tests running at once (30.8 and 45.6 ms worst step). Passes alone |

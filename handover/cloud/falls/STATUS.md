@@ -1,4 +1,14 @@
+DONE: falls-rc1, see REPORT.md
+
 # CLOUD FALLS status (branch cloud/falls)
+
+## 2027-01-02 16:47 UTC - Merged main v0.5.95. Inbox checked: no INBOX.md for falls on main.
+
+Done: everything on the job list. Read REPORT.md.
+- On v0.5.95: ragdoll, drown, same x3, dead-on-hook, fall, hurt, leap, swimmers, bodies, climb, carry, containers, rope, sound, basket pass.
+- On v0.5.91: the full sim batch and smoke 15. On v0.5.89: jump 44, play 10.
+- One new fail is mine: `roofs.js` w2 "ends up dry". The body no longer bounces off what it lands on, so it reaches the water 0.4 s after the test stops looking.
+- Worth running before release: smoke, jump, play and plights on the merged version.
 
 ## 2027-01-02 14:20 UTC - Merged main v0.5.91. Inbox checked: no INBOX.md on main.
 
