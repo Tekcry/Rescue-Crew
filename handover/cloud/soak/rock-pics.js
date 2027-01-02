@@ -9,5 +9,5 @@ const VIEWS = {
 };
 (async () => { fs.mkdirSync(out, { recursive: true }); const b = await Boot.launch(); for (const time of (t0 || 'day,night').split(',')) { const g = await Boot.open(b, { root, mission: 'trawler', weather: 'storm', time, seed: 3, crew: ['swimmer'], viewport: [960, 540] });
   await g.page.evaluate(level => { Device.set(level); globalThis.B = S().base.pos; pin = V3(B.x + 30, 25, B.z + 40); go(120); bare(true); }, level || 'high');
-  for (const v of (v0 || Object.keys(VIEWS).join(',')).split(',')) { const n = await g.page.evaluate(f => { const d = (0, eval)('(' + f + ')'); d(); d(); const i = __game.info.render; return [i.calls, i.triangles]; }, VIEWS[v].toString()); await g.page.screenshot({ path: path.join(out, `${v}-${time}.png`) }); console.log(v, time, 'draw calls', n[0], 'triangles', n[1]); }
+  for (const v of (v0 || Object.keys(VIEWS).join(',')).split(',')) { const n = await g.page.evaluate(f => { const d = (0, eval)('(' + f + ')'); d(); const i = __game.info; i.autoReset = false; i.reset(); d(); i.autoReset = true; return [i.render.calls, i.render.triangles]; }, VIEWS[v].toString()); await g.page.screenshot({ path: path.join(out, `${v}-${time}.png`) }); console.log(v, time, 'draw calls', n[0], 'triangles', n[1]); }
   if (g.errors.length) console.log(g.errors.slice(0, 3).join('\n')); await g.close(); } await b.close(); })();
