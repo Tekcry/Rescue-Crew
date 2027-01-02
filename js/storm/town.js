@@ -12,10 +12,14 @@ const FLOOD = { squall: { rise: 2.3, T: 420, run: 1.2, chop: .8 }, storm: { rise
 const CHOP = [[.1, 11, 10], [.07, 6.3, 50], [.045, 3.7, -40], [.03, 2.3, 75], [.018, 1.4, -70]];
 const STREETS = [[0, 9, 1], [48, 6, .8], [-52, 6, .7]]; // [middle, half width, share of the full current]. They all run downstream, towards +Z.
 const CROSS = [28.4, 44.6]; // Bridge Street: from z to z, from the school, over the other three, to the foot of the helipad hill. It lies across the stream, so there is no current along it, only less in the way
-const BRIDGE = 126, CATCH = BRIDGE - 4.2, PIERS = 14, EDGE = 150;
+const BRIDGE = 126, CATCH = BRIDGE - 4.2, SPAN = 98, EDGE = 150; // SPAN: half the length of the railway bridge, from bank to bank
+// The river itself: its channel runs behind the east houses, close under their back fences where it bends round the foot of the helipad hill, and out under the last span of the railway bridge. [half width, share of the full current].
+// Why 1.6: by Manning's formula speed goes with depth to the power of two thirds, and the channel is some 5 m deeper than the street, which makes about twice the open street; the bends and the snags take some of that off.
+// In the lee of the hill, where the boat is moored, the water is slack. The gums in TREES stand on its two banks; art.js FLOW does the same sums for the picture
+const RIVER = [7, 1.6], riverX = z => { const u = (z + 12) / 34; return 82 - 5.5 / (1 + u * u); }, LEE = [87, -10, 7, 13, .8]; // the slack: x, z, half width, half length, how much of the current it takes off
 // The water runs fastest down the middle of a street and slowly through the yards between
 function flow(x, z, t, U, o) {
-  let k = .28; for (const [c, w, s] of STREETS) { const u = (x - c) / w, g = s / (1 + u * u * u * u); if (g > k) k = g; } if (z > CROSS[0] && z < CROSS[1] && k < .45) k = .45;
+  let k = .28; for (const [c, w, s] of STREETS) { const u = (x - c) / w, g = s / (1 + u * u * u * u); if (g > k) k = g; } { const u = (x - riverX(z)) / RIVER[0]; let g = RIVER[1] / (1 + u * u * u * u); const a = (x - LEE[0]) / LEE[2], b = (z - LEE[1]) / LEE[3]; g *= 1 - LEE[4] / (1 + a * a * a * a + b * b * b * b); if (g > k) k = g; } if (z > CROSS[0] && z < CROSS[1] && k < .45) k = .45;
   const slow = clamp(.45 + Math.abs(z - CATCH - 1) / 14, .45, 1); // it backs up at the bridge and runs free again beyond it
   o.z = U * k * slow * (1 + .12 * Math.sin(t * .31 + x * .05)); o.x = U * k * slow * .16 * Math.sin(z * .045 + t * .17); return o;
 }
@@ -107,9 +111,9 @@ const PLAN = [
   ['leanto', 'flat', -16.5, -46.7, 0, 3.5, 1.5, 1.6, { col: 0x9aa5aa, shed: 1 }],
   // what else a town this size has: a school with its sports ground, and a fire station
   ['school', 'flat', -98, 10, 0, 8, 13, 5.2, { col: 0xc9b28a, floors: 2, civic: 'school', sign: 'RIVERTON SCHOOL', solid: [unit(-4, -8), unit(-4, -5.4), hut(4, 8.5)] }],
-  ['fire', 'flat', 82, 52.6, -P90, 6.5, 9, 4.6, { col: 0xd9c7b0, floors: 2, civic: 'fire', sign: 'FIRE STATION', solid: [box(2.6, 5.4, 0, 6.5, -7.6, -4.8, { hose: 1 }), unit(-3, 4)] }],
+  ['fire', 'flat', 105, 52.6, -P90, 6.5, 9, 4.6, { col: 0xd9c7b0, floors: 2, civic: 'fire', sign: 'FIRE STATION', solid: [box(2.6, 5.4, 0, 6.5, -7.6, -4.8, { hose: 1 }), unit(-3, 4)] }],
   // the railway bridge, across the bottom of the town. The water goes under it; what the water carries stops against its piers.
-  ['bridge', 'bridge', 0, BRIDGE, P90, 3, 77, 4.9, { deep: 1.3, solid: [-70, -56, -42, -28, -14, 0, 14, 28, 42, 56, 70].map(z => box(-2.4, 2.4, -7.5, -1.3, z - 1, z + 1, { pier: 1 })) }]
+  ['bridge', 'bridge', 0, BRIDGE, P90, 3, SPAN, 4.9, { deep: 1.3, solid: [-91, -70, -56, -42, -28, -14, 0, 14, 28, 42, 56, 70, 91] /* the channel goes under the wide span at the east end */.map(z => box(-2.4, 2.4, -7.5, -1.3, z - 1, z + 1, { pier: 1 })) }]
 ];
 // The rest of the town: nobody is waiting on these, but they are just as solid. Houses stand in rows, each with its front to its own street. [name, x, z, heading, two floors, front verandah: the side it is on]
 const WALL = [0xe8d9b5, 0xb9cfd6, 0xd6c9e0, 0xcfe0c4, 0xe6c9a8, 0xd9b6a2, 0xc4d6c9, 0xe0c9c9], TILE = [0x9a4a3a, 0x4a5560, 0x6a4a5a, 0x8a5a3c, 0x7a3f36, 0x56606a];
@@ -151,7 +155,8 @@ function building([id, kind, x, z, turn, hw, half, edge, o]) {
 }
 const TOWN = { list: PLAN.map(building), by: {}, valley: [], HOLD, holdOf, roofY, ledgeY, spots: b => spots(b) }; for (const b of TOWN.list) TOWN.by[b.id] = b;
 // Poles down the main street with the wires still up, and trees. [x, z, height above the water at the start]
-const POLES = [-84, -54, -24, 6, 47, 66].map(z => [-8.7, z, 6.4]), TREES = [[9.7, -24, 5.6], [-12.5, 79, 6.2], [57, 24, 5.2], [8.6, 46, 6], [-43.5, 24.5, 5.6], [56, 49, 6.2], [-13.5, -61.5, 5.4], [39.5, -71, 6], [-43.5, -80, 5.8], [9, 74, 5.8]];
+const POLES = [-84, -54, -24, 6, 47, 66].map(z => [-8.7, z, 6.4]), TREES = [[9.7, -24, 5.6], [-12.5, 79, 6.2], [57, 24, 5.2], [8.6, 46, 6], [-43.5, 24.5, 5.6], [56, 49, 6.2], [-13.5, -61.5, 5.4], [39.5, -71, 6], [-43.5, -80, 5.8], [9, 74, 5.8],
+  /* the gums along the river: the town's bank, then the far one. They are all that shows of the banks */ [72.5, -76, 6.3], [72.8, -50, 5.7], [73, 23.5, 6], [73.2, 74, 6.4], [73, 112, 5.8], [92, -84, 6], [91, -58, 6.4], [92.5, 24, 5.7], [91.5, 70, 6.2], [92, 98, 5.9]];
 // Things in the street that people have climbed on to, and what else is stuck there: [kind, x, z, heading, colour]
 const STUCK = [['van', -4.6, -44, .35, 0xf2e6c8], ['suv', 5.2, -66, -.2, 0x23304f], ['hatch', -5.4, 52, 2.9, 0x4a8fc7], ['van', 44.5, -30, .1, 0x4a8fc7], ['pickup', 50, 20, 3.3, 0x2f6a4a], ['sedan', -50, -20, .2, 0xe0b23b], ['taxi', 5.6, 96, .5, 0xe0b23b]];
 const LAMPS = []; // [x, z, has a traffic signal on it]: the old street lamps on posts of their own, and the traffic lights. None any more: the street lights are on the power poles (LIGHT)
@@ -173,10 +178,10 @@ const slopeH = (x, z) => { const s = upSide(x, z); if (s <= 0) return -6; const 
 // The net: lines every 28 m, with extra lines where the railway crosses (two lines 7 m either side of the track, levelled to carry it: a bank across the valley floor, a cutting into its sides) and where the track
 // goes into the hill at each end (pE, pW).
 const NET = (() => { const TRACK = 4.9 /* the bridge deck's height */, RZ = BRIDGE, xs = [], zs = [], halfW = z => 188 + 12 * Math.sin(z * .0045 + 2), shoreE = midline(RZ) + halfW(RZ), shoreW = midline(RZ) - halfW(RZ), portal = s => { let x = s > 0 ? shoreE : shoreW; while (slopeH(x, RZ) < TRACK + 7.8) x += s * 2; return Math.round(x); }, pE = portal(1), pW = portal(-1), onLine = z => z === RZ - 7 || z === RZ + 7;
-  for (let v = -448; v <= 448; v += 28) { xs.push(v); zs.push(v); } xs.push(-77, -75.4, 75.4, 77, pE - .6, pE, pW, pW + .6); zs.push(RZ - 7, RZ + 7); xs.sort((a, b) => a - b); zs.sort((a, b) => a - b);
-  const H = xs.map(x => zs.map(z => onLine(z) && (x >= 77 && x < pE - .3 || x <= -77 && x > pW + .3) ? TRACK - .5 : slopeH(x, z))), cell = (a, v) => { let lo = 0, hi = a.length - 2; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (a[m] <= v) lo = m; else hi = m - 1; } return lo; };
+  for (let v = -448; v <= 448; v += 28) { xs.push(v); zs.push(v); } xs.push(-SPAN, 1.6 - SPAN, SPAN - 1.6, SPAN, pE - .6, pE, pW, pW + .6); zs.push(RZ - 7, RZ + 7); xs.sort((a, b) => a - b); zs.sort((a, b) => a - b);
+  const H = xs.map(x => zs.map(z => onLine(z) && (x >= SPAN && x < pE - .3 || x <= -SPAN && x > pW + .3) ? TRACK - .5 : slopeH(x, z))), cell = (a, v) => { let lo = 0, hi = a.length - 2; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (a[m] <= v) lo = m; else hi = m - 1; } return lo; };
   const height = (x, z) => { const i = cell(xs, x), j = cell(zs, z), u = clamp((x - xs[i]) / (xs[i + 1] - xs[i]), 0, 1), w = clamp((z - zs[j]) / (zs[j + 1] - zs[j]), 0, 1), a = H[i][j], b = H[i + 1][j], c = H[i][j + 1], d = H[i + 1][j + 1]; return u + w <= 1 ? a + u * (b - a) + w * (c - a) : d + (1 - u) * (c - d) + (1 - w) * (b - d); };
-  return { TRACK, RZ, xs, zs, H, pE, pW, onLine, cell, height, axis: midline, halfW, out: upSide, rawH: slopeH }; })();
+  return { TRACK, RZ, SPAN, xs, zs, H, pE, pW, onLine, cell, height, axis: midline, halfW, out: upSide, rawH: slopeH }; })();
 // The buildings outside the town, where the drawing puts them (townart.js reads these two lists): houses [x, z, yaw] and farms [x, z, yaw]. SOLIDS is what a person meets of them: each house, and each farm's house, barn, silo and shed,
 // as an upright box turned to its own yaw, from the ground to its eaves. Both come from TOWN.valley.
 NET.HOMES = [[250, -42, .3], [268, -14, 3.2], [290, -38, .2], [322, -30, 3.5], [352, -62, .6], [258, 36, 1.4], [264, 84, 1.7], [-232, 36, .1], [-246, -4, 3], [-272, 40, .2], [-300, 16, 3.3], [-306, 44, .1], [-324, 12, 3.2], [-236, -70, -1.5], [-244, -140, -1.6], [304, 156, -1.5]];
@@ -368,7 +373,7 @@ class Town {
     }
     // Afloat, with the eaves a little above the water and settling as it is knocked about. It takes a while to get up to the speed of the stream
     const w = Math.sin(t * .9 + d.home.x), W = Math.sin(t * .67 + d.home.z), low = d.floors > 1 ? 2 : .9, sunk = f.dmg > 1 ? (f.down = (f.down || 0) + DT * .32) : 0, want = lv + low * (1 - .5 * Math.min(1, f.dmg)) + w * .08 - sunk; f.vy += ((want - f.y) * 5 - f.vy * 2.4) * DT; f.y += f.vy * DT;
-    const mid = STREETS.reduce((a, b) => Math.abs(d.pos.x - b[0]) < Math.abs(d.pos.x - a[0]) ? b : a) /* the nearest street: the one its front is on */, run = this.f.run; flow(mid[0], d.pos.z, t, run, F); const near = clamp(1 - (Math.abs(d.pos.x - mid[0]) - 3) / 34, .5, 1), gz = F.z * near * 1.15, gx = clamp((mid[0] - d.pos.x) * .09, -1, 1) * run * .75 * (d.pos.z > CATCH - 24 ? .3 : 1), k = DT / (sunk ? 5 : 2.6); f.v.x += (gx - f.v.x) * k; f.v.z += (gz - f.v.z) * k; f.spin += (Math.sin(t * .13 + d.home.z) * .07 - f.spin) * DT * .3;
+    const rx = riverX(d.pos.z), st = STREETS.reduce((a, b) => Math.abs(d.pos.x - b[0]) < Math.abs(d.pos.x - a[0]) ? b : a), mid = Math.abs(d.pos.x - rx) < Math.abs(d.pos.x - st[0]) ? [rx] : st /* the nearest street, or the river for a house whose back is on it */, run = this.f.run; flow(mid[0], d.pos.z, t, run, F); const near = clamp(1 - (Math.abs(d.pos.x - mid[0]) - 3) / 34, .5, 1), gz = F.z * near * 1.15, gx = clamp((mid[0] - d.pos.x) * .09, -1, 1) * run * .75 * (d.pos.z > CATCH - 24 ? .3 : 1), k = DT / (sunk ? 5 : 2.6); f.v.x += (gx - f.v.x) * k; f.v.z += (gz - f.v.z) * k; f.spin += (Math.sin(t * .13 + d.home.z) * .07 - f.spin) * DT * .3;
     d.pos.x += f.v.x * DT; d.pos.z += f.v.z * DT; f.yaw += f.spin * DT; d.pos.y = f.y; this.strike(s, d, t);
     if (d.pos.z + this.reach(d, 0, 1) > CATCH) { const over = d.pos.z + this.reach(d, 0, 1) - CATCH; d.pos.z -= over; if (f.v.z > .3) this.hit(s, d, f.v.z * 1.4, t1.set(d.pos.x, f.y, CATCH)); f.v.z = Math.min(0, f.v.z); f.spin *= .98; f.dmg += DT / 11; if (t > f.next) { f.next = t + 1.2 + Dice.roll() * 1.4; d.quake = Math.max(d.quake, .5); s.emit('creak', d.pos, .8); } } // held on the piers with the whole river behind it
     f.dmg += DT / 210; const list = Math.min(.42, .02 + f.dmg * .07 + sunk * .16); r2.setFromAxisAngle(t2.set(1, 0, 0), list * f.say + w * .02); r3.setFromAxisAngle(t2.set(0, 0, 1), W * .025 + list * .5 * f.say); d.q.setFromAxisAngle(UP, f.yaw).multiply(r2).multiply(r3); d.done();
@@ -392,7 +397,7 @@ class Town {
   top(p, r = 16) { let t = Math.max(-99, valley(p.x, p.z)); if (t < -5) t = -99; for (const d of this.decks) { if (d.gone || Math.abs(p.x - d.pos.x) > d.span + r || Math.abs(p.z - d.pos.z) > d.span + r) continue; const l = d.local(p, t1); for (const b of d.solid) if (l.x > b.x0 - r && l.x < b.x1 + r && l.z > b.z0 - r && l.z < b.z1 + r) t = Math.max(t, d.pos.y + b.y1); if (!d.bare && Math.abs(l.x) < d.hw + r && Math.abs(l.z) < d.half + r) t = Math.max(t, d.pos.y + d.tall); } return t; }
   // Cars, logs and wreckage that the water brings down the street, and the people it takes with it
   begin(s) {
-    const lane = (i, n) => STREETS[i % 3 === 2 ? 1 : 0][0] + ((i * 37 + n * 17) % 11 - 5) * 1.15, add = (kind, m, r, i, z) => { const b = new Rigid(m, V(1, 1, 1).multiplyScalar(m * (kind === 'car' ? 1.6 : .5)), V(lane(i, 0), 0, z)); b.kind = kind; b.r = r; b.home = s.site; b.roam = 1e9; b.i = i; b.lap = 0; b.adrift = true; if (kind !== 'crate' && kind !== 'barrel') b.q.setFromAxisAngle(UP, i * 2.4); s.junk.push(b); return b; };
+    const lane = (i, n) => (i % 4 === 3 ? riverX(-138) /* and some of it down the river */ : STREETS[i % 3 === 2 ? 1 : 0][0]) + ((i * 37 + n * 17) % 11 - 5) * 1.15, add = (kind, m, r, i, z) => { const b = new Rigid(m, V(1, 1, 1).multiplyScalar(m * (kind === 'car' ? 1.6 : .5)), V(lane(i, 0), 0, z)); b.kind = kind; b.r = r; b.home = s.site; b.roam = 1e9; b.i = i; b.lap = 0; b.adrift = true; if (kind !== 'crate' && kind !== 'barrel') b.q.setFromAxisAngle(UP, i * 2.4); s.junk.push(b); return b; };
     s.junk.forEach((j, i) => { if (j.stowed) return; j.pos.set(lane(i, 3), 0, -96 + i * 27); j.home = s.site; j.roam = 1e9; j.i = i; j.lap = 0; j.adrift = true; });
     [-112, -30, 64].forEach((z, i) => add('car', 700, 1.05, 20 + i, z)); [-76, -8, 48, 100].forEach((z, i) => add('log', 160, .5, 30 + i, z)); this.lane = lane;
     { const l = this.decks.filter(d => d.type === 'pole'), d = l[Dice.roll() * l.length | 0]; d.trafo = true; this.live = { d, e: V(d.home.x + 2.6, 0, d.home.z + 3.4), next: 2, k: 0 }; } // the pole that has been hit

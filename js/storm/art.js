@@ -490,7 +490,7 @@ function junk(kind) {
 const NOISE = `float hs(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);} /* a hash that stays random hundreds of metres from the middle of the map, where the usual one starts to repeat */ 
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return ns(p)*.55+ns(p*2.1+3.)*.3+ns(p*4.3+7.)*.15;}`;
-const FLOW = `uniform vec3 fld;vec2 flw(vec2 q,float t){float k=.28,u=q.x/9.;k=max(k,1./(1.+u*u*u*u));u=(q.x-48.)/6.;k=max(k,.8/(1.+u*u*u*u));u=(q.x+52.)/6.;k=max(k,.7/(1.+u*u*u*u));return fld.y*k*clamp(.45+abs(q.y-122.8)/14.,.45,1.)*vec2(.16*sin(q.y*.045+t*.17),1.);}`; // flood water: where it runs and how fast. The same sums as flow() in the town's physics: fastest down the streets, slow through the yards, backed up at the bridge
+const FLOW = `uniform vec3 fld;vec2 flw(vec2 q,float t){float k=.28,u=q.x/9.;k=max(k,1./(1.+u*u*u*u));u=(q.x-48.)/6.;k=max(k,.8/(1.+u*u*u*u));u=(q.x+52.)/6.;k=max(k,.7/(1.+u*u*u*u));u=(q.y+12.)/34.;u=(q.x-82.+5.5/(1.+u*u))/7.;float g=1.6/(1.+u*u*u*u);vec2 e=(q-vec2(87.,-10.))/vec2(7.,13.);e*=e;e*=e;k=max(k,g*(1.-.8/(1.+e.x+e.y)));if(q.y>28.4&&q.y<44.6)k=max(k,.45);return fld.y*k*clamp(.45+abs(q.y-122.8)/14.,.45,1.)*vec2(.16*sin(q.y*.045+t*.17),1.);}`; // flood water: where it runs and how fast. The same sums as flow() in the town's physics: fastest down the river, then the streets, slow through the yards, backed up at the bridge
 function ocean(sea) {
   const n = 220, R = 520, pos = new Float32Array((n + 1) ** 2 * 3), idx = []; const c1 = k => { const u = k / n * 2 - 1; return Math.sign(u) * (Math.abs(u) * 34 + Math.pow(Math.abs(u), 5) * (R - 34)); };
   for (let i = 0, p = 0; i <= n; i++) for (let j = 0; j <= n; j++) { pos[p++] = c1(j); pos[p++] = 0; pos[p++] = c1(i); if (i < n && j < n) { const q = i * (n + 1) + j; idx.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2); } }
@@ -528,7 +528,7 @@ vec2 qq=q+(vec2(n0,gp)-.5)*2.4;vec2 g=chop(qq,vec2(wd.x*.88+wd.y*.48,wd.y*.88-wd
 vec3 n=normalize(nm+dn*near+vec3(-g.x,0.,-g.y)*(.55+1.1*ruff+.35*wet)*calm*near*1.5);
 vec3 v=normalize(cameraPosition-w);float lit=dot(n,sun)*.5+.5,h=(w.y-lv)/amp*.5+.5;float k=fld.x>.5?.5+(pt.y-.5)*.62+(pt.x-.5)*(.16+.3*spd)+(lit-.5)*.5+(clamp(h,.15,.85)-.5)*.14+(s0-.5)*.16-leeK*.07:h*.75+lit*.45+(n0-.5)*.2-ruff*.07+(gp-.5)*.1;
 /* dark in the troughs, blue-green up the faces, pale where a crest is thin enough for light to come through; one soft step left in for the drawn look */
-vec3 c=mix(cD,cM,smoothstep(.36,.84,k)*.72+smoothstep(.53,.57,k)*.28);c=mix(c,cC,smoothstep(.84,1.16,k)*.62+smoothstep(1.0,1.03,k)*.12);
+vec3 c=mix(cD,cM,smoothstep(.36,.84,k)*.72+smoothstep(.53,.57,k)*.28);c=mix(c,cC,smoothstep(.84,1.16,k)*.62+smoothstep(1.0,1.03,k)*.12);if(fld.x>.5){float u=(q.y+12.)/34.;u=(q.x-82.+5.5/(1.+u*u))/7.6;u*=u;u*=u;c=mix(c,cD*.8,.5/(1.+u));} /* the river's deep channel is darker than the water over the streets */
 float fr=1.-max(dot(n,v),0.);fr=fr*fr*fr;c=mix(c,fog*(1.-.35*nt),fr*(.38+fld.x*.2*max(1.-s0,leeK))*mid); /* the sky lies on the water at a low angle */
 /* whitecaps: where a crest breaks it is solid, round it the foam is torn into lace, and gusts tear more of it */
 float fo=0.,brk=0.;if(fld.x>.5){
