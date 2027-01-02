@@ -1,0 +1,2 @@
+// Down the tanker's stair with the near hand on the rail (js/storm/rails.js).
+module.exports = require('./_move.js')('rails-tanker-down', 'Down the tanker stair, a hand on the rail', { mission: 'tanker', steps: 240, where: 's => ({ m: s.tanker, x: 12.35, y: 8, z: 62.4 })', legs: [[0, 0, -1, .4], [170, 0, -1, 1]], views: { front: { level: [0, .5, 4.6] }, side: { level: [4.6, .3, 0] }, back: { level: [0, .9, -4.6] }, other: { level: [-4.6, .9, 0] } } });

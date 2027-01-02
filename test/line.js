@@ -1,6 +1,6 @@
 // The guide line on a deck: taken with the right hand, it stays round the waist with both hands free for the casualty.  node test/line.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..');
-const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
+const warn = console.warn; console.warn = () => {}; require('../js/math.js'); require('../js/water.js'); globalThis.THREE = require('../vendor/three.min.js'); console.warn = warn; for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'js/storm', f + '.js'), 'utf8'));
 const { Sim } = Rescue, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), idle = { x: 0, y: 0, yaw: 0, up: 0 }; let bad = 0; const say = (ok, what, more = '') => { console.log(ok ? 'ok  ' : 'FAIL', what, more); if (!ok) bad++; };
 const still = { swim: { x: 0, y: 0 } }, go = (s, n, f = () => ({})) => { for (let i = 0; i < n; i++) { const o = f(i) || {}; s.step({ pilot: idle, winch: 0, ...o, crew: [0, 1, 2].map(k => ({ ...still, ...(o.crew?.[k] || {}) })) }); s.events.length = 0; s.fuel = 400; } };
 const toward = (s, d, p) => { const x = p.x - d.f.c.x, z = p.z - d.f.c.z, l = Math.hypot(x, z) || 1; return { x: x / l, y: -z / l }; };

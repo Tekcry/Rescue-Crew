@@ -1,7 +1,7 @@
 // The corner pub and the front verandahs of the valley houses, both switched on here whether or not the game has them yet (READY in town.js). node test/pub-porches.js
 const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..', 'js'); console.warn = () => {}; require(path.join(js, 'math.js')); require(path.join(js, 'water.js')); globalThis.THREE = require(path.join(__dirname, '..', 'vendor/three.min.js'));
 globalThis.TOWNREADY = { pub: true, porches: true };
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
 let bad = 0; const say = (ok, t, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t + (x !== '' ? ' (' + x + ')' : '')); }, V = (x, y, z) => new THREE.Vector3(x, y, z), f2 = v => v.toFixed(2), near = (a, b, e = .011) => Math.abs(a - b) < e, T = Rescue.TOWN, N = Rescue.valleyNet;
 const still = (x = 0, y = 0, o = {}) => ({ pilot: { x: 0, y: 0, yaw: 0, up: 0 }, winch: 0, swim: { x, y }, ...o }), away = s => { s.heli.pos.set(110, 40, -60); s.heli.v.set(0, 0, 0); };
 const run = (s, sec, each) => { for (let i = 0; i < sec * 60; i++) { away(s); s.step(each ? each(i) || still() : still()); s.events.length = 0; } };
