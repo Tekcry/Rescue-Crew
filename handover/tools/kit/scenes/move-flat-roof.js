@@ -1,0 +1,2 @@
+// A flat roof in the flooded town: walk, jog, a turn at a jog, stop, turn round on the spot, walk back.
+module.exports = require('./_move.js')('move-flat-roof', 'A flat roof: walk, jog, turn, stop, turn round on the spot', { mission: 'flood', steps: 330, where: 's => ({ m: s.town.by.row, x: 3.5, y: 0, z: -7 })', legs: [[0, 0, 1, .45], [80, 0, 1, 1], [140, -1, 0, 1], [175, 0, 0, 0], [240, 1, 0, .12], [275, 1, 0, .45]] });
