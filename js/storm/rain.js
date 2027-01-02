@@ -24,10 +24,10 @@ a=k*min(1.,.42+w*.3)*smoothstep(.6,2.2,z)*(1.-smoothstep(s*.34,s*.5,length(p-cam
     level(w) { g.setDrawRange(0, 6 * Math.round(n * [.34, .7, 1][w] * (globalThis.Device ? Device.rain : 1))); u.k.value = [.7, 1, 1.15][w]; } };
 }
 Art.rain = rain; if (!globalThis.Costs) return;
-// On the cost page: this rain in place of the one before it. Its cost by itself is 'rain (in the game today)'
+// On the cost page: this rain in place of the one before it. Off, the one before it is what falls, and 'rain (in the game today)' is then the cost of that one
 Art.rain = () => {
-  const r = rain(), o = before(), g = r.m.geometry; let on = true, w = 1; r.m.add(o.m); o.m.visible = false; const level = r.level, blow = r.blow;
-  r.level = k => { w = k; level(k); o.level(k); if (!on) g.setDrawRange(0, 0); }; r.blow = (v, dt) => { blow(v, dt); o.u.t.value += dt; o.u.v.value.set(v.x * .8, -27, v.z * .8); };
-  Costs.push({ name: 'new rain in place of the old', on() { on = true; r.level(w); o.m.visible = false; o.m.geometry.dispose(); }, off() { on = false; g.setDrawRange(0, 0); g.dispose(); o.m.visible = true; } }); return r;
+  const r = rain(), o = before(), m = r.m, { level, blow } = r, seen = m.layers.mask; m.add(o.m); o.m.visible = false; m.geometry.addEventListener('dispose', () => o.m.geometry.dispose()); // the page frees the memory of the rain by this one geometry
+  r.level = k => { level(k); o.level(k); }; r.blow = (v, dt) => { blow(v, dt); o.u.t.value += dt; o.u.v.value.set(v.x * .8, -27, v.z * .8); };
+  Costs.push({ name: 'new rain in place of the old', on() { m.layers.mask = seen; o.m.visible = false; o.m.geometry.dispose(); }, off() { m.layers.mask = 0; m.geometry.dispose(); o.m.visible = true; } }); return r;
 };
 })();
