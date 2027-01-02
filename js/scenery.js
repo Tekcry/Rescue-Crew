@@ -149,5 +149,5 @@ function weld(g, live = []) {
   g.traverse(o => { const k = o.material; if (o.isLight || o.isInstancedMesh || o.isPoints || o.isLine || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender || o.isMesh && (Array.isArray(k) || k.isShaderMaterial && k !== lineMat || k.vertexColors && k !== paint || !o.geometry.attributes.normal || o.renderOrder)) o.userData.keep = true; });
   bake(g); return g;
 }
-globalThis.Scenery = { bake, weld, person, crowd, car, inside, panes, TINT, tree, item, set, lit, CIVS };
+globalThis.Scenery = { CARS, bake, weld, person, crowd, car, inside, panes, TINT, tree, item, set, lit, CIVS };
 })();
