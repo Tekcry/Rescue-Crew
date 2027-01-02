@@ -70,7 +70,7 @@ Object.assign(Mate.prototype, {
   // unhook, put a strop on one, hook them on and have the next one ready while the pilot lifts the first, and come up themselves with the last
   calledOut(s, sw) {
     if (!this.call || sw.mode !== 'sill' || s.loose || s.parked || s.onPad || s.above < 4 || s.lead && s.lead !== sw) return false; if (!s.lead && s.swimmers.find(d => d.mode === 'sill') !== sw) return false;
-    this.tell({ kind: 'work', by: s.flyer ? s.flyer.n : 0 }); this.last = this.pick = null; return true;
+    this.tell({ kind: 'work', by: s.flyer ? s.flyer.n : 0 }); this.last = this.mark = null; return true;
   },
   // Who there is to see to round here: on the same deck, or in the water within a short swim
   workNear(s, sw) { const v = sw.g, wet = sw.wet > .2 && !v, c = sw.f.c; return s.people.filter(d => OUT[d.state] && !d.snag && (v && !v.raft ? d.state === 'deck' && d.ves === v && Math.abs(d.f.c.y - c.y) < 3.4 && flat(d.f.c, c) < 26 : wet && (d.state === 'water' || d.state === 'hull') && flat(d.f.c, c) < 15)).sort((a, b) => a.f.c.distanceTo(c) - b.f.c.distanceTo(c)); },
@@ -88,7 +88,7 @@ Object.assign(Mate.prototype, {
     }
     if (!s.loose) return o; const gap = s.hookGap(), mine = s.tow && !s.tow.own ? s.tow : null, rest = l.filter(d => d !== mine), hk = s.hook; if (own.fade !== null) return null;
     if (this.last && this.last !== 'said') { this.n++; if (!OUT[this.last.state] || s.hung) this.last = null; else { if (gap > 1.3) to(hk, .5, v ? 5 : 3.4); if (act && gap < 2.5) o.clip = true; if (gap > 7) this.last = null; return o; } } // the last one stands ready: on to the hook, and then they take them by the harness
-    if (!(this.pick && OUT[this.pick.state] && l.includes(this.pick))) this.pick = l[0] || null; const d = mine || this.pick; if (!d) { g0.idle = true; return null; } // all seen to: back to the hook
+    if (!(this.mark && OUT[this.mark.state] && l.includes(this.mark))) this.mark = l[0] || null; const d = mine || this.mark; if (!d) { g0.idle = true; return null; } // all seen to: back to the hook
     if (mine && !rest.length && !s.hung && gap < 3.2 /* they fit the strop up to 2.7 m from the hook, and at 2.6 it was luck whether the last one went up alone */ && (mine.strop >= 1 || s.stropFor(mine, sw) === null) && s.aboard < s.cap) { this.last = mine; this.n++; return o; } // nobody after this one
     if (!wet) { g0.only = d; g0.idle = false; return null; }
     // Swimming, off the hook: to the nearest, strop on, over to the hook and on it, then the next

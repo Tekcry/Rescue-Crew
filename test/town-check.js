@@ -12,7 +12,7 @@
 // One summary line per seed and one at the end; exit code 1 when anything FAILs.
 const fs = require('fs'), path = require('path'), args = process.argv.slice(2), ri = args.indexOf('--root'), root = ri >= 0 ? path.resolve(args[ri + 1]) : path.join(__dirname, '..'), quiet = args.includes('--quiet'), network = args.includes('--network'), seeds = args.filter((a, i) => /^\d+$/.test(a) && (ri < 0 || i !== ri + 1)).map(Number);
 if (network) globalThis.TOWNREADY = { ...globalThis.TOWNREADY, network: true }; const warn = console.warn; console.warn = () => {}; require(path.join(root, 'js/math.js')); require(path.join(root, 'js/water.js')); globalThis.THREE = require(path.join(root, 'vendor/three.min.js')); console.warn = warn;
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) { const p = path.join(root, 'js/storm', f + '.js'); if (fs.existsSync(p)) (0, eval)(fs.readFileSync(p, 'utf8')); }
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) { const p = path.join(root, 'js/storm', f + '.js'); if (fs.existsSync(p)) (0, eval)(fs.readFileSync(p, 'utf8')); }
 const NEAR = 8, CLEAR = .3, OVER = 2, fx = (v, n = 2) => v.toFixed(n);
 
 // LEAP: the one table every jump in the game comes from (js/storm/ships.js, Rescue.LEAP): how far over level ground, standing and running, with the air and the solver's drag in it. test/leap.js holds the game itself to it.

@@ -1,7 +1,7 @@
 // The solid-thing declaration (js/solid.js) against the flood town's own buildings: for every deck of the town, the way out for a ball and the height to stand at
 // must be the SAME NUMBERS as class Roof gives (js/storm/town.js), over a sweep of points and ball sizes. Then one house written out by hand, and the clipping parts and view lines.
 // node test/solid.js
-const fs=require('fs'),D=require('path').join(__dirname,'..')+'/';console.warn=()=>{};require(D+'js/math.js');require(D+'js/water.js');globalThis.THREE=require(D+'vendor/three.min.js');for(const f of ['sim','limp','ships','seats','wash','rig','wreck','collapse','town','rib','pour','harm','relief','ai','rig-ai'])(0,eval)(fs.readFileSync(D+'js/storm/'+f+'.js','utf8'));
+const fs=require('fs'),D=require('path').join(__dirname,'..')+'/';console.warn=()=>{};require(D+'js/math.js');require(D+'js/water.js');globalThis.THREE=require(D+'vendor/three.min.js');for(const f of ['sim','limp','ships', 'rails','seats','wash','rig','wreck','collapse','town','rib','pour','harm','relief','ai','rig-ai'])(0,eval)(fs.readFileSync(D+'js/storm/'+f+'.js','utf8'));
 (0,eval)(fs.readFileSync(D+'js/solid.js','utf8'));
 const {Sim}=Rescue,V=THREE.Vector3;let bad=0;const say=(ok,t)=>{console.log(ok?'ok  ':'FAIL',t);if(!ok)bad++};
 Dice.seed(3);const s=new Sim('storm',{mission:'flood',hold:true}),decks=s.town.decks,p=new V(),n1=new V(),n2=new V();

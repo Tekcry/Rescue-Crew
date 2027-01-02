@@ -1,6 +1,6 @@
 // Holding somebody in the water: across the chest from behind, on their back with their mouth clear. From the front, somebody in a panic climbs on to you.  node test/carry.js
 const fs = require('fs'), R = __dirname + '/../'; console.warn = () => {}; require(R + 'js/math.js'); require(R + 'js/water.js'); globalThis.THREE = require(R + 'vendor/three.min.js');
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
 const V = (x, y, z) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, t, n = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, n); };
 function meet(w, side, calm, panic = true) { // side 1: from the front, -1: from behind
   Dice.seed(5); const s = new Rescue.Sim(w, { mission: 'tanker', hold: true, swimmers: 1 }), d = s.swimmer, go = (n, o = {}, f) => { for (let i = 0; i < n; i++) { s.step({ pilot: { x: 0, y: 0, yaw: 0, up: 0 }, winch: 0, crew: [{ swim: { x: 0, y: 0 }, calm, ...o }] }); s.events.length = 0; s.fuel = 400; if (f) f(i); } }; go(5);

@@ -1,7 +1,7 @@
 // The wire against the helicopter's own body and skids. It is solid along its whole length, and that includes what it hangs from: with the load swung under and across to the far side, the wire goes down the door side,
 // bends under the skid and runs on from there. It does not pass through the cabin, the belly or a skid. Before v5.07 only the door-side wall was there for it, softly, and only at its joints.  node test/wire-heli.js
 const fs = require('fs'), R = __dirname + '/../'; console.warn = () => {}; require(R + 'js/math.js'); require(R + 'js/water.js'); globalThis.THREE = require(R + 'vendor/three.min.js');
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) if (fs.existsSync(R + 'js/storm/' + f + '.js')) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'scout', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) if (fs.existsSync(R + 'js/storm/' + f + '.js')) (0, eval)(fs.readFileSync(R + 'js/storm/' + f + '.js', 'utf8'));
 const V = (x, y, z) => new THREE.Vector3(x, y, z); let bad = 0; const say = (ok, t, n = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', t, n); };
 // the airframe as the test sees it, a little inside what the game keeps the wire out of: the cabin, and the skids with the struts that carry them
 const BOX = [[1.8, -1.95, 2.1, 3.8], [2.0, -2.38, -1.3, 2.6]], inside = l => BOX.some(([X, y0, y1, Z]) => Math.abs(l.x) < X && l.y > y0 && l.y < y1 && Math.abs(l.z) < Z);

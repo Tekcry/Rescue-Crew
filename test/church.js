@@ -1,7 +1,7 @@
 // The way up on to the church and up the drainpipes that have a power cable near them.  node test/church.js
 // A wet roof at 31 degrees holds nobody who stands on it: the way up goes along its end to the ridge (Sim.vergePull), and they stay there. Half way along the edge there is nothing to hold, and they slide off
 const path = require('path'), fs = require('fs'), ROOT = path.join(__dirname, '..'); console.warn = () => {}; require(ROOT + '/js/math.js'); require(ROOT + '/js/water.js'); globalThis.THREE = require(ROOT + '/vendor/three.min.js');
-for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(ROOT, 'js/storm', f + '.js'), 'utf8'));
+for (const f of ['sim', 'limp', 'ships', 'rails', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai']) (0, eval)(fs.readFileSync(path.join(ROOT, 'js/storm', f + '.js'), 'utf8'));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), still = { pilot: { x: 0, y: 0, yaw: 0, up: 0 }, swim: { x: 0, y: 0 } }; let bad = 0; const ok = (t, good, more) => { console.log((good ? 'ok   ' : 'FAIL ') + t + '  ' + more); if (!good) bad++; };
 const go = (id, x, z, level, secs, face) => {
   Dice.seed(3); const s = new Rescue.Sim('squall', { mission: 'flood', hold: true }), d = s.swimmer, r = s.town.by[id]; for (const h of s.town.weak) h.fate.at = 1e9; if (level) s.town.level = () => r.pos.y - level; const step = o => { s.heli.pos.set(110, 40, -60); s.heli.v.set(0, 0, 0); s.holdAt.copy(s.heli.pos); s.alt = 40; s.step(o || still); s.events.length = 0; };
