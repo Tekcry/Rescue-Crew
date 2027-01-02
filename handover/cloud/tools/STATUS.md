@@ -51,3 +51,19 @@ For whoever has js/storm/limp.js: somebody lying still has a trembling elbow and
 
 The landing height itself is `padGap` in js/storm/ships.js, also not mine: the fix is in the pilot (`padGap`, js/storm/ai.js), with the 2 and 3.1 m of LAND written out a second time. Better: let `padGap` in ships.js take a rescuer at the door as wound in, and drop the one in ai.js.
 Also run for the game fix, all ok: winch-call, own-plan, solo-winch, orders-fire, pilot-waits, ai-lands, hook-overhead, dead-on-hook, line, basket, people, hoist, stranded, needs-basket, roof-catch, expert, crew, seats, press-up, scenarios, same.js trawler (also SOLO=1) and flood. Not run: the other tests that load js/storm/ai.js.
+
+DONE 4: d2d5f15e
+
+## Job 4: the AI crew use handrails
+Where a rail runs the way an AI rescuer walks, and a hand on it is wanted already (rolling deck, wind over 10 m/s), they now walk on a line 56 cm from it, so the near hand closes on it. Whoever follows them on the rig does the same. It is left alone where the floor is not clear, there is a fire, or too little of the walk is left for it to pay (`toRail`, js/storm/rails.js).
+
+| Same walks, with and without (`test/ai-rails.js`) | Rescuer holds on, of the way where it is wanted | Who follows | Time |
+|---|---|---|---|
+| rig, 24 walks along railed edges | 2 % -> 22 to 24 % | 7 % -> 18 % | no slower; worst single walk +0.3 % |
+| tanker, 40 walks | 0 % -> 13 % (walks of some length 50 to 70 %) | not measured | +0.8 %; worst single walk +6.7 %, one of 40 over your 5 % |
+
+- Nobody got stuck. Whole rescues with the AI, 12 each way (rig and tanker, storm, seeds 11 to 13, v0.5.95 against this branch): 105 people saved both ways, 6591 s against 6342 s in all.
+- In two single monster runs on the rig this branch saved 5 and 0, v0.5.95 saved 5 and 3. The 0 was the helicopter lost at 70 s with the wind hold off. Two runs say nothing either way, and I did not look into it.
+- Stairs: a tread at a time a hand was on the rail about 88 % of the way before, and still is. Running up two at a time keeps both arms free on purpose; one at a time would be about 38 % slower, so I left that.
+- Passed: rails, climb, step, lee, ai-lands, orders-sea (all four), people, fall, deadly, roofs, same.js tanker, rig storm 90, each also SOLO=1, and rig monster 90. Still fails: limp.js (1 line, job 3).
+- Not checked: how it looks (no pictures were made of it), and any real online game.
