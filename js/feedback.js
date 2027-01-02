@@ -19,11 +19,11 @@ const Feedback = globalThis.Feedback = {
   page(form) { $('fbList').hidden = form; $('fbForm').hidden = !form; },
 
   list() {
-    this.draft = null; this.page(false); $('fbAll').replaceChildren(...notes.map((n, i) => { const b = el('button', 'note'); b.append(el('b', 'kind k' + n.kind, n.kind), el('span', '', n.text)); if (n.shot) { const im = el('img'); im.src = n.shot; im.alt = ''; b.append(im); } b.onclick = () => { this.say(''); this.edit(i); }; return b; }));
+    this.draft = null; this.page(false); Log.pack(notes); $('fbAll').replaceChildren(...notes.map((n, i) => { const b = el('button', 'note'); b.append(el('b', 'kind k' + n.kind, n.kind), el('span', '', n.text)); if (n.shot) { const im = el('img'); im.src = n.shot; im.alt = ''; b.append(im); } b.onclick = () => { this.say(''); this.edit(i); }; return b; }));
     $('fbPics').hidden = !notes.some(n => n.shot); $('fbWipe').textContent = 'Delete all'; this.point($('fbNew'));
   },
   edit(i) {
-    this.at = i; this.draft = i < 0 ? { kind: 'Bug', text: '', shot: '', where: this.game.where() } : { ...notes[i] }; this.page(true); $('fbText').value = this.draft.text; $('fbDel').hidden = i < 0; $('fbDel').textContent = 'Delete'; this.form();
+    this.at = i; this.draft = i < 0 ? { kind: 'Bug', text: '', shot: '', where: this.game.where(), mark: Log.mark() } : { ...notes[i] }; this.page(true); $('fbText').value = this.draft.text; $('fbDel').hidden = i < 0; $('fbDel').textContent = 'Delete'; this.form();
     this.point($('fbKinds').children[KINDS.indexOf(this.draft.kind)]);
   },
   form() {
@@ -32,7 +32,7 @@ const Feedback = globalThis.Feedback = {
   },
   ready() { $('fbSave').disabled = !this.draft.text.trim(); },
   save() {
-    const d = this.draft; d.text = d.text.trim(); if (!d.text) return; const n = { kind: d.kind, text: d.text, shot: d.shot, where: d.where }, i = this.at < 0 ? notes.length : this.at; notes[i] = n; this.say('');
+    const d = this.draft; d.text = d.text.trim(); if (!d.text) return; const n = { kind: d.kind, text: d.text, shot: d.shot, where: d.where, mark: d.mark }, i = this.at < 0 ? notes.length : this.at; notes[i] = n; this.say('');
     if (!this.keep()) { if (n.shot) { n.shot = ''; this.say(this.keep() ? 'Saved without the photo: no room left' : 'Not saved: this browser keeps nothing'); } else this.say('Not saved: this browser keeps nothing'); } this.list();
   },
   // The first photo is of the view behind the menu. For another, the game carries on until it is paused again, and that is the new photo
@@ -42,7 +42,7 @@ const Feedback = globalThis.Feedback = {
   drop() { this.aiming = false; this.shut(); this.draft = null; this.last = null; }, // the rescue has ended
 
   sure(b, go) { if (b.dataset.sure) { delete b.dataset.sure; go(); } else { const t = b.textContent; b.dataset.sure = 1; b.textContent = 'Sure?'; setTimeout(() => { if (b.dataset.sure) { delete b.dataset.sure; b.textContent = t; } }, 2500); } },
-  get text() { let p = 0; return `Rescue Crew feedback\n\n${notes.map((n, i) => `${i + 1}. ${n.kind} (${n.where}${n.shot ? `, photo ${++p}` : ''})\n${n.text}`).join('\n\n')}\n`; },
+  get text() { let p = 0; return `Rescue Crew feedback\n\n${notes.map((n, i) => `${i + 1}. ${n.kind} (${n.where}${n.shot ? `, photo ${++p}` : ''})\n${n.text}${Log.about(n.mark)}`).join('\n\n')}\n${Log.packed}`; },
   async copy() {
     const t = this.text; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { const a = el('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; $('fb').append(a); a.select(); try { ok = document.execCommand('copy'); } catch {} a.remove(); }
     this.say(ok ? 'Copied' : 'This browser would not allow copying');
@@ -56,6 +56,6 @@ const Feedback = globalThis.Feedback = {
 };
 const T = $('fbText'); T.oninput = () => { if (Feedback.draft) { Feedback.draft.text = T.value; Feedback.ready(); } }; T.onkeyup = e => e.stopPropagation(); T.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') T.blur(); }; T.onblur = () => scrollTo(0, 0); // the on-screen keyboard pushes the page up
 $('fbNew').onclick = () => { Feedback.say(''); Feedback.edit(-1); }; $('fbSave').onclick = () => Feedback.save(); $('fbTake').onclick = () => Feedback.take(); $('fbAgain').onclick = () => Feedback.again(); $('fbOff').onclick = () => { Feedback.draft.shot = ''; Feedback.form(); Feedback.point($('fbTake').hidden ? $('fbSave') : $('fbTake')); };
-$('fbDel').onclick = e => Feedback.sure(e.currentTarget, () => { notes.splice(Feedback.at, 1); Feedback.keep(); notes.length ? Feedback.list() : Feedback.close(); }); $('fbWipe').onclick = e => Feedback.sure(e.currentTarget, () => { notes = []; Feedback.keep(); Feedback.close(); });
+$('fbDel').onclick = e => Feedback.sure(e.currentTarget, () => { notes.splice(Feedback.at, 1); Feedback.keep(); if (!notes.length) Log.clear(); notes.length ? Feedback.list() : Feedback.close(); }); $('fbWipe').onclick = e => Feedback.sure(e.currentTarget, () => { notes = []; Log.clear(); Feedback.keep(); Feedback.close(); });
 $('fbCopy').onclick = () => Feedback.copy(); $('fbPics').onclick = () => Feedback.copyPics(); $('fbBack').onclick = $('fbCancel').onclick = () => Feedback.back(); $('fbImg').parentElement.onclick = () => { $('fbBig').src = Feedback.draft.shot; $('fbView').hidden = false; Feedback.point($('fbView')); }; $('fbView').onclick = () => { $('fbView').hidden = true; Feedback.point($('fbImg').parentElement); };
 }
