@@ -1,0 +1,1 @@
+module.exports = require('./jump.js').make('jump-short', 'A wall too high to land on: into it, winded, and down', { id: 'w8', from: [-3.4, 1, 3.90], n: [0, 1], run: .7, hold: .05, steps: 190, wide: 4, ahead: 1, side: 1 });
