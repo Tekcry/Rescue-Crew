@@ -1,6 +1,6 @@
 {
  "scene": "deck-wash",
- "from": "origin/main 5dbbdac5",
+ "from": "noai-rel 21378744",
  "runs": 2,
  "steps": 301,
  "pairs": {

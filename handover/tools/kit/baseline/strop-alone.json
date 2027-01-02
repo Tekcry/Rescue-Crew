@@ -1,0 +1,7 @@
+{
+ "scene": "strop-alone",
+ "from": "noai-rel 21378744",
+ "runs": 2,
+ "steps": 121,
+ "pairs": {}
+}

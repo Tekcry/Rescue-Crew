@@ -1,10 +1,10 @@
 {
  "scene": "strop-fit-hook",
- "from": "strop-fit dad4e116",
+ "from": "noai-rel 21378744",
  "runs": 2,
  "steps": 241,
  "pairs": {
-  "Casualty: head | hook": 5.1,
+  "Casualty: head | hook": 5.4,
   "Casualty: left foot | Casualty: right foot": 17.4,
   "Casualty: left foot | Casualty: right shin": 14.2,
   "Casualty: left foot | Rescuer: right foot": 19.5,
@@ -54,8 +54,8 @@
   "Rescuer: head | Rescuer: left forearm": 12.8,
   "Rescuer: head | Rescuer: left hand": 14,
   "Rescuer: head | Rescuer: left upper arm": 7.3,
-  "Rescuer: head | hook": 14.2,
-  "Rescuer: head | strop loop on the hook": 57.5,
+  "Rescuer: head | hook": 13.1,
+  "Rescuer: head | strop loop on the hook": 43.2,
   "Rescuer: left foot | Rescuer: right foot": 12.4,
   "Rescuer: left foot | Rescuer: right shin": 6.6,
   "Rescuer: left forearm | Rescuer: right hand": 3.8,
@@ -64,12 +64,12 @@
   "Rescuer: left hand | Rescuer: left upper arm": 14.9,
   "Rescuer: left hand | Rescuer: right hand": 6.4,
   "Rescuer: left hand | Rescuer: torso": 3.6,
-  "Rescuer: left hand | hook": 11,
+  "Rescuer: left hand | hook": 9.7,
   "Rescuer: left shin | Rescuer: right foot": 8.9,
   "Rescuer: right forearm | Rescuer: torso": 12.6,
   "Rescuer: right hand | Rescuer: right upper arm": 15.6,
   "Rescuer: right hand | Rescuer: torso": 9.6,
-  "Rescuer: right hand | hook": 4.6,
-  "Rescuer: right upper arm | strop loop on the hook": 9.4
+  "Rescuer: right hand | hook": 4.7,
+  "Rescuer: right upper arm | strop loop on the hook": 8.5
  }
 }
