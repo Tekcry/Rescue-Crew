@@ -23,11 +23,11 @@ The assistant takes the casualty in first; the rescuer waits on the hook and tak
 
 ## E. The dead stay clipped on (owner's ruling, added 2 Jan)
 - A casualty in the strop or basket, and a rescuer on the hook, stay on it when killed and hang limp. A rescuer killed with a casualty in the strop: both stay on. `rc2-dead-on-hook.jpg`.
-- Wound in: a dead casualty is brought in by the operator like anyone else, arms hanging, and strapped in. A dead rescuer is laid on the cabin floor. The AI pilot winds a body in by itself.
+- Wound in: a dead casualty is brought in by the operator like anyone else, arms hanging, and strapped in. A dead rescuer is set down sitting on the cabin floor. The AI pilot winds a body in by itself.
 - Lowered: once it lies on something, or in the water, with the wire slack for 1.5 s, the hook is let off.
 - A body aboard counts as lost, not saved, takes a seat until the base, and is carried off there. The relief rescuer comes as before.
 - Anybody only held, or not hooked yet, still falls.
-- The tests that touched the old drop (powerlines, fall, lives, respawn, relief, noguard, hurt, bodies): results in the WAITING message. None was changed. New test: `test/dead-on-hook.js`, 16 checks.
+- The tests that touched the old drop (powerlines, fall, lives, respawn, relief, noguard, hurt, bodies): all pass, none was changed. What they now do: they still check that the person is dead at once and that the rescue goes on; the body is simply still on the hook when the relief comes. New test: `test/dead-on-hook.js`, 16 checks.
 
 ## Tests whose expectation changed (owner's order, 2 Jan)
 - `skid.js`: "wound up again they are seated, no button" is now "they stay on the hook at the door", plus "winch down at once" and "one press sits them".
@@ -35,15 +35,20 @@ The assistant takes the casualty in first; the rescuer waits on the hook and tak
 - `swimmers.js`: two on one winch: the one on the hook ends on the hook, and sits on their own press.
 
 ## Kit, and what it says about the pair
-- door-in: 46 pairs on main; see the numbers in the WAITING message.
-- swing-in and the start of casualty-in got worse in their one fixed case (18 to 41 pairs). Checked with the casualty met from eight sides, on live and on this: summed overlap 287 cm on live, 257 cm here. Not a regression. How the pair hang depends on which side they meet, and from about five sides in eight their thighs and trunk go through each other by 20-32 cm. LIVE has this now.
+- Run on the code merged with v0.5.70, against v0.5.70: door-in 44 to 14 pairs, casualty-in 94 to 79, cabin-full 144 to 144, swing-in 22 to 36 (see next line). All 53 review pages opened.
+- swing-in is worse in its one fixed case. Before the merge I checked it with the casualty met from eight sides, on live and on this: summed overlap 287 cm on live, 257 cm here. Not a regression. How the pair hang depends on which side they meet, and from about five sides in eight their thighs and trunk go through each other by 20-32 cm. LIVE has this now.
 - brought-in now starts from a clean meeting, so the boarding itself is what is measured.
 
 ## Known faults, not fixed
 - Pair at the door: casualty's legs through the rescuer's right leg, 24 cm at most, 0.7 s.
 - Spare strop goes through the rescuer's helmet for 0.1 s (30 cm) as the next one is put on the hook.
 - On the wire the pair overlap from some meeting sides (above).
-- A dead rescuer's body glides from the door to the floor in 1.2 s with no hand on it: rough. Their head stays in line with the body, it does not loll.
+- A dead rescuer's body glides from the door to the floor in 1.2 s with no hand on it: rough. Their helmet touches the top of the door and their fins pass the operator on the way. Their head does not loll, and on the floor they sit upright with open eyes.
 - A dead casualty is walked to the seat on their own feet, held up by the operator for the first part only: rough.
+- The spare strop appears on the hook: the operator's hand points towards it but does not touch it.
+- The empty strop on the hook goes through a dead rescuer's head for under 1 s at the moment of death (47 cm) as the body swings.
 - Not looked at: the operator's hand on the rescuer's back going out.
 - Not tested: a real online game, a controller, an iPad.
+
+## Main
+Merged with eb592b2a (v0.5.71). js/main.js, art.js and ships.js had conflicts with the strop fitting of v0.5.69; both sides are kept.
