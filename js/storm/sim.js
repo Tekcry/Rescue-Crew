@@ -265,8 +265,8 @@ class Doll {
   }
   // Front crawl in fins (feedback/design/rescue-swimming.md, stroke B). arg.p: where in the stroke the right arm is, 0 to 1, the left half a stroke behind; arg.arms 0: too tired, the arms trail at the sides and the fins go on.
   // The hand goes in beside the helmet, reaches, presses back past the hip at about the speed the body goes forward, so it stands still in the water, and comes out elbow first. The fins beat twice to a stroke, from the hip
-  // A hand that has just taken hold swings round to it out of the stroke, over a quarter of a second, and does not snap
-  grasp(s, held) { const n = this.fresh || (this.fresh = { [-1]: 0, 1: 0 }); n[s] = held ? Math.min(20, n[s] + 1) : 0; if (held) this.reach('arm', s, a4.copy(held), .25 + .0525 * n[s], n[s] > 19 || .03 + .016 * n[s]); return !!held; }
+  // A hand that has just taken hold swings round to it out of the stroke, over half a second, and does not snap
+  grasp(s, held) { const n = this.fresh || (this.fresh = { [-1]: 0, 1: 0 }); n[s] = held ? Math.min(30, n[s] + 1) : 0; if (held) this.reach('arm', s, a4.copy(held), .15 + .0012 * n[s] * n[s], n[s] > 29 || .03 + .0004 * n[s] * n[s]); return !!held; }
   poseSwim(s, o, ph, arg) {
     const held = this.grasp(s, arg.hold && arg.hold[s]); const p = arg.p + (s > 0 ? 0 : .5), h = along(CRAWL, p), k = arg.arms, b = Math.sin(4 * Math.PI * arg.p + o); if (!held) this.reach('arm', s, this.local(s * (.33 + (h[0] - .33) * k + arg.wide), .02 + (h[1] - .02) * k, .03 + (h[2] - .03) * k, a4), 1.2, true);
     this.reach('leg', s, this.local(s * .16, -.68 - .025 * b, .02 + arg.kick * b, a4), 1, true);
