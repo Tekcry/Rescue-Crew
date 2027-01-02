@@ -121,7 +121,7 @@ class Kit {
   geo(bones) { const g = new T.BufferGeometry(), A = (k, l, n, X = T.Float32BufferAttribute) => g.setAttribute(k, new X(l, n)); A('position', this.p, 3); A('normal', this.n, 3); A('color', this.c, 3); if (this.u.length) A('uv', this.u, 2); if (bones) { A('skinIndex', this.b, 4, T.Uint16BufferAttribute); A('skinWeight', this.w, 4); } g.setIndex(this.i); return g; }
 }
 // The outline has to bend with whatever it goes round
-const inkMat = new T.ShaderMaterial({ side: T.BackSide, uniforms: lineMat.uniforms, vertexShader: `#include <common>
+const inkMat = new T.ShaderMaterial({ side: T.BackSide, visible: lineMat.visible, uniforms: lineMat.uniforms, vertexShader: `#include <common>
 #include <skinning_pars_vertex>
 varying float d;void main(){vec4 q=vec4(position,1.);vec3 nn=normal;
 #ifdef USE_SKINNING
