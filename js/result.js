@@ -13,7 +13,7 @@ class Log {
     const s = this.s; if (this.end) return; const crew = s.staged ? s.crew : s.swimmers; if (!this.seats) this.seats = crew.length + (this.painted ? 1 : 0); for (const d of crew) { const h = harm(d, s.staged), was = this.gone.get(d); if (h === LOST && !was) this.dead++; this.gone.set(d, h === LOST); this.worst.set(d, h === LOST ? LOST : Math.max(was ? FINE : this.worst.get(d) || FINE, h)); /* alive again: somebody new */ }
     if (this.painted && s.downT !== null && !s.flyer && !this.wreck) this.pilot = LOST; this.wreck = !s.staged && s.downT !== null; /* whoever flew it when it went down, not whoever takes the seat afterwards */
     if (!s.over) return; if (s.over === 'left') for (const d of crew) if (d.own.mode === 'down' && !d.z.afloat) { this.worst.set(d, LOST); this.dead++; } /* the ship has gone without them */
-    const l = [...crew.map(d => this.worst.get(d)), ...(this.painted ? [this.pilot] : [])], n = k => l.filter(v => v === k).length; /* those alive in the crew's places now, and everyone who died on the way */ this.end = { saved: s.saved, of: s.people.length, fine: n(FINE), hurt: n(HURT), lost: this.dead + (this.pilot === LOST ? 1 : 0), crew: this.seats, t: s.t };
+    const l = [...crew.map(d => this.worst.get(d)), ...(this.painted ? [this.pilot] : [])], n = k => l.filter(v => v === k).length; /* those alive in the crew's places now, and everyone who died on the way */ this.end = { saved: s.saved, of: s.people.length, fine: n(FINE), hurt: n(HURT), lost: this.dead + (this.pilot === LOST ? 1 : 0), crew: this.seats, t: s.t, ...(s.ending ? Rescue.Ending.card(s) : {}) };
   }
 }
 const logs = new WeakMap();
@@ -40,7 +40,7 @@ function stars(n) { const e = document.createElement('span'); e.className = 'sta
 function show(head, r, name, b) {
   let l = document.getElementById('endL'); if (!l) { l = document.createElement('dl'); l.id = 'endL'; head.after(l); } head.replaceChildren(stars(r.stars)); const p = document.createElement('p'), n = document.createElement('b'); n.textContent = r.percent + '%'; p.textContent = name; head.append(n, p);
   const row = (k, ...v) => { const w = document.createElement('div'), a = document.createElement('dt'), c = document.createElement('dd'); a.textContent = k; c.append(...v.map(x => { if (typeof x !== 'string') return x; const s = document.createElement('span'); s.textContent = x; return s; })); /* each in a box of its own, so that there is a gap between them */ w.append(a, c); return w; };
-  l.replaceChildren(row('Saved', `${r.saved} of ${r.of}`), row('Crew', [[r.fine, 'unharmed'], [r.hurt, 'hurt'], [r.lost, 'lost']].filter(([n], i) => n || !i).map(([n, w]) => `${n} ${w}`).join(', ')), row('Time', clock(r.t)));
+  l.replaceChildren(row('Saved', `${r.saved} of ${r.of}`), row('Crew', [[r.fine, 'unharmed'], [r.hurt, 'hurt'], [r.lost, 'lost']].filter(([n], i) => n || !i).map(([n, w]) => `${n} ${w}`).join(', ')), row('Time', clock(r.t))); if (r.why) l.prepend(row('Ending', r.why)); if (r.together) l.append(row('Together', `${r.together} brought in by two`));
   if (b.best) { const w = row(b.won ? 'New best' : 'Best', stars(b.best.stars), `${b.best.percent}%`, clock(b.best.t)); w.className = b.won ? 'won' : ''; l.append(w); }
 }
 globalThis.Result = {

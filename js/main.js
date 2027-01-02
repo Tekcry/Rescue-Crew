@@ -586,8 +586,8 @@ function rigEvent(e) {
   if (e.type === 'scorch') { sound.cue('hiss', clamp(e.s * 1.5, .4, 1)); buzz(e, .5, .8, 200); return true; }
   if (e.type === 'dry') { sound.cue('dry'); return true; } return e.type === 'follow';
 }
-const tally = () => `${sim.saved}/${sim.people.length}`; // the count at the top
-function roster() { const t = tally(), e = $('roster'); if (e.textContent !== t) e.textContent = t; }
+const tally = () => sim.ending ? Rescue.Ending.count(sim) : `${sim.saved}/${sim.people.length}`; // the count at the top
+function roster() { const t = tally(), e = $('roster'); if (e.textContent !== t) e.textContent = t; Rescue.Ending.draw(sim); }
 // Who is doing what, in each player's colour
 function badges() {
   const sea = !RESCUES[Crew.rescue].stage;
@@ -695,9 +695,9 @@ function dropIn(id) { const n = Crew.drop(id); if (n > 1) { paused = true; Order
 function back() { if (Crew.playing) { Crew.off(); Crew.show(false); return pause(false); } Crew.show(false); if (mode === 'title') { if (Net.guest) Net.leave(); $('go').focus(); } }
 Keys.seat = id => { if (mode === 'play' && sim.space) { const d = sim.crew[stage.ids().indexOf(id)], k = d && sim.spotOf(d); return d ? k ? k.role === 'camera' ? 'shipcam' : k.role === 'tunnel' ? 'shaft' : 'shipper' : 'astronaut' : null; } const m = mode === 'play' && !sim.staged && Crew.members.get(id), d = m && sim.swimmers[m.body], s = d && sim.seatOf(d); return d ? s === 'fly' ? 'pilot' : s === 'gun' ? 'camera' : m.role === 'boat' ? 'boat' : 'swimmer' : null; }; Keys.solo = () => mode === 'play' && !sim.staged ? !!sim.solo : !Crew.holder('pilot'); Crew.onBack = back; Crew.limit = () => sim.staged && own()?.seat ? sim.crew.length - 1 : sim.staged && Net.on ? sim.crew.length : 4; Crew.suit = (role, l) => { if (sim.staged || mode !== 'play') return l.indexOf(null); const n = sim.swimmers.length, free = sim.swimmers.filter(d => d.n < 4 && !l[d.n]), flies = d => sim.seatOf(d) === 'fly', d = role === 'pilot' ? free.find(flies) : free.find(d => !flies(d)); return d ? d.n : n < 4 && !l[n] ? n : free.length ? free[0].n : l.indexOf(null); }; /* a body the AI has been looking after, or a new one */ Crew.onGo = joining => { badges(); if (joining && mode === 'play') { pause(false); canvas.focus(); } else startSoon(); };
 function finish() { Orders.clear();
-  const n = sim.people.length, s = sim.saved, why = sim.over; showScreen('end'); sound.score?.finish(s && why !== 'crew');
+  const n = sim.people.length, s = sim.saved, why = sim.over, its = sim.ending && Result.of(sim); showScreen('end'); sound.score?.finish(its ? its.won : s && why !== 'crew');
   Result.finish($('endT'), sim, store, opt.mission + ' ' + opt.weather, RESCUES[opt.mission].name + ', ' + level(opt.weather));
-  const order = Object.keys(WEATHER), nx = order[order.indexOf(opt.weather) + 1], won = s === n; $('next').hidden = !(won && nx); if (nx) { $('next').textContent = 'Next: ' + (own()?.levels || WEATHER)[nx].name; $('next').onclick = () => { pick(nx); title(); crew(); }; }
+  const order = Object.keys(WEATHER), nx = order[order.indexOf(opt.weather) + 1], won = its ? its.won : s === n; $('next').hidden = !(won && nx); if (nx) { $('next').textContent = 'Next: ' + (own()?.levels || WEATHER)[nx].name; $('next').onclick = () => { pick(nx); title(); crew(); }; }
   const first = $('next').hidden ? $('again') : $('next'); if (Input.last === 'pad') Menu.focus(first); else first.focus();
 }
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { sound.start(); $('mute').hidden = true; }, true); // browsers only allow sound after a click or key press, a controller does not count
