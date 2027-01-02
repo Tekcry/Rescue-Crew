@@ -475,7 +475,7 @@ function wreck() {
   for (const s of [-1, 1]) { U(rbox(.07, .36, 6, .03), 0x8f231c, s * 1.52, -1.2, .3, { rot: [0, 0, s * .85] }); for (const z of s > 0 ? [-2.5, .5, 3.5, 5.6] : []) U(rbox(.1, .08, .42, .03), 0xc9ced6, s * .32, -.27 - 1.285 * Math.sqrt(1 - Math.pow(Math.abs(z) / 7.2, 3)), z, { line: false }); U(rbox(.06, .5, .1, .02), 0xf4f2ea, s * .1, -.9, 6.6, { line: false }); }
   U(new T.TorusGeometry(.9, .07, 8, 22), 0x59636e, 0, -.75, 7.55); U(rbox(.14, .12, 2.3, .04), 0x8f231c, 0, -1.4, 7.5); for (const y of [-.25, -1.15]) U(rbox(.2, .12, .16, .04), 0x59636e, 0, y, 7.86, { line: false });
   side.forEach(([x, y, z], i) => { const r = Math.sin(i * 12.9898) * 43758.5453, k = r - Math.floor(r); if (k > .15 || z < -6 || z > 6.6) return; U(new T.DodecahedronGeometry(.004 + k * .012, 0), 0xd8d2c0, x * 1.01, y - .005, z, { line: false, rot: [k * 9, k * 5, 0], size: [1, .6, 1] }); /* barnacles are a crust, not boulders: nothing on the hull stands proud of the steel by more than a couple of centimetres where people climb and sit */ });
-  if (globalThis.Scenery) Scenery.bake(under);
+  if (globalThis.Scenery) Scenery.bake(under); if (globalThis.Surf && Surf.fittings) Surf.fittings(hull);
   return { g, prop };
 }
 function junk(kind) {
