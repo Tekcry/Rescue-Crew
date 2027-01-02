@@ -57,3 +57,18 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'log-${{ matrix.name }}', path: out, if-no-files-found: ignore, retention-days: 7 }
+  # The counting half of the speed gate (test/gate.js): draws, triangles, shader programs, graphics memory and shadow pictures of every mission and level, this build against the live one. Nothing is drawn, so no graphics card is needed.
+  # The pictures and the milliseconds are for a machine with a card: node test/gate.js
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd "$RUNNER_TEMP" && npm init -y > /dev/null && npm install playwright@1.66.1 && npx playwright install --with-deps chromium
+      - run: SOFT=1 NODE_PATH="$RUNNER_TEMP/node_modules" node test/gate.js --counts --old origin/main --out out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: log-gate, path: out, if-no-files-found: ignore, retention-days: 7 }
