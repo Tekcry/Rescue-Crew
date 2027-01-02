@@ -1,0 +1,3 @@
+// A rescuer killed on the hook: the arms let go, they stay on it and hang limp, swinging. The winch is held still: left alone the crew winds them in.
+module.exports = require('./_falls.js')('hook-dead', 'Killed on the hook: stays on it, limp, swinging', { area: 'heli', mission: 'trawler', steps: 420, every: 14, cam: [6, .8, 2.5], low: -.5,
+  go: `const T = s.boats[0]; pin = V3(T.pos.x + 45, 24, T.pos.z + 10); go(120); tap(0); go(200); hold(13); let n = 0; while (!(d.mode === 'off' && s.L > 9) && n++ < 1500) go(1); hold(13, false); go(90); face = V3(0, 0, 1);`, act: `if (i < 2) s.was = s.L; s.L = s.was; s.reel = 0; if (i === 30) { s.die(d); s.hook.vz += 3; for (const q of d.all) { q.vz += 3; q.pz -= 3 / 600; } }` });
