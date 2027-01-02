@@ -71,7 +71,7 @@ function self(d) {
   for (const k of ['L', 'R']) { const e = p['e' + k], a = p['a' + k], kn = p['k' + k], f = p['f' + k];
     slab(d, e, .05 * S, S); slab(d, a, .055 * S, S); slab(d, kn, .07 * S, S); slab(d, f, .07 * S, S);
     for (const [A, B, r] of [[e, a, .05], [kn, f, .065]]) { MID.x = (A.x + B.x) / 2; MID.y = (A.y + B.y) / 2; MID.z = (A.z + B.z) / 2; MID.px = MID.py = MID.pz = 0; MID.w = (A.w + B.w) / 2; const x = MID.x, y = MID.y, z = MID.z; slab(d, MID, r * S, S); const dx = MID.x - x, dy = MID.y - y, dz = MID.z - z; if (dx || dy || dz) { put(A, dx, dy, dz); put(B, dx, dy, dz); } }
-    ball(a, p.hd, .24 * S); ball(e, p.hd, .22 * S); ball(f, p.hd, .25 * S); ball(kn, p.hd, .25 * S); }
+    ball(a, p.hd, .32 * S); ball(e, p.hd, .29 * S); ball(f, p.hd, .25 * S); ball(kn, p.hd, .25 * S); }
   for (const [[a, b], [c, e], r1, r2] of PAIRS) rods(p[a], p[b], p[c], p[e], (r1 + r2) * S);
 }
 // An elbow only folds forwards. Which way is forwards for an arm is the front of the body, carried round with the upper arm from where it hangs (the joint tool's own rule, handover/tools/joints.js)
@@ -155,7 +155,7 @@ function settled(s, d) {
 // Two ways into it: worn out at the surface (fading() for a rescuer, no warmth left for anybody else), or the head held under for any reason, and then it is always the same clock: 14 s and they are out cold, 30 s and they are dead
 const HELD = { hard: 6, out: 14, dead: 30 }, FADE = { under: 8, out: 3 }, TREADS = new Set(['free', 'off', 'held']), AFLOAT = new Set(['water', 'held', 'carried', 'hung', 'deck', 'hull']);
 function press(d, t) { const ph = (t + d.seed) * 4.6; d.dangle = true; d.fist = false; for (const s of [-1, 1]) { d.hands(s, s * .52, .4 + .17 * Math.cos(ph), .1, 1); d.feet(s, s * .1, -.72, -.06, .35); } return ph; } // at the surface: both arms press down together
-function grope(d, t, k) { const ph = (t + d.seed) * 7; d.dangle = true; d.fist = false; for (const s of [-1, 1]) { const o = s > 0 ? Math.PI : 0; d.hands(s, s * (.2 + .1 * Math.sin(ph * .7)), .86 + .16 * Math.sin(ph + o), .2 + .14 * Math.cos(ph + o), k); d.feet(s, s * .15, -.6 + .12 * Math.sin(ph + o), .12 * Math.cos(ph + o), .8 * k); } } // under: hands go for the surface
+function grope(d, t, k) { const ph = (t + d.seed) * 7; d.dangle = true; d.fist = false; for (const s of [-1, 1]) { const o = s > 0 ? Math.PI : 0; d.hands(s, s * (.46 + .08 * Math.sin(ph * .7)), .84 + .16 * Math.sin(ph + o), .26 + .12 * Math.cos(ph + o), k); { const h = d.p.hd, q = s < 0 ? d.p.aL : d.p.aR, e = s < 0 ? d.p.eL : d.p.eR, R = .4 * d.S; for (const g of [q, e]) { const x = g.x - h.x, y = g.y - h.y, z = g.z - h.z, l = Math.hypot(x, y, z); if (l < R && l > .01) { const f = (R - l) / l * 260; g.ax += x * f; g.ay += y * f; g.az += z * f; } } } /* past the big head on each side, not through the face */ d.feet(s, s * .15, -.6 + .12 * Math.sin(ph + o), .12 * Math.cos(ph + o), .8 * k); } } // under: hands go for the surface
 const weigh = (d, k) => { for (const q of d.all) q.ay -= q.sub * q.b * G * k; };
 function drown(s, d) {
   if (d.dog || d.mode === 'dead' || d.corpse || d.p.hL.w === 0 || (d.own ? !TREADS.has(d.mode) : !AFLOAT.has(d.state)) || d.inside || d.snag && (d.snag.hid || d.snag.kind === 'hull')) { d.uw = 0; d.sinks = null; return; }
