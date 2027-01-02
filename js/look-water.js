@@ -1,6 +1,6 @@
 // CONCEPTS for the look of the water. Off unless the address asks: ?water=a to e, with or without ?look=. Drawing only.
 // The shape of the sea is never touched: the waves in the vertex shader stay the sums of Sea.at in js/storm/sim.js, so what floats still sits on what is drawn. Only the colour, the foam and the glints on that shape change, and a few beads of spray.
-//   a  drawn         flat bands of colour and hard-edged foam with a dark line round it; fewer noise lookups than today, but the wakes cost it back
+//   a  drawn         flat bands of colour and hard-edged foam with a dark line round it; fewer noise lookups than today: cheaper at sea, about the same in the flood once the wakes are on
 //   b  wind streaks  near black water, fine white lines drawn out along the crests and carried over them
 //   c  gold glitter  dark water that throws back every light: the lamp, the sun or moon, flares
 //   d  deep clear    light through the crests, the cloud mirrored on the faces, foam with a paler ghost of itself lying under the surface
