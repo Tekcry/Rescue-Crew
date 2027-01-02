@@ -37,15 +37,15 @@ lkC*=mix(vec3(.16,.2,.27),vec3(1.),lkCaps(lkP,lkW));
 #endif
 #if WETK
 #ifndef LK_BODY
-if(lkWet>0.){float up=smoothstep(.25,.85,lkW.y),pn=lkNs(lkP.xz*.9)*.6+lkNs(lkP.xz*2.7+5.)*.4,pool=up*smoothstep(.34,.62,pn),w=lkWet*(.35+.65*up);vec3 n2=normalize(lkW+.05*vec3(lkNs(lkP.xz*9.+lkT*2.)-.5,0.,lkNs(lkP.zx*9.-lkT*2.)-.5)*up);
-lkC*=1.-.34*w*(.4+.6*pool);float fr=pow(1.-max(dot(n2,lkV),0.),3.);lkC=mix(lkC,lkSky*1.15,w*min(1.,fr*(.45+1.1*pool)+.16*pool));vec3 hs=normalize(lkSun+lkV);lkC+=lkSky*(1.-.6*lkNt)*w*pow(max(dot(n2,hs),0.),60.)*(.25+.75*pool)*.8;
+if(lkWet>0.){float up=smoothstep(.7,.95,lkW.y),pn=lkNs(lkP.xz*.9)*.6+lkNs(lkP.xz*2.7+5.)*.4,pool=up*smoothstep(.34,.62,pn),w=lkWet*(.35+.65*up);vec3 n2=normalize(lkW+.05*vec3(lkNs(lkP.xz*9.+lkT*2.)-.5,0.,lkNs(lkP.zx*9.-lkT*2.)-.5)*up);
+lkC*=1.-.34*w*(.4+.6*pool)*(1.-.6*lkNt);float fr=pow(1.-max(dot(n2,lkV),0.),3.);lkC=mix(lkC,lkSky*1.15,w*(1.-.8*lkNt)*min(1.,fr*(.45+1.1*pool)+.16*pool));vec3 hs=normalize(lkSun+lkV);lkC+=lkSky*(1.-.6*lkNt)*w*pow(max(dot(n2,hs),0.),60.)*(.25+.75*pool)*.8;
 if(lkLk>0.){vec3 l=lkLp-lkP;float ld=length(l);l/=ld;float in_=smoothstep(.95,.985,dot(-l,lkLd))*exp(-ld*.012)*lkLk;if(in_>.001)lkC+=vec3(1.,.94,.78)*in_*w*(pow(max(dot(n2,normalize(l+lkV)),0.),38.)*(.35+.65*pool)*.9);}}
 #endif
 #endif
 #if RIMK
 #ifdef LK_BODY
 /* a person is never lost against dark water: a little light of their own at night, and an edge that catches the sky */
-lkC=max(lkC,diffuseColor.rgb*(.1+.1*lkNt)+.012);float rm=smoothstep(.38,.85,lkF)*smoothstep(-.6,.5,lkW.y+.35*dot(lkW,lkSun));lkC+=mix(vec3(.62,.74,.78),vec3(.3,.46,.62),lkNt)*rm*mix(.6,.75,lkNt);
+lkC=max(lkC,sqrt(diffuseColor.rgb)*(.16+.24*lkNt));float rm=smoothstep(.38,.85,lkF)*smoothstep(-.6,.5,lkW.y+.35*dot(lkW,lkSun));lkC+=mix(vec3(.62,.74,.78),vec3(.3,.46,.62),lkNt)*rm*mix(.6,.75,lkNt);
 #endif
 #endif
 #if STORMK

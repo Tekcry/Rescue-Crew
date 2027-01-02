@@ -7,3 +7,16 @@ const V = module.exports = {
 };
 // the same two people by night, to see whether anybody is lost in the dark
 V.dark = { ...V.roof, time: 'night' };
+// ----- the water views (pics.js with P=water) -----
+// from the door, looking down: the trawler, the swells, somebody swimming hard
+V.above = { water: true, mission: 'trawler', weather: 'storm', time: 'day', setup: () => { const s = S(), b = s.boats[0], d = s.swimmer; pin = V3(b.pos.x - 60, 40, b.pos.z - 60); go(60); s.as(d, () => { s.letHook(); d.mode = 'free'; d.seat = d.done = null; for (const k of [d.p.hL, d.p.hR]) k.w = 1 / k.m; d.place(V3(b.pos.x + 9, s.sea.at(b.pos.x + 9, b.pos.z + 12, s.t, {}).h, b.pos.z + 12), V3(1, 0, 0)); }); const a = d.f.c.clone(); stick(.9, .3); go(260); const q = d.f.c, W = globalThis.WaterLook; return { swam: [+(q.x - a.x).toFixed(1), +(q.z - a.z).toFixed(1)], at: [+(q.x - b.pos.x).toFixed(1), +(q.z - b.pos.z).toFixed(1)], mode: d.mode }; }, draw: () => { const b = S().boats[0].pos; look([b.x + 20, 25, b.z + 30], [b.x + 5, 0, b.z + 3], 55); } };
+// low over the water beside the swimmer, by day
+V.swim = { ...V.above, draw: () => { const c = S().swimmer.f.c; look([c.x + 3, c.y + 4.2, c.z + 9], [c.x - 1.2, c.y, c.z - 1], 50); } };
+// the trawler by night with the lamp on the water beside her
+V.lamp = { water: true, mission: 'trawler', weather: 'storm', time: 'night', setup: () => { const b = S().boats[0]; pin = V3(b.pos.x + 9, 19, b.pos.z + 6); go(150); }, draw: () => { const b = S().boats[0].pos; look([b.x + 26, 13, b.z + 30], [b.x + 4, 4, b.z], 52); } };
+// hovering low: what the rotor does to the water
+V.wash = { water: true, mission: 'trawler', weather: 'storm', time: 'day', crew: ['pilot'], setup: () => { const b = S().boats[0]; pin = V3(b.pos.x + 26, 9, b.pos.z + 22); go(200); }, draw: () => look([pin.x + 17, 21, pin.z + 21], [pin.x, 2, pin.z], 55) };
+// the flood: a house in the current, and somebody swimming across it
+V.flood = { water: true, mission: 'flood', weather: 'storm', time: 'day', setup: () => { const s = S(), d = s.swimmer; pin = V3(-40, 45, -60); go(60); const H = s.decks.filter(v => v.fate && v.fate.at && !v.gone && v.hw).sort((a, b) => a.fate.at - b.fate.at)[0]; globalThis.house = H || s.decks.find(v => v.hw && !v.gone && !v.raft); if (H) H.fate.at = s.t; go(480); const p = house.pos, y = s.town.level(s.t); s.as(d, () => { s.letHook(); d.mode = 'free'; d.seat = d.done = null; for (const k of [d.p.hL, d.p.hR]) k.w = 1 / k.m; d.place(V3(p.x + house.hw + 6, y, p.z + 6), V3(1, 0, 0)); }); stick(1, 0); go(150); return { forced: !!H, type: house.type, phase: H && H.fate.phase, gone: !!house.gone, at: [p.x | 0, p.y | 0, p.z | 0] }; }, draw: () => { const p = house.pos, y = S().town.level(S().t); look([p.x + 15, y + 17, p.z + 30], [p.x + 4, y, p.z + 2], 55); } };
+// the town with lightning striking at this moment
+V.bolt = { ...V.town, draw: () => { __x('nextBolt=0'); look([14, 20, 74], [0, 4, 0], 50); } };
