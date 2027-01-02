@@ -276,7 +276,8 @@ let COATED; Surf.coat = coat;
 // after a ship has been merged: all that is plainly painted on her
 Surf.coatAll = g => { COATED = COATED || coat(new T.MeshToonMaterial({ vertexColors: true, gradientMap: Art.steps }), { rust: .7 }); g.traverse(m => { if (m.isMesh && m.material === Scenery.paint) m.material = COATED; }); return g; };
 // ---------- Which is which ----------
-const hex = (r, g, b) => new T.Color(r, g, b).getHex(), near = (a, b) => Math.abs((a >> 16) - (b >> 16)) < 4 && Math.abs((a >> 8 & 255) - (b >> 8 & 255)) < 4 && Math.abs((a & 255) - (b & 255)) < 4, dull = (c, k) => new T.Color(c).multiplyScalar(k).getHex();
+const kept = f => { const M = new Map(); let p, q, r, was; return (a, b, c) => { if (a === p && b === q && c === r) return was; const k = a + ',' + b + ',' + c; let v = M.get(k); if (v === undefined) M.set(k, v = f(a, b, c)); p = a; q = b; r = c; return was = v; }; }; // the few colours of a town, each worked out once: asked for afresh at every corner it was most of the loading
+const hex = kept((r, g, b) => new T.Color(r, g, b).getHex()), near = (a, b) => Math.abs((a >> 16) - (b >> 16)) < 4 && Math.abs((a >> 8 & 255) - (b >> 8 & 255)) < 4 && Math.abs((a & 255) - (b & 255)) < 4, dull = kept((c, k) => new T.Color(c).multiplyScalar(k).getHex());
 const IRON = [0xaab4b8, 0x8a3c32, 0x9aa5aa, 0x788a7c, 0xa4684a, 0xb4bdc0, 0x66727a, 0x56606a], BRICK = [0x9a4a3a, 0x9c5a44, 0xa4684a], TIMBER = [0x9a7c58, 0x8d7150, 0x7a6248, 0x6b4a2e, 0x8a7358, 0xd9cfb8], TRIM = [0xf4f2ea, 0xefe3c4, 0x2f5a46, 0x2b4d57, 0x6a2f2a, 0xe9e6da, 0xe9e2d2, 0xd9d3c4], GLASS = [0x6f8fa3, 0xcfd9df, 0x2b3038], BARKS = [0xd6cab4];
 const JUNK = [0x6f5a36, 0x8a7443, 0x54452c, 0x7d8a4a], CLOTH = [0xd8cdb5, 0xb9a98f, 0x8fa3a0];
 const has = (l, c) => l.some(q => near(q, c));
