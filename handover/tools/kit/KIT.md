@@ -141,3 +141,9 @@ One tree gives the same figures every time. If the command says NOT THE SAME TWI
 
 Writes `<name>.png` (side view over the player's own screen, one pair for each time, the technique card beside them) and `<name>.txt` (the eight deepest overlaps, joints, slides; all of them are in `numbers-<name>/`). Without `--at`: eight frames spread over the scene. Cards come from `feedback/design`. To give a move a name and a card of its own, add a line to `MOVES` at the top of the file.
 Exit code 1 means the run broke or the pictures and the numbers are not the same run. Clashes do not fail it: it shows, `check.js --baseline` judges.
+
+## Foot meter: `feet.js`
+
+`node handover/tools/kit/feet.js <flat|stairs|steps|deck|roof|house|all> [--root worktree] [--against other worktree] [--json file]`
+
+The rescuer's drawn feet and hips on each surface, from the real sim, no browser. Foot slip per step, start and stop distance, slide back, hip travel, treads per step, boots over an edge, falls. With `--against <a worktree of main>` each figure that differs is printed `was > now`. It measures; it does not pass or fail. One seed, rescuer only, no fins.
