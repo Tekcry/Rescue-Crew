@@ -48,6 +48,10 @@ class Mate {
   }
   // The winch: down to whoever is next, up with whoever is on it, and otherwise the hook waits at hand height
   aimAt(s) { return s.target(); }
+  // In their seat, or on the hook at the door: either way they are home, and the helicopter may go where it likes
+  indoors(s, sw) { return sw.mode === 'sill' || !!s.atDoor && s.atDoor(sw); }
+  // At the door, going down again: as from the seat, once the helicopter hangs still over whoever is next and nobody is being brought in
+  doorReel(s, sw) { const g = this.aimAt(s), h = s.heli; if (!g || this.noRoom(s) || this.spentUp(s) || s.inbound) { this.doorN = 0; return 0; } const v = g.d.state === 'deck' && g.d.ves, near = flat(v ? meet(v, g.d.f.hip) : g.d.f.c, h.point(V(HOIST.x, 0, 0), V())) < (v ? s.town ? 4.8 : 3 : 6); this.doorN = near && s.grip > .9 && Math.hypot(h.v.x, h.v.z) < 3.5 && s.above < 52 ? (this.doorN || 0) + 1 : 0; return this.doorN > 20 ? 1 : 0; }
   // Someone standing on the skid: the winch gives them a moment to get their balance before it pays out, and does not send them straight down again when they have just come up
   skidWait(s, sw) { return sw.mode === 'skid' && (!!sw.own.skidUp || s.t - sw.own.skidT < .9); }
   // A person who has dived in on the end of the wire, with the AI flying its own plan: they chose the water, so the winch does not pull them back out of it because the helicopter is still far from whoever is next.
@@ -58,12 +62,12 @@ class Mate {
   // in a big sea nobody in the water can be got into it by one rescuer. null: nothing to do with the basket, the winch is as it was
   basketJob(s) { const free = !s.hung && !s.hung2 && !s.carry && (!s.lead || s.lead.mode === 'sill'), f = s.basketFor, want = !!f && !s.basket, off = s.basket && !f && !s.tow && !!this.basMine; if (!s.basket && !want) this.basMine = false; if (!want && !off || !free || s.over) return null; if (s.L > 2.55) return -1; if (s.t - (this.basT ?? -9) > 1.5) { this.basT = s.t; s.wantBasket = true; this.basMine = want; /* only a basket it hung itself on a call is its own to take off: one a person fitted or ordered stays (test/basket.js) */ } return 0; }
   reel(s) { const w = this.reel0(s), p = this.man || this.beside; return w < 0 && s.carry && !s.latched && p && p(s.swimmer) ? 0 : w; }
-  reel0(s) {
+  reel0(s) { if (!s.lead && s.hung && (s.hung.dead || s.hung.own) && !s.lineCatch) return -1; /* a body on the hook: in with it */
     if (this.man) { const w = this.handsOff(s); if (w !== null) return w; }
     if (this.led) { if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d) || d.own.crewed))) return -1; return this.reelLed(s); }
     if (!s.lead && !s.hung && s.L > s.C.home + 1 && (this.ashore(s) || s.swimmers.every(d => d.mode === 'dead' || s.seated(d) || d.own.crewed))) return -1; // nobody on it: wind it in, ready for the next to go out
     if (s.rig) return this.rigReel(s);
-    const sw = s.swimmer, h = s.heli, hp = s.hoistNow, g = this.aimAt(s); if (sw.mode === 'sill' || sw.mode === 'in' || sw.mode === 'out' || this.skidWait(s, sw)) return 0;
+    const sw = s.swimmer, h = s.heli, hp = s.hoistNow, g = this.aimAt(s); if (sw.mode === 'sill' || sw.mode === 'in' || sw.mode === 'out' || this.skidWait(s, sw)) return 0; if (this.indoors(s, sw)) return this.doorReel(s, sw);
     if (s.loose) {
       const v = sw.g, at = v && v.open ? meet(v, sw.f.c) : sw.f.c; if (s.hung) return -1; if (flat(hp, at) > 14) return s.L > 6 ? -1 : 0;
       const slack = s.L - Math.hypot(hp.x - at.x, hp.y - at.y, hp.z - at.z); return slack > 2.5 ? -1 : slack < .6 ? 1 : 0;
@@ -86,7 +90,7 @@ class Mate {
     const home = s.base && (sw.mode === 'dead' || this.ashore(s)); if (home) { const b = s.base, p = b.world(0, 0, b.pad, V()), far = go(p.x, p.z, 0, 0, 0, .3), gap = h.pos.y - p.y; if (far < 4 || gap < 11 && far < 7) o.up = clamp((4.4 - gap) * .22 - h.v.y * .05, -.5, 1); else height(Math.max(want, p.y + (far < 45 ? 14 : 8))); return o; } if (sw.mode === 'dead') { height(want); return o; }
     if (this.led) return this.flyLed(s, o, { go: (x, z, off = 0, k) => go(x, z, 0, 0, off, k), height, want, base, travel: (p, y, off = 0) => { height(Math.max(y, want)); return go(p.x, p.z, 0, 0, off, .3); } });
     // Time to drop people off?
-    const aboard = s.aboard, coming = s.people.some(d => d.state === 'boarding' || d.state === 'leaving'), out = s.outside, hanging = s.carry || s.hung || (sw.mode !== 'sill' && !loose);
+    const aboard = s.aboard, coming = s.people.some(d => d.state === 'boarding' || d.state === 'leaving'), out = s.outside, hanging = s.carry || s.hung || (!this.indoors(s, sw) && !loose);
     if (s.base) {
       const held = this.handsFull(s), need = aboard > 0 && !coming && !held && (aboard >= s.cap || !out && !loose); /* never with somebody held who is not made safe: it would pull them out of the rescuer's arms */ this.late = need && hanging && !s.hung ? this.late + 1 : 0;
       const cold = s.wx.swim > 1.3 && loose && !(s.hung && aboard >= s.cap) && (sw.wet > .2 || sw.g && sw.g.T && sw.g.k > .62); // nobody lasts long in this water: the swimmer comes first
@@ -102,7 +106,7 @@ class Mate {
       const at = sw.g && sw.g.open ? meet(sw.g, sw.f.c) : sw.f.c, k = s.hook, d = this.drift || (this.drift = V()), low = Math.abs(k.y - at.y) < 6; d.x += ((low ? k.x - s.hoistNow.x : 0) - d.x) * .03; d.z += ((low ? k.z - s.hoistNow.z : 0) - d.z) * .03; const l = Math.hypot(d.x, d.z), m = l > 8 ? 8 / l : 1, x = at.x - d.x * m, z = at.z - d.z * m;
       const was = { ...o }, far = go(x, z, 0, 0, HOIST.x, .3); if (far < 1.2 && s.hold) { o.x = was.x; o.y = was.y; } return o;
     }
-    const busy = s.carry || s.hung || (sw.mode !== 'sill' && (s.grip < .2 || !g || s.L < LMIN + 1.5 && s.grip < .9));
+    const busy = s.carry || s.hung || (!this.indoors(s, sw) && (s.grip < .2 || !g || s.L < LMIN + 1.5 && s.grip < .9));
     if (g && !busy) { const v = g.d.state === 'deck' && g.d.ves, p = v ? meet(v, g.d.f.hip) : g.d.f.c, was = { ...o }, far = go(p.x, p.z); if (far <= (v ? .9 : 2.5) && s.hold) { o.x = was.x; o.y = was.y; } }
     else if (!s.hold) { o.x = clamp(-(h.v.x * c - h.v.z * n) * .5, -1, 1); o.y = clamp((h.v.x * n + h.v.z * c) * .5, -1, 1); }
     return o;
@@ -114,6 +118,7 @@ class Mate {
       const sw = s.swimmer, o = { x: 0, y: 0, grab: false, clip: false, hold: false }, act = (++this.n % 24) === 0, gap = s.doorGap(sw), p = s.heli.point(V(2.6, -1, .3), V()), x = p.x - sw.f.c.x, z = p.z - sw.f.c.z, l = Math.hypot(x, z) || 1, c = Math.cos(s.camYaw), n = Math.sin(s.camYaw), k = Math.min(1, l * .7);
       o.hold = !!s.tow; if (s.wireOff && sw.wet > .3 && act) { if (sw.own.ring && !sw.own.float && l > 5) o.float = true; else if (s.t - sw.own.flareT > 15 && l > 16) o.flare = true; } if (s.downT !== null || l > 16 || s.heli.pos.y - sw.f.c.y > 8) return o; if (gap < 2.9) { o.grab = act; if (gap < 1.6) return o; } o.x = (x * c - z * n) / l * k; o.y = -(x * n + z * c) / l * k; return o;
     }
+    if (s.swimmer.own.rope) { const o = { x: 0, y: 0, grab: false, clip: false, hold: false }, g = this.aimAt(s); if (g) { this.steer(s, o, g.d.f.c); o.face = Math.atan2(o.x, o.y); o.x = o.y = 0; } return o; } /* down the slide rope: turned to whoever they go to next */
     if (this.led) { const o = this.swimLed(s); if (o) return o; } else if (s.swimmer.own.led) s.swimmer.own.led = null;
     if (s.rig) return this.rigSwim(s);
     const sw = s.swimmer, h = s.heli, g = this.aimAt(s), o = { x: 0, y: 0, grab: false, clip: false, hold: !!(s.carry || s.tow) }, speed = Math.hypot(h.v.x, h.v.z), act = (++this.n % 24) === 0;
@@ -129,6 +134,7 @@ class Mate {
     if (sw.mode === 'skid') { if (act && (sw.own.skidUp || !g || this.noRoom(s) || this.spentUp(s))) { o.grab = true; this.deep = 0; } return o; } /* on the skid: in through the door when they have come up, and otherwise they wait there for the winch */
     if (s.loose) return this.afoot(s, o, toward, sound, act);
     if (sw.mode !== 'off') return o;
+    if (!s.carry && this.indoors(s, sw)) { this.deep = 0; if (act && s.canClimb && (!g || this.noRoom(s) || this.spentUp(s) || s.basketFor)) o.grab = true; return o; } /* at the door: sits when the cabin is full or nobody is left, or to rest; otherwise waits there to go down again */
     this.deep = Math.max(this.deep || 0, s.L); const up = () => { if (s.canClimb && act && !s.carry) { o.grab = true; this.deep = 0; } return o; };
     if (s.carry) { if (!s.latched) { o.clipHold = true; if (act) o.clip = true; } return up(); } // clipped to the hook, so tired arms cannot lose them
     if (s.basket) { // sat in the basket: out of it wherever it can be loaded, and otherwise it is the way home

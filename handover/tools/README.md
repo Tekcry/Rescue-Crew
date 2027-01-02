@@ -24,9 +24,18 @@ Every browser tool starts Chrome through `handover/tools/flags.js` (graphics car
 | `kit/surface.js` | Overlap between the DRAWN surfaces, where the boxes overstate | `node handover/tools/kit/surface.js <scene>` |
 | `kit/boot.js` | For writing a tool: starts any mission with a seed and a crew, time stepped by hand, the same call the same run | `require` it; the head of the file has the recipe |
 | `kit/book.js` | The move book: one page for the owner with every move, its films, numbers, faults and the surfaces nobody has a scene for. Table in `kit/moves.json` |
+| `replay.js` | Plays a rescue again out of a feedback report ("Copy all"), from its seed and every input, and says SAME or DIVERGED and at which step; `--strip <note>` draws pictures round a note. Use a tree of the version the report names. The log itself is `js/log.js`, its packing `js/squeeze.js`, its test `test/log.js` |
 | `kit/record.js` | One picture of a move for somebody to look at: from the side and on the player's own screen at fixed times, its technique card beside it, and a short text with the overlap, joint and slide numbers | `node handover/tools/kit/record.js two-person-hang --out <folder>`, or `strop-fit`, or any kit scene with `--at 0,1,2 --card <picture>` |
 | `flags/sheet.js` | Review sheet of a kit run, worst frames first (check.js calls it) | `node handover/tools/flags/sheet.js <folder>` |
 | `clipping.js`, `joints.js`, `anim-audit.js` | The measures themselves, used by the kit. `anim-audit.js` also runs its own older scenes | through the kit |
+
+## Scenario sheets (`js/storm/scenarios.js`, how to write one: SCENARIOS.md)
+| Tool | What it does | Run |
+|---|---|---|
+| `scenario.js` | Checks a sheet without a browser and prints it on one page: words, people, places or gear that do not exist, people off their deck or inside something, more people than the seats and time allow, over 20 minutes. `--play` has the AI crew play it to the end | `node handover/tools/scenario.js <name> [--play [seed]]`, or `--all` |
+| `test/scenarios.js` | Every sheet loads; the sheets of live missions give exactly the live game, every value compared once a second for 90 s | `node test/scenarios.js [tanker, trawler or sheets] [weather] [seconds]` |
+| `test/scenario-check.js` | The checker finds each fault it says it finds | `node test/scenario-check.js` |
+| `test/scenario-play.js` | A draft opened from its link in a browser and played to its end by the AI | `node test/scenario-play.js <name>` (`OUT=<folder>` keeps pictures) |
 
 ## Looking
 | Tool | What it does | Run |
