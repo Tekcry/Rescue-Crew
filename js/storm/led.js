@@ -89,7 +89,7 @@ Object.assign(Mate.prototype, {
     if (!s.loose) return o; const gap = s.hookGap(), mine = s.tow && !s.tow.own ? s.tow : null, rest = l.filter(d => d !== mine), hk = s.hook; if (own.fade !== null) return null;
     if (this.last && this.last !== 'said') { this.n++; if (!OUT[this.last.state] || s.hung) this.last = null; else { if (gap > 1.3) to(hk, .5, v ? 5 : 3.4); if (act && gap < 2.5) o.clip = true; if (gap > 7) this.last = null; return o; } } // the last one stands ready: on to the hook, and then they take them by the harness
     if (!(this.pick && OUT[this.pick.state] && l.includes(this.pick))) this.pick = l[0] || null; const d = mine || this.pick; if (!d) { g0.idle = true; return null; } // all seen to: back to the hook
-    if (mine && !rest.length && !s.hung && gap < 2.6 /* a wire that bears on the step under the door stops a little shorter of them than a plumb one */ && (mine.strop >= 1 || s.stropFor(mine, sw) === null) && s.aboard < s.cap) { this.last = mine; this.n++; return o; } // nobody after this one
+    if (mine && !rest.length && !s.hung && gap < 3.2 /* they fit the strop up to 2.7 m from the hook, and at 2.6 it was luck whether the last one went up alone */ && (mine.strop >= 1 || s.stropFor(mine, sw) === null) && s.aboard < s.cap) { this.last = mine; this.n++; return o; } // nobody after this one
     if (!wet) { g0.only = d; g0.idle = false; return null; }
     // Swimming, off the hook: to the nearest, strop on, over to the hook and on it, then the next
     this.n++; if (s.grip < .3) { o.hold = false; if (gap > 1.3) to(hk); if (act && gap < 2.5 && !s.hung) o.clip = true; return o; } if (!mine) { to(d.f.c, 1.15); if (this.gentle(s, d, 1.9)) o.hold = !s.spent; return o; }
