@@ -1,6 +1,6 @@
 # Cloud book session: status (newest first)
 
-## 2027-01-02 07:50 UTC - scenes for nearly every missing place drafted while batch 1 films
+## 2027-01-02 07:19 UTC - scenes for nearly every missing place drafted while batch 1 films
 - Batch 1: 7 of 26 filmed with the steady recorder (12 to 20 minutes each, four at a time, on this machine's 4 cores).
 - Written and tried: on foot (19), in the water, raft, trapped people, drainpipe, dives (15). Two put right after their last try and not run again yet: dive-tow, walk-adrift.
 - Drafted, being tried now: fire (13), space (13). All named in moves.json; a name there does not yet mean a film.
