@@ -18,14 +18,14 @@ A mission at sea is one entry in `js/storm/scenarios.js`: plain data, no code. I
   people: [
     ['Skipper', 'skipper', ['hull', 0], { flare: 1 }],
     ['Deckhand', 'deckhand', ['hull', 0], { seat: [0, 3.08, 1.8], wait: 'sit' }],
-    ['Cook', 'cook', ['sea', 21, 9, 0]],
-    ['Engineer', 'engineer', ['sea', -29, -25, 0]],
-    ['Biscuit', 'dog', ['sea', -38, -14, 0]]
+    ['Cook', 'cook', ['raft', 0]],
+    ['Engineer', 'engineer', ['raft', 1]],
+    ['Biscuit', 'dog', ['raft', 1]]
   ]
 }
 ```
 
-One upturned boat, with the skipper standing on it and the deckhand sitting further along. The cook is in the water by the near raft, the engineer and the dog by the far one. The cabin takes four, so five people make two trips to the lighthouse rock. Played by the AI, storm, seed 3: four aboard by 1:37 and set down by 2:03, the engineer fetched last, all five safe at 3:12.
+One upturned boat, with the skipper standing on it and the deckhand sitting further along. The cook is sitting in the near raft, the engineer and the dog in the far one. The cabin takes four, so five people make two trips to the lighthouse rock. Played by the AI, storm, seed 3: four aboard by 1:39 and set down by 2:05, the engineer fetched last, all five safe at 3:11.
 
 ## The lines
 
@@ -54,6 +54,7 @@ Distances are metres: x is to the right (east), z is toward the base (south). Th
 |---|---|
 | `['hull', n]` | on wreck n, the first is 0. A second person on the same hull needs a `seat` |
 | `['sea', x, z, n]` | in the water, measured from wreck n. Without n: from the middle of the scene, and 1.4 times as far |
+| `['raft', n]` | sitting in raft n, the first is 0. Six at most in each. They stay warm and a raft does not sink, so they can wait: what runs out is the fuel. Not hurt ones |
 | `['deck', x, z]` | on the tanker. Bow -95, stern 95; the deckhouse is z 62 to 86 |
 | `['rig', floor, x, z]`, `['roof', id, x, z]`, `['perch', x, y, z]` | on a floor of the rig, on a roof of the town (ids in `Rescue.TOWN`), or up something in the town |
 
@@ -70,7 +71,6 @@ The sim has no such thing, so the loader refuses the word instead of ignoring it
 
 - An ending of its own: save so many, lose so many, a clock. Only today's rule: everybody safe or lost, or no crew left (`win: { save: 'all' }, lose: { crew: true }`, which may be written or left out).
 - The fishing net as somebody's trouble. It goes with the name "Trawler".
-- Somebody who starts inside a raft. They start beside it.
 - Fire, or a collapse, at a chosen time or on a ship. Only the rig has them, in its own order.
 - Flood rise of its own. The town has one for each weather.
 - Radio lines of its own. The radio speaks the crew's orders, the same in every mission.
@@ -85,4 +85,4 @@ Both are written as sheets, and the old entries in `ships.js` are still the ones
 
 Minutes = 1.0 a person, and for each trip 0.35 and the way out and back at 9 m/s. It is there to catch a mission that cannot be done, not to balance one.
 
-What the AI crew took, seed 3, one run each: Two rafts in a storm 3:12 (checker: 7 minutes), Tanker in a monster storm 8:22 with 7 of 14 saved (17), Trawler in a monster storm 5:09 with 5 of 9 saved (11). The checker says about twice as long, for people who are not the AI. Nobody has timed real players on it.
+What the AI crew took, seed 3, one run each: Two rafts in a storm 3:11 (checker: 7 minutes), Tanker in a monster storm 8:22 with 7 of 14 saved (17), Trawler in a monster storm 5:09 with 5 of 9 saved (11). The checker says about twice as long, for people who are not the AI. Nobody has timed real players on it.

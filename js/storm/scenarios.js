@@ -75,9 +75,9 @@ const SHEETS = {
     people: [
       ['Skipper', 'skipper', ['hull', 0], { flare: 1 }],
       ['Deckhand', 'deckhand', ['hull', 0], { seat: [0, 3.08, 1.8], wait: 'sit' }],
-      ['Cook', 'cook', ['sea', 21, 9, 0]],
-      ['Engineer', 'engineer', ['sea', -29, -25, 0]],
-      ['Biscuit', 'dog', ['sea', -38, -14, 0]]
+      ['Cook', 'cook', ['raft', 0]],
+      ['Engineer', 'engineer', ['raft', 1]],
+      ['Biscuit', 'dog', ['raft', 1]]
     ]
   }
 };
@@ -88,7 +88,7 @@ const LINES = ['name', 'draft', 'weather', 'time', 'minutes', 'places', 'base', 
 const PLACES = { wreck: ['yaw', 'life'], raft: [], tanker: ['yaw', 'sinks'], rig: [], town: [] }, BASES = ['rock', 'tender', 'hill'];
 const LOOKS = ['skipper', 'cook', 'deckhand', 'dog', 'engineer', 'bosun', 'cadet', 'stoker', 'mate', 'medic', 'purser', 'oiler', 'painter', 'welder'];
 // where: how many numbers or ids follow the word, and what the mission must have for it
-const WHERE = { hull: [1, 1, 'wrecks'], sea: [2, 3], deck: [2, 2, 'tanker'], rig: [3, 3, 'rig'], roof: [3, 3, 'town'], perch: [3, 3, 'town'] };
+const WHERE = { hull: [1, 1, 'wrecks'], sea: [2, 3], raft: [1, 1, 'rafts'], deck: [2, 2, 'tanker'], rig: [3, 3, 'rig'], roof: [3, 3, 'town'], perch: [3, 3, 'town'] };
 // Trouble as the sim knows it: a chance from 0 to 1, or a place and a chance. The rest is how they wait
 const TROUBLE = ['flare', 'pocket', 'attic', 'car', 'slip', 'cab', 'dangle', 'hurt', 'wait', 'seat', 'warm', 'jacket'];
 // Badly hurt: they cannot stand, hold on or get up, so only where somebody can lie or float, and with no other trouble that needs a pair of hands. The sim is told it as lies: the rig's own list in rig.js has hurt: 1 on some of its people, which nothing has ever read
@@ -111,15 +111,15 @@ function entry(key, sheet) {
   const person = (row, has) => { const [name, look, where, more = {}] = row; if (typeof name !== 'string' || !Array.isArray(where)) bad(`a person is [name, looks, where, trouble], not ${JSON.stringify(row)}`);
     if (!known.has(look)) bad(`${name} looks like "${look}", and nobody does. Looks: ${[...known].join(', ')}`); only(more, TROUBLE, name); const [at, ...v] = where, W = WHERE[at]; if (!W) bad(`${name} is at "${at}". Where: ${Object.keys(WHERE).join(', ')}`);
     if (v.length < W[0] || v.length > W[1]) bad(`${name}: ${at} takes ${W[0]}${W[1] > W[0] ? ' or ' + W[1] : ''} after it`); if (W[2] && !has[W[2]]) bad(`${name} is on a ${at}, and the mission has no ${W[2]}`);
-    v.forEach((q, i) => { if (!(i === 0 && (at === 'rig' || at === 'roof'))) num(q, `${name}'s place`); }); const boat = n => { if (!(has.wrecks || [])[n]) bad(`${name} is by wreck ${n}, and there is none (the first is 0)`); return n; };
+    v.forEach((q, i) => { if (!(i === 0 && (at === 'rig' || at === 'roof'))) num(q, `${name}'s place`); }); const boat = n => { if (!(has.wrecks || [])[n]) bad(`${name} is by wreck ${n}, and there is none (the first is 0)`); return n; }; if (at === 'raft' && !has.rafts[v[0]]) bad(`${name} is in raft ${v[0]}, and there is none (the first is 0)`);
     if (at === 'roof' && Rescue.TOWN && !Rescue.TOWN.by[v[0]]) bad(`${name} is on roof "${v[0]}", which the town has not got. Roofs: ${Object.keys(Rescue.TOWN.by).join(', ')}`);
     if ('hurt' in more) { if (!(num(more.hurt, `${name}'s hurt`) >= 0 && more.hurt <= 1)) bad(`${name}'s hurt is a chance from 0 to 1, not ${more.hurt}`); if (look === 'dog') bad(`${name} is the dog: only people can be hurt`); if (!LIES.includes(at)) bad(`${name} is hurt on a ${at}, and has to lie or float: ${LIES.join(', ')}`); const two = HANDS.find(k => k in more); if (two) bad(`${name} is hurt and has "${two}": one or the other`); }
-    const { hurt, ...rest } = more, put = at === 'hull' ? { hull: boat(v[0]) } : at === 'sea' ? { at: [v[0], v[1]], ...(v[2] === undefined ? {} : { by: boat(v[2]) }) } : { [at]: v };
+    const { hurt, ...rest } = more, put = at === 'hull' ? { hull: boat(v[0]) } : at === 'raft' ? { raft: v[0] } : at === 'sea' ? { at: [v[0], v[1]], ...(v[2] === undefined ? {} : { by: boat(v[2]) }) } : { [at]: v };
     return { name, look, warm: 1, jacket: look === 'dog' ? 'dog' : 'E', ...put, ...rest, ...(hurt === undefined ? {} : { lies: hurt }) }; };
   const lines = (s, level) => { const top = !level; only(s, top ? LINES : LINES.filter(k => !['name', 'draft', 'weather', 'time', 'by', 'minutes'].includes(k)), 'a sheet'); const o = s.places ? places(s.places) : {}, was = top ? {} : first;
-    if (!top && s.places) for (const k of ['wrecks', 'rafts', 'tanker', 'rig', 'town', 'waves', 'time']) if (k in was && !(k in o)) o[k] = undefined; // another set of places takes the place of the first
+    if (!top && s.places && !s.people && (first.cast || []).some(c => c.raft >= (o.rafts || []).length)) bad(`somebody starts in a raft that its places in a ${level} have not got`); if (!top && s.places) for (const k of ['wrecks', 'rafts', 'tanker', 'rig', 'town', 'waves', 'time']) if (k in was && !(k in o)) o[k] = undefined; // another set of places takes the place of the first
     if (s.base) o.base = base(s.base); if (s.cabin !== undefined) o.cap = num(s.cabin, 'cabin'); for (const k of ['fuel', 'swell', 'blow']) if (s[k] !== undefined) o[k] = num(s[k], k);
-    if (s.people) o.cast = s.people.map(p => person(p, { ...was, ...o })); const cast = o.cast || was.cast || []; if (s.count !== undefined || s.people) o.people = s.count === undefined ? Object.fromEntries((top ? LEVELS : [level]).map(w => [w, cast.length])) : typeof s.count === 'number' && level ? { [level]: s.count } : levels(s.count, 'count');
+    if (s.people) o.cast = s.people.map(p => person(p, { ...was, ...o })); const cast = o.cast || was.cast || []; (o.rafts || was.rafts || []).forEach((_, i) => { const n = cast.filter(c => c.raft === i).length; if (n > 6) bad(`${n} people in raft ${i}, and it holds six`); }); if (s.count !== undefined || s.people) o.people = s.count === undefined ? Object.fromEntries((top ? LEVELS : [level]).map(w => [w, cast.length])) : typeof s.count === 'number' && level ? { [level]: s.count } : levels(s.count, 'count');
     for (const w in o.people || {}) if (o.people[w] > cast.length || o.people[w] < 1) bad(`count says ${o.people[w]} people in a ${w}, and the list has ${cast.length}`);
     if (s.win && (Object.keys(s.win).join() !== 'save' || s.win.save !== 'all') || s.lose && (Object.keys(s.lose).join() !== 'crew' || s.lose.crew !== true)) bad("the only ending the sim has is win: { save: 'all' }, lose: { crew: true }"); return o; };
   let first = {}; if (!sheet.name || !sheet.places || !sheet.people || !sheet.cabin) bad('a sheet needs at least name, places, people and cabin'); if (sheet.weather && !LEVELS.includes(sheet.weather)) bad(`no weather called "${sheet.weather}"`); if (sheet.time && !['any', 'day', 'night'].includes(sheet.time)) bad(`time is any, day or night, not "${sheet.time}"`);

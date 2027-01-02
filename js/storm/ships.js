@@ -435,6 +435,8 @@ const extra = {
   // Hit by something hard that was moving: the hook, the basket, a canister, somebody swinging on the wire. v is how fast it came, already weighed for what it was
   hitBy(d, v) { if (this.t < (d.struckT || 0)) return 0; const n = this.comeDown(d, v, 1); if (n) { d.struckT = this.t + .6; if (n > 1) this.hookHits = (this.hookHits || 0) + 1; } else if (v > 3.5) { d.struckT = this.t + .6; this.knock(d, null, .6); } return n; },
   intoRaft(d, r) { this.loosen(d); const n = [0, 1, 2, 3, 4, 5].find(i => !this.people.some(o => o.raft === r && o.place6 === i)); if (n === undefined) { d.state = 'water'; return; } d.state = 'raft'; d.raft = r; d.place6 = n; d.raftT = 0; this.lockT = this.t + .4; this.emit('climb', d.f.c, 1); },
+  // Sat in a raft from the start, in the next free place of its six: only a scenario sheet says so (js/storm/scenarios.js)
+  startInRaft(d, r) { const n = this.people.filter(o => o !== d && o.raft === r).length, a = n * 1.047, x = Math.cos(a), z = Math.sin(a), up = d.dog ? .45 : .62; d.state = 'raft'; d.raft = r; d.place6 = n; d.raftT = 1; d.home = r.home; d.place(r.world(x * .95, up, z * .95, V()), d.dog ? V(0, -1, 0) : V(-x, 0, -z), d.dog ? V(-x, 0, -z) : UP); },
   // The rescue basket. The pilot hangs it on the hook in place of the strop, with the cable wound in and nothing on it. It takes two at once and nobody in it needs a strop,
   // but it is a sail on a string: nobody can be got into it unless it is still. Sat on a deck it is, and in a squall's sea.
   // In a big one it takes a second rescuer with empty hands beside it to hold it
