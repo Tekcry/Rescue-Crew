@@ -2,6 +2,11 @@ WAITING: this cloud session's network settings block every web page (curl and pa
 
 # Cloud research session: status (newest entry at the top)
 
+## 2027-01-02 05:11 UTC - card 5 pushed
+- Commit 328825d: rails, handholds, ship stairs.
+- Inbox read before this card: no INBOX.md on main.
+- Cards done: 5 of 12. Next: card 6, losing balance on a roof or rolling deck.
+
 ## 2027-01-02 05:10 UTC - card 4 pushed
 - Commit 145bc0d: stopping and turning on foot.
 - Inbox read before this card: no INBOX.md on main.
