@@ -24,6 +24,7 @@ Every browser tool starts Chrome through `handover/tools/flags.js` (graphics car
 | `kit/surface.js` | Overlap between the DRAWN surfaces, where the boxes overstate | `node handover/tools/kit/surface.js <scene>` |
 | `kit/boot.js` | For writing a tool: starts any mission with a seed and a crew, time stepped by hand, the same call the same run | `require` it; the head of the file has the recipe |
 | `kit/book.js` | The move book: one page for the owner with every move, its films, numbers, faults and the surfaces nobody has a scene for. Table in `kit/moves.json` |
+| `replay.js` | Plays a rescue again out of a feedback report ("Copy all"), from its seed and every input, and says SAME or DIVERGED and at which step; `--strip <note>` draws pictures round a note. Use a tree of the version the report names. The log itself is `js/log.js`, its packing `js/squeeze.js`, its test `test/log.js` |
 | `kit/record.js` | One picture of a move for somebody to look at: from the side and on the player's own screen at fixed times, its technique card beside it, and a short text with the overlap, joint and slide numbers | `node handover/tools/kit/record.js two-person-hang --out <folder>`, or `strop-fit`, or any kit scene with `--at 0,1,2 --card <picture>` |
 | `flags/sheet.js` | Review sheet of a kit run, worst frames first (check.js calls it) | `node handover/tools/flags/sheet.js <folder>` |
 | `clipping.js`, `joints.js`, `anim-audit.js` | The measures themselves, used by the kit. `anim-audit.js` also runs its own older scenes | through the kit |
