@@ -1,0 +1,15 @@
+{
+ "scene": "slip-off-water",
+ "from": "cloud/book ebf6750 +uncommitted",
+ "runs": 2,
+ "steps": 301,
+ "pairs": {
+  "Rescuer: left foot | Rescuer: right foot": 4.8,
+  "Rescuer: left forearm | hook": 13,
+  "Rescuer: left forearm | strop loop on the hook": 10.4,
+  "Rescuer: left hand | hook": 4.7,
+  "Rescuer: left hand | strop loop on the hook": 3.6,
+  "Rescuer: left upper arm | hook": 9.9,
+  "Rescuer: left upper arm | strop loop on the hook": 2.7
+ }
+}

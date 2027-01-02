@@ -1,0 +1,17 @@
+{
+ "scene": "hang-dead",
+ "from": "cloud/book ebf6750 +uncommitted",
+ "runs": 2,
+ "steps": 211,
+ "pairs": {
+  "Rescuer: head | strop loop on the hook": 34.1,
+  "Rescuer: left foot | Rescuer: right foot": 5,
+  "Rescuer: left forearm | Rescuer: torso": 6.8,
+  "Rescuer: left forearm | strop loop on the hook": 5.7,
+  "Rescuer: left hand | Rescuer: left upper arm": 4,
+  "Rescuer: left hand | Rescuer: torso": 12.2,
+  "Rescuer: left hand | strop loop on the hook": 9.6,
+  "Rescuer: right hand | strop loop on the hook": 5.4,
+  "Rescuer: torso | strop loop on the hook": 14.7
+ }
+}
