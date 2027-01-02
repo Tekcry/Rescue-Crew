@@ -33,7 +33,7 @@ class Roof extends Ship {
   constructor(o) {
     const deep = o.deep ?? o.h + BED + .6, up = o.solid || [], tall = Math.max(o.plan ? (o.plan.roof.ridge ? o.plan.roof.ridge.y : 0) : o.pitch ? o.hw * o.pitch : 0, 0, ...up.map(b => b.y1));
     super({ kind: 'roof', taper: 0, ramp: null, pipes: null, rails: false, side: 1, free: o.h, ...o, deep, tall, house: { x: 0, z0: 0, z1: 0, h: 0, top: tall }, solid: [box(-o.hw, o.hw, -deep, -.02, -o.half, o.half, { body: 1, slab: deep < 2 }), ...up] });
-    if (o.type === 'house' || o.type === 'flat' && !o.shed || o.type === 'church') this.pipesAt = [-1, 1].flatMap(x => [-1, 1].map(z => ({ x: x * o.hw, z: z * (o.half - .45) }))); // a drainpipe near each corner, but not where a verandah joins the wall
+    if (o.type === 'house' || o.type === 'flat' && !o.shed || o.type === 'church') this.pipesAt = [-1, 1].flatMap(x => [-1, 1].map(z => ({ x: x * o.hw, z: z * (o.half - .45), c: o.hw - (o.type === 'flat' ? .02 : .16), w: o.hw - (o.type === 'flat' ? .1 : .25) /* where townart.js draws the pipe and the wall behind it */ }))); // a drainpipe near each corner, but not where a verandah joins the wall
     if (this.pipesAt && o.plan) this.pipesAt = this.pipesAt.filter(p => !o.plan.ledges.some(l => p.x >= l.x0 - .5 && p.x <= l.x1 + .5 && p.z >= l.z0 - .5 && p.z <= l.z1 + .5));
     this.span = o.hw + o.half; for (const b of this.solid) this.span = Math.max(this.span, Math.abs(b.x0) + Math.abs(b.z0), Math.abs(b.x1) + Math.abs(b.z1), Math.abs(b.x0) + Math.abs(b.z1), Math.abs(b.x1) + Math.abs(b.z0));
   }
