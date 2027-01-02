@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), js = path.join(__dirname, '..'
 globalThis.TOWNREADY = { verandahs: true, depot: true, awnings: true }; // on in the game too, since they are drawn
 for (const f of ['sim', 'limp', 'ships', 'seats', 'wash', 'rig', 'wreck', 'collapse', 'town', 'rib', 'pour', 'harm', 'relief', 'ai', 'rig-ai', 'led']) (0, eval)(fs.readFileSync(path.join(js, 'storm', f + '.js'), 'utf8'));
 let bad = 0; const say = (ok, t, x = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t + (x !== '' ? ' (' + x + ')' : '')); }, V = (x, y, z) => new THREE.Vector3(x, y, z), f2 = v => v.toFixed(2), T = Rescue.TOWN;
-const make = () => { Dice.seed(3); const s = new Rescue.Sim('squall', { hold: true, mission: 'flood', plights: false }); s.town.weak.forEach(d => { d.fate = null; }); s.town.weak = []; return s; };
+const make = () => { Dice.seed(3); const s = new Rescue.Sim('squall', { hold: true, mission: 'flood', plights: false, places: 'old' }); s.town.weak.forEach(d => { d.fate = null; }); s.town.weak = []; return s; };
 // one of the people, put down at x, z of a building, and the helicopter kept well away
 const put = (s, id, x, z) => { const r = s.town.by[id], d = s.people.find(p => !p.dog && !p.used && p.state === 'deck'); d.used = true; d.snag = null; d.boat = null; d.car = null; d.hurt = false; d.wait = null; d.down = 0; s.stand(d, r, x, z); return { d, r, at: () => r.local(d.f.hip, V(0, 0, 0)) }; };
 const run = (s, sec, each) => { for (let i = 0; i < sec * 60; i++) { s.heli.pos.set(60, 60, -60); s.heli.v.set(0, 0, 0); s.step({ solo: true, pilot: { x: 0, y: 0, yaw: 0, up: 0 }, crew: [], swim: { x: 0, y: 0 }, winch: 0 }); s.events.length = 0; if (each) each(i / 60); } };
@@ -28,7 +28,7 @@ const run = (s, sec, each) => { for (let i = 0; i < sec * 60; i++) { s.heli.pos.
 }
 { const s = make(), d = s.town.by.ware, y = d.floor(0, 2.4, 0); say(Math.abs(y - 2.134) < .01 && T.by.ware.surfaces[0].hold === 'stand', 'the depot has a low gable, 11 degrees, and it is walked on', f2(y) + ' m at the ridge'); }
 { // ---- an AI crew plays it ----
-  Dice.seed(5); const s = new Rescue.Sim('storm', { hold: true, mission: 'flood', plights: false }), pilot = new Mate(), man = new Mate(); for (let i = 0; i < 60 * 600 && !s.over; i++) { const p = pilot.pilot(s), a = s.as(s.swimmer, () => man.swimmer(s)); s.step(JSON.parse(JSON.stringify({ solo: true, pilot: { x: p.x, y: p.y, yaw: p.yaw, up: p.up }, crew: [{ ...a, swim: { x: a.x, y: a.y }, winch: 0 }], swim: { x: a.x, y: a.y }, winch: p.winch || 0, line: !!p.line, raft: !!p.raft }))); s.events.length = 0; }
+  Dice.seed(5); const s = new Rescue.Sim('storm', { hold: true, mission: 'flood', plights: false, places: 'old' /* the time limit below was set with these people */ }), pilot = new Mate(), man = new Mate(); for (let i = 0; i < 60 * 600 && !s.over; i++) { const p = pilot.pilot(s), a = s.as(s.swimmer, () => man.swimmer(s)); s.step(JSON.parse(JSON.stringify({ solo: true, pilot: { x: p.x, y: p.y, yaw: p.yaw, up: p.up }, crew: [{ ...a, swim: { x: a.x, y: a.y }, winch: 0 }], swim: { x: a.x, y: a.y }, winch: p.winch || 0, line: !!p.line, raft: !!p.raft }))); s.events.length = 0; }
   say(s.over && s.t < 480, 'an AI crew finishes the flood: a rescuer who comes down outside a parapet is wound up and over it, not held against it', `${s.t.toFixed(0)} s, ${s.people.filter(d => d.state === 'safe').length} of ${s.people.length} safe`);
 }
 process.exit(bad ? 1 : 0);
