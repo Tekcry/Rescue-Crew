@@ -1,0 +1,31 @@
+// Two people online on opposite device settings stay in step: the real host and guest code in two real pages, one on low at 30 frames a second, the other on high with no limit.
+// node test/device-step.js [mission ...]     (trawler fire space by default). SEC=40 seconds of game time
+// The two talk through this test in place of the internet (a stand-in for the Peer library, in order and without loss, half a tenth of a second late). Each page runs its own frame loop: the low one is asked for a frame 60 times a second and its
+// own limiter sits every other one out; the high one is asked 144 times a second. Every step's state is compared, not only the sum the game itself compares once a second.
+// FAIL on: the two apart at any step, the game's own "out of step" notice, an error in either page, or settings that did not take.
+// NOT COVERED: a real connection, a real phone or tablet, a real graphics load.
+const path = require('path'), root = path.join(__dirname, '..'), { url } = { url: 'file:///' + root.replace(/\\/g, '/') + '/index.html' }, SEC = +process.env.SEC || 40, jobs = process.argv.slice(2).length ? process.argv.slice(2) : ['trawler', 'fire', 'space'];
+let bad = 0; const say = (ok, t) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + t); }; let chromium; try { ({ chromium } = require('playwright')); } catch (e) { say(false, 'no browser to test in: ' + e.message.split('\n')[0]); process.exit(1); }
+const before = ([m, o, side]) => { localStorage.setItem('rescue-crew.opt', JSON.stringify({ sound: false, music: 'off', radio: false, hold: true, mission: m, weather: 'storm', ...o }));
+  let now = 0; performance.now = () => now; const Q = []; globalThis.requestAnimationFrame = f => Q.push(f); globalThis.frame = ms => { now += ms; for (const f of Q.splice(0)) f(now); };
+  navigator.getGamepads = () => []; globalThis.__out = [];
+  const conn = { open: true, on(k, f) { (this.h || (this.h = {}))[k] = f; }, send(v) { __out.push(JSON.stringify(v)); }, close() { this.open = false; } }; globalThis.__conn = conn;
+  globalThis.Peer = class { constructor() { globalThis.__peer = this; this.h = {}; } on(k, f) { this.h[k] = f; } connect() { return conn; } destroy() {} }; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function job(b, m) {
+  const errs = [], open = async (o, side) => { const c = await b.newContext({ viewport: { width: 640, height: 400 } }), p = await c.newPage(); p.setDefaultTimeout(180000); for (const e of ['pageerror']) p.on(e, x => errs.push(side + ': ' + x.message)); await p.addInitScript(before, [m, o, side]); await p.goto(url); await p.waitForFunction('globalThis.__game'); await p.evaluate(() => { for (let i = 0; i < 5; i++) frame(1000 / 60); }); return p; };
+  const [H, G] = await Promise.all([open({ quality: 'low', fps: 30 }, 'host'), open({ quality: 'high', fps: 0 }, 'guest')]);
+  const pump = async () => { const [a, c] = await Promise.all([H, G].map(p => p.evaluate(() => __out.splice(0)))); await Promise.all([[G, a], [H, c]].map(([p, l]) => l.length && p.evaluate(l => { for (const x of l) __conn.h.data(JSON.parse(x)); }, l))); return a.length + c.length; };
+  await H.evaluate(async () => { Net.open(); await 0; await new Promise(r => setTimeout(r, 50)); __peer.h.open(); __peer.h.connection(__conn); }); await G.evaluate(async () => { Net.join('ABCD'); await new Promise(r => setTimeout(r, 50)); __peer.h.open(); __conn.h.open(); }); for (let i = 0; i < 6; i++) await pump();
+  await H.evaluate(() => Crew.join('keysL', Object.keys(Crew.roles)[0])); await G.evaluate(() => Crew.join('keysL', Object.keys(Crew.roles).at(-1))); for (let i = 0; i < 4; i++) { await Promise.all([H, G].map(p => p.evaluate(() => frame(1000 / 60)))); await pump(); }
+  const spy = () => { const log = globalThis.__log = [], F = new Float64Array(1), U = new Uint32Array(F.buffer), hook = s => { if (s.__spied) return; s.__spied = true; const step = s.step; s.step = function (...a) { const r = step.apply(this, a); let h = Dice.state | 0; for (const d of this.staged ? [...this.crew, ...this.people] : this.dolls) for (const v of [d.f.c.x, d.f.c.y, d.f.c.z, d.p.aL.x, d.p.fR.z]) { F[0] = v; h = Math.imul(h ^ U[0], 16777619) ^ Math.imul(U[1], 2246822519); } log.push(h); return r; }; }; globalThis.__hook = () => hook(__game.sim); };
+  await Promise.all([H, G].map(p => p.evaluate(spy))); await H.evaluate(() => { __game.start(); __hook(); }); await pump(); await G.evaluate(() => __hook());
+  // buttons: each side leans on its own half of the keyboard, changing twice a second, from a list both the same every run
+  const keys = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyR', 'KeyG', 'KeyB', 'KeyE']; let q = 5; const roll = n => (q = q * 16807 % 2147483647) % n, N = SEC * 20; let lit = [[], []];
+  for (let i = 0; i < N; i++) { if (i % 10 === 0) lit = lit.map(() => [keys[roll(keys.length)], keys[roll(keys.length)]]);
+    await Promise.all([[H, 3, 1000 / 60, lit[0]], [G, 7, 50 / 7, lit[1]]].map(([p, n, ms, k]) => p.evaluate(([n, ms, k, all]) => { for (const c of all) Input.key(c, k.includes(c)); for (let j = 0; j < n; j++) frame(ms); }, [n, ms, k, keys]))); await pump(); }
+  const [a, c] = await Promise.all([H, G].map(p => p.evaluate(() => ({ log: __log, slip: Net.slipped, set: [Device.level, Device.limit, Device.ratio], over: __game.sim.over, frames: __game.info.render.frame })))); const n = Math.min(a.log.length, c.log.length); let at = -1; for (let i = 0; i < n && at < 0; i++) if (a.log[i] !== c.log[i]) at = i;
+  say(n > SEC * 60 * .8 && at < 0, `${m}: host on low at 30 and guest on high with no limit, ${at < 0 ? 'the same' : 'APART from step ' + at} over ${n} steps (${(n / 60).toFixed(0)} s)${a.over ? ', ended: ' + a.over : ''}`); say(!a.slip && !c.slip, `${m}: neither says it is out of step`); say(a.set[0] === 'low' && a.set[1] === 30 && c.set[0] === 'high' && c.set[1] === 0, `${m}: the settings took (${a.set.join(' ')}; ${c.set.join(' ')})`); say(!errs.length, `${m}: no errors ${errs.slice(0, 3).join(' | ')}`);
+  await Promise.all([H, G].map(p => p.context().close()));
+}
+(async () => { const b = await chromium.launch({ args: require('../handover/tools/flags.js') }); try { await Promise.all(jobs.map(m => job(b, m).catch(e => say(false, `${m}: ${e.message.split('\n')[0]}`)))); } finally { await b.close(); } process.exit(bad ? 1 : 0); })();

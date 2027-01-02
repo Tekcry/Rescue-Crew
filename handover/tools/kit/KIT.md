@@ -134,3 +134,10 @@ Nothing below has been deleted or edited. `stays` = still needed as it is. `kit`
 `node handover/tools/kit/refresh.js --out <folder>` runs every scene twice, prints was and now, writes `baseline/*.json` and a commit message. For the orchestrator, at each release, on the merged tree: a list that is older than what is live fails good builds.
 Read the FAIL lines before committing: each is a clash the release adds, and the refreshed list will excuse it from then on.
 One tree gives the same figures every time. If the command says NOT THE SAME TWICE, something in the scene has real time or real chance in it: mend that, do not run it again until it passes.
+
+## One picture of a move: record.js
+
+`node handover/tools/kit/record.js <move or scene> [--at 0,0.5,1] [--card picture | --no-card] [--out folder] [--root worktree]`
+
+Writes `<name>.png` (side view over the player's own screen, one pair for each time, the technique card beside them) and `<name>.txt` (the eight deepest overlaps, joints, slides; all of them are in `numbers-<name>/`). Without `--at`: eight frames spread over the scene. Cards come from `feedback/design`. To give a move a name and a card of its own, add a line to `MOVES` at the top of the file.
+Exit code 1 means the run broke or the pictures and the numbers are not the same run. Clashes do not fail it: it shows, `check.js --baseline` judges.
