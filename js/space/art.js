@@ -3,11 +3,6 @@
 const { sky } = SpaceSky, T = THREE, { mesh, rod, rbox, toon, steps, textPlane, lineMat, LOOK, V, glow } = Art, { MODS, HALF, CUT, HULL, DOOR, DCUT, LX, RING, TOP, WING, HUB, LOCK, LAB, HAB, OUT, SIDES, PLAN, DZ, SILL } = Space;
 const BELT = [.24, .43, .64, 1.25, .25], OVER = [1.9, .7, .19, .78, 3.5], WAY = new WeakMap(), /* a line leading behind: from what angle, where on the bar it leaves, and where it crosses the shoulder, across and up from the hip */ W1 = V(), hipAt = V(), M4 = new T.Matrix4(), Q1 = new T.Quaternion(), P1 = V(), P2 = V(), P3 = V(), S1 = V(), C1 = new T.Color(), YU = V(0, 1, 0), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd1 = (a, b = 0) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
 const HUE = [0xffb52e, 0xe8503a, 0x35b37e, 0x4a8fe8], WHITE = 0xeef1f3, PALE = 0xd5dce1, STEEL = 0x9aa6af, DARK = 0x2a333d, GOLD = 0xd9a02c;
-const suit = (band, skin) => ({ suit: 0xf1f3f4, leg: 0xf1f3f4, skin, glove: 0xc9d2d8, boot: 0xaab5bd, space: 2, band, head: 'short', hair: 0x3b2a20 }), crew = (c, leg, skin, head, hair) => ({ suit: c, leg, skin, glove: skin, boot: 0x4a5663, space: 1, head, hair, hat: hair });
-Object.assign(LOOK, {
-  walker1: suit(0xffc21f, 0xf0b48a), walker2: suit(0x3fa8f0, 0x8d5a3a), walker3: suit(0xff7fbf, 0xf6c6a2), walker4: suit(0x7fd04a, 0xb97a50), drifter: suit(0xff5a2a, 0xb97a50),
-  astro1: crew(0xd8563a, 0x8a6f52, 0xf6c6a2, 'long', 0x7d4520), astro2: crew(0x3f8f7a, 0x33413e, 0x8d5a3a, 'short', 0x1c140e), astro3: crew(0xe0b23b, 0x50586a, 0xf0b48a, 'cap', 0x2f4a6b), astro4: crew(0x7d56d6, 0x3a3a52, 0x7a4a2e, 'bosun', 0), astro5: crew(0xe25fa0, 0x3a4660, 0xe0a37c, 'mate', 0), astro7: crew(0x4a7a3a, 0x2f3a2a, 0xe0a37c, 'cap', 0x8a2f22), astro6: crew(0x5b8fb0, 0x2b3a55, 0xb97a50, 'long', 0x20160f)
-});
 
 // ---------- Flat pieces: a mesh built square by square, each with its own colour ----------
 class Skin {

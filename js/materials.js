@@ -12,14 +12,14 @@ const TABLE = {
   // the helicopter and what hangs from it
   helicopter: 'solid', hook: 'solid', basket: 'solid', wire: 'thin', 'slide ropes': 'thin', strop: 'soft', wreck: 'solid', junk: 'solid', raft: 'soft',
   // a person
-  body: 'solid', head: 'solid', hand: 'solid', foot: 'solid', boot: 'solid', fin: 'soft', 'knee pad': 'soft', 'leg loop': 'thin', 'strop round the chest': 'soft', gear: 'solid', jacket: 'soft', vest: 'soft', outfit: 'soft',
+  body: 'solid', head: 'solid', hand: 'solid', foot: 'solid', boot: 'solid', fin: 'soft', 'knee pad': 'soft', 'leg loop': 'thin', 'strop round the chest': 'soft', gear: 'solid', jacket: 'soft', vest: 'soft',
   // the world
   sea: 'liquid', sky: 'liquid', weather: 'liquid', fire: 'liquid', scenery: 'solid'
 };
 // Art's makers and the gear files, and what each makes. A maker not listed still gets the default when its thing is put in a scene
 const MAKERS = {
   Art: { helicopter: 'helicopter', hook: 'hook', wreck: 'wreck', junk: 'junk', ocean: 'sea', water: 'sea', wetPatch: 'sea', seaMask: 'sea', skyDome: 'sky', rain: 'weather', Puffs: 'weather', glow: 'weather', shaft: 'weather', beams: 'weather', ash: 'weather', air: 'weather', SlideRopes: 'slide ropes' },
-  Jacket: '*jacket', Vest: '*vest', Strop: '*strop', Fin: '*fin', Outfit: '*outfit'
+  Jacket: '*jacket', Vest: '*vest', Strop: '*strop', Fin: '*fin'
 };
 const is3 = o => !!o && o.isObject3D === true;
 const M = globalThis.Materials = {

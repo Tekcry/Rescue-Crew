@@ -1,7 +1,5 @@
-// The outfit table: what each kind of person wears and carries, as data, and the one function that builds a figure from it.
-// Today all of this is code inside class Figure (js/storm/art.js): about 35 branches over a dozen flags. Here each garment is a list of rows, each person is one row,
-// and a new person or a new garment is a row, not a new branch. Usage, format and limits: handover/tools/OUTFIT.md.
-// LOADED BY NOTHING YET: no game file reads it, and nobody looks any different. test/outfit.js proves that what it builds is the figure the game builds today, piece for piece.
+// The outfit table: what each kind of person wears and carries, as data, and the one function that builds a figure from it (class Figure, js/storm/art.js, calls it and moves what it gets).
+// Each garment is a list of rows, each person is one row, and a new person or a new garment is a row, not a new branch. Usage, format and limits: handover/tools/OUTFIT.md. test/outfit.js proves that nobody looks different from before.
 // It only draws: nothing here may be read by a sim.
 (function () {
 const INK = 0x20242c, HIVIS = 0xe8ff7a, STEEL = 0xb9c4cc, ORANGE = 0xff6a1f, RED = 0xe0312b, PALE = 0xdfe6ea, GOLD = 0xffd21f, SLATE = 0x3a4652, PI = Math.PI;
@@ -156,6 +154,9 @@ const PEOPLE = {
   astro5: astro(0xe25fa0, 0x3a4660, 0xe0a37c, 'mate', 0), astro7: astro(0x4a7a3a, 0x2f3a2a, 0xe0a37c, 'cap', 0x8a2f22), astro6: astro(0x5b8fb0, 0x2b3a55, 0xb97a50, 'long', 0x20160f)
 };
 
+// The same people as the rest of the game asks for them (Art.LOOK): their colours, and which of the crews or rescues they belong to. Worked out from the table, so a person is one row
+const LOOK = Object.fromEntries(Object.entries(PEOPLE).map(([k, P]) => { const { kit, bare, ...L } = P; void bare; if (kit === 'survivor' || kit === 'dog') L.vest = 1; if (kit === 'turnout') L.fire = 1; if (kit === 'pressure') L.space = 2; if (kit === 'station') L.space = 1; return [k, L]; }));
+
 // ---- What a person is wearing now ----
 // From the person's row and what the rescue says of them (d.own: a player or an AI crew member is in it; d.dry; d.dog; d.hurt; d.nohat; d.axe; d.own.strops: carries a swimmer's gear).
 // These are today's rules, as class Figure has them. o.wear replaces any part of the answer: that is how a new scenario dresses someone its own way.
@@ -170,6 +171,59 @@ function wear(d, o = {}) {
     col: { cuff: fire ? L.suit : suit ? L.band : crew ? INK : ['shade', 'suit', 1.22, .82], strap: RED }, ...o.wear };
 }
 
+// ---- What the card is given ----
+// Two people in the same kit, or the same person's two boots, are drawn from ONE list of corners in the card's memory. share() gives back the first shape (or the first list) that says the same, whoever made it;
+// where only the colours differ the corners are still shared, and the colours alone are another's. Pieces that never move against each other are welded into one (weld), and what lies wholly inside another solid
+// piece of the same weld, which nobody can see from anywhere, is left out. From 45 m (js/main.js, far) a simpler version is drawn: corners nearer each other than a dot on the screen become one.
+const stock = {}, paints = new Map(), lists = new Map(), shapes = new Map(), welds = new Map(), simple = new WeakMap(); let ids = 0;
+const paintOf = (key, make) => { const k = key.join(); let m = paints.get(k); if (!m) paints.set(k, m = make()); return m; };
+const TYPED = new WeakMap(), idOf = o => { let i = TYPED.get(o); if (!i) TYPED.set(o, i = ++ids); return i; };
+function list(a) { const A = a.array, n = A.length, st = Math.max(1, n / 96 | 0); let h = n; for (let i = 0; i < n; i += st) h = Math.imul(h ^ A[i] * 1e6, 16777619) ^ h >>> 15; const k = A.BYTES_PER_ELEMENT * 8 + a.itemSize + '|' + n + '|' + h; let l = lists.get(k); if (!l) lists.set(k, l = []);
+  for (const b of l) { const B = b.array; if (b === a) return a; let i = 0; while (i < n && A[i] === B[i]) i++; if (i === n && A.constructor === B.constructor) return b; } l.push(a); return a; } /* a few numbers say where to look; then every number is compared */
+function share(g) { if (g.morphAttributes && Object.keys(g.morphAttributes).length) return g; delete g.attributes.uv; /* nobody wears a picture */ let k = ''; for (const n of Object.keys(g.attributes).sort()) { g.attributes[n] = list(g.attributes[n]); k += n + idOf(g.attributes[n]) + '|'; } if (g.index) { g.index = list(g.index); k += idOf(g.index); } const p = g.parameters; if (p && p.radius) k += 'r' + p.radius; const had = shapes.get(k); if (had) return had; shapes.set(k, g); return g; }
+// Is this a closed solid with no hollow in it? Then the planes of its faces, for asking what is inside. As it is drawn, flat faces and all. X: its corners where they stand
+function solid(m, flip, X, box) { const g = m.geometry, p = g.parameters || {}; if (m.material.transparent || m.material.side !== THREE.FrontSide || !/^(Box|Sphere|Cylinder|Capsule)Geometry$/.test(g.type) || p.openEnded || p.phiLength !== undefined && p.phiLength < 6.28 || p.thetaLength !== undefined && g.type === 'SphereGeometry' && p.thetaLength < 3.14) return null;
+  if (Math.min(box[3] - box[0], box[4] - box[1], box[5] - box[2]) < .03) return null; /* too thin to hide anything */ const I = g.index.array, L = []; let n = 0, was = null;
+  for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2]; let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.sqrt(x * x + y * y + z * z) * flip; if (Math.abs(l) < 1e-7) continue; x /= l; y /= l; z /= l; const w = x * X[a] + y * X[a + 1] + z * X[a + 2]; if (was && Math.abs(x - was[0]) + Math.abs(y - was[1]) + Math.abs(z - was[2]) < 1e-4) continue; /* the other half of a square */ L.push(was = [x, y, z, w]); n++; }
+  const P = new Float64Array(n * 4); L.forEach((e, i) => P.set(e, i * 4)); for (let i = 0; i < X.length; i += 3) for (let k = 0; k < P.length; k += 4) if (P[k] * X[i] + P[k + 1] * X[i + 1] + P[k + 2] * X[i + 2] - P[k + 3] > 3e-4) return null; return { m, P, box }; }
+const IN = .001; // a corner counts as inside from 1 mm down
+// Everything in g that is not kept apart becomes one piece for each way of painting: cloth and the like, cloth seen from both sides, the inside of something, lamps. Each corner has its colour, so no colour asks for a piece or a paint of its own
+function weld(g, all) {
+  const T = THREE, A = globalThis.Art, paint = globalThis.Scenery.paint, kinds = { front: paint, both: paintOf(['both'], () => new T.MeshToonMaterial({ vertexColors: true, gradientMap: A.steps, side: T.DoubleSide })), back: paintOf(['back'], () => new T.MeshToonMaterial({ vertexColors: true, gradientMap: A.steps, side: T.BackSide })), lamp: paintOf(['lamp'], () => new T.MeshBasicMaterial({ vertexColors: true })) };
+  g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), keep = [], L = [], solids = [], sets = new Map(), N = new T.Matrix3();
+  const walk = m => { const k = m.material; if (m.userData.keep || m.isMesh && (m.isInstancedMesh || k.map || k.transparent)) { keep.push(m); return; } if (m.isMesh && (k !== A.lineMat || k.visible)) L.push([m, inv.clone().multiply(m.matrixWorld)]); for (const c of m.children) walk(c); }; for (const c of g.children) walk(c);
+  for (const e of L) { const P = e[0].geometry.attributes.position.array, M = e[1].elements, X = e[2] = new Float32Array(P.length), b = e[3] = [9, 9, 9, -9, -9, -9]; for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { const q = X[i + k] = M[k] * P[i] + M[k + 4] * P[i + 1] + M[k + 8] * P[i + 2] + M[k + 12]; if (q < b[k]) b[k] = q; if (q > b[k + 3]) b[k + 3] = q; } }
+  if (!all && L.length > 1) for (const e of L) { const s = solid(e[0], e[1].determinant() < 0 ? -1 : 1, e[2], e[3]); if (s) solids.push(s); }
+  for (const [m, mt, pos, box] of L) { const k = m.material, geo = m.geometry, P = geo.attributes.position, Q = geo.attributes.normal, I = geo.index, n = I ? I.count : P.count, flip = mt.determinant() < 0, C = k.vertexColors && geo.attributes.color, col = k.color, how = k === A.lineMat ? k : k.isMeshBasicMaterial ? kinds.lamp : k.isMeshToonMaterial && !(k.emissive && k.emissive.getHex()) && !k.flatShading ? k.side === T.FrontSide ? kinds.front : k.side === T.DoubleSide ? kinds.both : kinds.back : k;
+    let e = sets.get(how); if (!e) sets.set(how, e = { v: 0, t: 0, c: how.vertexColors, cast: how !== A.lineMat && how !== kinds.lamp && !k.isMeshBasicMaterial, l: [] }); e.v += P.count; e.t += n; e.l.push({ m, mt, pos, box, P, Q, I, n, flip, C, col }); }
+  for (const [how, e] of sets) { const p = new Float32Array(e.v * 3), nn = new Float32Array(e.v * 3), cc = e.c && new Float32Array(e.v * 3), ix = new Uint32Array(e.t); let nv = 0, ni = 0;
+   for (const { m, mt, pos, box, P, Q, I, n, flip, C, col } of e.l) { const at = new Int32Array(P.count).fill(-1), E = N.getNormalMatrix(mt).elements, q = Q.array, ia = I && I.array;
+    const near = how === A.lineMat ? [] : solids.filter(s => s.m !== m && [0, 1, 2].every(j => box[j] < s.box[j + 3] && box[j + 3] > s.box[j])).map(s => { const inside = new Uint8Array(P.count), b = s.box, L = s.P; let any = 0, last = 0; for (let i = 0; i < P.count; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; if (x < b[0] || x > b[3] || y < b[1] || y > b[4] || z < b[2] || z > b[5]) continue; if (L[last] * x + L[last + 1] * y + L[last + 2] * z - L[last + 3] > -IN) continue; /* the plane that said no to the one before mostly says no again */ let ok = 1; for (let q = 0; q < L.length; q += 4) if (L[q] * x + L[q + 1] * y + L[q + 2] * z - L[q + 3] > -IN) { ok = 0; last = q; break; } inside[i] = ok; any |= ok; } return any ? inside : null; }).filter(Boolean);
+    const put = i => { if (at[i] >= 0) return at[i]; const o = nv * 3, a = i * 3, x = q[a], y = q[a + 1], z = q[a + 2]; let u = E[0] * x + E[3] * y + E[6] * z, w = E[1] * x + E[4] * y + E[7] * z, r = E[2] * x + E[5] * y + E[8] * z; const l = Math.sqrt(u * u + w * w + r * r) || 1; p[o] = pos[a]; p[o + 1] = pos[a + 1]; p[o + 2] = pos[a + 2]; nn[o] = u / l; nn[o + 1] = w / l; nn[o + 2] = r / l; if (cc) if (C) { cc[o] = C.getX(i) * col.r; cc[o + 1] = C.getY(i) * col.g; cc[o + 2] = C.getZ(i) * col.b; } else { cc[o] = col.r; cc[o + 1] = col.g; cc[o + 2] = col.b; } return at[i] = nv++; };
+    for (let i = 0; i < n; i += 3) { const a = ia ? ia[i] : i, b = ia ? ia[i + 1] : i + 1, c = ia ? ia[i + 2] : i + 2; if (near.length && near.some(s => s[a] && s[b] && s[c])) continue; ix[ni] = put(a); if (flip) { ix[ni + 2] = put(b); ix[ni + 1] = put(c); } else { ix[ni + 1] = put(b); ix[ni + 2] = put(c); } ni += 3; } }
+   e.p = p.slice(0, nv * 3); e.n = nn.slice(0, nv * 3); e.c = cc && cc.slice(0, nv * 3); e.i = nv < 65536 ? new Uint16Array(ix.subarray(0, ni)) : ix.slice(0, ni); }
+  const out = [], F = (a, n = 3) => new T.BufferAttribute(a, n); for (const [k, e] of sets) { if (!e.i.length) continue; const q = new T.BufferGeometry(); q.setAttribute('position', F(e.p)); q.setAttribute('normal', F(e.n)); if (e.c) q.setAttribute('color', F(e.c)); q.setIndex(F(e.i, 1)); out.push([share(q), k, e.cast]); }
+  for (const m of keep) { m.updateMatrixWorld(true); inv.clone().multiply(m.matrixWorld).decompose(m.position, m.quaternion, m.scale); } g.clear(); hang(g, out); if (keep.length) g.add(...keep); return out; }
+const hang = (g, l) => { for (const [q, k, cast] of l) { const m = new THREE.Mesh(q, k); m.castShadow = m.receiveShadow = cast; g.add(m); } };
+// a weld that has been made before for somebody dressed the same is not made again
+function welded(key, g, make, all) { let l = welds.get(key); if (!l) { const q = new THREE.Group(); make(q); l = weld(q, all); const loose = q.children.filter(m => !l.some(e => e[0] === m.geometry)); l = { l, loose }; welds.set(key, l); } hang(g, l.l); for (const m of l.loose) g.add(m.clone()); }
+// a limb and the bands that ride on it, as one
+function limb(m) { const A = globalThis.Art, rings = m.children.filter(c => c.material !== A.lineMat); if (!rings.length || !globalThis.Scenery) return; const q = new THREE.Group(), R = m.geometry.parameters; q.add(new THREE.Mesh(m.geometry, m.material)); for (const c of rings) { m.remove(c); q.add(c); } const [[geo, k]] = weld(q); geo.parameters = R; m.geometry = geo; m.material = k; }
+// the rest of a figure, once it is together: bands go into the limb they ride on, a pad and its strap are one, and every shape left is looked up in the shared ones
+function tidy(f) { const A = globalThis.Art, off = !A.lineMat.visible;
+  f.bones.forEach(([m], i) => { if (!(i % 4 === 1 && f.hands)) limb(m); }); /* a forearm that ends in the one hand is cut to length first: arms(), js/storm/art.js */
+  for (const [k] of f.knees || []) weld(k); for (const q of f.spare || []) weld(q);
+  for (const p of f.fins || []) { const fa = p[0].userData.fa; if (!fa) { continue; } const F = fa.userData.fin, rest = new THREE.Group(), body = F.body; for (const c of [...fa.children]) if (c !== body && c !== F.ink) rest.add(c); weld(rest); for (const c of [...rest.children]) fa.add(c); }
+  const hands = new Set(); for (const h of f.hands || []) if (h) h.g.traverse(m => hands.add(m)); const blades = new Set((f.fins || []).map(p => p[0].userData.fa && p[0].userData.fa.userData.fin.body)), drop = [];
+  f.g.traverse(m => { if (!m.isMesh) return; if (off && m.material === A.lineMat) { if (!hands.has(m) && !(m.parent && blades.has(m.parent))) drop.push(m); return; } if (!hands.has(m) && !blades.has(m)) m.geometry = share(m.geometry); }); for (const m of drop) m.parent.remove(m); } /* the black outlines belong to the old look: where that is not on they are not even made ready */
+// Far off: on or off, for one figure. Corners of one colour that lie within CELL of each other and face much the same way become one, and a face left with no size goes
+const CELL = .03; // at 45 m a dot of a 1440 line screen is 29 mm: nothing moves by more than half of one
+function coarse(g) { let q = simple.get(g); if (q) return q; const P = g.attributes.position, Q = g.attributes.normal, C = g.attributes.color, I = g.index; if (!Q || !I || P.count < 60) { simple.set(g, g); return g; } const box = new Map(), to = new Uint32Array(P.count), p = [], n = [], c = [], w = [], ix = [], r = (x, k) => Math.round(x * k);
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), key = r(x, 1 / CELL) + ',' + r(y, 1 / CELL) + ',' + r(z, 1 / CELL) + ',' + (Q.getX(i) > 0 ? 1 : 0) + (Q.getY(i) > 0 ? 1 : 0) + (Q.getZ(i) > 0 ? 1 : 0) + (C ? ',' + r(C.getX(i), 4095) + ',' + r(C.getY(i), 4095) + ',' + r(C.getZ(i), 4095) : ''); let k = box.get(key); if (k === undefined) { box.set(key, k = w.length); w.push(0); p.push(0, 0, 0); n.push(0, 0, 0); if (C) c.push(C.getX(i), C.getY(i), C.getZ(i)); } to[i] = k; w[k]++; p[k * 3] += x; p[k * 3 + 1] += y; p[k * 3 + 2] += z; n[k * 3] += Q.getX(i); n[k * 3 + 1] += Q.getY(i); n[k * 3 + 2] += Q.getZ(i); }
+  for (let k = 0; k < w.length; k++) { const l = Math.hypot(n[k * 3], n[k * 3 + 1], n[k * 3 + 2]) || 1; for (let j = 0; j < 3; j++) { p[k * 3 + j] /= w[k]; n[k * 3 + j] /= l; } } for (let i = 0; i < I.count; i += 3) { const a = to[I.getX(i)], b = to[I.getX(i + 1)], d = to[I.getX(i + 2)]; if (a !== b && b !== d && a !== d) ix.push(a, b, d); }
+  q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); if (C) q.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); q.setIndex(ix); q.parameters = g.parameters; q = share(q); simple.set(g, q); return q; }
+function far(f, on) { const skip = new Set(); for (const h of f.hands || []) if (h) skip.add(h.mesh).add(h.line); for (const p of f.fins || []) { const fa = p[0].userData.fa; if (fa) skip.add(fa.userData.fin.body); } f.g.traverse(m => { if (!m.isMesh || skip.has(m)) return; if (on) { const q = coarse(m.geometry); if (q !== m.geometry) { m.userData.full = m.geometry; m.geometry = q; } } else if (m.userData.full) { m.geometry = m.userData.full; m.userData.full = null; } }); }
+
 // ---- The builder ----
 // Makes what class Figure's constructor makes, with the same names (g, torso, head, bones, ends, spare, pistol, inHand, eyes, brows, mouth, ears, tail), from a doll d: { S, D, p, look, dog, dry, own, ... }.
 function build(d, o = {}) {
@@ -177,11 +231,11 @@ function build(d, o = {}) {
   const dog = W.body === 'dog', l = Math.hypot(d.D.sh ? d.D.sh[1] : 0, d.D.back || 0); out.tilt = !dog && d.D.back ? [d.D.sh[1] / l, d.D.back / l] : null; // the trunk leans forward of the hips-to-shoulders line
   const flank = (s, arm) => { const [j, k, x, y, z] = FLANK[arm ? 'fore' : 'hind']; return [d.p[j + s], k, s === 'L' ? -x : x, y, z]; }, legs = dog ? { L: [flank('L', 1), flank('L')], R: [flank('R', 1), flank('R')] } : null;
   const lite = { 12: 0, 9: 1, 6: 2 }[A.rod(1, 1, 1, 12).parameters.radialSegments] || 0; // how coarse the game is building just now (Art.lite): background people have fewer faces
-  const ball = (r, a = 16, b = 10) => new T.SphereGeometry(r, lite ? Math.min(a, lite > 1 ? 10 : 12) : a, lite ? Math.min(b, lite > 1 ? 7 : 8) : b), pill = (r, l) => new T.CapsuleGeometry(r, l, lite > 1 ? 1 : lite ? 2 : 3, lite > 1 ? 6 : lite ? 8 : 10);
+  const one = out.one = !o.plain && !!globalThis.Scenery && !lite; /* one: pieces that move together are drawn as one, from shapes everybody shares. Not for a bystander, who is baked whole by js/scenery.js */ const ball = (r, a = 16, b = 10) => new T.SphereGeometry(r, lite ? Math.min(a, lite > 1 ? 10 : 12) : a, lite ? Math.min(b, lite > 1 ? 7 : 8) : b), pill = (r, l) => new T.CapsuleGeometry(r, l, lite > 1 ? 1 : lite ? 2 : 3, lite > 1 ? 6 : lite ? 8 : 10);
   const colour = c => typeof c === 'number' ? c : Array.isArray(c) ? new T.Color(colour(c[1])).multiplyScalar(c[3] !== undefined && colour(c[1]) === 0xfafafa ? c[3] : c[2]).getHex() : c in W.col ? colour(W.col[c]) : L[c];
   const len = { ua: d.D.arm[0], fa: d.D.arm[1], th: d.D.leg[0], sh: d.D.leg[1] }, size = v => Array.isArray(v) ? R[v[0]] + v[1] : v;
   const shape = (k, v) => k === 'rbox' ? A.rbox(v[0] * S, v[1] * S, v[2] * S, v[3] * S) : k === 'ball' ? ball(v[0] * S, v[1], v[2]) : k === 'rod' ? A.rod(size(v[0]) * S, v[1] * S, size(v[2] ?? v[0]) * S, v[3] ?? 12) : k === 'pill' ? pill(v[0] * S, v[1] * S) : k === 'mask' ? A.mask(S, v[0]) : k === 'helm' ? A.helm(v[0] * S, v[1], v[2], v[3], v[4], v[5], v[6], v[7] && v[7] * S) : k === 'torus' ? new T.TorusGeometry(v[0] * S, v[1] * S, v[2], v[3], v[4]) : new T.SphereGeometry(v[0] * S, v[1], v[2], v[3], v[4], v[5], v[6]);
-  const stuff = (c, m) => !m ? colour(c) : m.back ? A.toon(colour(c), { side: T.BackSide }) : m.basic ? new T.MeshBasicMaterial({ color: colour(c) }) : m.glass ? new T.MeshToonMaterial({ color: colour(c), transparent: true, opacity: m.glass, gradientMap: A.steps, ...(m.double ? { side: T.DoubleSide } : null), ...(m.noDepth ? { depthWrite: false } : null) }) : A.toon(colour(c), { side: T.DoubleSide });
+  const keepOne = one ? paintOf : (k, make) => make(), stuff = (c, m) => !m ? colour(c) : m.back ? A.toon(colour(c), { side: T.BackSide }) : m.basic ? keepOne(['basic', colour(c)], () => new T.MeshBasicMaterial({ color: colour(c) })) : m.glass ? keepOne(['glass', colour(c), m.glass, m.double, m.noDepth], () => new T.MeshToonMaterial({ color: colour(c), transparent: true, opacity: m.glass, gradientMap: A.steps, ...(m.double ? { side: T.DoubleSide } : null), ...(m.noDepth ? { depthWrite: false } : null) })) : A.toon(colour(c), { side: T.DoubleSide });
   // one row, fixed to p. side: 1 on the left hand, -1 on the right
   const put = (p, [k, v, c, at, more = {}], side = 1) => {
     if (k === 'strop') { const q = new T.Group(), m = globalThis.Strop.make('belt', S); m.rotation.y = Math.PI / 2; q.add(m); q.position.set(...at.map(x => x * S)); q.userData.keep = true; p.add(q); (out.spare || (out.spare = [])).push(q); return q; }
@@ -203,27 +257,30 @@ function build(d, o = {}) {
   }
   // hands and feet
   out.ends = ['aL', 'aR', 'fL', 'fR'].map((k, i) => { const foot = i > 1, m = new T.Group(); m.matrixAutoUpdate = false; g.add(m); 
-    if (foot && Array.isArray(W.feet)) { const pair = W.feet.map(n => { const q = new T.Group(); for (const row of FEET[n]) put(q, row, i === 2 ? -1 : 1); if (globalThis.Scenery && !q.userData.fa) Scenery.bake(q); q.userData.keep = true; m.add(q); return q; }); pair[0].visible = false; (out.fins || (out.fins = [])).push(pair); } /* fins and boots: the figure's update shows one of the two */
+    if (foot && Array.isArray(W.feet)) { const pair = W.feet.map(n => { const q = new T.Group(); for (const row of FEET[n]) put(q, row, i === 2 ? -1 : 1); if (one && !q.userData.fa) weld(q); else if (globalThis.Scenery && !q.userData.fa) Scenery.bake(q); q.userData.keep = true; m.add(q); return q; }); pair[0].visible = false; (out.fins || (out.fins = [])).push(pair); } /* fins and boots: the figure's update shows one of the two */
     else { const hd = !foot && W.hands === 'hand1' ? A.hand1(m, d, A.LOOK[d.look] || L, S, i) : null; if (hd) (out.hands || (out.hands = []))[i] = hd; else for (const row of (foot ? FEET[W.feet] : HANDS[W.hands] || HANDS.hand)) put(m, row, foot ? (i === 2 ? -1 : 1) : i ? -1 : 1); }
-    if (!dog && globalThis.Scenery) Scenery.bake(m); return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot, dog ? legs[k[1]][foot ? 1 : 0] : null]; });
-  for (const n of W.torso) for (const row of TORSO[n]) put(torso, row);
+    if (one) { if (!(out.hands || [])[i] && !(out.fins && foot)) weld(m); } else if (!dog && globalThis.Scenery) Scenery.bake(m); return [m, d.p[k], d.p[(foot ? 'k' : 'e') + k[1]], foot, dog ? legs[k[1]][foot ? 1 : 0] : null]; });
+  const who = one && JSON.stringify([S, d.D, W, L, lite, globalThis.Jacket && globalThis.Jacket.of(d)]), dress = (p, name, rows) => { /* what never moves against the rest is one piece, made once for everybody dressed like this; what is shown, hidden or turned by itself stays itself */
+    const loose = r => r[0] === 'strop' || r[4] && r[4].keep; if (one) welded(name + who, p, q => { for (const r of rows) if (!loose(r)) put(q, r); }, L.space); for (const r of rows) if (!one || loose(r)) put(p, r); };
+  dress(torso, 'torso', W.torso.flatMap(n => TORSO[n]));
   if (W.inHand) { out.inHand = A.mesh(shape(IN_HAND[0], IN_HAND[1]), colour(IN_HAND[2]), { line: false }); out.inHand.visible = false; g.add(out.inHand); }
-  for (const n of W.head) for (const row of HEAD[n]) put(head, row);
-  face(out, head, d, L, W, S, put, T, A); if (W.hat) for (const row of HATS[W.hat].rows) put(head, row);
-  if (globalThis.Scenery) { Scenery.bake(torso); Scenery.bake(head); }
+  const skin = W.body === 'dog' ? [] : [['ball', [.036], 'skin', [0, -.03, -.235], nl], ...(W.ears ? two(s => ['ball', [.058, 10, 8], 'skin', [s * .228, -.012, .015], { size: [.55, 1, .8] }]) : [])]; // nose and ears
+  if (one) { dress(head, 'head', [...W.head.flatMap(n => HEAD[n]), ...skin, ...(W.hat ? HATS[W.hat].rows : [])]); face(out, head, d, L, W, S, put, T, A, []); tidy(out); }
+  else { for (const n of W.head) for (const row of HEAD[n]) put(head, row); face(out, head, d, L, W, S, put, T, A, skin); if (W.hat) for (const row of HATS[W.hat].rows) put(head, row); if (globalThis.Scenery) { Scenery.bake(torso); Scenery.bake(head); } }
   g.traverse(m => { m.frustumCulled = false; }); return out;
 }
 // Eyes, nose, ears, brows and mouth: the same on everyone, so they are not rows
-function face(out, h, d, L, W, S, put, T, A) {
-  const eyeW = new T.MeshToonMaterial({ color: 0xffffff, emissive: 0x4a4e52, gradientMap: A.steps }), black = new T.MeshBasicMaterial({ color: 0x14161c }), dog = W.body === 'dog', H = HATS[W.hat] || {};
-  out.eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .085 * S, .03 * S, -(dog ? .165 : .195) * S); h.add(e); const w = A.mesh(ball2(T, .056 * S, 12, 10, A), eyeW, { line: false }); w.receiveShadow = false; e.add(w); const p = A.mesh(ball2(T, .03 * S, 10, 8, A), black, { line: false, at: [0, 0, -.036 * S] }); e.add(p); e.pupil = p; p.add(A.mesh(ball2(T, .0095 * S, 6, 5, A), eyeW, { line: false, cast: false, at: [.011 * S, .012 * S, -.024 * S] })); e.userData.keep = true; return e; });
+function face(out, h, d, L, W, S, put, T, A, skin) {
+  const eyeW = stock.eyeW || (stock.eyeW = new T.MeshToonMaterial({ color: 0xffffff, emissive: 0x4a4e52, gradientMap: A.steps })) /* the whites of the eyes: their own, so that nothing else that is white can change them, and never quite dark */, black = stock.black || (stock.black = new T.MeshBasicMaterial({ color: 0x14161c })), dog = W.body === 'dog', H = HATS[W.hat] || {};
+  const half = (g, from) => { if (!out.one || dog) return g; const P = g.attributes.position, I = g.index, l = []; for (let i = 0; i < I.count; i += 3) { const q = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; if (q.some(j => P.getZ(j) < from)) l.push(...q); } g.setIndex(l); return g; }; /* the back of an eye is inside the head (its rim stands out at the temple), and that of a pupil inside the eye, however wide or shut. A dog's stand out further */
+  out.eyes = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .085 * S, .03 * S, -(dog ? .165 : .195) * S); h.add(e); const w = A.mesh(half(ball2(T, .056 * S, 12, 10, A), .017 * S), eyeW, { line: false }); w.receiveShadow = false; e.add(w); const p = A.mesh(half(ball2(T, .03 * S, 10, 8, A), 0), black, { line: false, at: [0, 0, -.036 * S] }); e.add(p); e.pupil = p; p.add(A.mesh(ball2(T, .0095 * S, 6, 5, A), eyeW, { line: false, cast: false, at: [.011 * S, .012 * S, -.024 * S] })); e.userData.keep = true; return e; });
   if (dog) return;
-  put(h, ['ball', [.036], 'skin', [0, -.03, -.235], nl]); if (W.ears) for (const s of [-1, 1]) put(h, ['ball', [.058, 10, 8], 'skin', [s * .228, -.012, .015], { size: [.55, 1, .8] }]);
+  for (const row of skin) put(h, row);
   if (H.lamp) h.userData.lamp = new T.Vector3(...H.lamp.map(x => x * S));
   out.brows = [-1, 1].map(s => put(h, ['pill', [.014, .055], H.brow ?? 0x3b2a20, [s * .088, .125, H.browZ ?? -.2], { line: false, rot: [0, 0, 1.57 + s * .25], keep: true }]));
   out.mouth = A.mesh(ball2(T, .05 * S, 12, 8, A), black, { line: false, size: [1, .7, .5], at: (H.mouth || [0, -.115, -.195]).map(x => x * S) }); out.mouth.userData.keep = true; h.add(out.mouth);
 }
 const ball2 = (T, r, a, b, A) => { const lite = { 12: 0, 9: 1, 6: 2 }[A.rod(1, 1, 1, 12).parameters.radialSegments] || 0; return new T.SphereGeometry(r, lite ? Math.min(a, lite > 1 ? 10 : 12) : a, lite ? Math.min(b, lite > 1 ? 7 : 8) : b); };
 
-globalThis.Outfit = { PEOPLE, LIMB, BANDS, HANDS, FEET, TORSO, HEAD, HATS, wear, build };
+globalThis.Outfit = { LOOK, share, far, limb, weld, PEOPLE, LIMB, BANDS, HANDS, FEET, TORSO, HEAD, HATS, wear, build };
 })();

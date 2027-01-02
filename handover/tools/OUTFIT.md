@@ -1,8 +1,17 @@
 # The outfit table: who wears and carries what, as data
 
-`js/outfit.js` holds, as tables, everything class `Figure` (`js/storm/art.js:80-176`) decides today in about 35 branches over a dozen flags: one row per person, one list of rows per garment, hat or carried thing, and ONE function, `Outfit.build(d)`, that makes a figure from them.
+`js/outfit.js` holds everybody in the game as tables: one row per person, one list of rows per garment, hat or carried thing, and one function, `Outfit.build(d)`, that makes a figure from them. **The game builds every person from it** (class `Figure`, js/storm/art.js, is now only how they move). `Art.LOOK` is worked out from the same table, so a person is one row in one file.
 
-State, 31 Dec 2026 (main bb3e958, v0.5.21): the table and builder exist and are PROVEN EQUAL to today's figures, by pieces (`test/outfit.js`) and by pixels (`handover/tools/outfit-sheet.js`). **Nothing loads the file; nobody looks any different.** `Figure` is not changed. Switching `Figure` over to the table is the next step and waits for the body-fit branch to reach main (see "After body-fit").
+Nobody looks different from v0.5.95: `test/outfit.js` compares with the old code, kept in `test/was/figure.js`; `handover/tools/outfit-sheet.js` compares the pictures. What it all costs: `node handover/tools/people-cost.js`.
+
+## How it is drawn (since job 5 of cloud/tools)
+
+- `share(shape)`: the same corners are in the card's memory once, whoever wears them. Where only the colours differ, the corners are shared and the colours are a second, small list.
+- `weld(group)`: what never moves against the rest of its group is one piece for each way of painting (cloth, cloth seen from both sides, the inside of something, lamps). Each corner carries its colour: a colour needs no paint of its own. A row with `keep: true` stays a piece of its own.
+- What lies wholly inside another solid piece of the same weld is left out. Nobody can see it from anywhere.
+- `far(figure, on)`: from 45 m (times the picture quality and the zoom: js/main.js) a version with fewer corners.
+- A bystander (js/scenery.js, built with fewer faces) is not welded here: `Scenery.bake` does the whole of them.
+- `Outfit.build(d, { plain: true })` gives the pieces one by one, as the rows say them. For tests.
 
 ## What is in it
 
@@ -41,7 +50,7 @@ A piece is one row: `[shape, sizes, colour, where, more]`, in metres on a body o
 
 A new scenario dresses someone its own way without a new branch: `Outfit.build(d, { wear: { torso: ['trunk', 'lifejacket', 'buckle'], feet: 'fins', hat: 'cap' } })` replaces any part of the answer; `{ person: row }` gives a person who is not in the table.
 
-## Proof
+## Proof as it was at v0.5.21 (history)
 
 `node test/outfit.js` (about 110 s, no browser, no game file touched). It loads the game's own drawing code and compares `new Art.Figure(d)` with `Outfit.build(d)` piece by piece: same order, shape type, every corner within 0.002 mm, place, turn, stretch, colour, material, shadow and outline, and that both keep hold of the same pieces (bones, hands, feet, strops, pistol, eyes, brows, mouth, ears, tail).
 
@@ -61,7 +70,7 @@ A new scenario dresses someone its own way without a new branch: `Outfit.build(d
 6. Colour tables are in four files (`storm/art.js:50`, `scenery.js:28`, `fire/art.js:6`, `space/art.js:7`); `PEOPLE` is all of them in one place.
 7. A lifejacket's collar is placed 1 cm back whatever the body size (`art.js:115`, a missing `* S`); kept as it is with `raw`.
 
-## After body-fit: the fold-in, row by row
+## After body-fit: the fold-in, row by row (history: all of it is done)
 
 **A, B and C are DONE in js/outfit.js (tag body-r1-rc5). D does not apply: release 1 has no fins on the back.**
 
@@ -130,7 +139,6 @@ Read from `rc-hands`, branch `body-fit-r1b` tip 10546ac (release 1 rework, NOT y
 
 ## Limits
 
-- The builder copies `ball` and `pill` from `art.js` (they are not exported) and reads how coarse the game is building from `Art.rod`; step 2 above removes both.
+- The builder has its own `ball` and `pill` (art.js does not export them) and reads how coarse the game is building from `Art.rod`.
 - `face()` (eyes, nose, ears, brows, mouth) is code, not rows: it is the same on everyone.
-- The table restates the colours of `LOOK` until step 2; the test fails if the two drift.
 - Pictures: `node handover/tools/outfit-sheet.js` draws every `PEOPLE` row from the table beside the game's own figure and compares the pixels (pages in `handover/pictures/outfit-table/`, 179 cells, 0 differ on main bb3e958; `MUTATE=1` shows the compare catches a buckle moved 1 cm). One standing pose only; the dog is seen along its back; drawn on the tool's own canvas and light, not in a game scene. Nothing tried on a phone, tablet or controller.

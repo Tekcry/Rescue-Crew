@@ -2,14 +2,6 @@
 (function () {
 const T = THREE, { mesh, rod, rbox, toon, steps, textPlane, glow, lineMat, LOOK, V } = Art, { F, FLOORS, X0, X1, Z0, Z1, NX, NZ, PER, TOP, SILL, HEAD, EDGE, FLIGHT, WT, SEG, TRUCK, HYDRANT, INLET, RACK, SEATAT, OUTLETS, PIPE } = Fire;
 const M4 = new T.Matrix4(), Q1 = new T.Quaternion(), E1 = new T.Euler(), P1 = V(), P2 = V(), S1 = V(), YU = V(0, 1, 0), ZU = V(0, 0, 1), C1 = new T.Color(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const suit = (coat, hat) => ({ suit: coat, leg: coat, skin: 0xf0b48a, glove: 0x20242c, boot: 0x20242c, fire: 1, hat });
-Object.assign(LOOK, {
-  fire1: suit(0xd9a441, 0xffd21f), fire2: { ...suit(0xc98a35, 0xe0312b), skin: 0x8d5a3a }, fire3: { ...suit(0xb99a66, 0xf4f6f4), skin: 0xf6c6a2 }, fire4: { ...suit(0x8a7a5c, 0x3f7fe0), skin: 0xb97a50 },
-  /* the crew of the second truck */ fire5: { ...suit(0x5d5a52, 0xff8a2a), skin: 0xb97a50 }, fire6: { ...suit(0x6b6252, 0x2f9e5a), skin: 0xf6c6a2 }, fire7: { ...suit(0x4f5560, 0xf4f6f4), skin: 0x8d5a3a }, fire8: { ...suit(0x74664e, 0x20242c), skin: 0xf0b48a },
-  nan: { suit: 0xb58ad6, leg: 0x6b5a8a, skin: 0xf6c6a2, glove: 0xf6c6a2, boot: 0xe25fa0, head: 'medic' }, student: { suit: 0x2f9e52, leg: 0x33507d, skin: 0x7a4a2e, glove: 0x7a4a2e, boot: 0xf4f6f4, head: 'bosun' }, teacher: { suit: 0xe25fa0, leg: 0x3a4660, skin: 0xb97a50, glove: 0xb97a50, boot: 0x222831, head: 'mate' },
-  plumber: { suit: 0x3f7fe0, leg: 0x3f7fe0, skin: 0x8d5a3a, glove: 0x8d5a3a, boot: 0x7d4520, head: 'deckhand' }, nurse: { suit: 0x7fd6cf, leg: 0x7fd6cf, skin: 0xe0a37c, glove: 0xe0a37c, boot: 0xffffff, head: 'mate' }, neighbour: { suit: 0xf2e6c8, leg: 0x5b6470, skin: 0xf0b48a, glove: 0xf0b48a, boot: 0x7d4520, head: 'purser' },
-  gardener: { suit: 0x9a6a3c, leg: 0x2f6a3a, skin: 0xe0a37c, glove: 0xe0a37c, boot: 0x2f6a3a, head: 'stoker' }, baker: { suit: 0xfafafa, leg: 0x50586a, skin: 0xf0b48a, glove: 0xf0b48a, boot: 0x222831, head: 'cook' }
-});
 
 // ---------- Surfaces ----------
 // Everything built in goes into plain meshes with a colour and a kind for each face. One shader draws the brick, boards and paper,

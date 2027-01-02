@@ -11,8 +11,8 @@ function bake(g) {
   const walk = m => {
     if (m.isSprite || m.userData.keep || (m.isMesh && (m.material.map || m.material.transparent))) { keep.push(m); return; }
     if (m.isMesh && !m.isInstancedMesh) {
-      const k = m.material, plain = k.isMeshToonMaterial && k.side === T.FrontSide && !k.flatShading && !(k.emissive && k.emissive.getHex()) && (!k.vertexColors || k === paint), e = plain ? all : sets.get(k) || sets.set(k, { p: [], n: [], c: null, i: [], k, cast: k !== lineMat && !k.isMeshBasicMaterial }).get(k);
-      const mt = inv.clone().multiply(m.matrixWorld), geo = m.geometry, P = geo.attributes.position, Q = geo.attributes.normal, s = e.p.length / 3, flip = mt.determinant() < 0, I = geo.index, col = k.color, C = k === paint && geo.attributes.color; N.getNormalMatrix(mt); /* something already merged keeps the colours it was given */
+      const k = m.material, plain = k.isMeshToonMaterial && k.side === T.FrontSide && !k.flatShading && !(k.emissive && k.emissive.getHex()) && (!k.vertexColors || k === paint), e = plain ? all : sets.get(k) || sets.set(k, { p: [], n: [], c: k.vertexColors ? [] : null, i: [], k, cast: k !== lineMat && !k.isMeshBasicMaterial }).get(k);
+      const mt = inv.clone().multiply(m.matrixWorld), geo = m.geometry, P = geo.attributes.position, Q = geo.attributes.normal, s = e.p.length / 3, flip = mt.determinant() < 0, I = geo.index, col = k.color, C = k.vertexColors && geo.attributes.color; N.getNormalMatrix(mt); /* something already merged keeps the colours it was given */
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(mt); e.p.push(v.x, v.y, v.z); v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); e.n.push(v.x, v.y, v.z); if (e.c) C ? e.c.push(C.getX(i), C.getY(i), C.getZ(i)) : e.c.push(col.r, col.g, col.b); }
       for (let i = 0; i < (I ? I.count : P.count); i += 3) { const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, c = I ? I.getX(i + 2) : i + 2; flip ? e.i.push(s + a, s + c, s + b) : e.i.push(s + a, s + b, s + c); }
     }
@@ -24,13 +24,6 @@ function bake(g) {
 
 // ---------- People ----------
 // The same figures as the crew and the people they rescue, stood in a pose and left there.
-const civ = (suit, leg, skin, head, hair, boot = 0x222831) => ({ suit, leg, skin, glove: skin, boot, head, hair, hat: hair });
-Object.assign(LOOK, {
-  civ1: civ(0xd8563a, 0x33507d, 0xf0b48a, 'short', 0x3b2a20), civ2: civ(0x4a8fc7, 0x2b3a55, 0x8d5a3a, 'long', 0x20160f), civ3: civ(0xf2e6c8, 0x5a4632, 0xf6c6a2, 'cap', 0xb0533f), civ4: civ(0x5a9a6a, 0x3b424c, 0xb97a50, 'short', 0x1c140e),
-  civ5: civ(0xe0b23b, 0x50586a, 0xe0a37c, 'long', 0xc98a3c), civ6: civ(0x7d56d6, 0x23304f, 0x7a4a2e, 'bosun', 0), civ7: civ(0x9aa3ad, 0x3a4660, 0xf0b48a, 'medic', 0), civ8: civ(0xe25fa0, 0x6b5a8a, 0xf6c6a2, 'mate', 0),
-  civ9: civ(0x2f4a6b, 0x8a7a5c, 0xc98a5e, 'cap', 0x2f6a3a), civ10: civ(0xfafafa, 0x33413e, 0x8d5a3a, 'short', 0x6d7680), civ11: civ(0x3f8f7a, 0x20242c, 0xe0a37c, 'long', 0x7d4520), civ12: civ(0xc97b2a, 0x2b3a55, 0xf0b48a, 'deckhand', 0),
-  police: { ...civ(0x1b2238, 0x1b2238, 0xe0a37c, 'police', 0x1b2238), band: 0xe8ff7a }, police2: { ...civ(0x1b2238, 0x1b2238, 0x7a4a2e, 'police', 0x1b2238), band: 0xe8ff7a }, para: { ...civ(0x2f7d5a, 0x2f7d5a, 0xf6c6a2, 'short', 0xc98a3c), band: 0xe8ff7a }, para2: { ...civ(0x2f7d5a, 0x2f7d5a, 0x8d5a3a, 'mate', 0), band: 0xe8ff7a }
-});
 const CIVS = ['civ1', 'civ2', 'civ3', 'civ4', 'civ5', 'civ6', 'civ7', 'civ8', 'civ9', 'civ10', 'civ11', 'civ12'];
 const HUM0 = { sh: [.21, .48, 0], hp: [.12, 0, 0], nk: [0, .56, 0], hd: [0, .86, .03], arm: [.27, .27], leg: [.36, .36] }; // the body before the approved one: the fire street's bystanders keep it until the fire mission is fitted (o.old)
 const HUM = { sh: [.225, .43, 0], hp: [.13, 0, 0], nk: [0, .559, .026], hd: [0, .883, .071], back: .02, arm: [.27, .27], leg: [.36, .36] };
