@@ -193,9 +193,9 @@ function each(s, d) { keyed(d); d.atSea = true; d.hookTie = (d.mode === 'dead' |
   if (d.state === 'lost' && !d.own && !d.corpse && !d.dog && d.warm === 0 && d.wet > .5 && d.sinks) { d.corpse = true; d.sinks = null; }
   drown(s, d);
   // dead or out cold in the water: low, face down, going with the waves. (The sim sinks its dead at .62 of their float; that is given back here, less what keeps them awash)
-  if ((d.mode === 'dead' || d.corpse) && !d.dog) { if (d.wet > .05) { for (const q of d.all) if (q.sub) q.ay += q.sub * q.b * G * .62 - q.sub * G * (q.b - AWASH[q === d.p.hd ? 0 : q === d.p.sL || q === d.p.sR || q === d.p.nk ? 1 : q === d.p.hL || q === d.p.hR ? 2 : 3]); if (d.wet > .3 && !d.g) { d.frame(); t1.copy(d.f.up).setY(0); if (t1.lengthSq() < .01) t1.set(d.f.fwd.x, 0, d.f.fwd.z); d.orient(t1.normalize(), t2.set(0, -1, 0), d.f.fwd.y > -.3 ? 14 : 5, d.f.fwd.y > -.3 ? 5 : 3); } } }
+  if ((d.mode === 'dead' || d.corpse) && !d.dog) { if (d.wet > .05) { const up = clamp(s.sea.at(d.f.c.x, d.f.c.z, s.t, WV).h - d.f.c.y - .3, 0, 1) * RISE; /* deep, the jacket brings them up within a few seconds; near the surface they lie as low as before */ for (const q of d.all) if (q.sub) q.ay += q.sub * q.b * G * .62 + q.sub * G * up - q.sub * G * (q.b - AWASH[q === d.p.hd ? 0 : q === d.p.sL || q === d.p.sR || q === d.p.nk ? 1 : q === d.p.hL || q === d.p.hR ? 2 : 3]); if (d.wet > .3 && !d.g) { d.frame(); t1.copy(d.f.up).setY(0); if (t1.lengthSq() < .01) t1.set(d.f.fwd.x, 0, d.f.fwd.z); d.orient(t1.normalize(), t2.set(0, -1, 0), d.f.fwd.y > -.3 ? 14 : 5, d.f.fwd.y > -.3 ? 5 : 3); } } }
 }
-const TIP = 8, WHIP = 7, HAUL = .1, HARD = new Set(['fL', 'fR', 'kL', 'kR', 'hL', 'hR', 'sL', 'sR', 'hd']), WV = {}, AWASH = [.97, 1.3, 1.16, .95]; // what each part floats at, dead: the head hangs under, the back is awash, arms and legs hang down
+const TIP = 8, WHIP = 7, RISE = .4, HAUL = .1, HARD = new Set(['fL', 'fR', 'kL', 'kR', 'hL', 'hR', 'sL', 'sR', 'hd']), WV = {}, AWASH = [.97, 1.3, 1.16, .95]; // what each part floats at, dead: the head hangs under, the back is awash, arms and legs hang down
 
 let done = false;
 function install() {
