@@ -91,9 +91,9 @@ const flood = {
   ...heli(onRoof),
   // seen from the side: from straight behind (where the camera starts) a helicopter parked on the hill fills the picture with one dark colour, a fault of the game's own camera there (reported 1 Jan, not put right here)
   parked: { ...heli(onRoof).parked, go: k => { heli(onRoof).parked.go(k); k.yaw = .8; } },
-  'roof-edge': { as: 'swimmer', say: 'On foot at the edge of the garage roof: the dive prompt',
+  'roof-edge': { as: 'swimmer', say: 'On foot at the edge of the garage roof: the jump and dive prompt',
     go: k => { const r = roof(k); k.over(k.top(r, 0, 9), 14, r.pos.y); k.run(10); k.stand(r, r.hw - .5, 0, V(1, 0, 0)); k.run(40); },
-    ok: k => k.on(roof(k)) && k.asks('Dive in') },
+    ok: k => k.on(roof(k)) && k.asks('Jump, hold to dive') },
   'roof-low': { as: 'swimmer', say: 'In the flood under the garage eaves: the climb prompt',
     go: k => { const r = roof(k), at = r.world(r.hw + .7, -r.free - .2, 0, V()); k.over(k.top(r, 0, 9), 14, r.pos.y); k.run(10); k.free(at, r.world(0, 0, 0, V()).sub(at).setY(0).normalize()); k.s.L = 1.3; k.run(50); },
     ok: k => k.mode === 'free' && k.d.wet > .3 && k.asks('Climb up') }
