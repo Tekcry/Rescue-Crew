@@ -1,5 +1,8 @@
 # Technique card 6: losing balance on a pitched wet iron roof or a rolling deck (what tips a person, how they recover or go down, how a fall starts)
 
+**Sources read as search summaries only; pages could not be opened.**
+**The three facts I am least sure of:** (1) grip on wet iron roofing (0.2 to 0.3) and so every slide time and speed: inferred from the regulators' 10 degree rule, not measured; (2) typical roof pitch (15 to 25 degrees) and eave height (2.4 to 3 m): unsourced assumptions; (3) 0.6 to 0.9 s from lost balance to the deck: my estimate.
+
 Status: CARD ONLY, research session, no game code. 2 Jan 2027.
 **How the facts were read:** this session could open NO web page. Every sourced line was read from a SEARCH SUMMARY of the linked page. (mine) = my reasoning or sum. A page check is owed; the two roofing slide reports [9] are the ones most worth opening.
 

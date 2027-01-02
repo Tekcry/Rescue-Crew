@@ -1,5 +1,8 @@
 # Technique card 7: moving a casualty on foot (lead by the arm, two-handed assist, drags, fireman's carry, and which is used when)
 
+**Sources read as search summaries only; pages could not be opened.**
+**The three facts I am least sure of:** (1) the limb order of the fireman's carry lift: from general knowledge, found in no summary; (2) the hold for leading by the arm and all speeds marked (mine): no source; (3) "the living first" for the dead: inferred from one surf lifesaving rule, not found in any helicopter rescue manual.
+
 Status: CARD ONLY, research session, no game code. 2 Jan 2027.
 **How the facts were read:** this session could open NO web page. Every sourced line was read from a SEARCH SUMMARY of the linked page. (mine) = my reasoning or sum. The steps of the fireman's carry and the arm hold for leading were NOT found in any summary: those two are written from general knowledge and marked. A page check is owed.
 

@@ -1,5 +1,8 @@
 # Technique card 1: rescue swimmer tows (approach, cross-chest, collar tow, the grab and the release, the unconscious casualty)
 
+**Sources read as search summaries only; pages could not be opened.**
+**The three facts I am least sure of:** (1) the hand-by-hand steps of the releases from a front and a rear head hold: from unofficial slides of a Navy school, not the manual; (2) tow speed 0.5 m/s and every stage time in (c): my own sums, nothing measured at sea; (3) the 6 to 8 ft stand-off: study cards that disagree with each other.
+
 Status: CARD ONLY, research session, no game code. 2 Jan 2027.
 **How the facts were read:** this session could open NO web page (network settings refuse every host). Every sourced line below was read from a SEARCH SUMMARY of the linked page, not the page. Lines marked (mine) are my own reasoning or sums. "Unofficial copy" = a document site carrying an official manual. A page check is owed.
 

@@ -1,6 +1,13 @@
-WAITING: this cloud session's network settings block every web page (curl and page fetch get "403, host not allowed" / "cannot resolve" for Wikipedia, PubMed, ATSB, Ausgrid, USCG, archive.org and all others tried). Only the search tool works. So every sourced fact in the cards is read from a SEARCH SUMMARY of the linked page, not from the opened page, and each card says so. If you want the pages opened and checked, allow outbound web access for this environment (or run a page check from the laptop); I carry on with the cards meanwhile.
+DONE: stopped at card 7 of 12 by the orchestrator
 
 # Cloud research session: status (newest entry at the top)
+
+## 2027-01-02 - stopped on the inbox instruction
+- Inbox read (entry of 2 Jan 2027, 16:15 on `main`): finish the card in hand, stop, mark the cards, write the index. Done as asked. The inbox was read again just before this push: nothing newer.
+- Cards 1 to 7 are pushed. Each now has at its top "Sources read as search summaries only; pages could not be opened." and the three facts it is least sure of.
+- `README.md`: one line per finished card with its top open question.
+- Cards 8 to 12 were not started. Their search-summary research is in `notes/` as raw, unchecked notes (not cards), so a session with web access can open the listed pages first.
+- Earlier WAITING (web pages blocked by this session's network settings) was answered by the inbox and is closed.
 
 ## 2027-01-02 05:12 UTC - card 7 pushed
 - Commit c03a475: moving a casualty on foot.

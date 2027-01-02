@@ -1,5 +1,8 @@
 # Technique card 4: stopping and turning on foot (stop from a jog, turn, sidestep, back up, the wide low stance on a moving deck)
 
+**Sources read as search summaries only; pages could not be opened.**
+**The three facts I am least sure of:** (1) steps, distance and time to stop from a jog on each surface: my own sums, nobody has measured it; (2) grip of boots on wet painted steel (0.4) and wet roofing sheet (0.2): my working values, no published number found; (3) the tipping angles for each stance: my rigid-block sums, real people step sooner.
+
 Status: CARD ONLY, research session, no game code. 2 Jan 2027.
 **How the facts were read:** this session could open NO web page. Every sourced line was read from a SEARCH SUMMARY of the linked page. (mine) = my reasoning or sum; there are many here, because nobody has measured a person in boots stopping on wet steel. A page check is owed.
 

@@ -1,5 +1,8 @@
 # Technique card 5: hands on rails and handholds in heavy weather ("one hand for the ship"), up and down steep ship stairs
 
+**Sources read as search summaries only; pages could not be opened.**
+**The three facts I am least sure of:** (1) hang times (two hands 10 to 30 s, one hand 1 to 3 s): a guess from grip-strength norms, no source; (2) the force of water on deck on a person: my own drag sum; (3) which way to face going down a ship stair: only the US Navy and a US ladder page were seen and they disagree; the UK code's words were not seen.
+
 Status: CARD ONLY, research session, no game code. 2 Jan 2027.
 **How the facts were read:** this session could open NO web page. Every sourced line was read from a SEARCH SUMMARY of the linked page. (mine) = my reasoning or sum. A page check is owed.
 

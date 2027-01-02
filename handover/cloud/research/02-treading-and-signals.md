@@ -1,5 +1,8 @@
 # Technique card 2: treading water and resting in fins and a lifejacket; signalling the helicopter from the water
 
+**Sources read as search summaries only; pages could not be opened.**
+**The three facts I am least sure of:** (1) the arm shapes for "send the strop" (one study-card set only) and "ready for pick-up" (two sets disagree): the official picture pages were never seen; (2) how a swimmer in fins treads: no source, my reasoning; (3) rotor wash of about 50 knots: my own momentum sum, no measured figure for these helicopters.
+
 Status: CARD ONLY, research session, no game code. 2 Jan 2027.
 **How the facts were read:** this session could open NO web page. Every sourced line was read from a SEARCH SUMMARY of the linked page. The official signal figures are pictures and were not seen: the arm shapes come from study cards and unofficial copies of the manuals. (mine) = my reasoning or sum. A page check is owed, on the signals above all.
 

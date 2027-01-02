@@ -1,5 +1,8 @@
 # Technique card 3: entering the water from a helicopter (the feet-first jump, heights and limits, fins and mask, when crews are lowered instead)
 
+**Sources read as search summaries only; pages could not be opened.**
+**The three facts I am least sure of:** (1) the door sequence (one tap on the chest, three on the shoulder, mask on the forehead): from unofficial copies of the manual; (2) the 12 ft least depth: one summary gave it to the Coast Guard manual, another to a Navy copy; (3) the kill heights 10 m and 15 m in (c): my own steps, loosely hung on one model study of untrained jumpers.
+
 Status: CARD ONLY, research session, no game code. 2 Jan 2027. Adds to `handover/anim-audit/dive/CARD-DIVE-FEET-FIRST.md` (the pose in the air, already built); this card covers the door sequence, the limits and the choice between jumping and the wire.
 **How the facts were read:** this session could open NO web page. Every sourced line was read from a SEARCH SUMMARY of the linked page. (mine) = my reasoning or sum. A page check is owed.
 
