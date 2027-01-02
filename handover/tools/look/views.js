@@ -1,0 +1,32 @@
+// The fixed views. setup runs once in the page; draw puts the picture on the canvas. Everything is seeded, so every look is given the same moment
+const V = module.exports = {
+  town: { mission: 'flood', weather: 'storm', time: 'day', setup: () => { pin = V3(3, 15, 34); go(120); }, draw: () => look([14, 20, 74], [0, 4, 0], 50) },
+  night: { mission: 'trawler', weather: 'storm', time: 'night', setup: () => { const b = S().boats[0]; pin = V3(b.pos.x + 3.5, 15, b.pos.z + 2); go(150); return [b.pos.x, b.pos.z]; }, draw: () => { const b = S().boats[0].pos; look([b.x + 21, 9, b.z + 15], [b.x + 1, 6.5, b.z - 1], 52); } },
+  roof: { mission: 'flood', weather: 'storm', time: 'day', seed: 1, setup: () => { const s = S(), d = s.swimmer, q = s.people.find(p => !p.dog && !p.hurt && p.state === 'deck' && !p.cast.flare && p.ves && !p.ves.bare && p.ves.hw > 2.5) || s.people.find(p => !p.dog && p.state === 'deck'); go(10); const c = q.f.c.clone(), f = V3(q.f.fwd.x, 0, q.f.fwd.z).normalize(); putFree(d, c.clone().addScaledVector(f, 1.15), f.clone().negate()); pin = V3(c.x - 7, c.y + 13, c.z - 6); go(120); globalThis.roofQ = q; return q.name; }, draw: () => { const a = S().swimmer.f.c, b = roofQ.f.c, m = a.clone().add(b).multiplyScalar(.5), f = a.clone().sub(b).setY(0).normalize(); look([m.x - f.z * 3.9 + f.x * 1.2, m.y + 1.5, m.z + f.x * 3.9 + f.z * 1.2], [m.x, m.y - .15, m.z], 45); } },
+  heli: { mission: 'trawler', weather: 'storm', time: 'day', crew: ['pilot'], setup: () => { const b = S().boats[0]; pin = V3(b.pos.x + 12, 13, b.pos.z + 12); go(200); }, draw: () => __game.render() }
+};
+// the same two people by night, to see whether anybody is lost in the dark
+V.dark = { ...V.roof, time: 'night' };
+// ----- the water views (pics.js with P=water) -----
+// from the door, looking down: the trawler, the swells, somebody swimming hard
+V.above = { water: true, mission: 'trawler', weather: 'storm', time: 'day', setup: () => { const s = S(), b = s.boats[0], d = s.swimmer; pin = V3(b.pos.x - 60, 40, b.pos.z - 60); go(60); s.as(d, () => { s.letHook(); d.mode = 'free'; d.seat = d.done = null; for (const k of [d.p.hL, d.p.hR]) k.w = 1 / k.m; d.place(V3(b.pos.x + 15, s.sea.at(b.pos.x + 15, b.pos.z + 3, s.t, {}).h, b.pos.z + 3), V3(1, 0, 0)); }); const a = d.f.c.clone(); stick(.9, .3); go(260); const q = d.f.c, W = globalThis.WaterLook; return { swam: [+(q.x - a.x).toFixed(1), +(q.z - a.z).toFixed(1)], at: [+(q.x - b.pos.x).toFixed(1), +(q.z - b.pos.z).toFixed(1)], mode: d.mode }; }, draw: () => { const b = S().boats[0].pos; look([b.x + 20, 25, b.z + 30], [b.x + 5, 0, b.z + 3], 55); } };
+// low over the water beside the swimmer, by day
+V.swim = { ...V.above, draw: () => { const c = S().swimmer.f.c; look([c.x + 3, c.y + 4.2, c.z + 9], [c.x - 1.2, c.y, c.z - 1], 50); } };
+// the trawler by night with the lamp on the water beside her
+V.lamp = { water: true, mission: 'trawler', weather: 'storm', time: 'night', setup: () => { const b = S().boats[0]; pin = V3(b.pos.x + 9, 19, b.pos.z + 6); go(150); }, draw: () => { const b = S().boats[0].pos; look([b.x + 26, 13, b.z + 30], [b.x + 4, 4, b.z], 52); } };
+// hovering low: what the rotor does to the water
+V.wash = { water: true, mission: 'trawler', weather: 'storm', time: 'day', crew: ['pilot'], setup: () => { const b = S().boats[0]; pin = V3(b.pos.x + 26, 9, b.pos.z + 22); go(200); }, draw: () => look([pin.x + 17, 21, pin.z + 21], [pin.x, 2, pin.z], 55) };
+// the flood: a house in the current, and somebody swimming across it
+V.flood = { water: true, mission: 'flood', weather: 'storm', time: 'day', setup: () => { const s = S(), d = s.swimmer; pin = V3(-40, 45, -60); go(60); const H = s.decks.filter(v => v.fate && v.fate.at && !v.gone && v.hw).sort((a, b) => a.fate.at - b.fate.at)[0]; globalThis.house = H || s.decks.find(v => v.hw && !v.gone && !v.raft); if (H) H.fate.at = s.t; go(480); const p = house.pos, y = s.town.level(s.t); s.as(d, () => { s.letHook(); d.mode = 'free'; d.seat = d.done = null; for (const k of [d.p.hL, d.p.hR]) k.w = 1 / k.m; d.place(V3(p.x + house.hw + 6, y, p.z + 6), V3(1, 0, 0)); }); stick(1, 0); go(150); return { forced: !!H, type: house.type, phase: H && H.fate.phase, gone: !!house.gone, at: [p.x | 0, p.y | 0, p.z | 0] }; }, draw: () => { const p = house.pos, y = S().town.level(S().t); look([p.x + 15, y + 17, p.z + 30], [p.x + 4, y, p.z + 2], 55); } };
+// the town with lightning striking at this moment
+V.bolt = { ...V.town, draw: () => { __x('nextBolt=0'); look([14, 20, 74], [0, 4, 0], 50); } };
+// ----- the clips (clip.js): the player's own screen. step runs before each frame -----
+// the rescuer walks over to somebody on a roof, in the flood, by day
+V.playflood = { clip: true, ...V.roof, draw: null, step: i => { const s = S(), d = s.swimmer, a = d.f.c, b = roofQ.f.c, x = b.x - a.x, z = b.z - a.z; stick(i < 50 ? .55 : i < 95 ? -.55 : 0, i < 50 ? .25 : i < 95 ? -.2 : 0); } };
+// the rescuer in the water beside the trawler at night, the helicopter's lamp on them
+V.playsea = { clip: true, mission: 'trawler', weather: 'storm', time: 'night', setup: () => { const s = S(), b = s.boats[0], d = s.swimmer, x = b.pos.x + 11, z = b.pos.z + 4; pin = V3(x - 2, 14, z - 2); go(60); s.as(d, () => { s.letHook(); d.mode = 'free'; d.seat = d.done = null; for (const k of [d.p.hL, d.p.hR]) k.w = 1 / k.m; d.place(V3(x, s.sea.at(x, z, s.t, {}).h, z), V3(-1, 0, 0)); }); go(90); return d.mode; }, step: i => { stick(i < 70 ? -.7 : .5, i < 70 ? -.2 : .4); } };
+// the same swimmer by day, for the water looks; and the trawler by night from the helicopter's own screen, the lamp on the water beside her
+V.playday = { ...V.playsea, time: 'day' };
+V.playlamp = { clip: true, mission: 'trawler', weather: 'storm', time: 'night', crew: ['pilot'], setup: () => { const b = S().boats[0]; pin = V3(b.pos.x + 9, 12, b.pos.z + 6); go(150); }, step: i => { const b = S().boats[0].pos; pin.set(b.x + 9 - i * .03, 12, b.z + 6 - i * .02); } };
+// somebody swimming across the river of the new town
+V.river = { water: true, mission: 'flood', weather: 'storm', time: 'day', setup: () => { const s = S(), d = s.swimmer; pin = V3(82, 45, 10); go(60); s.as(d, () => { s.letHook(); d.mode = 'free'; d.seat = d.done = null; for (const k of [d.p.hL, d.p.hR]) k.w = 1 / k.m; d.place(V3(80, s.town.level(s.t), -12), V3(1, 0, 0)); }); stick(1, 0); go(80); return d.mode; }, draw: () => { const c = S().swimmer.f.c; look([c.x + 5, c.y + 7, c.z + 10], [c.x - 1, c.y, c.z - 1], 50); } };
