@@ -1,0 +1,12 @@
+{
+ "scene": "seat-hook",
+ "from": "tools 552647d8 +uncommitted",
+ "runs": 2,
+ "steps": 121,
+ "pairs": {
+  "Rescuer: left shin | strop loop on the hook": 4.6,
+  "Rescuer: left thigh | strop loop on the hook": 2.9,
+  "Rescuer: right hand | Rescuer: right shin": 2.7,
+  "Rescuer: right hand | Rescuer: right thigh": 5
+ }
+}

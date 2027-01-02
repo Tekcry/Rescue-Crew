@@ -1,6 +1,6 @@
 {
  "scene": "strop-fit-water",
- "from": "strop-fit dad4e116",
+ "from": "tools 552647d8 +uncommitted",
  "runs": 2,
  "steps": 301,
  "pairs": {
@@ -51,7 +51,7 @@
   "Rescuer: head | Rescuer: left hand": 26.2,
   "Rescuer: head | Rescuer: left upper arm": 8.2,
   "Rescuer: head | hook": 12.3,
-  "Rescuer: head | strop loop on the hook": 26.3,
+  "Rescuer: head | strop loop on the hook": 30.1,
   "Rescuer: left forearm | Rescuer: right forearm": 6.2,
   "Rescuer: left forearm | Rescuer: right hand": 8,
   "Rescuer: left forearm | Rescuer: torso": 16.1,

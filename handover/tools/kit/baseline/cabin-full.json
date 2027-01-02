@@ -1,6 +1,6 @@
 {
  "scene": "cabin-full",
- "from": "origin/main 5dbbdac5",
+ "from": "tools 552647d8 +uncommitted",
  "runs": 2,
  "steps": 91,
  "pairs": {
@@ -145,7 +145,8 @@
   "On the floor (stoker): right shin | On the floor (stoker): torso": 9.4,
   "On the floor (stoker): right shin | helicopter cabin floor": 2.1,
   "On the floor (stoker): right thigh | On the floor (stoker): right upper arm": 3.3,
-  "Rescuer 1: left thigh | strop loop on the hook": 3.5,
+  "Rescuer 1: left shin | strop loop on the hook": 3.4,
+  "Rescuer 1: left thigh | strop loop on the hook": 2.8,
   "Rescuer 2: torso | helicopter winch operator seat and cabin fittings": 3.5
  }
 }

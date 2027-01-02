@@ -52,17 +52,20 @@ async function open(b, o = {}) {
   await p.addInitScript(([w, m, time, pads]) => {
     localStorage.setItem('rescue-crew.opt', JSON.stringify({ sound: false, music: 'off', hold: true, mission: m, weather: w, time: time }));
     let T = 0; performance.now = () => T; globalThis.tickT = ms => { T += ms; };
+    // The frames are the kit's too. Left to the browser, the title screen plays for as many frames as this computer gets through while the page loads, and one more real frame, of whatever length, lands after the rescue has started:
+    // the sim then stands one to five steps further on, and everything drawn that swings or is eased (the strop on its hook, a limp limb) is at another point of its swing, so one tree measured differently from run to run (hull-strop, one run in four)
+    const Q = []; globalThis.requestAnimationFrame = f => Q.push(f); globalThis.frame = now => { for (const f of Q.splice(0)) f(now); };
     let q = 77; Math.random = () => (q = q * 16807 % 2147483647) / 2147483647; globalThis.reseed = () => { q = 77; }; // the game draws its own seed as it starts: the dice are put back just before, so the same call is the same run
     const g = i => ({ index: i, id: 'Xbox', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ value: 0, pressed: false })) });
     globalThis.P = Array.from({ length: pads }, (_, i) => g(i)); navigator.getGamepads = () => P;
   }, [weather, mission, o.time || 'day', crew.length]);
   await p.route('**/js/main.js*', r => { const t = fs.readFileSync(path.join(R, 'js', 'main.js'), 'utf8'), out = t.replace(/requestAnimationFrame\(tick\);\r?\n\}/g, 'requestAnimationFrame(tick);globalThis.__x=s=>eval(s);\n}'); r.fulfill({ contentType: 'text/javascript', body: out }); });
   await p.goto(url.pathToFileURL(path.join(R, 'index.html')).href); await p.waitForFunction('globalThis.__game');
-  try { await p.waitForFunction('globalThis.__game && __game.ready', null, { timeout: 6000 }); } catch (e) { /* older games have no ready flag */ }
+  await p.evaluate(() => { for (let i = 1; i <= 5; i++) frame(i * 1000 / 60); }); // the title screen, five frames of it, always the same five
   if (o.before) await p.evaluate('(' + o.before.toString() + ')()'); // a scene's own switch thrown before the game starts (a mission option that is read at the start)
   const sea = await p.evaluate(([seed, crew, W, H]) => {
-    requestAnimationFrame = () => 0; globalThis.V3 = (x, y, z) => new THREE.Vector3(x, y, z); globalThis.S = () => __game.sim; globalThis.St = () => __game.stage;
-    Dice.seed(seed); crew.forEach((r, i) => Crew.join('pad' + i, r)); reseed(); __game.start(); globalThis.pin = null;
+    globalThis.V3 = (x, y, z) => new THREE.Vector3(x, y, z); globalThis.S = () => __game.sim; globalThis.St = () => __game.stage;
+    Dice.seed(seed); crew.forEach((r, i) => Crew.join('pad' + i, r)); reseed(); __game.start(); requestAnimationFrame = () => 0; frame(6 * 1000 / 60); globalThis.pin = null;
     const sea = !__game.stage;
     globalThis.hold = (n, on = true, pad = 0) => { P[pad].buttons[n] = { value: on ? 1 : 0, pressed: !!on }; };
     globalThis.stick = (x, y, pad = 0) => { P[pad].axes[0] = x; P[pad].axes[1] = y; };

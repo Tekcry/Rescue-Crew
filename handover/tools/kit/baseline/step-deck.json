@@ -1,6 +1,6 @@
 {
  "scene": "step-deck",
- "from": "origin/main 5dbbdac5",
+ "from": "tools 552647d8 +uncommitted",
  "runs": 2,
  "steps": 121,
  "pairs": {
@@ -10,7 +10,7 @@
   "Rescuer: head | Rescuer: right forearm": 27.9,
   "Rescuer: head | Rescuer: right hand": 29.7,
   "Rescuer: head | Rescuer: right upper arm": 14.9,
-  "Rescuer: head | strop loop on the hook": 2.1,
+  "Rescuer: head | strop loop on the hook": 12.3,
   "Rescuer: left foot | Rescuer: right foot": 23.8,
   "Rescuer: left foot | Rescuer: right shin": 2.8,
   "Rescuer: left foot | deck and fittings": 36.6,
@@ -24,18 +24,18 @@
   "Rescuer: left shin | deck and fittings": 14.1,
   "Rescuer: left thigh | helicopter cabin floor": 3.4,
   "Rescuer: left thigh | helicopter door sill and frame": 14.5,
-  "Rescuer: left thigh | strop loop on the hook": 3.9,
+  "Rescuer: left thigh | strop loop on the hook": 4.5,
   "Rescuer: right foot | deck and fittings": 22.7,
   "Rescuer: right hand | Rescuer: right thigh": 6.4,
   "Rescuer: right hand | Rescuer: right upper arm": 2.3,
   "Rescuer: right shin | deck and fittings": 11.5,
-  "Rescuer: right shin | strop loop on the hook": 6.5,
+  "Rescuer: right shin | strop loop on the hook": 4,
   "Rescuer: right thigh | helicopter cabin floor": 4.1,
   "Rescuer: right thigh | helicopter door sill and frame": 14.8,
-  "Rescuer: right thigh | strop loop on the hook": 7.6,
   "Rescuer: torso | helicopter cabin floor": 13,
   "Rescuer: torso | helicopter door sill and frame": 16.8,
   "Rescuer: torso | helicopter winch operator seat and cabin fittings": 3.4,
-  "deck and fittings | strop loop on the hook": 15.4
+  "Rescuer: torso | strop loop on the hook": 2.5,
+  "deck and fittings | strop loop on the hook": 17.1
  }
 }

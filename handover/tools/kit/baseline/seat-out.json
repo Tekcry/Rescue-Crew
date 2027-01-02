@@ -1,0 +1,27 @@
+{
+ "scene": "seat-out",
+ "from": "tools 552647d8 +uncommitted",
+ "runs": 2,
+ "steps": 79,
+ "pairs": {
+  "Rescuer: head | hook": 10.3,
+  "Rescuer: left forearm | Rescuer: right hand": 3.3,
+  "Rescuer: left forearm | Rescuer: torso": 8.1,
+  "Rescuer: left forearm | strop loop on the hook": 5.5,
+  "Rescuer: left hand | Rescuer: right hand": 7,
+  "Rescuer: left hand | hook": 4.1,
+  "Rescuer: left hand | strop loop on the hook": 11.1,
+  "Rescuer: left shin | strop loop on the hook": 4.4,
+  "Rescuer: left thigh | helicopter door sill and frame": 11.2,
+  "Rescuer: left thigh | strop loop on the hook": 6.8,
+  "Rescuer: left upper arm | Rescuer: right forearm": 2.4,
+  "Rescuer: left upper arm | Rescuer: right hand": 8.8,
+  "Rescuer: right forearm | Rescuer: torso": 30,
+  "Rescuer: right hand | Rescuer: right upper arm": 2.3,
+  "Rescuer: right hand | Rescuer: torso": 21.6,
+  "Rescuer: right hand | strop loop on the hook": 6.6,
+  "Rescuer: right thigh | helicopter door sill and frame": 7.6,
+  "Rescuer: torso | helicopter cabin floor": 6.8,
+  "Rescuer: torso | helicopter door sill and frame": 16
+ }
+}
