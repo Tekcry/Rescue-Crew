@@ -7,6 +7,9 @@ const T = THREE, M4 = new T.Matrix4(), N3 = new T.Matrix3(), P = new T.Vector3()
 const shade = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); // its own: one paint used for jointed and plain things in turn is looked up afresh at every change
 const g = new T.Group(); g.name = 'joined'; let scene = null, R = null, tick = 0, cam = null, rt = null;
 
+// three.js turns a joint's light directions as it turns its corners, which is wrong once a part is stretched otherwise than when it was joined (an eye that blinks, a blade that has broken off): these lie across the stretch
+{ const C = T.ShaderChunk, was = 'objectNormal = vec4( skinMatrix * vec4( objectNormal, 0.0 ) ).xyz;'; C.skinnormal_vertex = C.skinnormal_vertex.replace(was, 'objectNormal = mat3( cross( skinMatrix[1].xyz, skinMatrix[2].xyz ), cross( skinMatrix[2].xyz, skinMatrix[0].xyz ), cross( skinMatrix[0].xyz, skinMatrix[1].xyz ) ) * objectNormal;'); }
+
 // where each part is, from the place the joined mesh stands; nothing at all for a part that is hidden
 class Joints extends T.Skeleton {
   constructor(j) { super(Array.from({ length: j.parts.length }, () => new T.Bone())); this.j = j; }
