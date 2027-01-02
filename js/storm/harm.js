@@ -10,7 +10,7 @@ const HUB = V(0, 3.52, 0), REACH = 8.34, THIN = .22, MAIN = [V(0, 3.52, 0)]; for
 const TAILHUB = V(.3, 2.03, 10.28), TREACH = 1.3, TAIL = [V(.3, 2.03, 10.28)]; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .785; TAIL.push(V(.3, 2.03 + Math.sin(a) * TREACH, 10.28 + Math.cos(a) * TREACH)); } const BOOM = [V(0, 1.5, 5.2), V(0, 1.7, 7), V(0, 1.9, 8.8)], TAILSEE = [TAILHUB, BOOM[2], BOOM[1]];
 // The helicopter's body, as balls: nose, cabin fore and aft, the engine cowl on top, three along the boom and the fin. The skids are the deck code's own (touchdown), and stay so
 const BODY = [[0, -.3, -3.7, 1.45, 'nose'], [0, -.1, -1.8, 2.05, 'cabin'], [0, .1, 1.3, 2.05, 'cabin'], [0, 1.7, .3, 1.3, 'engine'], [0, 1.35, 4.6, .75, 'boom'], [0, 1.6, 6.6, .55, 'boom'], [0, 1.85, 8.6, .5, 'boom'], [.1, 2.3, 10.3, .75, 'fin']].map(([x, y, z, r, part], i) => ({ l: V(x, y, z), r, part, i }));
-const b1 = V(), b2 = V(), b3 = V(), b4 = V(), b5 = V(), b6 = V(), b7 = V(), bq = new THREE.Quaternion(), HIT = { depth: 0, n: V(), v: null, b: null };
+const b1 = V(), b2 = V(), b3 = V(), b4 = V(), b5 = V(), b6 = V(), b7 = V(), bq = new THREE.Quaternion(), HIT = { depth: 0, n: V(), v: null, b: null }, STREET = { kind: 'street' };
 // A ball against a box, in the box's own frame: how deep it is in, with the way out in b2. open: the box has no underside to come out of (it stands on the ground or in the water)
 function ballBox(l, r, x0, x1, y0, y1, z0, z1, open) {
   const dx = l.x - Math.min(x1, Math.max(x0, l.x)), dy = l.y - Math.min(y1, Math.max(y0, l.y)), dz = l.z - Math.min(z1, Math.max(z0, l.z)), d2 = dx * dx + dy * dy + dz * dz; if (d2 >= r * r) return 0; if (d2 > 1e-8) { const d = Math.sqrt(d2); b2.set(dx / d, dy / d, dz / d); return r - d; }
@@ -71,13 +71,15 @@ const harm = {
   // Each ball of the body is put back outside whatever it is in, and what speed it had into the thing is taken off it there, as a blow on the airframe at that place: it stops, slews and tips as a solid thing does.
   // A blow of any size is passed on: to the helicopter's own part, and to the thing where it was struck
   bodyStep(t) {
-    const h = this.heli; if (this.parked || this.demo) return; const near = this.nearDecks(); if (!near.length && !this.boats.length) return; const inv = 1 / h.m, bt = this.blowT || (this.blowT = []);
-    /* gone over a few times, since putting one part right can put another wrong */ for (let pass = 0; pass < 4; pass++) { let any = false; for (const B of BODY) { const c = h.point(B.l, b3).addScaledVector(h.v, DT) /* where it is about to be: met before it is in, not after */, hit = this.ballHit(c, B.r, near); if (!hit) continue; any = true; const n = b4.copy(hit.n), v = hit.v, at = b5.copy(c).addScaledVector(n, -B.r), u = h.velAt(at, b6); if (v && v.velAt) u.sub(velOf(v, at, b7)); const vn = u.dot(n);
+    const h = this.heli; if (this.parked || this.demo) return; const near = this.nearDecks(), bed = this.downT !== null && !!this.town; if (!near.length && !this.boats.length && !bed) return; const inv = 1 / h.m, bt = this.blowT || (this.blowT = []);
+    /* gone over a few times, since putting one part right can put another wrong */ for (let pass = 0; pass < 4; pass++) { let any = false; for (const B of BODY) { const c = h.point(B.l, b3).addScaledVector(h.v, DT) /* where it is about to be: met before it is in, not after */, hit = this.ballHit(c, B.r, near) || (bed ? this.bedHit(c, B.r) : null); if (!hit) continue; any = true; const n = b4.copy(hit.n), v = hit.v, at = b5.copy(c).addScaledVector(n, -B.r), u = h.velAt(at, b6); if (v && v.velAt) u.sub(velOf(v, at, b7)); const vn = u.dot(n);
       h.pos.addScaledVector(n, Math.min(hit.depth, 1.2) * (pass ? .6 : .9)); if (vn >= 0) continue;
       /* the blow that stops that point of a body of this weight and shape */ const ra = b7.copy(at).sub(h.pos), rn = b1.crossVectors(ra, n).applyQuaternion(bq.copy(h.q).conjugate()); rn.set(rn.x / h.I.x, rn.y / h.I.y, rn.z / h.I.z).applyQuaternion(h.q); const k = inv + b2.crossVectors(rn, ra).dot(n), j = -1.08 * vn / k; h.v.addScaledVector(n, j * inv); h.w.addScaledVector(rn, j);
       /* and it drags along the face */ u.addScaledVector(n, -vn); const ut = u.length(); if (ut > .05) { const jt = Math.min(.45 * j, ut / inv * .5); h.v.addScaledVector(u, -jt * inv / ut); }
       if (-vn > 1.5 && t > (bt[B.i] || 0)) { bt[B.i] = t + .25; this.bodyBlow(B, v, hit.b, at.clone(), n.clone(), -vn, j); } } if (!any) break; }
   },
+  // A wreck in the flood lies on the street: the water is only as deep as the street is under it
+  bedHit(c, r) { const d = this.town.floor(c.x, c.z) + r - c.y; if (d <= 0) return null; HIT.depth = d; HIT.n.set(0, 1, 0); HIT.v = STREET; HIT.b = STREET; return HIT; },
   // What a blow does to the part of the helicopter that took it. The thing struck gets the same blow (blowOn)
   bodyBlow(B, v, b, at, n, vn, j) {
     const kind = v.rig ? 'rig' : v.type || v.kind || (this.boats.includes(v) ? 'hull' : 'ship'), sev = clamp((vn - 1.5) / 10.5, 0, 1); this.bodyHits = (this.bodyHits || 0) + 1; this.lastBlow = { t: this.t, part: B.part, kind, vn, j }; this.emit('crunch', at, clamp(vn / 10, .3, 1.5));
@@ -212,5 +214,5 @@ Object.assign(harm, {
   }
 });
 Object.defineProperties(Sim.prototype, Object.getOwnPropertyDescriptors(harm));
-Object.assign(Rescue, { ROTOR: { HUB, REACH, TAILHUB, TREACH } });
+Object.assign(Rescue, { BODY, ROTOR: { HUB, REACH, TAILHUB, TREACH } });
 })();
