@@ -48,7 +48,36 @@ I opened every strip. All were filmed on v0.5.85 or earlier, so they show the ol
 
 ## Tests
 
-TESTS
+All on the merged code, v0.5.89 (`3ba9dfd`), on the cloud machine.
+
+| Test | Result |
+|---|---|
+| `ragdoll.js` (deck 17, roof 8, wall 3, water 4, hook 6, awake 1, gain 1, same 2) | 42 ok |
+| `drown.js` | 13 ok |
+| `same.js` flood, trawler, tanker | ok |
+| `dead-on-hook.js` 19, `fall.js` 15, `hurt.js` 20, `swimmers.js` 29, `bodies.js` 16, `leap.js` 25, `plights.js` 54 | ok |
+| `climb.js` ai 4, catch 7, edge 4, hang 7, pipe 5, tired 5 | ok |
+| `basket.js` | 57 ok |
+| rope, rope-hull, roof-catch, town-places, hook-overhead, hook-loop, press-up, swept, carry, grab, strop, hoist, lives, containers, relief, stranded, snag, raft, line, tail, reel, drift x2, people, town storm, water, step, pour, late x3, respawn x4, live, sound, scenario-endings, scenario-check, adrift | ok |
+| `smoke.js` | 15 ok |
+| `jump.js` | 44 ok |
+| `play.js` | PLAY |
+| `collapse.js` | 1 timing line failed with four tests running at once (30.8 ms worst step). Passed twice alone |
+| `roofs.js` | **1 new fail, mine**, see below |
+| `deadly.js` 2, `limp.js` 1 (0.51 m/s, limit 0.5) | fail on main v0.5.78 too, the same lines |
+| `hull-climb.js` 4 | fail on main v0.5.89 too, the same lines |
+
+`roofs.js`, `w2`, "ends up dry": they jump off the roof and land on something solid in the street. On main the body bounced 0.5 m up off it and into the water. Now it stops, slides off and is in the water 0.4 s later, after the test's fixed 2 s. The test was not changed.
+
+Not run: the rest of `test/all.sh` (fire, space, online, the slow crew runs in every storm).
+
+AI crew in a storm with a fixed seed, people saved, main v0.5.85 against this branch before the last two fixes:
+
+| | seed 1 | seed 2 | seed 3 |
+|---|---|---|---|
+| Rig, of 12 | 9 / 6 | 7 / 8 | 7 / 9 |
+| Tanker, of 12 | 12 / 12 | 12 / 11 | 12 / 12 |
+| Flood, of 10 | 7 / 7, never ended | 10 / crashed, 8 after the fix | 9 / 9 |
 
 No existing test line was changed. `test/all.sh` has two new lines, for `ragdoll.js` and `drown.js`. Main's `test/dead-on-hook.js` and `node test/ragdoll.js hook` both cover the hook.
 
