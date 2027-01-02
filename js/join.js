@@ -44,7 +44,7 @@ function build(root, hips, l) {
   wide(j); place(j); return j; }
 // how far from the root anything of it reaches
 function wide(j) { let r = 0; for (const p of j.parts) { const q = p.m.geometry; if (!q.boundingSphere) q.computeBoundingSphere(); const s = q.boundingSphere, e = p.m.matrixWorld; r = Math.max(r, P.copy(s.center).applyMatrix4(e).distanceTo(j.at) + s.radius * e.getMaxScaleOnAxis()); } j.reach = r + 1.5; }
-function place(j) { j.at.setFromMatrixPosition((j.hips || j.root).matrixWorld); for (const m of j.meshes) { m.matrix.setPosition(j.at); m.boundingSphere.radius = j.reach; } }
+function place(j) { j.at.setFromMatrixPosition((j.hips || j.root).matrixWorld); for (const m of j.meshes) { m.matrix.setPosition(j.at); m.matrixWorld.copy(m.matrix); /* now: a picture's places are worked out once (js/main.js), and that has been */ m.boundingSphere.radius = j.reach; } }
 const back = p => { if (p.out) return; p.out = true; p.on = false; p.m.layers.enable(0); taken.delete(p.m); };
 function drop(j) { for (const p of j.parts) if (!p.out) back(p); for (const m of j.meshes) { g.remove(m); m.geometry.dispose(); } j.sk.dispose(); all.delete(j.root); }
 function live(j) { j.live = true; j.free = tick + 30; for (const p of j.parts) { if (p.out) continue; p.m.layers.disable(0); taken.add(p.m); p.m.geometry.dispose(); /* the card need not keep them as well */ } for (const m of j.meshes) m.layers.set(0); }
