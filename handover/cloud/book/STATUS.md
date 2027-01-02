@@ -1,5 +1,11 @@
 # Cloud book session: status (newest first)
 
+## 2027-01-02 09:37 UTC - v0.5.82 merged, batch 1 baselines in, 14 of the winch group read
+- Baselines written for all 26 batch 1 scenes (on v0.5.79; each came out the same twice).
+- Read since 09:08: ai-lift, strop-alone, hull-strop, seat-hook, strop-fit-water; 6 faults added. ai-lift's side camera put right (skid in front).
+- v0.5.82 merged. The slide rope now lands on the upturned hull there; rope-hull is filmed again to confirm it. People wait in new places in the flood, so my flood scenes are being tried again before they are filmed.
+- The rest of the older scenes (55 films) run as a queue on v0.5.82, in the order asked for. strop-fit-off failed once to open its page on the busy machine; it is in the queue again.
+
 ## 2027-01-02 09:08 UTC - winch and strop group: 9 of 32 filmed and read
 - Read: winch-look, wire-hang, wire-unclip, hook-up, strop-fit-hook, two-up, swing-in, strop-hang, limp-two-up. 8 faults added.
 - Side cameras put right in winch-look (helmet in front of the hook), two-up and swing-in (skid in front at the top); these three are filmed again with the next group.
