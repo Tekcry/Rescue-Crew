@@ -1,0 +1,24 @@
+{
+ "scene": "jump-stand",
+ "from": "jump-vault 60f8834e",
+ "runs": 2,
+ "steps": 91,
+ "pairs": {
+  "Rescuer: left foot | Rescuer: left hand": 6.5,
+  "Rescuer: left foot | Rescuer: right foot": 17.9,
+  "Rescuer: left foot | Rescuer: right shin": 3.8,
+  "Rescuer: left forearm | Rescuer: left thigh": 8.8,
+  "Rescuer: left hand | Rescuer: left shin": 5.6,
+  "Rescuer: left hand | Rescuer: left thigh": 14.1,
+  "Rescuer: left hand | Rescuer: left upper arm": 3,
+  "Rescuer: left shin | Rescuer: right foot": 3.5,
+  "Rescuer: left thigh | Rescuer: left upper arm": 5,
+  "Rescuer: right foot | Rescuer: right hand": 5.3,
+  "Rescuer: right forearm | Rescuer: right shin": 13.5,
+  "Rescuer: right forearm | Rescuer: right thigh": 17.7,
+  "Rescuer: right forearm | Rescuer: torso": 9.3,
+  "Rescuer: right hand | Rescuer: right shin": 14.4,
+  "Rescuer: right hand | Rescuer: right thigh": 14.6,
+  "Rescuer: right thigh | Rescuer: right upper arm": 6
+ }
+}
