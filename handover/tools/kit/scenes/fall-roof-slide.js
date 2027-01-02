@@ -1,0 +1,3 @@
+// Killed on a pitched roof in the flood town: slides down the tiles and off the edge into the water.
+module.exports = require('./_falls.js')('fall-roof-slide', 'Dead on a pitched roof: down the slope, off the edge, into the water', { area: 'flood', mission: 'flood', steps: 330, cam: [6.5, 2.2, 3],
+  go: `const R = s.town.by.w1; for (const w of s.town.weak) w.fate.at = 1e9; go(30); pin = V3(R.pos.x + 60, R.pos.y + 45, R.pos.z + 60); loose(d); face = V3(0, 0, 1).applyQuaternion(R.q); d.place(R.world(1.2, R.level(1.2, 0) + 7.5, 0, V3(0, 0, 0)), face); still(d, V3(0, 0, 0)); face = V3(1, 0, 0).applyQuaternion(R.q); s.die(d);` });
