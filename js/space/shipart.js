@@ -54,6 +54,13 @@ const R_ = .95, TZ = 9, SHIP = {
   rooms: MODS.map(m => ({ ...m, ...box(-m.h, m.h, -m.hy, m.hy, m.a, m.b) })), doors: GATES.slice(0, 3).map(g => ({ ...g, ...box(-g.half, g.half, -g.half, g.half, g.s0, g.s1) })), gates: GATES,
   // what stands in the rooms, the loops for feet, what hangs on the walls, where the rescued sit, the map, the bench, and where the crew begins
   walls: [box(-1.6, -1.12, -1.6, -.52, -3.8, -2.35), box(-1.6, -1.24, -1.3, .9, -2.2, 1.2), box(1.1, 1.6, -1.3, .95, -3.95, -.92), box(1.5, 1.6, -.4, .9, -.7, 1), box(-.6, .6, -1.6, -1.05, -7.7, -7.35), box(-1.6, -1.2, -1.4, 1.3, 4.95, 5.65), box(1.2, 1.6, -1.4, 1.3, 4.95, 5.3)],
+  // what a helmet does not go into: the seats, the nose with its glass and the panel overhead, the docking screen, and everything on the walls with what hangs on it (js/space/station.js, things)
+  solids: [
+    ...[-1, 1].flatMap(s => [[.65, 1.25, -1.6, .46, -6.62, -6.3], [.65, 1.25, -1.6, -.55, -7.25, -6.3], [.62, 1.34, -1.6, -.05, -5.6, -4.7], [.62, 1.34, -.05, .5, -5.15, -4.7], [1.05, 1.6, .5, 1.6, -7.7, -6.95], [.85, 1, 1.42, 1.6, -4, 5.7], [.52, .72, 1.38, 1.6, -7, 5.7], [.5, 1.42, -1.6, -.42, -7.3, -6.3], [.28, 1.12, -.75, -.28, -6.22, -5.68], [.42, 1.34, -1.6, -.2, -5.6, -4.6]].map(([a, b, ...q]) => box(s < 0 ? -b : a, s < 0 ? -a : b, ...q))),
+    box(-1.6, 1.6, .82, 1.6, -7.7, -7.35), box(-1.6, 1.6, 1.1, 1.6, -7.35, -7), box(-1.6, 1.6, 1.35, 1.6, -7, -6.75), box(-.6, .6, -1.6, -.6, -7.7, -7.35), box(-.3, .3, -1.6, -.85, -7.35, -6.7), box(-.8, .9, 1.08, 1.6, -5.38, -4.6),
+    box(-1.6, -.98, -1.6, .12, -3.8, -2.35), box(-1.6, -1.05, -1.6, 1.05, -2.45, 1.25), box(1, 1.6, -1.6, 1.08, -4, -.85), box(1.25, 1.6, -1.6, -.2, -.85, 1.3), box(1.5, 1.6, -.4, .9, -.7, 1),
+    box(-1.6, -1.12, 1.02, 1.6, 1.9, 4.7), box(1.12, 1.6, 1.02, 1.6, 1.9, 4.7), box(-1.6, -1.35, .55, 1, 1.8, 5.3), box(-1.6, -1.2, -1.4, 1.3, 4.95, 5.65), box(1.2, 1.6, -1.4, 1.3, 4.95, 5.65), box(-1.3, -1.12, -1.3, 1.3, 6, 8.3), box(1.12, 1.3, .7, 1.3, 6, 8.3), box(-1.3, 1.3, 1.1, 1.3, 6, 8.3)
+  ],
   loops: [[-.45, -5.95], [.45, -5.95], [-.4, -3], [.4, -3], [-.4, -1.6], [.4, -1.6], [-.4, .2], [.4, .2], [-.4, 2.4], [.4, 2.4], [-.4, 4.6], [.4, 4.6], [-.4, 7.15], [.4, 7.15]].map(([x, z]) => ({ p: V(x, z > 6 ? -1.24 : -1.54, z), n: V(0, 1, 0), room: z < -4.3 ? 0 : z < 1.5 ? 1 : z < 5.8 ? 2 : 3 })),
   lockers: LOCK_, berths: BERTHS, map: { p: V(1.52, .32, .15), n: V(-1, 0, 0), w: 1.5, h: .96, room: 1 }, bench: { p: V(-1.36, -.5, -3.08), n: V(1, 0, 0), room: 1 }, start: [V(0, -.1, -2.4), V(0, -.1, -1.1), V(0, -.1, .2), V(0, -.1, 2.6)],
   cabin: box(-HALF, HALF, -HALF, HALF, -7.7, 8.3), // all of the inside as one box, for whoever wants it so
@@ -114,7 +121,7 @@ class Kit {
   geo(bones) { const g = new T.BufferGeometry(), A = (k, l, n, X = T.Float32BufferAttribute) => g.setAttribute(k, new X(l, n)); A('position', this.p, 3); A('normal', this.n, 3); A('color', this.c, 3); if (this.u.length) A('uv', this.u, 2); if (bones) { A('skinIndex', this.b, 4, T.Uint16BufferAttribute); A('skinWeight', this.w, 4); } g.setIndex(this.i); return g; }
 }
 // The outline has to bend with whatever it goes round
-const inkMat = new T.ShaderMaterial({ side: T.BackSide, uniforms: lineMat.uniforms, vertexShader: `#include <common>
+const inkMat = new T.ShaderMaterial({ side: T.BackSide, visible: lineMat.visible, uniforms: lineMat.uniforms, vertexShader: `#include <common>
 #include <skinning_pars_vertex>
 varying float d;void main(){vec4 q=vec4(position,1.);vec3 nn=normal;
 #ifdef USE_SKINNING

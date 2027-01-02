@@ -101,6 +101,7 @@ node test/pilot-seat.js > "$T/pilot-seat.log" 2>&1 || E=1 # a person flying with
 node test/seat-wheel.js > "$T/seat-wheel.log" 2>&1 || E=1 # the seat wheel is pointed with the left stick, which flies nothing meanwhile
 node test/rope-turn.js > "$T/rope-turn.log" 2>&1 || E=1 # down the slide rope they turn to where the picture looks, and land without a jerk
 node test/dead-on-hook.js > "$T/dead-on-hook.log" 2>&1 || E=1 # a dead rescuer or casualty hangs limp on the hook and is brought in
+node test/hook-loop.js > "$T/hook-loop.log" 2>&1 || E=1 # on a deck going down the AI rescuer with the basket is taken up, and does not take the hook and let it go again
 node test/hook-overhead.js > "$T/hook-overhead.log" 2>&1 || E=1 # the AI at the winch does not lower the hook on to somebody's head
 node test/rope-hull.js > "$T/rope-hull.log" 2>&1 || E=1 # the slide rope comes down on an upturned hull, not through it
 node test/rope.js > "$T/rope.log" 2>&1 || E=1 # the slide rope, from the step to a deck or the water
